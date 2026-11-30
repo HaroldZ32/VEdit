@@ -1,0 +1,84 @@
+Selected command output from 2026-11-30 UTC
+Source base: 2a620f5dd97c5ea5d5430a45469034d0e4be0caf with the 0.5.1 release metadata and documentation applied.
+
+$ bash scripts/ci-qt6.sh version
+0.5.1
+
+$ cargo +stable metadata --locked --offline --format-version 1 | jq ...
+cargo 1.99.0 (5f94df478 2026-08-27)
+workspace members: 11 at 0.5.1
+resolved packages: 217
+vd-app 0.5.1
+vd-config 0.5.1
+vd-deeplint 0.5.1
+vd-editor 0.5.1
+vd-ffi 0.5.1
+vd-fim 0.5.1
+vd-lsp 0.5.1
+vd-search 0.5.1
+vd-settings 0.5.1
+vd-syntax 0.5.1
+vd-vcs 0.5.1
+Registry: heck 0.5.0
+Registry: sourceview4 0.5.0
+Registry: sourceview4-sys 0.5.0
+
+$ bash build/gates/docs.sh
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+
+$ bash build/gates/lrelease.sh
+    Generated 1900 translation(s) (1900 finished and 0 unfinished)
+[lrelease] counts: 1900 translation(s) (1900 finished, 0 unfinished, 0 untranslated)
+[lrelease] qm: 210202 bytes sha256=ad00c4ef851f71e6670bd99db0a541144ec4734f44d4a45af69a788309aec20e
+[lrelease] PASS: 0 unfinished and 0 untranslated in /vedit-build/translations/vedit_zh_CN.ts
+
+$ cargo +stable test --locked --offline -j 4 -p vd-config --test project_define_precedence
+test authored_macro_replaces_lower_layers_and_removal_restores_them ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ env -u VEDIT_SLANG -u VEDIT_SLANG_DIR cargo +stable test --locked --offline -j 4 -p vd-ffi --test abi deeplint_reports_a_missing_binary_as_a_typed_failure -- --exact
+test deeplint_reports_a_missing_binary_as_a_typed_failure ... FAILED
+assertion `left == right` failed
+  left: 2
+ right: 1
+Isolated ABI control without a supplied Slang: exit 101
+
+$ VEDIT_SLANG=<checkout>/build/slang/out/slang cargo +stable test --locked --offline -j 4 -p vd-ffi --test abi deeplint_reports_a_missing_binary_as_a_typed_failure -- --exact --nocapture
+T8-RESULT explicit miss: first attempt options.binary / not found; used stage=env (<checkout>/build/slang/out/slang)
+test deeplint_reports_a_missing_binary_as_a_typed_failure ... ok
+
+$ VEDIT_SLANG=<checkout>/build/slang/out/slang cargo +stable test --locked --offline -j 4 -p vd-ffi --test abi --test abi_batch
+build/slang/out/slang: OK (hash check before test)
+test abi_version_is_three ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test the_frozen_surface_is_linked_at_abi_version_three ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+$ cargo build --locked --offline -p vd-ffi --release -j 4
+    Finished `release` profile [optimized] target(s) in 45.30s
+
+$ cmake --build /work/qt --parallel 5 --target vedit-app vedit-m0-smoke
+[203/215] Linking CXX executable cmake/smoke/vedit-m0-smoke
+[215/215] Linking CXX executable src/app/vedit-app
+
+$ grep -H -Fx CMAKE_PROJECT_VERSION:STATIC=0.5.1 /work/qt/CMakeCache.txt /work/terminal/CMakeCache.txt
+/work/qt/CMakeCache.txt:CMAKE_PROJECT_VERSION:STATIC=0.5.1
+/work/terminal/CMakeCache.txt:CMAKE_PROJECT_VERSION:STATIC=0.5.1
+
+$ /work/qt/src/app/vedit-app --version
+vedit-app 0.5.1
+
+$ /work/qt/cmake/smoke/vedit-m0-smoke --version
+vedit-m0-smoke 0.5.1
+
+$ ctest --test-dir /work/qt -R '^vedit-m0-smoke$' --output-on-failure
+1/1 Test #2: vedit-m0-smoke ...................   Passed    0.06 sec
+100% tests passed, 0 tests failed out of 1
+
+$ /work/qt/src/app/vedit-app --state-dir /work/state --selfcheck-ffi crates/vd-ffi/tests/fixtures/project
+CHECK ffi.abi-version PASS
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+
+$ sha256sum /work/qt/src/app/vedit-app /work/qt/cmake/smoke/vedit-m0-smoke
+885b2f9c83bf7a7847c0c6c02b6f106a01e81b0417f41c873fb94199c913f78f  /work/qt/src/app/vedit-app
+2d8e1aa7807b243d01fabf643a85991269461edd1ce7212ac8e547d729ce281c  /work/qt/cmake/smoke/vedit-m0-smoke

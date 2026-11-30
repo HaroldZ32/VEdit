@@ -1,8 +1,7 @@
 > **Legacy GTK product packaging.** This directory still packages the legacy
 > Rust/GTK `vd-app` (kept by requirements non-goal 5). The **Qt delivery**
-> (single-file AppImage of `vedit-app`) is produced by
-> `packaging/runtime/build.sh`; do not present this pipeline as the final
-> Qt AppImage.
+> (single-file AppImage of `vedit-app`) is produced by the
+> [Qt packaging pipeline](../runtime/README.md).
 
 # AppImage packaging (T23)
 

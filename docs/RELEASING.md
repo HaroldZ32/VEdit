@@ -73,8 +73,9 @@ docs(evidence): workspace gate green at T19 delivery (T17 deeplint landed)
 
 ```sh
 git switch main && git pull --ff-only
-git tag -a v0.5.1 -m "VEdit 0.5.1"
-git push origin refs/tags/v0.5.1
+version=$(bash scripts/ci-qt6.sh version)
+git tag -a "v$version" -m "VEdit $version"
+git push origin "refs/tags/v$version"
 ```
 
 ## 5. 发布产物（GitHub Release 附件，不进 git）
@@ -113,20 +114,25 @@ Qt6 镜像使用固定 Ubuntu 镜像摘要、签名 APT 快照和锁定的包。
 发布 runner 的磁盘记录检查剩余空间，保留 `target/ci-logs/` 的日志和 Actions artifacts。
 CentOS 7 容器检查 glibc 2.17 用户空间，使用的是 runner 的内核。
 
+### 发布 PR 前核对并修正文档
+
+1. 确认上一个**已公开**的 tag，冻结本次 `release/<ver>` 的候选提交。将 `last_tag` 和 `candidate` 设为两者，查看 `git log --first-parent --oneline "$last_tag..$candidate"` 和 `git diff --stat "$last_tag..$candidate"`，再查看相关代码和文档的完整 diff。
+2. 对照候选构建和改动逐项核对 README、贡献指南及其各语言版本（如有）、用户手册、构建和打包说明、能力表、第三方声明和 `docs/releases/<ver>.md`。在这个发布分支修正过时的菜单、交互、默认行为、限制、依赖、CLI 和示例。历史版本说明、已发布证据和第三方组件版本保留原值。
+3. 用 `bash scripts/ci-qt6.sh version` 与产品 `--version` 和「关于」核对版本。用实际包、`SHA256SUMS` 和 §5 核对三个文件名及安装、校验、运行示例。核对相对链接、锚点、下载地址和发布说明链接。新 tag 的链接先核对目标路径和预计版本，公布后再检查实际链接和附件。
+4. 修正后重新运行 `bash build/gates/docs.sh`，复跑涉及的命令和交互。门禁离线核对指定当前说明中的版本引用，功能描述、操作步骤和链接目标须人工核对。在 `evidence/release-<ver>/` 记录基准 tag、候选提交、核对的路径、修正范围、命令和结果。
+
 ### 本地发布前检查单
 
-1. `git switch dev && git pull --ff-only`；工作区干净。
+1. 从已同步且干净的 `dev` 切出 `release/<ver>`，更新版本元数据与发布说明，并完成上面的文档核对与修正。
 2. `bash build/gates/qt6-cxx.sh` 全绿（Qt6/KF6 C++ 车道：configure + build + ctest + xcb 冒烟）。
 3. `bash scripts/gates.sh` 全绿（Rust 服务层：fmt / clippy / test / 依赖策略）。
-4. `bash build/gates/lrelease.sh` 与 `bash build/gates/docs.sh` 全绿（翻译目录零 unfinished/untranslated；文档齐备）。
+4. `bash build/gates/lrelease.sh` 与 `bash build/gates/docs.sh` 全绿（翻译目录零 unfinished/untranslated）。
 5. 运行 `bash packaging/runtime/build.sh`，在 `packaging/runtime/out/release/` 对三个包执行严格校验。
    确认 F2 隔离正反对照、CentOS 7 用户态探针、AppImage 解包启动及 `.tar.gz` / `.run` 无 FUSE 启动通过。
    核对版本、包内应用与工具、缺少宿主 Git/SVN 时的启动，以及测试程序失败时的退出码。
-6. 从 `dev` 切出 `release/<ver>`，向 `main` 提交 PR。完成本轮 PR 的 Actions 完整打包并保存日志。
-7. 按 `README.md`、`docs/USER_GUIDE.md` 和 `THIRD_PARTY_NOTICES.md` 核对发布包。使用新的
-   `evidence/release-<ver>/` 记录测试提交、命令、时间和结果。
-8. 以 merge commit 合入 `main`，推送对应的 annotated tag，等待该 tag 的发布工作流通过。
-9. 核对公开发布页恰有三个同版本的包和 `SHA256SUMS`，记录资产字节数。下载实际资产重新执行
+6. 按 `README.md`、`docs/USER_GUIDE.md` 和 `THIRD_PARTY_NOTICES.md` 核对发布包，在 `evidence/release-<ver>/` 记录测试提交、命令、时间和结果。向 `main` 提交 PR，完成 PR 的 Actions 全量打包并保存日志。
+7. 以 merge commit 合入 `main`，推送对应的 annotated tag，等待该 tag 的发布工作流通过。
+8. 核对公开发布页恰有三个同版本的包和 `SHA256SUMS`，记录资产字节数。下载实际资产重新执行
    `sha256sum --check --strict SHA256SUMS`，或独立比对 Actions 产物与 GitHub 公共资产的 SHA-256。
    保存核对结果，再向 `dev` 提交同步 PR。
 

@@ -8,7 +8,7 @@ VEdit 是面向 Verilog 和 SystemVerilog 工程的 Linux 桌面编辑器。导�
 
 ## 安装与运行
 
-从 [Releases](https://github.com/HaroldZ32/VEdit/releases) 选择 Linux x86_64 的 AppImage、`.tar.gz` 或 `.run`，并下载同版本的 `SHA256SUMS`。以 0.5.1 的 AppImage 为例：
+从 [Releases](https://github.com/HaroldZ32/VEdit/releases) 选择与下方命令匹配的 Linux x86_64 版本，下载 AppImage、`.tar.gz` 或 `.run` 以及同版 `SHA256SUMS`。以下以 AppImage 为例。
 
 ```sh
 awk '$2 == "VEdit-0.5.1-x86_64.AppImage"' SHA256SUMS | sha256sum --check
@@ -31,9 +31,9 @@ chmod +x VEdit-0.5.1-x86_64.AppImage
 ## 编辑、诊断与版本控制
 
 - **代码导航**　`F12` 跳到定义，`Shift+F12` 查找引用，`Ctrl+P` 按文件名定位。分屏、多光标、代码折叠和工程搜索适合对照阅读多个模块。
-- **HDL 诊断**　Verilog/SystemVerilog 默认使用 slang-server 提供语义导航，也可选择 Verible。编辑时在 **Outline** 查看当前文件的诊断，需要检查完整工程时运行 **Project → Lint Project**。
+- **HDL 诊断**　Verilog/SystemVerilog 默认使用 slang-server 提供语义导航，也可选择 Verible。**Outline** 自动显示当前文件的诊断，包括未保存的修改。导入 filelist 后，可手动运行 **Project → Lint Project** 检查整个工程。
 - **双栏比较**　从 **File → Compare Files…** 或文件树右键菜单选择两个文件。差异块按行对齐，中间箭头可向任一可写侧应用当前块，支持撤销和单侧保存。
-- **Git 与 SVN**　在 **Source Control** 中查看变更、提交和历史。SVN 支持变更列表、分支、合并和多个工作副本；`BASE`、`HEAD`、指定修订和工作文件可以在同一个比较窗口中打开。
+- **Git 与 SVN**　在 **Source Control** 中查看变更、提交和历史。双击 SVN 工作树中的文件可在编辑区比较 `BASE` 与当前缓冲区。独立的 **Project History** 页可按修订查看变更路径并打开只读比对。 [版本控制操作](docs/USER_GUIDE.md#附录-d-版本控制面板能做什么工具链与安全边界)
 
 ## 构建与贡献
 

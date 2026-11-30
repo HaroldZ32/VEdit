@@ -17,7 +17,7 @@ sha256sum --check --strict SHA256SUMS
 
 ## 启动三种格式与运行自检
 
-以下用 `0.5.1` 作示例。`TMPDIR`（未设置时为 `/tmp`）需要允许临时解包后执行。用新的状态目录隔离验证会话。
+以下命令使用当前发布版本。`TMPDIR`（未设置时为 `/tmp`）需要允许临时解包后执行。用新的状态目录隔离验证会话。
 
 ```bash
 chmod +x VEdit-0.5.1-x86_64.AppImage VEdit-0.5.1-x86_64.run
