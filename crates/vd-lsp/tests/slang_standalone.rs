@@ -115,12 +115,15 @@ fn definitions(
     let (line, character) = text
         .lines()
         .enumerate()
-        .find_map(|(line, text)| text.find(name).map(|column| (line, column)))
+        .find_map(|(line, text)| {
+            text.find(name)
+                .map(|column| (line, text[..column].encode_utf16().count()))
+        })
         .context("definition token absent from fixture")?;
     let request = SessionRequest::Definition {
         file: file.to_path_buf(),
         line: u32::try_from(line)?,
-        character: u32::try_from(character + 1)?,
+        character: u32::try_from(character + name.len().min(4) - 1)?,
     };
     match response(session, request)? {
         SessionResponse::Locations(rows) => rows
@@ -283,6 +286,16 @@ fn standalone_keeps_native_build_and_nested_library_operands() -> Result<()> {
         ["INFO: Creating ServerDriver with 3 trees"],
         "expected only the native startup build with top plus both libraries"
     );
+    fixture.write(
+        "work/rtl/late_adjacent.sv",
+        "module late_adjacent; endmodule\n",
+    )?;
+    let changed = text.replace("endmodule", "late_adjacent standalone_only();\nendmodule");
+    session.change_document(&top, changed.clone())?;
+    assert!(
+        definitions(&session, &top, &changed, "late_adjacent")?.is_empty(),
+        "explicit native build must retain authority"
+    );
     session.set_build_context(Vec::new(), vec!["NATIVE_WIDTH=17".to_owned()])?;
     assert!(outline(&session, &top)?.contains("17-1:0"));
     println!("OBSERVED explicit context overrides native width with 17");
@@ -322,6 +335,56 @@ fn standalone_tab_switch_keeps_unopened_adjacent_dependencies() -> Result<()> {
 }
 
 #[test]
+fn standalone_finds_newly_typed_adjacent_definitions_on_the_same_server() -> Result<()> {
+    let Some(fixture) = Standalone::new("loose-live")? else {
+        return Ok(());
+    };
+    let initial = "module active;\n  ready_known a();\nendmodule\n";
+    let changed = "module active;\n  ready_known a();\n  /* 😀 */ late_known b();\n  absent_type c();\nendmodule\n";
+    let top = fixture.write("work/active.sv", initial)?;
+    let ready = fixture.write("work/ready_known.sv", "module ready_known; endmodule\n")?;
+    fixture.write(
+        "work/tree/absent_type.sv",
+        "module absent_type; endmodule\n",
+    )?;
+    for (count, filename) in [(0, "other_name.sv"), (260, "late_known.sv")] {
+        let late = fixture.write(
+            &format!("work/{filename}"),
+            "module late_known; endmodule\n",
+        )?;
+        for i in 0..count {
+            fixture.write(
+                &format!("work/filler_{i}.sv"),
+                &format!("module filler_{i}; endmodule\n"),
+            )?;
+        }
+        let session = fixture.start(&top)?;
+        let pid = session.status().server_pid;
+        assert_eq!(
+            definitions(&session, &top, initial, "ready_known")?.as_slice(),
+            std::slice::from_ref(&ready)
+        );
+        session.change_document(&top, changed.to_owned())?;
+        let control = definitions(&session, &top, changed, "ready_known")?;
+        let typed = definitions(&session, &top, changed, "late_known")?;
+        let absent = definitions(&session, &top, changed, "absent_type")?;
+        assert_eq!(std::fs::read_to_string(&top)?, initial);
+        std::fs::write(&top, changed)?;
+        let saved = definitions(&session, &top, changed, "late_known")?;
+        println!("OBSERVED fillers={count} known={control:?} typed={typed:?} absent={absent:?} saved={saved:?}");
+        assert_eq!(control.as_slice(), std::slice::from_ref(&ready));
+        assert_eq!(typed.as_slice(), std::slice::from_ref(&late));
+        assert_eq!(saved.as_slice(), std::slice::from_ref(&late));
+        assert!(absent.is_empty());
+        assert_eq!(session.status().server_pid, pid);
+        assert!(session.wait_for_stop());
+        std::fs::write(&top, initial)?;
+        std::fs::remove_file(late)?;
+    }
+    Ok(())
+}
+
+#[test]
 fn standalone_keeps_explicit_index_roots_without_the_implicit_workspace_crawl() -> Result<()> {
     let Some(fixture) = Standalone::new("loose-native-index")? else {
         return Ok(());
@@ -339,6 +402,16 @@ fn standalone_keeps_explicit_index_roots_without_the_implicit_workspace_crawl() 
     let chosen_locations = definitions(&session, &top, text, "chosen")?;
     let excluded_locations = definitions(&session, &top, text, "excluded")?;
     let unrelated_locations = definitions(&session, &top, text, "unrelated")?;
+    fixture.write(
+        "work/rtl/late_adjacent.sv",
+        "module late_adjacent; endmodule\n",
+    )?;
+    let changed = text.replace("  unrelated c();", "  late_adjacent c();");
+    session.change_document(&top, changed.clone())?;
+    assert!(
+        definitions(&session, &top, &changed, "late_adjacent")?.is_empty(),
+        "explicit native index must retain authority"
+    );
     println!("OBSERVED explicit-index chosen={chosen_locations:?} excluded={excluded_locations:?} unrelated={unrelated_locations:?}");
     assert_eq!(chosen_locations, [chosen]);
     assert!(excluded_locations.is_empty());

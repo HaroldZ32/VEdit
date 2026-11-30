@@ -27,7 +27,7 @@
 //! * `stop` is a channel send; [`SessionHandle::wait_for_stop`] is the only
 //!   blocking call and exists for tests and shutdown paths.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::ffi::OsStr;
 use std::io::Write;
 use std::path::{Component, Path, PathBuf};
@@ -751,14 +751,21 @@ async fn session_loop(
     mut commands: mpsc::UnboundedReceiver<Command>,
 ) {
     let indexed_slang = config.pending_slang_index.is_some();
+    let mut loose_lookup = None;
     if config.backend == LspBackend::Slang {
         let index = config
             .pending_slang_index
             .take()
             .unwrap_or_else(|| crate::slang_project::loose_index_files(&files));
-        if let Err(error) = config.prepare_project_index(&index, indexed_slang) {
-            inner.fail(format!("cannot prepare the Slang index: {error}"), None);
-            return;
+        match config.prepare_project_index(&index, indexed_slang) {
+            Ok(true) => {
+                loose_lookup = crate::slang_project::loose_directory(&files).map(LooseLookup::new);
+            }
+            Ok(false) => {}
+            Err(error) => {
+                inner.fail(format!("cannot prepare the Slang index: {error}"), None);
+                return;
+            }
         }
     }
     let initial_document = config.initial_document.take();
@@ -921,7 +928,10 @@ async fn session_loop(
                 if !matches!(inner.lock_requests().get(&id), Some(RequestState::Pending)) {
                     continue;
                 }
-                let outcome = serve(&mut client, request, indexed_slang).await;
+                let lookup = loose_lookup.as_mut().filter(|_| {
+                    build_context.applied.is_none() && build_context.candidate.is_none()
+                });
+                let outcome = serve(&mut client, request, indexed_slang, lookup).await;
                 // The request's own budget is separate from transport health.
                 // Finish this ticket without retrying it or failing other tickets.
                 let error = outcome
@@ -1091,20 +1101,26 @@ impl LspConfig {
     pub fn with_project_index(mut self, files: &[PathBuf]) -> Result<Self> {
         match self.backend {
             LspBackend::Slang => self.pending_slang_index = Some(files.to_vec()),
-            LspBackend::Verible => self.prepare_project_index(files, true)?,
+            LspBackend::Verible => {
+                self.prepare_project_index(files, true)?;
+            }
         }
         Ok(self)
     }
 
-    fn prepare_project_index(&mut self, files: &[PathBuf], authoritative: bool) -> Result<()> {
+    fn prepare_project_index(&mut self, files: &[PathBuf], authoritative: bool) -> Result<bool> {
         let mut failure = anyhow!("no writable directory for the project index");
         for base in context_base_dirs() {
+            let mut live_discovery = false;
             let result = create_context_file_with(&base, "", |path, _| match self.backend {
                 LspBackend::Verible => create_private_file(
                     path,
                     &crate::filelist_text(files, &self.include_dirs, &self.defines),
                 ),
-                LspBackend::Slang => write_slang_project_index(path, files, self, authoritative),
+                LspBackend::Slang => {
+                    live_discovery = write_slang_project_index(path, files, self, authoritative)?;
+                    Ok(())
+                }
             });
             match result {
                 Ok(index) => {
@@ -1118,7 +1134,7 @@ impl LspConfig {
                         }
                     }
                     self.project_index = Some(Arc::new(index));
-                    return Ok(());
+                    return Ok(live_discovery);
                 }
                 Err(error) => failure = error,
             }
@@ -1132,7 +1148,7 @@ fn write_slang_project_index(
     files: &[PathBuf],
     config: &LspConfig,
     authoritative: bool,
-) -> std::io::Result<()> {
+) -> std::io::Result<bool> {
     let root = context
         .parent()
         .ok_or_else(|| std::io::Error::other("missing index directory"))?;
@@ -1509,10 +1525,81 @@ async fn apply_buffer_change(
     Ok(bytes)
 }
 
+struct LooseLookup {
+    directory: PathBuf,
+    recent: VecDeque<RecentLookup>,
+}
+
+#[derive(PartialEq)]
+struct RecentLookup {
+    uri: Url,
+    version: i32,
+    restart: u32,
+    name: String,
+}
+
+impl LooseLookup {
+    fn new(directory: &Path) -> Self {
+        Self {
+            directory: directory.to_path_buf(),
+            recent: VecDeque::new(),
+        }
+    }
+
+    async fn retry_definition(
+        &mut self,
+        client: &mut LspClient,
+        file: &Path,
+        uri: &Url,
+        position: Position,
+    ) -> Result<Vec<Location>> {
+        use crate::slang_project::{adjacent_definitions, adjacent_reference_at};
+
+        if file.parent() != Some(self.directory.as_path()) {
+            return Ok(Vec::new());
+        }
+        let reference = client.inspect_document(uri, |document| {
+            adjacent_reference_at(&document.text, position)
+                .map(|name| (document.version, name.to_owned()))
+        })?;
+        let Some((version, name)) = reference.flatten() else {
+            return Ok(Vec::new());
+        };
+        let key = RecentLookup {
+            uri: uri.clone(),
+            version,
+            restart: client.restart_count(),
+            name,
+        };
+        if self.recent.contains(&key) {
+            return Ok(Vec::new());
+        }
+        const RECENT_LOOKUPS: usize = 64;
+        if self.recent.len() == RECENT_LOOKUPS {
+            self.recent.pop_front();
+        }
+        let paths = adjacent_definitions(&self.directory, &key.name, file);
+        self.recent.push_back(key);
+        let candidates: Vec<_> = paths
+            .iter()
+            .filter_map(|path| Url::from_file_path(path).ok())
+            .filter(|candidate| !client.is_open(candidate))
+            .collect();
+        if candidates.is_empty() {
+            return Ok(Vec::new());
+        }
+        // The pinned server updates these specific index entries before handling
+        // the next request. Open buffers and the current server configuration stay in place.
+        client.notify_indexed_files(candidates).await?;
+        client.definition(uri, position).await
+    }
+}
+
 async fn serve(
     client: &mut LspClient,
     request: SessionRequest,
     indexed_slang: bool,
+    loose_lookup: Option<&mut LooseLookup>,
 ) -> Result<SessionResponse> {
     let (file, line, character, new_name) = match &request {
         SessionRequest::Definition {
@@ -1554,9 +1641,15 @@ async fn serve(
     };
     let position = Position { line, character };
     match request {
-        SessionRequest::Definition { .. } => Ok(SessionResponse::Locations(
-            client.definition(&uri, position).await?,
-        )),
+        SessionRequest::Definition { .. } => {
+            let mut locations = client.definition(&uri, position).await?;
+            if let Some(lookup) = loose_lookup.filter(|_| locations.is_empty()) {
+                locations = lookup
+                    .retry_definition(client, &file, &uri, position)
+                    .await?;
+            }
+            Ok(SessionResponse::Locations(locations))
+        }
         SessionRequest::References { .. } => Ok(SessionResponse::Locations(
             client.references(&uri, position, true).await?,
         )),
@@ -1703,7 +1796,7 @@ fn document_uri(path: &Path) -> Result<Url> {
 
 async fn ensure_open(client: &mut LspClient, file: &Path) -> Result<Url> {
     let uri = document_uri(file)?;
-    if client.document(&uri)?.is_some() {
+    if client.inspect_document(&uri, |_| ())?.is_some() {
         return Ok(uri);
     }
     let text = std::fs::read_to_string(file)

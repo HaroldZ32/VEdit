@@ -15,8 +15,8 @@ use anyhow::{anyhow, bail, Context, Result};
 use async_lsp::router::Router;
 use async_lsp::{AnyNotification, AnyRequest, ErrorCode, MainLoop, ResponseError, ServerSocket};
 use lsp_types::notification::{
-    DidChangeTextDocument, DidCloseTextDocument, DidOpenTextDocument, DidSaveTextDocument, Exit,
-    LogMessage, PublishDiagnostics, ShowMessage,
+    DidChangeTextDocument, DidChangeWatchedFiles, DidCloseTextDocument, DidOpenTextDocument,
+    DidSaveTextDocument, Exit, LogMessage, PublishDiagnostics, ShowMessage,
 };
 use lsp_types::request::{
     CodeActionRequest, DocumentHighlightRequest, DocumentSymbolRequest, ExecuteCommand, Formatting,
@@ -24,15 +24,15 @@ use lsp_types::request::{
 };
 use lsp_types::{
     ClientCapabilities, ClientInfo, CodeActionOrCommand, CodeActionParams,
-    DidChangeTextDocumentParams, DidCloseTextDocumentParams, DidOpenTextDocumentParams,
-    DidSaveTextDocumentParams, DocumentFormattingParams, DocumentHighlightParams,
-    DocumentRangeFormattingParams, DocumentSymbolParams, DocumentSymbolResponse, FormattingOptions,
-    GotoDefinitionParams, GotoDefinitionResponse, Hover, HoverParams, InitializeParams,
-    InitializeResult, InitializedParams, Location, LogMessageParams, Position,
-    PublishDiagnosticsParams, ReferenceParams, RenameParams, ServerCapabilities, ShowMessageParams,
-    SignatureHelp, SignatureHelpParams, TextDocumentContentChangeEvent, TextDocumentIdentifier,
-    TextDocumentItem, TextDocumentPositionParams, TextEdit, Url, VersionedTextDocumentIdentifier,
-    WorkspaceEdit,
+    DidChangeTextDocumentParams, DidChangeWatchedFilesParams, DidCloseTextDocumentParams,
+    DidOpenTextDocumentParams, DidSaveTextDocumentParams, DocumentFormattingParams,
+    DocumentHighlightParams, DocumentRangeFormattingParams, DocumentSymbolParams,
+    DocumentSymbolResponse, FileChangeType, FileEvent, FormattingOptions, GotoDefinitionParams,
+    GotoDefinitionResponse, Hover, HoverParams, InitializeParams, InitializeResult,
+    InitializedParams, Location, LogMessageParams, Position, PublishDiagnosticsParams,
+    ReferenceParams, RenameParams, ServerCapabilities, ShowMessageParams, SignatureHelp,
+    SignatureHelpParams, TextDocumentContentChangeEvent, TextDocumentIdentifier, TextDocumentItem,
+    TextDocumentPositionParams, TextEdit, Url, VersionedTextDocumentIdentifier, WorkspaceEdit,
 };
 use serde_json::Value;
 use tokio::process::{Child, Command};
@@ -367,6 +367,20 @@ impl LspClient {
             .map_err(|error| anyhow!("didSave failed: {error}"))
     }
 
+    pub(crate) async fn notify_indexed_files(&mut self, files: Vec<Url>) -> Result<()> {
+        let server = self.ensure_session().await?;
+        let changes = files
+            .into_iter()
+            .map(|uri| FileEvent {
+                uri,
+                typ: FileChangeType::CHANGED,
+            })
+            .collect();
+        server
+            .notify::<DidChangeWatchedFiles>(DidChangeWatchedFilesParams { changes })
+            .map_err(|error| anyhow!("didChangeWatchedFiles failed: {error}"))
+    }
+
     /// Close a tracked document (`textDocument/didClose`).
     pub async fn close_document(&mut self, uri: &Url) -> Result<()> {
         let server = self.ensure_session().await?;
@@ -386,6 +400,14 @@ impl LspClient {
     /// A tracked document snapshot (text + version).
     pub fn document(&self, uri: &Url) -> Result<Option<OpenDocument>> {
         self.documents.get(uri)
+    }
+
+    pub(crate) fn inspect_document<T>(
+        &self,
+        uri: &Url,
+        inspect: impl FnOnce(&OpenDocument) -> T,
+    ) -> Result<Option<T>> {
+        self.documents.inspect(uri, inspect)
     }
 
     /// `textDocument/definition`, normalised to concrete locations.

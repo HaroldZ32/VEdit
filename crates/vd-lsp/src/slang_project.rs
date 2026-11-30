@@ -17,17 +17,18 @@ const ACTIVE_BYTES: u64 = 256 * 1024;
 const TOTAL_ACTIVE_BYTES: u64 = 1024 * 1024;
 const CANDIDATE_BYTES: u64 = 16 * 1024;
 
+pub(crate) fn loose_directory(files: &[PathBuf]) -> Option<&Path> {
+    let directory = files.first()?.parent().filter(|path| path.is_absolute())?;
+    files
+        .iter()
+        .all(|path| path.parent() == Some(directory))
+        .then_some(directory)
+}
+
 pub(crate) fn loose_index_files(files: &[PathBuf]) -> Vec<PathBuf> {
-    let Some(directory) = files
-        .first()
-        .and_then(|file| file.parent())
-        .filter(|path| path.is_absolute())
-    else {
+    let Some(directory) = loose_directory(files) else {
         return files.to_vec();
     };
-    if files.iter().any(|path| path.parent() != Some(directory)) {
-        return files.to_vec();
-    }
     let mut nearby = files.to_vec();
     let count = files.len().min(MAX_LOOSE_SOURCE_FILES);
     let bytes_per_file = ACTIVE_BYTES.min(TOTAL_ACTIVE_BYTES / count as u64);
@@ -41,31 +42,59 @@ pub(crate) fn loose_index_files(files: &[PathBuf]) -> Vec<PathBuf> {
     }
     let mut unmatched = BTreeSet::new();
     for name in &names {
-        let mut matched = false;
-        for ext in LOOSE_EXTENSIONS {
-            let path = directory.join(format!("{name}.{ext}"));
-            if defines_any(&path, |candidate| candidate == name) {
-                nearby.push(path);
-                matched = true;
-            }
-        }
-        if !matched {
+        let before = nearby.len();
+        nearby.extend(conventional_candidates(directory, name));
+        if nearby.len() == before {
             unmatched.insert(name.as_str());
         }
     }
     // A small directory can also contain definitions in differently named files.
     if !unmatched.is_empty() {
-        nearby.extend(mismatched_filenames(directory, files, &unmatched));
+        nearby.extend(mismatched_filenames(directory, &unmatched, |path| {
+            !files.iter().any(|file| file == path)
+        }));
     }
     nearby.sort_unstable();
     nearby.dedup();
     nearby
 }
 
+pub(crate) fn adjacent_reference_at(text: &str, position: lsp_types::Position) -> Option<&str> {
+    let length = text.floor_char_boundary(ACTIVE_BYTES as usize);
+    let text = &text[..length];
+    let offset = crate::position::position_to_byte(text, position).ok()?;
+    // The scanner returns slices of this exact buffer, so their addresses
+    // identify the occurrence even when the same name appears several times.
+    let caret = text.as_ptr().addr() + offset;
+    visit_referenced_names(text, |name| {
+        let start = name.as_ptr().addr();
+        (start..start + name.len()).contains(&caret)
+    })
+}
+
+pub(crate) fn adjacent_definitions(directory: &Path, name: &str, active: &Path) -> Vec<PathBuf> {
+    let mut candidates: Vec<_> = conventional_candidates(directory, name).collect();
+    if candidates.is_empty() {
+        candidates =
+            mismatched_filenames(directory, &BTreeSet::from([name]), |path| path != active);
+    }
+    candidates
+}
+
+fn conventional_candidates<'a>(
+    directory: &'a Path,
+    name: &'a str,
+) -> impl Iterator<Item = PathBuf> + 'a {
+    LOOSE_EXTENSIONS.into_iter().filter_map(move |extension| {
+        let path = directory.join(format!("{name}.{extension}"));
+        defines_any(&path, |candidate| candidate == name).then_some(path)
+    })
+}
+
 fn mismatched_filenames(
     directory: &Path,
-    active: &[PathBuf],
     names: &BTreeSet<&str>,
+    eligible: impl Fn(&Path) -> bool,
 ) -> Vec<PathBuf> {
     let Ok(entries) = std::fs::read_dir(directory) else {
         return Vec::new();
@@ -79,7 +108,7 @@ fn mismatched_filenames(
         .filter_map(Result::ok)
         .map(|entry| entry.path())
         .filter(|path| {
-            !active.contains(path)
+            eligible(path)
                 && path
                     .extension()
                     .and_then(|value| value.to_str())
@@ -122,13 +151,23 @@ fn read_prefix(path: &Path, limit: u64) -> io::Result<Vec<u8>> {
 }
 
 fn collect_referenced_names(text: &str, names: &mut BTreeSet<String>, limit: usize) {
+    visit_referenced_names(text, |name| {
+        names.insert(name.to_owned());
+        names.len() >= limit
+    });
+}
+
+fn visit_referenced_names<'a>(
+    text: &'a str,
+    mut visit: impl FnMut(&'a str) -> bool,
+) -> Option<&'a str> {
     let mut previous: Option<&str> = None;
     let mut tokens = loose_tokens(text).peekable();
     while let Some(token) = tokens.next() {
         match token {
             "::" => {
-                if let Some(name) = previous.take() {
-                    names.insert(name.to_owned());
+                if let Some(name) = previous.take().filter(|name| visit(name)) {
+                    return Some(name);
                 }
             }
             "#" if previous.is_some() && tokens.next_if_eq(&"(").is_some() => {
@@ -139,18 +178,16 @@ fn collect_referenced_names(text: &str, names: &mut BTreeSet<String>, limit: usi
                     while tokens.next_if_eq(&"[").is_some() {
                         skip_delimited(&mut tokens, "[", "]");
                     }
-                    if tokens.peek() == Some(&"(") {
-                        names.insert(name.to_owned());
+                    if tokens.peek() == Some(&"(") && visit(name) {
+                        return Some(name);
                     }
                 }
                 previous = Some(token);
             }
             _ => previous = None,
         }
-        if names.len() >= limit {
-            break;
-        }
     }
+    None
 }
 
 fn skip_delimited<'a>(tokens: &mut impl Iterator<Item = &'a str>, open: &str, close: &str) {
@@ -224,7 +261,7 @@ pub(crate) fn write_layers(
     patterns: Vec<String>,
     override_flags: &str,
     authoritative: bool,
-) -> io::Result<()> {
+) -> io::Result<bool> {
     let workspace_settings = workspace.join(".slang");
     let home = environment
         .get("HOME")
@@ -273,7 +310,7 @@ pub(crate) fn write_layers(
         }
         layer.insert("flags".to_string(), Value::String(flags));
     }
-    if authoritative {
+    let live_discovery = if authoritative {
         for layer in [&mut shared, &mut user, &mut local] {
             for key in [
                 "index",
@@ -288,17 +325,19 @@ pub(crate) fn write_layers(
         }
         shared.insert("index".to_string(), serde_json::json!([{"dirs": []}]));
         shared.insert("indexGlobs".to_string(), serde_json::json!(patterns));
+        false
     } else {
         prepare_loose_layers(
             [&mut shared, &mut user, &mut local],
             workspace,
             &mut compiler,
             patterns,
-        )?;
-    }
+        )?
+    };
     write_layer(&private_settings.join("server.json"), shared)?;
     write_layer(&private_home.join("server.json"), user)?;
-    write_layer(&private_settings.join("local/server.json"), local)
+    write_layer(&private_settings.join("local/server.json"), local)?;
+    Ok(live_discovery)
 }
 
 fn prepare_loose_layers(
@@ -306,34 +345,41 @@ fn prepare_loose_layers(
     workspace: &Path,
     compiler: &mut CompilerFlags<'_>,
     patterns: Vec<String>,
-) -> io::Result<()> {
+) -> io::Result<bool> {
     let build_relative = layers
         .iter()
         .rev()
         .find_map(|layer| layer.get("buildRelativePaths"))
         .and_then(Value::as_bool)
         .unwrap_or(false);
-    if let Some(Value::String(path)) = layers
+    let build = layers
         .iter_mut()
         .rev()
-        .find_map(|layer| layer.get_mut("build"))
-    {
+        .find_map(|layer| layer.get_mut("build"));
+    let native_build = if let Some(Value::String(path)) = build {
         *path = compiler
             .rebase_build_file(path, build_relative)?
             .to_string_lossy()
             .into_owned();
-    }
-    if let Some(pattern) = layers
+        true
+    } else {
+        false
+    };
+    let pattern = layers
         .iter_mut()
         .rev()
-        .find_map(|layer| layer.get_mut("buildPattern"))
-    {
-        if let Value::String(path) = pattern {
+        .find_map(|layer| layer.get_mut("buildPattern"));
+    let native_pattern = match pattern {
+        Some(Value::String(path)) => {
             rebase_path(path, workspace);
+            true
         }
-    } else {
-        layers[0].insert("buildPattern".to_owned(), Value::Null);
-    }
+        Some(_) => false,
+        None => {
+            layers[0].insert("buildPattern".to_owned(), Value::Null);
+            false
+        }
+    };
 
     // Slang's legacy globs take precedence over directory-based indexing.
     // Supply exact fallback paths only when neither native mode selected roots.
@@ -387,7 +433,8 @@ fn prepare_loose_layers(
     if let Value::Array(entries) = index {
         entries.push(serde_json::json!({"dirs": []}));
     }
-    Ok(())
+    let native_builds = layers.iter().any(|layer| nonempty(layer, "builds"));
+    Ok(!(legacy || legacy_exclusions || modern || native_build || native_pattern || native_builds))
 }
 
 fn rebase_path(path: &mut String, workspace: &Path) {
