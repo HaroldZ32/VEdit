@@ -23,3 +23,8 @@ See [selected command output and binary SHA-256 hashes](preparation.log). The bu
 The first Rust ABI run had one failure with executables in temporary storage and no Slang fallback available. Its isolated control also failed. `VEDIT_SLANG` set to the SHA-256-checked `build/slang/out/slang` supplied the fallback and the same test passed. This is the existing fixture's expected resolution path after its deliberate explicit-path miss.
 
 The [release notes](../../docs/releases/0.5.1.md) cover the changes in PRs #28–#30, the ABI 3 header requirement for revision-detail consumers, and the three Linux x86_64 package names. Local preparation checks cover source and the selected build targets. The release PR and annotated tag each trigger full CI and package checks. Public package verification uses the published assets and matching `SHA256SUMS`.
+
+## Hosted verification
+
+- [PR certification and merge-test package hashes](pr-certification.md)
+- [Tag publication, public hashes and rendered homepage](publication.md)
