@@ -11,7 +11,7 @@
 
 ## 1. 前提
 
-- **Docker**（daemon 可用即可；rootless 也可，`scripts/lib.sh` 有说明）。
+- **Docker**（daemon 可用即可，rootless 设置见 `scripts/lib.sh`）。在宿主运行发布版本命令和文档门禁需要 Python 3.11 或更新版本。
 - 宿主操作系统不限（macOS/Linux 均可），真正的构建发生在**摘要固定**的镜像里：
   Qt6 交付物用 **Ubuntu 26.04** 镜像（§12.1），旧 GTK3 线用
   `docker.m.daocloud.io/library/centos:7`（§2.1）。
@@ -184,9 +184,9 @@ Actions 从对应构建任务取得 F2、Qt6 和预热的 Scala 输入。它在�
 隔离边界，并验证实际包的解包与启动。按[打包说明](../packaging/runtime/README.md)检查交付字节，暂存 AppDir
 是构建中间产物。如需复查用户安装命令，见[用户手册](USER_GUIDE.md#附录-a-产物形态与安装)。
 
-**版本号**为 **0.5.0**。`Cargo.toml` 的工作区版本必须与 `Cargo.lock`、根目录和终端的 CMake 项目版本、
+**版本号**为 **0.5.1**。`Cargo.toml` 的工作区版本必须与 `Cargo.lock`、根目录和终端的 CMake 项目版本、
 应用和窗口冒烟程序的版本一致。打包从工作区版本派生文件名和桌面文件的 `X-AppImage-Version`。
-应用的 About 与 `--version` 应显示同一版本。
+从源码运行 `target/qt6-build/src/app/vedit-app --version`，或解包后运行 `./AppRun --version`。两者都应显示 `vedit-app 0.5.1`，与 `Help → About VEdit` 中的版本一致。主窗口标题显示 `VEdit` 和当前文件或工作区。
 
 ### 7.2 旧版 GTK 产物（不是 Qt 交付物）
 

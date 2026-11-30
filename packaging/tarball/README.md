@@ -1,4 +1,6 @@
-# T25 — tar.gz directory package + self-extracting `.run`
+# Legacy GTK tar.gz and self-extracting `.run` (T25)
+
+For the current Qt packages, see the [Qt packaging pipeline](../runtime/README.md).
 
 Cell `cell-20261030T020634155Z`, board task **T25** (split key T12), frozen contract
 `.mpd/cellwork/cell-20261030T020634155Z/contracts/T12.md`, owner Junior Engineer, verifier

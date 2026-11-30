@@ -1,7 +1,8 @@
 # Backend capability matrix (T11 / AC-1.3)
 
-Two language-server backends and two CLI lint engines can be selected at runtime
-(Tools page → `settings.toml` → live switch, no application restart). This page is
+Verilog and SystemVerilog offer two language-server backends and two CLI lint
+engines. Select them on the Tools page or in `settings.toml`. Changes are read
+while VEdit is running. This page is
 the human-readable counterpart of the C ABI table
 (`vd_lsp_backend_capabilities(backend)` / `vd_lsp_session_capabilities(session)`);
 the UI **reads that table** and never keeps a second copy of these values.
@@ -46,7 +47,7 @@ the UI **reads that table** and never keeps a second copy of these values.
 | inlayHint | **no** | yes | same as hover |
 | codeAction | **yes** | yes | enabled — verible advertises `codeActionProvider: true` (live, T50) |
 | callHierarchy | **no** | yes | informational, **NOT a gated action**: there is no `callHierarchy` row in the 13-row ABI table, so no menu item is enabled or greyed by it (T50 checked this against the `CAP-ROW` dump) |
-| signatureHelp | **no** | **no** | **not gated by this table** — the editor synthesises it locally (T16); absent, not broken, until the synthesiser is in the build |
+| signatureHelp | **no** | **no** | The Qt editor synthesises signature help locally. The selected server's advertisement does not control this feature. |
 | executeCommand | — | yes | informational (no gate row either; slang's command list is its own UI surface) |
 
 The two backends are mirror images: verible is the formatting/symbol side, slang
@@ -83,12 +84,18 @@ wins over the measured one — no recompilation, no hardcoded list.
 
 | path | engine | selection | endpoint |
 |---|---|---|---|
-| live diagnostics of an open file (outline, jumps, diagnostics) | LSP server | `tools.lsp_backend` = `verible` \| `slang` | `vd_lsp_session_start_v2(backend, …)` |
-| project-wide batch lint | CLI linter | `tools.lint_engine` = `slang` \| `verible` | `vd_deeplint_lint_v2(engine, …)` / `vd_deeplint_batch_start` |
+| automatic diagnostics for the active file | LSP server | `tools.lsp_backend` = `verible` \| `slang` | `vd_lsp_session_start_v2(backend, …)` |
+| manual `Project → Lint Project` | CLI linter | `tools.lint_engine` = `slang` \| `verible` | `vd_deeplint_lint_v2(engine, …)` / `vd_deeplint_batch_start` |
 
-The two selections are independent and take effect independently: changing one
-must not silently change the other. De-duplication between the streams uses
-`vd_diagnostic_key` (origin LSP / CLI / both), never string comparison in the UI.
+The engines have independent settings. `Outline` shows the current file's live diagnostics. An imported filelist supplies the direct child definitions and is required for the manual project pass, which reports to the `Project LINT` dock. An idle or failed LSP session reports its status. Once it recovers, analysis resumes with the current unsaved buffer. [User guide](USER_GUIDE.md#6-诊断lint悬浮修复与文件状态点) · [Recovery checks](../evidence/diagnostics-recovery/qt/README.md).
+
+## Signal tracing and SVN comparisons
+
+| Surface | Shipped behavior | Evidence |
+|---|---|---|
+| Signal tracing | Driver/load navigation streams Slang output from a saved design and reuses the elaboration for subsequent requests. Retained AST data and the expanded graph have separate 256 MiB budgets. The chain display is capped at 32 levels and 512 rows. | [Large and ordinary designs](../evidence/trace-lint-svn/verification/README.md) |
+| SVN working tree | Double-click opens read-only `BASE` beside the live working buffer in the editor. A missing side is empty for an addition or deletion. | [Native working-tree comparison](../evidence/trace-lint-svn/verification/README.md) |
+| SVN Project History | A sibling tab lists changed paths for a selected revision and opens read-only comparisons, including additions, deletions and copy ancestry. Scoped history and revision snapshots work with the tested SVN 1.7.14 client without `--show-item`. | [Project history and client compatibility](../evidence/trace-lint-svn/verification/README.md) |
 
 ## Parameter echo (AC-2.5)
 
