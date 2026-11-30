@@ -34,3 +34,38 @@ The build exited 0 and exported `vedit-qt6-build:ubuntu-snapshot-agent37` as ima
 The offline `apt-get check` and `dpkg --audit` passed. `cmp` reported equality with the original local image `sha256:809c8072ac65be85a15bfc010400f1a0b2cffa10966cfebd4e7dcd0b418360c1` for `build-image.txt`, `qt6-locked-packages.txt`, and the full 742-row `package-snapshot.txt`. The package snapshot SHA-256 is `ffadb786cc038139744380a176a4733ae8933e6ae5e5b3eddeb681988f36923b`. The audit exited 0.
 
 Raw logs are `image-build-isolated.log` and `audit-image.log` in `.mpd/release-0.5.1-runtime/ubuntu-snapshot-fix/`. These checks cover the build image and its package inputs. Application compilation and hosted revalidation are separate checks.
+
+## Hosted metadata failures and the reduced Qt6 source set
+
+APT exited 100 during the first strict metadata update in both hosted attempts at release revision `5db8654b9cc55db2546d84054b3955a46e70cc0c`. Each path below is relative to the pinned snapshot base. The raw logs are `.mpd/release-0.5.1-runtime/pr-46355429200-qt-a{1,2}/qt/image-build.log`. [GitHub Actions run 46355429200](https://github.com/HaroldZ32/VEdit/actions/runs/46355429200)
+
+| Attempt | Terminal path | HTTP result | Raw log line |
+| --- | --- | --- | --- |
+| 1 | `dists/resolute-security/multiverse/binary-amd64/Packages` | 502 | 98 |
+| 1 | `dists/resolute-backports/universe/binary-amd64/Packages` | 404 | 99 |
+| 2 | `dists/resolute-security/restricted/binary-amd64/Packages` | 404 | 72 |
+
+The Qt6 stage now requests `main` and `universe` from `resolute`, `resolute-updates` and `resolute-security`. It clears inherited APT lists before the first update. Both CA phases use complete `APT::Update::Error-Mode=any` updates with at most three attempts, waiting 15 and then 45 seconds after a failure. APT keeps its authenticated lists between attempts. The snapshot `20261101T000000Z` supplies all signed metadata through the base image’s Ubuntu archive keyring. The live archive’s first-priority entry is still `type:deb`. The project lock still requires the same package versions and SHA-256 values.
+
+Two clean local runs with the reduced sources passed both metadata updates and all 22 locked downloads. The dependency fetch then hit 16 temporary snapshot `.deb` errors in the first run and one connection failure for `libexpat1-dev` in the second. Independent direct GETs from the same snapshot fetched all 16 exact payloads and matched the sizes and SHA-256 values from the signed index. The final recipe applies the same bounded retry to the dependency download phase, which preserves completed downloads. APT then installs once with `--no-download` using the identical package arguments. The earlier build logs are `image-build-first-attempt.log` and `image-build-second-attempt.log` in `.mpd/release-0.5.1-runtime/ubuntu-metadata-agent42/`. The direct GET results are in `.mpd/release-0.5.1-runtime/ubuntu-fallback-agent43/evidence/pool-get.tsv`.
+
+### Clean image and package comparison
+
+From the repository root, the build used this command and the candidate Dockerfile later confirmed byte-for-byte identical to the tracked file.
+
+```sh
+scratch="$PWD/.mpd/release-0.5.1-runtime/ubuntu-metadata-agent42"
+export DOCKER_CONFIG="$scratch/docker-config"
+docker build --no-cache --progress=plain --target qt6-build \
+  --build-arg VEDIT_QT6_BASE_IMAGE=docker.m.daocloud.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c \
+  -f "$scratch/Dockerfile.build" \
+  -t vedit-qt6-build:ubuntu-metadata-agent42 scripts/docker
+```
+
+- The build exited 0 and exported Linux/amd64 image `sha256:7aacbbe268565c14fe417ea07bf213acaba4b40cafc348a6262eee9912340d3d`. Both strict updates and the dependency download passed on their first attempts. The first update fetched three `InRelease` files and all six amd64 package indexes from the pinned snapshot. The second hit all three `InRelease` files after CA installation with normal TLS. The configured index targets and actual fetch log contain none of the three previously failing paths.
+- The build logged 656 package downloads from the archive and 21 from the pinned snapshot across CA bootstrap, locked downloads and dependency acquisition. The dependency phase fetched 378 MB and installed 653 packages. All 22 locked hashes passed in the build, and all 22 installed versions matched the project lock in the offline audit.
+- The offline image audit exited 0. `apt-get check` passed and `dpkg --audit` was empty. Independently querying dpkg on the new image and on both prior images gave the same 742 installed `NAME=VERSION` rows. The sorted inventory SHA-256 is `cc79926c0ca53ba871aeb912c6a2ce65603c3d70d9ae197a77d7d5729d42e0e4`. The embedded manifest including architectures is byte-identical across all three images and has SHA-256 `ffadb786cc038139744380a176a4733ae8933e6ae5e5b3eddeb681988f36923b`. `build-image.txt`, the project lock and the base image’s keyring also passed byte comparisons.
+- A disposable container ran the actual APT retry helper with the Ubuntu keyring and signed snapshot fixtures. Restoring a missing security index recovered on attempt two while the successful updates index stayed byte-identical. Tampering with `InRelease` produced `BADSIG` and returned APT exit 100 after attempt three even with older authenticated lists present. In a separate missing `.deb` case, APT kept a completed archive, recovered on attempt two and installed only after acquisition succeeded. The probe replaced waits with deterministic fault transitions and exited 0.
+- `git diff --check`, `docker build --check --target qt6-build -f scripts/docker/Dockerfile.build scripts/docker` and `bash build/gates/docs.sh` exited 0. Docker reported `Check complete, no warnings found.` The docs gate reported `[docs] PASS: current release references match 0.5.1`.
+
+The build, audit and retry logs are `image-build.log`, `audit-image.log` and `retry-probe.log` under `.mpd/release-0.5.1-runtime/ubuntu-metadata-agent42/`. The verified image is local. Hosted revalidation and application compilation were outside this check.
