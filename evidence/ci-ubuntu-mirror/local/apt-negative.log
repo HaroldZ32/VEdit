@@ -1,0 +1,63 @@
+apt 3.2.0 (amd64)
+Get:1 file:/etc/apt/vedit-ubuntu-mirrors.txt Mirrorlist [215 B]
+Get:2 file:/tmp/vedit-apt-negative/nov1 resolute-updates InRelease [137 kB]
+Get:2 file:/tmp/vedit-apt-negative/nov1 resolute-updates InRelease [137 kB]
+Err:3 file:/tmp/vedit-apt-negative/nov1 resolute-updates/main amd64 Packages
+  File not found - /tmp/vedit-apt-negative/nov1/dists/resolute-updates/main/binary-amd64/Packages.gz (2: No such file or directory)
+Get:3 file:/tmp/vedit-apt-negative/nov1 resolute-updates/main amd64 Packages [803 kB]
+Reading package lists...
+Get:1 file:/etc/apt/vedit-ubuntu-mirrors.txt Mirrorlist [215 B]
+Ign:2 file:/tmp/vedit-apt-negative/azure resolute-updates/main amd64 libc6 amd64 2.43-2ubuntu2.4
+Ign:2 file:/tmp/vedit-apt-negative/azure resolute-updates/main amd64 libc6 amd64 2.43-2ubuntu2.4
+Ign:2 file:/tmp/vedit-apt-negative/azure resolute-updates/main amd64 libc6 amd64 2.43-2ubuntu2.4
+Get:2 file:/tmp/vedit-apt-negative/azure resolute-updates/main amd64 libc6 amd64 2.43-2ubuntu2.4 [2104 kB]
+libc6_2.43-2ubuntu2.4_amd64.deb: OK
+Get:1 file:/etc/apt/vedit-ubuntu-mirrors.txt Mirrorlist [215 B]
+Ign:2 file:/tmp/vedit-apt-negative/azure resolute-updates/main amd64 libc6 amd64 2.43-2ubuntu2.4
+Ign:2 file:/tmp/vedit-apt-negative/azure resolute-updates/main amd64 libc6 amd64 2.43-2ubuntu2.4
+Ign:2 file:/tmp/vedit-apt-negative/azure resolute-updates/main amd64 libc6 amd64 2.43-2ubuntu2.4
+Get:2 file:/tmp/vedit-apt-negative/azure resolute-updates/main amd64 libc6 amd64 2.43-2ubuntu2.4 [2104 kB]
+Err:2 file:/tmp/vedit-apt-negative/azure resolute-updates/main amd64 libc6 amd64 2.43-2ubuntu2.4
+  File not found - /tmp/vedit-apt-negative/azure/pool/main/g/glibc/libc6_2.43-2ubuntu2.4_amd64.deb (2: No such file or directory)
+  File not found - /tmp/vedit-apt-negative/archive/pool/main/g/glibc/libc6_2.43-2ubuntu2.4_amd64.deb (2: No such file or directory)
+  File not found - /tmp/vedit-apt-negative/nov1/pool/main/g/glibc/libc6_2.43-2ubuntu2.4_amd64.deb (2: No such file or directory)
+  Hash Sum mismatch
+  Hashes of expected file:
+   - SHA512:e27873bec6e0a7914834eac85748c31a360b44b0f0e971a7cd70439c2f9804e737f8f6113f15bb7f523d7a5d4a336173b43a5e22d804c440c8a11a5530bc6696
+   - SHA256:a613b457f3ff9c84ebd28af8a05afdec22605ad9aed87c71e3a6ae5170aeb9ca
+   - SHA1:b22914003438a0913ed86890728596acc795785b [weak]
+   - MD5Sum:ea5bea0d992893364df2bd68322e990a [weak]
+   - Filesize:2104056 [weak]
+  Hashes of received file:
+   - SHA512:b547ba71e53001cb19bc748162b6849d1fe58a6fd786288769aad8721b78e28428a14fc782195936c3cd016411ae98967559390bf1ee2006d2b1f589f75cf711
+   - SHA256:bc581c2203ba325e44aa00f68e83d2ad7b8a5cd9a21b5ecd77544de4338ae225
+   - SHA1:75b2a24428bf3f33c88a99fac6a36a3c34ae5491 [weak]
+   - MD5Sum:2613fbe88ea2774badcb418bbfa2ad5f [weak]
+   - Filesize:2104056 [weak]
+  Last modification reported: Mon, 30 Nov 2026 13:04:19 +0000
+E: Failed to fetch file:/tmp/vedit-apt-negative/nov2/pool/main/g/glibc/libc6_2.43-2ubuntu2.4_amd64.deb  Hash Sum mismatch
+   Hashes of expected file:
+    - SHA512:e27873bec6e0a7914834eac85748c31a360b44b0f0e971a7cd70439c2f9804e737f8f6113f15bb7f523d7a5d4a336173b43a5e22d804c440c8a11a5530bc6696
+    - SHA256:a613b457f3ff9c84ebd28af8a05afdec22605ad9aed87c71e3a6ae5170aeb9ca
+    - SHA1:b22914003438a0913ed86890728596acc795785b [weak]
+    - MD5Sum:ea5bea0d992893364df2bd68322e990a [weak]
+    - Filesize:2104056 [weak]
+   Hashes of received file:
+    - SHA512:b547ba71e53001cb19bc748162b6849d1fe58a6fd786288769aad8721b78e28428a14fc782195936c3cd016411ae98967559390bf1ee2006d2b1f589f75cf711
+    - SHA256:bc581c2203ba325e44aa00f68e83d2ad7b8a5cd9a21b5ecd77544de4338ae225
+    - SHA1:75b2a24428bf3f33c88a99fac6a36a3c34ae5491 [weak]
+    - MD5Sum:2613fbe88ea2774badcb418bbfa2ad5f [weak]
+    - Filesize:2104056 [weak]
+   Last modification reported: Mon, 30 Nov 2026 13:04:19 +0000
+same_size_corrupt_payload_exit=100
+Get:1 file:/etc/apt/vedit-ubuntu-mirrors.txt Mirrorlist [215 B]
+Get:2 file:/tmp/vedit-apt-negative/nov1 resolute-updates InRelease [137 kB]
+Get:2 file:/tmp/vedit-apt-negative/nov1 resolute-updates InRelease [137 kB]
+Err:2 file:/tmp/vedit-apt-negative/nov1 resolute-updates InRelease
+  The following signatures were invalid: BADSIG 871920D1991BC93C Ubuntu Archive Automatic Signing Key (2018) <ftpmaster@ubuntu.com>
+Reading package lists...
+W: OpenPGP signature verification failed: file:/tmp/vedit-apt-negative/nov1 resolute-updates InRelease: The following signatures were invalid: BADSIG 871920D1991BC93C Ubuntu Archive Automatic Signing Key (2018) <ftpmaster@ubuntu.com>
+E: The repository 'mirror+file:/etc/apt/vedit-ubuntu-mirrors.txt resolute-updates InRelease' is not signed.
+tampered_snapshot_release_exit=100
+APT_TRUST_CONTROLS_PASS
+container_exit=0

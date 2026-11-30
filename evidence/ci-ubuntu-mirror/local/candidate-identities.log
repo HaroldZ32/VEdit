@@ -1,0 +1,7 @@
+tracked_context_commit=7c20d4fe7d42928c816dcd11684c987f47abfc32
+docker_check_exit=0
+diff_check_exit=0
+8e1d491d8cc791df9db2c50cb6ce2424665ac1934c658e6c61b28ba7ddb276e3  scripts/docker/Dockerfile.build
+cbfa9b427157ed2eed248668ca61681a64b1ee6a670d2387fd42c67f4916d3e6  scripts/docker/qt6-locked-packages.txt
+dbefdaafec02ae6db769d878c516f3e22d97cbebb29147d79c3b5fc6eb2c51ea  docs/BUILD.md
+docs_gate=ev-20261130T130259-3400f5 exit=0

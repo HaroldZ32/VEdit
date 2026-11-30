@@ -1,0 +1,99 @@
+T25 local Ubuntu mirror acceptance
+command=docker build --no-cache --progress=plain --target qt6-build -f scripts/docker/Dockerfile.build scripts/docker
+isolated_context=tracked context with the frozen pre-commit candidate Dockerfile
+tracked_context_commit=7c20d4fe7d42928c816dcd11684c987f47abfc32
+docker_check_exit=0
+diff_check_exit=0
+8e1d491d8cc791df9db2c50cb6ce2424665ac1934c658e6c61b28ba7ddb276e3  scripts/docker/Dockerfile.build
+cbfa9b427157ed2eed248668ca61681a64b1ee6a670d2387fd42c67f4916d3e6  scripts/docker/qt6-locked-packages.txt
+dbefdaafec02ae6db769d878c516f3e22d97cbebb29147d79c3b5fc6eb2c51ea  docs/BUILD.md
+docs_gate=ev-20261130T130259-3400f5 exit=0
+
+Docker syntax check
+Check complete, no warnings found.
+
+Real build Release and index requests
+#7 1.149 Get:2 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute InRelease [136 kB]
+#7 1.921 Get:3 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute-updates InRelease [137 kB]
+#7 2.382 Get:4 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute-security InRelease [137 kB]
+#7 2.817 Get:5 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute/universe amd64 Packages [20.1 MB]
+#7 4.375 Get:6 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute/main amd64 Packages [1874 kB]
+#7 4.628 Get:7 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute-updates/main amd64 Packages [991 kB]
+#7 4.808 Get:8 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute-updates/universe amd64 Packages [472 kB]
+#7 4.952 Get:9 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute-security/universe amd64 Packages [258 kB]
+#7 5.064 Get:10 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute-security/main amd64 Packages [746 kB]
+#7 32.97 Hit:2 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute InRelease
+#7 33.41 Hit:3 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute-updates InRelease
+#7 33.85 Hit:4 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute-security InRelease
+
+Real build Azure package hits and historical fallback
+#7 6.587 Get:2 https://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64 openssl amd64 3.5.5-1ubuntu3.7 [1243 kB]
+#7 6.941 Ign:3 https://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64 ca-certificates all 20260816ubuntu0.26.04.1
+#7 26.98 Ign:3 https://archive.ubuntu.com/ubuntu resolute-updates/main amd64 ca-certificates all 20260816ubuntu0.26.04.1
+#7 27.75 Get:3 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute-updates/main amd64 ca-certificates all 20260816ubuntu0.26.04.1 [138 kB]
+#7 37.00 Get:18 https://azure.archive.ubuntu.com/ubuntu resolute/universe amd64 qt6-base-dev amd64 6.10.2+dfsg-7 [2292 kB]
+#7 58.45 Get:22 https://snapshot.ubuntu.com/ubuntu/20261101T000000Z resolute-updates/main amd64 libc6 amd64 2.43-2ubuntu2.4 [2104 kB]
+#7 92.53 Get:475 https://azure.archive.ubuntu.com/ubuntu resolute/universe amd64 qt6-base-dev amd64 6.10.2+dfsg-7 [2292 kB]
+
+Real build project-locked package hashes
+#7 59.50 qt6-base-dev_6.10.2+dfsg-7_amd64.deb: OK
+#7 59.51 qt6-base-dev-tools_6.10.2+dfsg-7_amd64.deb: OK
+#7 59.51 qt6-declarative-dev_6.10.2+dfsg-3_amd64.deb: OK
+#7 59.52 qt6-speech-dev_6.10.2-1_amd64.deb: OK
+#7 59.52 extra-cmake-modules_6.24.0-0ubuntu1_amd64.deb: OK
+#7 59.53 libkf6config-dev_6.24.0-0ubuntu1_amd64.deb: OK
+#7 59.53 libkf6coreaddons-dev_6.24.0-0ubuntu1.1_amd64.deb: OK
+#7 59.54 libkf6parts-dev_6.24.0-0ubuntu1_amd64.deb: OK
+#7 59.55 libkf6syntaxhighlighting-dev_6.24.0-0ubuntu1_amd64.deb: OK
+#7 59.55 libkf6syntaxhighlighting-data_6.24.0-0ubuntu1_all.deb: OK
+#7 59.56 libkf6texteditor-dev_6.24.0-0ubuntu1_amd64.deb: OK
+#7 59.56 libkf6texteditor-data_6.24.0-0ubuntu1_all.deb: OK
+#7 59.57 libkf6texteditor-katepart_6.24.0-0ubuntu1_amd64.deb: OK
+#7 59.57 libkf6xmlgui-dev_6.24.0-0ubuntu1_amd64.deb: OK
+#7 59.58 libtree-sitter-dev_0.25.9-7_amd64.deb: OK
+#7 59.59 libc6_2.43-2ubuntu2.4_amd64.deb: OK
+#7 59.59 libstdc++6_16-20260322-1ubuntu1_amd64.deb: OK
+#7 59.60 libgcc-s1_16-20260322-1ubuntu1_amd64.deb: OK
+#7 59.61 libfuse2t64_2.9.9-9build1_amd64.deb: OK
+#7 59.62 cmake_4.2.3-2ubuntu2_amd64.deb: OK
+#7 59.62 ninja-build_1.13.2-1_amd64.deb: OK
+#7 59.63 g++-15_15.2.0-16ubuntu1_amd64.deb: OK
+locked_deb_hash_passes=22
+
+Trust control outcomes
+same_size_corrupt_payload_exit=100
+tampered_snapshot_release_exit=100
+APT_TRUST_CONTROLS_PASS
+container_exit=0
+
+Clean image result
+build_started=2026-11-30T13:02:28Z
+build_ended=2026-11-30T13:13:12Z
+docker_build_exit=0
+#7 471.8 Fetched 378 MB in 6min 50s (922 kB/s)
+sha256:21b17947963ee00e16e71fcdd20b4bbb051ab9ad28b988035b12262d8263790b linux/amd64
+sha256:d98f24f89eed8fbd82bf8487273b44d2f87089529d180dd9239576e1e96eb723 linux/amd64
+reference_match=package-snapshot.txt
+reference_match=build-image.txt
+reference_match=qt6-locked-packages.txt
+installed-versions.txt: OK
+package-snapshot.txt: OK
+exact_installed_package_rows=742
+Reading package lists...
+Building dependency tree...
+Reading state information...
+offline_apt_dpkg_audit=pass exact_locked_versions=22
+/usr/share/keyrings/ubuntu-archive-keyring.gpg: OK
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+https://azure.archive.ubuntu.com/ubuntu/	priority:1 type:deb
+https://archive.ubuntu.com/ubuntu/	priority:2 type:deb
+https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/	priority:3
+https://snapshot.ubuntu.com/ubuntu/20261102T000000Z/	priority:4 type:deb
+release_fetches=3 post_ca_release_hits=3 index_fetches=6 locked_deb_hashes=22
+payloads https://azure.archive.ubuntu.com/ubuntu 656
+payloads https://snapshot.ubuntu.com/ubuntu/20261101T000000Z 22
+CLEAN_QT_IMAGE_AUDIT_PASS
+ca-certificates=20260816ubuntu0.26.04.1
+libc6=2.43-2ubuntu2.4
+full_log_sha256=1f10aa9d95f03e57c4ba3d9d2160f5741d6bfe9432a0bcfab127e188e38b9c41

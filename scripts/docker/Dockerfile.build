@@ -41,18 +41,21 @@ FROM ${VEDIT_QT6_BASE_IMAGE} AS qt6-build
 # (the build context of this Dockerfile is scripts/docker/).
 COPY qt6-locked-packages.txt /opt/vedit/qt6-locked-packages.txt
 
-# Only the Nov 1 snapshot supplies signed APT metadata. Try the archive first
-# for .debs, followed by the Nov 1 and Nov 2 snapshots for historical payloads.
+# Only the Nov 1 snapshot supplies signed APT metadata. Try Ubuntu's Azure
+# mirror first for .debs, then the archive and the Nov 1 and Nov 2 snapshots.
 # During CA bootstrap the base's Ubuntu keyring and APT hashes authenticate the
 # indexes and packages while TLS peer verification is temporarily disabled.
 # The Qt toolchain resolves from main and universe in release, updates and security.
 # Preserve APT's authenticated lists between strict updates and its downloaded
 # archives between dependency fetch attempts. Run dpkg only after all downloads pass.
 RUN set -eux; \
-    printf '%s\tpriority:1 type:deb\n%s\tpriority:2\n%s\tpriority:3 type:deb\n' \
+    printf '%s\tpriority:1 type:deb\n%s\tpriority:2 type:deb\n%s\tpriority:3\n%s\tpriority:4 type:deb\n' \
+      https://azure.archive.ubuntu.com/ubuntu/ \
       https://archive.ubuntu.com/ubuntu/ \
       https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/ \
       https://snapshot.ubuntu.com/ubuntu/20261102T000000Z/ > /etc/apt/vedit-ubuntu-mirrors.txt; \
+    printf '[qt6] Ubuntu APT routes (in priority order)\n'; \
+    cat /etc/apt/vedit-ubuntu-mirrors.txt; \
     sed -i -E \
       -e 's~^URIs:.*~URIs: mirror+file:/etc/apt/vedit-ubuntu-mirrors.txt~' \
       -e 's/^Suites: resolute .*/Suites: resolute resolute-updates/' \
