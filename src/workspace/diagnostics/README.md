@@ -1,15 +1,13 @@
 # src/workspace/diagnostics — Verible LSP + SLANG diagnostics lane (T8)
 
-One **effective file set** (the project model's `.f` expansion) feeds two
-backends; the lane reports an observable reparse state while it does so.
+The project model's `.f` expansion supplies the project file set. Realtime and
+project-wide analysis use that set differently.
 
-- **LSP**: `crates/vd-ffi/src/lsp.rs` session exports (`vd_lsp_session_*`) over
-  the Rust client `crates/vd-lsp` (session facade added in
-  `crates/vd-lsp/src/session.rs`): initialize, `didOpen` for every file in the
-  set, diagnostics wait, definition / references / documentSymbol / rename /
-  formatting.
-- **SLANG**: `crates/vd-ffi/src/deeplint.rs` (`vd_deeplint_lint`/`poll`), one
-  run per file of the same set.
+- **Realtime LSP**: `crates/vd-ffi/src/lsp.rs` and `crates/vd-lsp` manage a
+  bounded session for open files and direct dependencies. `Outline` shows the
+  active file's diagnostics and document symbols.
+- **Project lint**: `crates/vd-ffi/src/deeplint.rs` runs the selected CLI lint
+  engine over the expanded file set when the user starts `Lint Project`.
 - **Controller**: `diagnostics_controller.*` — `setFileSet()` → `Reparsing`,
   `refresh()` → `Ready` / `Degraded` / `Failed`, with the A3c report
   (`fileSetReport()`) and the A3d snapshot (`session()`, `generation()`).
@@ -70,15 +68,16 @@ passing interaction.
 
 ## Toolchain discovery and missing-tool visibility (T82)
 
-The external tools are resolved with the delivery order **bundled > PATH > env**:
+The default discovery order is **bundled > local checkout > PATH > env**:
 
-- `bundled`: next to the product binary (`bin/` beside `vd-app`, plus the legacy
-  `lib/vedit/bin/` layout). The delivered AppDir installs
-  `bin/verible-verilog-{ls,lint,format}` and `bin/slang` (sha256 pinned).
+- `bundled`: The AppDir installs `bin/verible-verilog-{ls,lint,format}` and
+  `bin/slang` from SHA-256-checked inputs.
+- `local checkout`: A source build can use the artifacts from
+  `scripts/fetch-verible.sh` and `build/slang/build.sh`.
 - `PATH`: the user's shell PATH.
-- `env`: `VEDIT_VERIBLE_LS` / `VEDIT_SLANG` (explicit override, last).
+- `env`: `VEDIT_VERIBLE_LS` / `VEDIT_SLANG`, or their `_DIR` forms.
 
-The chosen source (`bundled` / `PATH` / `env:<name>`) and a `missing: [...]` list are
+The chosen source and a `missing: [...]` list are
 printed by `vedit-app --selfcheck` (`TOOLCHAIN ...`), appended to the shell diagnostic
 list (status bar) and shown in the outline/diagnostics panel when a tool is absent —
 including what is missing, what it disables and how to fix it.
@@ -93,10 +92,25 @@ vedit-toolchain-selftest --appdir <AppDir-with-tools-moved> --expect missing
 The `missing` case is also a ctest entry (`vedit-toolchain-missing-selftest`) so a clean
 build always asserts the explicit-failure path.
 
-## UX batch 2 (B3/B5): one authoritative diagnostics view, save-triggered lint
+## Current product diagnostics
 
-The plan is `.mpd/plans/ux-batch-2/00-plan.md` §B3/§B5 and the BINDING rulings
-§0.1 R2/R3. This lane is where they are implemented.
+The editor and `Outline` show automatic diagnostics for the active file. With an
+imported filelist, analysis can use the file's direct child definitions from that
+file set, including known definitions omitted by the selected top's elaboration.
+Rapid edits are coalesced before requesting diagnostics for the latest buffer.
+An idle or failed language server has an explicit status. On recovery, the
+session restores its build context and analyses the latest unsaved text.
+
+Choose `Project → Lint Project` to start a whole-project pass after importing a
+filelist. Results and per-file verdicts appear in the `Project LINT` dock and
+file status dots. Opening, switching, importing and saving files leave this pass
+manual. See the [user guide](../../../docs/USER_GUIDE.md#6-诊断lint悬浮修复与文件状态点).
+
+## Historical UX batch 2 (B3/B5)
+
+The merged presentation and save-triggered policy described by R2, R3 and item
+12 were implemented for `.mpd/plans/ux-batch-2/00-plan.md` §B3/§B5. Current
+product behavior is described above.
 
 ### R2 — one layered view (project pass = upper, per-file/LSP = lower)
 
@@ -237,7 +251,7 @@ file or drop it from the pass.
 * The pass-level bounds are engine-agnostic (slang and verible-verilog-lint
   both flow through the same collection code).
 
-### item 12 — the ELAB/error list
+### Historical item 12 — the former ELAB/error list
 
 `ProjectLintNotice` is the presentation policy: an EXPLICIT `project.lint` opens
 the modal jumpable list (`veditElabDialog`, double click = jump); an automatic

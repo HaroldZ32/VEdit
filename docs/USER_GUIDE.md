@@ -283,7 +283,7 @@ auto_discover = true
 
 导入 `.f` 并等待工程文件集展开。保存相关 HDL 文件后，将光标放在信号名上，从编辑器右键菜单或 `Project` 菜单选择 `Trace Driver` 查看谁写入它，或选择 `Trace Load` 查看谁读取它。只有一个直接结果时会跳到源码；有多个结果时，先按完整实例路径选择。同一模块被重复例化时，可以据此区分两个实例。
 
-`Show Driver Chain` 和 `Show Load Chain` 展开多级分支。按 Enter、双击或点 `Jump to Source` 都可以打开选中节点的位置。追踪按整个信号处理普通赋值、过程赋值与模块端口连接。位选和片选可能归到其基础信号；环形连接会在结果中标出。当前追踪上限为 2,000 个工程文件，结果树最多 32 层、512 行。分析使用磁盘上已保存的设计。
+`Show Driver Chain` 和 `Show Load Chain` 展开多级分支。按 Enter、双击或点 `Jump to Source` 都可以打开选中节点的位置。追踪按整个信号处理普通赋值、过程赋值与模块端口连接。位选和片选可能归到其基础信号，环形连接会在结果中标出。分析在后台读取磁盘上已保存的设计。工程最多 2,000 个文件，结果树最多 32 层、512 行。Slang 展开结果按流式读取，保留的 AST 数据和连接图各有 256 MiB 的内部预算。超出时会提示，原始 JSON 的大小可以超过旧版的 96 MiB 上限。
 
 新配置的 Verilog/SystemVerilog 语义后端默认为 `slang-server`。已有的显式后端选择会保留；缺少首选服务时，在状态栏可查看实际启用的后端及原因。信号追踪另调用 slang CLI。
 
@@ -323,11 +323,10 @@ auto_discover = true
 
 ### 6.2 自动分析：只有实时 LINT
 
-- **自动 LINT 只有实时 LINT**：编辑当前文件后按既有去抖分析当前文件 + 它的一级子模块定义文件；显示面仍然只包含当前文件。实时 LSP 会话只覆盖当前文件与一级闭包，不会用整个工程集初始化；工程文件集展开慢时，`Outline` 会显示原因，不会静默空白。
-- **全工程 LINT 永不自动**：打开工程、切换工程、导入 filelist、设置顶层模块、保存文件都**不会**启动全工程 pass。工程里没打开过的文件在你手动 `Lint Project` 之前不会有工程结论。
-- 工程 LINT 结论**按文件保留**：切换标签页、切走再切回来都不会让别的文件失去结论；编辑某个文件会让它的工程结论失效，直到下一次手动 pass。
-- 实时 LINT 的闭包有上限（每个文件最多 64 个定义文件、总数最多 128 个）：超过时状态行给一行说明，不阻塞编辑。
-- 手动 `Lint Project` 永远优先；自动实时分析不排队堆积。
+- **实时 LINT 自动运行**。连续编辑合并为对最新缓冲区的诊断请求。导入 filelist 后，从清单中找当前文件直接例化的定义，包括当前顶层展开中省略的已知子模块。`Outline` 只显示当前文件的诊断，等待清单展开时会说明原因。
+- **工程 LINT 由用户手动运行**。打开工程、切换工程、导入 filelist、设置顶层模块或保存后，仍需用 `Project → Lint Project` 启动全工程检查。
+- 工程 LINT 结论按文件保留。切换标签页不会清掉其他文件的结论。编辑过的文件需等下一次手动检查更新结论。
+- 实时分析每个文件的范围最多 64 个文件（含该文件），整个实时会话最多 128 个文件。达到上限时优先保留当前文件及其上下文，状态行会提示截断。
 
 ### 6.3 显式 Lint Project
 
@@ -341,8 +340,7 @@ auto_discover = true
 - 下半部分是**实时 LINT 诊断列表**（只含当前文件），按 `Errors` / `Warnings` / `Information` 分组，行格式是 `文件:行:列 — 消息 [规则 id]`；双击一行跳到该位置；
 - 全工程 LINT 的结果不在这里，而在底部「工程 LINT」dock（可用 `View` 菜单里的面板开关或 `view.dock.project-lint` 命令显示/隐藏）；
 - 中间一行是计数 `Errors: … · Warnings: … · Information: …`，颜色与编辑器的错误/警告颜色一致；
-- 顶部状态行说明当前分析的文件是已保存文件还是未保存缓冲区，以及诊断数量；
-- 没有结果时给一行空状态与下一步建议，不显示假数据；
+- 顶部状态行说明当前分析的是已保存文件还是未保存缓冲区，以及诊断数量。服务静默或退出时会显示原因，收到明确的空结果才显示零条诊断。服务恢复后会重新应用分析配置并检查当前缓冲区；
 - 后端为 Verible、且当前行集出现宏预处理遮挡时，诊断列表下方显示一条常驻提示行，说明它可能掩盖真正的语法错误，并建议切到 slang 后端（见 6.8）。
 
 鼠标停在编辑区的诊断波浪线上，会弹出**严重级 + 规则 id + 消息**。`Fix`（修复）按钮只在**引擎确实能修这条规则**、且存储的 `--autofix` 模式可用时出现：它在临时副本上运行 `verible-verilog-lint` 的自动修复，再对当前文档做**一次可撤销的整文替换**，成功后在状态栏提示「已修复 N 处（一次撤销即可还原）」。它**不会替你保存**文件——保存时才写盘。
@@ -828,32 +826,32 @@ VHDL 走**独立的一条 lane**，不碰 verible / slang：
 从 [GitHub Releases](https://github.com/HaroldZ32/VEdit/releases) 下载所需的 Linux x86_64 格式及同版本的 `SHA256SUMS`。把文件放在同一目录。以下示例校验 AppImage，下载其他格式时把 `asset` 改成对应文件名。输出应为该文件的 `OK`。下载全部三种格式时，直接运行 `sha256sum --check --strict SHA256SUMS`。
 
 ```sh
-asset=VEdit-0.5.0-x86_64.AppImage
+asset=VEdit-0.5.1-x86_64.AppImage
 awk -v asset="$asset" '$2 == asset' SHA256SUMS | sha256sum --check
 ```
 
 **AppImage**。直接运行需要 FUSE（`libfuse2`）。没有 FUSE 时使用下方的解包运行命令。
 
 ```sh
-chmod +x VEdit-0.5.0-x86_64.AppImage
-./VEdit-0.5.0-x86_64.AppImage path/to/top.sv
-./VEdit-0.5.0-x86_64.AppImage --appimage-extract-and-run path/to/top.sv
+chmod +x VEdit-0.5.1-x86_64.AppImage
+./VEdit-0.5.1-x86_64.AppImage path/to/top.sv
+./VEdit-0.5.1-x86_64.AppImage --appimage-extract-and-run path/to/top.sv
 ```
 
 **`.tar.gz` 目录包**。解开后从目录外运行 `AppRun`，保留整个目录供后续使用。
 
 ```sh
-tar -xzf vedit-0.5.0-linux-x86_64.tar.gz
-./vedit-0.5.0-linux-x86_64/AppRun path/to/top.sv
+tar -xzf vedit-0.5.1-linux-x86_64.tar.gz
+./vedit-0.5.1-linux-x86_64/AppRun path/to/top.sv
 ```
 
 **`.run` 自解压包**。直接运行会临时解包并启动，程序退出后清理临时目录。也可以用 `--extract` 将包解到指定的新目录，保留文件供后续启动。新目录的父目录须已存在。
 
 ```sh
-chmod +x VEdit-0.5.0-x86_64.run
-./VEdit-0.5.0-x86_64.run path/to/top.sv
-./VEdit-0.5.0-x86_64.run --extract ./vedit-install
-./vedit-install/vedit-0.5.0-linux-x86_64/AppRun path/to/top.sv
+chmod +x VEdit-0.5.1-x86_64.run
+./VEdit-0.5.1-x86_64.run path/to/top.sv
+./VEdit-0.5.1-x86_64.run --extract ./vedit-install
+./vedit-install/vedit-0.5.1-linux-x86_64/AppRun path/to/top.sv
 ```
 
 三个包使用同一 Qt6 应用、运行库、字体和 HDL、VHDL、Scala 工具（见[构建指南](BUILD.md) §7.3）。`.tar.gz` 和 `.run` 使用宿主机上的标准解压工具，无需 FUSE。三种格式的启动脚本都需要宿主机的 `/bin/sh`，终端使用设置中选定的系统 shell。要使用版本控制，请在宿主安装所需的 `git` 或 `svn`，详见附录 D。
@@ -922,7 +920,7 @@ vedit-app --no-session-restore    # 忽略上次会话，干净启动
 | 导入的环境变量没生效 | 先**重启程序**（变量只在启动时读取一次）。确认变量保存在正确的层（默认项目层，项目根要填对）。应用范围见 8.10。 |
 | `Outline` 面板一直为空 | 看面板顶部状态行：没有打开文件、后端缺失、工程目录未打开都会给出原因 |
 | 模块树为空 | 没有工程时显示原因；有工程时点 `Refresh`；`slang` 报错时状态行会写出错误 |
-| 保存后没有自动 lint | 实时 lint 检查当前文件；导入 filelist 后，实时 lint 使用展开后的直接子模块定义。全工程 lint 需手动运行 |
+| 怎样运行全工程 lint | 导入 filelist 后，选择 `Project → Lint Project`，结果在底部「工程 LINT」。`Outline` 自动显示当前文件的实时诊断 |
 | `Lint Project` 没反应 | 看状态栏的一次性提示（「没有工程」「工程 lint 没有启动：原因」） |
 | 快捷键按了没反应 | 到 `Preferences → Shortcuts` 看下方是否有红色冲突提示；编辑器内部手势（7.3）不在这个表里，不能在那里改 |
 | 会话没有恢复 | 检查是否用了 `--no-session-restore`；会话文件损坏时状态栏会说明并干净启动（2.6） |
@@ -934,9 +932,9 @@ vedit-app --no-session-restore    # 忽略上次会话，干净启动
 
 左侧的 `Source Control` 面板按当前工作副本显示页签。
 
-- **Working tree** 显示本地变更。SVN 工作副本中，双击变更文件会在主编辑区打开双栏比较，左侧是 `BASE`，右侧是工作文件。Git 工作树保留 `Branches and tags`、`Changes` / `Staged` 和 `Diff` 三栏，底部可刷新、暂存、提交或管理分支。
+- **Working tree** 显示本地变更。在 SVN 工作副本中单击选中一行，双击在主编辑区打开双栏比较。左侧是只读 `BASE`，右侧是工作缓冲区，包含未保存的修改。新增或未纳入版本控制的文件左侧为空，已删除文件右侧为空。Git 工作树保留 `Branches and tags`、`Changes` / `Staged` 和 `Diff` 三栏，底部可刷新、暂存、提交或管理分支。
 - **History** 显示历史列表与详情，支持搜索和翻页（`Previous` / `Next`）。要查看单个 SVN 文件，可从编辑器的 `File` 菜单打开该文件的历史，操作见 D.1.1。
-- **Project History（项目历史）** 出现在 SVN 工作副本中。选择修订可列出本工程在该修订中变更的路径。双击文件会在主编辑区打开该次变更的双栏比较，两侧都是只读的历史快照。
+- **Project History（项目历史）** 是 SVN 工作副本的独立页签，与 `Working tree`、`History` 并列。选择修订可列出本工程在该修订中变更的路径。双击一条打开只读双栏比对。新增项的旧侧为空，删除项的新侧为空，复制项的旧侧使用复制来源。
 
 面板底部有一行**能力说明**：当前后端不支持的操作会置灰，并把**真实原因**写在提示里（不是「未实现」）。
 
@@ -961,6 +959,8 @@ vedit-app --no-session-restore    # 忽略上次会话，干净启动
 在 `Preferences → Tools → Host shell` 选择 `Auto` 或系统中已安装的 shell，如 bash、csh/tcsh 或 zsh。`Auto` 优先使用有效的 `$SHELL`，然后查找其他已安装的 shell。设置会保存，新终端会话和随后运行的 Git / SVN 操作会使用该设置。使用 `Restart` 可按新设置重开终端。
 
 Git / SVN 操作从宿主机的有效 `PATH` 查找 `git` 或 `svn`。也可以通过 `VEDIT_GIT` / `VEDIT_SVN` 提供找不到时使用的绝对路径。三种发布格式都可在缺少两种工具时启动和编辑文件。需要使用版本控制时，请在主机上安装对应工具。工具或所选 shell 不可用时，相关操作会提示如何处理。
+
+SVN 文件历史、项目历史和修订快照支持缺少 `svn info --show-item` 的旧版客户端。兼容性验证覆盖 SVN 1.7.14 的本地 `file://` 仓库。远端传输与认证的表现取决于宿主机客户端和仓库。
 
 双栏文件比较使用发布包内置的 GNU `diff`。从源码构建运行时，请在系统上安装 GNU diffutils，并用 `diff --version` 确认 `PATH` 上的版本。
 

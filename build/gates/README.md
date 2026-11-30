@@ -12,8 +12,8 @@ Rules:
   the slang artifact with one command (`build/slang/build.sh`, a fresh CentOS 7
   container) and asserts the ELF needs no symbol newer than `GLIBC_2.17` and no
   `libstdc++`/`libgcc_s`.
-- **Two lanes are covered.** The Rust/GTK product (T7) and the Qt6/KF6 C++ product
-  being built for the rewrite (T10) both run here while both exist. The C++ lane
+- The gates cover the legacy Rust/GTK build and the shipped Qt6/KF6 C++ product.
+  The C++ lane
   is `build/gates/qt6-cxx.sh`: it builds the pinned Qt6 image
   (`scripts/docker/Dockerfile.build`, stage `qt6-build`), then configures,
   compiles, runs ctest and an xcb + software-rendering window smoke **inside that
@@ -23,8 +23,13 @@ Rules:
 - `tests`, `typecheck`, `manifest` need the Rust workspace that T7 creates
   (`Cargo.toml`, `crates/*`). Until that lands the Rust half exits 1 with the
   reason, so a reviewer sees an honest red rather than a skip.
-- `docs`, `vendor`, `dist`, `pack` check for the artifacts their owning tasks
-  (T29, T23, T25) must produce; they turn green on their own once those exist.
+- `docs` checks that the required documents have content and compares concrete
+  VEdit package names, versioned GitHub release URLs, release-note links and CLI
+  versions in current release instructions with `bash scripts/ci-qt6.sh version`.
+  The offline check needs Python 3.11 or later for that version command. Its
+  selected sections are listed in `docs.sh`. Semantic and link-target review is
+  part of the [release checklist](../../docs/RELEASING.md#发布-pr-前核对并修正文档).
+- `vendor`, `dist` and `pack` check their respective packaging artifacts.
 - `comments` and `rows` have no meaning in this product (they are MPD-bundle
   gates), so they always exit 1 naming that fact.
 
