@@ -15,10 +15,12 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 
 class QComboBox;
 class QLabel;
 class QLineEdit;
+class QMenu;
 class QPlainTextEdit;
 class QPushButton;
 class QSplitter;
@@ -33,6 +35,7 @@ class VcsHistoryPanel final : public QWidget {
 
 public:
     enum class Scope { History, SvnProject };
+    enum class SvnCompareTarget { Base, BeforeChange, CurrentFile };
     explicit VcsHistoryPanel(QWidget *parent = nullptr, Scope scope = Scope::History);
     ~VcsHistoryPanel() override;
 
@@ -63,9 +66,8 @@ public:
     Q_SIGNAL void svnWorkingFileRequested(const QString &path);
     Q_SIGNAL void svnBaseComparisonRequested(const QString &path, quint64 revision, quint64 peg);
     Q_SIGNAL void svnRemoteFileRequested(const QString &url, const QString &path, quint64 revision, bool deleted, bool compare);
-    Q_SIGNAL void svnProjectFileComparisonRequested(const QString &url, const FileStat &file, quint64 revision);
-    Q_SIGNAL void svnProjectWorkingComparisonRequested(const QString &url, const FileStat &file, quint64 revision,
-                                                       const QString &workingPath);
+    Q_SIGNAL void svnProjectComparisonRequested(const QString &url, const FileStat &file, quint64 revision,
+                                                const QString &workingPath, SvnCompareTarget target);
     Q_SIGNAL void svnComparisonRequested(const QString &path, const QList<quint64> &revisions,
                                          quint64 peg, bool workingCopy);
 
@@ -102,6 +104,7 @@ public:
     // for file history / blame comes from the line edit.
 
 protected:
+    void hideEvent(QHideEvent *event) override;
     void showEvent(QShowEvent *event) override;
 
 private:
@@ -118,6 +121,8 @@ private:
     void compareSvnSelection(bool workingCopy);
     void promptSvnRevisions();
     void clearEditorFileHistory();
+    void addSvnComparisonActions(QMenu &menu, const QString &workingPath,
+                                 std::function<void(SvnCompareTarget)> compare);
     void buildProjectFiles();
     void clearProjectFiles();
     void applyProjectRevision(HistoryData data);
@@ -141,6 +146,8 @@ private:
     std::function<bool()> editorFileIsActive_;
     bool followEditor_ = false;
     bool svnFileLoading_ = false;
+    bool svnFileRequestInFlight_ = false;
+    std::optional<HistoryRequest> pendingSvnFileRequest_;
     QLabel *activePath_ = nullptr;
     QString savedRepositoriesFile_;
     QComboBox *repository_ = nullptr;

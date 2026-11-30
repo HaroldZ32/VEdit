@@ -8879,8 +8879,8 @@ Right-click here or choose File → Open Folder.</source>
 <context>
     <name>SvnComparison</name>
     <message>
-        <source>The active file has no SVN BASE revision.</source>
-        <translation>当前文件没有 SVN BASE 版本。</translation>
+        <source>This working-copy path has no readable SVN BASE revision.</source>
+        <translation>此工作副本路径没有可读取的 SVN BASE 修订。</translation>
     </message>
     <message>
         <source>Reading SVN revisions…</source>
@@ -9061,8 +9061,28 @@ Right-click here or choose File → Open Folder.</source>
         <translation>与工作副本比较</translation>
     </message>
     <message>
-        <source>Compare With Current</source>
-        <translation>与当前比较</translation>
+        <source>Compare With BASE</source>
+        <translation>与 BASE 比对</translation>
+    </message>
+    <message>
+        <source>Compare With Version Before Change</source>
+        <translation>与改动前比对</translation>
+    </message>
+    <message>
+        <source>Compare With Current File</source>
+        <translation>与当前文件比对</translation>
+    </message>
+    <message>
+        <source>Checking for an SVN BASE revision…</source>
+        <translation>正在检查 SVN BASE 修订…</translation>
+    </message>
+    <message>
+        <source>Compare With BASE (unavailable)</source>
+        <translation>与 BASE 比对（不可用）</translation>
+    </message>
+    <message>
+        <source>This working-copy path has no readable SVN BASE revision.</source>
+        <translation>此工作副本路径没有可读取的 SVN BASE 修订。</translation>
     </message>
     <message>
         <source>Open an SVN file to see its history.</source>

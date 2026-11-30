@@ -341,8 +341,10 @@ public:
     }
 
     void compareProjectFile(const QString &root, const QString &url, const vcs::FileStat &file, quint64 revision,
-                            std::function<bool()> selected, const QString &workingPath = {})
+                            const QString &workingPath, vcs::VcsHistoryPanel::SvnCompareTarget target,
+                            std::function<bool()> selected)
     {
+        using Target = vcs::VcsHistoryPanel::SvnCompareTarget;
         if (revision == 0) { return; }
         auto request = std::make_shared<Request>();
         request->root = root;
@@ -350,21 +352,22 @@ public:
         request->path = QString::fromStdString(file.path);
         request->selectionStillCurrent = std::move(selected);
         request->generation = ++generation_;
-        if (!workingPath.isEmpty()) {
-            if (!QFileInfo(root).isDir() || svnWorkingCopyRoot(root).isEmpty()) {
+        if (target != Target::BeforeChange) {
+            if (workingPath.isEmpty() || !QFileInfo(root).isDir() || svnWorkingCopyRoot(root).isEmpty()) {
                 shell_.statusBar()->showMessage(tr("The working file is outside the SVN working copy or is not a regular file."), 8000);
                 return;
             }
-            request->workingCopy = true;
+            request->workingCopy = target == Target::CurrentFile;
             request->projectWorkingPath = workingPath;
             request->revisions = {{vcs::SvnRevisionKind::Number, revision}};
             request->projectPaths = {file.svnAction == 'D' ? QString() : request->path};
+            if (target == Target::Base) { request->revisions.append({vcs::SvnRevisionKind::Base, 0}); }
             shell_.statusBar()->showMessage(tr("Reading SVN revisions…"), 5000);
             fetch(request);
             return;
         }
 
-        const bool copied = file.svnAction == 'A' && !file.svnCopyFromPath.empty();
+        const bool copied = !file.svnCopyFromPath.empty();
         const quint64 previous = copied ? file.svnCopyFromRevision : revision - 1;
         request->revisions = {{vcs::SvnRevisionKind::Number, previous}, {vcs::SvnRevisionKind::Number, revision}};
         const QString left = copied ? QString::fromStdString(file.svnCopyFromPath)
@@ -458,10 +461,14 @@ private:
     {
         const auto index = request->snapshots.size();
         const auto revision = request->revisions.at(index);
-        const auto kind = request->url.isEmpty() ? vcs::HistoryKind::SvnSnapshot : vcs::HistoryKind::SvnRemoteSnapshot;
+        const bool projectBase = revision.kind == vcs::SvnRevisionKind::Base && !request->projectWorkingPath.isEmpty();
+        const auto kind = request->url.isEmpty() || projectBase ? vcs::HistoryKind::SvnSnapshot : vcs::HistoryKind::SvnRemoteSnapshot;
         auto spec = specification(*request, kind, revision);
         QString label = snapshotLabel(request->path, revision);
-        if (!request->projectPaths.isEmpty()) {
+        if (projectBase) {
+            spec.path = QDir(request->root).absoluteFilePath(request->projectWorkingPath).toStdString();
+            label = snapshotLabel(request->projectWorkingPath, revision);
+        } else if (!request->projectPaths.isEmpty()) {
             const QString &repositoryPath = request->projectPaths.at(index);
             if (repositoryPath.isEmpty()) {
                 appendSnapshot(request, {{}, label, {}, true, request->path});
@@ -477,9 +484,11 @@ private:
             if (!accept(*request, data)) {
                 return;
             }
-            if (data.snapshotMissing && !request->editor.absolutePath.isEmpty() && revision.kind == vcs::SvnRevisionKind::Base) {
-                shell_.statusBar()->showMessage(tr("The active file has no SVN BASE revision."), 8000);
-                return;
+            if (data.snapshotMissing && revision.kind == vcs::SvnRevisionKind::Base) {
+                if (request->revisions.size() == 2 || !request->editor.absolutePath.isEmpty()) {
+                    shell_.statusBar()->showMessage(tr("This working-copy path has no readable SVN BASE revision."), 8000);
+                    return;
+                }
             }
             appendSnapshot(request, {{}, label, QByteArray::fromStdString(data.patch), data.snapshotMissing, request->path});
         });
@@ -578,16 +587,11 @@ void installVcs(vedit::app::ApplicationShell &shell, const IntegrationOptions &o
         auto *projectHistory = new vcs::VcsHistoryPanel(tabs, vcs::VcsHistoryPanel::Scope::SvnProject);
         history->setSource(std::make_unique<vcs::FfiVcsSource>(), true);
         projectHistory->setSource(std::make_unique<vcs::FfiVcsSource>(), true);
-        QObject::connect(projectHistory, &vcs::VcsHistoryPanel::svnProjectFileComparisonRequested, comparison,
-                         [comparison, tabs, projectHistory](const QString &url, const vcs::FileStat &file, quint64 revision) {
-                             comparison->compareProjectFile(QString::fromStdString(projectHistory->root()), url, file, revision,
-                                                            tabs->selectionGuard(projectHistory));
-                         });
-        QObject::connect(projectHistory, &vcs::VcsHistoryPanel::svnProjectWorkingComparisonRequested, comparison,
+        QObject::connect(projectHistory, &vcs::VcsHistoryPanel::svnProjectComparisonRequested, comparison,
                          [comparison, tabs, projectHistory](const QString &url, const vcs::FileStat &file, quint64 revision,
-                                                            const QString &workingPath) {
+                                                            const QString &workingPath, vcs::VcsHistoryPanel::SvnCompareTarget target) {
                              comparison->compareProjectFile(QString::fromStdString(projectHistory->root()), url, file, revision,
-                                                            tabs->selectionGuard(projectHistory), workingPath);
+                                                            workingPath, target, tabs->selectionGuard(projectHistory));
                          });
         history->setSavedRepositoriesFile(QFileInfo(shell.sessionStore()->path()).dir().filePath(QStringLiteral("svn-repositories.json")));
         const auto updateFileHistory = [&shell, panel, history] {

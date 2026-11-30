@@ -831,8 +831,12 @@ void VcsPanel::buildUi()
         }
         emit svnWorkingComparisonRequested(path, {SvnRevisionKind::Number, number});
     });
-    svnMenu->addAction(tr("File History…"), this, [this] {
-        emit svnFileHistoryRequested(selected_path_);
+    auto *fileHistory = svnMenu->addAction(tr("File History…"), this, [this] {
+        showSvnFileHistory(selected_path_);
+    });
+    fileHistory->setObjectName(QStringLiteral("svn-compare-file-history"));
+    connect(svnMenu, &QMenu::aboutToShow, this, [this, fileHistory] {
+        fileHistory->setEnabled(canOpenSvnFileHistory(selected_path_));
     });
     svnCompare_->setMenu(svnMenu);
     actions->addWidget(svnCompare_);
