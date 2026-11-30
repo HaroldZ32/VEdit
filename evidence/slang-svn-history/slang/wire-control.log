@@ -1,0 +1,167 @@
+scenario=standalone files=7417 signals-per-file=600 workspace=/tmp/vedit-t2-wire-CNyces
+INFO: Found 7418 files
+INFO: Crawling /tmp/vedit-t2-wire-CNyces took 0.013s
+INFO: Indexing complete: 7418 symbols (~862 KB), 0 macros (~0 KB), 0 references (~0 KB), 7418 unique URIs (~1346 KB)
+initialize 569ms
+textDocument/documentSymbol 6ms
+outline=active
+shutdown 0ms
+finished didOpen=1 shallow analyses=1
+scenario exit=0
+scenario=standalone-bounded files=7417 signals-per-file=600 workspace=/tmp/vedit-t2-wire-vcFoBi/isolated
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-vcFoBi/active.sv
+INFO: Indexing complete: 1 symbols (~0 KB), 0 macros (~0 KB), 0 references (~0 KB), 1 unique URIs (~0 KB)
+initialize 2ms
+textDocument/documentSymbol 1ms
+outline=active
+shutdown 0ms
+finished didOpen=1 shallow analyses=1
+scenario exit=0
+scenario=project files=64 signals-per-file=3500 workspace=/tmp/vedit-t2-wire-uax7ui/isolated
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/active.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_0.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_1.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_10.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_11.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_12.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_13.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_14.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_15.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_16.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_17.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_18.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_19.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_2.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_20.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_21.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_22.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_23.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_24.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_25.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_26.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_27.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_28.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_29.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_3.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_30.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_31.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_32.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_33.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_34.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_35.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_36.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_37.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_38.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_39.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_4.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_40.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_41.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_42.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_43.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_44.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_45.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_46.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_47.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_48.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_49.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_5.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_50.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_51.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_52.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_53.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_54.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_55.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_56.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_57.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_58.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_59.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_6.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_60.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_61.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_62.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_63.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_7.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_8.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-uax7ui/design/f_9.sv
+INFO: Indexing complete: 65 symbols (~7 KB), 0 macros (~0 KB), 0 references (~0 KB), 65 unique URIs (~11 KB)
+initialize 160ms
+textDocument/documentSymbol 3513ms
+outline=active
+shutdown 0ms
+finished didOpen=65 shallow analyses=65
+scenario exit=0
+scenario=project-bounded files=64 signals-per-file=3500 workspace=/tmp/vedit-t2-wire-y7Bioy/isolated
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/active.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_0.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_1.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_10.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_11.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_12.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_13.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_14.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_15.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_16.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_17.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_18.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_19.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_2.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_20.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_21.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_22.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_23.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_24.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_25.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_26.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_27.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_28.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_29.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_3.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_30.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_31.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_32.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_33.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_34.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_35.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_36.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_37.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_38.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_39.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_4.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_40.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_41.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_42.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_43.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_44.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_45.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_46.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_47.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_48.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_49.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_5.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_50.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_51.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_52.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_53.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_54.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_55.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_56.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_57.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_58.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_59.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_6.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_60.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_61.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_62.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_63.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_7.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_8.sv
+INFO: Found 1 files from pattern /tmp/vedit-t2-wire-y7Bioy/design/f_9.sv
+INFO: Indexing complete: 65 symbols (~7 KB), 0 macros (~0 KB), 0 references (~0 KB), 65 unique URIs (~11 KB)
+initialize 110ms
+INFO: Processed build file: /tmp/vedit-t2-wire-y7Bioy/isolated/compile.f
+workspace/executeCommand 2920ms
+textDocument/documentSymbol 1ms
+outline=active
+shutdown 0ms
+finished didOpen=1 shallow analyses=1
+scenario exit=0

@@ -993,3 +993,195 @@ fn the_build_context_compiles_the_session_file_set_not_the_project_filelist() ->
     let _ = std::fs::remove_dir_all(&root);
     Ok(())
 }
+
+fn definitions_of(
+    session: &SessionHandle,
+    path: &Path,
+    text: &str,
+    name: &str,
+) -> Result<Vec<PathBuf>> {
+    let (line, character) = position_of(text, name)?;
+    let id = session.request(SessionRequest::Definition {
+        file: path.to_path_buf(),
+        line,
+        character,
+    })?;
+    let deadline = Instant::now() + Duration::from_secs(10);
+    loop {
+        match session.poll(id) {
+            PollOutcome::Pending if Instant::now() < deadline => {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            PollOutcome::Ready(SessionResponse::Locations(rows)) => {
+                return Ok(rows
+                    .into_iter()
+                    .filter_map(|row| row.uri.to_file_path().ok())
+                    .collect());
+            }
+            outcome => bail!("definition of {name} did not settle: {outcome:?}"),
+        }
+    }
+}
+
+fn wait_for_diagnostic(
+    session: &SessionHandle,
+    file: &Path,
+    needle: &str,
+    budget: Duration,
+) -> Result<String> {
+    let deadline = Instant::now() + budget;
+    loop {
+        let (rows, published) = diagnostics_of(session, file, budget).map_err(|error| {
+            anyhow::anyhow!("{error}; last session status: {:?}", session.status())
+        })?;
+        let detail = messages(&rows);
+        if published && detail.contains(needle) {
+            return Ok(detail);
+        }
+        if Instant::now() >= deadline {
+            bail!("no current diagnostic matching {needle:?}: {detail}");
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    }
+}
+
+#[test]
+fn standalone_index_keeps_adjacent_navigation_without_crawling_unrelated_tree() -> Result<()> {
+    let Some(server) = slang_server() else {
+        eprintln!("SKIP: no slang-server binary (set VEDIT_SLANG_SERVER)");
+        return Ok(());
+    };
+    let project = Project::new("standalone-index")?;
+    let workspace = project.workspace();
+    let top = workspace.join("top.sv");
+    let near = workspace.join("near.sv");
+    let nested = workspace.join("unrelated");
+    let text = "module top;\n  adjacent a();\n  unrelated_decoy b();\nendmodule\n";
+    std::fs::write(&top, text)?;
+    std::fs::write(&near, "module adjacent; endmodule\n")?;
+    std::fs::create_dir(&nested)?;
+    for index in 0..7_417 {
+        std::fs::write(
+            nested.join(format!("unrelated_{index}.sv")),
+            format!("module unrelated_{index}; endmodule\n"),
+        )?;
+    }
+    std::fs::write(
+        nested.join("decoy.sv"),
+        "module unrelated_decoy; endmodule\n",
+    )?;
+
+    let config = LspConfig::new(server, workspace).with_backend(LspBackend::Slang);
+    let session = SessionHandle::start(config, vec![top.clone()])?;
+    let start = Instant::now();
+    wait_ready(&session, Duration::from_secs(10))?;
+    let ready = start.elapsed();
+    assert!(symbol_summary(&session, &top, Duration::from_secs(5))?.contains("top"));
+    assert_eq!(
+        definitions_of(&session, &top, text, "adjacent")?,
+        vec![near]
+    );
+    let nested_definitions = definitions_of(&session, &top, text, "unrelated_decoy")?;
+    println!("OBSERVED standalone ready={ready:?} unrelated-definition={nested_definitions:?}");
+    assert!(
+        nested_definitions.is_empty(),
+        "standalone crawled the unrelated subtree: {nested_definitions:?}"
+    );
+    session.change_document(&top, text.replace("adjacent a();", "adjacent a()"))?;
+    let detail = wait_for_diagnostic(&session, &top, "expected ';'", Duration::from_secs(5))?;
+    println!("OBSERVED standalone edit diagnostics={detail}");
+    assert_eq!(std::fs::read_to_string(&top)?, text);
+    assert!(session.wait_for_stop());
+    Ok(())
+}
+
+#[test]
+fn indexed_project_opens_only_the_active_document_before_outline() -> Result<()> {
+    let Some(server) = slang_server() else {
+        eprintln!("SKIP: no slang-server binary (set VEDIT_SLANG_SERVER)");
+        return Ok(());
+    };
+    let project = Project::new("indexed-active")?;
+    let workspace = project.workspace();
+    let top = project.top();
+    let child = workspace.join("rtl/child.sv");
+    let text = concat!(
+        "`include \"defs.svh\"\nmodule top;\n",
+        "`ifdef PROJECT_MODE\n  logic [`WIDTH-1:0] data;\n`endif\n",
+        "  child_module inst();\nendmodule\n",
+    );
+    std::fs::write(&top, text)?;
+    std::fs::write(&child, "module child_module; endmodule\n")?;
+    let mut files = vec![child.clone(), top.clone()];
+    let declarations = (0..2_000)
+        .map(|index| format!("logic sig_{index}; assign sig_{index} = 1'b0;\n"))
+        .collect::<String>();
+    for index in 0..63 {
+        let path = workspace.join(format!("busy_{index}.sv"));
+        std::fs::write(
+            &path,
+            format!("module busy_{index};\n{declarations}endmodule\n"),
+        )?;
+        files.push(path);
+    }
+    let config = LspConfig::new(server, workspace)
+        .with_backend(LspBackend::Slang)
+        .with_initial_document(&top)
+        .with_project_index(&files)?;
+    let start = Instant::now();
+    let session = SessionHandle::start(config, files)?;
+    let status = wait_ready(&session, Duration::from_secs(10))?;
+    println!(
+        "OBSERVED project ready={:?} files-opened={}/{}",
+        start.elapsed(),
+        status.files_opened,
+        status.files_expected
+    );
+    assert_eq!(
+        status.files_opened, 1,
+        "compilation inputs must not be sent as open editor buffers"
+    );
+    assert!(!status.build_context_ready);
+    let (initial, published) = diagnostics_of(&session, &top, Duration::from_secs(5))?;
+    assert!(
+        published && messages(&initial).contains("defs.svh"),
+        "the active file must open first"
+    );
+    let (_, published) = diagnostics_of(&session, &child, Duration::from_secs(5))?;
+    assert!(
+        !published,
+        "an unopened dependency must not have a fabricated clean verdict"
+    );
+
+    session.set_build_context(vec![project.inc()], vec!["PROJECT_MODE=1".to_owned()])?;
+    let outline = symbol_summary(&session, &top, Duration::from_secs(10))?;
+    println!(
+        "OBSERVED project initial outline={outline} elapsed={:?}",
+        start.elapsed()
+    );
+    assert!(
+        outline.contains("logic [8-1:0]"),
+        "include lost from outline: {outline}"
+    );
+    assert_eq!(
+        definitions_of(&session, &top, text, "child_module")?,
+        vec![child.clone()]
+    );
+    assert!(session.status().build_context_ready);
+
+    session.change_document(&top, text.replace("data;", "data"))?;
+    let detail = wait_for_diagnostic(&session, &top, "expected ';'", Duration::from_secs(15))?;
+    println!("OBSERVED project edit diagnostics={detail}");
+    assert_eq!(std::fs::read_to_string(&top)?, text);
+
+    session.change_document(&child, std::fs::read_to_string(&child)?)?;
+    let (rows, published) = diagnostics_of(&session, &child, Duration::from_secs(15))?;
+    assert!(
+        published && rows.is_empty(),
+        "first clean tab focus must publish an empty verdict: {rows:?}"
+    );
+    assert!(symbol_summary(&session, &child, Duration::from_secs(5))?.contains("child_module"));
+    assert_eq!(session.status().server_pid, status.server_pid);
+    assert!(session.wait_for_stop());
+    Ok(())
+}

@@ -43,8 +43,16 @@ impl Project {
         } else {
             "exec 3>&1 1>/dev/null; exec \"$0\" --exact startup_failure_includes_child_stderr --nocapture"
         };
-        let files = vec![self.file()];
-        let request_timeout = if mode == "context-timeout" {
+        let mut files = vec![self.file()];
+        if mode == "indexed-build-budget" {
+            let first_source = self.0.join("z-first-compile.sv");
+            std::fs::write(&first_source, "module first_compile; endmodule\n")?;
+            files.insert(0, first_source);
+        }
+        let request_timeout = if matches!(
+            mode,
+            "context-timeout" | "outline-timeout" | "indexed-build-budget"
+        ) {
             Duration::from_millis(600)
         } else {
             BUDGET
@@ -56,8 +64,13 @@ impl Project {
             .with_extra_arg(std::env::current_exe()?)
             .with_environment([(server::MODE.to_string(), mode.to_string())].into())
             .with_timeouts(BUDGET, request_timeout, Duration::from_millis(500));
-        if mode == "indexed" {
+        if matches!(mode, "indexed" | "indexed-build-budget") {
             config = config.with_project_index(&files)?;
+        }
+        if mode == "indexed-build-budget" {
+            config = config
+                .with_initial_document(self.file())
+                .with_build_timeout(Duration::from_secs(2));
         }
         SessionHandle::with_budgets(config, files, BUDGET, BUDGET)
     }
@@ -168,6 +181,115 @@ fn wire_barrier(project: &Project, session: &SessionHandle) -> Result<()> {
         PollOutcome::Ready(SessionResponse::Symbols(nodes)) if nodes.is_empty() => Ok(Some(())),
         other => bail!("unexpected request outcome: {other:?}"),
     })
+}
+
+#[test]
+fn outline_timeout_does_not_fail_a_live_session_or_its_queued_requests() -> Result<()> {
+    let project = Project::new("outline-timeout")?;
+    let session = project.start("outline-timeout")?;
+    let pid = project.pid(0)?;
+    assert_eq!(ready(&session, 0)?.server_pid, Some(pid));
+    std::fs::write(project.0.join("drop-outline-reply"), "")?;
+    let first = session.request(SessionRequest::DocumentSymbols {
+        file: project.file(),
+    })?;
+    let queued = session.request(SessionRequest::DocumentSymbols {
+        file: project.file(),
+    })?;
+
+    let error = wait_for("first outline timeout", || match session.poll(first) {
+        PollOutcome::Pending => Ok(None),
+        PollOutcome::Failed(error) => Ok(Some(error)),
+        other => bail!("unexpected first request outcome: {other:?}"),
+    })?;
+    assert!(
+        error.contains("textDocument/documentSymbol timed out"),
+        "{error}"
+    );
+    assert!(project
+        .events()?
+        .contains(&format!("outline reply withheld {pid}")));
+    wait_for("queued outline on the same server", || {
+        match session.poll(queued) {
+            PollOutcome::Pending => Ok(None),
+            PollOutcome::Ready(SessionResponse::Symbols(_)) => Ok(Some(())),
+            other => bail!("previous outline timeout poisoned the queued request: {other:?}"),
+        }
+    })?;
+    wire_barrier(&project, &session)?;
+    let status = ready(&session, 0)?;
+    assert_eq!(status.server_pid, Some(pid));
+    println!("OBSERVED {error}; queued and next outline answered by pid={pid} restarts=0");
+    assert!(session.wait_for_stop());
+    Ok(())
+}
+
+#[test]
+fn unreadable_indexed_active_document_does_not_open_a_different_buffer() -> Result<()> {
+    let project = Project::new("missing-active")?;
+    let missing = project.0.join("missing.sv");
+    let files = vec![project.file(), missing.clone()];
+    let config = LspConfig::new(project.0.join("unused-server"), &project.0)
+        .with_backend(LspBackend::Slang)
+        .with_initial_document(&missing)
+        .with_project_index(&files)?;
+    let session = SessionHandle::start(config, files)?;
+    let failed = wait_status(&session, "unreadable active file", |status| {
+        status.phase == SessionPhase::Failed
+    })?;
+    assert!(
+        failed.message.contains("cannot open the active document")
+            && failed.message.contains("missing.sv"),
+        "{failed:?}"
+    );
+    assert!(session.wait_for_stop());
+    Ok(())
+}
+
+#[test]
+fn indexed_build_uses_its_own_budget_and_only_an_acknowledgment_recovers_it() -> Result<()> {
+    let project = Project::new("indexed-build-budget")?;
+    let session = project.start("indexed-build-budget")?;
+    let pid = project.pid(0)?;
+    assert!(!ready(&session, 0)?.build_context_ready);
+
+    std::fs::write(project.0.join("delay-context-reply"), "")?;
+    project.push_context(&session)?;
+    wire_barrier(&project, &session)?;
+    assert!(session.status().build_context_ready);
+    assert_eq!(session.status().server_pid, Some(pid));
+    let compiler_inputs = std::fs::read_to_string(project.active_context()?)?;
+    assert!(compiler_inputs.contains(&format!(
+        "\"{}\"\n\"{}\"",
+        project.0.join("z-first-compile.sv").display(),
+        project.file().display()
+    )));
+
+    std::fs::write(project.0.join("drop-context-reply"), "")?;
+    session.set_build_context(vec![project.0.clone()], vec!["WIDTH=4".to_owned()])?;
+    project.change(&session)?;
+    let failed = wait_status(&session, "timed-out build context", |status| {
+        status.phase == SessionPhase::Failed && status.message.contains("timed out after 2s")
+    })?;
+    assert!(!failed.build_context_ready);
+    wait_for("queued edit reaches the still-live peer", || {
+        Ok(project
+            .events()?
+            .contains(&format!("change {pid} unsaved"))
+            .then_some(()))
+    })?;
+    assert_eq!(session.status().phase, SessionPhase::Failed);
+    assert!(!session.status().build_context_ready);
+
+    session.set_build_context(vec![project.0.clone()], vec!["WIDTH=4".to_owned()])?;
+    let recovered = wait_status(&session, "acknowledged build context", |status| {
+        status.phase == SessionPhase::Ready && status.build_context_ready
+    })?;
+    assert_eq!(recovered.server_pid, Some(pid));
+    wire_barrier(&project, &session)?;
+    println!("OBSERVED slow build accepted separately; timed-out build retried and acknowledged by pid={pid}");
+    assert!(session.wait_for_stop());
+    Ok(())
 }
 
 #[test]

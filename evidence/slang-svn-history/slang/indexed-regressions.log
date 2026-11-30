@@ -1,0 +1,101 @@
+   Compiling vd-lsp v0.5.0 (/home/haroldzhao/MyProj/DshProj/VEdit/crates/vd-lsp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.33s
+     Running tests/session_health.rs (target/debug/deps/session_health-2ac3201dffcf8dc9)
+
+running 14 tests
+startup failure: cannot open /tmp/vd-lsp-health-startup-559-1796030297824128159/top.sv on the server: initialize failed: service stopped — server stderr: fixture rejected initialization
+test startup_failure_includes_child_stderr ... ok
+test unreadable_indexed_active_document_does_not_open_a_different_buffer ... ok
+indexed healthy: same text sent once to PID 592
+pid: original=598 failed=None replacement=632 public=Some(632)
+idle failure: the language server exited after Ready (0/3 restart(s)) — server stderr: fixture idle exit
+test idle_exit_and_recovery_publish_the_current_pid ... ok
+transport closed: old PID 597 reaped, replacement PID 639 answered
+context: initial=1 replacement_before_caller_push=0 replacement_after_caller_push=1; unsaved didOpen replayed
+test failed_transport_reaps_its_old_child_before_replacement ... ok
+test restart_reopens_the_buffer_and_the_caller_reapplies_build_context_once ... ok
+silent-replacement: generations 1 -> 2 -> 3, silent=(false, []), first new=(true, [])
+sampled PID=629, replacement PID=655, identical recovery pushes=1
+spawn 594
+context 594 "+incdir+\"/tmp/vd-lsp-health-context-interleave-559-1796030297823877979\"\n-D\"WIDTH=8 + 4\"\n\"/tmp/vd-lsp-health-context-interleave-559-1796030297823877979/top.sv\"\n"
+spawn 629
+change 629 unsaved
+spawn 655
+open 655 unsaved
+context 655 "+incdir+\"/tmp/vd-lsp-health-context-interleave-559-1796030297823877979\"\n-D\"WIDTH=8 + 4\"\n\"/tmp/vd-lsp-health-context-interleave-559-1796030297823877979/top.sv\"\n"
+context 655 "+incdir+\"/tmp/vd-lsp-health-context-interleave-559-1796030297823877979\"\n-D\"WIDTH=32\"\n\"/tmp/vd-lsp-health-context-interleave-559-1796030297823877979/top.sv\"\n"
+context rejected 655 "+incdir+\"/tmp/vd-lsp-health-context-interleave-559-1796030297823877979/new-inc\"\n-D\"WIDTH=32\"\n\"/tmp/vd-lsp-health-context-interleave-559-1796030297823877979/top.sv\"\n"
+context 655 "+incdir+\"/tmp/vd-lsp-health-context-interleave-559-1796030297823877979/new-inc\"\n-D\"WIDTH=32\"\n\"/tmp/vd-lsp-health-context-interleave-559-1796030297823877979/top.sv\"\n"
+context 655 "+incdir+\"/tmp/vd-lsp-health-context-interleave-559-1796030297823877979\"\n-D\"WIDTH=8 + 4\"\n\"/tmp/vd-lsp-health-context-interleave-559-1796030297823877979/top.sv\"\n"
+
+test recovery_coalesces_only_successful_identical_build_contexts ... ok
+OBSERVED LSP request textDocument/documentSymbol timed out after 600ms; queued and next outline answered by pid=591 restarts=0
+test a_context_failure_retires_queued_diagnostics_before_buffer_recovery ... ok
+test outline_timeout_does_not_fail_a_live_session_or_its_queued_requests ... ok
+silent-replacement-empty: generations 1 -> 2 -> 3, silent=(false, []), first new=(true, [])
+PID 593: recovered WIDTH=8 + 4 after B timed out; files cleaned
+spawn 593
+applied 593 "+incdir+\"/tmp/vd-lsp-health-context-timeout-559-1796030297823580368\"\n-D\"WIDTH=8 + 4\"\n\"/tmp/vd-lsp-health-context-timeout-559-1796030297823580368/top.sv\"\n"
+applied 593 "+incdir+\"/tmp/vd-lsp-health-context-timeout-559-1796030297823580368\"\n-D\"WIDTH=32\"\n\"/tmp/vd-lsp-health-context-timeout-559-1796030297823580368/top.sv\"\n"
+reply withheld 593
+applied 593 "+incdir+\"/tmp/vd-lsp-health-context-timeout-559-1796030297823580368\"\n-D\"WIDTH=8 + 4\"\n\"/tmp/vd-lsp-health-context-timeout-559-1796030297823580368/top.sv\"\n"
+
+test recovery_drops_old_publications_and_accepts_the_first_new_one ... ok
+restart limit: launches=4 public=3 message=buffer change failed: language server failed after 3 restart attempts; refusing to restart again (3/3 restart(s)) — server stderr: fixture idle exit
+test idle_exit_stops_after_three_restarts ... ok
+PID 590: reused the candidate for different timed-out requests and read it during shutdown
+test consecutive_unknown_contexts_keep_one_candidate_until_shutdown ... ok
+PID 667: recovered WIDTH=32 after B timed out; files cleaned
+spawn 667
+applied 667 "+incdir+\"/tmp/vd-lsp-health-context-timeout-559-1796030298530097161\"\n-D\"WIDTH=8 + 4\"\n\"/tmp/vd-lsp-health-context-timeout-559-1796030298530097161/top.sv\"\n"
+applied 667 "+incdir+\"/tmp/vd-lsp-health-context-timeout-559-1796030298530097161\"\n-D\"WIDTH=32\"\n\"/tmp/vd-lsp-health-context-timeout-559-1796030298530097161/top.sv\"\n"
+reply withheld 667
+applied 667 "+incdir+\"/tmp/vd-lsp-health-context-timeout-559-1796030298530097161\"\n-D\"WIDTH=32\"\n\"/tmp/vd-lsp-health-context-timeout-559-1796030298530097161/top.sv\"\n"
+
+test build_context_timeout_requires_wire_recovery ... ok
+indexed exhausted: launches=4, buffer change failed: language server failed after 3 restart attempts; refusing to restart again (3/3 restart(s)) — server stderr: fixture idle exit
+test same_indexed_buffer_keeps_the_healthy_fast_path_and_cannot_revive_exhaustion ... ok
+OBSERVED slow build accepted separately; timed-out build retried and acknowledged by pid=622
+test indexed_build_uses_its_own_budget_and_only_an_acknowledgment_recovers_it ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.00s
+
+     Running tests/slang_build_context.rs (target/debug/deps/slang_build_context-b3efc8afbb6e9e2a)
+
+running 10 tests
+OBSERVED context text: "\"/tmp/vedit-lint-scope-676-1796030300828881893/rtl/top.v\"\n\"/tmp/vedit-lint-scope-676-1796030300828881893/rtl/uart.v\"\n"
+OBSERVED session ready pid=788
+OBSERVED same-dir rows: unused variable 'data'
+OBSERVED session-scope rows: net 'y' is driven but its value is never used
+OBSERVED before rows: 'defs.svh': No such file or directory | unknown macro or compiler directive '`WIDTH' | unused variable 'data'
+OBSERVED project ready=75.536163ms files-opened=1/65
+OBSERVED project-unchanged files=3 no-.slang=PASS
+test the_build_context_push_does_not_write_into_the_project ... ok
+OBSERVED multi-token define rows: unused variable 'data'
+OBSERVED space-path rows: unused variable 'data'
+OBSERVED uart definition: /tmp/vedit-lint-scope-676-1796030300828881893/rtl/uart.v
+OBSERVED after rows: unused variable 'data'
+test the_build_context_compiles_the_session_file_set_not_the_project_filelist ... ok
+OBSERVED multi-token define symbols: top (-), data (logic [8 + 4-1:0])
+OBSERVED space-path symbols: top (-), data (logic [8-1:0])
+OBSERVED symbols: top (-), data (logic [8-1:0])
+test an_include_path_with_a_space_resolves_and_keeps_the_define ... ok
+test a_define_value_with_spaces_reaches_the_server_untruncated ... ok
+OBSERVED malformed rows: expected ';' | unused variable 'data'
+test include_context_reaches_slang_server_and_a_missing_semicolon_is_reported ... ok
+OBSERVED standalone ready=25.073345ms unrelated-definition=[]
+OBSERVED same-dir missing semicolon: expected ';' | unused variable 'data'
+test a_same_directory_include_still_resolves_and_reports_a_missing_semicolon ... ok
+OBSERVED standalone edit diagnostics=expected ';' | unknown module 'unrelated_decoy'
+test standalone_index_keeps_adjacent_navigation_without_crawling_unrelated_tree ... ok
+OBSERVED failed message: the language server exited after Ready (0/3 restart(s)) — server stderr: ---> client/registerCapability | [n2        +.000] INFO: ---- initialized (notification finished) | INFO: Analyzed /tmp/vedit-ac1-child-exit-676-1796030300828621333/design/rtl/top.sv with tops: top | ---> textDocument/publishDiagnostics | [n3        +.001] INFO: ---- textDocument/didOpen (notification finished)
+OBSERVED recovered restarts=1 message=recovered: buffer changed (69 bytes): /tmp/vedit-ac1-child-exit-676-1796030300828621333/design/rtl/top.sv
+test a_child_that_exits_after_ready_marks_the_session_failed_and_restarts ... ok
+OBSERVED defines-only symbols: top (-), data (logic [8-1:0])
+test defines_alone_reach_the_server_through_the_generated_file ... ok
+OBSERVED project initial outline=top (-), data (logic [8-1:0]), child_module (-), inst (-) elapsed=4.827512126s
+OBSERVED project edit diagnostics=expected ';' | unused variable 'data'
+test indexed_project_opens_only_the_active_document_before_outline ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.80s
+

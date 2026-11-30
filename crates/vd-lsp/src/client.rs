@@ -49,6 +49,24 @@ pub const MAX_RESTARTS: u32 = 3;
 const STDERR_TAIL: usize = 200;
 const SERVER_LOG_TAIL: usize = 200;
 
+#[derive(Debug)]
+pub(crate) struct RequestTimeout {
+    method: &'static str,
+    budget: Duration,
+}
+
+impl std::fmt::Display for RequestTimeout {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            formatter,
+            "LSP request {} timed out after {:?}",
+            self.method, self.budget
+        )
+    }
+}
+
+impl std::error::Error for RequestTimeout {}
+
 /// State shared with the `async-lsp` router (it handles server-to-client traffic).
 #[derive(Debug, Clone)]
 pub(crate) struct ClientState {
@@ -550,11 +568,37 @@ impl LspClient {
         command: &str,
         arguments: Vec<Value>,
     ) -> Result<Option<Value>> {
-        self.request::<ExecuteCommand>(lsp_types::ExecuteCommandParams {
-            work_done_progress_params: Default::default(),
-            command: command.to_string(),
-            arguments,
-        })
+        self.execute_command_with_timeout(command, arguments, self.config.request_timeout)
+            .await
+    }
+
+    pub(crate) async fn execute_build_command(
+        &mut self,
+        command: &str,
+        arguments: Vec<Value>,
+    ) -> Result<Option<Value>> {
+        let timeout = self
+            .config
+            .build_timeout
+            .unwrap_or(self.config.request_timeout);
+        self.execute_command_with_timeout(command, arguments, timeout)
+            .await
+    }
+
+    async fn execute_command_with_timeout(
+        &mut self,
+        command: &str,
+        arguments: Vec<Value>,
+        timeout: Duration,
+    ) -> Result<Option<Value>> {
+        self.request_with_timeout::<ExecuteCommand>(
+            lsp_types::ExecuteCommandParams {
+                work_done_progress_params: Default::default(),
+                command: command.to_string(),
+                arguments,
+            },
+            timeout,
+        )
         .await
     }
 
@@ -925,16 +969,25 @@ impl LspClient {
     }
 
     async fn request<R: Request>(&mut self, params: R::Params) -> Result<R::Result> {
+        self.request_with_timeout::<R>(params, self.config.request_timeout)
+            .await
+    }
+
+    async fn request_with_timeout<R: Request>(
+        &mut self,
+        params: R::Params,
+        timeout: Duration,
+    ) -> Result<R::Result> {
         let server = self.ensure_session().await?;
         let request = server.request::<R>(params);
-        match tokio::time::timeout(self.config.request_timeout, request).await {
+        match tokio::time::timeout(timeout, request).await {
             Ok(Ok(response)) => Ok(response),
             Ok(Err(error)) => Err(anyhow!("LSP request {} failed: {error}", R::METHOD)),
-            Err(_) => bail!(
-                "LSP request {} timed out after {:?}",
-                R::METHOD,
-                self.config.request_timeout
-            ),
+            Err(_) => Err(RequestTimeout {
+                method: R::METHOD,
+                budget: timeout,
+            }
+            .into()),
         }
     }
 

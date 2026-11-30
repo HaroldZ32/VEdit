@@ -1,0 +1,23 @@
+   Compiling vd-lsp v0.5.0 (/home/haroldzhao/MyProj/DshProj/VEdit/crates/vd-lsp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running tests/slang_standalone.rs (target/debug/deps/slang_standalone-69a2cddd1dbcd46c)
+
+running 3 tests
+test standalone_adjacent_definition_survives_the_directory_entry_boundary ... OBSERVED ready=45.503176ms files-opened=1
+OBSERVED directory-entries=256 adjacent=["/tmp/vedit-loose-cap-145-1796030607564074049/work/adjacent.sv"]
+OBSERVED directory-entries=256 unrelated=[]
+OBSERVED unsaved diagnostic expected ';'
+OBSERVED ready=30.233261ms files-opened=1
+OBSERVED directory-entries=257 adjacent=["/tmp/vedit-loose-cap-145-1796030607564074049/work/adjacent.sv"]
+OBSERVED directory-entries=257 unrelated=[]
+OBSERVED unsaved diagnostic expected ';'
+ok
+test standalone_keeps_explicit_index_roots_without_the_implicit_workspace_crawl ... OBSERVED ready=30.236438ms files-opened=1
+OBSERVED explicit-index chosen=["/tmp/vedit-loose-native-index-145-1796030607848204011/library/mod_file.sv"] excluded=[] unrelated=[]
+ok
+test standalone_keeps_native_build_and_nested_library_operands ... OBSERVED ready=3.035806958s files-opened=1
+OBSERVED native width=true builds=["INFO: Creating ServerDriver with 3 trees"]
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.43s
+
