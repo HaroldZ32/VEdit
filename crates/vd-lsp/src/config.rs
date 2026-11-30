@@ -59,6 +59,8 @@ pub struct LspConfig {
     pub environment: BTreeMap<String, String>,
     pub(crate) project_index: Option<Arc<crate::session::ContextFile>>,
     pub(crate) pending_slang_index: Option<Vec<PathBuf>>,
+    pub(crate) initial_document: Option<PathBuf>,
+    pub(crate) build_timeout: Option<Duration>,
     pub(crate) project_define_overrides: Vec<String>,
 }
 
@@ -80,6 +82,8 @@ impl LspConfig {
             environment: BTreeMap::new(),
             project_index: None,
             pending_slang_index: None,
+            initial_document: None,
+            build_timeout: None,
             project_define_overrides: Vec::new(),
         }
     }
@@ -117,6 +121,18 @@ impl LspConfig {
     /// Prefer explicit project macros in a filelist-scoped slang session.
     pub fn with_project_define_overrides(mut self, defines: Vec<String>) -> Self {
         self.project_define_overrides = defines;
+        self
+    }
+
+    /// Select the active editor independently of the compilation input order.
+    pub fn with_initial_document(mut self, file: impl Into<PathBuf>) -> Self {
+        self.initial_document = Some(file.into());
+        self
+    }
+
+    /// Set a separate deadline for explicit build and re-elaboration work.
+    pub fn with_build_timeout(mut self, timeout: Duration) -> Self {
+        self.build_timeout = Some(timeout);
         self
     }
 

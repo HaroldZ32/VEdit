@@ -1,0 +1,148 @@
+     14       8 Rl   00:00:00 111356 -                          vedit-app
+     31      14 Sl   00:00:02 252192 futex_do_wait              slang
+     14 Rl   00:00:00 -                           vedit-app
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Rl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 -                           Thread (pooled)
+     19 Sl   00:00:00 -                           Thread (pooled)
+     25 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     26 Rl   00:00:00 -                           Thread (pooled)
+     27 Sl   00:00:00 -                           Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     29 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     30 Sl   00:00:00 hrtimer_nanosleep           vd-catalog-4503
+     32 Sl   00:00:00 anon_pipe_read              vd-catalog-4503
+     33 Sl   00:00:00 anon_pipe_read              vd-catalog-4503
+     14       8 Sl   00:00:02 169800 poll_schedule_timeout.const vedit-app
+    124      14 Sl   00:00:03 1406036 anon_pipe_read            slang-server
+     14 Sl   00:00:00 poll_schedule_timeout.const vedit-app
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     19 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     25 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     29 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     58 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    123 Sl   00:00:00 ep_poll                     vd-lsp-session
+     14       8 Sl   00:00:07 401312 poll_schedule_timeout.const vedit-app
+    124      14 Sl   00:00:08 1587588 anon_pipe_read            slang-server
+     14 Sl   00:00:00 poll_schedule_timeout.const vedit-app
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     19 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     25 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     29 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     58 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    123 Rl   00:00:04 -                           vd-lsp-session
+     14       8 Sl   00:00:10 490084 poll_schedule_timeout.const vedit-app
+    124      14 Sl   00:00:08 1587588 anon_pipe_read            slang-server
+     14 Sl   00:00:00 poll_schedule_timeout.const vedit-app
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     19 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     25 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     29 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     58 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    123 Rl   00:00:07 -                           vd-lsp-session
+     14       8 Rl   00:00:12 628784 -                          vedit-app
+    124      14 Sl   00:00:08 1589016 anon_pipe_read            slang-server
+     14 Rl   00:00:01 -                           vedit-app
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     19 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     25 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     29 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     58 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    123 Sl   00:00:09 ep_poll                     vd-lsp-session
+     14       8 Rl   00:00:15 785164 -                          vedit-app
+    124      14 Sl   00:00:08 1589016 anon_pipe_read            slang-server
+     14 Rl   00:00:04 -                           vedit-app
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     19 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     25 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     29 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     58 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    123 Sl   00:00:09 ep_poll                     vd-lsp-session
+     14       8 Sl   00:00:17 818196 poll_schedule_timeout.const vedit-app
+    124      14 Sl   00:00:08 1589016 anon_pipe_read            slang-server
+     14 Sl   00:00:05 poll_schedule_timeout.const vedit-app
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     19 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     25 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     29 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     58 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    123 Sl   00:00:09 ep_poll                     vd-lsp-session
+     14       8 Sl   00:00:17 818196 poll_schedule_timeout.const vedit-app
+    124      14 Sl   00:00:08 1589016 anon_pipe_read            slang-server
+     14 Sl   00:00:05 poll_schedule_timeout.const vedit-app
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     19 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     25 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     29 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    123 Sl   00:00:09 ep_poll                     vd-lsp-session
+run=threshold-project-project-integrated-61bdde20 exit=0 state=/qa/runs/threshold-project-project-integrated-61bdde20/state.o650JI
+native_case=threshold-project-project-integrated-61bdde20 actual_exit=0
+case=threshold-project-project-integrated-61bdde20 sessions=3
+ session=1
+  initialize root=isolated-context latency=5.98ms
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=2 target_negative=True
+ session=2
+  initialize root=isolated-context latency=478.70ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=1578 latency=26.56ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=1578 latency=208.40ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=4 target_negative=True
+ session=3
+  initialize root=isolated-context latency=196.43ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=1578 latency=14010.48ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=1578 latency=39.20ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=128 target_negative=True
+run=paired-stress-standalone-integrated-61bdde20 exit=0 state=/qa/runs/paired-stress-standalone-integrated-61bdde20/state.IeSAYu
+native_case=paired-stress-standalone-integrated-61bdde20 actual_exit=0
+case=paired-stress-standalone-integrated-61bdde20 sessions=1
+ session=1
+  initialize root=isolated-context latency=3.58ms
+  textDocument/documentSymbol file=active.sv didOpen_before=1 didOpen_bytes=231 latency=0.70ms result_count=1
+  didOpen_total=1 first_files=active.sv didChange=1 diagnostic_messages=2 target_negative=False
+run=paired-control-project-integrated-61bdde20 exit=0 state=/qa/runs/paired-control-project-integrated-61bdde20/state.EGYsWQ
+native_case=paired-control-project-integrated-61bdde20 actual_exit=0
+case=paired-control-project-integrated-61bdde20 sessions=2
+ session=1
+  initialize root=isolated-context latency=2.74ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=345 latency=2.41ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=345 latency=0.34ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=6 target_negative=True
+ session=2
+  initialize root=isolated-context latency=2.76ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=345 latency=5.08ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=345 latency=0.55ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=6 target_negative=True

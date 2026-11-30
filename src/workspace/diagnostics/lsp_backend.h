@@ -62,8 +62,13 @@ public:
                        QString *error) = 0;
 
     /// Limit the next session's symbol index to effective project files. An empty
-    /// list keeps the server's ordinary discovery for a loose document.
+    /// list uses nearby discovery for a loose Slang document.
     virtual void setProjectIndex(const QStringList &) {}
+
+    /// Select the next indexed session's first editor buffer.
+    virtual void setInitialDocument(const QString &) {}
+    /// Whether the current indexed session accepted its build inputs.
+    virtual bool buildContextReady() const { return true; }
 
     /// Explicit Project dock macros for the next imported slang session.
     virtual void setProjectDefineOverrides(const QStringList &) {}

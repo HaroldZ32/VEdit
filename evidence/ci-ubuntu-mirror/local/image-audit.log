@@ -1,0 +1,23 @@
+sha256:21b17947963ee00e16e71fcdd20b4bbb051ab9ad28b988035b12262d8263790b linux/amd64
+sha256:d98f24f89eed8fbd82bf8487273b44d2f87089529d180dd9239576e1e96eb723 linux/amd64
+reference_match=package-snapshot.txt
+reference_match=build-image.txt
+reference_match=qt6-locked-packages.txt
+installed-versions.txt: OK
+package-snapshot.txt: OK
+exact_installed_package_rows=742
+Reading package lists...
+Building dependency tree...
+Reading state information...
+offline_apt_dpkg_audit=pass exact_locked_versions=22
+/usr/share/keyrings/ubuntu-archive-keyring.gpg: OK
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+https://azure.archive.ubuntu.com/ubuntu/	priority:1 type:deb
+https://archive.ubuntu.com/ubuntu/	priority:2 type:deb
+https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/	priority:3
+https://snapshot.ubuntu.com/ubuntu/20261102T000000Z/	priority:4 type:deb
+release_fetches=3 post_ca_release_hits=3 index_fetches=6 locked_deb_hashes=22
+payloads https://azure.archive.ubuntu.com/ubuntu 656
+payloads https://snapshot.ubuntu.com/ubuntu/20261101T000000Z 22
+CLEAN_QT_IMAGE_AUDIT_PASS

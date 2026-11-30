@@ -465,24 +465,6 @@ QString Comparison::prepare(int index, QWidget *parent)
 {
     auto &side = sides_[index];
     const auto &input = side.input;
-    const auto bytes = input.localPath.isEmpty() ? std::optional(input.snapshot) : readLocal(input.localPath);
-    if (!bytes) {
-        return textFor("Cannot read %1.").arg(input.label);
-    }
-    if (bytes->size() > maxBytes) {
-        return textFor("%1 exceeds the 8 MiB text comparison limit.").arg(input.label);
-    }
-    QStringDecoder decoder(QStringDecoder::Utf8, QStringConverter::Flag::Stateless);
-    QByteArray text = bytes->startsWith(bom) ? bytes->mid(bom.size()) : *bytes;
-    text.replace("\r\n", "\n");
-    const QString decoded = decoder.decode(text);
-    Q_UNUSED(decoded);
-    if (decoder.hasError() || bytes->contains('\0')) {
-        return textFor("%1 is binary or uses an unsupported encoding. Comparison requires UTF-8 text.").arg(input.label);
-    }
-    if (exceedsLimit(text)) {
-        return textFor("%1 exceeds the text comparison limit (8 MiB or 100,000 lines).").arg(input.label);
-    }
     QWidget *source = nullptr;
     if (provider_ && !input.localPath.isEmpty()) {
         source = input.editorView;
@@ -491,13 +473,34 @@ QString Comparison::prepare(int index, QWidget *parent)
         }
     }
     const auto *sourceView = qobject_cast<KTextEditor::View *>(source);
-    const bool readOnly = !side.writable() || (sourceView && !sourceView->document()->isReadWrite());
-    if (readOnly && sourceView) {
+    std::optional<QByteArray> bytes;
+    QByteArray text;
+    if (sourceView) {
         text = sourceView->document()->text().toUtf8();
-        if (exceedsLimit(text) || text.contains('\0')) {
-            return textFor("%1 exceeds the text comparison limit (8 MiB or 100,000 lines).").arg(input.label);
+    } else {
+        bytes = input.localPath.isEmpty() ? std::optional(input.snapshot) : readLocal(input.localPath);
+        if (!bytes) {
+            return textFor("Cannot read %1.").arg(input.label);
+        }
+        if (bytes->size() > maxBytes) {
+            return textFor("%1 exceeds the 8 MiB text comparison limit.").arg(input.label);
+        }
+        text = bytes->startsWith(bom) ? bytes->mid(bom.size()) : *bytes;
+        text.replace("\r\n", "\n");
+        QStringDecoder decoder(QStringDecoder::Utf8, QStringConverter::Flag::Stateless);
+        const QString decoded = decoder.decode(text);
+        Q_UNUSED(decoded);
+        if (decoder.hasError()) {
+            return textFor("%1 is binary or uses an unsupported encoding. Comparison requires UTF-8 text.").arg(input.label);
         }
     }
+    if (text.contains('\0')) {
+        return textFor("%1 is binary or uses an unsupported encoding. Comparison requires UTF-8 text.").arg(input.label);
+    }
+    if (exceedsLimit(text)) {
+        return textFor("%1 exceeds the text comparison limit (8 MiB or 100,000 lines).").arg(input.label);
+    }
+    const bool readOnly = !side.writable() || (sourceView && !sourceView->document()->isReadWrite());
     const QString logical = input.logicalPath.isEmpty() ? input.localPath : input.logicalPath;
     const QString backing = readOnly ? temporary_.filePath(QStringLiteral("snapshot-%1").arg(index)) : input.localPath;
     if (readOnly && (!temporary_.isValid() || !writeInput(backing, text))) {
@@ -511,7 +514,7 @@ QString Comparison::prepare(int index, QWidget *parent)
     }
     side.view->setObjectName(index == 0 ? QStringLiteral("compare-left-editor") : QStringLiteral("compare-right-editor"));
     side.view->setAccessibleName(index == 0 ? textFor("Left comparison editor") : textFor("Right comparison editor"));
-    if (!readOnly && !side.document()->property(comparisonDiskDigestProperty).isValid()) {
+    if (bytes && !readOnly && !side.document()->property(comparisonDiskDigestProperty).isValid()) {
         side.document()->setProperty(comparisonDiskDigestProperty, comparisonDiskDigest(*bytes));
     }
     return {};

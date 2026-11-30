@@ -8879,8 +8879,8 @@ Right-click here or choose File → Open Folder.</source>
 <context>
     <name>SvnComparison</name>
     <message>
-        <source>The active file has no SVN BASE revision.</source>
-        <translation>当前文件没有 SVN BASE 版本。</translation>
+        <source>This working-copy path has no readable SVN BASE revision.</source>
+        <translation>此工作副本路径没有可读取的 SVN BASE 修订。</translation>
     </message>
     <message>
         <source>Reading SVN revisions…</source>
@@ -8905,6 +8905,10 @@ Right-click here or choose File → Open Folder.</source>
     <message>
         <source>%1 · Working Copy</source>
         <translation>%1 · 工作副本</translation>
+    </message>
+    <message>
+        <source>%1 · Editor Buffer</source>
+        <translation>%1 · 编辑器缓冲区</translation>
     </message>
 </context>
 <context>
@@ -9055,6 +9059,38 @@ Right-click here or choose File → Open Folder.</source>
     <message>
         <source>Compare With Working Copy</source>
         <translation>与工作副本比较</translation>
+    </message>
+    <message>
+        <source>Compare With BASE</source>
+        <translation>与 BASE 比对</translation>
+    </message>
+    <message>
+        <source>Compare With Version Before Change</source>
+        <translation>与改动前比对</translation>
+    </message>
+    <message>
+        <source>Compare With Current File</source>
+        <translation>与当前文件比对</translation>
+    </message>
+    <message>
+        <source>Checking for an SVN BASE revision…</source>
+        <translation>正在检查 SVN BASE 修订…</translation>
+    </message>
+    <message>
+        <source>Compare With BASE (unavailable)</source>
+        <translation>与 BASE 比对（不可用）</translation>
+    </message>
+    <message>
+        <source>This working-copy path has no readable SVN BASE revision.</source>
+        <translation>此工作副本路径没有可读取的 SVN BASE 修订。</translation>
+    </message>
+    <message>
+        <source>Open an SVN file to see its history.</source>
+        <translation>打开 SVN 文件即可查看其历史。</translation>
+    </message>
+    <message>
+        <source>Showing the latest %1 file revisions.</source>
+        <translation>正在显示此文件最近的 %1 个修订。</translation>
     </message>
     <message>
         <source>Copy Revision Number</source>

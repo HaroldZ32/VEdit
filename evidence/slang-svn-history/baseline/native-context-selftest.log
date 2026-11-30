@@ -1,0 +1,17 @@
+OBSERVED slang-server='/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server'
+CHECK ac1.tempdir PASS
+CHECK ac1.fixture PASS
+CHECK ac1.select PASS
+CHECK ac1.start PASS
+CHECK ac1.ready PASS
+OBSERVED before published=1 rows='defs.svh': No such file or directory | unknown macro or compiler directive '`WIDTH' | unused variable 'data'
+CHECK ac1.before-include-unresolved PASS  'defs.svh': No such file or directory | unknown macro or compiler directive '`WIDTH' | unused variable 'data'
+CHECK ac1.push-build-context PASS
+OBSERVED after rows=unused variable 'data'
+CHECK ac1.after-include-resolved PASS  unused variable 'data'
+OBSERVED symbols answered=1 top (), data (logic [8-1:0])
+CHECK ac1.outline-has-symbols PASS  top (), data (logic [8-1:0])
+CHECK ac1.change-buffer PASS
+OBSERVED malformed rows=expected ';' | unused variable 'data'
+CHECK ac1.missing-semicolon-reported PASS  expected ';' | unused variable 'data'
+SUMMARY checks=11 failures=0 skips=0

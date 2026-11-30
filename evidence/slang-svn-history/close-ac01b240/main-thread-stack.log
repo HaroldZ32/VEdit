@@ -1,0 +1,32 @@
+Thread 1 "vedit-app" received signal SIGSTOP, Stopped (signal).
+* 1    Thread 0x711b8316bf40 (LWP 25) "vedit-app"       QArrayDataPointer<char16_t>::swap (this=..., other=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qarraydatapointer.h:133
+  21   Thread 0x711b80dbd6c0 (LWP 136) "vd-lsp-session" 0x0000711b8b5ae802 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#0  QArrayDataPointer<char16_t>::swap (this=..., other=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qarraydatapointer.h:133
+#0  QArrayDataPointer<char16_t>::swap (this=..., other=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qarraydatapointer.h:133
+#1  QString::swap (this=..., other=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qstring.h:231
+#2  QString::operator= (this=..., other=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qstring.h:230
+#3  vedit::workspace::diagnostics::DiagnosticEntry::operator= (this=...) at /vedit-build/src/workspace/diagnostics/diagnostics_types.h:26
+#4  0x00005625951b3869 in QtPrivate::QGenericArrayOps<vedit::workspace::diagnostics::DiagnosticEntry>::erase (this=..., b=..., n=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qarraydataops.h:581
+#5  QList<vedit::workspace::diagnostics::DiagnosticEntry>::remove (this=..., i=..., n=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qlist.h:876
+#6  QList<vedit::workspace::diagnostics::DiagnosticEntry>::remove (this=..., i=..., n=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qlist.h:867
+#7  QList<vedit::workspace::diagnostics::DiagnosticEntry>::removeAt (this=..., i=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qlist.h:659
+#8  vedit::workspace::diagnostics::DiagnosticsController::collectLspDiagnostics (this=...) at /vedit-build/src/workspace/diagnostics/diagnostics_controller.cpp:1161
+#9  0x00005625951b43e0 in vedit::workspace::diagnostics::DiagnosticsController::refresh (this=...) at /vedit-build/src/workspace/diagnostics/diagnostics_controller.cpp:1040
+#10 0x000056259521b6de in operator() (__closure=...) at /vedit-build/src/workspace/diagnostics/diagnostics_integration.cpp:1960
+#11 operator() (__closure=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qobjectdefs_impl.h:116
+#12 QtPrivate::FunctorCallBase::call_internal<void, QtPrivate::FunctorCall<std::integer_sequence<long unsigned int>, QtPrivate::List<>, void, vedit::workspace::(anonymous namespace)::BackendWiring::BackendWiring(QObject*, vedit::app::ApplicationShell*, vedit::workspace::diagnostics::DiagnosticsController*, vedit::workspace::diagnostics::LspSessionBackend*, vedit::workspace::diagnostics::SlangBackend*, vedit::workspace::diagnostics::ToolchainReport, QString, QString, std::function<void()>)::<lambda()> >::call(vedit::workspace::(anonymous namespace)::BackendWiring::BackendWiring(QObject*, vedit::app::ApplicationShell*, vedit::workspace::diagnostics::DiagnosticsController*, vedit::workspace::diagnostics::LspSessionBackend*, vedit::workspace::diagnostics::SlangBackend*, vedit::workspace::diagnostics::ToolchainReport, QString, QString, std::function<void()>)::<lambda()>&, void**)::<lambda()> > (args=..., fn=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qobjectdefs_impl.h:65
+#13 QtPrivate::FunctorCall<std::integer_sequence<long unsigned int>, QtPrivate::List<>, void, vedit::workspace::(anonymous namespace)::BackendWiring::BackendWiring(QObject*, vedit::app::ApplicationShell*, vedit::workspace::diagnostics::DiagnosticsController*, vedit::workspace::diagnostics::LspSessionBackend*, vedit::workspace::diagnostics::SlangBackend*, vedit::workspace::diagnostics::ToolchainReport, QString, QString, std::function<void()>)::<lambda()> >::call (f=..., arg=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qobjectdefs_impl.h:115
+#14 QtPrivate::FunctorCallable<vedit::workspace::(anonymous namespace)::BackendWiring::BackendWiring(QObject*, vedit::app::ApplicationShell*, vedit::workspace::diagnostics::DiagnosticsController*, vedit::workspace::diagnostics::LspSessionBackend*, vedit::workspace::diagnostics::SlangBackend*, vedit::workspace::diagnostics::ToolchainReport, QString, QString, std::function<void()>)::<lambda()> >::call<QtPrivate::List<>, void> (f=..., arg=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qobjectdefs_impl.h:337
+#15 QtPrivate::QCallableObject<vedit::workspace::(anonymous namespace)::BackendWiring::BackendWiring(QObject*, vedit::app::ApplicationShell*, vedit::workspace::diagnostics::DiagnosticsController*, vedit::workspace::diagnostics::LspSessionBackend*, vedit::workspace::diagnostics::SlangBackend*, vedit::workspace::diagnostics::ToolchainReport, QString, QString, std::function<void()>)::<lambda()>, QtPrivate::List<>, void>::impl(int, QtPrivate::QSlotObjectBase *, QObject *, void **, bool *) (which=..., this_=..., r=..., a=..., ret=...) at /usr/include/x86_64-linux-gnu/qt6/QtCore/qobjectdefs_impl.h:547
+#16 0x0000711b8bd03525 in ?? () from /usr/lib/x86_64-linux-gnu/libQt6Core.so.6
+#17 0x0000711b8bd10063 in QTimer::timeout(QTimer::QPrivateSignal) () from /usr/lib/x86_64-linux-gnu/libQt6Core.so.6
+#18 0x0000711b8bcf4406 in QObject::event(QEvent*) () from /usr/lib/x86_64-linux-gnu/libQt6Core.so.6
+#19 0x0000711b8cd05b7f in QApplicationPrivate::notify_helper(QObject*, QEvent*) () from /usr/lib/x86_64-linux-gnu/libQt6Widgets.so.6
+#20 0x0000711b8bca9098 in QCoreApplication::notifyInternal2(QObject*, QEvent*) () from /usr/lib/x86_64-linux-gnu/libQt6Core.so.6
+#21 0x0000711b8be2f319 in QTimerInfoList::activateTimers() () from /usr/lib/x86_64-linux-gnu/libQt6Core.so.6
+#22 0x0000711b8bf202a1 in ?? () from /usr/lib/x86_64-linux-gnu/libQt6Core.so.6
+#23 0x0000711b89db6c1b in ?? () from /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0
+#24 0x0000711b89db8257 in ?? () from /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0
+#25 0x0000711b89db8443 in g_main_context_iteration () from /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0
+#26 0x0000711b8bf1e13d in QEventDispatcherGlib::processEvents(QFlags<QEventLoop::ProcessEventsFlag>) () from /usr/lib/x86_64-linux-gnu/libQt6Core.so.6
+#27 0x0000711b8bcb1f5b in QEventLoop::exec(QFlags<QEventLoop::ProcessEventsFlag>) () from /usr/lib/x86_64-linux-gnu/libQt6Core.so.6

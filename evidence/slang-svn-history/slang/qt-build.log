@@ -1,0 +1,14 @@
+[rust-ffi] pinned Rust image: vedit-build:local (toolchain 1.99.0)
+[rust-ffi] reusing the existing image vedit-build:local
+[rust-ffi] build + unit tests + dependency-tree + header checks in vedit-build:local
+header check: no Rust type outside comments
+[rust-ffi] PASS: release library, unit tests, dependency tree and generated header
+[224/231] Linking CXX executable src/app/vedit-app
+[225/231] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-workspace-diagnostics-selftest
+[227/231] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-lint-experience-selftest
+[228/231] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-depth-switch-e2e
+[229/231] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+[230/231] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-module-closure-e2e
+[231/231] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-filelist-authority-e2e
+51396557641914158dbcc719811dbd7e3ed311b614a1f9acbe8ee69b82306d9f  target/qt6-build/src/app/vedit-app
+9c93d0cd615975f5560a200d0c465757c25f71c751249e84e3a59342115485bf  target/release/libvd_ffi.a

@@ -3751,8 +3751,9 @@ uint64_t vd_lsp_session_start_v2(struct VdService *service,
                                  const struct VdStringList *defines);
 
 /*
- Start realtime LSP with separate open/compile files and project index files.
- A null `project_index` preserves the ordinary loose-file server discovery.
+ Start realtime LSP with separate compilation and project index file sets.
+ An indexed Slang session opens the first readable file at startup. A null
+ `project_index` uses nearby discovery for Slang.
 
  # Safety
 
@@ -3789,6 +3790,34 @@ uint64_t vd_lsp_session_start_v4(struct VdService *service,
                                  const struct VdStringList *defines,
                                  const struct VdStringList *project_index,
                                  const struct VdStringList *project_define_overrides);
+
+/*
+ Start realtime LSP with the active editor path separate from its compilation
+ and index inputs. The optional path is used only for indexed Slang and must
+ belong to `files`; its selection never changes compiler input order.
+
+ # Safety
+
+ The contract of [`vd_lsp_session_start_v4`] applies. `active_document` must
+ be null or a valid NUL-terminated UTF-8 string.
+ */
+uint64_t vd_lsp_session_start_v5(struct VdService *service,
+                                 const char *ls_path,
+                                 const char *workspace_root,
+                                 const char *rules_path,
+                                 const struct VdStringList *files,
+                                 int32_t backend,
+                                 const struct VdStringList *include_dirs,
+                                 const struct VdStringList *defines,
+                                 const struct VdStringList *project_index,
+                                 const struct VdStringList *project_define_overrides,
+                                 const char *active_document);
+
+/*
+ Return whether the indexed session's current child accepted its build context.
+ An unknown session returns 0. This snapshot never waits for the child.
+ */
+int32_t vd_lsp_session_build_ready(uint64_t session);
 
 /*
  Read the observable state of one session (A3d).

@@ -1,0 +1,23 @@
+   Compiling vd-lsp v0.5.0 (/home/haroldzhao/MyProj/DshProj/VEdit/crates/vd-lsp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.60s
+     Running tests/slang_standalone.rs (target/debug/deps/slang_standalone-69a2cddd1dbcd46c)
+
+running 1 test
+OBSERVED ready=30.297969ms files-opened=1
+OBSERVED fillers=0 known=["/tmp/vedit-loose-live-152-1796033036431198080/work/ready_known.sv"] typed=[] absent=[] saved=[]
+
+thread 'standalone_finds_newly_typed_adjacent_definitions_on_the_same_server' (153) panicked at crates/vd-lsp/tests/slang_standalone.rs:351:9:
+assertion `left == right` failed
+  left: []
+ right: ["/tmp/vedit-loose-live-152-1796033036431198080/work/other_name.sv"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test standalone_finds_newly_typed_adjacent_definitions_on_the_same_server ... FAILED
+
+failures:
+
+failures:
+    standalone_finds_newly_typed_adjacent_definitions_on_the_same_server
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.11s
+
+error: test failed, to rerun pass `-p vd-lsp --test slang_standalone`

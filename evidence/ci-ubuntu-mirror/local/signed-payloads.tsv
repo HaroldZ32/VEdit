@@ -1,0 +1,12 @@
+resolute.payloads.tsv	ca-certificates	20260223	pool/main/c/ca-certificates/ca-certificates_20260223_all.deb	157874	f7025ab9b24cd73215510931037b02d6960d89584d0d00afba81851abdbe6ef1
+resolute.payloads.tsv	libc6	2.43-2ubuntu2	pool/main/g/glibc/libc6_2.43-2ubuntu2_amd64.deb	2103270	c13775dc0c984403f3fcad229d14507a9f387763bd07ace1e5f93897ee6b8434
+resolute.payloads.tsv	libexpat1	2.7.4-1	pool/main/e/expat/libexpat1_2.7.4-1_amd64.deb	93950	ef78089497946219cac03209d951bbfff93480104e791b770a7bf6429452e475
+resolute.payloads.tsv	libexpat1-dev	2.7.4-1	pool/main/e/expat/libexpat1-dev_2.7.4-1_amd64.deb	145448	3fb1a0d6e58a8fa9cc5481ec476c01038325b146319ed9fc599d48b3b1e1067d
+resolute-security.payloads.tsv	ca-certificates	20260816ubuntu0.26.04.1	pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.1_all.deb	137978	5b6326f1932cfd7be57130561dc78192f09ed9f58bfbe6606ed0c50510c3b6cd
+resolute-security.payloads.tsv	libc6	2.43-2ubuntu2.4	pool/main/g/glibc/libc6_2.43-2ubuntu2.4_amd64.deb	2104056	a613b457f3ff9c84ebd28af8a05afdec22605ad9aed87c71e3a6ae5170aeb9ca
+resolute-security.payloads.tsv	libexpat1	2.7.4-1ubuntu0.2	pool/main/e/expat/libexpat1_2.7.4-1ubuntu0.2_amd64.deb	98836	0063e68d742facfd3c46d7d7df9eb0d85f13e0fc294908a4f138d45557607837
+resolute-security.payloads.tsv	libexpat1-dev	2.7.4-1ubuntu0.2	pool/main/e/expat/libexpat1-dev_2.7.4-1ubuntu0.2_amd64.deb	148910	78b22a6dcdd3053dd2f3d442347ebf0427612f3b7efac75447a2229ba1568544
+resolute-updates.payloads.tsv	ca-certificates	20260816ubuntu0.26.04.1	pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.1_all.deb	137978	5b6326f1932cfd7be57130561dc78192f09ed9f58bfbe6606ed0c50510c3b6cd
+resolute-updates.payloads.tsv	libc6	2.43-2ubuntu2.4	pool/main/g/glibc/libc6_2.43-2ubuntu2.4_amd64.deb	2104056	a613b457f3ff9c84ebd28af8a05afdec22605ad9aed87c71e3a6ae5170aeb9ca
+resolute-updates.payloads.tsv	libexpat1	2.7.4-1ubuntu0.2	pool/main/e/expat/libexpat1_2.7.4-1ubuntu0.2_amd64.deb	98836	0063e68d742facfd3c46d7d7df9eb0d85f13e0fc294908a4f138d45557607837
+resolute-updates.payloads.tsv	libexpat1-dev	2.7.4-1ubuntu0.2	pool/main/e/expat/libexpat1-dev_2.7.4-1ubuntu0.2_amd64.deb	148910	78b22a6dcdd3053dd2f3d442347ebf0427612f3b7efac75447a2229ba1568544

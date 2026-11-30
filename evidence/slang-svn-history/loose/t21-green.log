@@ -1,0 +1,32 @@
+   Compiling vd-lsp v0.5.0 (/home/haroldzhao/MyProj/DshProj/VEdit/crates/vd-lsp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.48s
+     Running tests/slang_standalone.rs (target/debug/deps/slang_standalone-69a2cddd1dbcd46c)
+
+running 5 tests
+test standalone_adjacent_definition_survives_the_directory_entry_boundary ... OBSERVED ready=30.298533ms files-opened=1
+OBSERVED directory-entries=256 adjacent=["/tmp/vedit-loose-cap-416-1796033453515790303/work/adjacent.sv"]
+OBSERVED directory-entries=256 unrelated=[]
+OBSERVED unsaved diagnostic expected ';'
+OBSERVED ready=30.300546ms files-opened=1
+OBSERVED directory-entries=257 adjacent=["/tmp/vedit-loose-cap-416-1796033453515790303/work/adjacent.sv"]
+OBSERVED directory-entries=257 unrelated=[]
+OBSERVED unsaved diagnostic expected ';'
+ok
+test standalone_finds_newly_typed_adjacent_definitions_on_the_same_server ... OBSERVED ready=30.193471ms files-opened=1
+OBSERVED fillers=0 known=["/tmp/vedit-loose-live-416-1796033453786628169/work/ready_known.sv"] typed=["/tmp/vedit-loose-live-416-1796033453786628169/work/other_name.sv"] absent=[] saved=["/tmp/vedit-loose-live-416-1796033453786628169/work/other_name.sv"]
+OBSERVED ready=30.180596ms files-opened=1
+OBSERVED fillers=260 known=["/tmp/vedit-loose-live-416-1796033453786628169/work/ready_known.sv"] typed=["/tmp/vedit-loose-live-416-1796033453786628169/work/late_known.sv"] absent=[] saved=["/tmp/vedit-loose-live-416-1796033453786628169/work/late_known.sv"]
+ok
+test standalone_keeps_explicit_index_roots_without_the_implicit_workspace_crawl ... OBSERVED ready=30.18232ms files-opened=1
+OBSERVED explicit-index chosen=["/tmp/vedit-loose-native-index-416-1796033454028348137/library/mod_file.sv"] excluded=[] unrelated=[]
+ok
+test standalone_keeps_native_build_and_nested_library_operands ... OBSERVED ready=3.025009338s files-opened=2
+OBSERVED native width=true builds=["INFO: Creating ServerDriver with 3 trees"]
+OBSERVED explicit context overrides native width with 17
+ok
+test standalone_tab_switch_keeps_unopened_adjacent_dependencies ... OBSERVED ready=30.235511ms files-opened=2
+OBSERVED same-process tabs before=["/tmp/vedit-loose-tabs-416-1796033457243471094/work/child.sv"] switched=["/tmp/vedit-loose-tabs-416-1796033457243471094/work/aux_child.sv"] after=["/tmp/vedit-loose-tabs-416-1796033457243471094/work/child.sv"] excluded=[]
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.84s
+

@@ -12,6 +12,7 @@
 #include <KTextEditor/View>
 #include <QApplication>
 #include <QComboBox>
+#include <QContextMenuEvent>
 #include <QDialog>
 #include <QDir>
 #include <QDockWidget>
@@ -20,6 +21,7 @@
 #include <QFileInfo>
 #include <QFontMetrics>
 #include <QInputDialog>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -92,13 +94,22 @@ bool installSvnDelayProxy(const QString &root, const QString &svn)
     qputenv("VEDIT_TEST_SVN_CAT_KEYWORDS", help.readAllStandardOutput().contains("--ignore-keywords") ? "1" : "0");
     const QByteArray script = R"SH(#!/bin/sh
 [ -r "$VEDIT_TEST_SVN_DELAY" ] || exec "$VEDIT_TEST_REAL_SVN" "$@"
-if [ "$1" = cat ] && [ "$VEDIT_TEST_SVN_CAT_KEYWORDS" = 0 ]; then
-    for arg do
-        [ "$arg" != --ignore-keywords ] || exec "$VEDIT_TEST_REAL_SVN" "$@"
-    done
-fi
 state=$(cat "$VEDIT_TEST_SVN_DELAY")
-if [ -n "$state" ] && [ "$1" = "$(cat "$state/mode")" ] && mkdir "$state/started" 2>/dev/null; then
+[ -n "$state" ] || exec "$VEDIT_TEST_REAL_SVN" "$@"
+mode=$(cat "$state/mode")
+command=$1
+if [ "$command" = cat ]; then
+    for arg do
+        if [ "$mode" = cat-repository ] && [ "$arg" = BASE ]; then
+            exec "$VEDIT_TEST_REAL_SVN" "$@"
+        fi
+        if [ "$VEDIT_TEST_SVN_CAT_KEYWORDS" = 0 ] && [ "$arg" = --ignore-keywords ]; then
+            exec "$VEDIT_TEST_REAL_SVN" "$@"
+        fi
+    done
+    [ "$mode" != cat-repository ] || command=cat-repository
+fi
+if [ "$command" = "$mode" ] && mkdir "$state/started" 2>/dev/null; then
     remaining=400
     while [ ! -e "$state/release" ] && [ "$remaining" -gt 0 ]; do
         sleep 0.01
@@ -233,6 +244,72 @@ void clickRow(QWidget &viewport, const QRect &row, bool doubleClick = false)
     }
 }
 
+enum class PopupChoice { Cancel, Base, BeforeChange, Current, UnavailableBase };
+
+bool chooseHistoryPopup(QTreeWidget &tree, QTreeWidgetItem *row, PopupChoice choice, bool chinese,
+                        const std::function<bool()> &stillIdle = {})
+{
+    if (!row) { return false; }
+    tree.scrollToItem(row);
+    const QPoint point = tree.visualItemRect(row).intersected(tree.viewport()->rect()).center();
+    const bool project = tree.objectName() == QStringLiteral("svn-project-changed-files");
+    const auto menuName = project ? QStringLiteral("svn-project-comparison-menu") : QStringLiteral("svn-file-comparison-menu");
+    QElapsedTimer elapsed;
+    elapsed.start();
+    bool checked = false;
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, &tree, [&] {
+        auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+        if (!menu) { return; }
+        auto *base = menu->findChild<QAction *>(QStringLiteral("svn-compare-base"));
+        auto *before = menu->findChild<QAction *>(QStringLiteral("svn-compare-before-change"));
+        auto *current = menu->findChild<QAction *>(QStringLiteral("svn-compare-current-file"));
+        const auto baseLabel = chinese ? QStringLiteral("与 BASE 比对") : QStringLiteral("Compare With BASE");
+        const auto unavailable = chinese ? QStringLiteral("与 BASE 比对（不可用）") : QStringLiteral("Compare With BASE (unavailable)");
+        const bool baseReady = base && (base->isEnabled() || base->text() == unavailable);
+        const bool needsBaseState = choice == PopupChoice::Base || choice == PopupChoice::UnavailableBase || bool(stillIdle);
+        if (needsBaseState && !baseReady && elapsed.elapsed() < 3000) { return; }
+        timer.stop();
+        checked = menu->objectName() == menuName && base && before && current && base->isVisible() && before->isVisible() && current->isVisible()
+            && (base->text() == baseLabel || base->text() == unavailable)
+            && before->text() == (chinese ? QStringLiteral("与改动前比对") : QStringLiteral("Compare With Version Before Change"))
+            && current->text() == (chinese ? QStringLiteral("与当前文件比对") : QStringLiteral("Compare With Current File"))
+            && (!stillIdle || stillIdle());
+        if (checked && stillIdle && choice == PopupChoice::Cancel) {
+            capture(*menu, project ? (chinese ? "project-history-menu-zh" : "project-history-menu")
+                                   : (chinese ? "file-history-menu-zh" : "file-history-menu"));
+        }
+        if (checked && choice == PopupChoice::UnavailableBase) {
+            checked = !base->isEnabled() && base->text() == unavailable;
+        }
+        QAction *action = nullptr;
+        if (checked) {
+            if (choice == PopupChoice::Base) { action = base; }
+            if (choice == PopupChoice::BeforeChange) { action = before; }
+            if (choice == PopupChoice::Current) { action = current; }
+        }
+        if (action && action->isEnabled()) {
+            menu->setActiveAction(action);
+            QKeyEvent enter(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+            QApplication::sendEvent(menu, &enter);
+        } else {
+            if (action) { checked = false; }
+            QKeyEvent escape(QEvent::KeyPress, Qt::Key_Escape, Qt::NoModifier);
+            QApplication::sendEvent(menu, &escape);
+        }
+    });
+    timer.start(5);
+    QContextMenuEvent event(QContextMenuEvent::Mouse, point, tree.viewport()->mapToGlobal(point));
+    QApplication::sendEvent(tree.viewport(), &event);
+    return checked;
+}
+
+bool chooseProjectCompare(QTreeWidget &files, const QString &name, bool chinese = false)
+{
+    const auto rows = files.findItems(name, Qt::MatchExactly, 1);
+    return rows.size() == 1 && chooseHistoryPopup(files, rows.front(), PopupChoice::Current, chinese);
+}
+
 QListWidgetItem *workingRow(QListWidget &changes, const QString &path)
 {
     for (int index = 0; index < changes.count(); ++index) {
@@ -352,10 +429,13 @@ void exerciseActiveEditor(app::ApplicationShell &shell, VcsPanel &panel, VcsHist
     pane->setActiveTab(activeIndex);
 
     historyAction->trigger();
-    const auto *path = history.findChild<QLineEdit *>(QStringLiteral("vcs-history-path"));
-    check("svn.ui.editor-history", until([&] { return history.commitHashes() == QStringList({QStringLiteral("3"), QStringLiteral("2"), QStringLiteral("1")}); })
-          && path && path->text() == file && QString::fromStdString(history.lastRequest().root) == working
-          && QString::fromStdString(panel.root()) == peer);
+    const auto *path = history.findChild<QLabel *>(QStringLiteral("svn-history-active-path"));
+    const auto *manualPath = history.findChild<QLineEdit *>(QStringLiteral("vcs-history-path"));
+    const auto activeHistory = [&] {
+        return until([&] { return history.commitHashes() == QStringList({QStringLiteral("3"), QStringLiteral("2"), QStringLiteral("1")}); });
+    };
+    check("svn.ui.editor-history", activeHistory() && path && path->text() == file && manualPath && !manualPath->isVisible()
+          && QString::fromStdString(history.lastRequest().root) == working && QString::fromStdString(panel.root()) == peer);
     auto *commits = history.findChild<QTreeWidget *>(QStringLiteral("vcs-history-commits"));
     auto *compareWorking = history.findChild<QPushButton *>(QStringLiteral("svn-history-compare-working"));
     auto *compareSelected = history.findChild<QPushButton *>(QStringLiteral("vcs-history-action-compare"));
@@ -370,24 +450,71 @@ void exerciseActiveEditor(app::ApplicationShell &shell, VcsPanel &panel, VcsHist
     closeComparison(shell);
     pane->setActiveTab(activeIndex);
 
-    commits->topLevelItem(1)->setSelected(true);
+    if (!check("svn.ui.editor-restores-file-history", activeHistory())) { return; }
+    commits->setCurrentItem(commits->topLevelItem(1));
     compareSelected->click();
-    check("svn.ui.editor-revision-pair", until([&] { return comparisonReady(shell); })
-          && hasText(left, QStringLiteral("base_a")) && hasText(right, QStringLiteral("selected_ui"))
-          && !comparisonDocument(shell, left)->isReadWrite() && !comparisonDocument(shell, right)->isReadWrite());
-    if (auto *page = comparisonPage(shell)) { capture(*page, "editor-revision-pair"); }
+    check("svn.ui.editor-revision-change", compareSides(shell, "base_a", "selected_ui"));
+    if (auto *page = comparisonPage(shell)) { capture(*page, "editor-revision-change"); }
     closeComparison(shell);
     pane->setActiveTab(activeIndex);
+
+    if (!check("svn.ui.editor-empty-fixture", activeHistory() && buffer->setText(QString()) && buffer->isModified())) { return; }
+    commits->setCurrentItem(commits->topLevelItem(1));
+    compareWorking->click();
+    check("svn.ui.editor-revision-to-empty-buffer", until([&] { return comparisonReady(shell); })
+          && hasText(left, QStringLiteral("selected_ui")) && comparisonDocument(shell, right) == buffer && buffer->text().isEmpty());
+    closeComparison(shell);
+    pane->setActiveTab(activeIndex);
+    buffer->setText(QStringLiteral("module editor_unsaved; endmodule\n"));
 
     baseAction->trigger();
     const QString loading = shell.statusBar()->currentMessage();
     pane->setActiveTab(plainIndex);
     check("svn.ui.editor-non-svn-actions", !historyAction->isEnabled() && !baseAction->isEnabled()
-          && !compareWorking->isEnabled() && !compareSelected->isEnabled());
+          && !compareWorking->isEnabled() && !compareSelected->isEnabled() && history.commitCount() == 0);
     pane->setActiveTab(activeIndex);
     check("svn.ui.editor-reject-stale-base", !loading.isEmpty() && until([&] {
         return shell.statusBar()->currentMessage() != loading;
-    }) && !comparisonPage(shell));
+    }) && !comparisonPage(shell) && activeHistory());
+
+    const auto second = working + QStringLiteral("/b.sv");
+    const auto onlySecondRevision = [&] { return history.commitHashes() == QStringList{QStringLiteral("1")}; };
+    const auto historyIdle = [&] { return !history.loadingStateVisible(); };
+    bool activeFileQueriesCoalesced = false;
+    check("svn.ui.delay-file-log-new-editor", runDelayedSvn(root, "log", [&] {
+        history.refresh();
+        return history.loadingStateVisible();
+    }, [&] {
+        const auto issued = history.requestCount();
+        pane->openFile(second);
+        QApplication::processEvents();
+        const bool firstSwitchCleared = history.loadingStateVisible() && history.commitCount() == 0;
+        pane->setActiveTab(activeIndex);
+        QApplication::processEvents();
+        pane->openFile(second);
+        QApplication::processEvents();
+        activeFileQueriesCoalesced = firstSwitchCleared && history.loadingStateVisible()
+            && history.commitCount() == 0 && history.requestCount() == issued;
+    }, [&] { return historyIdle() && onlySecondRevision(); }));
+    check("svn.ui.delay-file-log-keeps-only-latest-request", activeFileQueriesCoalesced);
+    check("svn.ui.editor-switch-follow", path && path->text() == QStringLiteral("b.sv") && onlySecondRevision());
+    pane->newDocument();
+    check("svn.ui.editor-untitled-clears-history", history.commitCount() == 0 && historyIdle()
+          && !compareWorking->isEnabled() && !compareSelected->isEnabled());
+    check("svn.ui.editor-close-untitled-follows-file", pane->closeTab(pane->activeTabIndex()) && until(onlySecondRevision));
+    const QString untracked = working + QStringLiteral("/untracked-history.sv");
+    check("svn.ui.editor-untracked-empty-history", put(untracked, "module untracked; endmodule\n") && pane->openFile(untracked)
+          && until([&] { return history.errorStateVisible(); }) && historyIdle()
+          && history.commitCount() == 0 && !compareWorking->isEnabled());
+    auto *dock = shell.panels()->dock(QStringLiteral("vcs"));
+    if (dock) { dock->hide(); }
+    pane->setActiveTab(pane->tabIndexForPath(activePath));
+    if (dock) { dock->show(); }
+    check("svn.ui.editor-reopening-history-follows-file", dock && activeHistory());
+    shell.setProjectRoot({});
+    historyAction->trigger();
+    check("svn.ui.standalone-editor-file-history", shell.projectRoot().isEmpty() && activeHistory()
+          && QString::fromStdString(history.lastRequest().root) == working);
 
     QFile disk(activePath);
     check("svn.ui.editor-buffer-preserved", buffer->isModified() && disk.open(QIODevice::ReadOnly)
@@ -438,6 +565,29 @@ void exerciseProjectComparisons(app::ApplicationShell &shell, QTabWidget &tabs, 
         clickRow(*changes->viewport(), changes->visualItemRect(item), compare);
         return changes->currentItem() == item;
     };
+    const auto hasFileHistory = [&](const QString &name, bool enabled) {
+        if (!chooseWorking(name, false)) { return false; }
+        auto *button = panel.findChild<QPushButton *>(QStringLiteral("vcs-svn-compare"));
+        if (!button || !button->menu()) { return false; }
+        auto *action = button->menu()->findChild<QAction *>(QStringLiteral("svn-compare-file-history"));
+        if (!action) { return false; }
+        button->menu()->popup(button->mapToGlobal(button->rect().bottomLeft()));
+        const bool buttonCorrect = action->isEnabled() == enabled;
+        button->menu()->close();
+        const auto pos = changes->visualItemRect(changes->currentItem()).center();
+        bool contextCorrect = false;
+        QTimer::singleShot(0, changes, [&] {
+            auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+            if (!menu) { return; }
+            auto *item = menu->findChild<QAction *>(QStringLiteral("svn-file-log"));
+            contextCorrect = item && item->isEnabled() == enabled;
+            menu->close();
+        });
+        QContextMenuEvent event(QContextMenuEvent::Mouse, pos, changes->viewport()->mapToGlobal(pos));
+        QApplication::sendEvent(changes->viewport(), &event);
+        return buttonCorrect && contextCorrect;
+    };
+    check("svn.ui.working-tree-history-targets-openable-file", hasFileHistory(modified, true) && hasFileHistory(deleted, false));
     const auto compareWorking = [&](const QString &name, const char *left, const char *right, const char *id, const char *image) {
         if (check(id, chooseWorking(name, true) && compareSides(shell, left, right, true))) {
             capture(*comparisonPage(shell), image);
@@ -500,6 +650,51 @@ void exerciseProjectComparisons(app::ApplicationShell &shell, QTabWidget &tabs, 
     compareFile(deleted, 'D', "before_delete", nullptr, "svn.ui.project-history-deleted", "project-history-deleted");
     compareFile(copied, 'A', "before_delete", "copied_then_modified", "svn.ui.project-history-copied", "project-history-copied");
 
+    const auto compareCurrent = [&](const QString &name, const char *left, const char *right, const char *id) {
+        const bool matches = chooseProjectCompare(*files, name) && compareSides(shell, left, right, true);
+        if (check(id, matches)) { capture(*comparisonPage(shell), id); }
+        closeComparison(shell);
+    };
+    compareCurrent(modified, "after_modify", "after_modify", "svn.ui.project-current-clean-disk");
+    if (!check("svn.ui.project-current-dirty-fixture", put(project + u'/' + modified, "module dirty_disk; endmodule\n"))) { return; }
+    compareCurrent(modified, "after_modify", "dirty_disk", "svn.ui.project-current-dirty-disk");
+    auto *pane = shell.editorArea()->activePane();
+    if (!check("svn.ui.project-current-buffer-fixture", pane->openFile(project + u'/' + modified))) { return; }
+    auto *buffer = editor::documentFor(pane->editorWidget());
+    if (!check("svn.ui.project-current-other-active-editor", buffer && buffer->setText(QStringLiteral("module other_unsaved; endmodule\n"))
+          && pane->openFile(wc + QStringLiteral("/b.sv")))) { return; }
+    check("svn.ui.project-current-nonactive-buffer", chooseProjectCompare(*files, modified)
+          && compareSides(shell, "after_modify", "other_unsaved", true)
+          && comparisonDocument(shell, QStringLiteral("compare-right-editor")) == buffer);
+    closeComparison(shell);
+    const auto modifiedPath = project + u'/' + modified;
+    if (check("svn.ui.project-current-nontext-disk-fixture", put(modifiedPath, QByteArray(1, '\0')))) {
+        if (check("svn.ui.project-current-buffer-before-disk-validation", chooseProjectCompare(*files, modified)
+                  && compareSides(shell, "after_modify", "other_unsaved", true))) {
+            auto *page = comparisonPage(shell);
+            auto *save = page->findChild<QPushButton *>(QStringLiteral("compare-save-right"));
+            if (save) { save->click(); }
+            QFile disk(modifiedPath);
+            const auto *status = page->findChild<QLabel *>(QStringLiteral("compare-status"));
+            check("svn.ui.project-current-preserves-save-conflict", save && status && status->text().contains(QStringLiteral("changed outside"))
+                  && disk.open(QIODevice::ReadOnly) && disk.readAll() == QByteArray(1, '\0'));
+        }
+        closeComparison(shell);
+    }
+    if (check("svn.ui.project-current-missing-disk-with-buffer-fixture", QFile::rename(modifiedPath, modifiedPath + QStringLiteral(".bak")))) {
+        check("svn.ui.project-current-buffer-when-disk-missing", chooseProjectCompare(*files, modified)
+              && compareSides(shell, "after_modify", "other_unsaved"));
+        closeComparison(shell);
+        check("svn.ui.project-current-restore-disk-fixture", QFile::rename(modifiedPath + QStringLiteral(".bak"), modifiedPath));
+    }
+    compareCurrent(added, "after_add", "after_add", "svn.ui.project-current-added");
+    if (check("svn.ui.project-current-deleted-fixture", put(project + u'/' + deleted, "module recreated_locally; endmodule\n"))) {
+        compareCurrent(deleted, nullptr, "recreated_locally", "svn.ui.project-current-deleted");
+    }
+    if (check("svn.ui.project-current-missing-fixture", QFile::rename(project + u'/' + copied, project + QStringLiteral("/moved.sv")))) {
+        compareCurrent(copied, "copied_then_modified", nullptr, "svn.ui.project-current-missing-working-file");
+    }
+
     const auto chooseRevision = [&] (int index) {
         auto *item = revisions->topLevelItem(index);
         if (!item) { return false; }
@@ -522,10 +717,17 @@ void exerciseProjectComparisons(app::ApplicationShell &shell, QTabWidget &tabs, 
     check("svn.ui.delay-project-detail-new-revision", runDelayedSvn(root, "log", [&] {
         return chooseRevision(0);
     }, [&] { chooseRevision(1); }, baselineSelected));
+    check("svn.ui.delay-project-current-new-revision", runDelayedSvn(root, "cat-repository", [&] {
+        return chooseProjectCompare(*files, modified) && shell.statusBar()->currentMessage() == reading;
+    }, [&] { chooseRevision(0); }, settled) && !comparisonPage(shell));
 
     tabs.setCurrentWidget(&fileHistory);
-    fileHistory.openFileHistory(localPath(modified));
-    if (check("svn.ui.delay-file-history-log", until([&] { return fileHistory.commitCount() == 2; }))) {
+    if (check("svn.ui.file-history-deleted-path-is-untracked", pane->openFile(project + u'/' + deleted)
+              && until([&] { return fileHistory.errorStateVisible(); }))) {
+        check("svn.ui.file-history-untracked-has-no-prior-revisions", fileHistory.commitCount() == 0);
+    }
+    if (check("svn.ui.delay-file-history-log", pane->openFile(project + u'/' + modified)
+              && until([&] { return fileHistory.commitCount() == 2; }))) {
         bool valid = false;
         const auto revision = fileHistory.commitHashes().front().toULongLong(&valid);
         const QString title = QStringLiteral("%1 at r%2").arg(localPath(modified)).arg(revision);
@@ -556,6 +758,23 @@ void exerciseProjectComparisons(app::ApplicationShell &shell, QTabWidget &tabs, 
             return !history.loadingStateVisible() && history.commitCount() > 2
                 && history.commitText(0, 3) == QStringLiteral("Outside project");
         }) && QString::fromStdString(history.root()) == root + QStringLiteral("/wc"));
+
+    const QString subCheckout = root + QStringLiteral("/subdirectory checkout");
+    if (!check("svn.ui.project-current-subdirectory-checkout-fixture", run(svn, root, {
+            QStringLiteral("checkout"), QStringLiteral("-q"), url + QStringLiteral("/project"), subCheckout})
+        && put(subCheckout + u'/' + modified, "module subcheckout_dirty; endmodule\n"))) { return; }
+    shell.setProjectRoot(subCheckout);
+    if (check("svn.ui.project-current-subdirectory-checkout-scope", until([&] { return history.commitCount() == 2; })
+              && QString::fromStdString(history.root()) == subCheckout && chooseRevision(0)
+              && until([&] { return files->topLevelItemCount() == 4; }))) {
+        compareCurrent(modified, "after_modify", "subcheckout_dirty", "svn.ui.project-current-subdirectory-checkout");
+        if (check("svn.ui.project-current-missing-checkout-fixture", QDir(root).rename(
+                QStringLiteral("subdirectory checkout"), QStringLiteral("subdirectory offline")))) {
+            check("svn.ui.project-current-missing-checkout", chooseProjectCompare(*files, modified) && until([&] {
+                return shell.statusBar()->currentMessage().contains(QStringLiteral("outside the SVN working copy"));
+            }) && !comparisonPage(shell));
+        }
+    }
 }
 
 void exercise(const QString &svn, const QString &root, const QString &url, bool chinese)
@@ -593,6 +812,20 @@ void exercise(const QString &svn, const QString &root, const QString &url, bool 
                 check("svn.ui.zh-file-history-clears-opening-prompt", history->messageText().isEmpty());
                 checkHistoryCompareLayout(shell, *history, true);
             }
+        }
+        tabs->setCurrentWidget(projectHistory);
+        auto *revisions = projectHistory->findChild<QTreeWidget *>(QStringLiteral("vcs-history-commits"));
+        auto *files = projectHistory->findChild<QTreeWidget *>(QStringLiteral("svn-project-changed-files"));
+        if (check("svn.ui.zh-project-history", revisions && files && until([&] { return projectHistory->commitCount() == 1; }))) {
+            revisions->setCurrentItem(revisions->topLevelItem(0));
+            check("svn.ui.zh-project-history-compare-current", until([&] { return files->topLevelItemCount() == 2; })
+                  && chooseProjectCompare(*files, QStringLiteral("a space.sv"), true));
+            check("svn.ui.zh-project-history-compare-sides", until([&] {
+                const auto *left = comparisonDocument(shell, QStringLiteral("compare-left-editor"));
+                const auto *right = comparisonDocument(shell, QStringLiteral("compare-right-editor"));
+                return left && right && left->text().contains(QStringLiteral("base_a")) && right->text().contains(QStringLiteral("selected_ui"));
+            }));
+            closeComparison(shell);
         }
         return;
     }
@@ -649,14 +882,12 @@ void exercise(const QString &svn, const QString &root, const QString &url, bool 
     check("svn.ui.previous-message-picker", trigger(*panel, "svn-commit-selected") && pickerFilled);
 
     tabs->setCurrentWidget(history);
-    check("svn.ui.repository-log", until([&] { return history->commitCount() == 2; }));
+    check("svn.ui.history-automatically-follows-open-file", until([&] { return history->commitCount() == 2; }));
     history->search(QStringLiteral("UI selected"));
     check("svn.ui.text-search", until([&] { return history->commitCount() == 1; }) && history->commitText(0, 3).contains(QStringLiteral("UI selected commit")));
     history->search(QStringLiteral("r1"));
     check("svn.ui.revision-search", until([&] { return history->commitHashes() == QStringList{QStringLiteral("1")}; }));
-    capture(shell, "repository-history");
     history->search(QString());
-    history->openFileHistory(QStringLiteral("a space.sv"));
     check("svn.ui.file-log", until([&] { return history->commitHashes() == QStringList({QStringLiteral("2"), QStringLiteral("1")}); }));
     capture(shell, "file-history");
     emit history->svnBaseComparisonRequested(QStringLiteral("a space.sv"), 1, 2);
@@ -668,6 +899,12 @@ void exercise(const QString &svn, const QString &root, const QString &url, bool 
     auto *repositories = history->findChild<QComboBox *>(QStringLiteral("svn-saved-repositories"));
     auto *addRepository = history->findChild<QPushButton *>(QStringLiteral("svn-repository-add"));
     auto *removeRepository = history->findChild<QPushButton *>(QStringLiteral("svn-repository-remove"));
+    auto *pane = shell.editorArea()->activePane();
+    pane->newDocument();
+    check("svn.ui.history-no-manual-svn-target", !repositories->isVisible() && !addRepository->isVisible()
+          && history->commitCount() == 0);
+    shell.setProjectRoot({});
+    if (!check("svn.ui.saved-repositories-independent", repositories->isVisible() && addRepository->isVisible())) { return; }
     answerInput(url, false);
     addRepository->click();
     check("svn.ui.add-saved-repository", until([&] { return repositories->currentData().toString() == url && history->commitCount() == 2; }));
@@ -688,13 +925,15 @@ void exercise(const QString &svn, const QString &root, const QString &url, bool 
     closeComparison(shell);
     removeRepository->click();
     check("svn.ui.remove-saved-repository", repositories->count() == 1);
+    shell.setProjectRoot(working);
 
     tabs->setCurrentWidget(panel);
     const auto peer = root + QStringLiteral("/peer");
     check("svn.ui.remote-fixture", run(svn, root, {QStringLiteral("checkout"), QStringLiteral("-q"), url, peer})
           && put(peer + QStringLiteral("/a space.sv"), "module remote_change; endmodule\n")
           && run(svn, peer, {QStringLiteral("commit"), QStringLiteral("-qm"), QStringLiteral("Remote edit")}));
-    check("svn.ui.remote-refresh", trigger(*panel, "svn-remote-refresh") && until([&] {
+    check("svn.ui.remote-refresh", until([&] { return panel->backend() == Backend::Subversion; })
+          && trigger(*panel, "svn-remote-refresh") && until([&] {
         return visibleDialog(*panel, QStringLiteral("Incoming SVN Changes")) != nullptr;
     }) && panel->headerText().contains(QStringLiteral("1 incoming")));
     if (auto *incoming = visibleDialog(*panel, QStringLiteral("Incoming SVN Changes"))) {
@@ -729,6 +968,113 @@ void exercise(const QString &svn, const QString &root, const QString &url, bool 
     exerciseProjectComparisons(shell, *tabs, *panel, *projectHistory, *history, svn, root, url);
 }
 
+void exerciseComparisonMenus(const QString &svn, const QString &admin, const QString &root, bool chinese)
+{
+    const auto repository = root + QStringLiteral("/menu-repo");
+    const auto wc = root + QStringLiteral("/menu-wc");
+    const auto name = QStringLiteral("specimen.sv");
+    const auto retired = QStringLiteral("retired.sv");
+    const auto path = wc + u'/' + name;
+    const auto external = root + QStringLiteral("/menu-other.sv");
+    const auto commit = [&](const QString &message) { return run(svn, wc, {QStringLiteral("commit"), QStringLiteral("-qm"), message}); };
+    if (!check("svn.ui.compare-menu-fixture", run(admin, root, {QStringLiteral("create"), repository})
+        && run(svn, root, {QStringLiteral("checkout"), QStringLiteral("-q"), QUrl::fromLocalFile(repository).toString(), wc})
+        && put(path, "module previous_revision; endmodule\n") && put(wc + u'/' + retired, "module retired_before; endmodule\n")
+        && run(svn, wc, {QStringLiteral("add"), name, retired}) && commit(QStringLiteral("Parent revision"))
+        && put(path, "module selected_revision; endmodule\n") && run(svn, wc, {QStringLiteral("delete"), retired})
+        && commit(QStringLiteral("Selected change")) && put(path, "module pristine_base; endmodule\n")
+        && commit(QStringLiteral("Working-copy BASE")) && put(path, "module dirty_disk; endmodule\n")
+        && put(external, "module other_document; endmodule\n"))) { return; }
+
+    app::ShellOptions options;
+    options.projectRoot = wc;
+    options.stateDir = root + QStringLiteral("/menu-state");
+    options.restoreSession = false;
+    options.showDefaultPanels = false;
+    app::ApplicationShell shell(options);
+    shell.setEditorProvider(editor::makeEditCoreProvider());
+    workspace::installVcs(shell, {});
+    shell.resize(1220, 760);
+    shell.show();
+    shell.panels()->showPanel(QStringLiteral("vcs"), &shell);
+    auto *tabs = shell.findChild<QTabWidget *>(QStringLiteral("vcs-tabs"));
+    auto *file = shell.findChild<VcsHistoryPanel *>(QStringLiteral("vcs-history-panel"));
+    auto *project = shell.findChild<VcsHistoryPanel *>(QStringLiteral("svn-project-history-panel"));
+    auto *pane = shell.editorArea()->activePane();
+    if (!check("svn.ui.compare-menu-panels", tabs && file && project && pane && pane->openFile(external))) { return; }
+    auto *projectFiles = project->findChild<QTreeWidget *>(QStringLiteral("svn-project-changed-files"));
+    auto *fileRevisions = file->findChild<QTreeWidget *>(QStringLiteral("vcs-history-commits"));
+    const auto openProjectRevision = [&] {
+        tabs->setCurrentWidget(project);
+        if (!until([&] { return project->commitRow(QStringLiteral("2")) >= 0; })) { return false; }
+        project->selectCommit(QStringLiteral("2"));
+        return until([&] { return projectFiles->topLevelItemCount() == 2; });
+    };
+    if (!check("svn.ui.compare-menu-project-revision", projectFiles && fileRevisions && openProjectRevision())) { return; }
+    const auto projectRow = [&] (const QString &title) {
+        return projectFiles->findItems(title, Qt::MatchExactly, 1).value(0);
+    };
+    const auto idle = [&] { return !comparisonPage(shell) && pane->editorWidget(); };
+    const auto cancelPopup = [&](QTreeWidget &tree, QTreeWidgetItem *row, const char *id) {
+        const auto *original = pane->editorWidget();
+        const auto count = pane->tabCount();
+        const auto status = shell.statusBar()->currentMessage();
+        const auto unchanged = [&] {
+            return idle() && pane->editorWidget() == original && pane->tabCount() == count && shell.statusBar()->currentMessage() == status;
+        };
+        const bool cancelled = chooseHistoryPopup(tree, row, PopupChoice::Cancel, chinese, unchanged);
+        QApplication::processEvents();
+        check(id, cancelled && unchanged());
+    };
+    const auto hasSides = [&](const char *expectedLeft, const char *expectedRight, bool rightWritable) {
+        return until([&] {
+            const auto *left = comparisonDocument(shell, QStringLiteral("compare-left-editor"));
+            const auto *right = comparisonDocument(shell, QStringLiteral("compare-right-editor"));
+            return left && right && left->text().contains(QString::fromLatin1(expectedLeft))
+                && right->text().contains(QString::fromLatin1(expectedRight)) && !left->isReadWrite()
+                && right->isReadWrite() == rightWritable;
+        });
+    };
+    const auto comparePopup = [&](QTreeWidget &tree, QTreeWidgetItem *row, PopupChoice action,
+                                  const char *left, const char *right, bool writable, const char *id) {
+        const bool result = chooseHistoryPopup(tree, row, action, chinese) && hasSides(left, right, writable);
+        if (check(id, result)) { capture(*comparisonPage(shell), id); }
+        closeComparison(shell);
+    };
+    cancelPopup(*projectFiles, projectRow(name), "svn.ui.project-popup-opens-and-cancels-without-comparing");
+    check("svn.ui.project-popup-no-base-is-disabled", chooseHistoryPopup(*projectFiles, projectRow(retired), PopupChoice::UnavailableBase, chinese, idle)
+          && idle());
+    comparePopup(*projectFiles, projectRow(name), PopupChoice::Base, "selected_revision", "pristine_base", false, "svn.ui.project-popup-compares-base");
+    comparePopup(*projectFiles, projectRow(name), PopupChoice::BeforeChange, "previous_revision", "selected_revision", false, "svn.ui.project-popup-compares-before-change");
+    comparePopup(*projectFiles, projectRow(name), PopupChoice::Current, "selected_revision", "dirty_disk", true, "svn.ui.project-popup-compares-disk");
+
+    if (!check("svn.ui.compare-menu-open-editor", pane->openFile(path))) { return; }
+    auto *buffer = editor::documentFor(pane->editorWidget());
+    if (!check("svn.ui.compare-menu-dirty-editor", buffer && buffer->setText(QStringLiteral("module live_buffer; endmodule\n"))
+        && pane->openFile(external))) { return; }
+    comparePopup(*projectFiles, projectRow(name), PopupChoice::Current, "selected_revision", "live_buffer", true, "svn.ui.project-popup-compares-nonactive-buffer");
+    tabs->setCurrentWidget(file);
+    const auto fileRow = [&]() -> QTreeWidgetItem * {
+        if (!pane->openFile(path) || !until([&] { return file->commitRow(QStringLiteral("2")) >= 0; })) { return nullptr; }
+        return fileRevisions->topLevelItem(file->commitRow(QStringLiteral("2")));
+    };
+    cancelPopup(*fileRevisions, fileRow(), "svn.ui.file-popup-opens-and-cancels-without-comparing");
+    comparePopup(*fileRevisions, fileRow(), PopupChoice::Base, "selected_revision", "pristine_base", false, "svn.ui.file-popup-compares-base");
+    comparePopup(*fileRevisions, fileRow(), PopupChoice::BeforeChange, "previous_revision", "selected_revision", false, "svn.ui.file-popup-compares-before-change");
+    comparePopup(*fileRevisions, fileRow(), PopupChoice::Current, "selected_revision", "live_buffer", true, "svn.ui.file-popup-compares-buffer");
+    if (!chinese) {
+        const QString reading = QStringLiteral("Reading SVN revisions…");
+        check("svn.ui.file-popup-stale-root-cannot-open-comparison", runDelayedSvn(root, "cat-repository", [&] {
+            return chooseHistoryPopup(*fileRevisions, fileRow(), PopupChoice::Base, false) && shell.statusBar()->currentMessage() == reading;
+        }, [&] { shell.setProjectRoot(root); }, [&] { return shell.statusBar()->currentMessage() != reading; }) && !comparisonPage(shell));
+        if (check("svn.ui.project-popup-reselect-workspace", (shell.setProjectRoot(wc), openProjectRevision()))) {
+            check("svn.ui.project-popup-stale-row-cannot-open-comparison", runDelayedSvn(root, "cat-repository", [&] {
+                return chooseHistoryPopup(*projectFiles, projectRow(name), PopupChoice::Base, false) && shell.statusBar()->currentMessage() == reading;
+            }, [&] { projectFiles->setCurrentItem(projectRow(retired)); }, [&] { return shell.statusBar()->currentMessage() != reading; }) && !comparisonPage(shell));
+        }
+    }
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -760,6 +1106,7 @@ int main(int argc, char **argv)
               && put(a, "module selected_ui; endmodule\n") && put(b, "module unselected_ui; endmodule\n"))) {
         if (chinese || check("svn.ui.delay-proxy", installSvnDelayProxy(root, svn))) {
             exercise(svn, root, url, chinese);
+            exerciseComparisonMenus(svn, admin, root, chinese);
         }
     }
     std::printf("SVN-WORKBENCH failures=%d\n", failures);

@@ -465,6 +465,11 @@ CMake 构建树在 gitignored 的 **`target/qt6-build/`**，探针目录在 `tar
    （Qt6 / KF6 / KTextEditor / KSyntaxHighlighting / tree-sitter），版本漂移在
    configure 阶段就报错。
 
+Qt6 镜像只从 `20261101T000000Z` 快照下载 Ubuntu 签名元数据。`.deb` 下载优先走
+Ubuntu 的 Azure HTTPS 镜像，其次走官方归档。历史版本可依次回退到 11 月 1 日和 11 月 2 日的快照，
+比如当前镜像已撤下的 `ca-certificates` 和 `libc6`。APT 用 11 月 1 日签名索引校验所有镜像返回的包，
+项目锁定包仍须通过独立的 SHA-256 和安装版本检查。镜像构建日志记录镜像优先顺序和 APT 实际使用的来源。
+
 ### 12.4 CMake 骨架
 
 - 根 `CMakeLists.txt`：C++20；Qt6 Core/Gui/Widgets/Network/PrintSupport/Qml/TextToSpeech

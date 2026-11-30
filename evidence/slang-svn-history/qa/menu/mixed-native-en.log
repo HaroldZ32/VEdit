@@ -1,0 +1,227 @@
+CHECK svn.ui.fixture PASS
+CHECK svn.ui.delay-proxy PASS
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/tmp/vedit-svn-qa-IpZTcT/svn-delay-bin/svn version=1.14.5 source=path git_source=path svn_source=path
+kf.sonnet.core: Sonnet: No speller backends available!
+CHECK svn.ui.ready PASS
+CHECK svn.ui.project-history-sibling PASS
+CHECK svn.ui.history-deferred PASS
+CHECK svn.ui.assign-changelist PASS
+CHECK svn.ui.open-file PASS
+CHECK svn.ui.editor-gutter PASS
+CHECK working-tree-and-gutter PASS
+CHECK svn.ui.patch-changelist PASS
+CHECK changelist-patch PASS
+CHECK svn.ui.commit-selected PASS
+CHECK svn.ui.gutter-clears-on-commit PASS
+CHECK svn.ui.previous-message-picker PASS
+CHECK svn.ui.history-automatically-follows-open-file PASS
+CHECK svn.ui.text-search PASS
+CHECK svn.ui.revision-search PASS
+CHECK svn.ui.file-log PASS
+CHECK file-history PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.revision-to-base PASS
+CHECK svn.ui.history-no-manual-svn-target PASS
+CHECK svn.ui.saved-repositories-independent PASS
+CHECK svn.ui.add-saved-repository PASS
+CHECK svn.ui.persist-saved-repository PASS
+CHECK svn.ui.remote-detail PASS
+CHECK svn.ui.open-remote-revision PASS
+CHECK remote-revision PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.remote-shared-comparison PASS
+CHECK svn.ui.remove-saved-repository PASS
+CHECK svn.ui.remote-fixture PASS
+CHECK svn.ui.remote-refresh PASS
+CHECK incoming-changes PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.incoming-shared-comparison PASS
+CHECK checkout-dialog PASS
+CHECK svn.ui.file-menu-checkout PASS
+CHECK svn.ui.unselected-edit-on-disk PASS
+CHECK svn.ui.editor-file-menu PASS
+CHECK svn.ui.editor-copy-discovered PASS
+CHECK svn.ui.editor-different-copy-selected PASS
+CHECK svn.ui.editor-fixture PASS
+CHECK svn.ui.editor-file-tabs PASS
+CHECK svn.ui.editor-unsaved-buffer PASS
+CHECK editor-svn-file-menu PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.editor-base PASS
+CHECK editor-buffer-to-base PASS
+CHECK svn.ui.editor-history PASS
+CHECK svn.ui.editor-history-controls PASS
+CHECK svn.ui.history-layout-controls PASS
+SVN-HISTORY width=663 button=208 contents=206 text=194 Compare With Previous Revision
+SVN-HISTORY width=663 button=187 contents=185 text=172 Compare With Working Copy
+CHECK svn.ui.history-compare-previous-fits PASS
+CHECK svn.ui.history-compare-working-fits PASS
+CHECK editor-file-history PASS
+SVN-HISTORY width=663 button=208 contents=206 text=194 Compare With Previous Revision
+SVN-HISTORY width=663 button=187 contents=185 text=172 Compare With Working Copy
+CHECK svn.ui.history-compare-previous-fits PASS
+CHECK svn.ui.history-compare-working-fits PASS
+CHECK editor-file-history-narrow PASS
+CHECK svn.ui.editor-compare-working-enabled PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.editor-revision-to-buffer PASS
+CHECK svn.ui.editor-restores-file-history PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.editor-revision-change PASS
+CHECK editor-revision-change PASS
+CHECK svn.ui.editor-empty-fixture PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.editor-revision-to-empty-buffer PASS
+CHECK svn.ui.editor-non-svn-actions PASS
+CHECK svn.ui.editor-reject-stale-base PASS
+CHECK svn.ui.delay-file-log-new-editor PASS
+CHECK svn.ui.delay-file-log-keeps-only-latest-request PASS
+CHECK svn.ui.editor-switch-follow PASS
+CHECK svn.ui.editor-untitled-clears-history PASS
+CHECK svn.ui.editor-close-untitled-follows-file PASS
+CHECK svn.ui.editor-untracked-empty-history PASS
+CHECK svn.ui.editor-reopening-history-follows-file PASS
+CHECK svn.ui.standalone-editor-file-history PASS
+CHECK svn.ui.editor-buffer-preserved PASS
+CHECK svn.ui.project-history-fixture PASS
+CHECK svn.ui.working-snapshot-rows PASS
+CHECK svn.ui.working-single-click-selects PASS
+CHECK svn.ui.working-tree-history-targets-openable-file PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.working-base-double-click PASS
+CHECK working-base-to-copy PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.working-added-double-click PASS
+CHECK working-added PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.working-deleted-double-click PASS
+CHECK working-deleted PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.working-unversioned-double-click PASS
+CHECK working-unversioned PASS
+CHECK svn.ui.delay-working-new-selection PASS
+CHECK svn.ui.delay-working-away-back PASS
+CHECK svn.ui.delay-explicit-hidden-dock PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.delay-explicit-hidden-dock-compares PASS
+CHECK svn.ui.project-history-commit PASS
+CHECK svn.ui.project-history-scope PASS
+CHECK svn.ui.project-history-revision-selection PASS
+CHECK project-history-changed-files PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.project-history-modified PASS
+CHECK project-history-modified PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.project-history-added PASS
+CHECK project-history-added PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.project-history-deleted PASS
+CHECK project-history-deleted PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.project-history-copied PASS
+CHECK project-history-copied PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.project-current-clean-disk PASS
+CHECK svn.ui.project-current-clean-disk PASS
+CHECK svn.ui.project-current-dirty-fixture PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.project-current-dirty-disk PASS
+CHECK svn.ui.project-current-dirty-disk PASS
+CHECK svn.ui.project-current-buffer-fixture PASS
+CHECK svn.ui.project-current-other-active-editor PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.project-current-nonactive-buffer PASS
+CHECK svn.ui.project-current-nontext-disk-fixture PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.project-current-buffer-before-disk-validation PASS
+CHECK svn.ui.project-current-preserves-save-conflict PASS
+CHECK svn.ui.project-current-missing-disk-with-buffer-fixture PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.project-current-buffer-when-disk-missing PASS
+CHECK svn.ui.project-current-restore-disk-fixture PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.project-current-added PASS
+CHECK svn.ui.project-current-added PASS
+CHECK svn.ui.project-current-deleted-fixture PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.project-current-deleted PASS
+CHECK svn.ui.project-current-deleted PASS
+CHECK svn.ui.project-current-missing-fixture PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.project-current-missing-working-file PASS
+CHECK svn.ui.project-current-missing-working-file PASS
+CHECK svn.ui.delay-project-snapshot-new-revision PASS
+CHECK svn.ui.delay-project-detail-new-revision PASS
+CHECK svn.ui.delay-project-current-new-revision PASS
+CHECK svn.ui.file-history-deleted-path-is-untracked PASS
+CHECK svn.ui.file-history-untracked-has-no-prior-revisions PASS
+CHECK svn.ui.delay-file-history-log PASS
+CHECK svn.ui.delay-file-snapshot-away PASS
+CHECK svn.ui.delay-project-log-away PASS
+CHECK svn.ui.delay-project-log-working-copy-switch PASS
+CHECK svn.ui.project-current-subdirectory-checkout-fixture PASS
+CHECK svn.ui.project-current-subdirectory-checkout-scope PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.project-current-subdirectory-checkout PASS
+CHECK svn.ui.project-current-subdirectory-checkout PASS
+CHECK svn.ui.project-current-missing-checkout-fixture PASS
+CHECK svn.ui.project-current-missing-checkout PASS
+CHECK svn.ui.compare-menu-fixture PASS
+CHECK svn.qa.mixed-revision-fixture PASS
+MIXED-WC root=r1 file=r3 repository-head=r4 base='module pristine_base; endmodule' head='module repository_head; endmodule' dirty=1
+CHECK svn.qa.mixed-revision-oracle PASS
+CHECK svn.ui.compare-menu-panels PASS
+CHECK svn.ui.compare-menu-project-revision PASS
+CHECK project-history-menu PASS
+CHECK svn.ui.project-popup-opens-and-cancels-without-comparing PASS
+CHECK svn.ui.project-popup-no-base-is-disabled PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.project-popup-compares-base PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.project-popup-compares-base PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.project-popup-compares-before-change PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.project-popup-compares-before-change PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.project-popup-compares-disk PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.project-popup-compares-disk PASS
+CHECK svn.ui.compare-menu-open-editor PASS
+CHECK svn.ui.compare-menu-dirty-editor PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.project-popup-compares-nonactive-buffer PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.project-popup-compares-nonactive-buffer PASS
+CHECK file-history-menu PASS
+CHECK svn.ui.file-popup-opens-and-cancels-without-comparing PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.file-popup-compares-base PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.file-popup-compares-base PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+CHECK svn.ui.file-popup-compares-before-change PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.file-popup-compares-before-change PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+CHECK svn.ui.file-popup-compares-buffer PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.file-popup-compares-buffer PASS
+CHECK svn.ui.file-popup-stale-root-cannot-open-comparison PASS
+CHECK svn.ui.project-popup-reselect-workspace PASS
+CHECK svn.ui.project-popup-stale-row-cannot-open-comparison PASS
+SVN-WORKBENCH failures=0

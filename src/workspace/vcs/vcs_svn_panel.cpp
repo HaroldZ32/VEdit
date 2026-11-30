@@ -112,7 +112,7 @@ void VcsPanel::buildSvnMenu(QMenu &menu, bool context)
     const bool versionedFile = !path.isEmpty() && !unversioned.contains(path);
     if (context) {
         action(tr("Open Working File"), "svn-open-working", !path.isEmpty(), [this, path] { emit svnOpenFileRequested(path); });
-        action(tr("File History"), "svn-file-log", versionedFile, [this, path] { emit svnFileHistoryRequested(path); });
+        action(tr("File History"), "svn-file-log", canOpenSvnFileHistory(path), [this, path] { showSvnFileHistory(path); });
         action(tr("Compare With BASE"), "svn-compare-base", versionedFile, [this, path] {
             emit svnWorkingComparisonRequested(path, {SvnRevisionKind::Base, 0});
         });
@@ -218,9 +218,20 @@ void VcsPanel::promptSvnFileAction(WriteOp op, const QString &path, std::functio
     if (current()) { issueWrite(request); }
 }
 
+bool VcsPanel::canOpenSvnFileHistory(const QString &path) const
+{
+    if (root_.empty() || path.isEmpty() || backend_ != Backend::Subversion) { return false; }
+    const QDir root(QString::fromStdString(root_));
+    const auto canonicalRoot = root.canonicalPath();
+    const auto relative = QDir::isAbsolutePath(path) ? root.relativeFilePath(path) : path;
+    const QFileInfo file(root.absoluteFilePath(relative));
+    return svnChangeKind(relative) != 7 && !canonicalRoot.isEmpty() && file.isFile() && !file.isSymLink()
+        && file.canonicalFilePath().startsWith(canonicalRoot + u'/');
+}
+
 void VcsPanel::showSvnFileHistory(const QString &path, std::function<bool()> stillCurrent)
 {
-    if (root_.empty() || (stillCurrent && !stillCurrent())) { return; }
+    if ((stillCurrent && !stillCurrent()) || !canOpenSvnFileHistory(path)) { return; }
     const QDir root(QString::fromStdString(root_));
     emit svnFileHistoryRequested(QDir::isAbsolutePath(path) ? root.relativeFilePath(path) : path, std::move(stillCurrent));
 }

@@ -1,0 +1,54 @@
+   Compiling vd-lsp v0.5.0 (/home/haroldzhao/MyProj/DshProj/VEdit/crates/vd-lsp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.72s
+     Running tests/slang_build_context.rs (target/debug/deps/slang_build_context-b3efc8afbb6e9e2a)
+
+running 10 tests
+OBSERVED context text: "\"/tmp/vedit-lint-scope-132-1796028116573037315/rtl/top.v\"\n\"/tmp/vedit-lint-scope-132-1796028116573037315/rtl/uart.v\"\n"
+OBSERVED session ready pid=153
+OBSERVED before rows: 'defs.svh': No such file or directory | unknown macro or compiler directive '`WIDTH' | unused variable 'data'
+OBSERVED same-dir rows: unused variable 'data'
+OBSERVED session-scope rows: net 'y' is driven but its value is never used
+OBSERVED after rows: unused variable 'data'
+OBSERVED space-path rows: unused variable 'data'
+OBSERVED multi-token define rows: unused variable 'data'
+OBSERVED uart definition: /tmp/vedit-lint-scope-132-1796028116573037315/rtl/uart.v
+OBSERVED project-unchanged files=3 no-.slang=PASS
+test the_build_context_push_does_not_write_into_the_project ... ok
+test the_build_context_compiles_the_session_file_set_not_the_project_filelist ... ok
+OBSERVED symbols: top (-), data (logic [8-1:0])
+OBSERVED space-path symbols: top (-), data (logic [8-1:0])
+OBSERVED multi-token define symbols: top (-), data (logic [8 + 4-1:0])
+test an_include_path_with_a_space_resolves_and_keeps_the_define ... ok
+test a_define_value_with_spaces_reaches_the_server_untruncated ... ok
+OBSERVED malformed rows: expected ';' | unused variable 'data'
+test include_context_reaches_slang_server_and_a_missing_semicolon_is_reported ... ok
+OBSERVED same-dir missing semicolon: expected ';' | unused variable 'data'
+test a_same_directory_include_still_resolves_and_reports_a_missing_semicolon ... ok
+OBSERVED standalone ready=102.174373ms unrelated-definition=["/tmp/vedit-ac1-standalone-index-132-1796028116572923126/design/unrelated/decoy.sv"]
+
+thread 'standalone_index_keeps_adjacent_navigation_without_crawling_unrelated_tree' (140) panicked at crates/vd-lsp/tests/slang_build_context.rs:1050:5:
+standalone crawled the unrelated subtree: ["/tmp/vedit-ac1-standalone-index-132-1796028116572923126/design/unrelated/decoy.sv"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+OBSERVED failed message: the language server exited after Ready (0/3 restart(s)) — server stderr: ---> client/registerCapability | [n2        +.000] INFO: ---- initialized (notification finished) | INFO: Analyzed rtl/top.sv with tops: top | ---> textDocument/publishDiagnostics | [n3        +.004] INFO: ---- textDocument/didOpen (notification finished)
+test standalone_index_keeps_adjacent_navigation_without_crawling_unrelated_tree ... FAILED
+OBSERVED recovered restarts=1 message=recovered: buffer changed (69 bytes): /tmp/vedit-ac1-child-exit-132-1796028116572527388/design/rtl/top.sv
+test a_child_that_exits_after_ready_marks_the_session_failed_and_restarts ... ok
+OBSERVED defines-only symbols: top (-), data (logic [8-1:0])
+test defines_alone_reach_the_server_through_the_generated_file ... ok
+OBSERVED project ready=3.125549856s files-opened=65/65
+
+thread 'indexed_project_opens_only_the_active_document_before_outline' (139) panicked at crates/vd-lsp/tests/slang_build_context.rs:1084:5:
+assertion `left == right` failed: compilation inputs must not be sent as open editor buffers
+  left: 65
+ right: 1
+test indexed_project_opens_only_the_active_document_before_outline ... FAILED
+
+failures:
+
+failures:
+    indexed_project_opens_only_the_active_document_before_outline
+    standalone_index_keeps_adjacent_navigation_without_crawling_unrelated_tree
+
+test result: FAILED. 8 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.13s
+
+error: test failed, to rerun pass `-p vd-lsp --test slang_build_context`

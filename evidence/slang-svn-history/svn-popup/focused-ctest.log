@@ -1,0 +1,1560 @@
+1.14.5
+1.14.5
+ninja: warning: premature end of file; recovering
+[1/94] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/disabled_provider.cpp.o
+[2/94] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/syntax_provider.cpp.o
+[3/94] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/grammar_binding.cpp.o
+[4/94] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/syntax_service.cpp.o
+[5/94] Automatic MOC for target vedit_workspace_jump
+[6/94] Building CXX object src/syntax/grammars/CMakeFiles/vedit_syntax_grammars.dir/bindings.cpp.o
+[7/94] Building CXX object src/app/editor-lane/breadcrumb-lane/jump-lane/CMakeFiles/vedit_workspace_jump.dir/vedit_workspace_jump_autogen/mocs_compilation.cpp.o
+[8/94] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/owner_arbiter.cpp.o
+[9/94] Building CXX object src/app/editor-lane/breadcrumb-lane/jump-lane/CMakeFiles/vedit_workspace_jump.dir/jump_integration.cpp.o
+[10/94] Automatic MOC for target vedit_editor_fim
+[11/94] Building CXX object src/app/editor-lane/fim-lane/CMakeFiles/vedit_editor_fim.dir/vedit_editor_fim_autogen/mocs_compilation.cpp.o
+[12/94] Building CXX object src/app/editor-lane/breadcrumb-lane/jump-lane/CMakeFiles/vedit_workspace_jump.dir/jump_registry.cpp.o
+[13/94] Linking CXX static library src/app/editor-lane/breadcrumb-lane/jump-lane/libvedit_workspace_jump.a
+[14/94] Building C object src/syntax/grammars/CMakeFiles/vedit_tree_sitter_verilog.dir/__/__/__/third_party/tree-sitter/verilog/src/parser.c.o
+[15/94] Linking C static library src/syntax/grammars/libvedit_tree_sitter_verilog.a
+[16/94] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/tree_sitter_provider.cpp.o
+[17/94] Linking CXX static library src/syntax/provider/libvedit_syntax_provider.a
+[18/94] Linking CXX static library src/syntax/grammars/libvedit_syntax_grammars.a
+[19/94] Automatic MOC for target vedit_workspace_breadcrumb
+[20/94] Building CXX object src/app/editor-lane/fim-lane/CMakeFiles/vedit_editor_fim.dir/fim_inline_completion.cpp.o
+[21/94] Building CXX object src/app/editor-lane/fim-lane/CMakeFiles/vedit_editor_fim.dir/fim_backend.cpp.o
+[22/94] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/breadcrumb_model.cpp.o
+[23/94] Linking CXX static library src/app/editor-lane/fim-lane/libvedit_editor_fim.a
+[24/94] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/vedit_workspace_breadcrumb_autogen/mocs_compilation.cpp.o
+[25/94] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/syntax_breadcrumb_source.cpp.o
+[26/94] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/breadcrumb_bar.cpp.o
+[27/94] Linking CXX static library src/app/editor-lane/breadcrumb-lane/libvedit_workspace_breadcrumb.a
+[28/94] Automatic MOC for target vedit_app_shell
+[29/94] Automatic MOC for target vedit_editor_core
+[30/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/desktop_shortcuts.cpp.o
+[31/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/vedit_app_shell_autogen/mocs_compilation.cpp.o
+[32/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/crash_reporter.cpp.o
+[33/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/command_registry.cpp.o
+[34/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/editor_provider.cpp.o
+[35/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/file_compare.cpp.o
+[36/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/app_shell.cpp.o
+[37/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/help_viewer.cpp.o
+[38/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/editor_area.cpp.o
+[39/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/i18n.cpp.o
+[40/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/file_compare_page.cpp.o
+[41/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/product_theme.cpp.o
+[42/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/panel_registry.cpp.o
+[43/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/session_store.cpp.o
+[44/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/vedit_app_shell_autogen/BZE6GYSHLK/qrc_user_manual.cpp.o
+[45/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/theme_manager.cpp.o
+[46/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/themed_icons.cpp.o
+[47/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/cross_boundary.cpp.o
+[48/94] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/workbench_interaction.cpp.o
+[49/94] Linking CXX static library src/app/libvedit_app_shell.a
+[50/94] Automatic MOC for target vedit_workspace_vcs
+[51/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/atomic_save.cpp.o
+[52/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/vedit_editor_core_autogen/mocs_compilation.cpp.o
+[53/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/document_io.cpp.o
+[54/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/diagnostics_annotations.cpp.o
+[55/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/editor_advanced.cpp.o
+[56/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/editor_context_menu.cpp.o
+[57/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/goto_line.cpp.o
+[58/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/filelist_path_completion.cpp.o
+[59/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/edit_core_selftest.cpp.o
+[60/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/find_replace.cpp.o
+[61/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/highlight_diagnosis.cpp.o
+[62/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/highlight_mode.cpp.o
+[63/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/undo_ops.cpp.o
+[64/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/multi_cursor.cpp.o
+[65/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/signature_help.cpp.o
+[66/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/lsp_actions.cpp.o
+[67/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/qrc_rendered_languages.cpp.o
+[68/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/fold_breadcrumb.cpp.o
+[69/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/fim_wiring.cpp.o
+[70/94] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/ktexteditor_provider.cpp.o
+[71/94] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vedit_workspace_vcs_autogen/mocs_compilation.cpp.o
+[72/94] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_svn_repositories.cpp.o
+[73/94] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_source.cpp.o
+[74/94] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_svn_panel.cpp.o
+[75/94] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/svn_workspaces.cpp.o
+[76/94] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_toolchain.cpp.o
+[77/94] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_panel.cpp.o
+[78/94] Linking CXX static library src/app/editor-lane/libvedit_editor_core.a
+[79/94] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_capabilities.cpp.o
+[80/94] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_history.cpp.o
+[81/94] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_integration.cpp.o
+[82/94] Linking CXX static library src/app/workspace-lane-vcs/libvedit_workspace_vcs.a
+[83/94] Automatic MOC for target vedit-workspace-vcs-selftest
+[84/94] Automatic MOC for target vedit-file-compare-selftest
+[85/94] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-workspace-vcs-selftest.dir/vedit-workspace-vcs-selftest_autogen/mocs_compilation.cpp.o
+[86/94] Building CXX object src/app/CMakeFiles/vedit-file-compare-selftest.dir/vedit-file-compare-selftest_autogen/mocs_compilation.cpp.o
+[87/94] Automatic MOC for target vedit-svn-workbench-selftest
+[88/94] Building CXX object src/app/CMakeFiles/vedit-svn-workbench-selftest.dir/vedit-svn-workbench-selftest_autogen/mocs_compilation.cpp.o
+[89/94] Building CXX object src/app/CMakeFiles/vedit-file-compare-selftest.dir/file_compare_selftest.cpp.o
+[90/94] Building CXX object src/app/CMakeFiles/vedit-svn-workbench-selftest.dir/svn_workbench_selftest.cpp.o
+[91/94] Linking CXX executable src/app/vedit-file-compare-selftest
+[92/94] Linking CXX executable src/app/vedit-svn-workbench-selftest
+[93/94] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-workspace-vcs-selftest.dir/vcs_selftest.cpp.o
+[94/94] Linking CXX executable src/app/workspace-lane-vcs/vedit-workspace-vcs-selftest
+82340557e0100391cc49e77e4c944c64eb9a196ab5ce7afe9292d877b56fd0b0  target/qt6-build/src/app/vedit-svn-workbench-selftest
+b43442cf304aadd1ef8f32fdf53558093653d50953298386f33eede9718d2a59  target/qt6-build/src/app/translations/vedit_zh_CN.qm
+UpdateCTestConfiguration  from :/vedit-build/target/qt6-build/DartConfiguration.tcl
+Test project /vedit-build/target/qt6-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 20
+    Start 20: vedit-file-compare-selftest
+
+20: Test command: /vedit-build/target/qt6-build/src/app/vedit-file-compare-selftest
+20: Working Directory: /vedit-build/target/qt6-build/src/app
+20: Environment variables: 
+20:  QT_QPA_PLATFORM=offscreen
+20: Test timeout computed to be: 60
+20: CHECK comparison.tempdir PASS
+20: kf.sonnet.core: Sonnet: No speller backends available!
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.valid-peer-fixture PASS
+20: CHECK invalid.binary-is-writable-hardlink PASS
+20: This plugin does not support propagateSizeHints()
+20: This plugin does not support propagateSizeHints()
+20: This plugin does not support propagateSizeHints()
+20: [edit-core] syntax highlighting: no syntax definition for readable.txt
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.nul-hardlink.file-menu PASS
+20: CHECK invalid.nul-hardlink.right.diagnostic PASS
+20: CHECK invalid.nul-hardlink.right.clean-and-immovable PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.nul-hardlink.right.closes-without-discard PASS
+20: CHECK invalid.nul-hardlink.right.bytes-inode-mtime-links PASS
+20: [edit-core] syntax highlighting: no syntax definition for readable.txt
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.nul-hardlink.left.diagnostic PASS
+20: CHECK invalid.nul-hardlink.left.clean-and-immovable PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.nul-hardlink.left.closes-without-discard PASS
+20: CHECK invalid.nul-hardlink.left.bytes-inode-mtime-links PASS
+20: [edit-core] syntax highlighting: no syntax definition for readable.txt
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.invalid-utf8.right.diagnostic PASS
+20: CHECK invalid.invalid-utf8.right.clean-and-immovable PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.invalid-utf8.right.closes-without-discard PASS
+20: CHECK invalid.invalid-utf8.right.bytes-inode-mtime-links PASS
+20: [edit-core] syntax highlighting: no syntax definition for readable.txt
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.invalid-utf8.left.diagnostic PASS
+20: CHECK invalid.invalid-utf8.left.clean-and-immovable PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.invalid-utf8.left.closes-without-discard PASS
+20: CHECK invalid.invalid-utf8.left.bytes-inode-mtime-links PASS
+20: [edit-core] syntax highlighting: no syntax definition for readable.txt
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.size-limit.right.diagnostic PASS
+20: CHECK invalid.size-limit.right.clean-and-immovable PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.size-limit.right.closes-without-discard PASS
+20: CHECK invalid.size-limit.right.bytes-inode-mtime-links PASS
+20: [edit-core] syntax highlighting: no syntax definition for readable.txt
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.size-limit.left.diagnostic PASS
+20: CHECK invalid.size-limit.left.clean-and-immovable PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.size-limit.left.closes-without-discard PASS
+20: CHECK invalid.size-limit.left.bytes-inode-mtime-links PASS
+20: [edit-core] syntax highlighting: no syntax definition for readable.txt
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.line-limit.right.diagnostic PASS
+20: CHECK invalid.line-limit.right.clean-and-immovable PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.line-limit.right.closes-without-discard PASS
+20: CHECK invalid.line-limit.right.bytes-inode-mtime-links PASS
+20: [edit-core] syntax highlighting: no syntax definition for readable.txt
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.line-limit.left.diagnostic PASS
+20: CHECK invalid.line-limit.left.clean-and-immovable PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.line-limit.left.closes-without-discard PASS
+20: CHECK invalid.line-limit.left.bytes-inode-mtime-links PASS
+20: [edit-core] syntax highlighting: no syntax definition for readable.txt
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.read-failure.right.diagnostic PASS
+20: CHECK invalid.read-failure.right.clean-and-immovable PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.read-failure.right.closes-without-discard PASS
+20: CHECK invalid.read-failure.right.bytes-inode-mtime-links PASS
+20: [edit-core] syntax highlighting: no syntax definition for readable.txt
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.read-failure.left.diagnostic PASS
+20: CHECK invalid.read-failure.left.clean-and-immovable PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK invalid.read-failure.left.closes-without-discard PASS
+20: CHECK invalid.read-failure.left.bytes-inode-mtime-links PASS
+20: [edit-core] syntax highlighting: no syntax definition for left @ 中文.txt
+20: CHECK local.fixture PASS
+20: CHECK local.file-menu-command PASS
+20: CHECK local.ktexteditor-buffer PASS
+20: [edit-core] syntax highlighting: no syntax definition for right.txt
+20: This plugin does not support propagateSizeHints()
+20: CHECK local.diff-ready PASS
+20: CHECK local.in-page-native-shared-editors PASS
+20: CHECK local.native-diff-ranges PASS
+20: CHECK local.reuses-comparison-tab PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK local.apply-left-stays-in-buffer PASS
+20: CHECK local.undo-retains-prior-unsaved-buffer PASS
+20: CHECK local.apply-right-stays-in-buffer PASS
+20: CHECK local.save-selected-only PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+20: This plugin does not support propagateSizeHints()
+20: CHECK local.readonly-snapshot PASS
+20: CHECK local.apply-eof-to-open-buffer PASS
+20: CHECK local.ordinary-save-shared-buffer PASS
+20: CHECK local.save-crlf-and-final-newline PASS
+20: CHECK local.shared-save-reactivates-same-comparison PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK local.invalid-encoding PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: CHECK local.empty-fixture PASS
+20: [edit-core] syntax highlighting: no syntax definition for empty.txt
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+20: This plugin does not support propagateSizeHints()
+20: CHECK local.empty-file-vs-insert PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK local.pure-insert-alignment PASS
+20: CHECK local.external-change-fixture PASS
+20: CHECK local.external-change-refuses-save PASS
+20: [app-shell] close refused (headless): empty.txt ↔ Snapshot has unsaved changes
+20: CHECK local.cancel-close-preserves-dirty-page PASS
+20: CHECK local.headless-undo-clears-close-block PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: CHECK local.close-after-conflict-preserves-disk PASS
+20: [edit-core] syntax highlighting: no syntax definition for empty.txt
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+20: This plugin does not support propagateSizeHints()
+20: CHECK local.pure-delete-ready PASS
+20: CHECK local.pure-delete-saves-empty PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: CHECK local.readonly-fixture PASS
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+20: This plugin does not support propagateSizeHints()
+20: CHECK local.readonly-disk-blocks-patch PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+20: This plugin does not support propagateSizeHints()
+20: This plugin does not support propagateSizeHints()
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: CHECK local.close-retains-live-editor-buffer PASS
+20: CHECK local.ordinary-undo-retains-history PASS
+20: CHECK native.fixtures PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK native.both-editors-ready PASS
+20: CHECK native.syntax-and-diff-coexist PASS
+20: CHECK native.scroll-aligns-unchanged-lines PASS
+20: CHECK native.keyboard-window-active PASS
+20: CHECK native.keyboard-editor-focused PASS
+20: CHECK native.typing-stays-in-buffer PASS
+20: CHECK native.edit-invalidates-hunk-actions PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK native.recomputed-after-keyboard-edit PASS
+20: CHECK native.ctrl-z-routes-shell-command PASS
+20: CHECK native.ctrl-z-restores-baseline PASS
+20: CHECK native.ctrl-s-routes-shell-command PASS
+20: CHECK native.ctrl-s-persists-typed-edit PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK native.ordinary-tab-open-shares-comparison PASS
+20: CHECK native.opening-pair-reactivates-page PASS
+20: This plugin does not support propagateSizeHints()
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+20: This plugin does not support propagateSizeHints()
+20: This plugin does not support propagateSizeHints()
+20: CHECK native.historical-syntax PASS
+20: CHECK native.historical-typing-blocked PASS
+20: This plugin does not support propagateSizeHints()
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: CHECK inline.fixture PASS
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+20: This plugin does not support propagateSizeHints()
+20: CHECK inline.native-views-ready PASS
+20: CHECK inline.range-prefix-suffix PASS
+20: CHECK inline.unicode-safe PASS
+20: CHECK inline.background-only-with-original-native-text PASS
+20: CHECK inline.one-sided-line-keeps-block-cue PASS
+20: CHECK navigation.alt-page-down PASS
+20: CHECK navigation.alt-page-up PASS
+20: CHECK navigation.shortcuts-discoverable PASS
+20: CHECK navigation.ordinary-tab-focused PASS
+20: CHECK navigation.shortcuts-stay-in-compare PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK save-as.fixture PASS
+20: This plugin does not support propagateSizeHints()
+20: This plugin does not support propagateSizeHints()
+20: CHECK save-as.compare-shares-a PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK save-as.return-to-a PASS
+20: CHECK save-as.refuses-other-compared-destination PASS
+20: CHECK save-as.refuses-disappeared-compared-destination PASS
+20: CHECK save-as.does-not-write-unreadable-target PASS
+20: CHECK save-as.detaches-b-model PASS
+20: CHECK save-as.b-typing-does-not-edit-a PASS
+20: CHECK save-as.reopens-a-as-original-model PASS
+20: CHECK save-as.reuses-comparison-with-original-model PASS
+20: CHECK save-as.a-can-edit-independently PASS
+20: CHECK save-as.saving-a-preserves-b-dirty-state-and-disk PASS
+20: This plugin does not support propagateSizeHints()
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: CHECK save-as.saves-b-only-via-its-tab PASS
+20: [edit-core] syntax highlighting: no syntax definition for mixed.txt
+20: CHECK mixed.fixture PASS
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+20: This plugin does not support propagateSizeHints()
+20: CHECK mixed.comparison-ready PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK mixed.applies-hunk-without-writing PASS
+20: CHECK mixed.preserves-bom-lf-crlf-and-no-final-newline PASS
+20: CHECK mixed.eof-hunk-ready PASS
+20: CHECK mixed.eof-hunk-updates-native-buffer PASS
+20: CHECK mixed.eof-hunk-preserves-other-line-endings PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: [edit-core] syntax highlighting: no syntax definition for mixed-join-undo.txt
+20: CHECK mixed.join-undo-fixture PASS
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+20: This plugin does not support propagateSizeHints()
+20: CHECK mixed.join-undo-ready PASS
+20: CHECK mixed.joins-crlf-boundary PASS
+20: CHECK mixed.undo-join-retains-other-dirty-edit PASS
+20: CHECK mixed.undo-join-restores-original-crlf PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: [edit-core] syntax highlighting: no syntax definition for ordinary-first.txt
+20: CHECK save-all.fixture PASS
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+20: This plugin does not support propagateSizeHints()
+20: CHECK save-all.shared-ready PASS
+20: CHECK save-all.dirty-with-external-edit PASS
+20: [app-shell] /tmp/vedit-file-compare-selftest-DqVckr/ordinary-first.txt changed outside this comparison. Resolve the disk change before saving.
+20: CHECK save-all.ordinary-first-refuses-external-overwrite PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: CHECK save-all.closed-compare-retains-shared-dirty-buffer PASS
+20: CHECK save-all.closed-compare-still-refuses-external-overwrite PASS
+20: CHECK save-all.fixture PASS
+20: [edit-core] syntax highlighting: no syntax definition for compare-first.txt
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+20: This plugin does not support propagateSizeHints()
+20: CHECK save-all.shared-ready PASS
+20: CHECK save-all.dirty-with-external-edit PASS
+20: [app-shell] /tmp/vedit-file-compare-selftest-DqVckr/compare-first.txt changed outside this comparison. Resolve the disk change before saving.
+20: CHECK save-all.compare-first-refuses-external-overwrite PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: CHECK save-all.closed-compare-retains-shared-dirty-buffer PASS
+20: CHECK save-all.closed-compare-still-refuses-external-overwrite PASS
+20: CHECK svn.fixture PASS
+20: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/vedit-build/target/desktop-ux-panes-qt/gui/svn-tools/svn version=1.14.5 source=path git_source=path svn_source=path
+20: This plugin does not support propagateSizeHints()
+20: CHECK svn.panel.reachable PASS
+20: [edit-core] syntax highlighting: no syntax definition for renamed @ 中文.txt
+20: This plugin does not support propagateSizeHints()
+20: CHECK svn.file-history-skips-unrelated-and-follows-copy PASS
+20: [edit-core] syntax highlighting: no syntax definition for unrelated
+20: This plugin does not support propagateSizeHints()
+20: CHECK svn.stale-file-selection-discards-result PASS
+20: CHECK svn.reselect-renamed-file PASS
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+20: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+20: This plugin does not support propagateSizeHints()
+20: CHECK svn.previous-actual-revision PASS
+20: This plugin does not support propagateSizeHints()
+20: CHECK tab.closed PASS
+20: FILE-COMPARE-SELFTEST failures=0
+1/3 Test #20: vedit-file-compare-selftest ......   Passed   16.01 sec
+test 24
+    Start 24: vedit-svn-workbench-selftest
+
+24: Test command: /vedit-build/target/qt6-build/src/app/vedit-svn-workbench-selftest
+24: Working Directory: /vedit-build/target/qt6-build/src/app
+24: Environment variables: 
+24:  QT_QPA_PLATFORM=offscreen
+24: Test timeout computed to be: 60
+24: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/tmp/vedit-svn-workbench-selftest-XmCjdx/svn-delay-bin/svn version=1.14.5 source=path git_source=path svn_source=path
+24: kf.sonnet.core: Sonnet: No speller backends available!
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: CHECK svn.ui.fixture PASS
+24: CHECK svn.ui.delay-proxy PASS
+24: CHECK svn.ui.ready PASS
+24: CHECK svn.ui.project-history-sibling PASS
+24: CHECK svn.ui.history-deferred PASS
+24: CHECK svn.ui.assign-changelist PASS
+24: CHECK svn.ui.open-file PASS
+24: CHECK svn.ui.editor-gutter PASS
+24: CHECK svn.ui.patch-changelist PASS
+24: CHECK svn.ui.commit-selected PASS
+24: CHECK svn.ui.gutter-clears-on-commit PASS
+24: CHECK svn.ui.previous-message-picker PASS
+24: CHECK svn.ui.history-automatically-follows-open-file PASS
+24: CHECK svn.ui.text-search PASS
+24: CHECK svn.ui.revision-search PASS
+24: CHECK svn.ui.file-log PASS
+24: CHECK svn.ui.revision-to-base PASS
+24: CHECK svn.ui.history-no-manual-svn-target PASS
+24: CHECK svn.ui.saved-repositories-independent PASS
+24: CHECK svn.ui.add-saved-repository PASS
+24: CHECK svn.ui.persist-saved-repository PASS
+24: CHECK svn.ui.remote-detail PASS
+24: CHECK svn.ui.open-remote-revision PASS
+24: CHECK svn.ui.remote-shared-comparison PASS
+24: CHECK svn.ui.remove-saved-repository PASS
+24: CHECK svn.ui.remote-fixture PASS
+24: CHECK svn.ui.remote-refresh PASS
+24: CHECK svn.ui.incoming-shared-comparison PASS
+24: CHECK svn.ui.file-menu-checkout PASS
+24: CHECK svn.ui.unselected-edit-on-disk PASS
+24: CHECK svn.ui.editor-file-menu PASS
+24: CHECK svn.ui.editor-copy-discovered PASS
+24: CHECK svn.ui.editor-different-copy-selected PASS
+24: CHECK svn.ui.editor-fixture PASS
+24: CHECK svn.ui.editor-file-tabs PASS
+24: CHECK svn.ui.editor-unsaved-buffer PASS
+24: CHECK svn.ui.editor-base PASS
+24: CHECK svn.ui.editor-history PASS
+24: CHECK svn.ui.editor-history-controls PASS
+24: CHECK svn.ui.history-layout-controls PASS
+24: SVN-HISTORY width=780 button=208 contents=206 text=194 Compare With Previous Revision
+24: SVN-HISTORY width=780 button=187 contents=185 text=172 Compare With Working Copy
+24: CHECK svn.ui.history-compare-previous-fits PASS
+24: CHECK svn.ui.history-compare-working-fits PASS
+24: SVN-HISTORY width=780 button=208 contents=206 text=194 Compare With Previous Revision
+24: SVN-HISTORY width=780 button=187 contents=185 text=172 Compare With Working Copy
+24: CHECK svn.ui.history-compare-previous-fits PASS
+24: CHECK svn.ui.history-compare-working-fits PASS
+24: CHECK svn.ui.editor-compare-working-enabled PASS
+24: CHECK svn.ui.editor-revision-to-buffer PASS
+24: CHECK svn.ui.editor-restores-file-history PASS
+24: CHECK svn.ui.editor-revision-change PASS
+24: CHECK svn.ui.editor-empty-fixture PASS
+24: CHECK svn.ui.editor-revision-to-empty-buffer PASS
+24: CHECK svn.ui.editor-non-svn-actions PASS
+24: CHECK svn.ui.editor-reject-stale-base PASS
+24: CHECK svn.ui.delay-file-log-new-editor PASS
+24: CHECK svn.ui.delay-file-log-keeps-only-latest-request PASS
+24: CHECK svn.ui.editor-switch-follow PASS
+24: CHECK svn.ui.editor-untitled-clears-history PASS
+24: CHECK svn.ui.editor-close-untitled-follows-file PASS
+24: CHECK svn.ui.editor-untracked-empty-history PASS
+24: CHECK svn.ui.editor-reopening-history-follows-file PASS
+24: CHECK svn.ui.standalone-editor-file-history PASS
+24: CHECK svn.ui.editor-buffer-preserved PASS
+24: CHECK svn.ui.project-history-fixture PASS
+24: CHECK svn.ui.working-snapshot-rows PASS
+24: CHECK svn.ui.working-single-click-selects PASS
+24: CHECK svn.ui.working-tree-history-targets-openable-file PASS
+24: CHECK svn.ui.working-base-double-click PASS
+24: CHECK svn.ui.working-added-double-click PASS
+24: CHECK svn.ui.working-deleted-double-click PASS
+24: CHECK svn.ui.working-unversioned-double-click PASS
+24: CHECK svn.ui.delay-working-new-selection PASS
+24: CHECK svn.ui.delay-working-away-back PASS
+24: CHECK svn.ui.delay-explicit-hidden-dock PASS
+24: CHECK svn.ui.delay-explicit-hidden-dock-compares PASS
+24: CHECK svn.ui.project-history-commit PASS
+24: CHECK svn.ui.project-history-scope PASS
+24: CHECK svn.ui.project-history-revision-selection PASS
+24: CHECK svn.ui.project-history-modified PASS
+24: CHECK svn.ui.project-history-added PASS
+24: CHECK svn.ui.project-history-deleted PASS
+24: CHECK svn.ui.project-history-copied PASS
+24: CHECK svn.ui.project-current-clean-disk PASS
+24: CHECK svn.ui.project-current-dirty-fixture PASS
+24: CHECK svn.ui.project-current-dirty-disk PASS
+24: CHECK svn.ui.project-current-buffer-fixture PASS
+24: CHECK svn.ui.project-current-other-active-editor PASS
+24: CHECK svn.ui.project-current-nonactive-buffer PASS
+24: CHECK svn.ui.project-current-nontext-disk-fixture PASS
+24: CHECK svn.ui.project-current-buffer-before-disk-validation PASS
+24: CHECK svnThis plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: This plugin does not support propagateSizeHints()
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: This plugin does not support propagateSizeHints()
+24: This plugin does not support raise()
+24: This plugin does not support grabbing the keyboard
+24: This plugin does not support propagateSizeHints()
+24: .ui.project-current-preserves-save-conflict PASS
+24: CHECK svn.ui.project-current-missing-disk-with-buffer-fixture PASS
+24: CHECK svn.ui.project-current-buffer-when-disk-missing PASS
+24: CHECK svn.ui.project-current-restore-disk-fixture PASS
+24: CHECK svn.ui.project-current-added PASS
+24: CHECK svn.ui.project-current-deleted-fixture PASS
+24: CHECK svn.ui.project-current-deleted PASS
+24: CHECK svn.ui.project-current-missing-fixture PASS
+24: CHECK svn.ui.project-current-missing-working-file PASS
+24: CHECK svn.ui.delay-project-snapshot-new-revision PASS
+24: CHECK svn.ui.delay-project-detail-new-revision PASS
+24: CHECK svn.ui.delay-project-current-new-revision PASS
+24: CHECK svn.ui.file-history-deleted-path-is-untracked PASS
+24: CHECK svn.ui.file-history-untracked-has-no-prior-revisions PASS
+24: CHECK svn.ui.delay-file-history-log PASS
+24: CHECK svn.ui.delay-file-snapshot-away PASS
+24: CHECK svn.ui.delay-project-log-away PASS
+24: CHECK svn.ui.delay-project-log-working-copy-switch PASS
+24: CHECK svn.ui.project-current-subdirectory-checkout-fixture PASS
+24: CHECK svn.ui.project-current-subdirectory-checkout-scope PASS
+24: CHECK svn.ui.project-current-subdirectory-checkout PASS
+24: CHECK svn.ui.project-current-missing-checkout-fixture PASS
+24: CHECK svn.ui.project-current-missing-checkout PASS
+24: CHECK svn.ui.compare-menu-fixture PASS
+24: CHECK svn.ui.compare-menu-panels PASS
+24: CHECK svn.ui.compare-menu-project-revision PASS
+24: CHECK svn.ui.project-popup-opens-and-cancels-without-comparing PASS
+24: CHECK svn.ui.project-popup-no-base-is-disabled PASS
+24: CHECK svn.ui.project-popup-compares-base PASS
+24: CHECK svn.ui.project-popup-compares-before-change PASS
+24: CHECK svn.ui.project-popup-compares-disk PASS
+24: CHECK svn.ui.compare-menu-open-editor PASS
+24: CHECK svn.ui.compare-menu-dirty-editor PASS
+24: CHECK svn.ui.project-popup-compares-nonactive-buffer PASS
+24: CHECK svn.ui.file-popup-opens-and-cancels-without-comparing PASS
+24: CHECK svn.ui.file-popup-compares-base PASS
+24: CHECK svn.ui.file-popup-compares-before-change PASS
+24: CHECK svn.ui.file-popup-compares-buffer PASS
+24: CHECK svn.ui.file-popup-stale-root-cannot-open-comparison PASS
+24: CHECK svn.ui.project-popup-reselect-workspace PASS
+24: CHECK svn.ui.project-popup-stale-row-cannot-open-comparison PASS
+24: SVN-WORKBENCH failures=0
+2/3 Test #24: vedit-svn-workbench-selftest .....   Passed    7.46 sec
+test 95
+    Start 95: vedit-workspace-vcs-selftest
+
+95: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-vcs/vedit-workspace-vcs-selftest "--selfcheck"
+95: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+95: Environment variables: 
+95:  QT_QPA_PLATFORM=offscreen
+95:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/xdg-runtime-vcs
+95: Test timeout computed to be: 120
+95: WORKSPACE-VCS-SELFTEST start
+95: CHECK vcs.panel.empty-state.backend-none PASS No repository
+95: CHECK vcs.panel.empty-state.header PASS No repository
+95: CHECK vcs.panel.empty-state.note-visible PASS not a Git or Subversion working tree
+95: 
+95: Open a directory that is a Git or Subversi
+95: CHECK vcs.panel.empty-state.no-files PASS
+95: CHECK vcs.panel.empty-state.stub-queried PASS calls=1
+95: CHECK vcs.panel.empty-state.no-write-attempt PASS
+95: CHECK vcs.panel.git.backend PASS Git feature/vcs-panel → origin/feature/vcs-panel @ abc1234 · 2 changed file(s)
+95: CHECK vcs.panel.git.branch-and-revision PASS Git feature/vcs-panel → origin/feature/vcs-panel @ abc1234 · 2 changed file(s)
+95: CHECK vcs.panel.git.changed-file-count PASS rows=2
+95: CHECK vcs.panel.git.file-row PASS rtl/top.sv  modified
+95: CHECK vcs.panel.git.added-row PASS rtl/added.sv  added
+95: CHECK vcs.panel.git.empty-state-hidden PASS
+95: CHECK vcs.panel.diff.shown PASS diff --git a/rtl/top.sv b/rtl/top.sv
+95: --- a/rtl/top.sv
+95: +++ b/rtl/top.sv
+95: @@ -1 +1 @@
+95: -module
+95: CHECK vcs.panel.diff.read-only PASS
+95: CHECK vcs.panel.diff.missing-is-a-note PASS rtl/missing.sv: stub has no diff for this path
+95: CHECK vcs.panel.diff.no-write-attempt PASS calls=4
+95: CHECK vcs.panel.svn.backend-and-revision PASS Subversion trunk @ 42 · 1 changed file(s)
+95: CHECK vcs.panel.svn.file-count PASS Subversion trunk @ 42 · 1 changed file(s)
+95: CHECK vcs.panel.no-source.empty-state PASS No repository
+95: CHECK vcs.panel.refresh.empty-stays-empty PASS
+95: CHECK vcs.panel.refresh.populates PASS
+95: CHECK vcs.ffi.service PASS
+95: CHECK vcs.ffi.info.start PASS
+95: CHECK vcs.ffi.info-empty-state PASS not a Git or Subversion working tree
+95: CHECK vcs.ffi.diff.start PASS
+95: CHECK vcs.ffi.diff-empty-state PASS not a repository
+95: CHECK vcs.ffi.invalid-root-rejected PASS
+95: CHECK vcs.ffi.write.unknown-op-refused PASS
+95: CHECK vcs.ffi.write.unknown-op-typed-error PASS
+95: CHECK vcs.ffi.write.null-request-refused PASS
+95: CHECK vcs.ffi.write.temp-dir PASS
+95: CHECK vcs.ffi.write.listed-op-starts-a-job PASS
+95: CHECK vcs.ffi.write.norepo-default-deny PASS
+95: CHECK vcs.ffi.write.norepo-typed-error PASS
+95: CHECK vcs.ffi.write.poll-null-out-misuse PASS
+95: CHECK vcs.ffi.write.free-null-safe PASS
+95: CHECK vcs.read.compat.git-available PASS /usr/bin/git
+95: CHECK vcs.read.compat.fixture PASS
+95: CHECK vcs.read.compat.fixture-committed PASS
+95: CHECK vcs.read.compat.second-repo PASS
+95: CHECK vcs.read.compat.service PASS
+95: CHECK vcs.read.compat.status PASS state=1 branch=master count=1 path=rtl/a.sv
+95: CHECK vcs.read.compat.cwd-isolation PASS state=1 count=1 path=rtl/b.sv
+95: CHECK vcs.read.compat.info PASS 90baf6e
+95: CHECK vcs.read.compat.diff PASS diff --git a/rtl/a.sv b/rtl/a.sv
+95: index 0fb97fc..a0e8734 1006
+95: CHECK vcs.read.compat.no-write-executed PASS head_same=1 porcelain_same=1
+95: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/vedit-build/target/desktop-ux-panes-qt/gui/svn-tools/svn version=1.14.5 source=path git_source=path svn_source=path
+95: CHECK vcs.toolchain.line-shape PASS VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/vedit-build/target/desktop-ux-panes-qt/gui/svn-tools/svn version=1.14.5 source=path git_source=path
+95: CHECK vcs.toolchain.sources-known PASS git_source=path svn_source=path
+95: CHECK vcs.toolchain.appdir PASS /vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+95: CHECK vcs.toolchain.git-version PASS /usr/bin/git -> 2.53.0
+95: CHECK vcs.toolchain.svn-version PASS /vedit-build/target/desktop-ux-panes-qt/gui/svn-tools/svn -> 1.14.5
+95: CHECK vcs.toolchain.panel-properties PASS VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/vedit-build/target/desktop-ux-panes-qt/gui/svn-tools/svn version=1.14.5 source=path git_s
+95: CHECK vcs.toolchain.fake-appdir PASS
+95: CHECK vcs.toolchain.ignores-old-appdir PASS
+95: CHECK vcs.nonblocking.temp-dir PASS
+95: CHECK vcs.nonblocking.fake-git PASS
+95: CHECK vcs.nonblocking.start-returns-fast PASS start took 0 ms while the fake git sleeps 400 ms
+95: CHECK vcs.nonblocking.event-loop-ticks PASS ticks=12
+95: CHECK vcs.nonblocking.job-still-pending PASS polls=24
+95: CHECK vcs.nonblocking.result-delivered PASS git repository has no commit yet
+95: CHECK vcs.write.service PASS
+95: CHECK vcs.write.start-returns-fast PASS start took 0 ms while the fake git sleeps 400 ms
+95: CHECK vcs.write.whitelisted-op-runs PASS polls=235 state=0
+95: CHECK vcs.write.event-loop-ticks PASS ticks=12
+95: CHECK vcs.write.result-delivered PASS fatal: not a git repository (or any of the parent directorie
+95: CHECK vcs.nonblocking.metric-detects-block PASS timer fired at 300 ms after scheduling (expected late)
+95: CHECK vcs.layout.splitter PASS
+95: CHECK vcs-column-refs PASS
+95: CHECK vcs-column-changes PASS
+95: CHECK vcs-column-diff PASS
+95: CHECK vcs.layout.refs-column PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+95: CHECK vcs.layout.changes-and-staged-columns PASS changes=2 staged=0
+95: CHECK vcs.layout.changes-list PASS changes=2 staged=0
+95: CHECK vcs.layout.action-bar PASS vcs-action-refresh,vcs-action-stage,vcs-action-unstage,vcs-action-discard,vcs-action-commit,vcs-action-fetch,vcs-action-pull,vcs-action-push,vcs-action-branch,vcs-action-tag,vcs-action-remote,vcs-action-workspace,vcs-action-remove
+95: CHECK vcs.layout.action-bar-gated PASS actions are gated on a selection
+95: CHECK vcs.seam.write-op-codes PASS stage=1 fetch=5 push=7 remote-add=20 set-upstream=23
+95: CHECK vcs.state.ready PASS Git feature/vcs-panel → origin/feature/vcs-panel @ abc1234 · 2 changed file(s)
+95: CHECK vcs.state.empty PASS not a repository
+95: 
+95: Open a directory that is a Git or Subversi
+95: CHECK vcs.state.error PASS The VCS backend failed: git: fatal: not a repository
+95: CHECK vcs.state.loading PASS Loading…
+95: CHECK vcs.state.loading-clears PASS changes=2
+95: CHECK vcs.write.discard-confirm-declines PASS
+95: CHECK vcs.write.discard-confirm-zero-write PASS writes=0
+95: CHECK vcs.write.discard-requested PASS
+95: CHECK vcs.write.discard-op-and-path PASS writes=1 op=3
+95: CHECK vcs.write.discard-reported PASS Discarded the working-tree changes of rtl/top.sv
+95: CHECK vcs.write.stage-requested PASS
+95: CHECK vcs.write.stage-op PASS
+95: CHECK vcs.write.stage-moves-the-row PASS changes=1 staged=1
+95: CHECK vcs.write.unstage-requested PASS
+95: CHECK vcs.write.unstage-op PASS
+95: CHECK vcs.write.unstage-restores-the-row PASS changes=2 staged=0
+95: CHECK vcs.write.commit-requires-a-message PASS
+95: CHECK vcs.write.commit-empty-is-zero-write PASS writes=3
+95: CHECK vcs.write.commit-requested PASS
+95: CHECK vcs.write.commit-carries-message-author PASS
+95: CHECK vcs.write.amend-confirm-declines PASS
+95: CHECK vcs.write.amend-confirm-zero-write PASS writes=4
+95: CHECK vcs.write.amend-requested PASS
+95: CHECK vcs.write.amend-op-and-flag PASS writes=5
+95: CHECK vcs.write.failure-is-reported PASS
+95: CHECK vcs.write.failure-reason-visible PASS The VCS operation failed: fatal: pathspec 'rtl/top.sv' did not match any files
+95: CHECK vcs.refs.sections PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+95: CHECK vcs.refs.current-branch-marked PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+95: CHECK vcs.refs.tag-listed PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+95: CHECK vcs.refs.remote-branch-listed PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+95: CHECK vcs.refs.remote-url-listed PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+95: CHECK vcs.refs.upstream-in-header PASS Git feature/vcs-panel → origin/feature/vcs-panel @ abc1234 · 2 changed file(s)
+95: CHECK vcs.refs.row-count PASS rows=5
+95: CHECK vcs.refs.kind-codes PASS branch=1 tag=2 remote=3
+95: CHECK vcs.seam.network-op-set PASS
+95: CHECK vcs.seam.irreversible-branch-tag PASS
+95: CHECK vcs.op.fetch-requested PASS
+95: CHECK vcs.op.fetch-request PASS op=5 target=origin
+95: CHECK vcs.op.pull-requested PASS
+95: CHECK vcs.op.pull-uses-the-configured-upstream PASS op=6 name= target=
+95: CHECK vcs.op.push-requested PASS
+95: CHECK vcs.op.push-request PASS op=7 target=origin name=feature/vcs-panel up=0
+95: CHECK vcs.op.push-first-publishes PASS
+95: CHECK vcs.op.push-first-sets-upstream PASS up=1 target=origin
+95: CHECK vcs.op.push-no-remote-refused PASS
+95: CHECK vcs.op.push-no-remote-zero-write PASS writes=4
+95: CHECK vcs.op.branch-create-requested PASS
+95: CHECK vcs.op.branch-create-request PASS name=feature/new start=main
+95: CHECK vcs.op.branch-create-switch-requested PASS
+95: CHECK vcs.op.branch-create-switch-is-a-chain PASS writes=7 last-op=9
+95: CHECK vcs.op.branch-switch-requested PASS
+95: CHECK vcs.op.branch-switch-request PASS main
+95: CHECK vcs.op.branch-rename-requested PASS
+95: CHECK vcs.op.branch-rename-request PASS old-name -> new-name
+95: CHECK vcs.op.branch-delete-declined PASS
+95: CHECK vcs.op.branch-delete-declined-zero-write PASS writes=9
+95: CHECK vcs.op.branch-delete-requested PASS
+95: CHECK vcs.op.branch-delete-request PASS main
+95: CHECK vcs.op.tag-create-requested PASS
+95: CHECK vcs.op.tag-create-request PASS name=v2.0 target=abc1234
+95: CHECK vcs.op.tag-delete-declined PASS
+95: CHECK vcs.op.tag-delete-declined-zero-write PASS writes=11
+95: CHECK vcs.op.tag-delete-requested PASS
+95: CHECK vcs.op.tag-delete-request PASS v1.0
+95: CHECK vcs.op.checkout-requested PASS
+95: CHECK vcs.op.checkout-request PASS v1.0
+95: CHECK vcs.op.remote-add-requested PASS
+95: CHECK vcs.op.remote-add-request PASS name=upstream url=https://example.com/upstream.git
+95: CHECK vcs.op.remote-set-url-requested PASS
+95: CHECK vcs.op.remote-set-url-request PASS https://example.com/moved.git
+95: CHECK vcs.op.set-upstream-requested PASS
+95: CHECK vcs.op.set-upstream-request PASS name=feature/vcs-panel target=origin/feature/vcs-panel
+95: CHECK vcs.op.remote-remove-declined PASS
+95: CHECK vcs.op.remote-remove-declined-zero-write PASS writes=16
+95: CHECK vcs.op.remote-remove-requested PASS
+95: CHECK vcs.op.remote-remove-request PASS upstream
+95: CHECK vcs.op.branch-create-empty-refused PASS
+95: CHECK vcs.op.tag-create-empty-refused PASS
+95: CHECK vcs.op.remote-add-empty-refused PASS
+95: CHECK vcs.op.invalid-args-zero-write PASS writes=17
+95: CHECK vcs.cred.prompt-is-sanitized PASS The push operation needs credentials for https://example.com/vedit.git. They are kept in memory for this operation only and are never written to disk.
+95: CHECK vcs.cred.push-issued PASS
+95: CHECK vcs.cred.prompted-once PASS prompts=1
+95: CHECK vcs.cred.retried-with-credentials PASS writes=19 user=alice
+95: CHECK vcs.cred.secret-never-rendered PASS The VCS operation failed: fatal: could not read Username for 'https://example.com': terminal prompts disabled
+95: CHECK vcs.cred.retry-only-once PASS writes=19 prompts=1
+95: CHECK vcs.cred.cancel-push-issued PASS
+95: CHECK vcs.cred.cancel-no-retry PASS writes=20
+95: CHECK vcs.cred.cancel-reports-real-reason PASS The VCS operation failed: fatal: could not read Username for 'https://example.com': terminal prompts disabled
+95: CHECK vcs.cred.cancel-says-aborted PASS Authentication cancelled; the operation was aborted and nothing was written.
+95: CHECK vcs.cred.headless-push-issued PASS
+95: CHECK vcs.cred.headless-default-refusal PASS prompts=3
+95: CHECK vcs.cred.headless-no-modal PASS modals=0
+95: CHECK vcs.cred.headless-no-retry PASS writes=21
+95: CHECK vcs.cred.headless-says-aborted PASS Authentication cancelled; the operation was aborted and nothing was written.
+95: CHECK vcs.cred.non-auth-failure-issued PASS
+95: CHECK vcs.cred.non-auth-failure-no-prompt PASS prompts=3
+95: CHECK vcs.cred.classifier PASS
+95: CHECK vcs.write.e2e.git PASS /usr/bin/git
+95: CHECK vcs.write.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-HvBVOb/write-repo
+95: CHECK vcs.write.e2e.not-worktree PASS fixture=/tmp/vedit-workspace-vcs-selftest-HvBVOb/write-repo cwd=/vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+95: CHECK vcs.write.e2e.status-first PASS files=1
+95: CHECK vcs.write.e2e.stage-requested PASS
+95: CHECK vcs.write.e2e.stage-ok PASS Staged rtl/a.sv
+95: CHECK vcs.write.e2e.staged-porcelain PASS M  rtl/a.sv
+95: CHECK vcs.write.e2e.staged-column PASS staged=1
+95: CHECK vcs.write.e2e.unstage-requested PASS
+95: CHECK vcs.write.e2e.unstage-ok PASS
+95: CHECK vcs.write.e2e.unstaged-porcelain PASS M rtl/a.sv
+95: CHECK vcs.write.e2e.discard-cancel PASS
+95: CHECK vcs.write.e2e.discard-cancel-zero-write PASS M rtl/a.sv
+95: CHECK vcs.write.e2e.discard-requested PASS
+95: CHECK vcs.write.e2e.discard-ok PASS Discarded the working-tree changes of rtl/a.sv
+95: CHECK vcs.write.e2e.discarded-porcelain PASS
+95: CHECK vcs.write.e2e.stage-new PASS
+95: CHECK vcs.write.e2e.stage-new-ok PASS Staged rtl/new.sv
+95: CHECK vcs.write.e2e.commit-requested PASS
+95: CHECK vcs.write.e2e.commit-ok PASS Commit written.
+95: CHECK vcs.write.e2e.commit-subject PASS fixture: add new.sv
+95: CHECK vcs.write.e2e.commit-author PASS VEdit Test <test@vedit.local>
+95: CHECK vcs.write.e2e.amend-requested PASS
+95: CHECK vcs.write.e2e.amend-ok PASS Commit written.
+95: CHECK vcs.write.e2e.amend-subject PASS fixture: add new.sv (amended)
+95: CHECK vcs.write.e2e.amend-rewrote-one-commit PASS 2 -> 2
+95: CHECK vcs.remote.e2e.git PASS /usr/bin/git
+95: CHECK vcs.remote.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-NleRhH
+95: CHECK vcs.remote.e2e.not-worktree PASS fixture=/tmp/vedit-workspace-vcs-selftest-NleRhH/work cwd=/vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+95: CHECK vcs.remote.e2e.info-ready PASS refs=1
+95: CHECK vcs.remote.e2e.remote-add-requested PASS
+95: CHECK vcs.remote.e2e.remote-add-reported PASS
+95: CHECK vcs.remote.e2e.remote-add-reported PASS
+95: CHECK vcs.remote.e2e.remote-reported PASS origin	/tmp/vedit-workspace-vcs-selftest-NleRhH/origin.git (fetch)
+95: origin	/tmp/vedit-workspace-vcs-selftest-NleRhH/origin.git (push)
+95: CHECK vcs.remote.e2e.branch-known PASS master
+95: CHECK vcs.remote.e2e.push-requested PASS
+95: CHECK vcs.remote.e2e.push-ok PASS
+95: CHECK vcs.remote.e2e.push-landed-in-bare PASS fixture base
+95: CHECK vcs.remote.e2e.upstream-established PASS origin/master
+95: CHECK vcs.remote.e2e.push2-ok PASS
+95: CHECK vcs.remote.e2e.push2-landed PASS  | second commit
+95: fixture base
+95: CHECK vcs.remote.e2e.clone PASS /tmp/vedit-workspace-vcs-selftest-NleRhH/work2
+95: CHECK vcs.remote.e2e.pull-ok PASS
+95: CHECK vcs.remote.e2e.pull-moved-worktree PASS work=4ab0e037c4c7224c8c7f83c32b6e8c32a29295f0 work2=4ab0e037c4c7224c8c7f83c32b6e8c32a29295f0
+95: CHECK vcs.remote.e2e.pull-file-content PASS file updated
+95: CHECK vcs.remote.e2e.fetch-ok PASS
+95: CHECK vcs.remote.e2e.fetch-updated-tracking PASS tracking=d9163300c231bf1e955ec5cf0b922ccd6e4c1626 work2=d9163300c231bf1e955ec5cf0b922ccd6e4c1626
+95: CHECK vcs.remote.e2e.fetch-left-worktree PASS 4ab0e037c4c7224c8c7f83c32b6e8c32a29295f0
+95: CHECK vcs.remote.e2e.pull-diverged-fails PASS
+95: CHECK vcs.remote.e2e.pull-diverged-reason PASS The VCS operation failed: From /tmp/vedit-workspace-vcs-selftest-NleRhH/origin
+95: CHECK vcs.remote.e2e.recovery-requested PASS
+95: CHECK vcs.remote.e2e.recovered-after-failure PASS The VCS operation failed: From /tmp/vedit-workspace-vcs-selftest-NleRhH/origin
+95: CHECK vcs.remote.e2e.branch-create-ok PASS
+95: CHECK vcs.remote.e2e.branch-created PASS feature/e2e,master
+95: CHECK vcs.remote.e2e.branch-switched PASS
+95: CHECK vcs.remote.e2e.branch-switched PASS feature/e2e
+95: CHECK vcs.remote.e2e.branch-rename-ok PASS
+95: CHECK vcs.remote.e2e.branch-renamed PASS feature/renamed,master
+95: CHECK vcs.remote.e2e.branch-switch-back PASS
+95: CHECK vcs.remote.e2e.branch-delete-declined PASS
+95: CHECK vcs.remote.e2e.branch-still-present PASS feature/renamed,master
+95: CHECK vcs.remote.e2e.branch-delete-requested PASS
+95: CHECK vcs.remote.e2e.branch-deleted PASS master
+95: CHECK vcs.remote.e2e.tag-create-ok PASS
+95: CHECK vcs.remote.e2e.tag-created PASS v-e2e
+95: CHECK vcs.remote.e2e.tag-delete-declined PASS
+95: CHECK vcs.remote.e2e.tag-still-present PASS v-e2e
+95: CHECK vcs.remote.e2e.tag-delete-requested PASS
+95: CHECK vcs.remote.e2e.tag-deleted PASS
+95: CHECK vcs.remote.e2e.detached-tag-created PASS
+95: CHECK vcs.remote.e2e.checkout-detached PASS
+95: CHECK vcs.remote.e2e.checkout-detached-head PASS HEAD
+95: CHECK vcs.remote.e2e.checkout-back PASS
+95: CHECK vcs.remote.e2e.refs-match-for-each-ref PASS panel=master|v-detached git=master|v-detached
+95: CHECK vcs.remote.e2e.current-ref-flagged PASS master
+95: CHECK vcs.remote.e2e.remote-set-url-ok PASS
+95: CHECK vcs.remote.e2e.remote-url-changed PASS /tmp/vedit-workspace-vcs-selftest-NleRhH/other-origin.git
+95: CHECK vcs.remote.e2e.remote-set-url-back PASS
+95: CHECK vcs.remote.e2e.unreachable-set-url PASS
+95: CHECK vcs.remote.e2e.unreachable-fetch-issued PASS
+95: CHECK vcs.remote.e2e.unreachable-fails PASS The VCS operation failed: fatal: '/tmp/vedit-workspace-vcs-selftest-NleRhH/missing-origin.git' does not appear to be a git repository
+95: CHECK vcs.remote.e2e.unreachable-recovered PASS
+95: CHECK vcs.remote.e2e.unreachable-recovered-fetch PASS The VCS operation failed: fatal: '/tmp/vedit-workspace-vcs-selftest-NleRhH/missing-origin.git' does not appear to be a git repository
+95: CHECK vcs.remote.e2e.upstream-set-ok PASS
+95: CHECK vcs.remote.e2e.upstream-set PASS origin/master
+95: CHECK vcs.remote.e2e.remote-remove-declined PASS
+95: CHECK vcs.remote.e2e.remote-still-configured PASS origin
+95: CHECK vcs.remote.e2e.remote-remove-requested PASS
+95: CHECK vcs.remote.e2e.remote-removed PASS
+95: CHECK vcs.cred.e2e.server PASS port=37671
+95: CHECK vcs.cred.e2e.remote-add-ok PASS
+95: CHECK vcs.cred.e2e.remote-read PASS remotes=1
+95: CHECK vcs.cred.e2e.push-requested PASS
+95: CHECK vcs.cred.e2e.prompt-content PASS The push operation needs credentials for http://127.0.0.1:37671/repo.git. They are kept in memory for this operation only and are never written to disk.
+95: CHECK vcs.cred.e2e.prompted PASS prompts=1
+95: CHECK vcs.cred.e2e.transport-received-credentials PASS authorized=1 requests=3
+95: CHECK vcs.cred.e2e.op-fails-honestly PASS The VCS operation failed: fatal: Authentication failed for 'http://127.0.0.1:37671/repo.git/'
+95: CHECK vcs.cred.e2e.secret-not-in-ui PASS The VCS operation failed: fatal: Authentication failed for 'http://127.0.0.1:37671/repo.git/'
+95: CHECK vcs.cred.e2e.secret-not-in-argv PASS lines=2
+95: CHECK vcs.cred.e2e.helper-not-in-argv-value PASS the retry configured the helper without carrying the secret
+95: CHECK vcs.cred.e2e.cancel-push-requested PASS
+95: CHECK vcs.cred.e2e.cancel-prompted-once PASS prompts=1
+95: CHECK vcs.cred.e2e.cancel-no-authorization PASS authorized=1 push-lines=1
+95: CHECK vcs.cred.e2e.cancel-real-reason PASS The VCS operation failed: fatal: could not read Username for 'http://127.0.0.1:37671': terminal prompts disabled
+95: CHECK vcs.cred.e2e.cancel-says-aborted PASS Authentication cancelled; the operation was aborted and nothing was written.
+95: CHECK vcs.cred.e2e.modal-fixture PASS /tmp/vedit-workspace-vcs-selftest-NleRhH/creds2
+95: CHECK vcs.cred.e2e.modal-push-requested PASS
+95: This plugin does not support propagateSizeHints()
+95: CHECK vcs.cred.e2e.modal-dialog-opened PASS driven=1 ticks=3
+95: CHECK vcs.cred.e2e.modal-exactly-one-authorization PASS authorized 1 -> 2
+95: CHECK vcs.cred.e2e.modal-secret-cleared PASS
+95: CHECK vcs.cred.e2e.modal-secret-not-in-ui PASS The VCS operation failed: fatal: Authentication failed for 'http://127.0.0.1:37671/repo.git/'
+95: CHECK vcs.cred.e2e.modal-dialog-destroyed PASS
+95: CHECK vcs.cred.e2e.secret-not-on-disk PASS scanned /tmp/vedit-workspace-vcs-selftest-NleRhH
+95: This plugin does not support propagateSizeHints()
+95: CHECK vcs.modal.credential-push-issued PASS
+95: CHECK vcs.modal.credential-dialog-opened PASS driven=1 ticks=1
+95: CHECK vcs.modal.credential-prompt-shown PASS
+95: CHECK vcs.modal.credential-password-masked PASS
+95: CHECK vcs.modal.credential-retried PASS writes=2
+95: CHECK vcs.modal.credential-dialog-destroyed PASS
+95: CHECK vcs.modal.credential-secret-cleared PASS
+95: CHECK vcs.modal.credential-counted PASS credential=1 dialogs=1
+95: CHECK vcs.modal.credential-secret-not-in-ui PASS
+95: This plugin does not support propagateSizeHints()
+95: CHECK vcs.modal.credential-cancel-issued PASS
+95: CHECK vcs.modal.credential-cancel-dialog-opened PASS
+95: CHECK vcs.modal.credential-cancel-no-retry PASS writes=1
+95: CHECK vcs.modal.credential-cancel-real-reason PASS The VCS operation failed: fatal: could not read Username for 'https://example.com': terminal prompts disabled
+95: CHECK vcs.modal.credential-cancel-says-aborted PASS Authentication cancelled; the operation was aborted and nothing was written.
+95: CHECK vcs.modal.credential-cancel-no-secret-retained PASS
+95: CHECK vcs.modal.credential-cancel-dialog-destroyed PASS
+95: CHECK vcs.modal.credential-cancel-secret-not-in-ui PASS
+95: CHECK vcs.dialog.select-ref PASS
+95: CHECK vcs.dialog.selected-ref PASS main
+95: This plugin does not support propagateSizeHints()
+95: CHECK vcs.dialog.branch-prefill-from-selection PASS main
+95: CHECK vcs.dialog.branch-cancel-zero-write PASS writes=0
+95: CHECK vcs.dialog.branch-cancel-message PASS Branch creation cancelled; nothing was written.
+95: This plugin does not support propagateSizeHints()
+95: CHECK vcs.dialog.branch-accept-request PASS writes=2
+95: CHECK vcs.dialog.select-tag PASS
+95: This plugin does not support propagateSizeHints()
+95: CHECK vcs.dialog.tag-prefill-from-selection PASS v1.0
+95: CHECK vcs.dialog.tag-cancel-zero-write PASS writes=2
+95: This plugin does not support propagateSizeHints()
+95: CHECK vcs.dialog.tag-accept-request PASS writes=3
+95: This plugin does not support propagateSizeHints()
+95: CHECK vcs.dialog.remote-add-request PASS
+95: This plugin does not support propagateSizeHints()
+95: CHECK vcs.dialog.edit-remote-opened PASS driven=1 returned=false
+95: CHECK vcs.dialog.edit-remote-prefill PASS origin https://example.com/vedit.git
+95: CHECK vcs.dialog.edit-remote-cancel-zero-write PASS writes=4
+95: This plugin does not support propagateSizeHints()
+95: CHECK vcs.dialog.edit-remote-accept PASS
+95: CHECK vcs.dialog.edit-remote-request PASS
+95: CHECK vcs.dialog.modal-count PASS dialogs=7
+95: CHECK vcs.dialog.reject-empty-branch PASS
+95: CHECK vcs.dialog.reject-space-branch PASS
+95: CHECK vcs.dialog.reject-dash-branch PASS
+95: CHECK vcs.dialog.reject-dotdot-tag PASS
+95: CHECK vcs.dialog.reject-slash-branch PASS
+95: CHECK vcs.dialog.reject-lock-branch PASS
+95: CHECK vcs.dialog.reject-bad-rename PASS
+95: CHECK vcs.dialog.reject-bad-upstream PASS
+95: CHECK vcs.dialog.reject-bad-url PASS
+95: CHECK vcs.dialog.reject-dash-url PASS
+95: CHECK vcs.dialog.validation-zero-writes PASS writes=5
+95: CHECK vcs.dialog.validation-reason PASS Invalid URL: it starts with '-'; nothing was written.
+95: CHECK vcs.history.rows PASS rows=3
+95: CHECK vcs.history.row-columns PASS 0123456 | Alice | commit 0
+95: CHECK vcs.history.hashes-in-data PASS 0123456789abcdef0123456789abcdef01234560,0123456789abcdef0123456789abcdef01234561,0123456789abcdef0123456789abcdef01234562
+95: CHECK vcs.history.page-label PASS Commits 1–3
+95: CHECK vcs.history.request-kind PASS commits
+95: CHECK vcs.history.state-ready PASS
+95: CHECK vcs.history.next-page-offset PASS offset=150
+95: CHECK vcs.history.next-page-rows PASS
+95: CHECK vcs.history.last-page-no-more PASS
+95: CHECK vcs.history.next-page-uses-offset PASS offset=100
+95: CHECK vcs.history.previous-page-uses-offset PASS offset=50
+95: CHECK vcs.history.previous-never-negative PASS
+95: CHECK vcs.history.search-request PASS alu carry
+95: CHECK vcs.history.search-box-kept PASS
+95: CHECK vcs.history.search-cleared PASS
+95: CHECK vcs.history.detail-request PASS 0123456789abcdef0123456789abcdef01234560
+95: CHECK vcs.history.detail-text PASS Commit 0123456789abcdef0123456789abcdef01234567
+95: Author Alice <alice@example.com>
+95: Date 2023-11-14 22:13
+95: Subject add the A
+95: CHECK vcs.history.tabs PASS Commit,File history,Blame,Compare
+95: CHECK vcs.history.file-request PASS rtl/top.sv
+95: CHECK vcs.history.file-text PASS History of rtl/top.sv
+95: 
+95: 0123456  2023-11-14 22:13  Alice  commit 0
+95: 0123456  2023-11-14 22:13  Alice  commit 1
+95: 0123456  20
+95: CHECK vcs.history.file-empty-path-ignored PASS
+95: CHECK vcs.history.blame-request PASS
+95: CHECK vcs.history.blame-text PASS Blame of rtl/top.sv
+95: 
+95:     1 aaaaaaa Alice             module top;
+95:     2 bbbbbbb Bob               endmodule
+95: CHECK vcs.history.compare-needs-two PASS Select two commits to compare.
+95: CHECK vcs.history.tree-exists PASS
+95: CHECK vcs.history.compare-request PASS 0123456789abcdef0123456789abcdef01234561 -> 0123456789abcdef0123456789abcdef01234560
+95: CHECK vcs.history.compare-text PASS aaaa → bbbb
+95: +2  -0  rtl/top.sv
+95: 
+95: diff --git a/rtl/top.sv b/rtl/top.sv
+95: +// added
+95: 
+95: CHECK vcs.history.empty-state PASS No commits to show: this repository has no commits yet
+95: CHECK vcs.history.empty-text PASS No commits to show: this repository has no commits yet
+95: CHECK vcs.history.error-state PASS The history read failed: fatal: not a git repository
+95: CHECK vcs.history.error-text PASS The history read failed: fatal: not a git repository
+95: CHECK vcs.history.no-source PASS No commits to show: no VCS backend available
+95: CHECK vcs.history.e2e.p1000 PASS /tmp/vedit-workspace-vcs-selftest-pLbDPR/history-1000
+95: CHECK vcs.history.e2e.not-worktree PASS fixture=/tmp/vedit-workspace-vcs-selftest-pLbDPR/history-1000 cwd=/vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+95: CHECK vcs.history.abi.raw-page PASS state=1 kind=1 count=2 hash0=0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d
+95: CHECK vcs.history.e2e.page PASS rows=50 more=1
+95: CHECK vcs.history.e2e.page-newest-first PASS commit 0999
+95: CHECK vcs.history.e2e.page-label PASS Commits 1–50
+95: CHECK vcs.history.nonblocking.returns-fast PASS setSource() returned in 0 ms
+95: CHECK vcs.history.nonblocking.ticks PASS 2 ticks of 5 ms while the read was in flight (17 ms, rows=50)
+95: HISTORY-TIMING p1000 rows=50 read_ms=17 ticks=2
+95: CHECK vcs.history.e2e.last-page PASS rows=50 more=0
+95: CHECK vcs.history.e2e.search PASS commit 0777
+95: CHECK vcs.history.e2e.search-empty PASS No commit matches "no such message anywhere".
+95: CHECK vcs.history.e2e.detail PASS Commit 0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d
+95: Author VEdit History <history@example.com>
+95: Date 2020-09-13 12:43
+95: Subject
+95: CHECK vcs.history.e2e.detail-patch PASS Commit 0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d
+95: Author VEdit History <history@example.com>
+95: Date 2020-09-13 12:43
+95: Subject commit 0999
+95: Files
+95: +1  -1  rtl/a.sv
+95: 
+95: diff --git a/rtl/a.sv b/rtl/a.sv
+95: index 2d95
+95: CHECK vcs.history.e2e.file-history PASS History of rtl/a.sv
+95: 
+95: 0b2cd3c  2020-09-13 12:43  VEdit History  commit 0999
+95: 0f0fe42  2020-09-13 12:43  VEdit History  com
+95: CHECK vcs.history.e2e.file-history-rows PASS row present
+95: CHECK vcs.history.e2e.blame PASS Blame of rtl/a.sv
+95: 
+95:     1 22f9e3a VEdit History     module a;
+95:     2 22f9e3a VEdit History     endmodule
+95: CHECK vcs.history.e2e.blame-author PASS author present
+95: CHECK vcs.history.e2e.compare PASS 0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d → 0f0fe42d8a9150583bccb531e5ed1a75d3348195
+95: +1  -1  rtl/a.sv
+95: 
+95: diff --git a/rtl/a.sv b/rtl/a.sv
+95: index bef6c07..2d957d3 10
+95: CHECK vcs.history.e2e.compare-patch PASS 0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d → 0f0fe42d8a9150583bccb531e5ed1a75d3348195
+95: +1  -1  rtl/a.sv
+95: 
+95: diff --git a/rtl/a.sv b/rtl/a.sv
+95: index bef6c07..2d957d3 100644
+95: --- a/rtl/a.sv
+95: +++ b/rtl/a.sv
+95: @@ -1
+95: CHECK vcs.history.nonblocking.sync-control PASS 0 ticks for a synchronous source (the metric detects blocking)
+95: CHECK vcs.history.e2e.empty-repo PASS No commits to show: this repository has no commits yet
+95: CHECK vcs.history.e2e.empty-repo-text PASS No commits to show: this repository has no commits yet
+95: CHECK vcs.ops.merge-requested PASS
+95: CHECK vcs.ops.merge-request PASS feature/x
+95: CHECK vcs.ops.rebase-requested PASS
+95: CHECK vcs.ops.rebase-request PASS
+95: CHECK vcs.ops.rebase-declined PASS
+95: CHECK vcs.ops.rebase-declined-zero-write PASS writes=2
+95: CHECK vcs.ops.rebase-single-confirm PASS confirm calls=1
+95: CHECK vcs.ops.rebase-preview-spells-consequence PASS Rebase feature/vcs-panel onto main?
+95: 
+95: Rebase rewrites the commits of feature/vcs-panel: every commit after main is replayed on top of it and gets a new id. A pub
+95: CHECK vcs.ops.rebase-empty-target-refused PASS
+95: CHECK vcs.ops.rebase-empty-target-zero-write PASS
+95: CHECK vcs.ops.rebase-confirmed-requested PASS
+95: CHECK vcs.ops.rebase-confirmed-request PASS
+95: CHECK vcs.ops.cherry-pick-requested PASS
+95: CHECK vcs.ops.cherry-pick-request PASS
+95: CHECK vcs.ops.revert-requested PASS
+95: CHECK vcs.ops.revert-request PASS
+95: CHECK vcs.ops.reset-invalid-mode-refused PASS
+95: CHECK vcs.ops.reset-invalid-mode-zero-write PASS writes=5
+95: CHECK vcs.ops.reset-hard-declined PASS
+95: CHECK vcs.ops.reset-hard-declined-zero-write PASS writes=5
+95: CHECK vcs.ops.reset-hard-first-confirm PASS
+95: CHECK vcs.ops.reset-preview-mentions-target PASS Reset feature/vcs-panel to abc1234 (hard)?
+95: 
+95: Commits after abc1234 are removed from the branch; hard decides whether the 
+95: CHECK vcs.ops.reset-hard-requested PASS
+95: CHECK vcs.ops.reset-hard-double-confirmed PASS calls=6
+95: CHECK vcs.ops.reset-request PASS hard
+95: CHECK vcs.ops.reset-soft-single-confirm PASS
+95: CHECK vcs.ops.reset-soft-request PASS calls=7
+95: CHECK vcs.ops.clean-declined PASS
+95: CHECK vcs.ops.clean-declined-zero-write PASS
+95: CHECK vcs.ops.clean-requested PASS
+95: CHECK vcs.ops.clean-request PASS
+95: CHECK vcs.ops.clean-empty-refused PASS
+95: CHECK vcs.ops.discard-second-step-declined PASS
+95: CHECK vcs.ops.discard-second-step-zero-write PASS writes=8
+95: CHECK vcs.ops.discard-second-step-two-confirms PASS confirm calls=2
+95: CHECK vcs.ops.discard-second-step-message PASS Discard cancelled; nothing was written.
+95: CHECK vcs.ops.discard-first-step-accepted-after PASS
+95: CHECK vcs.ops.continue-without-operation PASS
+95: CHECK vcs.ops.abort-without-operation PASS
+95: CHECK vcs.ops.continue-without-operation-zero-write PASS
+95: CHECK vcs.conflict.operation-reported PASS merge
+95: CHECK vcs.conflict.banner-visible PASS Merge in progress: 1 conflicted file(s). Resolve them, stage the result, then Continue (or Abort).
+95: CHECK vcs.conflict.banner-names-operation-and-count PASS Merge in progress: 1 conflicted file(s). Resolve them, stage the result, then Continue (or Abort).
+95: CHECK vcs.conflict.continue-available PASS
+95: CHECK vcs.conflict.abort-available PASS
+95: CHECK vcs.conflict.file-row-shows-conflict PASS rtl/top.sv  conflict
+95: CHECK vcs.conflict.continue-requested PASS
+95: CHECK vcs.conflict.continue-request PASS merge
+95: CHECK vcs.conflict.abort-requested PASS
+95: CHECK vcs.conflict.abort-request PASS merge
+95: CHECK vcs.conflict.no-banner-when-idle PASS
+95: CHECK vcs.conflict.no-continue-when-idle PASS
+95: CHECK vcs.conflict.no-abort-when-idle PASS
+95: CHECK vcs.ops.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-xZFdpv/ops-repo
+95: CHECK vcs.ops.e2e.merge-conflict PASS
+95: CHECK vcs.ops.e2e.merge-conflict-failed PASS Nothing was written.
+95: CHECK vcs.ops.e2e.conflict-state PASS op=merge banner='Merge in progress: 1 conflicted file(s). Resolve them, stage the result, then Continue (or Abort).'
+95: CHECK vcs.ops.e2e.conflict-banner PASS Merge in progress: 1 conflicted file(s). Resolve them, stage the result, then Continue (or Abort).
+95: CHECK vcs.ops.e2e.conflict-file-row PASS rtl/a.sv  conflict
+95: CHECK vcs.ops.e2e.stage-resolution PASS
+95: CHECK vcs.ops.e2e.continue-requested PASS
+95: CHECK vcs.ops.e2e.continue-ok PASS Continued the merge.
+95: CHECK vcs.ops.e2e.operation-cleared PASS none
+95: CHECK vcs.ops.e2e.merge-commit-created PASS 131fbc98f4d12b3cbd6ab8e7bc6003e6bd4cc039 438f51af92eab5df955dfe287b04503cb5b2ae1f 2c211b300188b7bc237e27c5064beca0004398e4
+95: CHECK vcs.ops.e2e.reset-hard-declined PASS
+95: CHECK vcs.ops.e2e.reset-hard-declined-zero-write PASS calls=1
+95: CHECK vcs.ops.e2e.reset-hard-declined-head PASS
+95: CHECK vcs.ops.e2e.reset-hard-requested PASS
+95: CHECK vcs.ops.e2e.reset-hard-ok PASS The VCS operation failed.
+95: CHECK vcs.ops.e2e.reset-hard-moved-head PASS
+95: CHECK vcs.ops.e2e.reset-hard-clean-tree PASS
+95: CHECK vcs.ops.e2e.clean-requested PASS
+95: CHECK vcs.ops.e2e.clean-ok PASS The VCS operation failed.
+95: CHECK vcs.ops.e2e.clean-removed PASS
+95: CHECK vcs.workspace.button-present PASS
+95: CHECK vcs.workspace.button-enabled PASS
+95: CHECK vcs.workspace.stub-requests PASS requests=2
+95: CHECK vcs.workspace.stub-stash-request PASS /tmp/repo-git
+95: CHECK vcs.workspace.stub-worktree-request PASS
+95: CHECK vcs.workspace.stashes-visible PASS stash@{0}  On main: first
+95: CHECK vcs.workspace.stash-text PASS stash@{0}  On main: first
+95: CHECK vcs.workspace.worktrees-visible PASS rows=2
+95: CHECK vcs.workspace.worktree-text-with-space PASS /repo/wt with space [feature/x]
+95: CHECK vcs.workspace.status-text PASS 1 stash(es), 2 worktree(s)
+95: CHECK vcs.workspace.out-of-range-row PASS
+95: CHECK vcs.workspace.stash-save-requested PASS
+95: CHECK vcs.workspace.stash-save-request PASS wip message
+95: CHECK vcs.workspace.stash-save-empty-message PASS
+95: CHECK vcs.workspace.stash-save-empty-request PASS
+95: CHECK vcs.workspace.stash-pop-requested PASS
+95: CHECK vcs.workspace.stash-pop-request PASS stash@{0}
+95: CHECK vcs.workspace.stash-apply-requested PASS
+95: CHECK vcs.workspace.stash-apply-request PASS
+95: CHECK vcs.workspace.worktree-add-requested PASS
+95: CHECK vcs.workspace.worktree-add-request PASS ../wt-new
+95: CHECK vcs.workspace.submodule-init-requested PASS
+95: CHECK vcs.workspace.submodule-init-request PASS
+95: CHECK vcs.workspace.submodule-update-requested PASS
+95: CHECK vcs.workspace.submodule-update-request PASS
+95: CHECK vcs.workspace.stash-drop-declined PASS
+95: CHECK vcs.workspace.stash-drop-declined-zero-write PASS writes=7
+95: CHECK vcs.workspace.stash-drop-first-confirm PASS
+95: CHECK vcs.workspace.stash-drop-requested PASS
+95: CHECK vcs.workspace.stash-drop-request PASS
+95: CHECK vcs.workspace.stash-drop-double-confirmed PASS confirm calls=3
+95: CHECK vcs.workspace.worktree-remove-declined PASS
+95: CHECK vcs.workspace.worktree-remove-declined-zero-write PASS
+95: CHECK vcs.workspace.worktree-remove-first-confirm PASS
+95: CHECK vcs.workspace.worktree-remove-requested PASS
+95: CHECK vcs.workspace.worktree-remove-request PASS
+95: CHECK vcs.workspace.worktree-remove-double-confirmed PASS
+95: CHECK vcs.workspace.worktree-remove-second-step-declined PASS
+95: CHECK vcs.workspace.worktree-remove-second-step-zero-write PASS
+95: CHECK vcs.workspace.worktree-remove-second-step-two-confirms PASS
+95: CHECK vcs.workspace.worktree-add-empty-path-refused PASS
+95: CHECK vcs.workspace.worktree-add-empty-path-zero-write PASS
+95: CHECK vcs.workspace.worktree-add-option-path-refused PASS
+95: CHECK vcs.workspace.worktree-add-option-path-zero-write PASS
+95: CHECK vcs.workspace.worktree-remove-empty-refused PASS
+95: CHECK vcs.workspace.error-visible PASS git: 'worktree' is not a git command. See 'git --help'.
+95: CHECK vcs.workspace.error-status-text PASS
+95: CHECK vcs.workspace.dialog.fields PASS
+95: CHECK vcs.workspace.dialog.stash-list PASS rows=2
+95: CHECK vcs.workspace.dialog.worktree-list PASS
+95: CHECK vcs.workspace.dialog.selected-stash PASS stash@{0}
+95: CHECK vcs.workspace.dialog.selected-worktree PASS /repo
+95: CHECK vcs.workspace.dialog.detached-row PASS /wt  (detached)
+95: CHECK vcs.workspace.dialog.no-action-by-default PASS
+95: CHECK vcs.workspace.dialog.save-button PASS
+95: CHECK vcs.workspace.dialog.click-selects-action PASS
+95: CHECK vcs.workspace.dialog.drop-action PASS
+95: CHECK vcs.workspace.e2e.git PASS /usr/bin/git
+95: CHECK vcs.workspace.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-KZFwHS/workspace-repo
+95: CHECK vcs.workspace.e2e.not-worktree PASS fixture=/tmp/vedit-workspace-vcs-selftest-KZFwHS/workspace-repo cwd=/vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+95: CHECK vcs.workspace.e2e.stash-save-requested PASS
+95: CHECK vcs.workspace.e2e.stash-save PASS The working tree was stashed.
+95: CHECK vcs.workspace.e2e.stash-save-git PASS stash@{0}: On master: e2e stash one
+95: CHECK vcs.workspace.e2e.stash-list PASS stashes=1
+95: CHECK vcs.workspace.e2e.stash-ref PASS stash@{0}
+95: CHECK vcs.workspace.e2e.stash-apply-requested PASS
+95: CHECK vcs.workspace.e2e.stash-apply PASS The stash was applied.
+95: CHECK vcs.workspace.e2e.stash-apply-kept PASS module a;
+95: stashed change
+95: endmodule
+95: CHECK vcs.workspace.e2e.stash-apply-count PASS
+95: CHECK vcs.workspace.e2e.stash-drop-requested PASS
+95: CHECK vcs.workspace.e2e.stash-drop PASS The stash was dropped.
+95: CHECK vcs.workspace.e2e.stash-drop-count PASS
+95: CHECK vcs.workspace.e2e.stash-save-two PASS
+95: CHECK vcs.workspace.e2e.stash-pop-requested PASS
+95: CHECK vcs.workspace.e2e.stash-pop PASS The stash was applied and dropped.
+95: CHECK vcs.workspace.e2e.stash-pop-dropped PASS
+95: CHECK vcs.workspace.e2e.stash-pop-content PASS module a;
+95: popped change
+95: endmodule
+95: CHECK vcs.workspace.e2e.worktree-add-requested PASS
+95: CHECK vcs.workspace.e2e.worktree-add PASS Worktree added at /tmp/vedit-workspace-vcs-selftest-KZFwHS/linked worktree.
+95: CHECK vcs.workspace.e2e.worktree-list PASS worktrees=1
+95: CHECK vcs.workspace.e2e.worktree-list-text PASS /tmp/vedit-workspace-vcs-selftest-KZFwHS/linked worktree [feature/ws]
+95: CHECK vcs.workspace.e2e.worktree-remove-requested PASS
+95: CHECK vcs.workspace.e2e.worktree-dirty PASS Nothing was written.
+95: CHECK vcs.workspace.e2e.worktree-remove-requested-two PASS
+95: CHECK vcs.workspace.e2e.worktree-remove PASS Worktree /tmp/vedit-workspace-vcs-selftest-KZFwHS/linked worktree removed.
+95: CHECK vcs.workspace.e2e.worktree-remove-count PASS
+95: CHECK vcs.workspace.e2e.submodule-init-requested PASS
+95: CHECK vcs.workspace.e2e.submodule-init PASS Submodules initialized.
+95: CHECK vcs.workspace.e2e.submodule-update-requested PASS
+95: CHECK vcs.workspace.e2e.submodule-update PASS Submodules updated.
+95: CHECK vcs.workspace.e2e.submodule-in-sync PASS 3ea2960d1b7e8a20ec983a1fbb10106dde9175df sub (heads/master)
+95: CHECK vcs.capability.svn.table-size PASS rows=17
+95: CHECK vcs.capability.svn.add-supported PASS
+95: CHECK vcs.capability.svn.revert-supported PASS
+95: CHECK vcs.capability.svn.commit-supported PASS
+95: CHECK vcs.capability.svn.remove-supported PASS
+95: CHECK vcs.capability.svn.update-supported PASS
+95: CHECK vcs.capability.svn.refresh-supported PASS
+95: CHECK vcs.capability.svn.branch-supported PASS
+95: CHECK vcs.capability.svn.history-supported PASS
+95: CHECK vcs.capability.svn.unstage-unsupported PASS
+95: CHECK vcs.capability.svn.unstage-reason PASS
+95: CHECK vcs.capability.svn.fetch-unsupported PASS
+95: CHECK vcs.capability.svn.fetch-reason PASS
+95: CHECK vcs.capability.svn.pull-unsupported PASS
+95: CHECK vcs.capability.svn.pull-reason PASS
+95: CHECK vcs.capability.svn.push-unsupported PASS
+95: CHECK vcs.capability.svn.push-reason PASS
+95: CHECK vcs.capability.svn.tag-unsupported PASS
+95: CHECK vcs.capability.svn.tag-reason PASS
+95: CHECK vcs.capability.svn.remote-unsupported PASS
+95: CHECK vcs.capability.svn.remote-reason PASS
+95: CHECK vcs.capability.svn.workspace-unsupported PASS
+95: CHECK vcs.capability.svn.workspace-reason PASS
+95: CHECK vcs.capability.svn.continue-unsupported PASS
+95: CHECK vcs.capability.svn.continue-reason PASS
+95: CHECK vcs.capability.svn.abort-unsupported PASS
+95: CHECK vcs.capability.svn.abort-reason PASS
+95: CHECK vcs.capability.svn.unstage-reason PASS Subversion has no staging area: changed files are committed directly from the working copy.
+95: CHECK vcs.capability.svn.workspace-reason PASS Stashes and linked worktrees are Git concepts; a Subversion working copy is a single directory.
+95: CHECK vcs.capability.svn.remote-reason PASS A Subversion working copy is bound to one URL; there is no remote set to add or remove.
+95: CHECK vcs.capability.svn.disabled-count PASS disabled=9
+95: CHECK vcs.capability.svn.report PASS svn refresh=yes add=yes unstage=no(Subversion has no staging area: changed files are committed directly from the working
+95: CHECK vcs.capability.git.table-size PASS
+95: CHECK vcs.capability.git.unstage-supported PASS
+95: CHECK vcs.capability.git.remove-unsupported PASS Git records a deletion when the deleted file is staged; there is no separate remove operation.
+95: CHECK vcs.capability.git.update-unsupported PASS
+95: CHECK vcs.capability.none.only-refresh PASS
+95: CHECK vcs.svn.panel.backend PASS
+95: CHECK vcs.svn.panel.header PASS Subversion trunk @ 42 · 2 changed file(s)
+95: CHECK vcs.svn.panel.three-columns PASS files=2
+95: CHECK vcs.svn.panel.add-label PASS Add
+95: CHECK vcs.svn.panel.revert-label PASS Revert…
+95: CHECK vcs.svn.panel.update-label PASS
+95: CHECK vcs.svn.panel.remove-label PASS
+95: CHECK vcs.svn.panel.capability-line PASS Subversion: add, commit, revert, remove and update. Use SVN Actions for changelists, branches, conflict resolution and patches.
+95: CHECK vcs.svn.panel.staged-column-hidden PASS
+95: CHECK vcs.svn.panel.enabled.add-before-selection PASS
+95: CHECK vcs.svn.panel.enabled.add PASS
+95: CHECK vcs.svn.panel.enabled.commit PASS
+95: CHECK vcs.svn.panel.enabled.update PASS
+95: CHECK vcs.svn.panel.disabled.unstage PASS
+95: CHECK vcs.svn.panel.unstage-reason PASS Subversion has no staging area: changed files are committed directly from the working copy.
+95: CHECK vcs.svn.panel.disabled.workspace PASS
+95: CHECK vcs.svn.panel.workspace-reason PASS Stashes and linked worktrees are Git concepts; a Subversion working copy is a single directory.
+95: CHECK vcs.svn.panel.disabled.fetch-push-branch-tag-remote PASS
+95: CHECK vcs.svn.panel.disabled.continue-abort PASS
+95: CHECK vcs.svn.panel.no-inline-diff PASS
+95: CHECK vcs.svn.write.add-requested PASS
+95: CHECK vcs.svn.write.add-request PASS rtl/top.sv
+95: CHECK vcs.svn.write.commit-requested PASS
+95: CHECK vcs.svn.write.commit-request PASS svn fixture message
+95: CHECK vcs.svn.write.amend-refused PASS
+95: CHECK vcs.svn.write.amend-zero-write PASS
+95: CHECK vcs.svn.write.amend-reason PASS Subversion has no amend: commit a new revision instead; nothing was written.
+95: CHECK vcs.svn.write.update-requested PASS
+95: CHECK vcs.svn.write.update-request PASS
+95: CHECK vcs.svn.write.revert-declined PASS
+95: CHECK vcs.svn.write.revert-declined-zero-write PASS
+95: CHECK vcs.svn.write.revert-first-confirm PASS
+95: CHECK vcs.svn.write.revert-requested PASS
+95: CHECK vcs.svn.write.revert-request PASS
+95: CHECK vcs.svn.write.revert-double-confirmed PASS
+95: CHECK vcs.svn.write.remove-declined PASS
+95: CHECK vcs.svn.write.remove-declined-zero-write PASS
+95: CHECK vcs.svn.write.remove-requested PASS
+95: CHECK vcs.svn.write.remove-request PASS
+95: CHECK vcs.svn.write.remove-double-confirmed PASS
+95: CHECK vcs.svn.write.unstage-refused PASS
+95: CHECK vcs.svn.write.unstage-zero-write PASS
+95: CHECK vcs.svn.write.unstage-message PASS Subversion has no staging area: changed files are committed directly from the working copy.
+95: CHECK vcs.git.panel.stage-label PASS
+95: CHECK vcs.git.panel.staged-column-visible PASS
+95: CHECK vcs.git.panel.remove-disabled PASS
+95: CHECK vcs.git.panel.remove-reason PASS Git records a deletion when the deleted file is staged; there is no separate remove operation.
+95: CHECK vcs.git.panel.capability-line PASS
+95: CHECK vcs.svn.e2e.tools PASS /vedit-build/target/desktop-ux-panes-qt/gui/svn-tools/svn + /vedit-build/target/desktop-ux-panes-qt/gui/svn-tools/svnadmin
+95: CHECK vcs.svn.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-jMYWWJ/wc
+95: CHECK vcs.svn.e2e.not-worktree PASS /tmp/vedit-workspace-vcs-selftest-jMYWWJ/wc
+95: CHECK vcs.svn.e2e.backend PASS
+95: CHECK vcs.svn.e2e.header PASS Subversion repo @ 0 · 1 changed file(s)
+95: CHECK vcs.svn.e2e.no-cannot-run PASS Subversion repo @ 0 · 1 changed file(s)
+95: CHECK vcs.svn.e2e.changed-row PASS a.sv  unversioned
+95: CHECK vcs.svn.e2e.add-request PASS
+95: CHECK vcs.svn.e2e.add-ok PASS Added a.sv.
+95: CHECK vcs.svn.e2e.commit-request PASS
+95: CHECK vcs.svn.e2e.commit-ok PASS Committed the working copy.
+95: CHECK vcs.svn.e2e.revision-1 PASS ------------------------------------------------------------------------
+95: r1 | root | 2026-11-30 09:46:03 +0000 (Mon, 30 Nov 2026)
+95: ------------------------------------------------------------------------
+95: CHECK vcs.svn.e2e.no-inline-diff PASS
+95: CHECK vcs.svn.e2e.revert-request PASS
+95: CHECK vcs.svn.e2e.revert-ok PASS Reverted a.sv.
+95: CHECK vcs.svn.e2e.revert-restored PASS module a;
+95: endmodule
+95: CHECK vcs.svn.e2e.update-request PASS
+95: CHECK vcs.svn.e2e.update-ok PASS Working copy updated.
+95: CHECK vcs.svn.e2e.update-file PASS /tmp/vedit-workspace-vcs-selftest-jMYWWJ/wc/b.sv
+95: CHECK vcs.svn.e2e.update-row PASS Subversion repo @ 0 · 1 changed file(s)
+95: CHECK vcs.svn.e2e.remove-request PASS
+95: CHECK vcs.svn.e2e.remove-ok PASS Removed b.sv.
+95: CHECK vcs.svn.e2e.remove-commit-request PASS
+95: CHECK vcs.svn.e2e.remove-committed PASS Committed the working copy.
+95: CHECK vcs.svn.e2e.revision-3 PASS ------------------------------------------------------------------------
+95: r3 | root | 2026-11-30 09:46:03 +0000 (Mon, 30 Nov 2026)
+95: ------------------------------------------------------------------------
+95: r2 | root | 2026-11-30 09:46:03 +0000 (Mon, 30 Nov 2026)
+95: ------------------------------------------------------------------------
+95: r1 | root | 2026-11-30 09:46:03 +0000 (Mon, 30 Nov 2026)
+95: ------------------------------------------------------------------------
+95: CHECK vcs.refresh.fixture PASS /tmp/vedit-workspace-vcs-selftest-CJAGdk/refresh-repo
+95: CHECK vcs.refresh.initial PASS backend=1 files=1
+95: CHECK vcs.refresh.diff-before PASS diff --git a/rtl/a.sv b/rtl/a.sv
+95: index 0fb97fc..8873923 1006
+95: CHECK vcs.refresh.save-written PASS
+95: CHECK vcs.refresh.save-detected PASS refreshes 1 -> 2 (file-saved)
+95: CHECK vcs.refresh.save-state-after PASS diff --git a/rtl/a.sv b/rtl/a.sv
+95: index 0fb97fc..259fdcb 1006
+95: CHECK vcs.refresh.new-file-written PASS
+95: CHECK vcs.refresh.new-file-detected PASS files=2 refreshes=3
+95: CHECK vcs.refresh.activation-detected PASS refreshes 3 -> 4
+95: CHECK vcs.refresh.activation-reason PASS activated
+95: CHECK vcs.refresh.write-requested PASS
+95: CHECK vcs.refresh.write-completed PASS ok
+95: CHECK vcs.refresh.write-detected PASS refreshes 4 -> 5
+95: CHECK vcs.refresh.write-reason PASS write
+95: CHECK vcs.refresh.coalesce-requests PASS requests=5
+95: CHECK vcs.refresh.coalesce-merged PASS merged=4
+95: CHECK vcs.refresh.coalesce-single PASS
+95: CHECK vcs.refresh.coalesce-no-storm PASS 5 triggers -> 1 refresh(es) in 1000 ms
+95: This plugin does not support propagateSizeHints()
+95: This plugin does not support propagateSizeHints()
+95: This plugin does not support propagateSizeHints()
+95: This plugin does not support propagateSizeHints()
+95: This plugin does not support propagateSizeHints()
+95: This plugin does not support propagateSizeHints()
+95: CHECK vcs.panel.close-reopen.no-crash PASS 3 show/refresh/close/destroy cycles
+95: CHECK vcs.panel.close-reopen.pending-job PASS destroyed with a status job pending
+95: CHECK vcs.i18n.zh-cn-catalogue PASS /vedit-build/target/qt6-build/src/app/workspace-lane-vcs/../translations/vedit_zh_CN.qm
+95: CHECK vcs.i18n.action-bar PASS 暂存 / 获取 / 分支…
+95: CHECK vcs.i18n.confirmations PASS 丢弃改动？
+95: CHECK vcs.i18n.states PASS 加载中…
+95: CHECK vcs.i18n.ops PASS 继续 / 中止
+95: CHECK vcs.i18n.history PASS 追溯 / 历史
+95: CHECK vcs.i18n.source-literals PASS 无仓库 / 修改
+95: CHECK vcs.i18n.change-row-chinese PASS rtl/top.sv  修改
+95: CHECK vcs.i18n.workspace PASS Git 工作区 / 移除工作树
+95: CHECK vcs.i18n.svn PASS 还原更改？ / 移除文件？
+95: CHECK vcs.i18n.svn-button-labels PASS 还原… / 更新
+95: CHECK vcs.i18n.credentials PASS 需要凭据
+95: WORKSPACE-VCS-SELFTEST ok=1 checks=694 failures=0
+3/3 Test #95: vedit-workspace-vcs-selftest .....   Passed   16.06 sec
+
+The following tests passed:
+	vedit-file-compare-selftest
+	vedit-svn-workbench-selftest
+	vedit-workspace-vcs-selftest
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =  39.54 sec

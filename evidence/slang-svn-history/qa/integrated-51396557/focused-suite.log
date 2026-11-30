@@ -1,0 +1,12 @@
+focused_test=vedit-filelist-authority-e2e exit=0
+focused_test=vedit-realtime-context-e2e exit=0
+focused_test=vedit-realtime-depth-switch-e2e exit=0
+SUMMARY checks=62 failures=0 skips=1
+focused_test=vedit-slang-build-context-e2e exit=0
+SUMMARY checks=11 failures=0 skips=0
+t3_translation_gate exit=0
+[lrelease] /usr/lib/qt6/bin/lrelease /qa/svn-d02841f/catalogs/committed-vedit_zh_CN.ts -qm /tmp/tmp.5IFzcZ000T/committed-vedit_zh_CN.qm
+    Generated 1904 translation(s) (1904 finished and 0 unfinished)
+[lrelease] counts: 1904 translation(s) (1904 finished, 0 unfinished, 0 untranslated)
+[lrelease] qm: 210659 bytes sha256=9d059279768bbdcd7354300e9e927768023dedfd7a3e0684ca29222355c325f5
+[lrelease] PASS: 0 unfinished and 0 untranslated in /qa/svn-d02841f/catalogs/committed-vedit_zh_CN.ts
