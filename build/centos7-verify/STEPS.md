@@ -1,4 +1,6 @@
-# 在真 CentOS 7 上验证 VEdit（照着做即可）
+# 在 CentOS 7 上运行独立的 VEdit 探针包
+
+本文针对 `vedit-centos7-verify-<sha>.tar.gz` 探针包。验证正式发布的三个安装包时，使用[发布包验证步骤](../../packaging/runtime/verify/STEPS.md)。下文的示例输出来自该探针包。
 
 这个包把 VEdit 需要的**所有东西**都带在身上：Qt6/KF6 库、glibc 与它自己的 loader、
 Qt 平台插件、随包工具链（verible / slang），以及一个样例 Verilog 工程。

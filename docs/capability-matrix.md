@@ -1,7 +1,8 @@
 # Backend capability matrix (T11 / AC-1.3)
 
-Two language-server backends and two CLI lint engines can be selected at runtime
-(Tools page → `settings.toml` → live switch, no application restart). This page is
+Verilog and SystemVerilog offer two language-server backends and two CLI lint
+engines. Select them on the Tools page or in `settings.toml`. Changes are read
+while VEdit is running. This page is
 the human-readable counterpart of the C ABI table
 (`vd_lsp_backend_capabilities(backend)` / `vd_lsp_session_capabilities(session)`);
 the UI **reads that table** and never keeps a second copy of these values.
@@ -46,7 +47,7 @@ the UI **reads that table** and never keeps a second copy of these values.
 | inlayHint | **no** | yes | same as hover |
 | codeAction | **yes** | yes | enabled — verible advertises `codeActionProvider: true` (live, T50) |
 | callHierarchy | **no** | yes | informational, **NOT a gated action**: there is no `callHierarchy` row in the 13-row ABI table, so no menu item is enabled or greyed by it (T50 checked this against the `CAP-ROW` dump) |
-| signatureHelp | **no** | **no** | **not gated by this table** — the editor synthesises it locally (T16); absent, not broken, until the synthesiser is in the build |
+| signatureHelp | **no** | **no** | The Qt editor synthesises signature help locally. The selected server's advertisement does not control this feature. |
 | executeCommand | — | yes | informational (no gate row either; slang's command list is its own UI surface) |
 
 The two backends are mirror images: verible is the formatting/symbol side, slang
@@ -83,12 +84,18 @@ wins over the measured one — no recompilation, no hardcoded list.
 
 | path | engine | selection | endpoint |
 |---|---|---|---|
-| live diagnostics of an open file (outline, jumps, diagnostics) | LSP server | `tools.lsp_backend` = `verible` \| `slang` | `vd_lsp_session_start_v2(backend, …)` |
-| project-wide batch lint | CLI linter | `tools.lint_engine` = `slang` \| `verible` | `vd_deeplint_lint_v2(engine, …)` / `vd_deeplint_batch_start` |
+| automatic diagnostics for the active file | LSP server | `tools.lsp_backend` = `verible` \| `slang` | `vd_lsp_session_start_v2(backend, …)` |
+| manual `Project → Lint Project` | CLI linter | `tools.lint_engine` = `slang` \| `verible` | `vd_deeplint_lint_v2(engine, …)` / `vd_deeplint_batch_start` |
 
-The two selections are independent and take effect independently: changing one
-must not silently change the other. De-duplication between the streams uses
-`vd_diagnostic_key` (origin LSP / CLI / both), never string comparison in the UI.
+The engines have independent settings. `Outline` shows the current file's live diagnostics. An imported filelist supplies the direct child definitions and is required for the manual project pass, which reports to the `Project LINT` dock. An idle or failed LSP session reports its status. Once it recovers, analysis resumes with the current unsaved buffer. [User guide](USER_GUIDE.md#6-诊断lint悬浮修复与文件状态点) · [Recovery checks](../evidence/diagnostics-recovery/qt/README.md).
+
+## Signal tracing and SVN comparisons
+
+| Surface | Shipped behavior | Evidence |
+|---|---|---|
+| Signal tracing | Driver/load navigation streams Slang output from a saved design and reuses the elaboration for subsequent requests. Retained AST data and the expanded graph have separate 256 MiB budgets. The chain display is capped at 32 levels and 512 rows. | [Large and ordinary designs](../evidence/trace-lint-svn/verification/README.md) |
+| SVN working tree | Double-click opens read-only `BASE` beside the live working buffer in the editor. A missing side is empty for an addition or deletion. | [Native working-tree comparison](../evidence/trace-lint-svn/verification/README.md) |
+| SVN Project History | A sibling tab lists changed paths for a selected revision and opens read-only comparisons, including additions, deletions and copy ancestry. Scoped history and revision snapshots work with the tested SVN 1.7.14 client without `--show-item`. | [Project history and client compatibility](../evidence/trace-lint-svn/verification/README.md) |
 
 ## Parameter echo (AC-2.5)
 
@@ -137,7 +144,7 @@ marked `verified — available` (driven end to end; `available` is the user-faci
 | Imported environment reaches the FIRST tool child | verified, product level | three real restarts against one state dir; the child's own env dump shows `SEAM_PROBE=1` only with the file, absent without it, absent + one warning with a broken file | `evidence/batch-20261110c/env-apply/README.md`, `02-product-probe.log` |
 | Project-wide rename (slang AST engine) | verified | 27 index tests + 11 apply tests green; four measured unresolvable categories refused WHOLE; real-spawn path regression | `evidence/batch-20261110c/rename-core/README.md` |
 | Project-wide rename UI (preview / apply / cancel / rollback) | verified | real product path: per-file preview rows, atomic apply with sha256 checks, failure → all files rolled back, cancel writes nothing | `evidence/batch-20261110c/rename-ui/02-preview.log`, `03-apply.log`, `04-cancel.log` |
-| Project-wide rename on projects needing `-I` / `-D` | **verified — available** (T72) | the rename C ABI now carries the project's effective `-I`/`-D` (additive `include_dirs`/`defines` at the END of `VdRenameOptions`; that T72 append landed at `VD_ABI_VERSION` 1, and the version is **2** since batch 20261120 — a provider-filled struct growth also bumps it, see `docs/BUILD.md` §7.5). The C++ lane reads them from the same `vedit.diagnostics.projectEnv` expansion the lint/LSP children receive, and a property published for a DIFFERENT root contributes nothing. Negative control on the include-based fixture with empty lists: `not_nameable` (the declaration is not in the indexed set); with `-I inc`: index/plan across 3 files, apply `verified=1`, sha256 changes only the 3 expected files, `inc/defs.vh` unchanged — and the probe's header-copy workaround is deleted with an assertion that it stays absent. Boundary: the project environment must be published for the CURRENT root; before that, the preview fails with the engine's reason instead of guessing an include dir | `evidence/batch-20261110c/rename-include/` (README §4.1–§4.3, `01-rust-abi-test.log`, `02-product-probe-preview.log`, `03-product-probe-apply.log`, T74 `06-fake-green-fix.log`, `09-t74-fake-green-and-abi-note.md`) |
+| Project-wide rename on projects needing `-I` / `-D` | **verified — available** (T72) | the rename C ABI now carries the project's effective `-I`/`-D` (additive `include_dirs`/`defines` at the END of `VdRenameOptions`. The T72 append landed at `VD_ABI_VERSION` 1. See `docs/BUILD.md` §7.5 for subsequent ABI versions and rebuild requirements). The C++ lane reads them from the same `vedit.diagnostics.projectEnv` expansion the lint/LSP children receive, and a property published for a DIFFERENT root contributes nothing. Negative control on the include-based fixture with empty lists: `not_nameable` (the declaration is not in the indexed set); with `-I inc`: index/plan across 3 files, apply `verified=1`, sha256 changes only the 3 expected files, `inc/defs.vh` unchanged — and the probe's header-copy workaround is deleted with an assertion that it stays absent. Boundary: the project environment must be published for the CURRENT root; before that, the preview fails with the engine's reason instead of guessing an include dir | `evidence/batch-20261110c/rename-include/` (README §4.1–§4.3, `01-rust-abi-test.log`, `02-product-probe-preview.log`, `03-product-probe-apply.log`, T74 `06-fake-green-fix.log`, `09-t74-fake-green-and-abi-note.md`) |
 | VHDL: `vhdl_ls` session (initialize, diagnostics), files do not touch verible/slang | verified | real `vhdl_ls` session, `VHDL-ROUTE … verilog-backends=not-contacted`, process sample `1 vhdl_ls` / `0` verible+slang | `evidence/batch-20261110c/vhdl/README-T13.md`, `01-lsp.log` |
 | VHDL: hover / go-to-definition in the PRODUCT UI | not verified | the session answers both (probe PASS), but the product has no menu/action wiring for them | same README §6.2 / §6 |
 | VHDL: `vhdl_ls.toml` priority, generated default mapping, explicit refusal | verified | user file wins and is never rewritten; generated single-library mapping; broken config refused with one reason, server keeps running; multi-library boundary recorded (not a whole-project elaborate) | `evidence/batch-20261110c/vhdl/02-config.log` |

@@ -93,8 +93,9 @@ AppImage 解包后再运行自检、隔离和 CentOS 7 用户态探针。`--no-c
 
 ## Delivery form (T31)
 
-- The AppDir installs the Qt/KTextEditor product as **`bin/vd-app`** (the M0
-  smoke binary is gone); `AppRun` only starts that binary.
+- `AppRun` starts the Qt/KTextEditor product with the private loader. The build
+  target is `vedit-app`, installed in the AppDir as `bin/vd-app`. Run
+  `./AppRun --version` to see `vedit-app` and the workspace version.
 - Qt platform plugins **`libqxcb.so` and `libqoffscreen.so` are required** and are
   copied explicitly (they are `dlopen`-ed and invisible to `ldd`).
 - The external toolchain (`bin/verible-verilog-*`, `bin/slang`) is installed with

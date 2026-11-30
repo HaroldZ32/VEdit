@@ -5,11 +5,11 @@
 //! headless container. JSON-RPC framing is provided by `async-lsp`; this module
 //! never serializes a frame by hand.
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::ops::ControlFlow;
 use std::process::Stdio;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::{anyhow, bail, Context, Result};
 use async_lsp::router::Router;
@@ -84,7 +84,17 @@ struct Session {
     server: ServerSocket,
     child: Child,
     mainloop: JoinHandle<Result<(), async_lsp::Error>>,
+    stderr_reader: Option<JoinHandle<()>>,
     pid: u32,
+}
+
+impl Drop for Session {
+    fn drop(&mut self) {
+        self.mainloop.abort();
+        if let Some(reader) = &self.stderr_reader {
+            reader.abort();
+        }
+    }
 }
 
 /// A Verible language-server session.
@@ -98,11 +108,13 @@ pub struct LspClient {
     state: ClientState,
     diagnostics_rx: watch::Receiver<DiagnosticsSnapshot>,
     documents: DocumentStore,
+    document_updated_at: HashMap<Url, Instant>,
     session: Option<Session>,
     capabilities: Option<ServerCapabilities>,
     initialize_params_json: Option<Value>,
     initialize_result_json: Option<Value>,
     restarts: u32,
+    restart_pending: bool,
     stderr_tail: Arc<Mutex<VecDeque<String>>>,
 }
 
@@ -128,11 +140,13 @@ impl LspClient {
             state,
             diagnostics_rx,
             documents: DocumentStore::default(),
+            document_updated_at: HashMap::new(),
             session: None,
             capabilities: None,
             initialize_params_json: None,
             initialize_result_json: None,
             restarts: 0,
+            restart_pending: false,
             stderr_tail: Arc::new(Mutex::new(VecDeque::new())),
         }
     }
@@ -142,11 +156,13 @@ impl LspClient {
         &self.config
     }
 
-    /// True once a server process is running.
+    /// True once an initialized server's protocol loop is running.
     pub fn is_running(&self) -> bool {
-        self.session
-            .as_ref()
-            .is_some_and(|session| !session.mainloop.is_finished())
+        self.capabilities.is_some()
+            && self
+                .session
+                .as_ref()
+                .is_some_and(|session| !session.mainloop.is_finished())
     }
 
     /// True when a session was started and its main loop has since ended (the
@@ -160,10 +176,13 @@ impl LspClient {
 
     /// PID of the running server, for lifecycle evidence.
     pub fn pid(&self) -> Option<u32> {
-        self.session.as_ref().map(|session| session.pid)
+        self.session
+            .as_ref()
+            .filter(|_| self.is_running())
+            .map(|session| session.pid)
     }
 
-    /// How many times a crashed server has been restarted.
+    /// How many restart attempts followed a server failure.
     pub fn restart_count(&self) -> u32 {
         self.restarts
     }
@@ -191,6 +210,22 @@ impl LspClient {
             .collect()
     }
 
+    /// Give the stderr reader a bounded chance to finish after a startup or
+    /// transport failure. A child or descendant can keep the pipe open.
+    async fn drain_stderr(&mut self) {
+        if let Some(session) = self.session.as_mut() {
+            if let Some(reader) = &mut session.stderr_reader {
+                if tokio::time::timeout(Duration::from_millis(100), &mut *reader)
+                    .await
+                    .is_err()
+                {
+                    reader.abort();
+                }
+                session.stderr_reader = None;
+            }
+        }
+    }
+
     /// Last `window/logMessage` / `window/showMessage` lines (bounded).
     pub fn server_logs(&self) -> Vec<String> {
         self.state
@@ -210,6 +245,22 @@ impl LspClient {
     /// Current diagnostics generation; pair with [`Self::wait_for_diagnostics`].
     pub fn diagnostics_generation(&self) -> u64 {
         self.diagnostics_rx.borrow().generation()
+    }
+
+    /// Use the document's own version and send time, since a publication from
+    /// another URI can also advance the session-wide generation.
+    pub(crate) fn current_diagnostics(&self, uri: &Url) -> Result<Option<PublishedDiagnostics>> {
+        let current = self.documents.version(uri)?;
+        let updated_at = self.document_updated_at.get(uri);
+        Ok(self
+            .diagnostics_rx
+            .borrow()
+            .for_uri(uri)
+            .filter(|entry| {
+                entry.version.is_none_or(|version| current == Some(version))
+                    && updated_at.is_none_or(|updated| entry.received_at >= *updated)
+            })
+            .cloned())
     }
 
     /// Wait until a diagnostics notification newer than `since_generation`
@@ -275,6 +326,7 @@ impl LspClient {
     ) -> Result<()> {
         let server = self.ensure_session().await?;
         let document = self.documents.change(uri, &changes)?;
+        self.document_updated_at.insert(uri.clone(), Instant::now());
         server
             .notify::<DidChangeTextDocument>(DidChangeTextDocumentParams {
                 text_document: VersionedTextDocumentIdentifier {
@@ -301,6 +353,8 @@ impl LspClient {
     pub async fn close_document(&mut self, uri: &Url) -> Result<()> {
         let server = self.ensure_session().await?;
         let closed = self.documents.close(uri)?;
+        self.document_updated_at.remove(uri);
+        self.state.diagnostics.forget(uri);
         if closed.is_some() {
             server
                 .notify::<DidCloseTextDocument>(DidCloseTextDocumentParams {
@@ -510,34 +564,34 @@ impl LspClient {
     /// Only when the session could not be ended at all; a server that stopped
     /// answering is killed and reaped, which is not an error.
     pub async fn shutdown(&mut self) -> Result<()> {
-        let Some(mut session) = self.session.take() else {
+        let running = self.is_running();
+        let Some(session) = self.session.as_ref() else {
             return Ok(());
         };
-        let request = session.server.request::<Shutdown>(());
-        match tokio::time::timeout(self.config.shutdown_timeout, request).await {
-            Ok(_) => {}
-            Err(_) => self.record_stderr_line("shutdown request timed out; killing the server"),
-        }
-        match session.server.notify::<Exit>(()) {
-            Ok(()) => {}
-            Err(error) => self.record_stderr_line(&format!("exit notification failed: {error}")),
-        }
-        let waited = tokio::time::timeout(self.config.shutdown_timeout, session.child.wait()).await;
-        if waited.is_err() {
-            match session.child.kill().await {
-                Ok(()) => {}
-                Err(error) => self.record_stderr_line(&format!("kill failed: {error}")),
+        if running {
+            let server = session.server.clone();
+            if tokio::time::timeout(self.config.shutdown_timeout, server.request::<Shutdown>(()))
+                .await
+                .is_err()
+            {
+                self.record_stderr_line("shutdown request timed out");
             }
-            let _ = session.child.wait().await;
-        }
-        if !session.mainloop.is_finished() {
-            session.mainloop.abort();
-            let outcome = session.mainloop.await;
-            if outcome.is_err() {
-                self.record_stderr_line("main loop task was aborted");
+            if let Err(error) = server.notify::<Exit>(()) {
+                self.record_stderr_line(&format!("exit notification failed: {error}"));
+            }
+            if let Some(session) = self.session.as_mut() {
+                match tokio::time::timeout(self.config.shutdown_timeout, session.child.wait()).await
+                {
+                    Ok(Ok(_)) => {}
+                    Ok(Err(error)) => {
+                        self.record_stderr_line(&format!("shutdown wait failed: {error}"))
+                    }
+                    Err(_) => self.record_stderr_line("server did not exit after shutdown"),
+                }
             }
         }
-        self.capabilities = None;
+        self.reap_session().await?;
+        self.restart_pending = false;
         if self.restarts > 0 {
             self.record_stderr_line(&format!("session ended after {} restart(s)", self.restarts));
         }
@@ -546,14 +600,16 @@ impl LspClient {
 
     /// Ensure a live, initialised session and return its socket.
     async fn ensure_session(&mut self) -> Result<ServerSocket> {
-        if self
-            .session
-            .as_ref()
-            .is_some_and(|session| session.mainloop.is_finished())
-        {
-            self.reap_dead_session();
+        if self.session.is_some() && !self.is_running() {
+            self.retire_failed_session().await?;
         }
         if self.session.is_none() {
+            if self.restart_pending || self.restarts > 0 {
+                if self.restarts >= MAX_RESTARTS {
+                    bail!("language server failed after {MAX_RESTARTS} restart attempts; refusing to restart again");
+                }
+                self.restarts += 1;
+            }
             self.start_session().await?;
         }
         let session = self
@@ -563,30 +619,55 @@ impl LspClient {
         Ok(session.server.clone())
     }
 
-    fn reap_dead_session(&mut self) {
-        if let Some(session) = self.session.take() {
-            self.restarts += 1;
-            if !session.mainloop.is_finished() {
-                session.mainloop.abort();
+    pub(crate) async fn retire_failed_session(&mut self) -> Result<()> {
+        self.restart_pending = true;
+        self.reap_session().await
+    }
+
+    async fn reap_session(&mut self) -> Result<()> {
+        self.capabilities = None;
+        let Some(session) = self.session.as_mut() else {
+            return Ok(());
+        };
+        session.mainloop.abort();
+        // Protocol EOF does not imply process exit. Signal only the Child we own,
+        // and retain its handle if the bounded wait cannot confirm it was reaped.
+        let outcome: Result<()> = async {
+            if session
+                .child
+                .try_wait()
+                .context("checking language server exit")?
+                .is_none()
+            {
+                session
+                    .child
+                    .start_kill()
+                    .context("terminating language server")?;
+                tokio::time::timeout(self.config.shutdown_timeout, session.child.wait())
+                    .await
+                    .context("timed out reaping language server")?
+                    .context("reaping language server")?;
             }
-            // The child has exited (that is why the main loop finished); wait
-            // for it so the process table entry is reaped.
-            let child = session.child;
-            tokio::spawn(async move {
-                let mut child = child;
-                let _ = child.wait().await;
-            });
-            self.record_stderr_line("language server exited; it will be restarted lazily");
+            Ok(())
         }
+        .await;
+        self.drain_stderr().await;
+        outcome?;
+        if let Some(mut session) = self.session.take() {
+            match tokio::time::timeout(self.config.shutdown_timeout, &mut session.mainloop).await {
+                Ok(Ok(Err(error))) => self
+                    .state
+                    .record_log(format!("language server transport ended: {error}")),
+                Ok(_) => {}
+                Err(_) => {
+                    self.record_stderr_line("timed out closing the language server transport")
+                }
+            }
+        }
+        Ok(())
     }
 
     async fn start_session(&mut self) -> Result<()> {
-        if self.restarts > MAX_RESTARTS {
-            bail!(
-                "language server crashed {} times; refusing to restart again",
-                self.restarts
-            );
-        }
         let mut command = Command::new(&self.config.ls_path);
         command
             .args(self.config.command_args())
@@ -605,11 +686,14 @@ impl LspClient {
         command.env_remove("LD_LIBRARY_PATH").env_remove("LOCPATH");
         let mut child = command.spawn().with_context(|| {
             format!(
-                "spawning verible-verilog-ls at {}",
+                "spawning {} language server at {}",
+                self.config.backend.as_str(),
                 self.config.ls_path.display()
             )
         })?;
-        let pid = child.id().unwrap_or_default();
+        let pid = child
+            .id()
+            .ok_or_else(|| anyhow!("language server has no process ID"))?;
         let stdout = child
             .stdout
             .take()
@@ -618,7 +702,8 @@ impl LspClient {
             .stdin
             .take()
             .ok_or_else(|| anyhow!("language server has no stdin pipe"))?;
-        if let Some(stderr) = child.stderr.take() {
+        self.stderr_tail = Arc::new(Mutex::new(VecDeque::new()));
+        let stderr_reader = child.stderr.take().map(|stderr| {
             let tail = self.stderr_tail.clone();
             tokio::spawn(async move {
                 use tokio::io::AsyncBufReadExt;
@@ -630,15 +715,16 @@ impl LspClient {
                     }
                     tail.push_back(line);
                 }
-            });
-        }
+            })
+        });
 
         let state = self.state.clone();
+        let publisher = state.diagnostics.publisher();
         let (mainloop, server) = MainLoop::new_client(move |_socket| {
             let mut router = Router::new(state);
             router.notification::<PublishDiagnostics>(
-                |state: &mut ClientState, params: PublishDiagnosticsParams| {
-                    state.diagnostics.record(params);
+                move |_, params: PublishDiagnosticsParams| {
+                    publisher.record(params);
                     ControlFlow::Continue(())
                 },
             );
@@ -705,10 +791,17 @@ impl LspClient {
             server: server.clone(),
             child,
             mainloop,
+            stderr_reader,
             pid,
         });
 
-        self.initialize(&server).await?;
+        if let Err(error) = self.initialize(&server).await {
+            self.retire_failed_session()
+                .await
+                .with_context(|| format!("{error:#}; cleaning up after initialization"))?;
+            return Err(error);
+        }
+        self.restart_pending = false;
         Ok(())
     }
 
@@ -739,11 +832,11 @@ impl LspClient {
         .map_err(|_| anyhow!("initialize timed out after {:?}", self.config.init_timeout))?
         .map_err(|error| anyhow!("initialize failed: {error}"))?;
         self.initialize_result_json = serde_json::to_value(capabilities_projection(&response)).ok();
-        self.capabilities = Some(response.capabilities.clone());
         server
             .notify::<lsp_types::notification::Initialized>(InitializedParams {})
             .map_err(|error| anyhow!("initialized notification failed: {error}"))?;
         self.reopen_documents(server)?;
+        self.capabilities = Some(response.capabilities);
         Ok(())
     }
 
@@ -755,7 +848,10 @@ impl LspClient {
         Ok(())
     }
 
-    fn send_did_open(&self, server: &ServerSocket, document: &OpenDocument) -> Result<()> {
+    fn send_did_open(&mut self, server: &ServerSocket, document: &OpenDocument) -> Result<()> {
+        self.state.diagnostics.forget(&document.uri);
+        self.document_updated_at
+            .insert(document.uri.clone(), Instant::now());
         server
             .notify::<DidOpenTextDocument>(DidOpenTextDocumentParams {
                 text_document: TextDocumentItem {
@@ -851,17 +947,6 @@ impl LspClient {
             tail.pop_front();
         }
         tail.push_back(line.to_string());
-    }
-}
-
-impl Drop for LspClient {
-    fn drop(&mut self) {
-        if let Some(mut session) = self.session.take() {
-            if let Ok(()) = session.child.start_kill() {
-                // The child was still alive; SIGKILL was delivered.
-            }
-            session.mainloop.abort();
-        }
     }
 }
 
@@ -980,7 +1065,7 @@ fn client_capabilities() -> ClientCapabilities {
             publish_diagnostics: Some(PublishDiagnosticsClientCapabilities {
                 related_information: Some(false),
                 tag_support: None,
-                version_support: Some(false),
+                version_support: Some(true),
                 code_description_support: Some(false),
                 data_support: Some(false),
             }),

@@ -69,9 +69,11 @@ The slang deep-lint binary has its own one-command build:
 
 ### VCS panel: asynchronous reads AND writes, with a write allow-list (T99 + batch 3–6)
 
-The panel shows backend/branch/revision, changed files and diffs, plus the
-History tab, the three-column working tree and the workspace (stash / worktree)
-dialog. **Every subprocess — read or write — is an asynchronous C ABI job**
+The panel shows backend/branch/revision, changed files and history. Git uses a
+three-column working tree and a stash/worktree dialog. SVN opens `BASE` versus
+the working buffer on a working-tree double-click, and opens read-only revision
+comparisons from the separate `Project History` tab. **Every subprocess — read
+or write — is an asynchronous C ABI job**
 (`vd_vcs_status` / `vd_vcs_info_job` / `vd_vcs_diff_job` and the write
 `vd_vcs_write_job` variants, each paired with poll/free); the panel polls them
 from a QTimer, so no `git`/`svn` process ever runs on the GUI thread.
@@ -143,8 +145,11 @@ consequences, and the rule they imply:
 
 ### Runtime toolchain discovery (diagnostics / outline)
 
-The diagnostics and outline panels need `verible-verilog-ls` (LSP) and `slang`
-(deep lint). Resolution order is **bundled > local checkout > PATH > env**, where
+Verilog/SystemVerilog realtime diagnostics and the outline use the selected
+language server. New profiles prefer `slang-server`, and Verible is also
+available. `slang` is the separate CLI used for project lint and elaboration.
+The following diagnostics describe discovery of Verible and the slang CLI.
+Resolution order is **bundled > local checkout > PATH > env**, where
 `env` includes the imported environment layer (see the environment section below), and
 the chosen source is reported (`TOOLCHAIN source=verible:... slang:... missing=[...]`
 from `--selfcheck`; the same line names the local candidates as `local=[...]`).

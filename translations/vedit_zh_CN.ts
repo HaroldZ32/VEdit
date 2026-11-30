@@ -900,6 +900,30 @@ Diagnostics: %5</source>
         <translation>%1——已分析 %2（%3）：%4 条诊断</translation>
     </message>
     <message>
+        <source>%1 — %2</source>
+        <translation>%1——%2</translation>
+    </message>
+    <message>
+        <source>%1 — session FAILED (restarts %2): %3</source>
+        <translation>%1——语言服务会话失败（重启 %2 次）：%3</translation>
+    </message>
+    <message>
+        <source>the language server did not analyse this file — no build context / no response / the session failed</source>
+        <translation>语言服务未分析此文件，可能缺少构建上下文、服务无响应或会话失败</translation>
+    </message>
+    <message>
+        <source>the language server session failed — %1</source>
+        <translation>语言服务会话失败——%1</translation>
+    </message>
+    <message>
+        <source>Not analysed — the language server produced no symbols and no diagnostics for this file (no build context / no response / the session failed).</source>
+        <translation>未分析——语言服务未返回此文件的符号或诊断（可能缺少构建上下文、服务无响应或会话失败）。</translation>
+    </message>
+    <message>
+        <source>analysis is starting</source>
+        <translation>正在开始分析</translation>
+    </message>
+    <message>
         <location filename="../src/workspace/diagnostics/diagnostics_panel.cpp" line="302"/>
         <source>editor buffer, not saved yet</source>
         <translation>编辑器缓冲区，尚未保存</translation>
@@ -4368,6 +4392,10 @@ This cannot be undone.</source>
         <location filename="../src/workspace/vcs/vcs_integration.cpp" line="73"/>
         <source>Working tree</source>
         <translation>工作树</translation>
+    </message>
+    <message>
+        <source>Project History</source>
+        <translation>项目历史</translation>
     </message>
     <message>
         <location filename="../src/workspace/vcs/vcs_integration.cpp" line="74"/>
@@ -8956,6 +8984,26 @@ Right-click here or choose File → Open Folder.</source>
 </context>
 <context>
     <name>vedit::workspace::vcs::VcsHistoryPanel</name>
+    <message>
+        <source>Subversion Project History</source>
+        <translation>Subversion 项目历史</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>变更类型</translation>
+    </message>
+    <message>
+        <source>Select a revision to see its changed files.</source>
+        <translation>选择修订以查看其中更改的文件。</translation>
+    </message>
+    <message>
+        <source>Could not read changed files: %1</source>
+        <translation>无法读取已更改的文件：%1</translation>
+    </message>
+    <message>
+        <source>No changed files in this revision.</source>
+        <translation>此修订中没有已更改的文件。</translation>
+    </message>
     <message>
         <source>Working-copy repository</source>
         <translation>工作副本的仓库</translation>

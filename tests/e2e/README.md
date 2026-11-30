@@ -1,6 +1,7 @@
-# E2E acceptance (T27) — framework
+# Historical E2E acceptance for the GTK 0.1.0 packages (T27)
 
-Formal runs MUST use the frozen product artifacts. This directory only contains
+The current Qt release procedure is in the [release guide](../../docs/RELEASING.md).
+This harness uses the frozen GTK product artifacts listed below. This directory only contains
 the harness and the AC matrix; results are written under
 `tests/e2e/out/<artifact>/` (git-ignored) and summarised in
 `tests/e2e/ACCEPTANCE.md` **after** the freeze.
