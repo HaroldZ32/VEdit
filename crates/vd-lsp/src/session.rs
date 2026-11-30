@@ -999,12 +999,13 @@ async fn session_loop(
                 }
                 let outcome = if backend == LspBackend::Slang
                     && !indexed_slang
-                    && files.len() == 1
                     && include_dirs.is_empty()
                     && defines.is_empty()
+                    && build_context.applied.is_none()
+                    && build_context.candidate.is_none()
                 {
-                    // Explore uses the bounded adjacent index for standalone
-                    // edits. A one-file build would hide those definitions.
+                    // The editor supplies an empty startup hint in loose mode.
+                    // Keep the native build or Explore mode and its adjacent index.
                     Ok(String::new())
                 } else {
                     apply_build_context(

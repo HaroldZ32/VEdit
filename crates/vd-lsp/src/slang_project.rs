@@ -12,41 +12,61 @@ use crate::slang_flags::CompilerFlags;
 const LOOSE_EXTENSIONS: [&str; 4] = ["sv", "v", "svh", "vh"];
 const MAX_LOOSE_DIRECTORY_ENTRIES: usize = 256;
 const MAX_LOOSE_NAMES: usize = 64;
+const MAX_LOOSE_SOURCE_FILES: usize = 64;
 const ACTIVE_BYTES: u64 = 256 * 1024;
+const TOTAL_ACTIVE_BYTES: u64 = 1024 * 1024;
 const CANDIDATE_BYTES: u64 = 16 * 1024;
 
 pub(crate) fn loose_index_files(files: &[PathBuf]) -> Vec<PathBuf> {
-    let [file] = files else { return files.to_vec() };
-    let Some(directory) = file.parent().filter(|path| path.is_absolute()) else {
+    let Some(directory) = files
+        .first()
+        .and_then(|file| file.parent())
+        .filter(|path| path.is_absolute())
+    else {
         return files.to_vec();
     };
+    if files.iter().any(|path| path.parent() != Some(directory)) {
+        return files.to_vec();
+    }
     let mut nearby = files.to_vec();
-    let Ok(text) = read_prefix(file, ACTIVE_BYTES) else {
-        return nearby;
-    };
-    let text = String::from_utf8_lossy(&text);
-    let names = referenced_names(&text);
-    let mut unmatched = names.clone();
-    for name in names {
-        for ext in LOOSE_EXTENSIONS {
-            let path = directory.join(format!("{name}.{ext}"));
-            if path != *file && defines_any(&path, |candidate| candidate == name) {
-                nearby.push(path);
-                unmatched.remove(name);
-            }
+    let count = files.len().min(MAX_LOOSE_SOURCE_FILES);
+    let bytes_per_file = ACTIVE_BYTES.min(TOTAL_ACTIVE_BYTES / count as u64);
+    let mut names = BTreeSet::new();
+    for (index, file) in files.iter().take(count).enumerate() {
+        if let Ok(text) = read_prefix(file, bytes_per_file) {
+            // Keep a share of the remaining name budget for the other tabs.
+            let limit = names.len() + (MAX_LOOSE_NAMES - names.len()) / (count - index);
+            collect_referenced_names(&String::from_utf8_lossy(&text), &mut names, limit);
         }
     }
-    // For a small directory also support definitions in differently named files.
-    // Probe conventional names first so a crowded directory still resolves them.
+    let mut unmatched = BTreeSet::new();
+    for name in &names {
+        let mut matched = false;
+        for ext in LOOSE_EXTENSIONS {
+            let path = directory.join(format!("{name}.{ext}"));
+            if defines_any(&path, |candidate| candidate == name) {
+                nearby.push(path);
+                matched = true;
+            }
+        }
+        if !matched {
+            unmatched.insert(name.as_str());
+        }
+    }
+    // A small directory can also contain definitions in differently named files.
     if !unmatched.is_empty() {
-        nearby.extend(mismatched_filenames(directory, file, &unmatched));
+        nearby.extend(mismatched_filenames(directory, files, &unmatched));
     }
     nearby.sort_unstable();
     nearby.dedup();
     nearby
 }
 
-fn mismatched_filenames(directory: &Path, active: &Path, names: &BTreeSet<&str>) -> Vec<PathBuf> {
+fn mismatched_filenames(
+    directory: &Path,
+    active: &[PathBuf],
+    names: &BTreeSet<&str>,
+) -> Vec<PathBuf> {
     let Ok(entries) = std::fs::read_dir(directory) else {
         return Vec::new();
     };
@@ -59,7 +79,7 @@ fn mismatched_filenames(directory: &Path, active: &Path, names: &BTreeSet<&str>)
         .filter_map(Result::ok)
         .map(|entry| entry.path())
         .filter(|path| {
-            path != active
+            !active.contains(path)
                 && path
                     .extension()
                     .and_then(|value| value.to_str())
@@ -101,13 +121,16 @@ fn read_prefix(path: &Path, limit: u64) -> io::Result<Vec<u8>> {
     Ok(bytes)
 }
 
-fn referenced_names(text: &str) -> BTreeSet<&str> {
-    let mut names = BTreeSet::new();
-    let mut previous = None;
+fn collect_referenced_names(text: &str, names: &mut BTreeSet<String>, limit: usize) {
+    let mut previous: Option<&str> = None;
     let mut tokens = loose_tokens(text).peekable();
     while let Some(token) = tokens.next() {
         match token {
-            "::" => names.extend(previous.take()),
+            "::" => {
+                if let Some(name) = previous.take() {
+                    names.insert(name.to_owned());
+                }
+            }
             "#" if previous.is_some() && tokens.next_if_eq(&"(").is_some() => {
                 skip_delimited(&mut tokens, "(", ")");
             }
@@ -117,18 +140,17 @@ fn referenced_names(text: &str) -> BTreeSet<&str> {
                         skip_delimited(&mut tokens, "[", "]");
                     }
                     if tokens.peek() == Some(&"(") {
-                        names.insert(name);
+                        names.insert(name.to_owned());
                     }
                 }
                 previous = Some(token);
             }
             _ => previous = None,
         }
-        if names.len() == MAX_LOOSE_NAMES {
+        if names.len() >= limit {
             break;
         }
     }
-    names
 }
 
 fn skip_delimited<'a>(tokens: &mut impl Iterator<Item = &'a str>, open: &str, close: &str) {

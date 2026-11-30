@@ -43,12 +43,12 @@ impl Standalone {
     }
 
     fn start(&self, file: &Path) -> Result<SessionHandle> {
-        self.start_with(file, &self.server, [])
+        self.start_with(vec![file.to_path_buf()], &self.server, [])
     }
 
     fn start_with<const N: usize>(
         &self,
-        file: &Path,
+        files: Vec<PathBuf>,
         server: &Path,
         extra_env: [(String, String); N],
     ) -> Result<SessionHandle> {
@@ -64,7 +64,7 @@ impl Standalone {
                     .collect(),
             );
         let started = Instant::now();
-        let session = SessionHandle::start(config, vec![file.to_path_buf()])?;
+        let session = SessionHandle::start(config, files)?;
         while started.elapsed() < BUDGET {
             let status = session.status();
             match status.phase {
@@ -243,8 +243,9 @@ fn standalone_keeps_native_build_and_nested_library_operands() -> Result<()> {
         "#!/bin/sh\nexec \"$VD_TEST_SLANG\" \"$@\" 2>\"$VD_TEST_SLANG_LOG\"\n",
     )?;
     std::fs::set_permissions(&wrapper, std::fs::Permissions::from_mode(0o700))?;
+    let aux = fixture.write("work/rtl/aux.sv", "module aux; endmodule\n")?;
     let session = fixture.start_with(
-        &top,
+        vec![top.clone(), aux.clone()],
         &wrapper,
         [
             (
@@ -257,8 +258,13 @@ fn standalone_keeps_native_build_and_nested_library_operands() -> Result<()> {
             ),
         ],
     )?;
+    let pid = session.status().server_pid;
+    assert_eq!(session.status().files_opened, 2);
+    assert!(outline(&session, &top)?.contains("11-1:0"));
     session.set_build_context(Vec::new(), Vec::new())?;
+    assert!(outline(&session, &aux)?.contains("aux"));
     let symbols = outline(&session, &top)?;
+    assert_eq!(session.status().server_pid, pid);
     let log = std::fs::read_to_string(&server_log)?;
     let builds: Vec<_> = log
         .lines()
@@ -277,6 +283,40 @@ fn standalone_keeps_native_build_and_nested_library_operands() -> Result<()> {
         ["INFO: Creating ServerDriver with 3 trees"],
         "expected only the native startup build with top plus both libraries"
     );
+    session.set_build_context(Vec::new(), vec!["NATIVE_WIDTH=17".to_owned()])?;
+    assert!(outline(&session, &top)?.contains("17-1:0"));
+    println!("OBSERVED explicit context overrides native width with 17");
+    assert!(session.wait_for_stop());
+    Ok(())
+}
+
+#[test]
+fn standalone_tab_switch_keeps_unopened_adjacent_dependencies() -> Result<()> {
+    let Some(fixture) = Standalone::new("loose-tabs")? else {
+        return Ok(());
+    };
+    let top_text = "module top;\n  top_child a();\n  tree_decoy bad();\nendmodule\n";
+    let aux_text = "module aux;\n  aux_child b();\nendmodule\n";
+    let top = fixture.write("work/top.sv", top_text)?;
+    let aux = fixture.write("work/aux.sv", aux_text)?;
+    let top_child = fixture.write("work/child.sv", "module top_child; endmodule\n")?;
+    let aux_child = fixture.write("work/aux_child.sv", "module aux_child; endmodule\n")?;
+    fixture.write("work/tree/tree_decoy.sv", "module tree_decoy; endmodule\n")?;
+    let session = fixture.start_with(vec![top.clone(), aux.clone()], &fixture.server, [])?;
+    let pid = session.status().server_pid;
+    assert_eq!(session.status().files_opened, 2);
+    let before = definitions(&session, &top, top_text, "top_child")?;
+    session.set_build_context(Vec::new(), Vec::new())?;
+    assert!(outline(&session, &aux)?.contains("aux"));
+    let switched = definitions(&session, &aux, aux_text, "aux_child")?;
+    let after = definitions(&session, &top, top_text, "top_child")?;
+    let excluded = definitions(&session, &top, top_text, "tree_decoy")?;
+    println!("OBSERVED same-process tabs before={before:?} switched={switched:?} after={after:?} excluded={excluded:?}");
+    assert_eq!(before.as_slice(), std::slice::from_ref(&top_child));
+    assert_eq!(switched, [aux_child]);
+    assert_eq!(after, [top_child]);
+    assert!(excluded.is_empty());
+    assert_eq!(session.status().server_pid, pid);
     assert!(session.wait_for_stop());
     Ok(())
 }

@@ -24,3 +24,15 @@ cargo +stable clippy --locked -p vd-lsp --offline --all-targets -- -D warnings
 ```
 
 All 86 tests in the `vd-lsp` suite passed. Strict Clippy and the scoped rustfmt check passed. [Red run](red.log) · [Focused green run](green.log) · [Full crate test log](vd-lsp.log) · [Clippy log](clippy.log)
+
+## Two adjacent tabs
+
+T17 reproduced both failures in the shared checkout at `59384f87c5d65c20ec56ba38b27bfd91f6dce265` with the same packaged server. With `top.sv` and `aux.sv` open, definition requests for their distinct unopened children returned no locations. An empty context push also added an unexpected four-tree compilation after the native three-tree startup and removed the native width macro. [Pinned red run](t17-red.log)
+
+The revised discovery checks the saved prefixes of up to 64 same-directory tabs. The session has a shared 1 MiB source-read limit, up to 256 KiB per tab, and shares 64 distinct names across tabs. The existing 16 KiB candidate prefix and 256-entry directory cap apply once to the union. An initial empty hint preserves the configured startup build or Explore mode. Explicit nonempty context and authoritative filelist contexts continue through the normal generated-file path.
+
+With one server PID, `top.sv` resolved its differently named `child.sv` before switching, `aux.sv` resolved its conventional `aux_child.sv` after switching, and `top.sv` still resolved `child.sv` on return. The unrelated nested module was absent. A separate two-tab fixture retained width 11 and exactly one native startup compilation after the empty hint, then changed to width 17 on an intentional context push. The four focused cases and all 229 `vd-lsp` and `vd-ffi` tests passed. Strict Clippy also passed. Run the earlier reproduction commands with both `-p vd-lsp -p vd-ffi` for the broader crate checks. [Pinned green run](t17-green.log) · [Rust suite](t17-rust.log) · [Clippy](t17-clippy.log)
+
+The pinned Qt rebuild and the same focused selection passed all 11 CTests in 65.99 s. The direct native slang context executable passed 11 checks and the filelist authority test recorded `LOOSE pass=1` with `loose/child.sv` as the exact target after changing workspace. The Qt 6.10.2 and KF6 6.24.0 build used the `target/qt6-build.lock` wrapper, followed the [pinned build instructions](../environment/README.md), and selected the tests listed in the [slang verification record](../slang/README.md).
+
+At the end of the build and checks, the integration HEAD was `33f687c2963ecae67be4b2d743543c274a85e71e` plus the T17 working-tree changes. The three T17 source hashes were `422c69617798605188cdfa6810107b26e2f1dd5189bbb27d4ab6f1a364814f0d` (`session.rs`), `590822c58e7f9dbebfd83fb2473cefbcbb5b7618b7d6f39c170801c0a9a22be6` (`slang_project.rs`) and `2ad3f2743ad4e3053a159425f9e5f334646717aaaad55b976cad5a5aa3abce5a` (`slang_standalone.rs`). [Build output](t17-build.log) · [Qt test output](t17-qt.log) · [App and FFI hashes](t17-binaries.log)
