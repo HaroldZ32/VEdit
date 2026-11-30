@@ -1,0 +1,58 @@
+case=focused-x11-project-baseline sessions=2
+case=focused-x11-standalone-baseline sessions=1
+INFO: Found 67 files
+INFO: Indexing 67 files
+INFO: Workspace indexing took 0.511s
+id=1 response_ms=514.3 error=False
+INFO: Driver analysis found 558002 diagnostics
+id=2 response_ms=6757.9 error=False
+didOpen_send_ms=0.2
+id=3 response_ms=76.5 error=False
+direct_protocol mode=one exit=0
+INFO: Found 67 files
+INFO: Indexing 67 files
+INFO: Workspace indexing took 0.105s
+id=1 response_ms=106.1 error=False
+INFO: Driver analysis found 558002 diagnostics
+id=2 response_ms=7418.1 error=False
+didOpen_send_ms=23.7
+id=3 response_ms=99.2 error=False
+direct_protocol mode=all exit=0
+case=x11-title-project-baseline sessions=2
+case=paired-stress mode=standalone document_opens=1
+INFO: Found 7420 files
+INFO: Indexing 7420 files
+INFO: Workspace indexing took 0.134s
+id=1 response_ms=148.7 error=False
+didOpen_send_ms=0.1
+id=3 response_ms=0.8 error=False
+direct_protocol mode=standalone exit=0
+case=paired-stress mode=queued document_opens=65
+INFO: Found 67 files
+INFO: Indexing 67 files
+INFO: Workspace indexing took 0.103s
+id=1 response_ms=104.9 error=False
+didOpen_send_ms=57.5
+INFO: Driver analysis found 558002 diagnostics
+id=3 response_ms=14802.0 error=False
+direct_protocol mode=queued exit=0
+case=paired-stress mode=queued document_opens=65
+INFO: Found 67 files
+INFO: Indexing 67 files
+INFO: Workspace indexing took 1.432s
+id=1 response_ms=1434.5 error=False
+didOpen_send_ms=114.2
+INFO: Driver analysis found 558002 diagnostics
+id=3 response_ms=14425.5 error=False
+direct_protocol mode=queued cpus=1 exit=0
+case=x11-mapped-project-baseline sessions=2
+case=threshold-project mode=queued document_opens=65
+INFO: Found 67 files
+INFO: Indexing 67 files
+INFO: Workspace indexing took 0.782s
+id=1 response_ms=784.3 error=False
+didOpen_send_ms=110.3
+INFO: Driver analysis found 651002 diagnostics
+id=3 timeout_ms=15000
+direct_protocol mode=queued cpus=2 declarations=10500 exit=8
+case=x11-visible-project-baseline sessions=2

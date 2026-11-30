@@ -1,0 +1,33 @@
+case=paired-control-project-baseline sessions=2
+ session=1
+  initialize root=isolated-context latency=11.04ms
+  workspace/executeCommand file= didOpen_before=3 didOpen_bytes=785 latency=14.58ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=3 didOpen_bytes=785 latency=9.47ms result_count=1
+  didOpen_total=3 first_files=leaf.sv,second.sv,top.sv didChange=0 diagnostic_messages=9 target_negative=True
+ session=2
+  initialize root=isolated-context latency=2.37ms
+  workspace/executeCommand file= didOpen_before=3 didOpen_bytes=785 latency=5.07ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=3 didOpen_bytes=785 latency=0.34ms result_count=1
+  didOpen_total=3 first_files=leaf.sv,second.sv,top.sv didChange=0 diagnostic_messages=9 target_negative=True
+case=paired-control-standalone-baseline sessions=1
+ session=1
+  initialize root=project-root latency=9.77ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=232 latency=4.21ms result_count=None
+  textDocument/documentSymbol file=active.sv didOpen_before=1 didOpen_bytes=232 latency=0.42ms result_count=1
+  didOpen_total=1 first_files=active.sv didChange=0 diagnostic_messages=3 target_negative=False
+case=paired-stress-project-baseline sessions=2
+ session=1
+  initialize root=isolated-context latency=484.67ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=1574 latency=18.61ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=1574 latency=173.54ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=4 target_negative=True
+ session=2
+  initialize root=isolated-context latency=100.08ms
+  workspace/executeCommand file= didOpen_before=64 didOpen_bytes=12024868 latency=no-reply observed_for=14323.93ms result_count=unavailable
+  didOpen_total=64 first_files=leaf.sv,p000.sv,p001.sv,p002.sv didChange=0 diagnostic_messages=137 target_negative=True
+case=paired-stress-standalone-baseline sessions=1
+ session=1
+  initialize root=project-root latency=213.60ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=231 latency=2.27ms result_count=None
+  textDocument/documentSymbol file=active.sv didOpen_before=1 didOpen_bytes=231 latency=0.23ms result_count=1
+  didOpen_total=1 first_files=active.sv didChange=0 diagnostic_messages=3 target_negative=False

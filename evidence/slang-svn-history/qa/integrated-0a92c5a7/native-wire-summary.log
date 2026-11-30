@@ -1,0 +1,33 @@
+run=threshold-project-project-integrated-0a92c5a7 exit=124 state=/qa/runs/threshold-project-project-integrated-0a92c5a7/state.ewKBO4
+committed_native_case=threshold-project-project-integrated-0a92c5a7 actual_exit=124
+case=threshold-project-project-integrated-0a92c5a7 sessions=2
+ session=1
+  initialize root=isolated-context latency=490.47ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=1578 latency=15.60ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=1578 latency=222.79ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=4 target_negative=True
+ session=2
+  initialize root=isolated-context latency=190.31ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=1578 latency=13333.17ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=1578 latency=39.87ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=65 target_negative=True
+run=paired-stress-standalone-integrated-0a92c5a7 exit=0 state=/qa/runs/paired-stress-standalone-integrated-0a92c5a7/state.8eOQfb
+committed_native_case=paired-stress-standalone-integrated-0a92c5a7 actual_exit=0
+case=paired-stress-standalone-integrated-0a92c5a7 sessions=1
+ session=1
+  initialize root=isolated-context latency=2.92ms
+  textDocument/documentSymbol file=active.sv didOpen_before=1 didOpen_bytes=231 latency=0.67ms result_count=1
+  didOpen_total=1 first_files=active.sv didChange=1 diagnostic_messages=2 target_negative=False
+run=paired-control-project-integrated-0a92c5a7 exit=0 state=/qa/runs/paired-control-project-integrated-0a92c5a7/state.Ibq9M8
+committed_native_case=paired-control-project-integrated-0a92c5a7 actual_exit=0
+case=paired-control-project-integrated-0a92c5a7 sessions=2
+ session=1
+  initialize root=isolated-context latency=2.68ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=345 latency=2.63ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=345 latency=0.36ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=6 target_negative=True
+ session=2
+  initialize root=isolated-context latency=2.75ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=345 latency=2.52ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=345 latency=0.50ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=6 target_negative=True

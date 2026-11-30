@@ -1,0 +1,15 @@
+# Integrated black-box verification
+
+| Accepted scope | Tested identity | Outcome |
+| --- | --- | --- |
+| T2 and T13 slang language services | Native app `51396557641914158dbcc719811dbd7e3ed311b614a1f9acbe8ee69b82306d9f`, release FFI `9c93d0cd615975f5560a200d0c465757c25f71c751249e84e3a59342115485bf`, pinned packaged slang-server `0.3.1+` | Linked 65-file stress returned outline and exited normally with and without the wire recorder. Standalone 7,417 unrelated files initialized in 2.73 ms. Native X11 navigation and unsaved diagnostics worked in both modes. The exact app passed all 20 C ABI checks. [Commands and results](integrated-51396557/README.md) |
+| T3 native SVN File History and Project History | `d02841fe56b7bf310522e5f1abbb244f36217e34`, real SVN and `svnadmin` 1.14.5, pinned Qt xcb | English and Chinese comparisons showed both expected sides, including a live nonactive buffer for Project History. Active-file transitions, prior-revision change, working disk, missing and stale results, and subdirectory checkout were exercised. Workspace VCS passed 694 checks. [Commands, logs and captures](svn/README.md) |
+
+The 65-file stress test used 10,500 declarations per generated child, 65 linked filelist inputs and an intentionally missing module outside those inputs. In the settled real Qt session, the app opened only `top.sv`, waited 13.41 s for build configuration, and received its outline result in 39.28 ms. The no-relay run exited 0 at t+39 with a 38 s hold. The synthetic standalone tree reproduced the earlier recursive crawl but the old server did not cross 10 s on this machine. T9 reproduced the 15 s direct outline deadline using the dense queued-project probe. [Baseline comparison](../baseline/README.md)
+
+## Gate evidence and bounds
+
+- The frozen verification ledger allowed `docs`, with receipts `ev-20261130T094236-07ce69` for T2 and `ev-20261130T093826-7ca16a` for T3. Both ran `bun run verify:docs` and passed the project-document checks.
+- The repository's independent product evidence is the exact app runs, ABI selfcheck and focused Qt tests above. The full repository gate uses the shared build and was reserved while writers were linking. The recorded ledger checks cover documentation. They do not cover those runtime behaviors.
+- The frozen ledger did not recognize the project-specific `lrelease` ID. The independent command `bash build/gates/lrelease.sh /qa/svn-d02841f/catalogs/committed-vedit_zh_CN.ts` ran inside the pinned image against the exact T3 commit's catalogue. It produced 1,904 finished, zero unfinished and zero untranslated entries. The resulting catalogue matched the SHA-256 used for the actual Chinese screens. [Translation gate output](svn/lrelease-d02841f.log)
+- Recorded verdicts are `rec-20261130T094300-88ef9e` for T2 and `rec-20261130T094035-0d4303` for T3. The later SVN menu revision and the multiple-loose-tabs dependency follow-up have separate verification. The T3 evidence here is tied to `d02841f` and the T2 runtime evidence is tied to `51396557`.

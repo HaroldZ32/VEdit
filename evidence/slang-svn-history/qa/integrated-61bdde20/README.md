@@ -1,0 +1,7 @@
+# Repaired diagnostics delivery on native Qt
+
+The immutable app SHA-256 was `61bdde200cde8e323f95b59bab941de3920d2162b39bb53f0f2e2e562b789018`. The linked FFI archive SHA-256 was `9c93d0cd615975f5560a200d0c465757c25f71c751249e84e3a59342115485bf`. This record covers the diagnostics delivery candidate before a subsequent loose-editor scope adjustment. The pinned server and workload match the earlier [integrated app experiment](../integrated-0a92c5a7/README.md).
+
+- **Valid linked 65-file threshold project.** With 10,500 declarations in each of 62 generated children, the settled session opened only `top.sv`. Its build configuration response took 14,010.48 ms. `documentSymbol` then returned one result in 39.20 ms. The intentionally missing-module diagnostic remained present. The app exited 0. [Wire summary](native-wire-summary.log)
+- **Direct server with no relay.** The app exited 0 at t+41 s with a 38 s hold and 1.319 s from entry to launch-ready. Qt's main thread was idle in poll at both t+32 and t+40. Its accumulated CPU stayed at five seconds. The app log was 23,751 bytes and contained 132 individual row lines, compared with 222,221,182 bytes in the earlier direct run. [Thread samples](direct-thread-samples.log) · [Log size](direct-log-size.log)
+- **Standalone and small-project controls.** The standalone workload with 7,417 unrelated files initialized in 3.58 ms, and outline returned in 0.70 ms. The small project returned outline in both sessions. Both exited 0. [Wire summary](native-wire-summary.log)

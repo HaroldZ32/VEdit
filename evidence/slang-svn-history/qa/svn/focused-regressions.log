@@ -1,0 +1,7 @@
+test=vedit-file-compare-selftest exit=0
+FILE-COMPARE-SELFTEST failures=0
+test=vedit-workspace-vcs-selftest exit=0
+WORKSPACE-VCS-SELFTEST start
+WORKSPACE-VCS-SELFTEST ok=1 checks=694 failures=0
+test=vedit-svn-workspaces-selftest exit=0
+SVN-WORKSPACES failures=0

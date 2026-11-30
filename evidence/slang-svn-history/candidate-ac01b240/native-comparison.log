@@ -1,0 +1,38 @@
+run=paired-stress-project-candidate-ac01b240 exit=124 state=/qa/runs/paired-stress-project-candidate-ac01b240/state.6fHk6A
+run=paired-stress-standalone-candidate-ac01b240 exit=0 state=/qa/runs/paired-stress-standalone-candidate-ac01b240/state.aI161l
+run=paired-control-project-candidate-ac01b240 exit=0 state=/qa/runs/paired-control-project-candidate-ac01b240/state.NBfcFa
+run=paired-control-standalone-candidate-ac01b240 exit=0 state=/qa/runs/paired-control-standalone-candidate-ac01b240/state.QM0U3c
+case=paired-control-project-candidate-ac01b240 sessions=2
+ session=1
+  initialize root=isolated-context latency=2.89ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=345 latency=2.70ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=345 latency=0.29ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=6 target_negative=True
+ session=2
+  initialize root=isolated-context latency=3.43ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=345 latency=2.40ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=345 latency=0.37ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=6 target_negative=True
+case=paired-control-standalone-candidate-ac01b240 sessions=1
+ session=1
+  initialize root=isolated-context latency=3.06ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=232 latency=2.89ms result_count=None
+  textDocument/documentSymbol file=active.sv didOpen_before=1 didOpen_bytes=232 latency=0.22ms result_count=1
+  didOpen_total=1 first_files=active.sv didChange=0 diagnostic_messages=3 target_negative=False
+case=paired-stress-project-candidate-ac01b240 sessions=2
+ session=1
+  initialize root=isolated-context latency=296.76ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=1574 latency=30.44ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=1574 latency=468.72ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=4 target_negative=True
+ session=2
+  initialize root=isolated-context latency=84.92ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=1574 latency=12622.53ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=1574 latency=77.98ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=65 target_negative=True
+case=paired-stress-standalone-candidate-ac01b240 sessions=1
+ session=1
+  initialize root=isolated-context latency=3.56ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=231 latency=2.27ms result_count=None
+  textDocument/documentSymbol file=active.sv didOpen_before=1 didOpen_bytes=231 latency=0.27ms result_count=1
+  didOpen_total=1 first_files=active.sv didChange=0 diagnostic_messages=3 target_negative=False

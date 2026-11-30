@@ -1,0 +1,53 @@
+--- svn_workbench_selftest.cpp
++++ svn_workbench_selftest.cpp
+@@ -989,6 +989,33 @@
+     app::ShellOptions options;
+     options.projectRoot = wc;
+     options.stateDir = root + QStringLiteral("/menu-state");
++    const auto remote = root + QStringLiteral("/menu-peer");
++    const auto baseFileUrl = QUrl::fromLocalFile(repository).toString() + u'/' + name;
++    if (!check("svn.qa.mixed-revision-fixture",
++               run(svn, wc, {QStringLiteral("update"), QStringLiteral("-q"), QStringLiteral("--depth"), QStringLiteral("empty"), QStringLiteral("-r"), QStringLiteral("1"), QStringLiteral(".")})
++               && run(svn, root, {QStringLiteral("checkout"), QStringLiteral("-q"), QUrl::fromLocalFile(repository).toString(), remote})
++               && put(remote + u'/' + name, "module repository_head; endmodule\n")
++               && run(svn, remote, {QStringLiteral("commit"), QStringLiteral("-qm"), QStringLiteral("Independent HEAD")}))) { return; }
++    const auto svnOutput = [&](const QStringList &args) {
++        QProcess process;
++        process.setWorkingDirectory(wc);
++        process.start(svn, args);
++        if (!process.waitForFinished(5000) || process.exitCode() != 0) { return QString(); }
++        return QString::fromUtf8(process.readAllStandardOutput()).trimmed();
++    };
++    const QStringList info{QStringLiteral("info"), QStringLiteral("--show-item"), QStringLiteral("revision")};
++    const auto rootRevision = svnOutput(info + QStringList{QStringLiteral(".")});
++    const auto fileRevision = svnOutput(info + QStringList{name});
++    const auto headRevision = svnOutput(info + QStringList{QStringLiteral("-r"), QStringLiteral("HEAD"), baseFileUrl});
++    const auto pristine = svnOutput({QStringLiteral("cat"), QStringLiteral("-r"), QStringLiteral("BASE"), name});
++    const auto head = svnOutput({QStringLiteral("cat"), QStringLiteral("-r"), QStringLiteral("HEAD"), baseFileUrl});
++    const auto status = svnOutput({QStringLiteral("status"), name});
++    std::printf("MIXED-WC root=r%s file=r%s repository-head=r%s base='%s' head='%s' dirty=%d\n",
++                qPrintable(rootRevision), qPrintable(fileRevision), qPrintable(headRevision), qPrintable(pristine),
++                qPrintable(head), status.startsWith(u'M'));
++    if (!check("svn.qa.mixed-revision-oracle", rootRevision == QStringLiteral("1") && fileRevision == QStringLiteral("3")
++               && headRevision == QStringLiteral("4") && pristine.contains(QStringLiteral("pristine_base"))
++               && head.contains(QStringLiteral("repository_head")) && status.startsWith(u'M'))) { return; }
+     options.restoreSession = false;
+     options.showDefaultPanels = false;
+     app::ApplicationShell shell(options);
+@@ -1038,7 +1065,15 @@
+     const auto comparePopup = [&](QTreeWidget &tree, QTreeWidgetItem *row, PopupChoice action,
+                                   const char *left, const char *right, bool writable, const char *id) {
+         const bool result = chooseHistoryPopup(tree, row, action, chinese) && hasSides(left, right, writable);
+-        if (check(id, result)) { capture(*comparisonPage(shell), id); }
++        if (check(id, result)) {
++            const auto settled = [&] {
++                auto *page = comparisonPage(shell);
++                auto *label = page ? page->findChild<QLabel *>(QStringLiteral("compare-status")) : nullptr;
++                return label && (label->text().startsWith(QStringLiteral("Difference"))
++                    || (label->text().startsWith(QStringLiteral("第 ")) && label->text().contains(QStringLiteral("处差异"))));
++            };
++            if (check("svn.qa.mixed-diff-settled", until(settled))) { capture(*comparisonPage(shell), id); }
++        }
+         closeComparison(shell);
+     };
+     cancelPopup(*projectFiles, projectRow(name), "svn.ui.project-popup-opens-and-cancels-without-comparing");

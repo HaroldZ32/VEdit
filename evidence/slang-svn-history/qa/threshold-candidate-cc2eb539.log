@@ -1,0 +1,13 @@
+run=threshold-project-candidate-cc2eb539 exit=0 state=/qa/runs/threshold-project-candidate-cc2eb539/state.34j7l4
+threshold-case-actual-exit=0
+case=threshold-project-candidate-cc2eb539 sessions=2
+ session=1
+  initialize root=isolated-context latency=400.72ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=1578 latency=259.85ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=1578 latency=1753.38ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=4 target_negative=True
+ session=2
+  initialize root=isolated-context latency=164.62ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=1578 latency=13310.33ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=1578 latency=39.57ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=128 target_negative=True

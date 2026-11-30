@@ -1,0 +1,9 @@
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+STARTUP-TRACE t_ms=476 wall_ms=1796031311007 launch-ready
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+DIAG-ROWS count=66 option-names=0 upper=0 lower=66 slang-req=0 slang-fail=0 slang-msg='' revision=8
+DIAG-ROWS count=0 option-names=0 upper=0 lower=66 slang-req=0 slang-fail=0 slang-msg='' revision=9
+DIAG-ROWS count=0 option-names=0 upper=0 lower=66 slang-req=0 slang-fail=0 slang-msg='' revision=10
+app_log_bytes=15515

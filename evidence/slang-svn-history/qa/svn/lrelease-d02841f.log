@@ -1,0 +1,6 @@
+[lrelease] /usr/lib/qt6/bin/lrelease /qa/svn-d02841f/catalogs/committed-vedit_zh_CN.ts -qm /tmp/tmp.5IFzcZ000T/committed-vedit_zh_CN.qm
+Updating '/tmp/tmp.5IFzcZ000T/committed-vedit_zh_CN.qm'...
+    Generated 1904 translation(s) (1904 finished and 0 unfinished)
+[lrelease] counts: 1904 translation(s) (1904 finished, 0 unfinished, 0 untranslated)
+[lrelease] qm: 210659 bytes sha256=9d059279768bbdcd7354300e9e927768023dedfd7a3e0684ca29222355c325f5
+[lrelease] PASS: 0 unfinished and 0 untranslated in /qa/svn-d02841f/catalogs/committed-vedit_zh_CN.ts

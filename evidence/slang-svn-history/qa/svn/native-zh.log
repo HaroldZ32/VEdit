@@ -1,0 +1,26 @@
+CHECK svn.ui.zh-catalog PASS
+CHECK svn.ui.fixture PASS
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/vedit-build/target/desktop-ux-panes-qt/gui/svn-tools/svn version=1.14.5 source=path git_source=path svn_source=path
+kf.sonnet.core: Sonnet: No speller backends available!
+CHECK svn.ui.ready PASS
+CHECK svn.ui.project-history-sibling PASS
+CHECK svn.ui.zh-history-action PASS
+CHECK svn.ui.zh-file-history PASS
+CHECK svn.ui.zh-file-history-clears-opening-prompt PASS
+CHECK svn.ui.history-layout-controls PASS
+SVN-HISTORY width=784 button=98 contents=96 text=84 与上次修订比较
+SVN-HISTORY width=784 button=98 contents=96 text=84 与工作副本比较
+CHECK svn.ui.history-compare-previous-fits PASS
+CHECK svn.ui.history-compare-working-fits PASS
+CHECK editor-file-history PASS
+SVN-HISTORY width=606 button=98 contents=96 text=84 与上次修订比较
+SVN-HISTORY width=606 button=98 contents=96 text=84 与工作副本比较
+CHECK svn.ui.history-compare-previous-fits PASS
+CHECK svn.ui.history-compare-working-fits PASS
+CHECK editor-file-history-narrow PASS
+CHECK svn.ui.zh-project-history PASS
+CHECK project-history-menu-zh PASS
+CHECK svn.ui.zh-project-history-compare-current PASS
+[edit-core] syntax highlighting: snapshot-0 没有语法定义
+CHECK svn.ui.zh-project-history-compare-sides PASS
+SVN-WORKBENCH failures=0

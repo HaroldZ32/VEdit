@@ -1,0 +1,70 @@
+CHECK svn.ui.zh-catalog PASS
+CHECK svn.ui.fixture PASS
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/vedit-build/target/desktop-ux-panes-qt/gui/svn-tools/svn version=1.14.5 source=path git_source=path svn_source=path
+kf.sonnet.core: Sonnet: No speller backends available!
+CHECK svn.ui.ready PASS
+CHECK svn.ui.project-history-sibling PASS
+CHECK svn.ui.zh-history-action PASS
+CHECK svn.ui.zh-file-history PASS
+CHECK svn.ui.zh-file-history-clears-opening-prompt PASS
+CHECK svn.ui.history-layout-controls PASS
+SVN-HISTORY width=784 button=98 contents=96 text=84 与上次修订比较
+SVN-HISTORY width=784 button=98 contents=96 text=84 与工作副本比较
+CHECK svn.ui.history-compare-previous-fits PASS
+CHECK svn.ui.history-compare-working-fits PASS
+CHECK editor-file-history PASS
+SVN-HISTORY width=606 button=98 contents=96 text=84 与上次修订比较
+SVN-HISTORY width=606 button=98 contents=96 text=84 与工作副本比较
+CHECK svn.ui.history-compare-previous-fits PASS
+CHECK svn.ui.history-compare-working-fits PASS
+CHECK editor-file-history-narrow PASS
+CHECK svn.ui.zh-project-history PASS
+CHECK svn.ui.zh-project-history-compare-current PASS
+[edit-core] syntax highlighting: snapshot-0 没有语法定义
+CHECK svn.ui.zh-project-history-compare-sides PASS
+CHECK svn.ui.compare-menu-fixture PASS
+CHECK svn.qa.mixed-revision-fixture PASS
+MIXED-WC root=r1 file=r3 repository-head=r4 base='module pristine_base; endmodule' head='module repository_head; endmodule' dirty=1
+CHECK svn.qa.mixed-revision-oracle PASS
+CHECK svn.ui.compare-menu-panels PASS
+CHECK svn.ui.compare-menu-project-revision PASS
+CHECK project-history-menu-zh PASS
+CHECK svn.ui.project-popup-opens-and-cancels-without-comparing PASS
+CHECK svn.ui.project-popup-no-base-is-disabled PASS
+[edit-core] syntax highlighting: snapshot-0 没有语法定义
+[edit-core] syntax highlighting: snapshot-1 没有语法定义
+CHECK svn.ui.project-popup-compares-base PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.project-popup-compares-base PASS
+[edit-core] syntax highlighting: snapshot-0 没有语法定义
+[edit-core] syntax highlighting: snapshot-1 没有语法定义
+CHECK svn.ui.project-popup-compares-before-change PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.project-popup-compares-before-change PASS
+[edit-core] syntax highlighting: snapshot-0 没有语法定义
+CHECK svn.ui.project-popup-compares-disk PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.project-popup-compares-disk PASS
+CHECK svn.ui.compare-menu-open-editor PASS
+CHECK svn.ui.compare-menu-dirty-editor PASS
+[edit-core] syntax highlighting: snapshot-0 没有语法定义
+CHECK svn.ui.project-popup-compares-nonactive-buffer PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.project-popup-compares-nonactive-buffer PASS
+CHECK file-history-menu-zh PASS
+CHECK svn.ui.file-popup-opens-and-cancels-without-comparing PASS
+[edit-core] syntax highlighting: snapshot-0 没有语法定义
+[edit-core] syntax highlighting: snapshot-1 没有语法定义
+CHECK svn.ui.file-popup-compares-base PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.file-popup-compares-base PASS
+[edit-core] syntax highlighting: snapshot-0 没有语法定义
+[edit-core] syntax highlighting: snapshot-1 没有语法定义
+CHECK svn.ui.file-popup-compares-before-change PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.file-popup-compares-before-change PASS
+[edit-core] syntax highlighting: snapshot-0 没有语法定义
+CHECK svn.ui.file-popup-compares-buffer PASS
+CHECK svn.qa.mixed-diff-settled PASS
+CHECK svn.ui.file-popup-compares-buffer PASS
+SVN-WORKBENCH failures=0
