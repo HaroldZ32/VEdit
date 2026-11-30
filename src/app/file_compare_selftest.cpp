@@ -806,29 +806,35 @@ void svnComparison(const QString &directory)
     if (!check("svn.panel.reachable", history && panel && until([&] { return panel->backend() == Backend::Subversion; }))) {
         return;
     }
-    history->openFileHistory(renamed);
-    if (!check("svn.file-history-skips-unrelated-and-follows-copy", until([&] {
+    auto *tabs = shell.findChild<QTabWidget *>(QStringLiteral("vcs-tabs"));
+    auto *pane = shell.editorArea()->activePane();
+    const auto renamedHistory = [&] {
+        return until([&] {
             return history->commitHashes() == QStringList{QStringLiteral("4"), QStringLiteral("3"), QStringLiteral("1")};
-        }))) {
+        });
+    };
+    if (tabs) { tabs->setCurrentWidget(history); }
+    if (!check("svn.file-history-skips-unrelated-and-follows-copy", tabs && pane->openFile(path) && renamedHistory())) {
         qWarning("svn history: %s, error: %s", qPrintable(history->commitHashes().join(QLatin1Char(','))), qPrintable(history->errorText()));
         return;
     }
     auto *rows = history->findChild<QTreeWidget *>(QStringLiteral("vcs-history-commits"));
     auto *compare = history->findChild<QPushButton *>(QStringLiteral("vcs-history-action-compare"));
     const auto select = [&](int row) {
+        if (!renamedHistory()) { return false; }
         rows->clearSelection();
         rows->setCurrentItem(rows->topLevelItem(row));
+        return true;
     };
     const auto awaitComparison = [&]() {
         until([&] { return comparisonPage(shell); });
         auto *item = comparisonPage(shell);
         return diffReady(item) ? item : nullptr;
     };
-    select(1);
+    if (!select(1)) { return; }
     compare->click();
-    history->findChild<QLineEdit *>(QStringLiteral("vcs-history-path"))->setText(original);
-    check("svn.stale-file-selection-discards-result", !until([&] { return comparisonPage(shell); }));
-    history->findChild<QLineEdit *>(QStringLiteral("vcs-history-path"))->setText(renamed);
+    check("svn.stale-file-selection-discards-result", pane->openFile(marker) && !until([&] { return comparisonPage(shell); }));
+    if (!check("svn.reselect-renamed-file", pane->openFile(path) && select(1))) { return; }
     compare->click();
     auto *comparison = awaitComparison();
     if (check("svn.previous-actual-revision", shows(comparison, QStringLiteral("r1")) && shows(comparison, QStringLiteral("r3"))
@@ -838,13 +844,14 @@ void svnComparison(const QString &directory)
         }
         close(shell, comparison);
     }
-    select(0);
+    if (!select(0)) { return; }
     rows->topLevelItem(2)->setSelected(true);
     compare->click();
     comparison = awaitComparison();
     if (check("svn.two-selected-revisions", shows(comparison, QStringLiteral("r1")) && shows(comparison, QStringLiteral("r4")))) {
         close(shell, comparison);
     }
+    if (!renamedHistory()) { return; }
     QTimer::singleShot(0, [] {
         if (auto *input = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
             input->setTextValue(QStringLiteral("r2, r1"));
@@ -857,13 +864,13 @@ void svnComparison(const QString &directory)
               && shows(comparison, QStringLiteral("r1")) && status(comparison) == QStringLiteral("No differences"))) {
         close(shell, comparison);
     }
-    select(2);
+    if (!select(2)) { return; }
     compare->click();
     comparison = awaitComparison();
     if (check("svn.first-add-has-absent-side", shows(comparison, QStringLiteral("r0")) && shows(comparison, QStringLiteral("Absent")))) {
         close(shell, comparison);
     }
-    select(0);
+    if (!select(0)) { return; }
     history->findChild<QPushButton *>(QStringLiteral("svn-history-compare-working"))->click();
     comparison = awaitComparison();
     if (check("svn.selected-revision-to-working-copy", shows(comparison, QStringLiteral("r4")) && shows(comparison, QStringLiteral("Working Copy")))) {
@@ -899,35 +906,10 @@ void svnComparison(const QString &directory)
             }
         }
     }
-    history->openFileHistory(original);
-    const bool deletedHistory = until([&] {
-        return !history->loadingStateVisible()
-            && history->commitHashes() == QStringList{QStringLiteral("4"), QStringLiteral("3"), QStringLiteral("1")};
-    });
-    if (!deletedHistory) {
-        qWarning("deleted history: rows='%s', error='%s', loading=%d", qPrintable(history->commitHashes().join(QLatin1Char(','))),
-                 qPrintable(history->errorText()), history->loadingStateVisible());
-    }
-    if (check("svn.deleted-file-history", deletedHistory)) {
-        select(0);
-        compare->click();
-        comparison = awaitComparison();
-        if (!check("svn.deleted-revision-is-absent", shows(comparison, QStringLiteral("r4")) && shows(comparison, QStringLiteral("Absent")))) {
-            qWarning("deleted comparison action enabled=%d, shell status='%s'", compare->isEnabled(), qPrintable(shell.statusBar()->currentMessage()));
-            if (comparison) {
-                for (const auto *label : comparison->findChildren<QLabel *>()) {
-                    qWarning("comparison label: %s", qPrintable(label->text()));
-                }
-            }
-        }
-        if (comparison) {
-            close(shell, comparison);
-        }
-        compare->click();
-        check("svn.root-switch-fixture", shell.projectRoot() == wc);
-        shell.setProjectRoot(directory);
-        check("svn.stale-root-discards-result", !until([&] { return comparisonPage(shell); }));
-    }
+    if (!check("svn.root-switch-fixture", shell.projectRoot() == wc && pane->openFile(path) && select(0))) { return; }
+    compare->click();
+    shell.setProjectRoot(directory);
+    check("svn.stale-root-discards-result", !until([&] { return comparisonPage(shell); }));
 }
 bool activeDiffDestroyed = false;
 

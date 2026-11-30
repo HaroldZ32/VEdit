@@ -51,8 +51,7 @@ public:
     void previousPage();
     void selectCommit(const QString &hash); // loads the detail
     void openFileHistory(const QString &path, std::function<bool()> stillCurrent = {});
-    void openEditorFileHistory(const std::string &root, const QString &path, std::function<bool()> isActive);
-    void editorFileChanged();
+    bool followActiveSvnFile(bool follow, const std::string &root, const QString &path, std::function<bool()> isActive);
     bool hasEditorFileHistory() const { return !editorHistoryRoot_.empty(); }
     bool editorFileHistoryCurrent() const;
     void setSavedRepositoriesFile(const QString &path);
@@ -65,6 +64,8 @@ public:
     Q_SIGNAL void svnBaseComparisonRequested(const QString &path, quint64 revision, quint64 peg);
     Q_SIGNAL void svnRemoteFileRequested(const QString &url, const QString &path, quint64 revision, bool deleted, bool compare);
     Q_SIGNAL void svnProjectFileComparisonRequested(const QString &url, const FileStat &file, quint64 revision);
+    Q_SIGNAL void svnProjectWorkingComparisonRequested(const QString &url, const FileStat &file, quint64 revision,
+                                                       const QString &workingPath);
     Q_SIGNAL void svnComparisonRequested(const QString &path, const QList<quint64> &revisions,
                                          quint64 peg, bool workingCopy);
 
@@ -99,6 +100,9 @@ public:
 
     // Replaces the modal-free default: the panel never shows dialogs; the path
     // for file history / blame comes from the line edit.
+
+protected:
+    void showEvent(QShowEvent *event) override;
 
 private:
     void buildUi();
@@ -135,6 +139,9 @@ private:
     std::function<bool()> historySelectionGuard_;
     std::string editorHistoryRoot_;
     std::function<bool()> editorFileIsActive_;
+    bool followEditor_ = false;
+    bool svnFileLoading_ = false;
+    QLabel *activePath_ = nullptr;
     QString savedRepositoriesFile_;
     QComboBox *repository_ = nullptr;
     QPushButton *addRepository_ = nullptr;

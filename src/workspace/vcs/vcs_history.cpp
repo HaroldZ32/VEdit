@@ -19,6 +19,7 @@
 #include <QSignalBlocker>
 #include <QSplitter>
 #include <QTabWidget>
+#include <QTimer>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
@@ -218,6 +219,12 @@ void VcsHistoryPanel::buildUi()
     compare_button_ = new QPushButton(QCoreApplication::translate("VEdit", "Compare selected"), this);
     compare_button_->setObjectName(QStringLiteral("vcs-history-action-compare"));
     pageRow->addWidget(path_, 1);
+    activePath_ = new QLabel(this);
+    activePath_->setObjectName(QStringLiteral("svn-history-active-path"));
+    activePath_->setTextFormat(Qt::PlainText);
+    activePath_->setWordWrap(true);
+    activePath_->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    pageRow->addWidget(activePath_, 1);
     pageRow->addWidget(file_button_);
     pageRow->addWidget(blame_button_);
     layout->addLayout(pageRow);
@@ -311,7 +318,11 @@ void VcsHistoryPanel::buildUi()
         if (!svnHistoryPath_.isEmpty()) {
             auto *comparison = menu.addAction(tr("Compare Revisions"), this, [this] { compareSvnSelection(false); });
             const auto count = commits_->selectedItems().size();
+            comparison->setText(count == 1 ? tr("Compare With Previous Revision") : tr("Compare Revisions"));
             comparison->setEnabled(count == 1 || count == 2);
+            menu.addAction(tr("Compare With Working Copy"), this, [this, revision, epoch] {
+                if (epoch == svnSelectionEpoch_) { emit svnComparisonRequested(svnHistoryPath_, {revision.toULongLong()}, svnPeg_, true); }
+            });
             menu.addAction(tr("Compare This Revision With BASE"), this, [this, revision, epoch] {
                 if (epoch == svnSelectionEpoch_) { emit svnBaseComparisonRequested(svnHistoryPath_, revision.toULongLong(), svnPeg_); }
             });
@@ -382,6 +393,24 @@ void VcsHistoryPanel::buildProjectFiles()
     clearProjectFiles();
 
     connect(projectFiles_, &QTreeWidget::currentItemChanged, this, [this] { ++svnSelectionEpoch_; });
+    projectFiles_->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(projectFiles_, &QWidget::customContextMenuRequested, this, [this](const QPoint &pos) {
+        auto *item = projectFiles_->itemAt(pos);
+        const int row = projectFiles_->indexOfTopLevelItem(item);
+        if (row < 0 || svnDetailRepository_.isEmpty() || svnDetailRevision_.isEmpty()) { return; }
+        projectFiles_->setCurrentItem(item);
+        const auto file = projectFilesData_.at(static_cast<std::size_t>(row));
+        const auto path = item->text(1);
+        const auto epoch = svnSelectionEpoch_;
+        QMenu menu(this);
+        auto *compare = menu.addAction(tr("Compare With Current"), this, [this, epoch, file, path] {
+            if (epoch == svnSelectionEpoch_) {
+                emit svnProjectWorkingComparisonRequested(svnDetailRepository_, file, svnDetailRevision_.toULongLong(), path);
+            }
+        });
+        compare->setObjectName(QStringLiteral("svn-project-compare-current"));
+        menu.exec(projectFiles_->viewport()->mapToGlobal(pos));
+    });
     connect(projectFiles_, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem *item) {
         const auto row = projectFiles_->indexOfTopLevelItem(item);
         if (row >= 0 && !svnDetailRepository_.isEmpty() && !svnDetailRevision_.isEmpty()) {
@@ -479,26 +508,10 @@ void VcsHistoryPanel::issue(const HistoryRequest &request)
 {
     ++request_count_;
     last_request_ = request;
-    ++in_flight_;
-    loading_->setVisible(true);
-    updateActions();
-    if (!source_) {
-        --in_flight_;
-        loading_->setVisible(in_flight_ > 0);
+    if (!source_ || !source_->historyCapable()) {
         HistoryData result;
         result.kind = request.kind;
-        result.note = "no VCS backend available";
-        if (request.kind == HistoryKind::Commits) {
-            applyCommits(std::move(result));
-        }
-        return;
-    }
-    if (!source_->historyCapable()) {
-        --in_flight_;
-        loading_->setVisible(in_flight_ > 0);
-        HistoryData result;
-        result.kind = request.kind;
-        result.note = "this VCS source has no history path";
+        result.note = source_ ? "this VCS source has no history path" : "no VCS backend available";
         if (request.kind == HistoryKind::Commits) {
             applyCommits(std::move(result));
         }
@@ -509,9 +522,16 @@ void VcsHistoryPanel::issue(const HistoryRequest &request)
     const quint64 pageRequest = request.kind == HistoryKind::Commits || request.kind == HistoryKind::SvnRemoteLog ? ++historyPageEpoch_ : 0;
     const quint64 detail = request.kind == HistoryKind::Commit || request.kind == HistoryKind::SvnRemoteDetail ? ++detailEpoch_ : 0;
     const auto guard = fileRequest != 0 ? historySelectionGuard_ : std::function<bool()>{};
-    source_->requestHistory(request, [this, generation, fileRequest, pageRequest, detail, guard, kind = request.kind](HistoryData data) {
-        --in_flight_;
-        loading_->setVisible(in_flight_ > 0);
+    const bool activeFile = followEditor_ && fileRequest != 0;
+    if (activeFile) { svnFileLoading_ = true; }
+    else { ++in_flight_; }
+    updateActions();
+    source_->requestHistory(request, [this, generation, fileRequest, pageRequest, detail, guard, activeFile, kind = request.kind](HistoryData data) {
+        if (activeFile) {
+            if (generation == generation_ && fileRequest == fileRequestEpoch_) { svnFileLoading_ = false; }
+        } else {
+            --in_flight_;
+        }
         updateActions();
         if (generation != generation_ || (guard && !guard()) || (fileRequest != 0 && fileRequest != fileRequestEpoch_) ||
             (pageRequest != 0 && pageRequest != historyPageEpoch_) || (detail != 0 && detail != detailEpoch_)) {
@@ -549,11 +569,19 @@ void VcsHistoryPanel::issue(const HistoryRequest &request)
 
 void VcsHistoryPanel::refresh()
 {
-    if ((backend_ == Backend::Subversion || hasEditorFileHistory()) && !path_->text().isEmpty()) {
+    if (followEditor_) {
+        if (hasEditorFileHistory() && !svnFileLoading_) { openFileHistory(path_->text()); }
+    } else if (backend_ == Backend::Subversion && !path_->text().isEmpty()) {
         openFileHistory(path_->text());
     } else {
         loadPage(0);
     }
+}
+
+void VcsHistoryPanel::showEvent(QShowEvent *event)
+{
+    QWidget::showEvent(event);
+    if (followEditor_ && svnHistoryPath_ != path_->text()) { refresh(); }
 }
 
 void VcsHistoryPanel::leaveProjectHistory()
@@ -564,6 +592,11 @@ void VcsHistoryPanel::leaveProjectHistory()
 
 void VcsHistoryPanel::loadPage(int offset)
 {
+    if (followEditor_) { return; }
+    if (root_.empty() && repository_->currentData().toString().isEmpty()) {
+        showState(QCoreApplication::translate("VEdit", "Open a working tree to browse its history."), false);
+        return;
+    }
     if (offset < 0) {
         offset = 0;
     }
@@ -589,11 +622,7 @@ void VcsHistoryPanel::search(const QString &query)
     if (search_->text() != current_query_) {
         search_->setText(current_query_);
     }
-    if ((backend_ == Backend::Subversion || hasEditorFileHistory()) && !path_->text().isEmpty()) {
-        openFileHistory(path_->text());
-    } else {
-        loadPage(0);
-    }
+    refresh();
 }
 
 void VcsHistoryPanel::nextPage()
@@ -643,47 +672,61 @@ void VcsHistoryPanel::onSelectionChanged()
     updateActions();
 }
 
-void VcsHistoryPanel::openEditorFileHistory(const std::string &root, const QString &path,
-                                           std::function<bool()> isActive)
+bool VcsHistoryPanel::followActiveSvnFile(bool follow, const std::string &root, const QString &path,
+                                         std::function<bool()> isActive)
 {
+    const bool sameFile = backend_ == Backend::Subversion && editorHistoryRoot_ == root && path_->text() == path
+        && (path.isEmpty() || editorFileHistoryCurrent());
+    if (follow == followEditor_ && (!follow || sameFile)) { return false; }
+
+    clearEditorFileHistory();
+    followEditor_ = follow;
     editorHistoryRoot_ = root;
     editorFileIsActive_ = std::move(isActive);
     ++generation_;
+    ++svnSelectionEpoch_;
     svnHistoryPath_.clear();
     svnDetailRevision_.clear();
     svnPeg_ = kDefaultSvnPeg;
     {
-        const QSignalBlocker block(path_);
+        const QSignalBlocker pathSignals(path_);
+        const QSignalBlocker repositorySignals(repository_);
         path_->setText(path);
+        if (follow) { repository_->setCurrentIndex(0); }
     }
-    backend_ = Backend::Subversion;
+    backend_ = follow ? Backend::Subversion : Backend::None;
     current_query_.clear();
     search_->clear();
+    search_->setPlaceholderText(follow ? tr("Search text or revision (r123)")
+                                       : QCoreApplication::translate("VEdit", "Search commit messages"));
     commits_->clear();
+    selected_hash_.clear();
     detail_->clear();
-    empty_->hide();
+    splitter_->hide();
     error_->hide();
-    header_->setText(tr("Subversion File History"));
-    header_->setToolTip(QString::fromStdString(root));
-    openFileHistory(path);
+    empty_->hide();
+    header_->setText(follow ? tr("Subversion File History") : QString());
+    const auto fullPath = QString::fromStdString(root);
+    activePath_->setText(path);
+    activePath_->setToolTip(root.empty() ? QString() : fullPath + u'/' + path);
+    showState(follow && path.isEmpty() ? tr("Open an SVN file to see its history.") : QString(), false);
+    updateActions();
+    if (isVisible()) {
+        QTimer::singleShot(0, this, [this, generation = generation_] {
+            if (isVisible() && generation == generation_) { refresh(); }
+        });
+    }
+    return true;
 }
 
 bool VcsHistoryPanel::editorFileHistoryCurrent() const
 {
-    return !editorFileIsActive_ || editorFileIsActive_();
-}
-
-void VcsHistoryPanel::editorFileChanged()
-{
-    if (hasEditorFileHistory()) {
-        ++fileRequestEpoch_;
-        ++svnSelectionEpoch_;
-        updateActions();
-    }
+    return !followEditor_ || (editorFileIsActive_ && editorFileIsActive_());
 }
 
 void VcsHistoryPanel::clearEditorFileHistory()
 {
+    svnFileLoading_ = false;
     if (hasEditorFileHistory()) {
         editorHistoryRoot_.clear();
         editorFileIsActive_ = {};
@@ -691,13 +734,12 @@ void VcsHistoryPanel::clearEditorFileHistory()
         ++generation_;
         ++svnSelectionEpoch_;
         commits_->clear();
-        header_->setToolTip({});
     }
 }
 
 void VcsHistoryPanel::openFileHistory(const QString &path, std::function<bool()> stillCurrent)
 {
-    if (stillCurrent || path != path_->text()) { clearEditorFileHistory(); }
+    if (followEditor_ && (path != path_->text() || stillCurrent)) { return; }
     if (!editorFileHistoryCurrent()) { return; }
     if (repository_->currentIndex() > 0) {
         const QSignalBlocker block(repository_);
@@ -929,9 +971,9 @@ void VcsHistoryPanel::applyCommit(HistoryData data)
 
 void VcsHistoryPanel::applyFileHistory(HistoryData data)
 {
-    if (data.backend == Backend::Subversion) {
+    if (followEditor_ || data.backend == Backend::Subversion) {
         showState({}, false);
-        backend_ = data.backend;
+        backend_ = Backend::Subversion;
         svnHistoryPath_ = QString::fromStdString(data.path);
         bool pegOk = false;
         svnPeg_ = QString::fromStdString(data.hash).toULongLong(&pegOk);
@@ -959,6 +1001,9 @@ void VcsHistoryPanel::applyFileHistory(HistoryData data)
             item->setText(3, message.section(u'\n', 0, 0));
             item->setData(0, Qt::UserRole, id);
             item->setData(0, Qt::UserRole + 2, message);
+        }
+        if (followEditor_ && data.commits.size() == kMaxHistoryPage) {
+            showState(tr("Showing the latest %1 file revisions.").arg(kMaxHistoryPage), false);
         }
         const bool hasRevisions = commits_->topLevelItemCount() > 0;
         splitter_->setVisible(hasRevisions);
@@ -1040,7 +1085,8 @@ void VcsHistoryPanel::applyCompare(HistoryData data)
 
 void VcsHistoryPanel::updateActions()
 {
-    const bool idle = in_flight_ == 0;
+    const bool idle = followEditor_ ? !svnFileLoading_ : in_flight_ == 0;
+    loading_->setVisible(!idle);
     const bool hasSource = source_ != nullptr;
     const bool svn = backend_ == Backend::Subversion;
     const qsizetype selected = commits_->selectedItems().size();
@@ -1048,11 +1094,18 @@ void VcsHistoryPanel::updateActions()
     const bool svnSelection = currentFile && hasSource && idle && !svnHistoryPath_.isEmpty() && svnHistoryPath_ == path_->text();
     svnWorkingButton_->setVisible(svn && scope_ != Scope::SvnProject);
     svnWorkingButton_->setEnabled(svnSelection && selected == 1);
-    svnRevisionsButton_->setVisible(svn && scope_ != Scope::SvnProject);
+    svnRevisionsButton_->setVisible(svn && scope_ != Scope::SvnProject && (!followEditor_ || currentFile));
     svnRevisionsButton_->setEnabled(svn && currentFile && hasSource && idle && !path_->text().isEmpty());
-    const bool repositoryHistory = !svn || svnHistoryPath_.isEmpty();
+    const bool repositoryHistory = !followEditor_ && (!svn || svnHistoryPath_.isEmpty());
+    const bool userTarget = !followEditor_ && scope_ != Scope::SvnProject;
     const bool remoteHistory = repository_->currentIndex() > 0;
+    repository_->setVisible(userTarget);
+    addRepository_->setVisible(userTarget);
+    removeRepository_->setVisible(userTarget);
     removeRepository_->setEnabled(remoteHistory);
+    path_->setVisible(userTarget && !svn);
+    file_button_->setVisible(userTarget && !svn);
+    activePath_->setVisible(followEditor_ && !activePath_->text().isEmpty());
     path_->setEnabled(!remoteHistory);
     previous_button_->setVisible(repositoryHistory);
     next_button_->setVisible(repositoryHistory);
@@ -1167,7 +1220,7 @@ bool VcsHistoryPanel::emptyStateVisible() const
 
 bool VcsHistoryPanel::loadingStateVisible() const
 {
-    return loading_->isVisibleTo(this) && in_flight_ > 0;
+    return loading_->isVisibleTo(this);
 }
 
 bool VcsHistoryPanel::errorStateVisible() const

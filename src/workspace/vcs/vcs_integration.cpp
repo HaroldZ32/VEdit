@@ -25,7 +25,6 @@
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QRegularExpression>
-#include <QScopedValueRollback>
 #include <QStatusBar>
 #include <QString>
 #include <QTabWidget>
@@ -54,7 +53,7 @@ struct EditorSvnFile {
 EditorSvnFile activeSvnFile(const vedit::app::ApplicationShell &shell)
 {
     const auto *pane = shell.editorArea()->activePane();
-    if (!pane || !pane->editorWidget()) { return {}; }
+    if (!pane || !pane->editorWidget() || pane->currentFilePath().isEmpty()) { return {}; }
     const QString path = pane->currentFilePath();
     const QFileInfo file(path);
     if (!file.isFile() || file.isSymLink()) { return {}; }
@@ -207,14 +206,6 @@ public:
         connect(this, &QTabWidget::currentChanged, this, [this] { ++epoch_; });
     }
 
-    void selectForFileHistory(QWidget *history)
-    {
-        const QScopedValueRollback defer(refreshDeferred_, true);
-        setCurrentWidget(history);
-    }
-
-    bool refreshDeferred() const { return refreshDeferred_; }
-
     template<class Panel>
     std::function<bool()> selectionGuard(Panel *panel, bool (Panel::*current)() const = nullptr)
     {
@@ -234,7 +225,6 @@ protected:
 
 private:
     quint64 epoch_ = 0;
-    bool refreshDeferred_ = false;
 };
 
 class SvnComparisonLoader final : public QObject {
@@ -351,7 +341,7 @@ public:
     }
 
     void compareProjectFile(const QString &root, const QString &url, const vcs::FileStat &file, quint64 revision,
-                            std::function<bool()> selected)
+                            std::function<bool()> selected, const QString &workingPath = {})
     {
         if (revision == 0) { return; }
         auto request = std::make_shared<Request>();
@@ -360,6 +350,19 @@ public:
         request->path = QString::fromStdString(file.path);
         request->selectionStillCurrent = std::move(selected);
         request->generation = ++generation_;
+        if (!workingPath.isEmpty()) {
+            if (!QFileInfo(root).isDir() || svnWorkingCopyRoot(root).isEmpty()) {
+                shell_.statusBar()->showMessage(tr("The working file is outside the SVN working copy or is not a regular file."), 8000);
+                return;
+            }
+            request->workingCopy = true;
+            request->projectWorkingPath = workingPath;
+            request->revisions = {{vcs::SvnRevisionKind::Number, revision}};
+            request->projectPaths = {file.svnAction == 'D' ? QString() : request->path};
+            shell_.statusBar()->showMessage(tr("Reading SVN revisions…"), 5000);
+            fetch(request);
+            return;
+        }
 
         const bool copied = file.svnAction == 'A' && !file.svnCopyFromPath.empty();
         const quint64 previous = copied ? file.svnCopyFromRevision : revision - 1;
@@ -376,6 +379,7 @@ private:
         QString root;
         QString url;
         QString path;
+        QString projectWorkingPath;
         EditorSvnFile editor;
         QList<QString> projectPaths;
         QList<vcs::SvnRevision> revisions;
@@ -495,20 +499,38 @@ private:
     {
         if (request.workingCopy) {
             const QString repository = QFileInfo(svnWorkingCopyRoot(request.root)).canonicalFilePath();
-            const QString path = request.editor.absolutePath.isEmpty()
-                ? QDir::cleanPath(QDir(repository).absoluteFilePath(request.path)) : request.editor.absolutePath;
+            const bool projectFile = !request.projectWorkingPath.isEmpty();
+            const QString base = projectFile ? QFileInfo(request.root).canonicalFilePath() : repository;
+            const QString relative = projectFile ? request.projectWorkingPath : request.path;
+            const QString path = QDir::cleanPath(QDir(base).absoluteFilePath(relative));
             const QFileInfo info(path);
             const bool exists = info.exists();
-            const auto canonical = info.canonicalFilePath();
-            if (repository.isEmpty() || !path.startsWith(repository + u'/') || info.isSymLink() ||
-                (exists && (!info.isFile() || !canonical.startsWith(repository + u'/'))) ||
-                (request.editor.view && (!exists || QDir(repository).relativeFilePath(canonical) != request.path))) {
+            QString parent = info.absolutePath();
+            while (parent.startsWith(base + u'/') && !QFileInfo::exists(parent) && !QFileInfo(parent).isSymLink()) {
+                parent = QFileInfo(parent).absolutePath();
+            }
+            if (repository.isEmpty() || base.isEmpty() || !path.startsWith(base + u'/') || info.isSymLink() ||
+                QFileInfo(parent).canonicalFilePath() != parent || svnWorkingCopyRoot(parent) != repository ||
+                (exists && (!info.isFile() || info.canonicalFilePath() != path))) {
                 shell_.statusBar()->showMessage(tr("The working file is outside the SVN working copy or is not a regular file."), 8000);
                 return;
             }
             const bool missing = !exists || request.workingChangeKind == kDeleted;
-            request.snapshots.append({missing ? QString() : path, tr("%1 · Working Copy").arg(request.path), {},
-                                      missing, request.path, request.editor.view});
+            auto working = vedit::app::CompareInput{missing ? QString() : path, tr("%1 · Working Copy").arg(relative),
+                                                   {}, missing, relative, request.editor.view};
+            if (missing && projectFile) {
+                for (auto *pane : shell_.editorArea()->panes()) {
+                    const int tab = pane->tabIndexForPath(path);
+                    if (tab < 0) { continue; }
+                    if (auto *view = pane->tabEditorWidget(tab)) {
+                        working.label = tr("%1 · Editor Buffer").arg(relative);
+                        working.snapshot = pane->provider()->comparisonText(view).toUtf8();
+                        working.missing = false;
+                        break;
+                    }
+                }
+            }
+            request.snapshots.append(std::move(working));
         }
         shell_.statusBar()->clearMessage();
         vedit::app::showFileComparison(shell_, request.snapshots.at(0), request.snapshots.at(1));
@@ -561,21 +583,27 @@ void installVcs(vedit::app::ApplicationShell &shell, const IntegrationOptions &o
                              comparison->compareProjectFile(QString::fromStdString(projectHistory->root()), url, file, revision,
                                                             tabs->selectionGuard(projectHistory));
                          });
+        QObject::connect(projectHistory, &vcs::VcsHistoryPanel::svnProjectWorkingComparisonRequested, comparison,
+                         [comparison, tabs, projectHistory](const QString &url, const vcs::FileStat &file, quint64 revision,
+                                                            const QString &workingPath) {
+                             comparison->compareProjectFile(QString::fromStdString(projectHistory->root()), url, file, revision,
+                                                            tabs->selectionGuard(projectHistory), workingPath);
+                         });
         history->setSavedRepositoriesFile(QFileInfo(shell.sessionStore()->path()).dir().filePath(QStringLiteral("svn-repositories.json")));
-        QObject::connect(&shell, &vedit::app::ApplicationShell::activeEditorChanged,
-                         history, &vcs::VcsHistoryPanel::editorFileChanged);
-        QObject::connect(&shell, &vedit::app::ApplicationShell::projectRootChanged,
-                         history, &vcs::VcsHistoryPanel::editorFileChanged);
+        const auto updateFileHistory = [&shell, panel, history] {
+            const auto file = activeSvnFile(shell);
+            const bool follow = file.view || !svnWorkingCopyRoot(QString::fromStdString(panel->root())).isEmpty()
+                || !svnWorkingCopyRoot(shell.projectRoot()).isEmpty();
+            std::function<bool()> isActive;
+            if (file.view) { isActive = [&shell, file] { return file.isActive(shell); }; }
+            return history->followActiveSvnFile(follow, file.root.toStdString(), file.relativePath, std::move(isActive));
+        };
+        QObject::connect(&shell, &vedit::app::ApplicationShell::activeEditorChanged, history, updateFileHistory);
         QObject::connect(panel, &vcs::VcsPanel::svnWorkingComparisonRequested, comparison,
                          [comparison, tabs, panel](const QString &path, vcs::SvnRevision revision) {
                              comparison->start(QString::fromStdString(panel->root()), path, {revision}, vcs::kDefaultSvnPeg, true,
                                                tabs->selectionGuard(panel, &vcs::VcsPanel::svnSelectionCurrent),
                                                {}, panel->svnChangeKind(path));
-                         });
-        QObject::connect(panel, &vcs::VcsPanel::svnFileHistoryRequested, history,
-                         [tabs, history](const QString &path, std::function<bool()> stillCurrent) {
-                             tabs->selectForFileHistory(history);
-                             history->openFileHistory(path, std::move(stillCurrent));
                          });
         QObject::connect(history, &vcs::VcsHistoryPanel::svnSnapshotRequested, comparison,
                          [comparison, tabs, history](const QString &path, quint64 revision, quint64 peg) {
@@ -620,11 +648,18 @@ void installVcs(vedit::app::ApplicationShell &shell, const IntegrationOptions &o
             const QString full = QFileInfo(QDir(root).absoluteFilePath(path)).canonicalFilePath();
             if (root.isEmpty() || !full.startsWith(root + u'/') || !QFileInfo(full).isFile()) {
                 shell.statusBar()->showMessage(vcs::VcsPanel::tr("The working file is unavailable."), 8000);
-                return;
+                return false;
             }
             QString error;
-            if (!shell.editorArea()->activePane()->openFile(full, &error)) { shell.statusBar()->showMessage(error, 8000); }
+            if (shell.editorArea()->activePane()->openFile(full, &error)) { return true; }
+            shell.statusBar()->showMessage(error, 8000);
+            return false;
         };
+        QObject::connect(panel, &vcs::VcsPanel::svnFileHistoryRequested, history,
+                         [tabs, panel, history, openWorkingFile](const QString &path, const std::function<bool()> &stillCurrent) {
+                             if ((stillCurrent && !stillCurrent()) || !openWorkingFile(QString::fromStdString(panel->root()), path)) { return; }
+                             tabs->setCurrentWidget(history);
+                         });
         QObject::connect(panel, &vcs::VcsPanel::svnOpenFileRequested, panel, [panel, openWorkingFile](const QString &path) {
             openWorkingFile(QString::fromStdString(panel->root()), path);
         });
@@ -637,10 +672,9 @@ void installVcs(vedit::app::ApplicationShell &shell, const IntegrationOptions &o
         tabs->addTab(history, QCoreApplication::translate("VEdit", "History"));
         const int projectIndex = tabs->addTab(projectHistory, QCoreApplication::translate("VEdit", "Project History"));
         auto *workspaces = new SvnWorkspaces(*panel, workingCopiesFile,
-            [&shell, tabs, projectIndex, projectHistory, panel, history, gutter, comparison](const QString &root) {
+            [&shell, tabs, projectIndex, projectHistory, panel, history, gutter, comparison, updateFileHistory](const QString &root) {
             comparison->setWorkbenchRoot(root);
             history->setRoot(root.toStdString());
-            if (!root.isEmpty() && history->isVisible()) { history->refresh(); }
             const QString working = svnWorkingCopyRoot(root);
             const QString project = QFileInfo(shell.projectRoot()).canonicalFilePath();
             const QString projectRoot = !working.isEmpty() && svnWorkingCopyRoot(project) == working ? project : working;
@@ -648,6 +682,7 @@ void installVcs(vedit::app::ApplicationShell &shell, const IntegrationOptions &o
             tabs->setTabVisible(projectIndex, !projectRoot.isEmpty());
             if (!projectRoot.isEmpty() && projectHistory->isVisible()) { projectHistory->refresh(); }
             applyRoot(panel, root);
+            if (!updateFileHistory() && !root.isEmpty() && history->isVisible()) { history->refresh(); }
             if (root.isEmpty()) { gutter->clearClosedMarks(); }
         }, [panel] { panel->refreshSvnRemote(false); }, std::make_unique<vcs::FfiVcsSource>());
         gutter->setWorkspaces(workspaces);
@@ -657,12 +692,12 @@ void installVcs(vedit::app::ApplicationShell &shell, const IntegrationOptions &o
         setProject(shell.projectRoot());
         panel->setSource(std::make_unique<vcs::FfiVcsSource>());
         QObject::connect(&shell, &vedit::app::ApplicationShell::projectRootChanged, panel, setProject);
-        QObject::connect(tabs, &QTabWidget::currentChanged, history, [tabs, history, projectHistory, wasProject = false](int) mutable {
+        QObject::connect(&shell, &vedit::app::ApplicationShell::projectRootChanged, history, updateFileHistory);
+        QObject::connect(tabs, &QTabWidget::currentChanged, history, [tabs, history, projectHistory, updateFileHistory, wasProject = false](int) mutable {
             const bool isProject = tabs->currentWidget() == projectHistory;
             if (wasProject && !isProject) { projectHistory->leaveProjectHistory(); }
             wasProject = isProject;
-            if (tabs->refreshDeferred()) { return; }
-            if (tabs->currentWidget() == history) { history->refresh(); }
+            if (tabs->currentWidget() == history && !updateFileHistory()) { history->refresh(); }
             if (isProject) { projectHistory->refresh(); }
         });
         // Batch 6a (rev3): the chosen VCS toolchain is probe-visible. The line
@@ -701,9 +736,8 @@ void installVcs(vedit::app::ApplicationShell &shell, const IntegrationOptions &o
         auto *tabs = dynamic_cast<VcsTabs *>(dock->findChild<QTabWidget *>(QStringLiteral("vcs-tabs")));
         auto *history = dock->findChild<vcs::VcsHistoryPanel *>(QStringLiteral("vcs-history-panel"));
         if (!tabs || !history || !file.isActive(shell)) { return; }
-        tabs->selectForFileHistory(history);
-        history->openEditorFileHistory(file.root.toStdString(), file.relativePath,
-                                       [&shell, file] { return file.isActive(shell); });
+        if (tabs->currentWidget() != history) { tabs->setCurrentWidget(history); }
+        else { history->refresh(); }
     });
     shell.commands()->setHandler(baseId, [&shell, comparison] {
         const auto file = activeSvnFile(shell);

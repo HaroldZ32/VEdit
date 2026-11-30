@@ -8906,6 +8906,10 @@ Right-click here or choose File → Open Folder.</source>
         <source>%1 · Working Copy</source>
         <translation>%1 · 工作副本</translation>
     </message>
+    <message>
+        <source>%1 · Editor Buffer</source>
+        <translation>%1 · 编辑器缓冲区</translation>
+    </message>
 </context>
 <context>
     <name>WorkbenchInteraction</name>
@@ -9055,6 +9059,18 @@ Right-click here or choose File → Open Folder.</source>
     <message>
         <source>Compare With Working Copy</source>
         <translation>与工作副本比较</translation>
+    </message>
+    <message>
+        <source>Compare With Current</source>
+        <translation>与当前比较</translation>
+    </message>
+    <message>
+        <source>Open an SVN file to see its history.</source>
+        <translation>打开 SVN 文件即可查看其历史。</translation>
+    </message>
+    <message>
+        <source>Showing the latest %1 file revisions.</source>
+        <translation>正在显示此文件最近的 %1 个修订。</translation>
     </message>
     <message>
         <source>Copy Revision Number</source>

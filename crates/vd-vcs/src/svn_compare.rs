@@ -236,7 +236,18 @@ pub fn history(
     limit: usize,
 ) -> Result<FileHistory, String> {
     let target = Target::new(root, path)?;
-    let file = target.location()?;
+    let file = if peg.is_none() && Path::new(&target.local_path).is_file() {
+        match target.info(&format!("{}@", target.local_path)) {
+            Ok(info) if info.revision.is_some() => info,
+            Ok(_) => return Err("The working file has no SVN revision yet.".into()),
+            Err(reason) if missing(&reason) => {
+                return Err("The working file is not tracked in SVN.".into());
+            }
+            Err(reason) => return Err(reason),
+        }
+    } else {
+        target.location()?
+    };
     let (peg, deletion) = match peg {
         Some(peg) => (peg, None),
         None => history_peg(&target, &file)?,
