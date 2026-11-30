@@ -4,7 +4,7 @@ VEdit 是面向 Verilog 和 SystemVerilog 工程的 Linux 桌面编辑器。导�
 
 [下载 Linux x86_64 版本](https://github.com/HaroldZ32/VEdit/releases/latest) · [用户手册](docs/USER_GUIDE.md) · [报告问题](https://github.com/HaroldZ32/VEdit/issues)
 
-![VEdit 中文工作台：中央编辑 top.sv，右侧展示展开的模块树和 mem 模块的五个端口](docs/images/vedit-workbench.png)
+![VEdit 0.5.1 简体中文工作台，中央显示 top.sv，左侧显示已导入的 sources.f，右侧显示展开的模块树和 top 的三个端口](docs/images/vedit-workbench.png)
 
 ## 安装与运行
 
