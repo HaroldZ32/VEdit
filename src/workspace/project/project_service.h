@@ -26,6 +26,8 @@ struct ExpansionPayload {
     QStringList relativeFiles; // project-relative: what a generated `.f` carries
     QStringList includeDirs;
     QStringList defines;
+    QStringList libFiles;
+    QStringList libDirs;
     QStringList diagnostics;
     QStringList missingVariables; // ADDENDUM A-9: unresolved, unique, sorted
     // batch-20261114 E1: every filelist variable name the expansion REFERENCED

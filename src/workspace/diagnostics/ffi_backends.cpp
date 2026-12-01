@@ -282,6 +282,8 @@ public:
         FileList defineList(defines_);
         FileList projectIndex(projectIndex_);
         FileList defineOverrides(projectDefineOverrides_);
+        FileList libFileList(libFiles_);
+        FileList libDirList(libDirs_);
         const QByteArray ls = effectiveServer.toUtf8();
         const QByteArray root = workspaceRoot.toUtf8();
         const QByteArray rules = rulesPath.toUtf8();
@@ -291,9 +293,11 @@ public:
         const VdStringList defineView = defineList.view();
         const VdStringList projectIndexView = projectIndex.view();
         const VdStringList defineOverridesView = defineOverrides.view();
+        const VdStringList libFileView = libFileList.view();
+        const VdStringList libDirView = libDirList.view();
         // AC-2.5: record the argv the session is about to use (no process yet).
         commandLine_ = readCommandLine(effectiveServer, workspaceRoot, rulesPath);
-        session_ = vd_lsp_session_start_v5(service_.get(),
+        session_ = vd_lsp_session_start_v6(service_.get(),
                                            ls.constData(),
                                            root.constData(),
                                            rulesPath.isEmpty() ? nullptr : rules.constData(),
@@ -303,7 +307,9 @@ public:
                                            defines_.isEmpty() ? nullptr : &defineView,
                                            projectIndex_.isEmpty() ? nullptr : &projectIndexView,
                                            projectDefineOverrides_.isEmpty() ? nullptr : &defineOverridesView,
-                                           initial.isEmpty() ? nullptr : initial.constData());
+                                           initial.isEmpty() ? nullptr : initial.constData(),
+                                           libFiles_.isEmpty() ? nullptr : &libFileView,
+                                           libDirs_.isEmpty() ? nullptr : &libDirView);
         if (session_ == 0) {
             if (error != nullptr) {
                 *error = service_.lastError();
@@ -327,6 +333,12 @@ public:
     void setProjectDefineOverrides(const QStringList &defines) override
     {
         projectDefineOverrides_ = defines;
+    }
+
+    void setLibraryContext(const QStringList &libFiles, const QStringList &libDirs) override
+    {
+        libFiles_ = libFiles;
+        libDirs_ = libDirs;
     }
 
     void stop() override
@@ -574,13 +586,19 @@ public:
         }
         FileList includeList(includeDirs_);
         FileList defineList(defines_);
+        FileList libFileList(libFiles_);
+        FileList libDirList(libDirs_);
         const VdStringList includeView = includeList.view();
         const VdStringList defineView = defineList.view();
-        const int status = vd_lsp_session_set_build_context(
+        const VdStringList libFileView = libFileList.view();
+        const VdStringList libDirView = libDirList.view();
+        const int status = vd_lsp_session_set_build_context_v2(
             service_.get(), session_,
             includeDirs_.isEmpty() ? nullptr : &includeView,
             defines_.isEmpty() ? nullptr : &defineView,
-            nullptr);
+            nullptr,
+            libFiles_.isEmpty() ? nullptr : &libFileView,
+            libDirs_.isEmpty() ? nullptr : &libDirView);
         if (status != VD_STATUS_READY) {
             if (error != nullptr) {
                 *error = service_.lastError();
@@ -645,18 +663,24 @@ private:
         }
         FileList includeList(includeDirs_);
         FileList defineList(defines_);
+        FileList libFileList(libFiles_);
+        FileList libDirList(libDirs_);
         const QByteArray ls = serverPath.toUtf8();
         const QByteArray root = workspaceRoot.toUtf8();
         const QByteArray rules = rulesPath.toUtf8();
         const VdStringList includeView = includeList.view();
         const VdStringList defineView = defineList.view();
-        return takeOwnedString(vd_lsp_command_line(static_cast<int32_t>(backend_),
-                                                   ls.constData(),
-                                                   root.constData(),
-                                                   rulesPath.isEmpty() ? nullptr : rules.constData(),
-                                                   nullptr,
-                                                   includeDirs_.isEmpty() ? nullptr : &includeView,
-                                                   defines_.isEmpty() ? nullptr : &defineView));
+        const VdStringList libFileView = libFileList.view();
+        const VdStringList libDirView = libDirList.view();
+        return takeOwnedString(vd_lsp_command_line_v2(static_cast<int32_t>(backend_),
+                                                      ls.constData(),
+                                                      root.constData(),
+                                                      rulesPath.isEmpty() ? nullptr : rules.constData(),
+                                                      nullptr,
+                                                      includeDirs_.isEmpty() ? nullptr : &includeView,
+                                                      defines_.isEmpty() ? nullptr : &defineView,
+                                                      libFiles_.isEmpty() ? nullptr : &libFileView,
+                                                      libDirs_.isEmpty() ? nullptr : &libDirView));
     }
 
 private:
@@ -685,6 +709,8 @@ private:
     QString serverPath_;
     QStringList includeDirs_;
     QStringList defines_;
+    QStringList libFiles_;
+    QStringList libDirs_;
     QString commandLine_;
     mutable BackendCapabilities staticCapabilitiesCache_;
 };
@@ -741,6 +767,12 @@ public:
         includeDirs_ = includeDirs;
         defines_ = defines;
         rulesPath_ = rulesPath;
+    }
+
+    void setLibraryContext(const QStringList &libFiles, const QStringList &libDirs) override
+    {
+        libFiles_ = libFiles;
+        libDirs_ = libDirs;
     }
 
     LintEngineKind engineKind() const override { return engine_; }
@@ -806,8 +838,15 @@ public:
         options.rules_path = rulesPath_.isEmpty() ? nullptr : rules.constData();
 #endif
         FileList fileList(QStringList{file});
+        FileList libFileList(libFiles_);
+        FileList libDirList(libDirs_);
         const VdStringList files = fileList.view();
-        const quint64 job = vd_deeplint_batch_start(service_.get(), &files, &options);
+        const VdStringList libFileView = libFileList.view();
+        const VdStringList libDirView = libDirList.view();
+        const quint64 job = vd_deeplint_batch_start_v2(
+            service_.get(), &files, &options,
+            libFiles_.isEmpty() ? nullptr : &libFileView,
+            libDirs_.isEmpty() ? nullptr : &libDirView);
         if (job == 0) {
             if (error != nullptr) {
                 *error = service_.lastError();
@@ -878,6 +917,8 @@ private:
     QString veribleLintPath_;
     QStringList includeDirs_;
     QStringList defines_;
+    QStringList libFiles_;
+    QStringList libDirs_;
     QString rulesPath_;
     /// Local ticket -> the ABI's one-file batch job (ids are 64-bit).
     QHash<int, quint64> jobs_;
@@ -1119,14 +1160,19 @@ QStringList BackendSwitchState::effectiveDefines() const
 
 bool BackendSwitchState::setProjectEnvironment(const QStringList &includeDirs,
                                                const QStringList &defines,
-                                               const QStringList &defineOverrides)
+                                               const QStringList &defineOverrides,
+                                               const QStringList &libFiles,
+                                               const QStringList &libDirs)
 {
     projectIncludeDirs_ = includeDirs;
     projectDefines_ = defines;
+    projectLibFiles_ = libFiles;
+    projectLibDirs_ = libDirs;
     if (lsp_ == nullptr) {
         return false;
     }
     lsp_->setProjectDefineOverrides(defineOverrides);
+    lsp_->setLibraryContext(projectLibFiles_, projectLibDirs_);
     // `selectBackend` is the ONE writer of the LSP session's -I/-D. Re-selecting
     // the SAME backend and server with the new lists is what guarantees the
     // next `start()` cannot inherit the previous project's argv: it stops any
@@ -1138,6 +1184,7 @@ bool BackendSwitchState::setProjectEnvironment(const QStringList &includeDirs,
     const bool selected = lsp_->selectBackend(lspKind_, serverPath, effectiveIncludeDirs(),
                                               effectiveDefines(), &error);
     if (lint_ != nullptr) {
+        lint_->setLibraryContext(projectLibFiles_, projectLibDirs_);
         lint_->selectEngine(lintKind_, toolchain_.slang.path, toolchain_.veribleLint.path,
                             effectiveIncludeDirs(), effectiveDefines(), rulesPath_);
     }
@@ -1200,6 +1247,7 @@ bool BackendSwitchState::apply(const DiagnosticsBackendSettings &settings,
             ? toolchain_.missingMessage(diagnostics::ToolKind::SlangServer)
             : toolchain_.missingMessage(diagnostics::ToolKind::Verible);
     } else {
+        lsp_->setLibraryContext(projectLibFiles_, projectLibDirs_);
         QString selectError;
         if (lsp_->selectBackend(lspKind, serverPath, effectiveIncludeDirs(),
                                 effectiveDefines(), &selectError)) {
@@ -1221,6 +1269,7 @@ bool BackendSwitchState::apply(const DiagnosticsBackendSettings &settings,
                                         : diagnostics::LspBackendKind::Slang;
         const QString fallbackPath = wantSlang ? toolchain_.verible.path
                                                : toolchain_.slangServer.path;
+        lsp_->setLibraryContext(projectLibFiles_, projectLibDirs_);
         if (!fallbackPath.isEmpty() && lsp_->selectBackend(
                 fallback, fallbackPath, effectiveIncludeDirs(), effectiveDefines(), nullptr)) {
             lspKind_ = fallback;
@@ -1251,6 +1300,7 @@ bool BackendSwitchState::apply(const DiagnosticsBackendSettings &settings,
             : toolchain_.missingMessage(diagnostics::ToolKind::Slang);
     } else {
         if (lint_ != nullptr) {
+            lint_->setLibraryContext(projectLibFiles_, projectLibDirs_);
             lint_->selectEngine(lintKind, toolchain_.slang.path, toolchain_.veribleLint.path,
                                 effectiveIncludeDirs(), effectiveDefines(), settings.veribleRules);
         }

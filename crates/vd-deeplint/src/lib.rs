@@ -191,6 +191,10 @@ pub struct EngineOptions {
     pub include_dirs: Vec<PathBuf>,
     /// Project defines (`-D<name>=<value>`; slang only — see [`knobs_note`]).
     pub defines: Vec<String>,
+    /// Project library files (`-v <file>`; slang only).
+    pub lib_files: Vec<PathBuf>,
+    /// Project library search directories (`-y <dir>`; slang only).
+    pub lib_dirs: Vec<PathBuf>,
     /// Wall-clock budget for one lint process.
     ///
     /// The whole-project pass is ONE process over N files, so it gets this
@@ -240,6 +244,8 @@ impl Default for EngineOptions {
             rules_config: None,
             include_dirs: Vec::new(),
             defines: Vec::new(),
+            lib_files: Vec::new(),
+            lib_dirs: Vec::new(),
             timeout: DEFAULT_TIMEOUT,
             max_diagnostics: DEFAULT_MAX_DIAGNOSTICS,
             max_pass_diagnostics: 0,

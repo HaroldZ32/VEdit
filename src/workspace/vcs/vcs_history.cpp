@@ -1,5 +1,7 @@
 #include "vcs_history.h"
 
+#include "../../common/flow_layout.h"
+
 #include <QClipboard>
 #include <QComboBox>
 #include <QCoreApplication>
@@ -119,6 +121,7 @@ void VcsHistoryPanel::buildUi()
 
     header_ = new QLabel(this);
     header_->setObjectName(QStringLiteral("vcs-history-header"));
+    header_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     QFont headerFont = header_->font();
     headerFont.setBold(true);
     header_->setFont(headerFont);
@@ -126,18 +129,21 @@ void VcsHistoryPanel::buildUi()
 
     loading_ = new QLabel(QCoreApplication::translate("VEdit", "Loading…"), this);
     loading_->setObjectName(QStringLiteral("vcs-history-loading"));
+    loading_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     loading_->setVisible(false);
     layout->addWidget(loading_);
 
     empty_ = new QLabel(this);
     empty_->setObjectName(QStringLiteral("vcs-history-empty"));
     empty_->setWordWrap(true);
+    empty_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     empty_->setVisible(false);
     layout->addWidget(empty_);
 
     error_ = new QLabel(this);
     error_->setObjectName(QStringLiteral("vcs-history-error"));
     error_->setWordWrap(true);
+    error_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     error_->setStyleSheet(QStringLiteral("color: #b00020;"));
     error_->setVisible(false);
     layout->addWidget(error_);
@@ -145,18 +151,22 @@ void VcsHistoryPanel::buildUi()
     message_ = new QLabel(this);
     message_->setObjectName(QStringLiteral("vcs-history-message"));
     message_->setWordWrap(true);
+    message_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     message_->setVisible(false);
     layout->addWidget(message_);
 
-    auto *repositories = new QHBoxLayout();
+    auto *repositories = new vedit::common::FlowLayout(nullptr, 0, 6, 4);
     repository_ = new QComboBox(this);
     repository_->setObjectName(QStringLiteral("svn-saved-repositories"));
+    repository_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    repository_->setMinimumContentsLength(8);
+    repository_->setMinimumWidth(80);
     repository_->addItem(tr("Working-copy repository"), QString());
     addRepository_ = new QPushButton(tr("Add SVN Repository…"), this);
     addRepository_->setObjectName(QStringLiteral("svn-repository-add"));
     removeRepository_ = new QPushButton(tr("Remove Saved Repository"), this);
     removeRepository_->setObjectName(QStringLiteral("svn-repository-remove"));
-    repositories->addWidget(repository_, 1);
+    repositories->addWidget(repository_);
     repositories->addWidget(addRepository_);
     repositories->addWidget(removeRepository_);
     layout->addLayout(repositories);
@@ -181,10 +191,11 @@ void VcsHistoryPanel::buildUi()
     });
 
     // --- search + paging ---------------------------------------------------
-    auto *searchRow = new QHBoxLayout();
+    auto *searchRow = new vedit::common::FlowLayout(nullptr, 0, 6, 4);
     search_ = new QLineEdit(this);
     search_->setObjectName(QStringLiteral("vcs-history-search"));
     search_->setPlaceholderText(QCoreApplication::translate("VEdit", "Search commit messages"));
+    search_->setMinimumWidth(80);
     search_button_ = new QPushButton(QCoreApplication::translate("VEdit", "Search"), this);
     search_button_->setObjectName(QStringLiteral("vcs-history-action-search"));
     search_button_->setToolTip(QCoreApplication::translate("VEdit", "Search the commit messages (literal, case-insensitive)"));
@@ -196,10 +207,9 @@ void VcsHistoryPanel::buildUi()
     svnRevisionsButton_ = new QPushButton(tr("Compare Revisions…"), this);
     svnRevisionsButton_->setObjectName(QStringLiteral("svn-history-compare-revisions"));
     searchRow->addWidget(svnRevisionsButton_);
-    searchRow->addStretch(1);
     layout->addLayout(searchRow);
 
-    auto *pageRow = new QHBoxLayout();
+    auto *pageRow = new vedit::common::FlowLayout(nullptr, 0, 6, 4);
     previous_button_ = new QPushButton(QCoreApplication::translate("VEdit", "Previous"), this);
     previous_button_->setObjectName(QStringLiteral("vcs-history-action-previous"));
     next_button_ = new QPushButton(QCoreApplication::translate("VEdit", "Next"), this);
@@ -209,10 +219,10 @@ void VcsHistoryPanel::buildUi()
     pageRow->addWidget(previous_button_);
     pageRow->addWidget(next_button_);
     pageRow->addWidget(page_);
-    pageRow->addSpacing(12);
     path_ = new QLineEdit(this);
     path_->setObjectName(QStringLiteral("vcs-history-path"));
     path_->setClearButtonEnabled(true);
+    path_->setMinimumWidth(80);
     path_->setPlaceholderText(QCoreApplication::translate("VEdit", "File path (repository-relative)"));
     file_button_ = new QPushButton(QCoreApplication::translate("VEdit", "File history"), this);
     file_button_->setObjectName(QStringLiteral("vcs-history-action-file"));
@@ -220,23 +230,23 @@ void VcsHistoryPanel::buildUi()
     blame_button_->setObjectName(QStringLiteral("vcs-history-action-blame"));
     compare_button_ = new QPushButton(QCoreApplication::translate("VEdit", "Compare selected"), this);
     compare_button_->setObjectName(QStringLiteral("vcs-history-action-compare"));
-    pageRow->addWidget(path_, 1);
+    pageRow->addWidget(path_);
     activePath_ = new QLabel(this);
     activePath_->setObjectName(QStringLiteral("svn-history-active-path"));
     activePath_->setTextFormat(Qt::PlainText);
     activePath_->setWordWrap(true);
+    activePath_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     activePath_->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    pageRow->addWidget(activePath_, 1);
+    pageRow->addWidget(activePath_);
     pageRow->addWidget(file_button_);
     pageRow->addWidget(blame_button_);
     layout->addLayout(pageRow);
 
-    auto *compareRow = new QHBoxLayout();
+    auto *compareRow = new vedit::common::FlowLayout(nullptr, 0, 6, 4);
     compareRow->addWidget(compare_button_);
     svnWorkingButton_ = new QPushButton(tr("Compare With Working Copy"), this);
     svnWorkingButton_->setObjectName(QStringLiteral("svn-history-compare-working"));
     compareRow->addWidget(svnWorkingButton_);
-    compareRow->addStretch();
     layout->addLayout(compareRow);
     if (projectHistory) {
         path_->hide();
@@ -250,6 +260,7 @@ void VcsHistoryPanel::buildUi()
     splitter_->setObjectName(QStringLiteral("vcs-history-columns"));
     commits_ = new QTreeWidget(splitter_);
     commits_->setObjectName(QStringLiteral("vcs-history-commits"));
+    commits_->setMinimumSize(30, 30);
     commits_->setHeaderLabels({QCoreApplication::translate("VEdit", "Commit"), QCoreApplication::translate("VEdit", "Date"), QCoreApplication::translate("VEdit", "Author"), QCoreApplication::translate("VEdit", "Subject")});
     commits_->setRootIsDecorated(false);
     commits_->setSelectionMode(QAbstractItemView::ExtendedSelection);
@@ -264,22 +275,29 @@ void VcsHistoryPanel::buildUi()
 
     tabs_ = new QTabWidget(this);
     tabs_->setObjectName(QStringLiteral("vcs-history-tabs"));
+    tabs_->setUsesScrollButtons(true);
+    tabs_->setElideMode(Qt::ElideRight);
+    tabs_->setMinimumSize(40, 40);
     detail_ = new QPlainTextEdit(tabs_);
     detail_->setObjectName(QStringLiteral("vcs-history-detail"));
     detail_->setReadOnly(true);
     detail_->setFont(QFont(QStringLiteral("monospace")));
+    detail_->setMinimumSize(30, 30);
     file_history_ = new QPlainTextEdit(tabs_);
     file_history_->setObjectName(QStringLiteral("vcs-history-file"));
     file_history_->setReadOnly(true);
     file_history_->setFont(QFont(QStringLiteral("monospace")));
+    file_history_->setMinimumSize(30, 30);
     blame_ = new QPlainTextEdit(tabs_);
     blame_->setObjectName(QStringLiteral("vcs-history-blame"));
     blame_->setReadOnly(true);
     blame_->setFont(QFont(QStringLiteral("monospace")));
+    blame_->setMinimumSize(30, 30);
     compare_ = new QPlainTextEdit(tabs_);
     compare_->setObjectName(QStringLiteral("vcs-history-compare"));
     compare_->setReadOnly(true);
     compare_->setFont(QFont(QStringLiteral("monospace")));
+    compare_->setMinimumSize(30, 30);
     tabs_->addTab(detail_, QCoreApplication::translate("VEdit", "Commit"));
     tabs_->addTab(file_history_, QCoreApplication::translate("VEdit", "File history"));
     tabs_->addTab(blame_, QCoreApplication::translate("VEdit", "Blame"));
@@ -423,11 +441,13 @@ void VcsHistoryPanel::buildProjectFiles()
     layout->setContentsMargins(0, 0, 0, 0);
     projectFilesMessage_ = new QLabel(details);
     projectFilesMessage_->setWordWrap(true);
+    projectFilesMessage_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     projectFilesMessage_->setTextFormat(Qt::PlainText);
     layout->addWidget(projectFilesMessage_);
 
     projectFiles_ = new QTreeWidget(details);
     projectFiles_->setObjectName(QStringLiteral("svn-project-changed-files"));
+    projectFiles_->setMinimumSize(30, 30);
     projectFiles_->setRootIsDecorated(false);
     projectFiles_->setHeaderLabels({tr("Action"), tr("Changed Files")});
     projectFiles_->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);

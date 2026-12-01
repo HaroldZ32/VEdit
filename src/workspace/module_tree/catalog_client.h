@@ -61,7 +61,8 @@ public:
     void setTimeoutMs(int milliseconds);
 
     void startFromFileSet(const QString &root, const QStringList &files,
-                          const QStringList &includeDirs, const QStringList &defines);
+                          const QStringList &includeDirs, const QStringList &defines,
+                          const QStringList &libFiles = {}, const QStringList &libDirs = {});
     bool isRunning() const;
     QString projectRoot() const;
     /// What the last completed run actually covered (project source of truth).
@@ -79,7 +80,8 @@ public:
 private:
     void beginProjectFallback();
     void beginCatalog(const QStringList &files, const QStringList &includeDirs,
-                      const QStringList &defines, const QString &root, int fileCount,
+                      const QStringList &defines, const QStringList &libFiles,
+                      const QStringList &libDirs, const QString &root, int fileCount,
                       const QString &source);
     void poll();
     void finish(const ModuleCatalog &catalog);

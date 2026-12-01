@@ -131,6 +131,10 @@ public:
     QStringList displayFiles() const;
     QStringList includeDirs() const;
     QStringList defines() const;
+    QStringList libFiles() const;
+    QStringList libDirs() const;
+    QStringList displayLibFiles() const;
+    QStringList displayLibDirs() const;
 
     // AC-1.5: the project panel's OWN editable `-I`/`-D` entries, exactly as the
     // user typed them (persisted in project-model.json and passed to the next

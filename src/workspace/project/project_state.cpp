@@ -278,6 +278,8 @@ QJsonObject ProjectState::toJson() const
     object.insert(QStringLiteral("inputsByRoot"), inputs);
     object.insert(QStringLiteral("includeDirs"), toArray(includeDirs));
     object.insert(QStringLiteral("defines"), toArray(defines));
+    object.insert(QStringLiteral("libFiles"), toArray(libFiles));
+    object.insert(QStringLiteral("libDirs"), toArray(libDirs));
     object.insert(QStringLiteral("diagnostics"), toArray(diagnostics));
     return object;
 }
@@ -340,6 +342,8 @@ ProjectState ProjectState::fromJson(const QJsonObject &object)
     }
     state.includeDirs = stringList(object, "includeDirs");
     state.defines = stringList(object, "defines");
+    state.libFiles = stringList(object, "libFiles");
+    state.libDirs = stringList(object, "libDirs");
     state.diagnostics = stringList(object, "diagnostics");
     return state;
 }
@@ -407,6 +411,8 @@ ProjectState ProjectStateStore::load(bool *ok, QString *error, bool restoreCache
         archive.remove(QStringLiteral("files"));
         archive.remove(QStringLiteral("includeDirs"));
         archive.remove(QStringLiteral("defines"));
+        archive.remove(QStringLiteral("libFiles"));
+        archive.remove(QStringLiteral("libDirs"));
         archive.remove(QStringLiteral("diagnostics"));
     }
     ProjectState state = ProjectState::fromJson(archive);
@@ -428,6 +434,8 @@ ProjectState ProjectStateStore::load(bool *ok, QString *error, bool restoreCache
     if (!restoreCachedFiles || state.filesStale ||
         state.inputsFingerprint != state.computeInputsFingerprint()) {
         state.files.clear();
+        state.libFiles.clear();
+        state.libDirs.clear();
         state.filesStale = true;
     }
 

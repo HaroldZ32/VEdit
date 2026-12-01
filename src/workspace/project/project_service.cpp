@@ -31,6 +31,8 @@ ExpansionPayload toPayload(const VdProjectInfo &info)
     payload.relativeFiles = toList(info.relative_files);
     payload.includeDirs = toList(info.include_dirs);
     payload.defines = toList(info.defines);
+    payload.libFiles = toList(info.lib_files);
+    payload.libDirs = toList(info.lib_dirs);
     payload.diagnostics = toList(info.warnings);
     payload.missingVariables = toList(info.missing_variables);
     payload.referencedVariables = toList(info.referenced_variables);

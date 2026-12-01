@@ -417,6 +417,36 @@ pub(crate) struct ProjectReport {
     pub truncated: bool,
 }
 
+/// True when `resolved` belongs to a configured `-v` library file or `-y`
+/// library search directory (matching lexical or canonical paths).
+fn is_library_file(resolved: &Path, options: &EngineOptions) -> bool {
+    if options.lib_files.is_empty() && options.lib_dirs.is_empty() {
+        return false;
+    }
+    let canonical = std::fs::canonicalize(resolved).ok();
+    for lib_file in &options.lib_files {
+        if resolved == lib_file {
+            return true;
+        }
+        if let (Some(left), Ok(right)) = (canonical.as_ref(), std::fs::canonicalize(lib_file)) {
+            if left == &right {
+                return true;
+            }
+        }
+    }
+    for lib_dir in &options.lib_dirs {
+        if resolved.starts_with(lib_dir) {
+            return true;
+        }
+        if let (Some(left), Ok(right)) = (canonical.as_ref(), std::fs::canonicalize(lib_dir)) {
+            if left.starts_with(&right) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 /// The file a finding must be attributed to: the first range's file (that is
 /// what [`convert_diagnostic`] converts), falling back to the location string.
 fn reported_file(parsed: &crate::diagnostic::ParsedDiagnostic) -> Option<&str> {
@@ -576,6 +606,7 @@ impl LintService {
         for (index, file) in files.iter().enumerate() {
             index_of.entry(absolute_path(file, &base)).or_insert(index);
         }
+        let mut skipped_library_findings = 0usize;
         for parsed in stream.diagnostics {
             let Some(reported) = reported_file(&parsed) else {
                 return ProjectPass::Unusable(
@@ -585,6 +616,10 @@ impl LintService {
             };
             let resolved = absolute_path(Path::new(reported), &base);
             let Some(&index) = index_of.get(&resolved) else {
+                if is_library_file(&resolved, options) {
+                    skipped_library_findings += parsed.repeat;
+                    continue;
+                }
                 return ProjectPass::Unusable(format!(
                     "the whole-project pass reported a finding in `{}`, which is not in the project file set",
                     resolved.display()
@@ -633,7 +668,7 @@ impl LintService {
         ProjectPass::Ready(ProjectReport {
             resolution: run.resolution,
             rows,
-            total_diagnostics: stream.total,
+            total_diagnostics: stream.total.saturating_sub(skipped_library_findings),
             dropped,
             truncated,
         })
@@ -812,11 +847,42 @@ fn read_json(
             return;
         }
     };
+    let mut skipped_library_findings = 0usize;
+    let target_resolved = tool_dir.map(|dir| absolute_path(file, dir));
+    let target_canonical = target_resolved
+        .as_deref()
+        .and_then(|path| std::fs::canonicalize(path).ok());
     report.diagnostics = stream
         .diagnostics
         .into_iter()
+        .filter(|parsed| {
+            if options.lib_files.is_empty() && options.lib_dirs.is_empty() {
+                return true;
+            }
+            let Some(reported) = reported_file(parsed) else {
+                return true;
+            };
+            let resolved = match tool_dir {
+                Some(dir) => absolute_path(Path::new(reported), dir),
+                None => Path::new(reported).to_path_buf(),
+            };
+            let is_target = target_resolved.as_deref() == Some(resolved.as_path())
+                || target_canonical.as_ref().is_some_and(|canon| {
+                    std::fs::canonicalize(&resolved).ok().as_ref() == Some(canon)
+                });
+            if !is_target && is_library_file(&resolved, options) {
+                skipped_library_findings += parsed.repeat;
+                return false;
+            }
+            true
+        })
         .map(|parsed| convert_diagnostic(parsed, &source, tool_dir))
         .collect();
+    if skipped_library_findings > 0 {
+        report.total_diagnostics = report
+            .total_diagnostics
+            .saturating_sub(skipped_library_findings);
+    }
     report.stage = "done";
 }
 

@@ -413,7 +413,8 @@ public:
         panelCancellable(true);
 #if defined(VEDIT_MODULE_TREE_HAVE_PROJECT)
         if (auto *model = projectModel(); model != nullptr && model->projectRoot() == projectRoot_) {
-            client_->startFromFileSet(projectRoot_, model->files(), model->includeDirs(), model->defines());
+            client_->startFromFileSet(projectRoot_, model->files(), model->includeDirs(),
+                                      model->defines(), model->libFiles(), model->libDirs());
             return;
         }
 #endif

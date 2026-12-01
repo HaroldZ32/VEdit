@@ -141,8 +141,8 @@ QSize TerminalWidget::sizeHint() const
 
 QSize TerminalWidget::minimumSizeHint() const
 {
-    return QSize(static_cast<int>(cellWidth_ * 20.0 + 2.0 * padding_),
-                 static_cast<int>(cellHeight_ * 4.0 + 2.0 * padding_));
+    return QSize(static_cast<int>(cellWidth_ * 10.0 + 2.0 * padding_),
+                 static_cast<int>(cellHeight_ * 2.0 + 2.0 * padding_));
 }
 
 QSize TerminalWidget::cellSize() const

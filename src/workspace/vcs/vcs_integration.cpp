@@ -203,7 +203,14 @@ class VcsTabs final : public QTabWidget {
 public:
     VcsTabs()
     {
+        setUsesScrollButtons(true);
+        setElideMode(Qt::ElideRight);
         connect(this, &QTabWidget::currentChanged, this, [this] { ++epoch_; });
+    }
+
+    QSize minimumSizeHint() const override
+    {
+        return QSize(120, 110);
     }
 
     template<class Panel>

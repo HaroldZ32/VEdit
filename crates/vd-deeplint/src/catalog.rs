@@ -335,6 +335,10 @@ pub struct CatalogOptions {
     pub include_dirs: Vec<PathBuf>,
     /// Project defines (`-D`).
     pub defines: Vec<String>,
+    /// Project library files (`-v`).
+    pub lib_files: Vec<PathBuf>,
+    /// Project library search directories (`-y`).
+    pub lib_dirs: Vec<PathBuf>,
     /// Wall-clock budget for the `slang` child (the streamed parse runs after
     /// it exits and is not covered). A whole-project elaboration is heavier
     /// than a single-file lint, so the default is 120 s.
@@ -381,6 +385,8 @@ impl Default for CatalogOptions {
             slang_binary: None,
             include_dirs: Vec::new(),
             defines: Vec::new(),
+            lib_files: Vec::new(),
+            lib_dirs: Vec::new(),
             timeout: DEFAULT_CATALOG_TIMEOUT,
             max_json_bytes: crate::hierarchy::DEFAULT_MAX_JSON_BYTES,
             max_retained_nodes: 0,
@@ -429,6 +435,8 @@ pub fn build_catalog_cancellable(
         top: options.top.clone().filter(|top| !top.trim().is_empty()),
         include_dirs: options.include_dirs.clone(),
         defines: options.defines.clone(),
+        lib_files: options.lib_files.clone(),
+        lib_dirs: options.lib_dirs.clone(),
         timeout: options.timeout,
         // The streaming sink owns the size policy; the hierarchy's whole-text
         // cap must not fire before the sink can read the file.
@@ -522,10 +530,19 @@ pub fn build_catalog_cancellable(
             let root = project_root(files);
             let run_top = options.top.clone().filter(|top| !top.trim().is_empty());
             // D2: the file set ORDER is the duplicate-module tie-break, so the walk
-            // owns it (a list of paths, cloned once per run).
-            let include_units = compiler_include_units(trace, files);
+            // owns it (a list of paths, cloned once per run). Library files (`-v`)
+            // and on-demand `-y` files parsed by slang are appended AFTER primary
+            // files so primary definitions always outrank library definitions, while
+            // instantiated library modules stay inside the project boundary.
+            let trace_units =
+                compiler_trace_units(trace, &root, files, &options.lib_files, &options.lib_dirs);
             let mut ordered_files = files.to_vec();
-            ordered_files.extend(include_units.keys().cloned());
+            ordered_files.extend(trace_units.primary_include_units.keys().cloned());
+            ordered_files.extend(options.lib_files.iter().cloned());
+            ordered_files.extend(trace_units.resolved_lib_dir_files.iter().cloned());
+            ordered_files.extend(trace_units.library_include_units.keys().cloned());
+            let include_units = trace_units.all_include_units;
+            let library_only_files = trace_units.library_only_files;
             // B-5: a non-zero exit WITH the JSON is a normal result (see the module
             // docs); the diagnostics that came with it are read before the walk so
             // they cannot be lost when the walk returns.
@@ -576,9 +593,12 @@ pub fn build_catalog_cancellable(
                         shadowed_files,
                         shadowed_warning,
                     } = parsed;
-                    // RM-17: module definitions the elaboration did not reach.
+                    // RM-17: module definitions the elaboration did not reach
+                    // (excluding uninstantiated definitions from `-v`/`-y`
+                    // libraries, which are meant to be loaded on demand).
                     let outside_modules = if run_top.is_some() {
-                        let declared = declared_module_names(&pruned.document);
+                        let declared =
+                            declared_module_names_excluding(&pruned.document, &library_only_files);
                         let catalogued: std::collections::HashSet<&str> =
                             modules.iter().map(|module| module.name.as_str()).collect();
                         declared
@@ -708,46 +728,149 @@ pub fn build_catalog_cancellable(
     catalog
 }
 
-/// Every source file of an ELABORATED definition (module or interface), sorted
-/// and deduplicated. RM-17: with an explicit top this is the reachable set.
-fn compiler_include_units(trace: &str, files: &[PathBuf]) -> BTreeMap<PathBuf, PathBuf> {
-    let ranked: HashMap<PathBuf, (usize, PathBuf)> = files
+struct TraceUnits {
+    primary_include_units: BTreeMap<PathBuf, PathBuf>,
+    library_include_units: BTreeMap<PathBuf, PathBuf>,
+    all_include_units: BTreeMap<PathBuf, PathBuf>,
+    resolved_lib_dir_files: Vec<PathBuf>,
+    library_only_files: HashSet<PathBuf>,
+}
+
+/// Inspect `slang --show-parsed-files` output to map included files to their
+/// owning compilation unit and identify on-demand `-y` library files that slang
+/// actually loaded.
+fn compiler_trace_units(
+    trace: &str,
+    root: &Path,
+    files: &[PathBuf],
+    lib_files: &[PathBuf],
+    lib_dirs: &[PathBuf],
+) -> TraceUnits {
+    let primary_ranked: HashMap<PathBuf, (usize, PathBuf)> = files
         .iter()
         .enumerate()
         .rev()
         .map(|(rank, file)| (real_path(file), (rank, lexical(file))))
         .collect();
-    let mut owners = BTreeMap::<PathBuf, (usize, PathBuf)>::new();
-    let mut unit: Option<&(usize, PathBuf)> = None;
+    let lib_file_ranked: HashMap<PathBuf, (usize, PathBuf)> = lib_files
+        .iter()
+        .enumerate()
+        .rev()
+        .map(|(rank, file)| (real_path(file), (files.len() + rank, lexical(file))))
+        .collect();
+    let real_lib_dirs: Vec<PathBuf> = lib_dirs.iter().map(|dir| real_path(dir)).collect();
+
+    let mut primary_owners = BTreeMap::<PathBuf, (usize, PathBuf)>::new();
+    let mut library_owners = BTreeMap::<PathBuf, (usize, PathBuf)>::new();
+    let mut resolved_lib_dir_seen: HashSet<PathBuf> = HashSet::new();
+    let mut resolved_lib_dir_ranked: Vec<(usize, usize, PathBuf)> = Vec::new();
+
+    // Active compilation unit: (is_primary, rank, lexical_owner_path).
+    let mut current_unit: Option<(bool, usize, PathBuf)> = None;
+    let mut trace_order = 0usize;
+
     for line in trace.lines() {
-        let Some((kind, path)) = line
+        let Some((kind, raw_path)) = line
             .strip_prefix("Parsing ")
             .and_then(|line| line.split_once(" file '"))
         else {
             continue;
         };
-        let Some(path) = path.strip_suffix("'.") else {
+        let Some(raw_path) = raw_path.strip_suffix("'.") else {
             continue;
         };
-        let path = real_path(Path::new(path));
+        let raw = Path::new(raw_path);
+        let path = if raw.is_absolute() {
+            real_path(raw)
+        } else {
+            real_path(&root.join(raw))
+        };
         if kind != "include" {
-            unit = ranked.get(&path);
-        } else if let Some((rank, owner)) = unit.filter(|_| !ranked.contains_key(&path)) {
-            owners
+            if let Some((rank, owner)) = primary_ranked.get(&path) {
+                current_unit = Some((true, *rank, owner.clone()));
+            } else if let Some((rank, owner)) = lib_file_ranked.get(&path) {
+                current_unit = Some((false, *rank, owner.clone()));
+            } else if let Some(dir_index) = real_lib_dirs
+                .iter()
+                .position(|dir| !dir.as_os_str().is_empty() && path.starts_with(dir))
+            {
+                let rank = files.len() + lib_files.len() + dir_index * 100_000 + trace_order;
+                if resolved_lib_dir_seen.insert(path.clone()) {
+                    resolved_lib_dir_ranked.push((dir_index, trace_order, path.clone()));
+                }
+                current_unit = Some((false, rank, lexical(&path)));
+            } else {
+                current_unit = None;
+            }
+            trace_order += 1;
+        } else if let Some((is_primary, rank, ref owner)) = current_unit {
+            if primary_ranked.contains_key(&path) || lib_file_ranked.contains_key(&path) {
+                continue;
+            }
+            let target = if is_primary {
+                &mut primary_owners
+            } else {
+                &mut library_owners
+            };
+            target
                 .entry(path)
                 .and_modify(|(existing_rank, existing_owner)| {
-                    if *rank < *existing_rank {
-                        *existing_rank = *rank;
+                    if rank < *existing_rank {
+                        *existing_rank = rank;
                         *existing_owner = owner.clone();
                     }
                 })
-                .or_insert_with(|| (*rank, owner.clone()));
+                .or_insert_with(|| (rank, owner.clone()));
         }
     }
-    owners
+
+    resolved_lib_dir_ranked.sort_by_key(|(dir_index, order, _)| (*dir_index, *order));
+    let resolved_lib_dir_files: Vec<PathBuf> = resolved_lib_dir_ranked
+        .into_iter()
+        .map(|(_, _, path)| path)
+        .collect();
+
+    let primary_include_units: BTreeMap<PathBuf, PathBuf> = primary_owners
         .into_iter()
         .map(|(included, (_rank, owner))| (included, owner))
-        .collect()
+        .collect();
+    let library_include_units: BTreeMap<PathBuf, PathBuf> = library_owners
+        .into_iter()
+        .filter(|(included, _)| !primary_include_units.contains_key(included))
+        .map(|(included, (_rank, owner))| (included, owner))
+        .collect();
+    let mut all_include_units = primary_include_units.clone();
+    for (included, owner) in &library_include_units {
+        all_include_units
+            .entry(included.clone())
+            .or_insert_with(|| owner.clone());
+    }
+
+    let mut library_only_files: HashSet<PathBuf> = HashSet::new();
+    for file in lib_files {
+        let key = real_path(file);
+        if !primary_ranked.contains_key(&key) {
+            library_only_files.insert(key);
+        }
+    }
+    for file in &resolved_lib_dir_files {
+        if !primary_ranked.contains_key(file) {
+            library_only_files.insert(file.clone());
+        }
+    }
+    for file in library_include_units.keys() {
+        if !primary_ranked.contains_key(file) {
+            library_only_files.insert(file.clone());
+        }
+    }
+
+    TraceUnits {
+        primary_include_units,
+        library_include_units,
+        all_include_units,
+        resolved_lib_dir_files,
+        library_only_files,
+    }
 }
 
 fn reachable_source_files(document: &Value) -> Vec<PathBuf> {
@@ -778,11 +901,15 @@ fn reachable_source_files(document: &Value) -> Vec<PathBuf> {
     files.into_iter().collect()
 }
 
-/// Names of the MODULE definitions the document declares, from the top-level
-/// `definitions` array (interfaces, packages and programs are excluded by their
-/// `definitionKind`). RM-17: compared with the catalogued modules to report
-/// what an explicit top leaves outside.
-fn declared_module_names(document: &Value) -> Vec<String> {
+/// Names of the MODULE definitions the document declares in primary project
+/// files, from the top-level `definitions` array (interfaces, packages,
+/// programs and definitions coming exclusively from `-v`/`-y` library files are
+/// excluded). RM-17: compared with the catalogued modules to report what an
+/// explicit top leaves outside.
+fn declared_module_names_excluding(
+    document: &Value,
+    library_only_files: &HashSet<PathBuf>,
+) -> Vec<String> {
     let mut names = std::collections::BTreeSet::new();
     if let Some(definitions) = document.get("definitions").and_then(Value::as_array) {
         for entry in definitions {
@@ -791,6 +918,15 @@ fn declared_module_names(document: &Value) -> Vec<String> {
             }
             if entry.get("definitionKind").and_then(Value::as_str) != Some("Module") {
                 continue;
+            }
+            if !library_only_files.is_empty() {
+                if let Some(source_file) = entry.get("source_file").and_then(Value::as_str) {
+                    if !source_file.is_empty()
+                        && library_only_files.contains(&real_path(Path::new(source_file)))
+                    {
+                        continue;
+                    }
+                }
             }
             if let Some(name) = entry.get("name").and_then(Value::as_str) {
                 if !name.is_empty() {

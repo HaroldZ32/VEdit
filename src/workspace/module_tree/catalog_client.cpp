@@ -321,8 +321,8 @@ void CatalogClient::start(const QString &projectRoot)
         // fall through to the live expansion below, which runs with the SAME
         // authored inputs the panel has.
         if (ok && rootMatches && !state.filesStale && !state.files.isEmpty()) {
-            beginCatalog(state.files, state.includeDirs, state.defines, state.root,
-                         static_cast<int>(state.files.size()),
+            beginCatalog(state.files, state.includeDirs, state.defines, state.libFiles,
+                         state.libDirs, state.root, static_cast<int>(state.files.size()),
                          QStringLiteral("project model (%1)")
                              .arg(QFileInfo(store.path()).fileName()));
             return;
@@ -342,7 +342,8 @@ void CatalogClient::start(const QString &projectRoot)
 }
 
 void CatalogClient::startFromFileSet(const QString &root, const QStringList &files,
-                                     const QStringList &includeDirs, const QStringList &defines)
+                                     const QStringList &includeDirs, const QStringList &defines,
+                                     const QStringList &libFiles, const QStringList &libDirs)
 {
     resetJobs();
     projectRoot_ = root;
@@ -351,8 +352,8 @@ void CatalogClient::startFromFileSet(const QString &root, const QStringList &fil
              CatalogFailureKind::ToolError);
         return;
     }
-    beginCatalog(files, includeDirs, defines, root, static_cast<int>(files.size()),
-                 QStringLiteral("live project file set"));
+    beginCatalog(files, includeDirs, defines, libFiles, libDirs, root,
+                 static_cast<int>(files.size()), QStringLiteral("live project file set"));
 }
 
 void CatalogClient::beginProjectFallback()
@@ -423,7 +424,8 @@ void CatalogClient::beginProjectFallback()
 }
 
 void CatalogClient::beginCatalog(const QStringList &files, const QStringList &includeDirs,
-                                 const QStringList &defines, const QString &root, int fileCount,
+                                 const QStringList &defines, const QStringList &libFiles,
+                                 const QStringList &libDirs, const QString &root, int fileCount,
                                  const QString &source)
 {
 #if defined(VEDIT_MODULE_TREE_HAVE_FFI)
@@ -483,9 +485,15 @@ void CatalogClient::beginCatalog(const QStringList &files, const QStringList &in
     includeList.fill(includeDirs);
     BorrowedList defineList;
     defineList.fill(defines);
+    BorrowedList libFileList;
+    libFileList.fill(libFiles);
+    BorrowedList libDirList;
+    libDirList.fill(libDirs);
     VdStringList fileView = fileList.view();
     VdStringList includeView = includeList.view();
     VdStringList defineView = defineList.view();
+    VdStringList libFileView = libFileList.view();
+    VdStringList libDirView = libDirList.view();
 
     // The service spawns the tool with cwd = the project root, so a relative
     // override (VEDIT_SLANG=build/slang/out/slang) would not resolve.
@@ -515,7 +523,9 @@ void CatalogClient::beginCatalog(const QStringList &files, const QStringList &in
         std::fprintf(stderr, "module-catalog: run source='%s' files=%d kept=%d root='%s'\n",
                      qPrintable(source), fileCount, fileCount_, qPrintable(projectRoot_));
     }
-    job_ = vd_catalog_start(static_cast<VdService *>(service_), &fileView, &options);
+    job_ = vd_catalog_start_v2(static_cast<VdService *>(service_), &fileView, &options,
+                               libFiles.isEmpty() ? nullptr : &libFileView,
+                               libDirs.isEmpty() ? nullptr : &libDirView);
     catalogPhase_ = true;
     ticks_ = 0;
     if (job_ == 0) {
@@ -533,6 +543,8 @@ void CatalogClient::beginCatalog(const QStringList &files, const QStringList &in
     Q_UNUSED(files);
     Q_UNUSED(includeDirs);
     Q_UNUSED(defines);
+    Q_UNUSED(libFiles);
+    Q_UNUSED(libDirs);
     Q_UNUSED(root);
     Q_UNUSED(fileCount);
     Q_UNUSED(source);
@@ -576,9 +588,12 @@ void CatalogClient::poll()
         const QStringList files = toStringList(info.files);
         const QStringList includeDirs = toStringList(info.include_dirs);
         const QStringList defines = toStringList(info.defines);
+        const QStringList libFiles = toStringList(info.lib_files);
+        const QStringList libDirs = toStringList(info.lib_dirs);
         vd_project_info_free(&info);
         job_ = 0;
-        beginCatalog(files, includeDirs, defines, projectRoot_, static_cast<int>(files.size()),
+        beginCatalog(files, includeDirs, defines, libFiles, libDirs, projectRoot_,
+                     static_cast<int>(files.size()),
                      QStringLiteral("vd_project_expand_v2(%1)").arg(projectRoot_));
         return;
     }

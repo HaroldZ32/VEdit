@@ -88,6 +88,7 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     status_ = new QLabel(this);
     status_->setObjectName(QStringLiteral("diagnosticsStatus"));
     status_->setWordWrap(true);
+    status_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     layout->addWidget(status_);
 
     model_ = new OutlineModel(this);
@@ -96,6 +97,7 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     view_->setModel(model_);
     view_->setRootIsDecorated(false);
     view_->setAlternatingRowColors(true);
+    view_->setMinimumSize(60, 28);
     layout->addWidget(view_, 1);
 
     // AC-6.1/6.2: per-severity counts, colored exactly like the editor's gutter
@@ -103,6 +105,8 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     counts_ = new QLabel(this);
     counts_->setObjectName(QStringLiteral("diagnosticsCounts"));
     counts_->setTextFormat(Qt::RichText);
+    counts_->setWordWrap(true);
+    counts_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     counts_->setContentsMargins(6, 2, 6, 0);
     layout->addWidget(counts_);
 
@@ -114,6 +118,7 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     issues_->setRootIsDecorated(true);
     issues_->setExpandsOnDoubleClick(false);
     issues_->setUniformRowHeights(true);
+    issues_->setMinimumSize(60, 40);
     issues_->setMaximumHeight(220);
     issues_->setVisible(false);
     layout->addWidget(issues_);
@@ -125,6 +130,7 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     hint_ = new QLabel(this);
     hint_->setObjectName(QStringLiteral("diagnosticsPreprocessHint"));
     hint_->setWordWrap(true);
+    hint_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     hint_->setContentsMargins(6, 0, 6, 0);
     hint_->setVisible(false);
     layout->addWidget(hint_);
@@ -133,6 +139,7 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     diagnosticsEmpty_ = new QLabel(this);
     diagnosticsEmpty_->setObjectName(QStringLiteral("diagnosticsIssuesEmpty"));
     diagnosticsEmpty_->setWordWrap(true);
+    diagnosticsEmpty_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     diagnosticsEmpty_->setContentsMargins(6, 0, 6, 0);
     layout->addWidget(diagnosticsEmpty_);
 
@@ -141,6 +148,7 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     emptyState_ = new QLabel(this);
     emptyState_->setObjectName(QStringLiteral("diagnosticsEmptyState"));
     emptyState_->setWordWrap(true);
+    emptyState_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     layout->addWidget(emptyState_);
 
     // AC-7.1/7.2: both surfaces jump through the one process-wide registry; the

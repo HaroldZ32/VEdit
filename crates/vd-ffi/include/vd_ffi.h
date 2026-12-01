@@ -1860,6 +1860,18 @@ typedef struct VdProjectInfo {
    like `files` / `relative_files`.
    */
   struct VdStringList referenced_variable_layers;
+  /*
+   Library files (`-v` / `--libfile`) collected from the project's
+   filelists, absolute, deduplicated first-wins. Kept separate from primary
+   [`Self::files`] so tools load them with Verilog library-file semantics.
+   */
+  struct VdStringList lib_files;
+  /*
+   Library search directories (`-y` / `--libdir`) collected from the
+   project's filelists, absolute, deduplicated first-wins. Searched on
+   demand for unresolved module definitions.
+   */
+  struct VdStringList lib_dirs;
 } VdProjectInfo;
 
 /*
@@ -2971,6 +2983,21 @@ uint64_t vd_catalog_start(struct VdService *service,
                           const struct VdCatalogOptions *options);
 
 /*
+ [`vd_catalog_start`] plus project library files (`-v`) and library search
+ directories (`-y`), kept separate from primary `files`.
+
+ # Safety
+
+ Same contract as [`vd_catalog_start`]; `lib_files` and `lib_dirs` must be
+ null or satisfy the string-list contract for the duration of the call.
+ */
+uint64_t vd_catalog_start_v2(struct VdService *service,
+                             const struct VdStringList *files,
+                             const struct VdCatalogOptions *options,
+                             const struct VdStringList *lib_files,
+                             const struct VdStringList *lib_dirs);
+
+/*
  Poll a catalog job.
 
  `VD_STATUS_PENDING` while it runs; `VD_STATUS_READY` with `out` filled once it
@@ -3115,6 +3142,21 @@ char *vd_lint_command_line(int32_t engine,
 char *vd_lint_batch_command_line(const struct VdLintBatchOptions *options, const char *file);
 
 /*
+ [`vd_lint_batch_command_line`] plus project library files (`-v`) and
+ library search directories (`-y`).
+
+ # Safety
+
+ Same contract as [`vd_lint_batch_command_line`]; `lib_files` and `lib_dirs`
+ must be null or satisfy the string-list contract for the duration of the
+ call.
+ */
+char *vd_lint_batch_command_line_v2(const struct VdLintBatchOptions *options,
+                                    const char *file,
+                                    const struct VdStringList *lib_files,
+                                    const struct VdStringList *lib_dirs);
+
+/*
  The option groups the selected engine IGNORES (documented no-op), comma
  separated, or null for an invalid engine code.
 
@@ -3166,6 +3208,22 @@ void vd_diagnostics_free(struct VdDiagnostics *diagnostics);
 uint64_t vd_deeplint_batch_start(struct VdService *service,
                                  const struct VdStringList *files,
                                  const struct VdLintBatchOptions *options);
+
+/*
+ [`vd_deeplint_batch_start`] plus project library files (`-v`) and library
+ search directories (`-y`), kept separate from primary `files`.
+
+ # Safety
+
+ Same contract as [`vd_deeplint_batch_start`]; `lib_files` and `lib_dirs`
+ must be null or satisfy the string-list contract for the duration of the
+ call.
+ */
+uint64_t vd_deeplint_batch_start_v2(struct VdService *service,
+                                    const struct VdStringList *files,
+                                    const struct VdLintBatchOptions *options,
+                                    const struct VdStringList *lib_files,
+                                    const struct VdStringList *lib_dirs);
 
 /*
  Progress of a project-wide pass.
@@ -3249,6 +3307,21 @@ uint64_t vd_hier_start(struct VdService *service,
                        const struct VdHierOptions *options);
 
 /*
+ [`vd_hier_start`] plus project library files (`-v`) and library search
+ directories (`-y`).
+
+ # Safety
+
+ Same pointer contracts as [`vd_hier_start`]; `lib_files` and `lib_dirs` must
+ be null or satisfy the string-list contract for the duration of the call.
+ */
+uint64_t vd_hier_start_v2(struct VdService *service,
+                          const struct VdStringList *files,
+                          const struct VdHierOptions *options,
+                          const struct VdStringList *lib_files,
+                          const struct VdStringList *lib_dirs);
+
+/*
  Start a cached signal trace index in the absolute project directory.
  Release its job id with `vd_hier_release` when the project snapshot changes.
 
@@ -3259,6 +3332,23 @@ uint64_t vd_hier_trace_start(struct VdService *service,
                              const struct VdStringList *files,
                              const struct VdHierOptions *options,
                              const char *root);
+
+/*
+ [`vd_hier_trace_start`] plus project library files (`-v`) and library search
+ directories (`-y`).
+
+ # Safety
+
+ Same pointer contracts as [`vd_hier_trace_start`]; `lib_files` and `lib_dirs`
+ must be null or satisfy the string-list contract for the duration of the
+ call.
+ */
+uint64_t vd_hier_trace_start_v2(struct VdService *service,
+                                const struct VdStringList *files,
+                                const struct VdHierOptions *options,
+                                const char *root,
+                                const struct VdStringList *lib_files,
+                                const struct VdStringList *lib_dirs);
 
 /*
  Poll an elaboration job.
@@ -3814,6 +3904,29 @@ uint64_t vd_lsp_session_start_v5(struct VdService *service,
                                  const char *active_document);
 
 /*
+ [`vd_lsp_session_start_v5`] plus project library files (`-v`) and library
+ search directories (`-y`), kept separate from primary `files`.
+
+ # Safety
+
+ Same contract as [`vd_lsp_session_start_v5`]; `lib_files` and `lib_dirs`
+ must be null or satisfy [`read_file_list`]'s contract.
+ */
+uint64_t vd_lsp_session_start_v6(struct VdService *service,
+                                 const char *ls_path,
+                                 const char *workspace_root,
+                                 const char *rules_path,
+                                 const struct VdStringList *files,
+                                 int32_t backend,
+                                 const struct VdStringList *include_dirs,
+                                 const struct VdStringList *defines,
+                                 const struct VdStringList *project_index,
+                                 const struct VdStringList *project_define_overrides,
+                                 const char *active_document,
+                                 const struct VdStringList *lib_files,
+                                 const struct VdStringList *lib_dirs);
+
+/*
  Return whether the indexed session's current child accepted its build context.
  An unknown session returns 0. This snapshot never waits for the child.
  */
@@ -3927,6 +4040,23 @@ int32_t vd_lsp_session_set_build_context(struct VdService *service,
                                          const struct VdStringList *build_files);
 
 /*
+ [`vd_lsp_session_set_build_context`] plus project library files (`-v`) and
+ library search directories (`-y`).
+
+ # Safety
+
+ Same contract as [`vd_lsp_session_set_build_context`]; `lib_files` and
+ `lib_dirs` must be null or satisfy [`read_file_list`]'s contract.
+ */
+int32_t vd_lsp_session_set_build_context_v2(struct VdService *service,
+                                            uint64_t session,
+                                            const struct VdStringList *include_dirs,
+                                            const struct VdStringList *defines,
+                                            const struct VdStringList *build_files,
+                                            const struct VdStringList *lib_files,
+                                            const struct VdStringList *lib_dirs);
+
+/*
  Poll one request.
 
  `VD_STATUS_PENDING` while the worker is busy, `VD_STATUS_READY` with `out`
@@ -4033,6 +4163,25 @@ char *vd_lsp_command_line(int32_t backend,
                           const char *file_list_path,
                           const struct VdStringList *include_dirs,
                           const struct VdStringList *defines);
+
+/*
+ [`vd_lsp_command_line`] plus project library files (`-v`) and library search
+ directories (`-y`).
+
+ # Safety
+
+ Same contract as [`vd_lsp_command_line`]; `lib_files` and `lib_dirs` must be
+ null or satisfy [`read_file_list`]'s contract.
+ */
+char *vd_lsp_command_line_v2(int32_t backend,
+                             const char *ls_path,
+                             const char *workspace_root,
+                             const char *rules_path,
+                             const char *file_list_path,
+                             const struct VdStringList *include_dirs,
+                             const struct VdStringList *defines,
+                             const struct VdStringList *lib_files,
+                             const struct VdStringList *lib_dirs);
 
 /*
  The Verible file list this session would write for the project settings.
@@ -4210,6 +4359,22 @@ uint64_t vd_rename_index_start(struct VdService *service,
                                const struct VdRenameOptions *options);
 
 /*
+ [`vd_rename_index_start`] plus project library files (`-v`) and library
+ search directories (`-y`).
+
+ # Safety
+
+ Same contract as [`vd_rename_index_start`]; `lib_files` and `lib_dirs` must
+ be null or satisfy the string-list contract for the duration of the call.
+ */
+uint64_t vd_rename_index_start_v2(struct VdService *service,
+                                  const char *root,
+                                  const struct VdStringList *files,
+                                  const struct VdRenameOptions *options,
+                                  const struct VdStringList *lib_files,
+                                  const struct VdStringList *lib_dirs);
+
+/*
  Poll one index job.
 
  # Safety
@@ -4236,6 +4401,24 @@ uint64_t vd_rename_plan_start(struct VdService *service,
                               const struct VdRenameOptions *options);
 
 /*
+ [`vd_rename_plan_start`] plus project library files (`-v`) and library
+ search directories (`-y`).
+
+ # Safety
+
+ Same contract as [`vd_rename_plan_start`]; `lib_files` and `lib_dirs` must
+ be null or satisfy the string-list contract for the duration of the call.
+ */
+uint64_t vd_rename_plan_start_v2(struct VdService *service,
+                                 const char *root,
+                                 const struct VdStringList *files,
+                                 const char *from,
+                                 const char *to,
+                                 const struct VdRenameOptions *options,
+                                 const struct VdStringList *lib_files,
+                                 const struct VdStringList *lib_dirs);
+
+/*
  Poll one plan job. The plan is a deep structure: release it with
  [`vd_rename_plan_free`].
 
@@ -4260,6 +4443,21 @@ int32_t vd_rename_plan_poll(struct VdService *service, uint64_t job, struct VdRe
 uint64_t vd_rename_apply_start(struct VdService *service,
                                const struct VdRenamePlan *plan,
                                const struct VdRenameOptions *options);
+
+/*
+ [`vd_rename_apply_start`] plus project library files (`-v`) and library
+ search directories (`-y`).
+
+ # Safety
+
+ Same contract as [`vd_rename_apply_start`]; `lib_files` and `lib_dirs` must
+ be null or satisfy the string-list contract for the duration of the call.
+ */
+uint64_t vd_rename_apply_start_v2(struct VdService *service,
+                                  const struct VdRenamePlan *plan,
+                                  const struct VdRenameOptions *options,
+                                  const struct VdStringList *lib_files,
+                                  const struct VdStringList *lib_dirs);
 
 /*
  Poll one apply job.

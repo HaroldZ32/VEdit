@@ -250,6 +250,36 @@ pub unsafe extern "C" fn vd_catalog_start(
     files: *const VdStringList,
     options: *const VdCatalogOptions,
 ) -> u64 {
+    // SAFETY: forwards the existing catalog inputs unchanged.
+    unsafe { start_catalog_impl(service, files, options, ptr::null(), ptr::null()) }
+}
+
+/// [`vd_catalog_start`] plus project library files (`-v`) and library search
+/// directories (`-y`), kept separate from primary `files`.
+///
+/// # Safety
+///
+/// Same contract as [`vd_catalog_start`]; `lib_files` and `lib_dirs` must be
+/// null or satisfy the string-list contract for the duration of the call.
+#[no_mangle]
+pub unsafe extern "C" fn vd_catalog_start_v2(
+    service: *mut VdService,
+    files: *const VdStringList,
+    options: *const VdCatalogOptions,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> u64 {
+    // SAFETY: pointer contracts match start_catalog_impl's.
+    unsafe { start_catalog_impl(service, files, options, lib_files, lib_dirs) }
+}
+
+unsafe fn start_catalog_impl(
+    service: *mut VdService,
+    files: *const VdStringList,
+    options: *const VdCatalogOptions,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> u64 {
     let Some(state) = service_state(service) else {
         return 0;
     };
@@ -278,13 +308,35 @@ pub unsafe extern "C" fn vd_catalog_start(
         return 0;
     }
     // SAFETY: the option pointers are null or valid strings per the contract.
-    let catalog_options = match unsafe { build_catalog_options(&options) } {
+    let mut catalog_options = match unsafe { build_catalog_options(&options) } {
         Ok(built) => built,
         Err(message) => {
             state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
             return 0;
         }
     };
+    if !lib_files.is_null() {
+        match unsafe { read_string_list(lib_files) } {
+            Ok(paths) => {
+                catalog_options.lib_files = paths.into_iter().map(PathBuf::from).collect();
+            }
+            Err(message) => {
+                state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
+                return 0;
+            }
+        }
+    }
+    if !lib_dirs.is_null() {
+        match unsafe { read_string_list(lib_dirs) } {
+            Ok(paths) => {
+                catalog_options.lib_dirs = paths.into_iter().map(PathBuf::from).collect();
+            }
+            Err(message) => {
+                state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
+                return 0;
+            }
+        }
+    }
     let id = FIRST_CATALOG_ID + NEXT_CATALOG.fetch_add(1, Ordering::Relaxed);
     let cancel = Arc::new(AtomicBool::new(false));
     let slot = Arc::new(CatalogSlot {

@@ -113,9 +113,10 @@ public:
     QDockWidget *projectLintDock() const;
 
     // AC L3.1/L3.2: the minimum readable height of the project-lint dock in
-    // device-independent pixels (the contract asks for >= 180). Public so a
+    // device-independent pixels, kept compact so >=1.25x UI scaling on 1080p
+    // screens can maximize/fullscreen with a bottom dock open. Public so a
     // self-test asserts the shipped number instead of a copy of it.
-    static constexpr int kProjectLintMinimumHeight = 180;
+    static constexpr int kProjectLintMinimumHeight = 100;
 
     // AC L3.2: the ONE normaliser for the project-lint dock. It puts the dock back
     // on the bottom edge when a restored session left it floating, tabified, on

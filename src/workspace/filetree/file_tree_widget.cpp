@@ -81,6 +81,7 @@ void FileTreeWidget::buildUi()
     view_->setSelectionMode(QAbstractItemView::SingleSelection);
     view_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     view_->setTextElideMode(Qt::ElideMiddle);
+    view_->setMinimumSize(60, 48);
     // item 10: the status dot is painted between the icon and the name.
     statusDelegate_ = new FileStatusDotDelegate(this);
     view_->setItemDelegate(statusDelegate_);
@@ -137,6 +138,7 @@ void FileTreeWidget::buildUi()
     statusLabel_ = new QLabel(this);
     statusLabel_->setObjectName(QStringLiteral("fileTreeStatus"));
     statusLabel_->setContentsMargins(6, 3, 6, 3);
+    statusLabel_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     statusLabel_->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
     layout->addWidget(stack_, 1);

@@ -126,6 +126,7 @@ ProjectLintPanel::ProjectLintPanel(DiagnosticsController *controller,
     summary_ = new QLabel(this);
     summary_->setObjectName(QStringLiteral("project-lint-summary"));
     summary_->setWordWrap(true);
+    summary_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     toolbar->addWidget(summary_, 1);
     layout->addLayout(toolbar);
 
@@ -137,12 +138,14 @@ ProjectLintPanel::ProjectLintPanel(DiagnosticsController *controller,
     tree_->setUniformRowHeights(true);
     tree_->setRootIsDecorated(true);
     tree_->setAlternatingRowColors(true);
+    tree_->setMinimumSize(60, 40);
     tree_->header()->setStretchLastSection(false);
     layout->addWidget(tree_, 1);
 
     empty_ = new QLabel(this);
     empty_->setObjectName(QStringLiteral("project-lint-empty"));
     empty_->setWordWrap(true);
+    empty_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     layout->addWidget(empty_);
 
     if (run_ != nullptr) {

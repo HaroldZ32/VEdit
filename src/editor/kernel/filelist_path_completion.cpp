@@ -86,6 +86,21 @@ std::optional<PathContext> pathContext(KTextEditor::View *view, KTextEditor::Cur
     } else if (argument.startsWith(u"-I")) {
         directoriesOnly = true;
         start += 2;
+    } else if (argument.startsWith(u"-y")) {
+        directoriesOnly = true;
+        start += 2;
+    } else if (argument.startsWith(u"--libdir=")) {
+        directoriesOnly = true;
+        start += 9;
+    } else if (argument.startsWith(u"--libdir") && argument.size() >= 9 && argument[8].isSpace()) {
+        directoriesOnly = true;
+        start += 8;
+    } else if (argument.startsWith(u"-v")) {
+        start += 2;
+    } else if (argument.startsWith(u"--libfile=")) {
+        start += 10;
+    } else if (argument.startsWith(u"--libfile") && argument.size() >= 10 && argument[9].isSpace()) {
+        start += 9;
     } else if (argument.startsWith(u"-f") || argument.startsWith(u"-F")) {
         if (argument.size() < 3 || !argument[2].isSpace()) {
             return std::nullopt;

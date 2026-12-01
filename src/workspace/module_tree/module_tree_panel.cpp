@@ -1,4 +1,5 @@
 #include "module_tree_panel.h"
+#include "../../common/flow_layout.h"
 #include "../../common/item_context_menu.h"
 
 #include "jump/jump_registry.h"
@@ -129,13 +130,27 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
     : QWidget(parent)
 {
     setObjectName(QStringLiteral("module-tree-panel"));
-    auto *layout = new QVBoxLayout(this);
+    auto *outerLayout = new QVBoxLayout(this);
+    outerLayout->setContentsMargins(0, 0, 0, 0);
+    outerLayout->setSpacing(0);
+
+    auto *scroll = new QScrollArea(this);
+    scroll->setObjectName(QStringLiteral("module-tree-scroll"));
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setMinimumSize(80, 80);
+    scroll->setStyleSheet(QStringLiteral("QScrollArea { background: transparent; border: none; }"));
+    scroll->viewport()->setAutoFillBackground(false);
+    outerLayout->addWidget(scroll);
+
+    auto *content = new QWidget(scroll);
+    content->setAutoFillBackground(false);
+    auto *layout = new QVBoxLayout(content);
     layout->setContentsMargins(6, 6, 6, 6);
     layout->setSpacing(4);
 
-    auto *toolbar = new QHBoxLayout();
-    toolbar->setSpacing(4);
-    refresh_ = new QToolButton(this);
+    auto *toolbar = new vedit::common::FlowLayout(nullptr, 0, 4, 4);
+    refresh_ = new QToolButton(content);
     refresh_->setObjectName(QStringLiteral("module-tree-refresh"));
     refresh_->setText(QCoreApplication::translate("VEdit", "Refresh"));
     refresh_->setToolTip(
@@ -144,7 +159,7 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
     // AC M1.4: the ONE way to stop a run. A 20k-project elaboration can take
     // minutes; before this the only exit was releasing the handle, which left
     // `slang` running.
-    cancel_ = new QToolButton(this);
+    cancel_ = new QToolButton(content);
     cancel_->setObjectName(QStringLiteral("module-tree-cancel"));
     cancel_->setText(QCoreApplication::translate("VEdit", "Cancel"));
     cancel_->setToolTip(
@@ -155,17 +170,20 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
     // uninstantiated module is a root); the list holds the detected candidates;
     // typing a name the list does not know is allowed (slang reports the name
     // back if it cannot elaborate it). Clearing the text returns to Auto.
-    auto *topLabel = new QLabel(QCoreApplication::translate("VEdit", "Top:"), this);
+    auto *topLabel = new QLabel(QCoreApplication::translate("VEdit", "Top:"), content);
     topLabel->setObjectName(QStringLiteral("module-tree-top-label"));
     toolbar->addWidget(topLabel);
-    top_ = new QComboBox(this);
+    top_ = new QComboBox(content);
     top_->setObjectName(QStringLiteral("module-tree-top"));
     top_->setEditable(true);
     top_->setInsertPolicy(QComboBox::NoInsert);
+    top_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    top_->setMinimumContentsLength(6);
+    top_->setMinimumWidth(70);
     top_->addItem(QCoreApplication::translate("VEdit", "Auto"), QString());
     top_->setToolTip(QCoreApplication::translate(
         "VEdit", "Top module for the module tree and the lint scope (empty = Auto)"));
-    toolbar->addWidget(top_, 1);
+    toolbar->addWidget(top_);
     // AC M1.3: a top is committed by an EXPLICIT gesture only - choosing an entry
     // or pressing Enter. The old `editingFinished` also fired on focus loss, so
     // clicking anywhere else started a whole-project catalog nobody asked for
@@ -175,14 +193,15 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
         QObject::connect(top_->lineEdit(), &QLineEdit::returnPressed, this,
                          [this]() { emitTopChoice(); });
     }
-    filter_ = new QLineEdit(this);
+    filter_ = new QLineEdit(content);
     filter_->setObjectName(QStringLiteral("module-tree-filter"));
     filter_->setPlaceholderText(QCoreApplication::translate("VEdit", "Filter modules…"));
     filter_->setClearButtonEnabled(true);
-    toolbar->addWidget(filter_, 1);
+    filter_->setMinimumWidth(80);
+    toolbar->addWidget(filter_);
     layout->addLayout(toolbar);
 
-    tree_ = new QTreeWidget(this);
+    tree_ = new QTreeWidget(content);
     tree_->setObjectName(QStringLiteral("module-tree"));
     tree_->setColumnCount(3);
     tree_->setHeaderLabels({QCoreApplication::translate("VEdit", "Module"),
@@ -197,27 +216,28 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
     tree_->setColumnWidth(1, 110);
     tree_->setColumnWidth(2, 130);
     tree_->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
-    // R1-d (batch-20261119): the table keeps SIX visible rows even under a long
-    // warning. A minimum on the tree alone is short by its chrome: the viewport
-    // is the tree minus the header and the frame, so both are charged here
-    // explicitly (plus half a line of style slack).
+    // Keep the tree readable without imposing a tall window floor at >=1.25x UI
+    // scaling; summary/status are fixed-height scrollers so normal heights keep
+    // well over 6 visible rows.
     const int rowHeight = tree_->fontMetrics().height();
     const int chrome = tree_->header()->sizeHint().height() + 2 * tree_->frameWidth();
-    tree_->setMinimumHeight(rowHeight * 6 + chrome + rowHeight / 2);
+    tree_->setMinimumSize(60, rowHeight * 2 + chrome);
     layout->addWidget(tree_, 1);
 
-    summary_ = new QScrollArea(this);
+    summary_ = new QScrollArea(content);
     summary_->setObjectName(QStringLiteral("module-tree-summary"));
     auto *summaryBody = new QLabel();
     summaryBody->setObjectName(QStringLiteral("module-tree-summary-text"));
     configureScrollableBody(summary_, summaryBody);
     layout->addWidget(summary_);
-    status_ = new QScrollArea(this);
+    status_ = new QScrollArea(content);
     status_->setObjectName(QStringLiteral("module-tree-status"));
     auto *statusBody = new QLabel();
     statusBody->setObjectName(QStringLiteral("module-tree-status-text"));
     configureScrollableBody(status_, statusBody);
     layout->addWidget(status_);
+
+    scroll->setWidget(content);
 
     QObject::connect(refresh_, &QToolButton::clicked, this, [this]() {
         if (refreshHandler_ != nullptr) {

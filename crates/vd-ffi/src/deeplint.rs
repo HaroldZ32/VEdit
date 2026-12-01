@@ -540,6 +540,35 @@ pub unsafe extern "C" fn vd_lint_batch_command_line(
     options: *const VdLintBatchOptions,
     file: *const c_char,
 ) -> *mut c_char {
+    // SAFETY: forwards the existing command-line inputs unchanged.
+    unsafe { lint_batch_command_line_impl(options, file, ptr::null(), ptr::null()) }
+}
+
+/// [`vd_lint_batch_command_line`] plus project library files (`-v`) and
+/// library search directories (`-y`).
+///
+/// # Safety
+///
+/// Same contract as [`vd_lint_batch_command_line`]; `lib_files` and `lib_dirs`
+/// must be null or satisfy the string-list contract for the duration of the
+/// call.
+#[no_mangle]
+pub unsafe extern "C" fn vd_lint_batch_command_line_v2(
+    options: *const VdLintBatchOptions,
+    file: *const c_char,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> *mut c_char {
+    // SAFETY: pointer contracts match lint_batch_command_line_impl's.
+    unsafe { lint_batch_command_line_impl(options, file, lib_files, lib_dirs) }
+}
+
+unsafe fn lint_batch_command_line_impl(
+    options: *const VdLintBatchOptions,
+    file: *const c_char,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> *mut c_char {
     if options.is_null() {
         return ptr::null_mut();
     }
@@ -564,6 +593,18 @@ pub unsafe extern "C" fn vd_lint_batch_command_line(
         Ok(built) => built,
         Err(_) => return ptr::null_mut(),
     };
+    if !lib_files.is_null() {
+        let Ok(paths) = (unsafe { read_string_list(lib_files) }) else {
+            return ptr::null_mut();
+        };
+        engine_options.lib_files = paths.into_iter().map(PathBuf::from).collect();
+    }
+    if !lib_dirs.is_null() {
+        let Ok(paths) = (unsafe { read_string_list(lib_dirs) }) else {
+            return ptr::null_mut();
+        };
+        engine_options.lib_dirs = paths.into_iter().map(PathBuf::from).collect();
+    }
     // SAFETY: same contract.
     if unsafe { apply_lint_knobs(&mut engine_options, &options) }.is_err() {
         return ptr::null_mut();
@@ -746,6 +787,37 @@ pub unsafe extern "C" fn vd_deeplint_batch_start(
     files: *const VdStringList,
     options: *const VdLintBatchOptions,
 ) -> u64 {
+    // SAFETY: forwards the existing batch inputs unchanged.
+    unsafe { batch_start_impl(service, files, options, ptr::null(), ptr::null()) }
+}
+
+/// [`vd_deeplint_batch_start`] plus project library files (`-v`) and library
+/// search directories (`-y`), kept separate from primary `files`.
+///
+/// # Safety
+///
+/// Same contract as [`vd_deeplint_batch_start`]; `lib_files` and `lib_dirs`
+/// must be null or satisfy the string-list contract for the duration of the
+/// call.
+#[no_mangle]
+pub unsafe extern "C" fn vd_deeplint_batch_start_v2(
+    service: *mut VdService,
+    files: *const VdStringList,
+    options: *const VdLintBatchOptions,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> u64 {
+    // SAFETY: pointer contracts match batch_start_impl's.
+    unsafe { batch_start_impl(service, files, options, lib_files, lib_dirs) }
+}
+
+unsafe fn batch_start_impl(
+    service: *mut VdService,
+    files: *const VdStringList,
+    options: *const VdLintBatchOptions,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> u64 {
     let Some(state) = service_state(service) else {
         return 0;
     };
@@ -797,6 +869,28 @@ pub unsafe extern "C" fn vd_deeplint_batch_start(
             return 0;
         }
     };
+    if !lib_files.is_null() {
+        match unsafe { read_string_list(lib_files) } {
+            Ok(paths) => {
+                engine_options.lib_files = paths.into_iter().map(PathBuf::from).collect();
+            }
+            Err(message) => {
+                state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
+                return 0;
+            }
+        }
+    }
+    if !lib_dirs.is_null() {
+        match unsafe { read_string_list(lib_dirs) } {
+            Ok(paths) => {
+                engine_options.lib_dirs = paths.into_iter().map(PathBuf::from).collect();
+            }
+            Err(message) => {
+                state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
+                return 0;
+            }
+        }
+    }
     if options.timeout_ms > 0 {
         engine_options.timeout = std::time::Duration::from_millis(options.timeout_ms);
     }
@@ -1207,7 +1301,26 @@ pub unsafe extern "C" fn vd_hier_start(
     options: *const VdHierOptions,
 ) -> u64 {
     // SAFETY: forwards the existing hierarchy inputs unchanged.
-    unsafe { start_hierarchy(service, files, options, None) }
+    unsafe { start_hierarchy(service, files, options, None, ptr::null(), ptr::null()) }
+}
+
+/// [`vd_hier_start`] plus project library files (`-v`) and library search
+/// directories (`-y`).
+///
+/// # Safety
+///
+/// Same pointer contracts as [`vd_hier_start`]; `lib_files` and `lib_dirs` must
+/// be null or satisfy the string-list contract for the duration of the call.
+#[no_mangle]
+pub unsafe extern "C" fn vd_hier_start_v2(
+    service: *mut VdService,
+    files: *const VdStringList,
+    options: *const VdHierOptions,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> u64 {
+    // SAFETY: pointer contracts match start_hierarchy's.
+    unsafe { start_hierarchy(service, files, options, None, lib_files, lib_dirs) }
 }
 
 /// Start a cached signal trace index in the absolute project directory.
@@ -1222,6 +1335,27 @@ pub unsafe extern "C" fn vd_hier_trace_start(
     options: *const VdHierOptions,
     root: *const c_char,
 ) -> u64 {
+    // SAFETY: forwards the existing trace inputs unchanged.
+    unsafe { vd_hier_trace_start_v2(service, files, options, root, ptr::null(), ptr::null()) }
+}
+
+/// [`vd_hier_trace_start`] plus project library files (`-v`) and library search
+/// directories (`-y`).
+///
+/// # Safety
+///
+/// Same pointer contracts as [`vd_hier_trace_start`]; `lib_files` and `lib_dirs`
+/// must be null or satisfy the string-list contract for the duration of the
+/// call.
+#[no_mangle]
+pub unsafe extern "C" fn vd_hier_trace_start_v2(
+    service: *mut VdService,
+    files: *const VdStringList,
+    options: *const VdHierOptions,
+    root: *const c_char,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> u64 {
     // SAFETY: root is null or a readable C string per the caller contract.
     let Some(root) = (unsafe { c_str(root) })
         .map(PathBuf::from)
@@ -1229,8 +1363,8 @@ pub unsafe extern "C" fn vd_hier_trace_start(
     else {
         return 0;
     };
-    // SAFETY: forwards the existing hierarchy inputs unchanged.
-    unsafe { start_hierarchy(service, files, options, Some(root)) }
+    // SAFETY: pointer contracts match start_hierarchy's.
+    unsafe { start_hierarchy(service, files, options, Some(root), lib_files, lib_dirs) }
 }
 
 unsafe fn start_hierarchy(
@@ -1238,6 +1372,8 @@ unsafe fn start_hierarchy(
     files: *const VdStringList,
     options: *const VdHierOptions,
     root: Option<PathBuf>,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
 ) -> u64 {
     let Some(state) = service_state(service) else {
         return 0;
@@ -1267,13 +1403,35 @@ unsafe fn start_hierarchy(
         return 0;
     }
     // SAFETY: the option pointers are null or valid strings per the contract.
-    let hierarchy = match unsafe { build_hierarchy_options(&options) } {
+    let mut hierarchy = match unsafe { build_hierarchy_options(&options) } {
         Ok(built) => built,
         Err(message) => {
             state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
             return 0;
         }
     };
+    if !lib_files.is_null() {
+        match unsafe { read_string_list(lib_files) } {
+            Ok(paths) => {
+                hierarchy.lib_files = paths.into_iter().map(PathBuf::from).collect();
+            }
+            Err(message) => {
+                state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
+                return 0;
+            }
+        }
+    }
+    if !lib_dirs.is_null() {
+        match unsafe { read_string_list(lib_dirs) } {
+            Ok(paths) => {
+                hierarchy.lib_dirs = paths.into_iter().map(PathBuf::from).collect();
+            }
+            Err(message) => {
+                state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
+                return 0;
+            }
+        }
+    }
     if root.is_some() && file_set.len() > 2000 {
         state.record_error(VdError::new(
             VD_ERR_INVALID_ARGUMENT,
