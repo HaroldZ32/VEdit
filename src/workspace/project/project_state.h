@@ -89,6 +89,8 @@ struct ProjectState {
     QMap<QString, ProjectInputs> inputsByRoot;
     QStringList includeDirs;    // EFFECTIVE `-I` paths of the last expansion
     QStringList defines;        // EFFECTIVE `-D` defines of the last expansion
+    QStringList libFiles;       // EFFECTIVE `-v` library files of the last expansion
+    QStringList libDirs;        // EFFECTIVE `-y` library dirs of the last expansion
     QStringList diagnostics;    // `.f`/scan/service problems, phrased for the UI
     QString capturedAt;         // ISO-8601 UTC of the last live expansion
     /// G1-e (batch-20261119, review): the `fnv1a64:` hash of the authored inputs

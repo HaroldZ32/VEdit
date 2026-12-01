@@ -55,8 +55,8 @@ void TerminalPanel::buildUi()
 
     shellLabel_ = new QLabel(header);
     shellLabel_->setObjectName(QStringLiteral("terminal-shell"));
-    headerLayout->addWidget(shellLabel_);
-    headerLayout->addStretch(1);
+    shellLabel_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    headerLayout->addWidget(shellLabel_, 1);
 
     const auto addButton = [&headerLayout, header](const QString &text, const QString &name,
                                                    const QString &tooltip) {
@@ -81,6 +81,7 @@ void TerminalPanel::buildUi()
     banner_ = new QLabel(this);
     banner_->setObjectName(QStringLiteral("terminal-exit-banner"));
     banner_->setWordWrap(true);
+    banner_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     banner_->setVisible(false);
     banner_->setStyleSheet(QStringLiteral(
         "background: #5a2b2b; color: #f2dede; padding: 3px 8px;"));
@@ -91,6 +92,7 @@ void TerminalPanel::buildUi()
 
     statusLabel_ = new QLabel(this);
     statusLabel_->setObjectName(QStringLiteral("terminal-status"));
+    statusLabel_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     statusLabel_->setContentsMargins(8, 2, 8, 2);
     layout->addWidget(statusLabel_);
 

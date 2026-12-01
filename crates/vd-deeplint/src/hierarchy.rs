@@ -74,6 +74,10 @@ pub struct HierarchyOptions {
     pub include_dirs: Vec<PathBuf>,
     /// Project defines (`-D`).
     pub defines: Vec<String>,
+    /// Project library files (`-v`).
+    pub lib_files: Vec<PathBuf>,
+    /// Project library search directories (`-y`).
+    pub lib_dirs: Vec<PathBuf>,
     /// Wall-clock budget for the run.
     pub timeout: Duration,
     /// Raw AST JSON limit for the legacy hierarchy report. Editor navigation
@@ -92,6 +96,8 @@ impl Default for HierarchyOptions {
             top: None,
             include_dirs: Vec::new(),
             defines: Vec::new(),
+            lib_files: Vec::new(),
+            lib_dirs: Vec::new(),
             timeout: DEFAULT_TIMEOUT,
             max_json_bytes: DEFAULT_MAX_JSON_BYTES,
             max_files: DEFAULT_MAX_FILES,
@@ -412,8 +418,19 @@ fn elaborate_impl(
             argv.push(value);
         }
     }
+    if !options.lib_files.is_empty() {
+        argv.push(std::ffi::OsString::from("--allow-lib-module-redef"));
+    }
     for file in files {
         argv.push(file.as_os_str().to_os_string());
+    }
+    for lib_file in &options.lib_files {
+        argv.push(std::ffi::OsString::from("-v"));
+        argv.push(lib_file.as_os_str().to_os_string());
+    }
+    for lib_dir in &options.lib_dirs {
+        argv.push(std::ffi::OsString::from("-y"));
+        argv.push(lib_dir.as_os_str().to_os_string());
     }
 
     // The ONE whole-set invocation: the same runner the project lint pass uses,

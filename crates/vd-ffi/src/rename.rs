@@ -215,6 +215,10 @@ struct IndexRequest {
     include_dirs: Vec<String>,
     /// `-D` defines in `NAME` / `NAME=VALUE` form (T72).
     defines: Vec<String>,
+    /// `-v` library files.
+    lib_files: Vec<String>,
+    /// `-y` library search directories.
+    lib_dirs: Vec<String>,
     timeout_ms: u64,
 }
 
@@ -235,6 +239,10 @@ struct RenameRequest {
     include_dirs: Vec<String>,
     /// `-D` defines in `NAME` / `NAME=VALUE` form (T72).
     defines: Vec<String>,
+    /// `-v` library files.
+    lib_files: Vec<String>,
+    /// `-y` library search directories.
+    lib_dirs: Vec<String>,
     timeout_ms: u64,
 }
 
@@ -290,6 +298,8 @@ fn engine_project(
     files: &[String],
     include_dirs: &[String],
     defines: &[String],
+    lib_files: &[String],
+    lib_dirs: &[String],
     timeout_ms: u64,
 ) -> Result<vd_deeplint::RenameProject, VdError> {
     if files.is_empty() {
@@ -305,6 +315,8 @@ fn engine_project(
     // a project that includes a header from `inc/` can be indexed and renamed.
     project.include_dirs = include_dirs.iter().map(std::path::PathBuf::from).collect();
     project.defines = defines.to_vec();
+    project.lib_files = lib_files.iter().map(std::path::PathBuf::from).collect();
+    project.lib_dirs = lib_dirs.iter().map(std::path::PathBuf::from).collect();
     if timeout_ms > 0 {
         project.timeout = std::time::Duration::from_millis(timeout_ms);
     }
@@ -318,6 +330,8 @@ fn index(request: &IndexRequest, slot: &Slot<RenameIndexData>) -> Result<RenameI
         &request.files,
         &request.include_dirs,
         &request.defines,
+        &request.lib_files,
+        &request.lib_dirs,
         request.timeout_ms,
     )?;
     if slot.is_cancelled() {
@@ -343,6 +357,8 @@ fn plan(request: &RenameRequest, slot: &Slot<RenamePlanData>) -> Result<RenamePl
         &request.files,
         &request.include_dirs,
         &request.defines,
+        &request.lib_files,
+        &request.lib_dirs,
         request.timeout_ms,
     )?;
     if slot.is_cancelled() {
@@ -410,6 +426,8 @@ fn apply(
         &request.files,
         &request.include_dirs,
         &request.defines,
+        &request.lib_files,
+        &request.lib_dirs,
         request.timeout_ms,
     )?;
     let index = vd_deeplint::rename_index(&project).map_err(engine_error)?;
@@ -593,18 +611,44 @@ pub unsafe extern "C" fn vd_rename_index_start(
     files: *const VdStringList,
     options: *const VdRenameOptions,
 ) -> u64 {
+    // SAFETY: forwards the existing index inputs unchanged.
+    unsafe { vd_rename_index_start_v2(service, root, files, options, ptr::null(), ptr::null()) }
+}
+
+/// [`vd_rename_index_start`] plus project library files (`-v`) and library
+/// search directories (`-y`).
+///
+/// # Safety
+///
+/// Same contract as [`vd_rename_index_start`]; `lib_files` and `lib_dirs` must
+/// be null or satisfy the string-list contract for the duration of the call.
+#[no_mangle]
+pub unsafe extern "C" fn vd_rename_index_start_v2(
+    service: *mut VdService,
+    root: *const c_char,
+    files: *const VdStringList,
+    options: *const VdRenameOptions,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> u64 {
     let Some(state) = service_state(service) else {
         return 0;
     };
     // SAFETY: each helper states its own contract.
     let request = match unsafe {
         read_targets(root, files).and_then(|(root, files)| {
-            read_options(options).map(|options| IndexRequest {
-                root,
-                files,
-                include_dirs: options.include_dirs,
-                defines: options.defines,
-                timeout_ms: options.timeout_ms,
+            read_options(options).and_then(|options| {
+                let lib_files = crate::deeplint::read_string_list(lib_files)?;
+                let lib_dirs = crate::deeplint::read_string_list(lib_dirs)?;
+                Ok(IndexRequest {
+                    root,
+                    files,
+                    include_dirs: options.include_dirs,
+                    defines: options.defines,
+                    lib_files,
+                    lib_dirs,
+                    timeout_ms: options.timeout_ms,
+                })
             })
         })
     } {
@@ -674,6 +718,40 @@ pub unsafe extern "C" fn vd_rename_plan_start(
     to: *const c_char,
     options: *const VdRenameOptions,
 ) -> u64 {
+    // SAFETY: forwards the existing plan inputs unchanged.
+    unsafe {
+        vd_rename_plan_start_v2(
+            service,
+            root,
+            files,
+            from,
+            to,
+            options,
+            ptr::null(),
+            ptr::null(),
+        )
+    }
+}
+
+/// [`vd_rename_plan_start`] plus project library files (`-v`) and library
+/// search directories (`-y`).
+///
+/// # Safety
+///
+/// Same contract as [`vd_rename_plan_start`]; `lib_files` and `lib_dirs` must
+/// be null or satisfy the string-list contract for the duration of the call.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn vd_rename_plan_start_v2(
+    service: *mut VdService,
+    root: *const c_char,
+    files: *const VdStringList,
+    from: *const c_char,
+    to: *const c_char,
+    options: *const VdRenameOptions,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> u64 {
     let Some(state) = service_state(service) else {
         return 0;
     };
@@ -681,16 +759,22 @@ pub unsafe extern "C" fn vd_rename_plan_start(
     let request = match unsafe {
         read_targets(root, files).and_then(|(root, files)| {
             read_identifiers(from, to).and_then(|(from, to)| {
-                read_options(options).map(|options| RenameRequest {
-                    root,
-                    files,
-                    from,
-                    to,
-                    dry_run: options.dry_run,
-                    max_entries_per_file: options.max_entries_per_file,
-                    include_dirs: options.include_dirs,
-                    defines: options.defines,
-                    timeout_ms: options.timeout_ms,
+                read_options(options).and_then(|options| {
+                    let lib_files = crate::deeplint::read_string_list(lib_files)?;
+                    let lib_dirs = crate::deeplint::read_string_list(lib_dirs)?;
+                    Ok(RenameRequest {
+                        root,
+                        files,
+                        from,
+                        to,
+                        dry_run: options.dry_run,
+                        max_entries_per_file: options.max_entries_per_file,
+                        include_dirs: options.include_dirs,
+                        defines: options.defines,
+                        lib_files,
+                        lib_dirs,
+                        timeout_ms: options.timeout_ms,
+                    })
                 })
             })
         })
@@ -761,6 +845,25 @@ pub unsafe extern "C" fn vd_rename_apply_start(
     plan: *const VdRenamePlan,
     options: *const VdRenameOptions,
 ) -> u64 {
+    // SAFETY: forwards the existing apply inputs unchanged.
+    unsafe { vd_rename_apply_start_v2(service, plan, options, ptr::null(), ptr::null()) }
+}
+
+/// [`vd_rename_apply_start`] plus project library files (`-v`) and library
+/// search directories (`-y`).
+///
+/// # Safety
+///
+/// Same contract as [`vd_rename_apply_start`]; `lib_files` and `lib_dirs` must
+/// be null or satisfy the string-list contract for the duration of the call.
+#[no_mangle]
+pub unsafe extern "C" fn vd_rename_apply_start_v2(
+    service: *mut VdService,
+    plan: *const VdRenamePlan,
+    options: *const VdRenameOptions,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> u64 {
     let Some(state) = service_state(service) else {
         return 0;
     };
@@ -800,6 +903,17 @@ pub unsafe extern "C" fn vd_rename_apply_start(
             return 0;
         }
     };
+    // SAFETY: `lib_files` and `lib_dirs` are null or readable lists.
+    let (lib_files, lib_dirs) = match unsafe {
+        crate::deeplint::read_string_list(lib_files)
+            .and_then(|files| crate::deeplint::read_string_list(lib_dirs).map(|dirs| (files, dirs)))
+    } {
+        Ok(pair) => pair,
+        Err(message) => {
+            state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
+            return 0;
+        }
+    };
     let mut files: Vec<String> = Vec::with_capacity(plan.count);
     // SAFETY: `items` points to `count` entries per the plan's contract.
     let entries = unsafe { std::slice::from_raw_parts(plan.items, plan.count) };
@@ -825,6 +939,8 @@ pub unsafe extern "C" fn vd_rename_apply_start(
         // the plan used; the caller passes the current expansion's lists.
         include_dirs: options.include_dirs,
         defines: options.defines,
+        lib_files,
+        lib_dirs,
         timeout_ms: options.timeout_ms,
     };
     APPLY_JOBS.start(LANE_RENAME, request.timeout_ms, move |slot| {

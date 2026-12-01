@@ -40,6 +40,8 @@ struct PublishedFileSet {
     QStringList includeDirs;
     QStringList defines;
     QStringList defineOverrides;
+    QStringList libFiles;
+    QStringList libDirs;
 };
 
 // The directory this lane persists into: the shell's own state directory, so a
@@ -116,6 +118,8 @@ void installProject(vedit::app::ApplicationShell &shell, const IntegrationOption
         next.files = model->files();
         next.includeDirs = model->includeDirs();
         next.defines = model->defines();
+        next.libFiles = model->libFiles();
+        next.libDirs = model->libDirs();
         if (next.hasFilelist) {
             next.defineOverrides = next.pending && next.root == published->root
                 ? published->defineOverrides : model->projectDefines();
@@ -134,7 +138,9 @@ void installProject(vedit::app::ApplicationShell &shell, const IntegrationOption
         const bool answerChanged = next.files != published->files
             || next.includeDirs != published->includeDirs
             || next.defines != published->defines
-            || next.defineOverrides != published->defineOverrides;
+            || next.defineOverrides != published->defineOverrides
+            || next.libFiles != published->libFiles
+            || next.libDirs != published->libDirs;
         const bool membershipChanged = next.hasFilelist != published->hasFilelist;
         const bool failureChanged = next.error != published->error;
         const quint64 revision = published->revision
@@ -148,6 +154,8 @@ void installProject(vedit::app::ApplicationShell &shell, const IntegrationOption
         shell.setProperty("vedit.project.includeDirs", published->includeDirs);
         shell.setProperty("vedit.project.defines", published->defines);
         shell.setProperty("vedit.project.defineOverrides", published->defineOverrides);
+        shell.setProperty("vedit.project.libFiles", published->libFiles);
+        shell.setProperty("vedit.project.libDirs", published->libDirs);
         shell.setProperty("vedit.project.hasFilelist", published->hasFilelist);
         shell.setProperty("vedit.project.filesPending", published->pending);
         shell.setProperty("vedit.project.filesError", published->error);

@@ -1405,6 +1405,26 @@ Diagnostics: %5</source>
         <translation>双击文件即可打开（AC-7.4）</translation>
     </message>
     <message>
+        <location filename="../src/workspace/project/project_panel.cpp" line="325"/>
+        <source>Library files (-v) (0)</source>
+        <translation>库文件 (-v)（0）</translation>
+    </message>
+    <message>
+        <location filename="../src/workspace/project/project_panel.cpp" line="332"/>
+        <source>Library files (-v) resolved on demand; double-click to open</source>
+        <translation>按需解析的库文件 (-v)；双击即可打开</translation>
+    </message>
+    <message>
+        <location filename="../src/workspace/project/project_panel.cpp" line="335"/>
+        <source>Library dirs (-y) (0)</source>
+        <translation>库搜索目录 (-y)（0）</translation>
+    </message>
+    <message>
+        <location filename="../src/workspace/project/project_panel.cpp" line="342"/>
+        <source>Library search directories (-y) searched for unresolved modules</source>
+        <translation>用于按需查找未解析模块的库搜索目录 (-y)</translation>
+    </message>
+    <message>
         <location filename="../src/workspace/project/project_panel.cpp" line="260"/>
         <source>Include dirs (-I) (0)</source>
         <translation>包含目录 (-I)（0）</translation>
@@ -1541,6 +1561,16 @@ Diagnostics: %5</source>
         <location filename="../src/workspace/project/project_panel.cpp" line="678"/>
         <source>Files (%1)</source>
         <translation>文件（%1）</translation>
+    </message>
+    <message>
+        <location filename="../src/workspace/project/project_panel.cpp" line="1055"/>
+        <source>Library files (-v) (%1)</source>
+        <translation>库文件 (-v)（%1）</translation>
+    </message>
+    <message>
+        <location filename="../src/workspace/project/project_panel.cpp" line="1068"/>
+        <source>Library dirs (-y) (%1)</source>
+        <translation>库搜索目录 (-y)（%1）</translation>
     </message>
     <message>
         <location filename="../src/workspace/project/project_panel.cpp" line="687"/>

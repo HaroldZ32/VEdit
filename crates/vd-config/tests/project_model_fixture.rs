@@ -168,6 +168,11 @@ fn the_repository_fixture_expands_to_the_checked_in_expectations() -> Result<()>
         "the duplicate warning must name a line"
     );
 
+    // CONTRACT CHANGE (filelist -v/-y support): `-y rtl/lib` in `project.f` is
+    // now parsed as a library search directory rather than skipped as an unknown
+    // simulator token (`+libext+.v+.sv` remains unknown). Since `rtl/lib` does
+    // not exist in the fixture, it emits `FilelistMissing` on `project.f:22`
+    // while keeping the entry in `loaded.project.lib_dirs` (and never in `files`).
     let unknown: Vec<_> = loaded
         .warnings
         .iter()
@@ -175,29 +180,48 @@ fn the_repository_fixture_expands_to_the_checked_in_expectations() -> Result<()>
         .collect();
     assert_eq!(
         unknown.len(),
-        2,
-        "the fixture has two simulator-only tokens"
+        1,
+        "only +libext+.v+.sv remains a simulator-only unknown token: {unknown:?}"
     );
-    for token in ["+libext+.v+.sv", "-y"] {
-        let found = unknown
-            .iter()
-            .find(|warning| warning.message.contains(token));
-        let Some(found) = found else {
-            bail!("no warning quotes the skipped token `{token}`");
-        };
-        assert!(
-            found
-                .file
-                .as_deref()
-                .is_some_and(|file| file.ends_with("project.f")),
-            "the unknown-token warning must name project.f, got {:?}",
-            found.file
-        );
-        assert!(
-            found.line.is_some(),
-            "the unknown-token warning must name a line"
-        );
-    }
+    let found = &unknown[0];
+    assert!(
+        found.message.contains("+libext+.v+.sv"),
+        "expected +libext+.v+.sv warning, got {:?}",
+        found.message
+    );
+    assert!(
+        found
+            .file
+            .as_deref()
+            .is_some_and(|file| file.ends_with("project.f")),
+        "the unknown-token warning must name project.f, got {:?}",
+        found.file
+    );
+    assert!(
+        found.line.is_some(),
+        "the unknown-token warning must name a line"
+    );
+
+    let lib_dirs: Vec<String> = loaded
+        .project
+        .lib_dirs
+        .iter()
+        .map(|dir| relative(dir, &root))
+        .collect();
+    assert_eq!(lib_dirs, vec!["rtl/lib"]);
+    assert!(
+        loaded.warnings.iter().any(|warning| {
+            warning.code == WarningCode::FilelistMissing
+                && warning
+                    .file
+                    .as_deref()
+                    .is_some_and(|file| file.ends_with("project.f"))
+                && warning.line == Some(22)
+                && warning.message.contains("rtl/lib")
+        }),
+        "missing -y directory must be reported at project.f:22: {:?}",
+        loaded.warnings
+    );
 
     Ok(())
 }

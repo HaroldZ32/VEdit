@@ -1284,6 +1284,7 @@ int projectExpandPollIntervalMs()
 class ProjectFileSetPoller final : public QObject {
 public:
     using ReadyCallback = std::function<void(const QStringList &, const QStringList &,
+                                             const QStringList &, const QStringList &,
                                              const QStringList &, const QStringList &)>;
 
     ProjectFileSetPoller(QObject *parent,
@@ -1481,7 +1482,8 @@ private:
                 // must be able to tell "this project has no file set" from "the
                 // property was never set at all".
                 if (ready_) {
-                    ready_(QStringList{}, QStringList{}, QStringList{}, QStringList{});
+                    ready_(QStringList{}, QStringList{}, QStringList{}, QStringList{},
+                           QStringList{}, QStringList{});
                 } else {
                     controller_->setFileSet(QStringList{});
                 }
@@ -1504,14 +1506,18 @@ private:
             shell_->property("vedit.project.includeDirs").toStringList();
         const QStringList defines = shell_->property("vedit.project.defines").toStringList();
         const QStringList defineOverrides = shell_->property("vedit.project.defineOverrides").toStringList();
+        const QStringList libFiles = shell_->property("vedit.project.libFiles").toStringList();
+        const QStringList libDirs = shell_->property("vedit.project.libDirs").toStringList();
         publishedRevision_ = revision;
         publishedValid_ = true;
         files_ = files;
         includeDirs_ = includeDirs;
         defines_ = defines;
+        libFiles_ = libFiles;
+        libDirs_ = libDirs;
         publishState(QStringLiteral("ready"));
         if (ready_) {
-            ready_(files_, includeDirs_, defines_, defineOverrides);
+            ready_(files_, includeDirs_, defines_, defineOverrides, libFiles_, libDirs_);
         } else {
             controller_->setFileSet(files);
         }
@@ -1535,10 +1541,12 @@ private:
             files_.clear();
             includeDirs_.clear();
             defines_.clear();
+            libFiles_.clear();
+            libDirs_.clear();
             startedAtMs_ = 0;
             lastJob_ = 0;
             if (ready_) {
-                ready_(files_, includeDirs_, defines_, QStringList{});
+                ready_(files_, includeDirs_, defines_, QStringList{}, libFiles_, libDirs_);
             } else if (controller_ != nullptr) {
                 controller_->setFileSet(files_);
             }
@@ -1686,6 +1694,18 @@ private:
                 defines.append(QString::fromUtf8(info.defines.items[index]));
             }
         }
+        QStringList libFiles;
+        for (size_t index = 0; index < info.lib_files.count; ++index) {
+            if (info.lib_files.items[index] != nullptr) {
+                libFiles.append(QString::fromUtf8(info.lib_files.items[index]));
+            }
+        }
+        QStringList libDirs;
+        for (size_t index = 0; index < info.lib_dirs.count; ++index) {
+            if (info.lib_dirs.items[index] != nullptr) {
+                libDirs.append(QString::fromUtf8(info.lib_dirs.items[index]));
+            }
+        }
         // UX batch 2 / U6: the project loader DISCOVERS the `.rules.verible_lint`
         // (`VdProjectInfo.rules_path`). It is the lint page's THIRD rules-
         // precedence level (hand-typed rules_config > tools.verible_rules >
@@ -1700,6 +1720,8 @@ private:
         files_ = files;
         includeDirs_ = includeDirs;
         defines_ = defines;
+        libFiles_ = libFiles;
+        libDirs_ = libDirs;
         // L2.2: the dock reads this map for its reason; `ready` also carries the
         // exact file count a large project finally produced.
         publishState(QStringLiteral("ready"));
@@ -1707,7 +1729,7 @@ private:
             // The sink owns the controller (it re-pins the request and starts the
             // ONE session for this file set). Calling setFileSet() here as well
             // reparsed twice per Open Folder - two LSP sessions for one root.
-            ready_(files_, includeDirs_, defines_, inputs_.projectDefines);
+            ready_(files_, includeDirs_, defines_, inputs_.projectDefines, libFiles_, libDirs_);
         } else {
             controller_->setFileSet(files);
         }
@@ -1745,6 +1767,8 @@ private:
     QStringList files_;
     QStringList includeDirs_;
     QStringList defines_;
+    QStringList libFiles_;
+    QStringList libDirs_;
     /// G1-a: the project lane's published revision this lane last adopted (and
     /// whether one was adopted at all). No job id: with a publisher there is no
     /// job of ours to name.
@@ -2048,7 +2072,8 @@ public:
     }
 
     void setProjectFiles(const QStringList &files, const QStringList &includeDirs,
-                         const QStringList &defines)
+                         const QStringList &defines, const QStringList &libFiles = {},
+                         const QStringList &libDirs = {})
     {
         // RM-11: membership is asked of the registry, never re-decided here.
         // The project expansion already answers positively (its own scan uses
@@ -2066,6 +2091,8 @@ public:
         projectFiles_ = members;
         projectIncludeDirs_ = includeDirs;
         projectDefines_ = defines;
+        projectLibFiles_ = libFiles;
+        projectLibDirs_ = libDirs;
     }
 
     /// Register the gated actions; `installDiagnostics` creates the commands so
@@ -3720,6 +3747,8 @@ public:
                                                             : projectIncludeDirs_;
         request.defines = projectDefines_.isEmpty() ? currentSettings_.defines
                                                     : projectDefines_;
+        request.libFiles = projectLibFiles_;
+        request.libDirs = projectLibDirs_;
         request.engine = static_cast<int>(state_.lintKind());
         request.slangPath = state_.toolchain().slang.path;
         request.veriblePath = state_.toolchain().veribleLint.path;
@@ -4025,6 +4054,8 @@ public:
         projectFiles_.clear();
         projectIncludeDirs_.clear();
         projectDefines_.clear();
+        projectLibFiles_.clear();
+        projectLibDirs_.clear();
 #if defined(VEDIT_DIAGNOSTICS_HAVE_LINT_OPTIONS)
         // U6: the old project's discovered rules file must not be used for the
         // new root; the new file-set poll publishes the new one when it lands.
@@ -4066,10 +4097,12 @@ public:
     /// restart, because `setProjectEnvironment()` stops the running server and the
     /// restart below is what brings it back with the new `-I`/`-D`.
     void adoptProjectFiles(const QStringList &files, const QStringList &includeDirs,
-                           const QStringList &defines, const QStringList &defineOverrides)
+                           const QStringList &defines, const QStringList &defineOverrides,
+                           const QStringList &libFiles = {}, const QStringList &libDirs = {})
     {
-        setProjectFiles(files, includeDirs, defines);
-        const bool envPinned = state_.setProjectEnvironment(includeDirs, defines, defineOverrides);
+        setProjectFiles(files, includeDirs, defines, libFiles, libDirs);
+        const bool envPinned =
+            state_.setProjectEnvironment(includeDirs, defines, defineOverrides, libFiles, libDirs);
         // Recompute both scopes from the new revision before starting a server.
         // The watcher starts it over open documents and their direct children;
         // the expanded project list supplies its separate symbol index.
@@ -4120,6 +4153,8 @@ public:
         environment.insert(QStringLiteral("root"), workspaceRoot_);
         environment.insert(QStringLiteral("includeDirs"), state_.projectIncludeDirs());
         environment.insert(QStringLiteral("defines"), state_.projectDefines());
+        environment.insert(QStringLiteral("libFiles"), state_.projectLibFiles());
+        environment.insert(QStringLiteral("libDirs"), state_.projectLibDirs());
         environment.insert(QStringLiteral("settingsPath"), settingsPath_);
         // `pinned` is the RESULT of pushing these values through the backend's
         // selectBackend/selectEngine seam - the call that writes the -I/-D the
@@ -4141,6 +4176,8 @@ public:
         // for it - the panel and the analysis expand the same inputs now.
         project.insert(QStringLiteral("includeDirs"), projectIncludeDirs_);
         project.insert(QStringLiteral("defines"), projectDefines_);
+        project.insert(QStringLiteral("libFiles"), projectLibFiles_);
+        project.insert(QStringLiteral("libDirs"), projectLibDirs_);
         // RM-11: what the last lint request excluded because this build has no
         // analyzer for that file type (a `.f` manifest, a note, a build script).
         project.insert(QStringLiteral("nonSourceSkipped"), controller_->projectPassNonSource());
@@ -4694,6 +4731,8 @@ private:
     QStringList projectFiles_;
     QStringList projectIncludeDirs_;
     QStringList projectDefines_;
+    QStringList projectLibFiles_;
+    QStringList projectLibDirs_;
     /// RM-9: bumps every time `vedit.diagnostics.projectFiles` changes, so the
     /// file tree re-reads the set only when it actually moved.
     quint64 projectSetRevision_ = 0;
@@ -4868,10 +4907,12 @@ void installDiagnostics(vedit::app::ApplicationShell &shell, const IntegrationOp
         return new ProjectFileSetPoller(
             &shell, &shell, controller, root, inputs,
             [wiring](const QStringList &files, const QStringList &includeDirs,
-                     const QStringList &defines, const QStringList &defineOverrides) {
+                     const QStringList &defines, const QStringList &defineOverrides,
+                     const QStringList &libFiles, const QStringList &libDirs) {
                 // The same sink the root-switch poller uses: one setFileSet per
                 // file set, not the sink's call plus the poller's second one.
-                wiring->adoptProjectFiles(files, includeDirs, defines, defineOverrides);
+                wiring->adoptProjectFiles(files, includeDirs, defines, defineOverrides,
+                                          libFiles, libDirs);
             });
     };
     auto *poller = makeProjectPoller(projectRoot);

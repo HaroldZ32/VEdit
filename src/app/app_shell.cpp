@@ -33,6 +33,7 @@
 #include <QDateTime>
 #include <QFileInfo>
 #include <QFrame>
+#include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -45,6 +46,7 @@
 #include <QPalette>
 #include <QPointer>
 #include <QPushButton>
+#include <QScreen>
 #include <QSizePolicy>
 #include <QStackedLayout>
 #include <QStandardPaths>
@@ -80,7 +82,16 @@ ApplicationShell::ApplicationShell(ShellOptions options, QWidget *parent)
     // objectName (`QMainWindow#veditMainWindow` is not used today, but the
     // contract names the object so a future selector has one anchor).
     setObjectName(QStringLiteral("veditMainWindow"));
-    resize(1280, 820);
+    QSize initialSize(1280, 820);
+    if (QGuiApplication::platformName() != QStringLiteral("offscreen")) {
+        if (const QScreen *screen = QGuiApplication::primaryScreen()) {
+            const QRect available = screen->availableGeometry();
+            if (available.isValid() && available.width() > 0 && available.height() > 0) {
+                initialSize = initialSize.boundedTo(available.size());
+            }
+        }
+    }
+    resize(initialSize);
 
     if (options_.stateDir.isEmpty()) {
         const QString base = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);

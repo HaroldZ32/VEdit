@@ -1,5 +1,6 @@
 #include "vcs_panel.h"
 
+#include "../../common/flow_layout.h"
 #include "vcs_capabilities.h"
 
 #include <QCheckBox>
@@ -50,6 +51,7 @@ QLabel *makeTitle(const QString &text, QWidget *parent, const char *objectName)
 {
     auto *label = new QLabel(text, parent);
     label->setObjectName(QString::fromLatin1(objectName));
+    label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     QFont font = label->font();
     font.setBold(true);
     label->setFont(font);
@@ -668,6 +670,7 @@ void VcsPanel::buildUi()
 
     header_ = new QLabel(stateBox);
     header_->setObjectName(QStringLiteral("vcs-header"));
+    header_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     QFont headerFont = header_->font();
     headerFont.setBold(true);
     header_->setFont(headerFont);
@@ -675,17 +678,20 @@ void VcsPanel::buildUi()
 
     loading_ = new QLabel(QCoreApplication::translate("VEdit", "Loading…"), stateBox);
     loading_->setObjectName(QStringLiteral("vcs-loading"));
+    loading_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     loading_->setVisible(false);
     stateLayout->addWidget(loading_);
 
     empty_ = new QLabel(stateBox);
     empty_->setObjectName(QStringLiteral("vcs-empty-state"));
     empty_->setWordWrap(true);
+    empty_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     stateLayout->addWidget(empty_);
 
     error_ = new QLabel(stateBox);
     error_->setObjectName(QStringLiteral("vcs-error"));
     error_->setWordWrap(true);
+    error_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     error_->setStyleSheet(QStringLiteral("color: #b00020;"));
     error_->setVisible(false);
     stateLayout->addWidget(error_);
@@ -697,6 +703,7 @@ void VcsPanel::buildUi()
     conflict_banner_ = new QLabel(this);
     conflict_banner_->setObjectName(QStringLiteral("vcs-conflict-banner"));
     conflict_banner_->setWordWrap(true);
+    conflict_banner_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     conflict_banner_->setStyleSheet(
         QStringLiteral("background: #fff3cd; color: #664d03; padding: 4px; border: 1px solid #ffe69c;"));
     conflict_banner_->setVisible(false);
@@ -717,6 +724,7 @@ void VcsPanel::buildUi()
     refs_->setObjectName(QStringLiteral("vcs-refs"));
     refs_->setHeaderHidden(true);
     refs_->setRootIsDecorated(true);
+    refs_->setMinimumSize(30, 30);
     refsLayout->addWidget(refs_, 1);
     splitter_->addWidget(refsColumn);
 
@@ -730,12 +738,14 @@ void VcsPanel::buildUi()
     changes_ = new QListWidget(changesColumn);
     changes_->setObjectName(QStringLiteral("vcs-changes"));
     changes_->setSelectionMode(QAbstractItemView::SingleSelection);
+    changes_->setMinimumSize(30, 30);
     changesLayout->addWidget(changes_, 3);
     staged_title_ = makeTitle(QCoreApplication::translate("VEdit", "Staged"), changesColumn, "vcs-staged-title");
     changesLayout->addWidget(staged_title_);
     staged_ = new QListWidget(changesColumn);
     staged_->setObjectName(QStringLiteral("vcs-staged"));
     staged_->setSelectionMode(QAbstractItemView::SingleSelection);
+    staged_->setMinimumSize(30, 30);
     changesLayout->addWidget(staged_, 2);
     splitter_->addWidget(changesColumn);
 
@@ -750,6 +760,7 @@ void VcsPanel::buildUi()
     diff_->setObjectName(QStringLiteral("vcs-diff"));
     diff_->setReadOnly(true);
     diff_->setFont(QFont(QStringLiteral("monospace")));
+    diff_->setMinimumSize(30, 30);
     diffLayout->addWidget(diff_, 1);
     splitter_->addWidget(diffColumn);
 
@@ -762,6 +773,7 @@ void VcsPanel::buildUi()
     message_ = new QLabel(this);
     message_->setObjectName(QStringLiteral("vcs-message"));
     message_->setWordWrap(true);
+    message_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     message_->setVisible(false);
     layout->addWidget(message_);
 
@@ -770,11 +782,11 @@ void VcsPanel::buildUi()
     capability_line_ = new QLabel(this);
     capability_line_->setObjectName(QStringLiteral("vcs-capability-line"));
     capability_line_->setWordWrap(true);
+    capability_line_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     capability_line_->setVisible(false);
     layout->addWidget(capability_line_);
 
-    auto *actions = new QHBoxLayout();
-    actions->setContentsMargins(0, 0, 0, 0);
+    auto *actions = new vedit::common::FlowLayout(nullptr, 0, 4, 4);
     refresh_button_ = new QPushButton(QCoreApplication::translate("VEdit", "Refresh"), this);
     refresh_button_->setObjectName(QStringLiteral("vcs-action-refresh"));
     refresh_button_->setToolTip(QCoreApplication::translate("VEdit", "Re-read the working tree now"));
@@ -855,13 +867,11 @@ void VcsPanel::buildUi()
         buildSvnMenu(menu, true);
         menu.exec(changes_->viewport()->mapToGlobal(pos));
     });
-    actions->addStretch(1);
     layout->addLayout(actions);
 
     // Batch 4a: remote synchronisation and ref operations get their own row so
     // the file operations above keep the same shape (and the same probes).
-    auto *remoteActions = new QHBoxLayout();
-    remoteActions->setContentsMargins(0, 0, 0, 0);
+    auto *remoteActions = new vedit::common::FlowLayout(nullptr, 0, 4, 4);
     fetch_button_ = new QPushButton(QCoreApplication::translate("VEdit", "Fetch"), this);
     fetch_button_->setObjectName(QStringLiteral("vcs-action-fetch"));
     fetch_button_->setToolTip(QCoreApplication::translate("VEdit", "Fetch from the configured remote"));
@@ -901,7 +911,6 @@ void VcsPanel::buildUi()
     remoteActions->addWidget(workspace_button_);
     remoteActions->addWidget(continue_button_);
     remoteActions->addWidget(abort_button_);
-    remoteActions->addStretch(1);
     layout->addLayout(remoteActions);
 
     connect(refresh_button_, &QPushButton::clicked, this, [this]() { manualRefresh(); });

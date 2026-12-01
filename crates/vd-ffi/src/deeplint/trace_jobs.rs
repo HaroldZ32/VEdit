@@ -44,7 +44,7 @@ struct Entry {
 }
 
 enum Work {
-    Build(Arc<Slot>, Request),
+    Build(Arc<Slot>, Box<Request>),
     Retire(u64, Arc<Slot>),
 }
 
@@ -119,7 +119,7 @@ impl TraceRunner {
     fn run(&self) {
         loop {
             match self.next() {
-                Work::Build(slot, request) => build(&slot, request),
+                Work::Build(slot, request) => build(&slot, *request),
                 Work::Retire(id, slot) => self.retire(id, &slot),
             }
         }
@@ -149,10 +149,12 @@ impl TraceRunner {
             {
                 return Work::Retire(id, Arc::clone(&entry.slot));
             }
-            if let Some(work) = jobs
-                .values_mut()
-                .find_map(|entry| Some(Work::Build(Arc::clone(&entry.slot), entry.pending.take()?)))
-            {
+            if let Some(work) = jobs.values_mut().find_map(|entry| {
+                Some(Work::Build(
+                    Arc::clone(&entry.slot),
+                    Box::new(entry.pending.take()?),
+                ))
+            }) {
                 return work;
             }
             jobs = self

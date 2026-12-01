@@ -1,5 +1,6 @@
 #include "svn_workspaces.h"
 
+#include "../../common/flow_layout.h"
 #include "vcs_panel.h"
 
 #include <QAction>
@@ -95,17 +96,18 @@ SvnWorkspaces::SvnWorkspaces(vcs::VcsPanel &panel, QString settingsFile, RootSel
     strip_->setObjectName(QStringLiteral("svn-workspaces"));
     auto *layout = new QVBoxLayout(strip_);
     layout->setContentsMargins(0, 0, 0, 0);
-    auto *row = new QHBoxLayout;
+    auto *row = new vedit::common::FlowLayout(nullptr, 0, 6, 4);
     layout->addLayout(row);
     auto *label = new QLabel(tr("Working copy:"), strip_);
     selector_ = new QComboBox(strip_);
     selector_->setObjectName(QStringLiteral("svn-working-copy-selector"));
     selector_->setAccessibleName(tr("SVN working copies"));
     selector_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    selector_->setMinimumContentsLength(10);
+    selector_->setMinimumContentsLength(6);
+    selector_->setMinimumWidth(60);
     label->setBuddy(selector_);
     row->addWidget(label);
-    row->addWidget(selector_, 1);
+    row->addWidget(selector_);
     close_ = new QPushButton(strip_);
     close_->setObjectName(QStringLiteral("svn-working-copy-close-reopen"));
     row->addWidget(close_);
@@ -127,6 +129,7 @@ SvnWorkspaces::SvnWorkspaces(vcs::VcsPanel &panel, QString settingsFile, RootSel
     message_ = new QLabel(strip_);
     message_->setObjectName(QStringLiteral("svn-working-copy-message"));
     message_->setWordWrap(true);
+    message_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     layout->addWidget(message_);
     qobject_cast<QBoxLayout *>(panel_.layout())->insertWidget(0, strip_);
     strip_->hide();

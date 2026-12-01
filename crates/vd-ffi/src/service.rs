@@ -44,7 +44,7 @@ pub enum VdService {}
 /// Result payload of one finished job, tagged by the service that produced it.
 pub(crate) enum JobValue {
     /// Project model / `.f` expansion.
-    Project(crate::project::ProjectData),
+    Project(Box<crate::project::ProjectData>),
     /// Verible LSP session description.
     Lsp(crate::lsp::LspData),
     /// SLANG deep-lint diagnostics.

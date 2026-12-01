@@ -2495,6 +2495,8 @@ public:
         BorrowedStrings files(request.files);
         BorrowedStrings includeDirs(request.includeDirs);
         BorrowedStrings defines(request.defines);
+        BorrowedStrings libFiles(request.libFiles);
+        BorrowedStrings libDirs(request.libDirs);
         QByteArray slang = request.slangPath.toUtf8();
         QByteArray verible = request.veriblePath.toUtf8();
         VdLintBatchOptions options{};
@@ -2520,7 +2522,10 @@ public:
         QByteArray rules = request.rulesPath.toUtf8();
         options.rules_path = request.rulesPath.isEmpty() ? nullptr : rules.constData();
 #endif
-        const quint64 job = static_cast<quint64>(vd_deeplint_batch_start(service_, &files.list, &options));
+        const quint64 job = static_cast<quint64>(vd_deeplint_batch_start_v2(
+            service_, &files.list, &options,
+            request.libFiles.isEmpty() ? nullptr : &libFiles.list,
+            request.libDirs.isEmpty() ? nullptr : &libDirs.list));
         if (job == 0 && error != nullptr) {
             *error = serviceError();
         }

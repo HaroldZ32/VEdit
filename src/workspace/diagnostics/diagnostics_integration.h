@@ -198,10 +198,14 @@ public:
     /// complete one. With nothing discovered yet the settings values stay in
     /// force. Returns false only when this build has no LSP backend.
     bool setProjectEnvironment(const QStringList &includeDirs, const QStringList &defines,
-                               const QStringList &defineOverrides = {});
+                               const QStringList &defineOverrides = {},
+                               const QStringList &libFiles = {},
+                               const QStringList &libDirs = {});
     /// What the backends currently hold as the project environment (observable).
     const QStringList &projectIncludeDirs() const { return projectIncludeDirs_; }
     const QStringList &projectDefines() const { return projectDefines_; }
+    const QStringList &projectLibFiles() const { return projectLibFiles_; }
+    const QStringList &projectLibDirs() const { return projectLibDirs_; }
 
     diagnostics::LspBackendKind lspKind() const { return lspKind_; }
     diagnostics::LintEngineKind lintKind() const { return lintKind_; }
@@ -258,6 +262,8 @@ private:
     QStringList settingsDefines_;     ///< the last tools-page `-D`
     QStringList projectIncludeDirs_;  ///< RM-2: the CURRENT root's `-I`
     QStringList projectDefines_;      ///< RM-2: the CURRENT root's `-D`
+    QStringList projectLibFiles_;     ///< the CURRENT root's `-v`
+    QStringList projectLibDirs_;      ///< the CURRENT root's `-y`
     diagnostics::ToolchainReport toolchain_;
 };
 

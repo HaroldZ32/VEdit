@@ -797,6 +797,8 @@ unsafe fn start_session_impl(
     project_index: *const VdStringList,
     project_define_overrides: *const VdStringList,
     active_document: *const c_char,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
 ) -> u64 {
     let Some(state) = service_state(service) else {
         return 0;
@@ -891,6 +893,34 @@ unsafe fn start_session_impl(
     }
     for define in &defines {
         config = config.with_define(define);
+    }
+    if !lib_files.is_null() {
+        // SAFETY: a non-null list satisfies read_file_list's contract.
+        match unsafe { read_file_list(lib_files) } {
+            Ok(paths) => {
+                for path in &paths {
+                    config = config.with_lib_file(path);
+                }
+            }
+            Err(message) => {
+                state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
+                return 0;
+            }
+        }
+    }
+    if !lib_dirs.is_null() {
+        // SAFETY: a non-null list satisfies read_file_list's contract.
+        match unsafe { read_file_list(lib_dirs) } {
+            Ok(paths) => {
+                for path in &paths {
+                    config = config.with_lib_dir(path);
+                }
+            }
+            Err(message) => {
+                state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
+                return 0;
+            }
+        }
     }
     let mut filelist_path = None;
     if !project_index.is_null() {
@@ -1028,6 +1058,8 @@ pub unsafe extern "C" fn vd_lsp_session_start(
             ptr::null(),
             ptr::null(),
             ptr::null(),
+            ptr::null(),
+            ptr::null(),
         )
     }
 }
@@ -1066,6 +1098,8 @@ pub unsafe extern "C" fn vd_lsp_session_start_v2(
             backend,
             include_dirs,
             defines,
+            ptr::null(),
+            ptr::null(),
             ptr::null(),
             ptr::null(),
             ptr::null(),
@@ -1108,6 +1142,8 @@ pub unsafe extern "C" fn vd_lsp_session_start_v3(
             project_index,
             ptr::null(),
             ptr::null(),
+            ptr::null(),
+            ptr::null(),
         )
     }
 }
@@ -1147,6 +1183,8 @@ pub unsafe extern "C" fn vd_lsp_session_start_v4(
             defines,
             project_index,
             project_define_overrides,
+            ptr::null(),
+            ptr::null(),
             ptr::null(),
         )
     }
@@ -1189,6 +1227,52 @@ pub unsafe extern "C" fn vd_lsp_session_start_v5(
             project_index,
             project_define_overrides,
             active_document,
+            ptr::null(),
+            ptr::null(),
+        )
+    }
+}
+
+/// [`vd_lsp_session_start_v5`] plus project library files (`-v`) and library
+/// search directories (`-y`), kept separate from primary `files`.
+///
+/// # Safety
+///
+/// Same contract as [`vd_lsp_session_start_v5`]; `lib_files` and `lib_dirs`
+/// must be null or satisfy [`read_file_list`]'s contract.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn vd_lsp_session_start_v6(
+    service: *mut VdService,
+    ls_path: *const c_char,
+    workspace_root: *const c_char,
+    rules_path: *const c_char,
+    files: *const VdStringList,
+    backend: i32,
+    include_dirs: *const VdStringList,
+    defines: *const VdStringList,
+    project_index: *const VdStringList,
+    project_define_overrides: *const VdStringList,
+    active_document: *const c_char,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> u64 {
+    // SAFETY: the documented pointer contracts match start_session_impl's.
+    unsafe {
+        start_session_impl(
+            service,
+            ls_path,
+            workspace_root,
+            rules_path,
+            files,
+            backend,
+            include_dirs,
+            defines,
+            project_index,
+            project_define_overrides,
+            active_document,
+            lib_files,
+            lib_dirs,
         )
     }
 }
@@ -1486,6 +1570,37 @@ pub unsafe extern "C" fn vd_lsp_session_set_build_context(
     defines: *const VdStringList,
     build_files: *const VdStringList,
 ) -> i32 {
+    // SAFETY: forwards the existing build-context inputs unchanged.
+    unsafe {
+        vd_lsp_session_set_build_context_v2(
+            service,
+            session,
+            include_dirs,
+            defines,
+            build_files,
+            ptr::null(),
+            ptr::null(),
+        )
+    }
+}
+
+/// [`vd_lsp_session_set_build_context`] plus project library files (`-v`) and
+/// library search directories (`-y`).
+///
+/// # Safety
+///
+/// Same contract as [`vd_lsp_session_set_build_context`]; `lib_files` and
+/// `lib_dirs` must be null or satisfy [`read_file_list`]'s contract.
+#[no_mangle]
+pub unsafe extern "C" fn vd_lsp_session_set_build_context_v2(
+    service: *mut VdService,
+    session: u64,
+    include_dirs: *const VdStringList,
+    defines: *const VdStringList,
+    build_files: *const VdStringList,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> i32 {
     let Some(state) = service_state(service) else {
         return POLL_MISUSE;
     };
@@ -1527,7 +1642,24 @@ pub unsafe extern "C" fn vd_lsp_session_set_build_context(
             return POLL_MISUSE;
         }
     };
-    match slot.handle.set_build_context(include_dirs, defines) {
+    let lib_files = match read_paths(lib_files) {
+        Ok(paths) => paths,
+        Err(message) => {
+            state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
+            return POLL_MISUSE;
+        }
+    };
+    let lib_dirs = match read_paths(lib_dirs) {
+        Ok(paths) => paths,
+        Err(message) => {
+            state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
+            return POLL_MISUSE;
+        }
+    };
+    match slot
+        .handle
+        .set_build_context_with_libraries(include_dirs, defines, lib_files, lib_dirs)
+    {
         Ok(()) => VD_STATUS_READY,
         Err(error) => {
             state.record_error(VdError::new(
@@ -1921,6 +2053,42 @@ pub unsafe extern "C" fn vd_lsp_command_line(
     include_dirs: *const VdStringList,
     defines: *const VdStringList,
 ) -> *mut c_char {
+    // SAFETY: forwards the existing command-line inputs unchanged.
+    unsafe {
+        vd_lsp_command_line_v2(
+            backend,
+            ls_path,
+            workspace_root,
+            rules_path,
+            file_list_path,
+            include_dirs,
+            defines,
+            ptr::null(),
+            ptr::null(),
+        )
+    }
+}
+
+/// [`vd_lsp_command_line`] plus project library files (`-v`) and library search
+/// directories (`-y`).
+///
+/// # Safety
+///
+/// Same contract as [`vd_lsp_command_line`]; `lib_files` and `lib_dirs` must be
+/// null or satisfy [`read_file_list`]'s contract.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn vd_lsp_command_line_v2(
+    backend: i32,
+    ls_path: *const c_char,
+    workspace_root: *const c_char,
+    rules_path: *const c_char,
+    file_list_path: *const c_char,
+    include_dirs: *const VdStringList,
+    defines: *const VdStringList,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> *mut c_char {
     let Some(backend) = LspBackend::from_code(backend) else {
         return ptr::null_mut();
     };
@@ -1954,6 +2122,22 @@ pub unsafe extern "C" fn vd_lsp_command_line(
         if let Ok(values) = unsafe { read_string_list(defines) } {
             for value in &values {
                 config = config.with_define(value);
+            }
+        }
+    }
+    if !lib_files.is_null() {
+        // SAFETY: a non-null list satisfies read_file_list's contract.
+        if let Ok(paths) = unsafe { read_file_list(lib_files) } {
+            for path in &paths {
+                config = config.with_lib_file(path);
+            }
+        }
+    }
+    if !lib_dirs.is_null() {
+        // SAFETY: a non-null list satisfies read_file_list's contract.
+        if let Ok(paths) = unsafe { read_file_list(lib_dirs) } {
+            for path in &paths {
+                config = config.with_lib_dir(path);
             }
         }
     }

@@ -159,6 +159,14 @@ pub struct VdProjectInfo {
     /// several layers carry the same name. The two lists are parallel exactly
     /// like `files` / `relative_files`.
     pub referenced_variable_layers: VdStringList,
+    /// Library files (`-v` / `--libfile`) collected from the project's
+    /// filelists, absolute, deduplicated first-wins. Kept separate from primary
+    /// [`Self::files`] so tools load them with Verilog library-file semantics.
+    pub lib_files: VdStringList,
+    /// Library search directories (`-y` / `--libdir`) collected from the
+    /// project's filelists, absolute, deduplicated first-wins. Searched on
+    /// demand for unresolved module definitions.
+    pub lib_dirs: VdStringList,
 }
 
 /// One lint diagnostic.

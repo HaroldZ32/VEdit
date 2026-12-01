@@ -300,6 +300,10 @@ pub struct Project {
     pub include_dirs: Vec<PathBuf>,
     /// `-D` defines, already in `name=value` form.
     pub defines: Vec<String>,
+    /// `-v` library files.
+    pub lib_files: Vec<PathBuf>,
+    /// `-y` library search directories.
+    pub lib_dirs: Vec<PathBuf>,
     /// Wall-clock budget for the elaboration.
     pub timeout: Duration,
     /// Explicit slang binary (tests/packaging); `None` resolves like the lint lane.
@@ -314,6 +318,8 @@ impl Project {
             files,
             include_dirs: Vec::new(),
             defines: Vec::new(),
+            lib_files: Vec::new(),
+            lib_dirs: Vec::new(),
             timeout: Duration::from_secs(120),
             slang_binary: None,
         }
@@ -514,6 +520,8 @@ pub fn index(project: &Project) -> Result<RenameIndex, RenameError> {
         top: None,
         include_dirs: project.include_dirs.clone(),
         defines: project.defines.clone(),
+        lib_files: project.lib_files.clone(),
+        lib_dirs: project.lib_dirs.clone(),
         timeout: project.timeout,
         ..HierarchyOptions::default()
     };
