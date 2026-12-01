@@ -242,6 +242,28 @@ public:
         // the pre-subscription window the review proved.
         QObject::connect(shell_, &vedit::app::ApplicationShell::fileOpened, this,
                          [this](const QString &path) { trackOpenedPath(path); });
+        if (shell_ != nullptr) {
+            shell_->installEventFilter(this);
+        }
+    }
+
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (watched == shell_ && event != nullptr && event->type() == QEvent::DynamicPropertyChange) {
+            const QByteArray name = static_cast<QDynamicPropertyChangeEvent *>(event)->propertyName();
+            if ((name == "vedit.moduleTree.scopeRevision"
+                 || name == "vedit.moduleTree.shadowedFiles"
+                 || name == "vedit.diagnostics.projectFilesRevision"
+                 || name == "vedit.project.hasFilelist")
+                && !scopePollScheduled_) {
+                scopePollScheduled_ = true;
+                QTimer::singleShot(0, this, [this]() {
+                    scopePollScheduled_ = false;
+                    poll();
+                });
+            }
+        }
+        return QObject::eventFilter(watched, event);
     }
 
     void reanalyzeNow()
@@ -593,7 +615,9 @@ private:
             return;
         }
         if (scopeChanged) {
-            analyze();
+            if (!debounce_->isActive() || debouncedDocument_ != document) {
+                analyze();
+            }
             return;
         }
         const qint64 revision = bufferRevision(widget);
@@ -701,12 +725,20 @@ private:
     {
         // Project elaboration can omit siblings or specialize generate branches
         // differently from the active file's compilation, even for unchanged text.
-        const auto references = diagnostics::literalModuleReferences(text);
+        const auto scan = diagnostics::scanModuleReferences(text);
+        const auto &references = scan.references;
         QSet<QString> activeOwners;
         for (auto it = references.cbegin(); it != references.cend(); ++it) {
             const QString owner = owners.value(it.key()).toString();
             if (!owner.isEmpty()) {
                 activeOwners.insert(owner);
+            }
+        }
+        QSet<QString> protectedOwners;
+        for (const QString &incomplete : scan.incompleteIdentifiers) {
+            const QString owner = owners.value(incomplete).toString();
+            if (!owner.isEmpty()) {
+                protectedOwners.insert(owner);
             }
         }
         QSet<QString> removable;
@@ -718,7 +750,8 @@ private:
             for (const auto &site : sites) {
                 const auto literal = diskReferences.constFind(site.module);
                 if (site.column > 0 && literal != diskReferences.cend()
-                    && literal->contains({site.line, site.column})) {
+                    && literal->contains({site.line, site.column})
+                    && !protectedOwners.contains(site.owner)) {
                     removable.insert(site.owner);
                 } else {
                     opaque.insert(site.owner);
@@ -732,14 +765,22 @@ private:
         const QSet<QString> known(catalogChildren.cbegin(), catalogChildren.cend());
         QStringList additional = (activeOwners - known).values();
         additional.sort();
-        QStringList children = unchanged ? QStringList{} : additional;
-        for (const QString &child : catalogChildren) {
-            if (activeOwners.contains(child) || !removable.contains(child)) {
-                children.append(child);
-            }
-        }
+        QStringList children;
         if (unchanged) {
+            children.append(catalogChildren);
             children.append(additional);
+        } else {
+            for (const QString &child : catalogChildren) {
+                if (activeOwners.contains(child)) {
+                    children.append(child);
+                }
+            }
+            children.append(additional);
+            for (const QString &child : catalogChildren) {
+                if (!activeOwners.contains(child) && !removable.contains(child)) {
+                    children.append(child);
+                }
+            }
         }
         return children;
     }
@@ -762,6 +803,12 @@ private:
         auto fileSites = allSites.constFind(scope::normalizeFileKey(path));
         if (fileSites == allSites.cend()) {
             fileSites = allSites.constFind(scope::canonicalDirectoryVariant(path));
+        }
+        if (fileSites == allSites.cend()) {
+            const QString leaf = scope::canonicalLeafVariant(path);
+            if (!leaf.isEmpty()) {
+                fileSites = allSites.constFind(leaf);
+            }
         }
         if (fileSites != allSites.cend()) {
             input.sites = *fileSites;
@@ -1104,6 +1151,7 @@ private:
     quint64 analysisScopeVersion_ = 0;
     quint64 workerScopeVersion_ = 0;
     bool workerRunning_ = false;
+    bool scopePollScheduled_ = false;
     /// The last file the cap skipped (the one-line notice is emitted per file).
     QString disabledPath_;
     /// G1-a: the golden project file set (cleanPath + canonical-directory
