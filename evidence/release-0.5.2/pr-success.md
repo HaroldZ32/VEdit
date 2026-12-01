@@ -1,0 +1,13 @@
+# VEdit 0.5.2 release candidate CI
+
+[PR #34](https://github.com/HaroldZ32/VEdit/pull/34) passed all five jobs in [CI run 46564228999, attempt 1](https://github.com/HaroldZ32/VEdit/actions/runs/46564228999/attempts/1), which completed at `2026-12-01T03:18:03Z`. The jobs checked out merge-test commit `570299fac4ad2750313bd80e1ecaac53834fccf5`. Its parents were previous `main` `21e3503621bbd417c77b3a9dcfdbbfbd6d0f12ed` and candidate `d8db1bf5bbdbba7a15b706c76aa463c1f5490576`. The merge-test commit and candidate share tree `d8bd82ab7811ca9871e59f7fbf62ad6056f6c66d`.
+
+| Hosted job | Observed result |
+| --- | --- |
+| [Pinned slang dependency](https://github.com/HaroldZ32/VEdit/actions/runs/46564228999/job/142359027527) | Passed. The downloaded Slang binary matched its pinned SHA-256. |
+| [Offline Scala dependencies](https://github.com/HaroldZ32/VEdit/actions/runs/46564228999/job/142359027269) | Pinned sbt, Scala CLI and Metals prewarm and the isolated SpinalHDL and Chisel caches passed with the existing resolver configuration. |
+| [Rust services and C ABI](https://github.com/HaroldZ32/VEdit/actions/runs/46564228999/job/142359141841) | Passed. The downloaded C ABI header matched the candidate header. |
+| [Qt6 build and gates](https://github.com/HaroldZ32/VEdit/actions/runs/46564228999/job/142360591447) | CTest recorded 94 passed, seven skipped and zero failed out of 101. Two SVN and five realtime/filelist cases were skipped. The diagnostic product check passed in 7.10 s. Xvfb smoke, docs, F2 packaging inputs and translation checks passed, with 1,909 finished translations and zero unfinished or untranslated. |
+| [Qt6 packages and CentOS 7 verification](https://github.com/HaroldZ32/VEdit/actions/runs/46564228999/job/142366613428) | Verified all three formats without FUSE, `.run` argument forwarding and wrong-fixture exit 2, launch without host Git and SVN, F2 isolation, the CentOS 7 userspace probe with all 20 C ABI checks, and offline SpinalHDL and Chisel. |
+
+The package byte counts and SHA-256 values came from `package/81-release-assets.tsv` in the [attempt 1 packaging logs](https://github.com/HaroldZ32/VEdit/actions/runs/46564228999/artifacts/15448282552). An independent download of the [attempt 1 `SHA256SUMS`](https://github.com/HaroldZ32/VEdit/actions/runs/46564228999/artifacts/15449261182) matched the TSV's three package checksums and the manifest's own 281-byte size and SHA-256 `bd627c14eb06b33728f9a3fba0d2f800d933b6ccdf19b9143df8a9ae3c05c6c4`. This evidence covers the PR build. See [publication.md](publication.md) for the tag build and public file checks.
