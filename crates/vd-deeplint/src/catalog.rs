@@ -711,14 +711,14 @@ pub fn build_catalog_cancellable(
 /// Every source file of an ELABORATED definition (module or interface), sorted
 /// and deduplicated. RM-17: with an explicit top this is the reachable set.
 fn compiler_include_units(trace: &str, files: &[PathBuf]) -> BTreeMap<PathBuf, PathBuf> {
-    let ranked: HashMap<_, _> = files
+    let ranked: HashMap<PathBuf, (usize, PathBuf)> = files
         .iter()
         .enumerate()
         .rev()
-        .map(|(rank, file)| (real_path(file), rank))
+        .map(|(rank, file)| (real_path(file), (rank, lexical(file))))
         .collect();
-    let mut owners = BTreeMap::<PathBuf, PathBuf>::new();
-    let mut unit = None;
+    let mut owners = BTreeMap::<PathBuf, (usize, PathBuf)>::new();
+    let mut unit: Option<&(usize, PathBuf)> = None;
     for line in trace.lines() {
         let Some((kind, path)) = line
             .strip_prefix("Parsing ")
@@ -731,19 +731,23 @@ fn compiler_include_units(trace: &str, files: &[PathBuf]) -> BTreeMap<PathBuf, P
         };
         let path = real_path(Path::new(path));
         if kind != "include" {
-            unit = ranked.get_key_value(&path).map(|(path, _)| path);
-        } else if let Some(owner) = unit.filter(|_| !ranked.contains_key(&path)) {
+            unit = ranked.get(&path);
+        } else if let Some((rank, owner)) = unit.filter(|_| !ranked.contains_key(&path)) {
             owners
                 .entry(path)
-                .and_modify(|existing| {
-                    if ranked.get(owner) < ranked.get(existing) {
-                        *existing = owner.clone();
+                .and_modify(|(existing_rank, existing_owner)| {
+                    if *rank < *existing_rank {
+                        *existing_rank = *rank;
+                        *existing_owner = owner.clone();
                     }
                 })
-                .or_insert_with(|| owner.clone());
+                .or_insert_with(|| (*rank, owner.clone()));
         }
     }
     owners
+        .into_iter()
+        .map(|(included, (_rank, owner))| (included, owner))
+        .collect()
 }
 
 fn reachable_source_files(document: &Value) -> Vec<PathBuf> {
@@ -1087,18 +1091,48 @@ pub(crate) fn parse_catalog_value_in(
             (None, Some(selected)) => catalog_position(selected.body, &mut columns),
             (None, None) => continue,
         };
-        let members: Vec<&Value> = match selected {
+        let port_members: Vec<&Value> = match selected {
             Some(candidate) => body_members(candidate.body),
             None => Vec::new(),
         };
+        let child_members: Vec<&Value> = match (winner, adopted_body) {
+            (Some(winner), true) => {
+                let mut merged = Vec::new();
+                for candidate in candidates {
+                    if candidate.definition == Some(winner.info.addr) {
+                        merged.extend(body_members(candidate.body));
+                    }
+                }
+                if merged.is_empty() {
+                    port_members.clone()
+                } else {
+                    merged
+                }
+            }
+            (_, true) => port_members.clone(),
+            (_, false) => Vec::new(),
+        };
         let (ports, children) = if adopted_body {
             (
-                ports_of(&members, &mut columns),
-                children_of(name, &members, &bodies, &definitions, &paths, &mut columns),
+                ports_of(&port_members, &mut columns),
+                children_of(
+                    name,
+                    &child_members,
+                    &bodies,
+                    &definitions,
+                    &paths,
+                    &mut columns,
+                ),
             )
         } else {
             (Vec::new(), Vec::new())
         };
+        let single_specialized_definition = winner.is_some_and(|winner| {
+            declared.len() == 1
+                && candidates
+                    .iter()
+                    .all(|candidate| candidate.definition == Some(winner.info.addr))
+        });
         if declared.len() > 1 && winner.is_some() {
             // R1-a: the name is still recorded as a collision the document
             // itself shows (§B-5 then keeps the tool's per-name diagnostic out
@@ -1108,7 +1142,7 @@ pub(crate) fn parse_catalog_value_in(
             {
                 parsed.warnings.push(warning);
             }
-        } else if candidates.len() > 1 {
+        } else if candidates.len() > 1 && !single_specialized_definition {
             // Review F1: the document may carry several bodies of one name with
             // fewer than two `definitions` entries (an older tool, a hand-written
             // document). The order is total now, but the choice must not be

@@ -614,7 +614,8 @@ private:
             if (!module.compilationUnit.isEmpty()) {
                 includedDefinitions.append(module.file);
             }
-            const QString owner = module.compilationUnit.isEmpty() ? module.file : module.compilationUnit;
+            const QString owner = QDir::cleanPath(
+                module.compilationUnit.isEmpty() ? module.file : module.compilationUnit);
             if (catalog_.find(module.name) == &module && !owner.isEmpty()) {
                 owners.insert(module.name, owner);
             }
@@ -622,7 +623,8 @@ private:
         using diagnostics::realtime_scope::CatalogDependencySites;
         CatalogDependencySites sites;
         for (const auto &module : catalog_.modules) {
-            const QString parent = module.compilationUnit.isEmpty() ? module.file : module.compilationUnit;
+            const QString parent = QDir::cleanPath(
+                module.compilationUnit.isEmpty() ? module.file : module.compilationUnit);
             for (const auto &instance : module.children) {
                 const QString child = owners.value(instance.module).toString();
                 if (parent.isEmpty() || child.isEmpty() || parent == child) {
