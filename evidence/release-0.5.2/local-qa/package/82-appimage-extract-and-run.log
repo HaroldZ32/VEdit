@@ -1,0 +1,36 @@
+STARTUP-TRACE t_ms=0 wall_ms=1796089022401 main-entry
+STARTUP-TRACE t_ms=22 wall_ms=1796089022423 qt-init-done
+STARTUP-TRACE t_ms=26 wall_ms=1796089022427 settings-ready
+STARTUP-TRACE t_ms=49 wall_ms=1796089022450 crash-install-done
+STARTUP-TRACE t_ms=72 wall_ms=1796089022473 shell-constructed
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/package-smoke-tmp/appimage_extracted_672bee4b9e33a2e2136b29baa7dff77f/bin/slang-server engine=/home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/package-smoke-tmp/appimage_extracted_672bee4b9e33a2e2136b29baa7dff77f/bin/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:bundled verible-format:bundled verible-lint:bundled missing=[]
+SWITCH elapsed-ms=1 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/package-smoke-home/.config/VEdit/vedit-app/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+STARTUP-TRACE t_ms=98 wall_ms=1796089022499 panels-installed
+STARTUP-TRACE t_ms=150 wall_ms=1796089022551 session-started
+WORKBENCH-TRACE topmost=0
+This plugin does not support propagateSizeHints()
+STARTUP-TRACE t_ms=156 wall_ms=1796089022557 window-shown
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+STARTUP-TRACE t_ms=185 wall_ms=1796089022586 launch-ready
+This plugin does not support propagateSizeHints()
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=863,429 100x30

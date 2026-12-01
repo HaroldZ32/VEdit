@@ -200,7 +200,9 @@ The rule now is **cap the work, not just the string**:
   document at runtime (never committed), asserts **zero** buffer copies and
   exactly one named line, and proves a normal small file is still copied and
   handed to the analysis. `vedit-diagnostics-product-seam` keeps proving the
-  end-to-end small-file analysis against the real verible LSP.
+  end-to-end small-file analysis against each available real Verible and Slang
+  language server, using explicitly selected backends and checking that the
+  unsaved parser error appears and clears when the buffer is repaired.
 
 ### R3 — project lint after every successful save
 

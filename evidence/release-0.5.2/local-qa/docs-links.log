@@ -1,0 +1,8 @@
+README.md relative file links=10 images=['docs/images/vedit-workbench.png']
+docs/USER_GUIDE.md relative file links=2 images=[]
+docs/BUILD.md relative file links=4 images=[]
+docs/capability-matrix.md relative file links=6 images=[]
+docs/releases/0.5.2.md relative file links=0 images=[]
+THIRD_PARTY_NOTICES.md relative file links=13 images=[]
+packaging/runtime/verify/STEPS.md relative file links=2 images=[]
+Missing relative targets=0

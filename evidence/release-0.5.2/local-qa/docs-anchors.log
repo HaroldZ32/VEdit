@@ -1,0 +1,4 @@
+README.md -> docs/USER_GUIDE.md#附录-a-产物形态与安装: PASS
+README.md -> docs/USER_GUIDE.md#附录-d-版本控制面板能做什么工具链与安全边界: PASS
+docs/BUILD.md -> USER_GUIDE.md#附录-a-产物形态与安装: PASS
+evidence/release-0.5.2/README.md -> ../../docs/RELEASING.md#6-github-actions-验证与发布qt-产品线: PASS

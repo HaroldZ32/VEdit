@@ -1,0 +1,17 @@
+command: bash build/gates/docs.sh
+time: 2026-12-01T09:22:31+08:00
+docs commit: 5e709ff9cee540b3a2d0a6c190b048d88910ca13
+product commit: a14ed522d8ee4d6be893820bbb54c70d35ddc430
+M	README.md
+M	docs/BUILD.md
+M	docs/USER_GUIDE.md
+M	docs/capability-matrix.md
+A	docs/releases/0.5.2.md
+A	evidence/release-0.5.2/README.md
+A	evidence/release-0.5.2/documentation.md
+A	evidence/release-0.5.2/hosted-qt6-apt.md
+A	evidence/release-0.5.2/preparation.log
+M	packaging/runtime/verify/STEPS.md
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.5.2
+exit: 0

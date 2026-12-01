@@ -1,0 +1,1348 @@
+time: 2026-12-01T09:21:51+08:00
+revision: a14ed522d8ee4d6be893820bbb54c70d35ddc430
+image: sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0
+.mpd/recon/verible/bin/verible-verilog-lint: OK
+Version	v0.0-4298-g085eef05
+Commit-Timestamp	2026-10-29T12:47:31Z
+Built	2026-10-29T12:52:33Z
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling rustix v1.1.6
+   Compiling syn v3.0.9
+   Compiling linux-raw-sys v0.12.1
+   Compiling getrandom v0.4.3
+   Compiling once_cell v1.21.4
+   Compiling memchr v2.8.3
+   Compiling serde_derive v1.0.229
+   Compiling tempfile v3.27.0
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling vd-deeplint v0.5.2 (/vedit-build/crates/vd-deeplint)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.35s
+     Running tests/real_tools.rs (target/debug/deps/real_tools-b183fab6c77b814f)
+
+running 1 test
+test verible_lint_findings_are_parsed_from_the_real_tool ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.09s
+
+== gates: local environment (GTK3 + GtkSourceView development files found) ==
+PASS[lock]: no tree-sitter/openssl/native-tls; gtk-rs 0.18 generation; sourceview4 0.5 line
+[gate] cargo fmt --all -- --check
+[gate] cargo clippy --workspace --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.88s
+[gate] cargo test --workspace
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running unittests src/main.rs (target/debug/deps/vd_app-042872b5d07c6e18)
+
+running 13 tests
+test commands::tests::contract_shortcuts_are_all_present_exactly_once ... ok
+test config_glue::tests::editor_defaults_match_the_config_defaults ... ok
+test commands::tests::table_text_lists_every_shortcut ... ok
+test config_glue::tests::key_binding_falls_back_to_the_default ... ok
+test config_glue::tests::accelerators_are_converted_for_gtk ... ok
+test app::tests::status_text_renders_the_message_and_at_most_one_lsp_state ... ok
+test app::tests::repeated_lsp_status_refreshes_keep_the_status_text_bounded ... ok
+test diagnostics::tests::lsp_diagnostics_are_clamped_and_keep_the_derived_rule ... ok
+test diagnostics::tests::worst_severity_per_line_prefers_errors ... ok
+test diagnostics::tests::slang_diagnostics_keep_a_positionless_entry ... ok
+test position_adapter::tests::clamping_handles_out_of_range_positions ... ok
+test position_adapter::tests::lsp_positions_are_utf16_and_round_trip ... ok
+test position_adapter::tests::lsp_ranges_are_clamped_into_document_ranges ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_config-cf2a55efcdbd8499)
+
+running 75 tests
+test env::tests::no_home_means_no_default_directories ... ok
+test env::tests::xdg_defaults_come_from_home ... ok
+test env::tests::relative_xdg_value_falls_back_and_is_reported ... ok
+test env::tests::xdg_explicit_absolute_values_win ... ok
+test filelist::tests::a_malformed_reference_is_still_an_error ... ok
+test filelist::tests::an_unclassifiable_token_is_still_reported ... ok
+test filelist::tests::an_expanded_entry_that_does_not_exist_is_reported_and_kept ... ok
+test filelist::tests::detects_cycles_and_duplicates ... ok
+test filelist::tests::expands_variable_forms_and_tilde_before_tokens ... ok
+test filelist::tests::a_dollar_that_starts_no_reference_is_literal ... ok
+test filelist::tests::a_double_dollar_is_still_the_escape ... ok
+test filelist::tests::missing_nested_filelist_is_reported_not_fatal ... ok
+test filelist::tests::a_real_reference_still_resolves_or_is_reported ... ok
+test filelist::tests::a_nested_cycle_names_both_files ... ok
+test filelist::tests::missing_include_directory_is_reported_with_the_file_and_line ... ok
+test filelist::tests::an_unexpanded_home_path_is_reported ... ok
+test filelist::tests::depth_limit_names_the_skipped_target ... ok
+test filelist::tests::depth_limit_is_enforced ... ok
+test filelist::tests::missing_variables_are_collected_and_reported_per_line ... ok
+test language::tests::a_manifest_and_non_source_files_have_no_language ... ok
+test language::tests::matching_is_case_insensitive_and_needs_a_registered_extension ... ok
+test filelist::tests::parent_components_are_normalized ... ok
+test language::tests::the_builtin_set_is_the_documented_hdl_set ... ok
+test language::tests::a_literal_trailing_dollar_does_not_change_the_language ... ok
+test filelist::tests::project_variable_table_wins_over_the_environment ... ok
+test model::tests::default_binding_ids_are_unique_and_have_no_legacy_alias ... ok
+test filelist::tests::parses_entries_comments_incdirs_defines_and_nested_filelists ... ok
+test filelist::tests::parses_vcs_define_and_include_flags ... ok
+test filelist::tests::vcs_flags_in_a_nested_filelist_propagate ... ok
+test model::tests::defaults_match_the_requirements ... ok
+test model::tests::every_default_binding_names_a_known_action ... ok
+test model::tests::known_actions_are_unique ... ok
+test model::tests::a_partial_document_keeps_the_defaults_for_absent_keys ... ok
+test project::tests::define_parsing ... ok
+test project::tests::a_direct_filelist_roots_its_own_directory_but_never_the_outer_checkout ... ok
+test project::tests::chmod_000_rules_file_hits_one_of_the_two_expectations ... ok
+test project::tests::a_present_rules_file_is_found_without_warnings ... ok
+test project::tests::missing_optional_rules_file_is_silent ... ok
+test project::tests::project_entries_reject_invalid_values ... ok
+test project::tests::the_scan_extensions_are_the_registrys_source_projection ... ok
+test project::tests::expand_pins_the_opened_folder_as_the_root ... ok
+test project::tests::referenced_variables_mark_the_layer_that_satisfied_them ... ok
+test project::tests::dollar_escapes_and_home_are_not_variable_names ... ok
+test project::tests::expand_reports_bad_filelist_entries_with_file_and_line ... ok
+test provenance::tests::empty_secret_is_reported_as_unset ... ok
+test provenance::tests::lists_reduce_to_their_length ... ok
+test provenance::tests::precedence_chain_is_recorded_nearest_first_in_overridden_by ... ok
+test provenance::tests::secret_leaf_is_redacted_even_when_the_layer_carries_the_raw_value ... ok
+test secret::tests::debug_is_redacted ... ok
+test render::tests::table_renders_redacted_secret_and_overridden_by ... ok
+test render::tests::json_carries_the_schema_version_and_tool_attempts_even_on_success ... ok
+test secret::tests::expose_secret_is_the_only_way_out ... ok
+test project::tests::unreferenced_names_do_not_enter_the_collection ... ok
+test project::tests::a_filelist_contributes_sources_never_itself_or_non_hdl_entries ... ok
+test secret::tests::secret_names_are_masked_by_name ... ok
+test secret::tests::serialization_is_redacted ... ok
+test tests::parse_layer_reports_a_line_without_quoting_the_source ... ok
+test project::tests::expand_with_variables_reports_unresolved_lines_and_is_deterministic ... ok
+test tools::tests::bundled_payload_is_found_in_the_appdir_root_bin ... ok
+test tools::tests::configured_path_wins ... ok
+test tests::deep_merge_keeps_unrelated_keys_and_replaces_lists ... ok
+test project::tests::expand_drops_an_ancestor_projects_membership_but_keeps_its_own ... ok
+test project::tests::expand_unions_the_scan_and_the_filelists_without_duplicates ... ok
+test tools::tests::bundled_payload_is_found_next_to_the_executable ... ok
+test tools::tests::the_legacy_verible_dir_variable_still_resolves ... ok
+test project::tests::root_discovery_prefers_vedit_toml_then_git ... ok
+test project::tests::a_referenced_name_in_several_layers_is_recorded_by_precedence ... ok
+test project::tests::unreadable_rules_file_is_reported_without_an_absolute_path ... ok
+test project::tests::rules_search_stops_at_the_home_boundary ... ok
+test tools::tests::missing_config_falls_through_bundled_to_the_process_env ... ok
+test tools::tests::failure_lists_every_attempt_in_the_resolution_order ... ok
+test project::tests::root_discovery_falls_back_to_the_start_directory ... ok
+test project::tests::project_defines_dedupe_and_reject_bad_values ... ok
+test project::tests::expand_appends_tools_page_include_dirs_and_defines ... ok
+test project::tests::project_include_entries_resolve_relative_and_dedupe ... ok
+
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/config_behaviour.rs (target/debug/deps/config_behaviour-3a700e5c833fe2ca)
+
+running 15 tests
+test defaults_apply_when_nothing_is_configured ... ok
+test a_legacy_key_name_is_reported_with_its_replacement ... ok
+test an_unknown_key_is_ignored_while_the_rest_of_the_file_applies ... ok
+test a_relative_configured_tool_path_is_resolved_against_the_project_root ... ok
+test an_invalid_configuration_file_degrades_to_the_lower_layer ... ok
+test a_configured_filelist_is_expanded_and_the_upward_rules_are_found ... ok
+test the_two_renderings_agree_and_stay_safe ... ok
+test configured_filelists_always_apply_and_the_switch_adds_discovered_ones ... ok
+test tool_resolution_records_every_attempt_even_on_success ... ok
+test a_known_action_rebinds_and_an_unknown_action_is_reported ... ok
+test a_relative_xdg_variable_is_reported_and_the_default_is_used ... ok
+test the_user_layer_applies_from_the_xdg_config_home ... ok
+test environment_variables_override_fim_settings_and_record_their_source ... ok
+test a_root_filelist_is_not_auto_discovered_by_default ... ok
+test the_project_layer_overrides_the_user_layer_per_key_and_inherits_the_rest ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/env_autocapture.rs (target/debug/deps/env_autocapture-688639000e6ce8df)
+
+running 9 tests
+test auto_capture_imports_only_what_the_shell_changed ... ok
+test auto_capture_merge_never_overwrites_a_user_choice ... ok
+test real_csh_capture_feeds_the_global_layer ... ok
+test auto_capture_plan_only_runs_for_the_csh_family_once ... ok
+test posix_quoting_stays_the_posix_form ... ok
+test csh_script_escapes_a_bang_and_keeps_the_apostrophe_rule ... ok
+test detect_shell_reports_one_reason_instead_of_guessing ... ok
+test csh_family_capture_sources_a_path_with_apostrophe_and_bang ... ok
+test the_marker_sits_beside_the_selection_and_round_trips ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/env_import.rs (target/debug/deps/env_import-fb79bad722aeaab1)
+
+running 12 tests
+test the_default_stderr_cap_is_documented ... ok
+test the_selection_merges_process_then_global_then_project ... ok
+test a_bare_entry_and_an_empty_block_are_handled ... ok
+test a_nul_separated_block_keeps_spaces_and_newlines ... ok
+test the_argv_of_each_shell_family_is_documented_and_stable ... ok
+test the_selection_round_trips_and_a_broken_file_degrades ... ok
+test a_cancel_stops_the_capture ... ok
+test a_broken_rc_file_reports_a_nonzero_exit_and_the_stderr_tail ... ok
+test a_real_bash_capture_reads_the_sourced_environment_and_masks_secrets ... ok
+test the_stderr_tail_is_truncated_and_keeps_the_end ... ok
+test a_posix_capture_does_not_export_its_own_bookkeeping_variables ... ok
+test a_capture_that_overruns_its_budget_is_killed_and_reported ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/env_seam.rs (target/debug/deps/env_seam-b1edccffa8c08d01)
+
+running 2 tests
+test an_unresolved_variable_is_named_and_its_line_is_skipped ... ok
+test filelist_variables_resolve_project_then_imported_then_process ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_set_contract.rs (target/debug/deps/file_set_contract-65e270fa111ebca1)
+
+running 4 tests
+test declared_filelists_alone_decide_the_file_set ... ok
+test an_undeclared_root_filelist_is_ignored ... ok
+test the_switch_restores_the_legacy_scan_and_auto_discovery ... ok
+test configured_filelists_always_apply ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/project_define_precedence.rs (target/debug/deps/project_define_precedence-c088e0f97203732f)
+
+running 1 test
+test authored_macro_replaces_lower_layers_and_removal_restores_them ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/project_model_fixture.rs (target/debug/deps/project_model_fixture-650f3bcc1d5a79fe)
+
+running 3 tests
+test bad_entries_name_the_filelist_file_and_line ... ok
+test the_repository_fixture_expands_to_the_checked_in_expectations ... ok
+test the_fixture_reproduces_the_legacy_eleven_file_set ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/secret_discipline.rs (target/debug/deps/secret_discipline-b9ab7af3b393a9c1)
+
+running 5 tests
+test the_secret_is_only_reachable_through_the_explicit_accessor ... ok
+test imported_environment_values_are_masked_by_name_and_never_rendered ... ok
+test the_default_configuration_carries_no_endpoint_or_key ... ok
+test a_rejected_configuration_file_never_quotes_its_secret_in_the_warning ... ok
+test a_configured_and_an_environment_secret_never_leave_the_config_layer ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tool_resolution.rs (target/debug/deps/tool_resolution-e16ec6f86b0cf625)
+
+running 5 tests
+test the_written_order_is_declared_once ... ok
+test a_missing_explicit_setting_falls_through_and_is_recorded ... ok
+test a_non_executable_path_candidate_never_shadows_an_executable_one ... ok
+test a_missing_vhdl_tool_explains_the_probed_stages ... ok
+test every_tool_class_follows_one_resolution_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_deeplint-01973215cd5dc585)
+
+running 124 tests
+test batch::tests::phase_codes_and_terminals ... ok
+test ast_prune::tests::measure_nesting_stops_early_above_the_cap ... ok
+test ast_prune::tests::measure_nesting_counts_containers_and_ignores_strings ... ok
+test ast_prune::tests::malformed_documents_are_reported ... ok
+test ast_prune::tests::the_retention_budget_keeps_definitions_and_reports_partial_retention ... ok
+test ast_prune::tests::irrelevant_subtrees_are_dropped_but_catalog_nodes_survive ... ok
+test binary::tests::explicit_option_wins_and_is_recorded ... ok
+test binary::tests::environment_variable_is_used_when_set ... ok
+test ast_prune::tests::connections_and_expressions_are_not_retained ... ok
+test binary::tests::bundled_payload_beats_the_environment_variable ... ok
+test binary::tests::appdir_root_layout_is_found_relative_to_the_executable ... ok
+test binary::tests::appdir_root_layout_finds_verible_lint ... ok
+test binary::tests::all_attempts_are_listed_when_nothing_is_found ... ok
+test ast_prune::tests::the_walk_parses_a_document_beyond_serde_json_s_default_guard ... ok
+test binary::tests::non_executable_file_is_not_chosen ... ok
+test binary::tests::attempts_are_recorded_in_product_order ... ok
+test binary::tests::stage_labels_match_the_product_order ... ok
+test binary::tests::tool_children_request_the_packaged_loader_variables_be_removed ... ok
+test catalog::tests::an_empty_document_is_reported_not_silently_empty ... ok
+test binary::tests::imported_project_beats_imported_global_and_path ... ok
+test catalog::tests::direction_spelling_round_trips ... ok
+test dedup::tests::severity_codes_map_onto_the_shared_class ... ok
+test dedup::tests::different_line_severity_or_message_changes_the_key ... ok
+test dedup::tests::sources_round_trip_and_merge ... ok
+test dedup::tests::the_same_problem_gets_the_same_key_from_both_paths ... ok
+test dedup::tests::whitespace_is_trimmed_and_folded ... ok
+test diagnostic::tests::a_non_array_diagnostics_document_is_a_typed_error ... ok
+test diagnostic::tests::an_unparsable_location_string_is_a_note_not_a_failure ... ok
+test binary::tests::path_is_consulted_when_nothing_else_has_the_tool ... ok
+test binary::tests::package_layout_is_found_relative_to_the_executable ... ok
+test diagnostic::tests::byte_columns_convert_inside_a_tab_line ... ok
+test diagnostic::tests::a_diagnostic_without_ranges_converts_the_location_as_a_point ... ok
+test diagnostic::tests::a_diagnostic_without_location_or_ranges_is_kept ... ok
+test diagnostic::tests::crlf_trailing_carriage_return_is_not_part_of_the_line ... ok
+test diagnostic::tests::invalid_utf8_source_is_rejected ... ok
+test binary::tests::local_checkout_beats_path_and_environment ... ok
+test diagnostic::tests::location_string_with_colons_in_the_path_is_parsed_from_the_right ... ok
+test diagnostic::tests::implicit_net_has_a_location_but_no_ranges_and_keeps_option_name ... ok
+test diagnostic::tests::location_falls_back_to_first_range ... ok
+test diagnostic::tests::malformed_json_is_rejected ... ok
+test diagnostic::tests::parses_the_empty_clean_report ... ok
+test diagnostic::tests::conversion_rejects_bad_lines_columns_and_split_characters ... ok
+test diagnostic::tests::parses_recorded_undeclared_diagnostic ... ok
+test diagnostic::tests::byte_columns_convert_to_utf16_on_cjk_and_emoji ... ok
+test diagnostic::tests::calibration_table_converts_byte_columns_to_utf16 ... ok
+test diagnostic::tests::parses_recorded_unicode_diagnostics_without_losing_fields ... ok
+test diagnostic::tests::severity_mapping_includes_unknown ... ok
+test engine::tests::engine_codes_round_trip_and_unknown_codes_are_rejected ... ok
+test engine::tests::command_line_for_echoes_the_same_argv_the_run_uses ... ok
+test engine::tests::autofix_codes_round_trip_and_unknown_codes_are_rejected ... ok
+test engine::tests::default_lint_options_send_no_flag_on_either_engine ... ok
+test engine::tests::every_autofix_value_reaches_the_child_argv_verbatim ... ok
+test engine::tests::slang_argv_carries_include_dirs_and_defines ... ok
+test engine::tests::slang_receives_its_knobs_and_ignores_the_verible_ones ... ok
+test diagnostic::tests::the_count_bound_keeps_the_head_and_counts_the_tail ... ok
+test diagnostic::tests::different_findings_at_one_location_stay_separate ... ok
+test diagnostic::tests::the_streaming_parser_matches_the_whole_string_parse ... ok
+test diagnostic::tests::repeated_findings_collapse_with_a_repeat_count ... ok
+test engine::tests::the_lint_option_validators_accept_the_documented_shapes_and_reject_the_rest ... ok
+test engine::tests::verible_argv_carries_only_what_the_tool_accepts ... ok
+test engine::tests::verible_lines_parse_with_and_without_ranges ... ok
+test engine::tests::verible_log_lines_are_not_findings ... ok
+test engine::tests::verible_positions_convert_through_source_lines ... ok
+test engine::tests::verible_receives_autofix_and_never_the_slang_waiver_file ... ok
+test engine::tests::verible_receives_its_knobs_and_ignores_the_slang_ones ... ok
+test engine::tests::ruleset_codes_map_to_the_flag_values ... ok
+test engine::tests::unsupported_knobs_name_exactly_the_no_ops ... ok
+test engine::tests::slang_waiver_toml_validation_matches_the_measured_schema ... ok
+test hierarchy::tests::navigation_discards_cancelled_and_malformed_artifacts ... ok
+test catalog::tests::the_streaming_prune_matches_the_whole_document_parse ... ok
+test rename_apply::tests::an_unwritable_file_rolls_back_everything ... ok
+test rename_apply::tests::a_cancel_after_the_first_write_restores_it ... ok
+test rename_apply::tests::a_failed_write_restores_every_sha256_and_names_the_file ... ok
+test rename_index::tests::a_missing_project_directory_is_path_io_not_a_missing_binary ... ok
+test rename_index::tests::a_conflicting_new_name_names_the_declaration ... ok
+test batch::tests::a_missing_binary_fails_the_pass_with_its_stage_and_tool ... ok
+test rename_index::tests::a_connected_port_is_refused_wholesale ... ok
+test rename_apply::tests::a_dry_run_writes_nothing ... ok
+test rename_apply::tests::a_preview_is_grouped_per_absolute_file_with_before_and_after ... ok
+test rename_index::tests::a_hierarchically_referenced_symbol_is_refused_wholesale ... ok
+test rename_apply::tests::a_cancel_before_the_first_write_changes_nothing ... ok
+test rename_apply::tests::a_file_that_changed_under_the_plan_is_refused ... ok
+test rename_index::tests::an_empty_file_set_is_an_explicit_no_project ... ok
+test rename_index::tests::a_signal_in_named_and_positional_connections_renames_by_identity ... ok
+test rename_index::tests::a_parameter_rename_is_refused_as_unsupported ... ok
+test rename_index::tests::a_relative_file_path_runs_the_child_in_a_real_directory ... ok
+test rename_index::tests::a_keyword_is_never_nameable ... ok
+test rename_index::tests::failure_classes_keep_binary_missing_apart_from_path_io ... ok
+test rename_index::tests::a_package_constant_reaches_its_references_in_other_files ... ok
+test rename_index::tests::identifier_validation_matches_systemverilog ... ok
+test rename_index::tests::a_string_and_a_comment_in_an_indexed_file_are_not_occurrences ... ok
+test hierarchy::tests::streamed_navigation_matches_the_small_whole_document_graph ... ok
+test rename_index::tests::a_unique_signal_resolves_to_exactly_one_declaration ... ok
+test rename_index::tests::a_name_outside_the_project_is_not_nameable ... ok
+test rename_index::tests::comments_and_strings_are_not_occurrences ... ok
+test rename_index::tests::the_line_table_maps_byte_columns ... ok
+test rename_index::tests::an_instance_rename_is_refused_wholesale ... ok
+test rename_index::tests::an_illegal_new_name_is_rejected ... ok
+test tests::a_too_deep_design_names_the_measured_depth_and_the_cap ... ok
+test tests::an_ast_json_overflow_never_blames_lint_diagnostics ... ok
+test rename_apply::tests::apply_rewrites_every_occurrence_and_verifies ... ok
+test tests::missing_output_message_names_the_first_non_empty_stderr_line ... ok
+test tests::missing_output_message_names_the_signal_that_killed_the_tool ... ok
+test service::tests::std_summary_messages_are_short ... ok
+test service::tests::failure_user_messages_are_actionable ... ok
+test service::tests::stream_capture_truncates_at_the_limit ... ok
+test tests::missing_output_message_without_stderr_keeps_the_short_form ... ok
+test tool_paths::tests::multi_directory_file_sets_resolve_each_file_correctly ... ok
+test tool_paths::tests::relative_paths_resolve_against_the_tool_directory ... ok
+test tests::the_lint_output_cap_keeps_its_diagnostic_wording ... ok
+test tool_paths::tests::byte_columns_convert_to_utf16_units ... ok
+test tool_paths::tests::boundary_rules_are_total ... ok
+test rename_index::tests::a_unique_parameter_and_instance_resolve ... ok
+test tool_paths::tests::trace_column_conversion_preserves_unicode_across_read_chunks ... ok
+test rename_apply::tests::negative_controls_keep_their_sha256_after_apply ... ok
+test rename_apply::tests::a_cancel_leaves_every_file_sha256_unchanged ... ok
+test rename_index::tests::same_name_is_an_explicit_noop ... ok
+test rename_index::tests::same_name_globals_in_other_modules_are_ambiguous_never_renamed ... ok
+test rename_index::tests::the_plan_counts_every_occurrence_and_renders_before_after ... ok
+test rename_index::tests::spike_print_hit_lists ... ok
+test rename_index::tests::the_fixture_indexes_the_three_symbol_classes ... ok
+test rename_apply::tests::the_renamed_project_still_parses_after_apply ... ok
+test rename_index::tests::every_measured_unresolvable_category_is_refused_whole ... ok
+test rename_index::tests::two_hundred_files_index_and_plan_within_budget ... ok
+
+test result: ok. 124 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/catalog.rs (target/debug/deps/catalog-390bedf5ebc6b7ee)
+
+running 46 tests
+test a_losing_file_that_also_declares_a_package_is_kept ... ok
+test a_losing_file_that_also_declares_a_unique_module_is_kept_and_only_warned ... ok
+test a_module_defined_only_outside_the_file_list_is_excluded_and_summarised ... ok
+test a_duplicate_module_is_adopted_from_the_first_file_of_the_file_set ... ok
+test a_project_without_duplicates_publishes_no_shadowed_file ... ok
+test a_repeat_inside_one_file_is_never_shadowed ... ok
+test a_losing_file_with_no_other_module_is_published_as_shadowed ... ok
+test an_included_definition_never_becomes_the_module_location ... ok
+test a_symlinked_root_spelling_is_still_inside_the_file_set ... ok
+test bodies_without_a_declaration_are_totally_ordered_by_address_and_reported ... ok
+test a_1201_file_tree_is_catalogued_completely ... ok
+test many_shadowed_files_are_counted_and_listed_up_to_three_then_folded ... ok
+test ninety_six_same_file_declarations_produce_no_duplicate_warning ... ok
+test one_hundred_distinct_files_are_folded_to_three_plus_more ... ok
+test positioned_bodies_without_a_declaration_in_one_file_are_silent ... ok
+test a_catalog_failure_never_blames_lint_diagnostics ... ok
+test the_1176_file_design_yields_a_full_catalog ... ignored, needs VEDIT_U9A_BIGDIR (a generated 1176-file project whose AST JSON is > 256 MiB)
+test the_boundary_depth_design_below_the_default_guard_is_catalogued ... ignored, needs VEDIT_U9D_BOUNDARY_DIR (the generated ~42-deep chain project)
+test the_captured_ast_yields_the_module_catalog ... ok
+test the_duplicate_resolution_is_reproducible ... ok
+test a_chain_just_past_serde_json_s_default_guard_is_catalogued ... ok
+test the_file_set_order_decides_not_the_map_iteration_order ... ok
+test a_cjk_prefix_does_not_shift_the_reported_column ... ok
+test a_chain_just_below_the_nesting_cap_completes_on_the_walk_thread ... ok
+test a_document_above_the_nesting_cap_is_refused_with_its_depth ... ok
+test a_document_over_the_size_threshold_is_warned_not_rejected ... ok
+test the_top_selects_a_segment_of_a_real_scale_design ... ignored, needs VEDIT_U9A_BIGDIR + VEDIT_U9A_TOP
+test three_declarations_in_one_file_plus_one_elsewhere_name_the_file_once ... ok
+test two_definitions_in_one_file_are_ordered_by_position ... ok
+test two_distinct_files_keep_the_b2_sentence_byte_identical ... ok
+test without_a_file_set_every_definition_is_still_collected ... ok
+test a_duplicate_the_document_does_not_show_is_still_reported ... ok
+test a_file_set_that_shares_no_path_with_the_document_excludes_every_module ... ok
+test a_non_zero_exit_with_usable_json_keeps_the_duplicate_warning ... ok
+test a_same_file_duplicate_does_not_reach_the_summary_even_when_slang_reports_it ... ok
+test an_explicit_top_selects_the_hierarchy_and_reports_what_it_leaves_out ... ok
+test an_over_budget_document_degrades_to_a_warning_not_a_failure ... ok
+test an_unknown_top_is_a_named_error_not_an_empty_tree ... ok
+test auto_still_catalogues_every_root ... ok
+test generate_instances_collapse_to_one_edge_per_site ... ok
+test sources_in_subdirectories_get_the_real_absolute_path ... ok
+test the_exclusion_reaches_the_catalog_summary_end_to_end ... ok
+test the_product_path_publishes_the_shadowed_file_with_its_sentence ... ok
+test the_real_slang_binary_matches_the_hand_written_catalog ... ok
+test the_real_slang_binary_resolves_a_duplicate_module_deterministically ... ok
+test the_streamed_catalog_matches_the_whole_string_parse ... ok
+
+test result: ok. 43 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 1.63s
+
+     Running tests/engine_batch.rs (target/debug/deps/engine_batch-ec80c1cb4281dbae)
+
+running 14 tests
+test a_real_diagnostics_flood_is_streamed_and_reported ... ignored, needs VEDIT_U9B_FLOOD_FILE (the generated 28 MB diagnostics flood)
+test a_failed_project_pass_falls_back_to_per_file_and_names_the_reason ... ok
+test a_finding_outside_the_project_set_falls_back_instead_of_naming_a_stranger ... ok
+test an_unattributable_finding_falls_back_instead_of_guessing_a_file ... ok
+test the_verible_batch_stays_per_file ... ok
+test cancel_stops_the_pass_and_no_later_file_is_linted ... ok
+test the_pass_count_bound_drops_but_reports_and_never_fails ... ok
+test a_batch_reports_progress_and_finishes_over_the_whole_set ... ok
+test a_failed_file_is_named_with_its_reason_and_the_other_files_still_report ... ok
+test a_slang_batch_lints_the_project_in_one_single_unit_invocation ... ok
+test a_warning_flood_is_deduped_and_never_fails_the_pass ... ok
+test the_slang_argv_carries_the_project_include_dirs_and_defines ... ok
+test a_crashed_engine_is_a_named_error_row_not_a_clean_verdict ... ok
+test the_verible_engine_parses_findings_and_records_its_tool ... ok
+
+test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.11s
+
+     Running tests/fake_binary.rs (target/debug/deps/fake_binary-ddf2dee02c675362)
+
+running 15 tests
+test tool_child_environment_probe ... ok
+test a_diagnostics_flood_is_bounded_by_count_and_never_fails_the_file ... ok
+test a_new_run_cancels_the_previous_one ... ok
+test cancel_kills_and_reaps_the_child ... ok
+test clean_file_is_a_success_with_no_diagnostics ... ok
+test diagnostics_are_parsed_and_converted_to_utf16_positions ... ok
+test executable_with_a_missing_interpreter_is_a_spawn_failure ... ok
+test identical_findings_collapse_and_the_total_stays_truthful ... ok
+test malformed_json_is_a_typed_failure ... ok
+test missing_binary_lists_every_attempt ... ok
+test non_executable_binary_is_not_found ... ok
+test nonzero_exit_without_json_reports_stderr ... ok
+test report_captures_stderr_of_a_successful_run ... ok
+test timeout_kills_and_reaps_the_child ... ok
+test tool_child_environment_is_sanitized ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/hierarchy.rs (target/debug/deps/hierarchy-ced895bf44f701e5)
+
+running 12 tests
+test the_captured_ast_json_yields_the_elaborated_hierarchy ... ok
+test the_driven_and_loaded_signal_carries_exact_positions ... ok
+test a_nonzero_exit_with_a_parseable_ast_json_is_a_normal_result ... ok
+test generate_constructs_and_instance_arrays_are_walked ... ok
+test ports_inside_a_generate_block_reach_the_parent_signal ... ok
+test every_design_root_is_elaborated_not_only_the_first ... ok
+test a_hanging_elaboration_times_out_and_is_reaped ... ok
+test a_child_that_dies_without_output_reports_its_stderr_line ... ok
+test an_oversized_project_sets_the_warning_instead_of_failing_silently ... ok
+test the_elaboration_command_passes_the_files_include_dirs_and_defines ... ok
+test the_real_tool_elaborates_every_root_and_generate_instantiation ... ok
+test the_real_tool_produces_the_same_hierarchy_within_the_bounds ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/real_slang.rs (target/debug/deps/real_slang-f4e644b5d20a9a47)
+
+running 8 tests
+test real_slang_clean_file_has_no_diagnostics ... ok
+test real_slang_implicit_net_has_no_ranges_but_keeps_its_location ... ok
+test real_slang_unicode_columns_map_to_utf16_positions ... ok
+test real_slang_reports_undeclared_identifier_exactly ... ok
+test real_slang_binary_attempts_are_recorded_even_on_success ... ok
+test real_slang_calibration_set_matches_independent_utf16_positions ... ok
+test real_slang_project_pass_resolves_a_relative_include_from_the_files_own_directory ... ok
+test real_slang_one_project_pass_sees_a_macro_defined_in_an_earlier_file ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/real_tools.rs (target/debug/deps/real_tools-072c613f60ba03b1)
+
+running 3 tests
+test a_diagnostic_names_the_real_absolute_file ... ok
+test slang_really_receives_the_include_dirs_and_defines ... ok
+test verible_lint_findings_are_parsed_from_the_real_tool ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/real_transport.rs (target/debug/deps/real_transport-ccc5c1952e5c4b30)
+
+running 6 tests
+test the_interactive_autofix_values_keep_their_own_flag ... ok
+test verible_autofix_generate_waiver_writes_the_registered_document ... ok
+test the_generated_waiver_is_a_legal_line_the_same_tool_consumes ... ok
+test verible_autofix_patch_reports_the_diff_and_leaves_the_file_alone ... ok
+test verible_autofix_inplace_rewrites_the_file ... ok
+test slang_waiver_file_suppresses_the_warning_and_unknown_keys_are_refused ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/scale_gate.rs (target/debug/deps/scale_gate-b3f3f01c52a43952)
+
+running 2 tests
+test the_scale_gate_lint_survives_a_diagnostic_flood ... ok
+test the_scale_gate_catalog_survives_a_1176_file_design ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.56s
+
+     Running tests/stream_memory.rs (target/debug/deps/stream_memory-79603c1137e16170)
+
+running 1 test
+test the_streaming_catalog_does_not_allocate_the_document ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.56s
+
+     Running tests/tool_order.rs (target/debug/deps/tool_order-d112c4e75a3d3d1a)
+
+running 8 tests
+test stage_labels_match_the_product_order ... ok
+test the_two_crates_declare_the_same_order ... ok
+test attempts_are_recorded_in_product_order ... ok
+test path_is_consulted_after_bundled_and_local ... ok
+test bundled_payload_beats_the_environment_variable ... ok
+test verible_walks_the_same_order ... ok
+test imported_project_beats_imported_global_and_path ... ok
+test local_checkout_beats_path_and_environment ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_editor-5b2eb5e9a6a92b77)
+
+running 44 tests
+test document::tests::atomic_save_failure_keeps_the_file_and_the_dirty_flag ... ok
+test document::tests::batch_edits_are_one_undo_step ... ok
+test document::tests::batch_edits_keep_mixed_line_endings_line_by_line ... ok
+test document::tests::crlf_file_saves_with_crlf_line_endings ... ok
+test document::tests::delete_spanning_lines_returns_the_removed_text ... ok
+test document::tests::dirty_tracking_and_close_confirmation ... ok
+test document::tests::edit_undo_redo_round_trip ... ok
+test document::tests::empty_insert_does_not_create_an_undo_step ... ok
+test document::tests::find_and_replace ... ok
+test document::tests::empty_batch_is_a_noop_without_undo_step ... ok
+test document::tests::undo_after_an_edit_keeps_the_original_line_endings ... ok
+test line_ending::tests::assemble_falls_back_to_the_default_when_breaks_run_out ... ok
+test line_ending::tests::delete_bookkeeping_keeps_the_surviving_ending ... ok
+test document::tests::freshly_loaded_document_cannot_undo_the_load ... ok
+test line_ending::tests::delete_through_the_end_drops_the_last_ending ... ok
+test line_ending::tests::detects_lf_crlf_and_cr ... ok
+test document::tests::line_ranges_support_go_to_line ... ok
+test line_ending::tests::insert_at_end_without_trailing_break ... ok
+test line_ending::tests::insert_bookkeeping_moves_the_original_ending_to_the_last_new_line ... ok
+test line_ending::tests::mixed_line_endings_keep_their_order ... ok
+test position::tests::ascii_offsets ... ok
+test position::tests::chinese_and_emoji_utf16_offsets ... ok
+test position::tests::line_utf16_len_counts_units_not_chars ... ok
+test document::tests::lsp_positions_on_chinese_and_emoji ... ok
+test position::tests::positions_round_trip_on_mixed_text ... ok
+test save::tests::missing_parent_directory_is_rejected_without_touching_anything ... ok
+test save::tests::failure_while_writing_the_temp_file_keeps_the_original ... ok
+test save::tests::crash_before_rename_keeps_the_original ... ok
+test save::tests::permission_denied_at_rename_keeps_the_original ... ok
+test document::tests::mixed_line_endings_are_preserved_line_by_line ... ok
+test document::tests::new_document_is_clean ... ok
+test document::tests::opening_a_crlf_file_puts_the_cursor_at_the_start ... ok
+test document::tests::opening_an_lf_file_puts_the_cursor_at_the_start ... ok
+test document::tests::overlapping_batch_edits_are_rejected_without_changes ... ok
+test save::tests::temp_file_lives_in_the_target_directory ... ok
+test save::tests::replaces_existing_content ... ok
+test save::tests::writes_a_new_file ... ok
+test document::tests::readonly_probe_does_not_matter_because_rename_is_the_guard ... ok
+test document::tests::replace_is_one_undo_step ... ok
+test document::tests::same_position_insertions_keep_input_order ... ok
+test document::tests::save_and_reopen_round_trip ... ok
+test document::tests::save_as_rejects_a_missing_directory ... ok
+test document::tests::find_is_case_insensitive_when_asked ... ok
+test document::tests::unsorted_batch_edits_apply_in_offset_order ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_ffi-b179e4e0ecde15d9)
+
+running 88 tests
+test catalog::tests::job_ids_live_in_their_own_range ... ok
+test catalog::tests::the_failure_code_carries_the_class_the_ui_acts_on ... ok
+test catalog::tests::cancelling_an_unknown_job_is_a_no_op ... ok
+test deeplint::tests::the_dedup_key_is_identical_for_an_lsp_and_a_cli_row ... ok
+test deeplint::tests::the_engine_option_name_is_lifted_into_a_typed_field ... ok
+test catalog::tests::an_empty_catalog_converts_and_frees_cleanly ... ok
+test catalog::tests::a_catalog_warning_reaches_the_abi_verbatim ... ok
+test catalog::tests::the_shadowed_file_list_reaches_the_abi_and_is_freed ... ok
+test deeplint::tests::frozen_autofix_and_waiver_knobs_are_refused_not_ignored ... ok
+test deeplint::tests::the_slang_command_line_shows_the_project_settings ... ok
+test deeplint::tests::the_verible_command_line_states_that_it_takes_no_include_dirs ... ok
+test capi::tests::the_scanner_catches_a_known_collision ... ok
+test deeplint::trace_jobs::tests::stale_work_is_retired_before_the_latest_request_and_never_fills_the_queue ... ok
+test capi::tests::no_generated_abi_name_collides_with_a_qt_or_windows_macro ... ok
+test deeplint::tests::a_batch_cancel_really_stops_it_and_delivers_no_results ... ok
+test deeplint::tests::a_batch_reports_progress_and_delivers_its_result_once ... ok
+FIM: /tmp/vd-ffi-fim-2645-0/settings.toml carries no `fim.ui_owned="true"` marker (or cannot be read); using vedit.toml / VEDIT_FIM_*
+test fim::tests::a_markerless_store_prefers_the_environment_key_over_the_key_file ... ok
+test fim::tests::a_refused_store_path_keeps_the_previous_binding ... ok
+test deeplint::tests::a_missing_slang_binary_fails_the_elaboration_with_its_tool_name ... ok
+test fim::tests::loaded_project_and_environment_configure_the_service ... ok
+test fim::tests::mapping_carries_every_configured_value_without_leaking_the_key ... ok
+test fim::tests::configured_loopback_request_reaches_the_rust_transport ... ok
+test fim::tests::unreachable_endpoint_is_an_explicit_error_without_the_key ... ok
+test fim_detect::tests::a_401_probe_reports_the_status_and_tries_the_candidates_in_order ... ok
+test fim_detect::tests::a_failed_probe_keeps_the_same_shape_and_the_existing_reason ... ok
+test fim::tests::a_markerless_store_takes_the_missing_key_from_the_key_file_next_to_it ... ok
+test deeplint::tests::the_elaboration_job_returns_the_hierarchy_and_the_driver_load_positions ... ok
+test fim_detect::tests::a_real_probe_reports_models_and_the_normalised_completion_url ... ok
+test fim_detect::tests::an_empty_endpoint_is_a_value_not_an_abi_error ... ok
+test fim_detect::tests::an_unreachable_endpoint_reports_a_transport_reason ... ok
+test fim_detect::tests::argument_misuse_returns_minus_one_and_writes_nothing ... ok
+test fim_detect::tests::detection_is_get_only ... ok
+test fim_detect::tests::the_json_carries_exactly_the_frozen_field_set ... ok
+test fim::tests::a_markerless_store_prefers_the_key_file_over_the_vedit_toml_key ... ok
+test fim_detect::tests::the_timeout_is_clamped_like_the_completion_settings ... ok
+test lsp::tests::an_invalid_backend_is_rejected ... ok
+test lsp::tests::hover_response_maps_to_kind_text_and_range ... ok
+test lsp::tests::signature_help_response_maps_labels_and_active_indexes ... ok
+test fim_detect::tests::the_key_goes_on_the_wire_but_never_enters_the_json ... ok
+test fim::tests::default_config_is_disabled_and_sends_nothing ... ok
+test lsp::tests::the_slang_table_is_the_measured_one_from_the_spike ... ok
+test lsp::tests::the_verible_file_list_preview_carries_incdir_and_define ... ok
+test lsp::tests::the_slang_command_line_shows_the_include_dirs_and_defines ... ok
+test lsp::tests::the_verible_table_is_measured_and_answers_every_action ... ok
+test project::tests::a_missing_project_root_is_a_typed_error ... ok
+test lsp::tests::start_v2_rejects_an_unknown_backend_and_starts_a_known_one ... ok
+test lsp::tests::the_verible_file_list_route_is_visible_in_the_session_argv ... ok
+test fim::tests::a_store_that_declares_ui_ownership_takes_over ... ok
+test project::tests::a_present_rules_file_produces_no_panel_noise ... ok
+test project::tests::actionable_filelist_warnings_still_reach_the_panel ... ok
+test project::tests::bad_entries_render_actionable_diagnostics ... ok
+test project::tests::expand_reports_the_three_bad_filelist_cases_with_file_and_line ... ok
+test project::tests::default_expansion_without_auto_discover_returns_no_files ... ok
+test project::tests::missing_optional_rules_file_is_not_a_panel_diagnostic ... ok
+test project::tests::expand_with_inputs_merges_the_imported_filelists_and_the_tools_page ... ok
+test project::tests::the_engine_command_line_carries_the_expansion_include_dirs_and_defines ... ok
+test project::tests::the_expand_abi_collects_unresolved_variables_and_skipped_lines ... ok
+test project::tests::the_expand_abi_delivers_the_union_through_a_job ... ok
+test project::tests::the_expand_abi_reports_every_referenced_variable_with_its_layer ... ok
+test project::tests::unreadable_rules_file_still_warns_without_an_absolute_path ... ok
+test settings::tests::a_partial_store_overrides_only_the_fields_it_carries ... ok
+test project::tests::vd_project_expand_v3_carries_project_entries_and_rejects_bad_ones ... ok
+test settings::tests::a_plaintext_store_key_never_reaches_the_transport_or_a_debug_line ... ok
+test fim::tests::a_store_with_fim_keys_but_no_ui_owned_marker_leaves_the_vd_config_path_in_charge ... ok
+test settings::tests::an_unconfigured_store_keeps_fim_disabled_without_a_transport ... ok
+test project::tests::expansion_is_deterministic ... ok
+test settings::tests::a_world_readable_key_file_is_refused ... ok
+test project::tests::fixture_expansion_matches_the_service_contract ... ok
+test settings::tests::the_takeover_predicate_needs_the_ui_ownership_marker ... ok
+test vcs::tests::diff_job_reaches_ready_for_a_plain_directory ... ok
+test vcs::tests::info_job_reaches_ready_for_a_plain_directory ... ok
+test vcs::tests::invalid_arguments_return_no_job ... ok
+test fim::tests::a_store_without_fim_keys_leaves_the_vd_config_path_untouched ... ok
+test vcs::tests::polling_a_job_with_the_wrong_kind_is_misuse ... ok
+test settings::tests::the_settings_pages_reach_the_vd_fim_settings_type ... ok
+test settings::tests::a_store_without_the_ownership_marker_has_no_projection ... ok
+test fim::tests::a_ui_owned_store_inherits_the_fields_it_does_not_carry ... ok
+test settings::tests::the_environment_key_wins_over_the_user_file ... ok
+test settings::tests::the_delivered_entries_carry_canonical_backends_and_explain_a_refusal ... ok
+test fim::tests::a_ui_owned_store_takes_over_and_its_max_tokens_reach_the_transport ... ok
+test fim::tests::a_ui_owned_store_takes_the_missing_key_from_vedit_toml ... ok
+test fim::tests::an_explicit_store_field_beats_the_inherited_one ... ok
+test fim::tests::an_unbound_store_resolves_the_key_environment_then_vedit_toml ... ok
+test fim::tests::every_field_the_store_carries_comes_from_the_store ... ok
+test fim::tests::without_a_binding_the_vd_config_path_is_used ... ok
+test fim_detect::tests::a_null_key_resolves_the_owner_only_file_next_to_the_store ... ok
+test fim_detect::tests::a_null_key_takes_the_vedit_toml_key_when_the_store_carries_none ... ok
+test catalog::tests::cancelling_a_running_job_kills_the_tool_and_reports_cancelled ... ok
+
+test result: ok. 88 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/abi.rs (target/debug/deps/abi-189f60d3a00c87cd)
+
+running 21 tests
+test abi_version_is_three ... ok
+test null_and_unknown_arguments_are_rejected_with_a_typed_error ... ok
+test vcs_write_codes_are_stable ... ok
+test cancelling_a_job_discards_its_result ... ok
+test projected_fixture_serves_all_seven_services ... ok
+test lsp_rejects_a_missing_server_binary ... ok
+test lsp_configures_lazily_without_starting_the_server ... ok
+test vcs_reports_the_empty_state_for_a_plain_directory ... ok
+test search_returns_hits_over_the_project_file_list ... ok
+test vcs_write_job_refuses_invalid_requests ... ok
+test fim_is_disabled_by_default_and_starts_no_worker ... ok
+test deeplint_reports_a_missing_binary_as_a_typed_failure ... ok
+test project_parse_expands_the_fixture_filelist ... ok
+test vcs_write_poll_misuse_is_typed ... ok
+test settings_round_trip_through_the_abi ... ok
+test vcs_read_jobs_return_status_info_and_diff_from_a_real_repository ... ok
+test vcs_write_job_runs_a_real_git_round_trip ... ok
+test vcs_history_jobs_return_pages_detail_blame_and_comparison ... ok
+test history_and_workspace_polls_reject_a_foreign_payload ... ok
+test vcs_history_op_codes_and_operation_state_are_stable ... ok
+test vcs_workspace_codes_and_listings_are_stable ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/abi_batch.rs (target/debug/deps/abi_batch-e3d895fbdf13f014)
+
+running 12 tests
+test the_frozen_surface_is_linked_at_abi_version_three ... ok
+test rename_validates_identifiers_and_separates_its_three_job_kinds ... ok
+test env_selection_load_degrades_a_broken_or_missing_store ... ok
+test lint_autofix_and_slang_waiver_knobs_are_refused_until_wired ... ok
+test env_selection_save_validates_its_rows_before_any_job ... ok
+test waiver_generate_builds_rules_and_reports_skipped_rows ... ok
+test waiver_append_writes_a_slang_block_and_refuses_an_unloadable_file ... ok
+test waiver_append_writes_one_verible_line_and_dedupes_it ... ok
+test env_selection_round_trips_both_layers_through_the_real_store ... ok
+test waiver_register_updates_the_documented_settings_keys ... ok
+test scala_run_validates_argv_and_reports_the_missing_engine ... ok
+test env_capture_runs_a_real_shell_and_reports_each_failure_mode ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/build_context_no_filelist.rs (target/debug/deps/build_context_no_filelist-351f59fea196973d)
+
+running 1 test
+test the_generated_build_context_never_nests_the_project_filelist ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.07s
+
+     Running tests/env_effective.rs (target/debug/deps/env_effective-5ffdf5908fdc3cc5)
+
+running 3 tests
+test product_lsp_session_start_injects_the_imported_selection ... ok
+test effective_snapshot_carries_process_and_imported_entries ... ok
+test language_server_child_receives_the_imported_selection ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/env_seam.rs (target/debug/deps/env_seam-99fe79d24818e5e4)
+
+running 5 tests
+test a_real_tool_child_receives_the_imported_environment ... ok
+test the_frozen_v2_entry_point_does_not_read_the_imported_layer ... ok
+test the_c_abi_apply_verb_sets_and_clears_the_tool_child_layer ... ok
+test a_broken_selection_file_degrades_to_an_empty_layer_with_warnings ... ok
+test the_filelist_resolves_project_then_imported_then_process ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/qt_abi_guard.rs (target/debug/deps/qt_abi_guard-e6b227d38a7f8c0b)
+
+running 1 test
+test the_generated_header_compiles_together_with_a_real_qt_header ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/rename_include.rs (target/debug/deps/rename_include-b2666072b247b214)
+
+running 2 tests
+test the_index_needs_the_project_include_dir_and_succeeds_with_it ... ok
+test the_plan_lists_the_cross_file_change_and_the_apply_verifies_it ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/ux_batch_2.rs (target/debug/deps/ux_batch_2-c09b01cc4b169abf)
+
+running 9 tests
+test catalog_rejects_an_empty_file_set_with_a_typed_error ... ok
+test unsupported_knob_lists_are_exposed_for_the_settings_page ... ok
+test lint_batch_rejects_an_invalid_knob_before_any_job_starts ... ok
+test lint_defaults_send_no_flag_and_each_engine_gets_only_its_own_knobs ... ok
+test extended_search_returns_every_occurrence_with_its_exact_range ... ok
+test project_info_exposes_the_discovered_rules_file_absolute_or_null ... ok
+test extended_search_regex_and_invalid_pattern_are_observable ... ok
+test catalog_abi_returns_the_definition_keyed_module_tree ... ok
+test catalog_size_warning_reaches_the_abi_and_failures_are_truthful ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_fim-fdded536f66ed9f6)
+
+running 75 tests
+test detect::tests::an_oversized_body_is_reported_as_such_not_as_unconfigured ... ok
+test detect::tests::custom_keeps_the_pinned_suffix_or_defaults_to_v1 ... ok
+test detect::tests::deepseek_completion_url_is_derived_from_the_base ... ok
+test detect::tests::llama_cpp_uses_infill_and_does_not_double_it ... ok
+test backends::tests::unusable_settings_do_not_produce_a_backend ... ok
+test detect::tests::detect_http_short_circuits_an_invalid_endpoint_without_a_request ... ok
+test detect::tests::openai_and_ollama_use_v1_completions ... ok
+test backends::tests::llama_cpp_does_not_require_a_model ... ok
+test detect::tests::a_401_outranks_a_late_transport_error ... ok
+test backends::tests::a_failing_transport_propagates_the_sanitised_error ... ok
+test backends::tests::an_empty_key_never_produces_an_authorization_header ... ok
+test detect::tests::an_unusable_endpoint_is_reported_without_a_single_request ... ok
+test detect::tests::a_transport_error_outranks_a_late_status_code ... ok
+test detect::tests::a_2xx_with_an_unparseable_body_is_a_successful_empty_detect ... ok
+test detect::tests::authorization_is_sent_only_for_a_non_empty_key ... ok
+test detect::tests::models_candidates_follow_the_provider_table ... ok
+test backends::tests::llama_cpp_request_sends_input_prefix_and_suffix_without_model ... ok
+test backends::tests::openai_request_sends_prompt_suffix_model_and_bearer ... ok
+test detect::tests::parse_models_dedupes_preserves_order_and_drops_empty_entries ... ok
+test detect::tests::parse_models_reads_data_ids_first ... ok
+test detect::tests::a_llama_cpp_endpoint_reads_the_props_model ... ok
+test detect::tests::model_lists_are_six_shapes_in_order ... ok
+test detect::tests::provider_inference_follows_the_frozen_table ... ok
+test detect::tests::parse_models_reads_llama_cpp_props ... ok
+test detect::tests::parse_models_reads_plain_string_entries ... ok
+test detect::tests::the_contract_example_endpoint_produces_the_contract_report ... ok
+test detect::tests::parse_models_reads_model_ids_then_names ... ok
+test detect::tests::provider_names_match_the_frozen_json_vocabulary ... ok
+test detect::tests::the_fallback_reason_is_endpoint_missing ... ok
+test detect::tests::a_timeout_keeps_its_own_sentence ... ok
+test detect::tests::the_last_status_code_is_reported_when_every_candidate_returns_one ... ok
+test detect::tests::parse_models_reads_the_model_path_basename ... ok
+test detect::tests::the_longest_known_completion_suffix_wins ... ok
+test detect::tests::trailing_slashes_and_known_completion_suffixes_are_normalised_away ... ok
+test error::tests::configuration_failures_are_classified_as_such ... ok
+test error::tests::every_reason_is_short_and_not_empty ... ok
+test error::tests::reasons_never_contain_a_secret_or_a_url ... ok
+test error::tests::status_and_timeout_reasons_carry_the_number ... ok
+test protocol::tests::llama_cpp_body_has_exactly_the_contract_fields ... ok
+test detect::tests::a_deepseek_endpoint_is_normalised_and_probed_with_get_only ... ok
+test detect::tests::the_first_2xx_candidate_wins_and_later_candidates_are_not_requested ... ok
+test protocol::tests::llama_cpp_response_parses_content ... ok
+test protocol::tests::malformed_bodies_are_invalid_response_not_a_panic ... ok
+test protocol::tests::openai_body_has_exactly_the_contract_fields ... ok
+test protocol::tests::openai_response_parses_choices_zero_text ... ok
+test protocol::tests::response_cap_is_a_documented_constant ... ok
+test protocol::tests::trailing_line_breaks_are_removed_but_leading_spaces_kept ... ok
+test secret::tests::debug_is_redacted ... ok
+test secret::tests::expose_secret_is_the_only_way_to_read_plaintext ... ok
+test secret::tests::deserialization_round_trips_the_plaintext ... ok
+test secret::tests::serialization_inside_a_struct_is_redacted ... ok
+test secret::tests::serialization_is_redacted ... ok
+test service::tests::unavailable_reason_never_contains_configuration_detail ... ok
+test settings::tests::a_bare_base_still_receives_the_protocol_path ... ok
+test settings::tests::a_deepseek_completion_endpoint_is_used_verbatim ... ok
+test settings::tests::a_full_completion_path_is_not_doubled ... ok
+test settings::tests::a_trailing_slash_is_dropped_before_the_verbatim_check ... ok
+test settings::tests::default_settings_are_disabled_and_unconfigured ... ok
+test settings::tests::half_configured_settings_are_reported_not_guessed ... ok
+test settings::tests::protocol_names_match_the_frozen_json_vocabulary ... ok
+test settings::tests::timeout_and_token_budget_are_clamped ... ok
+test settings::tests::url_join_uses_the_protocol_path_without_doubling_it ... ok
+test transport::tests::host_lookup_failure_is_sanitised ... ok
+test transport::tests::http_status_maps_to_the_status_code_only ... ok
+test transport::tests::io_errors_are_classified_without_their_message ... ok
+test transport::tests::the_response_cap_is_enforced_at_the_byte ... ok
+test transport::tests::timeout_maps_to_the_configured_milliseconds ... ok
+test transport::tests::a_bad_uri_never_echoes_the_url ... ok
+test service::tests::a_completion_round_trips_through_one_worker ... ok
+test service::tests::a_failed_request_reaches_the_ui_as_a_short_reason ... ok
+test service::tests::disabled_service_is_inert_and_never_touches_a_transport ... ok
+test service::tests::half_configured_service_reports_without_requesting ... ok
+test service::tests::cancelling_drops_any_late_result ... ok
+test service::tests::from_settings_does_not_spawn_anything_while_disabled ... ok
+test service::tests::rapid_typing_does_not_spawn_more_workers_or_queue_requests ... ok
+
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running unittests src/bin/fim-probe.rs (target/debug/deps/fim_probe-40118869b6490065)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/default_off.rs (target/debug/deps/default_off-cf2e7bc3f2380a75)
+
+running 4 tests
+test the_real_transport_is_not_constructed_while_disabled ... ok
+test llama_cpp_needs_no_model_but_sends_nothing_until_started ... ok
+test default_settings_send_nothing_and_start_no_worker ... ok
+test openai_without_a_model_is_reported_without_a_request ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_lsp-5f52cf1db0a0a621)
+
+running 41 tests
+test backend::tests::backend_codes_round_trip_and_unknown_codes_are_rejected ... ok
+test config::tests::default_timeouts_are_bounded ... ok
+test backend::tests::a_live_handshake_replaces_the_declared_rows ... ok
+test config::tests::filelist_and_extra_args_are_appended_in_order ... ok
+test backend::tests::filelist_carries_incdir_define_and_files_in_order ... ok
+test config::tests::rules_are_passed_explicitly_and_never_searched ... ok
+test backend::tests::every_action_has_exactly_one_row_in_abi_order ... ok
+test config::tests::no_rules_file_means_no_rules_flag ... ok
+test backend::tests::verible_rows_match_the_measured_initialize_result ... ok
+test backend::tests::slang_rows_are_measured_and_differ_from_verible ... ok
+test config::tests::the_verible_file_list_route_lands_in_the_argv ... ok
+test diagnostics::tests::rule_is_taken_from_code_or_from_the_verible_message ... ok
+test edits::tests::edits_are_applied_in_document_order_regardless_of_input_order ... ok
+test edits::tests::utf16_columns_apply_to_multibyte_text ... ok
+test edits::tests::incremental_changes_track_a_document ... ok
+test edits::tests::overlapping_edits_are_rejected ... ok
+test diagnostics::tests::late_older_version_does_not_replace_current_diagnostics ... ok
+test diagnostics::tests::retired_publisher_cannot_record_or_clear_replacement_diagnostics ... ok
+test diagnostics::tests::recording_bumps_the_generation_and_replaces_per_uri ... ok
+test documents::tests::change_on_an_unopened_document_is_an_error ... ok
+test position::tests::out_of_range_positions_are_errors ... ok
+test session::tests::a_define_with_a_line_break_is_refused ... ok
+test session::tests::a_path_with_a_line_break_is_refused ... ok
+test position::tests::ascii_round_trip ... ok
+test session::tests::flat_symbols_keep_their_location_range ... ok
+test position::tests::cjk_and_emoji_use_utf16_units ... ok
+test session::tests::hover_text_handles_all_three_wire_forms ... ok
+test session::tests::language_ids_cover_the_product_extensions ... ok
+test position::tests::crlf_lines_are_handled ... ok
+test documents::tests::versions_and_text_track_changes ... ok
+test session::tests::parameter_labels_clamp_out_of_range_offsets ... ok
+test session::tests::signature_help_resolves_parameter_labels ... ok
+test session::tests::nested_symbols_are_flattened_in_document_order ... ok
+test session::tests::a_planted_symlink_is_not_followed_or_truncated ... ok
+test session::tests::severity_codes_are_zero_when_absent ... ok
+test session::tests::a_failed_context_write_removes_the_partial_file_and_its_directory ... ok
+test session::tests::workspace_edits_are_flattened_per_uri ... ok
+test session::tests::the_context_file_carries_incdirs_defines_and_the_session_files ... ok
+test session::tests::the_runtime_dir_is_preferred_and_a_bad_one_falls_back_to_temp ... ok
+test session::tests::the_context_file_quotes_and_escapes_every_argument ... ok
+test session::tests::the_context_directory_and_file_are_private_and_removed_by_the_guard ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/backend_capabilities.rs (target/debug/deps/backend_capabilities-45067198d806bf68)
+
+running 3 tests
+test the_two_backends_produce_different_argv ... ok
+test a_slang_session_without_a_binary_fails_diagnosably ... ok
+test the_static_verible_table_matches_the_real_initialize_result ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/buffer_change.rs (target/debug/deps/buffer_change-ef4236297dce5d00)
+
+running 3 tests
+test unsaved_buffers_keep_distinct_symbols_across_a_symlink_parent ... ok
+test change_opens_a_document_the_session_did_not_have ... ok
+test buffer_edit_without_saving_is_diagnosed ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/pipe_lifecycle.rs (target/debug/deps/pipe_lifecycle-ca82b99822ffdeef)
+
+running 1 test
+test a_server_that_exits_immediately_is_a_typed_failure_not_a_panic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/session_degradation.rs (target/debug/deps/session_degradation-62dc29cd9ef750b9)
+
+running 1 test
+test missing_server_binary_fails_diagnosably_and_never_hangs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/session_file_set.rs (target/debug/deps/session_file_set-04c1c362f005b5b2)
+
+running 2 tests
+test replacing_the_file_set_changes_the_observable_opened_count ... ok
+test effective_file_set_is_opened_and_navigation_outline_format_answer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/session_health.rs (target/debug/deps/session_health-824ed3fdc49f81cc)
+
+running 14 tests
+test unreadable_indexed_active_document_does_not_open_a_different_buffer ... ok
+test startup_failure_includes_child_stderr ... ok
+test idle_exit_and_recovery_publish_the_current_pid ... ok
+test failed_transport_reaps_its_old_child_before_replacement ... ok
+test restart_reopens_the_buffer_and_the_caller_reapplies_build_context_once ... ok
+test recovery_coalesces_only_successful_identical_build_contexts ... ok
+test a_context_failure_retires_queued_diagnostics_before_buffer_recovery ... ok
+test outline_timeout_does_not_fail_a_live_session_or_its_queued_requests ... ok
+test recovery_drops_old_publications_and_accepts_the_first_new_one ... ok
+test idle_exit_stops_after_three_restarts ... ok
+test consecutive_unknown_contexts_keep_one_candidate_until_shutdown ... ok
+test build_context_timeout_requires_wire_recovery ... ok
+test same_indexed_buffer_keeps_the_healthy_fast_path_and_cannot_revive_exhaustion ... ok
+test indexed_build_uses_its_own_budget_and_only_an_acknowledgment_recovers_it ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.02s
+
+     Running tests/slang_build_context.rs (target/debug/deps/slang_build_context-a3f1abe03c110b66)
+
+running 10 tests
+test a_same_directory_include_still_resolves_and_reports_a_missing_semicolon ... ok
+test indexed_project_opens_only_the_active_document_before_outline ... ok
+test an_include_path_with_a_space_resolves_and_keeps_the_define ... ok
+test a_child_that_exits_after_ready_marks_the_session_failed_and_restarts ... ok
+test standalone_index_keeps_adjacent_navigation_without_crawling_unrelated_tree ... ok
+test a_define_value_with_spaces_reaches_the_server_untruncated ... ok
+test include_context_reaches_slang_server_and_a_missing_semicolon_is_reported ... ok
+test defines_alone_reach_the_server_through_the_generated_file ... ok
+test the_build_context_push_does_not_write_into_the_project ... ok
+test the_build_context_compiles_the_session_file_set_not_the_project_filelist ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/slang_standalone.rs (target/debug/deps/slang_standalone-77008911c333f8ac)
+
+running 5 tests
+test standalone_adjacent_definition_survives_the_directory_entry_boundary ... ok
+test standalone_keeps_native_build_and_nested_library_operands ... ok
+test standalone_keeps_explicit_index_roots_without_the_implicit_workspace_crawl ... ok
+test standalone_tab_switch_keeps_unopened_adjacent_dependencies ... ok
+test standalone_finds_newly_typed_adjacent_definitions_on_the_same_server ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/verible_ls.rs (target/debug/deps/verible_ls-768d95d504094929)
+
+running 8 tests
+test capabilities_are_the_measured_ten_and_start_is_lazy ... ok
+test diagnostics_arrive_within_three_seconds_and_clear_after_a_fix ... ok
+test definition_references_symbols_rename_and_highlight ... ok
+test rules_config_is_passed_explicitly_and_changes_diagnostics ... ok
+test formatting_edits_reproduce_the_bundled_formatter_byte_for_byte ... ok
+test lazy_start_crash_restart_and_shutdown_leave_no_zombie ... ok
+test request_timeout_and_cancellation_are_enforced ... ok
+test initialize_timeout_is_enforced_and_the_child_is_reaped ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_search-a38735e73ac87776)
+
+running 22 tests
+test tests::missing_root_is_reported ... ok
+test tests::empty_needle_and_zero_limit_return_nothing ... ok
+test tests::tree_missing_root_is_reported ... ok
+test tests::preview_is_trimmed_and_capped ... ok
+test tests::limit_truncates_from_the_tail ... ok
+test tests::query_finds_every_line_in_file_order ... ok
+test tests::non_utf8_and_missing_files_are_skipped ... ok
+test tests::tree_zero_width_matches_are_not_hits_and_never_loop ... ok
+test tests::tree_without_root_scans_only_explicit_absolute_files ... ok
+test tests::tree_all_matches_returns_every_occurrence_with_its_range ... ok
+test tests::tree_explicit_file_set_names_every_skip ... ok
+test tests::tree_skips_binary_oversized_and_excluded_dirs ... ok
+test tests::tree_case_sensitive_option_narrows_the_match ... ok
+test tests::tree_whole_word_rejects_embedded_matches ... ok
+test tests::tree_reports_exact_match_ranges_for_replacement ... ok
+test tests::tree_matches_case_insensitively_and_reports_summary ... ok
+test tests::tree_extension_filter_restricts_the_walk ... ok
+test tests::tree_honours_the_result_limit_and_timeout ... ok
+test tests::tree_regex_mode_matches_patterns_and_rejects_bad_syntax ... ok
+test tests::tree_explicit_file_set_is_a_union_with_the_walk ... ok
+test tests::tree_match_columns_are_characters_not_bytes ... ok
+test tests::tree_explicit_file_set_keeps_every_match_option ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_settings-329a151a30d14a1b)
+
+running 29 tests
+test schema::tests::key_contract_is_stable ... ok
+test schema::tests::backend_values_round_trip_and_unknown_values_keep_the_default ... ok
+test schema::tests::the_appearance_keys_default_to_follow_the_system ... ok
+test schema::tests::every_accepted_tool_spelling_normalises_to_the_canonical_token ... ok
+test schema::tests::an_empty_store_yields_the_baseline_defaults ... ok
+test schema::tests::the_format_keys_are_absent_until_the_user_sets_them ... ok
+test schema::tests::the_two_lint_configurations_are_independent_key_sets ... ok
+test schema::tests::api_key_debug_is_redacted ... ok
+test schema::tests::a_plaintext_api_key_in_the_store_is_ignored_and_never_debug_printed ... ok
+test schema::tests::the_documented_flag_lists_match_the_measured_value_sets ... ok
+test schema::tests::fim_values_parse_and_unparsable_numbers_keep_the_default ... ok
+test schema::tests::unrelated_keys_are_left_alone_by_normalisation ... ok
+test schema::tests::a_missing_store_and_key_file_resolve_to_no_key ... ok
+test schema::tests::a_world_readable_key_file_is_refused_not_used ... ok
+test schema::tests::tool_paths_and_lists_are_read_verbatim ... ok
+test tests::missing_file_is_the_default_state ... ok
+test tests::a_bare_dotted_key_names_the_flat_key_to_write ... ok
+test tests::broken_toml_degrades_to_a_warning ... ok
+test tests::a_refused_tool_value_is_explained_and_never_dropped ... ok
+test schema::tests::the_key_file_is_written_owner_only_and_can_be_removed ... ok
+test tests::non_string_values_are_reported_and_skipped ... ok
+test schema::tests::the_environment_key_wins_over_the_user_file ... ok
+test schema::tests::writing_an_empty_key_removes_the_file ... ok
+test schema::tests::a_successful_write_leaves_only_the_key_file_behind ... ok
+test schema::tests::an_existing_loose_key_file_is_replaced_by_an_owner_only_one ... ok
+test tests::round_trip_preserves_every_pair ... ok
+test tests::a_canonical_pair_survives_a_fresh_load ... ok
+test tests::save_replaces_atomically_and_leaves_no_temporary_file ... ok
+test tests::failed_rename_leaves_the_original_file_intact ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_syntax-1303b560af480fdb)
+
+running 6 tests
+test detect::tests::language_ids_are_the_upstream_gtksourceview_ids ... ok
+test detect::tests::supported_table_is_exactly_the_contract_table ... ok
+test detect::tests::extension_matching_is_case_insensitive ... ok
+test detect::tests::systemverilog_extensions_map_to_systemverilog ... ok
+test detect::tests::unknown_extensions_are_plain_text ... ok
+test detect::tests::verilog_extensions_map_to_verilog ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/highlight-probe.rs (target/debug/deps/highlight_probe-199caf7709bf3d4e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_vcs-eef2aa5807e00414)
+
+running 22 tests
+test history::tests::a_page_requests_one_extra_row_to_detect_more ... ok
+test history::tests::parses_a_log_page ... ok
+test history::tests::parses_blame_porcelain ... ok
+test history::tests::refuses_an_option_shaped_hash ... ok
+test service::tests::svn_info_xml_without_values_is_the_empty_state_not_a_panic ... ok
+test history::tests::parses_a_commit_header_with_body ... ok
+test service::tests::svn_info_xml_yields_revision_and_url ... ok
+test history::tests::parses_numstat_with_binary ... ok
+test history::tests::refuses_an_escaping_path ... ok
+test history::tests::a_log_failure_is_an_error_and_an_empty_repository_is_not ... ok
+test tests::git_porcelain_maps_statuses_and_branch ... ok
+test tests::git_detached_head_has_no_branch ... ok
+test tests::svn_status_maps_codes ... ok
+test tests::nested_directory_finds_the_repository_above_it ... ok
+test workspace::tests::a_bare_worktree_row_has_no_commit_id ... ok
+test workspace::tests::malformed_stash_rows_are_skipped ... ok
+test tests::plain_directory_is_the_empty_state_not_an_error ... ok
+test workspace::tests::stash_rows_are_split_on_tabs ... ok
+test workspace::tests::stash_rows_keep_a_tab_in_the_subject ... ok
+test workspace::tests::worktree_rows_survive_spaces_in_the_path ... ok
+test tests::markers_select_the_backend ... ok
+test host::tests::native_shells_keep_empty_and_multiline_arguments ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/compat.rs (target/debug/deps/compat-4af0bf4d7f7bf7ca)
+
+running 3 tests
+test the_read_gate_still_refuses_every_write_subcommand_on_the_new_seam ... ok
+test read_path_returns_status_info_and_diff_on_the_installed_git ... ok
+test two_repositories_keep_their_own_working_tree ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/history.rs (target/debug/deps/history-8c4d88ff07dfeb79)
+
+running 9 tests
+test a_non_repository_and_a_foreign_backend_are_reported ... ok
+test an_empty_repository_is_an_empty_state_not_an_error ... ok
+test blame_attributes_each_line_to_its_commit ... ok
+test commit_search_is_literal_and_case_insensitive ... ok
+test comparison_lists_the_files_and_the_patch ... ok
+test commit_detail_reports_meta_files_and_patch ... ok
+test commit_pages_are_bounded_and_carry_has_more ... ok
+test file_history_lists_only_the_paths_commits ... ok
+test a_repository_with_many_commits_pages_without_reading_everything ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/host_execution.rs (target/debug/deps/host_execution-386c59aa6cfb6477)
+
+running 1 test
+test read_and_write_preserve_arguments_and_use_the_selected_shell_environment ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/ops.rs (target/debug/deps/ops-ac5a82d86aa997fa)
+
+running 9 tests
+test a_non_repository_reports_the_empty_operation_state ... ok
+test the_no_edit_flags_are_present_so_no_editor_blocks ... ok
+test clean_removes_only_the_given_untracked_files ... ok
+test continue_and_abort_require_the_operation_in_progress ... ok
+test reset_soft_mixed_and_hard_move_different_state ... ok
+test cherry_pick_replays_one_commit_and_revert_undoes_it ... ok
+test merge_fast_forwards_and_merges_with_a_commit ... ok
+test a_merge_conflict_is_a_visible_state_that_continues_and_aborts ... ok
+test rebase_replays_the_branch_and_abort_restores_it ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/readonly.rs (target/debug/deps/readonly-ec6020a4a70c5464)
+
+running 10 tests
+test unknown_tool_and_empty_subcommand_are_refused ... ok
+test production_runner_gate_refuses_writes_without_spawning ... ok
+test allow_lists_are_disjoint_from_write_lists ... ok
+test stub_service_drives_the_panel_without_processes ... ok
+test every_git_write_subcommand_is_refused_before_spawn ... ok
+test every_svn_write_subcommand_is_refused_before_spawn ... ok
+test read_and_write_tables_are_disjoint_and_default_deny ... ok
+test plain_directory_is_the_empty_state_in_every_query ... ok
+test git_session_uses_only_read_only_subcommands ... ok
+test svn_session_reads_status_info_and_diff ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/svn_compare_e2e.rs (target/debug/deps/svn_compare_e2e-4708a54d514af807)
+
+running 1 test
+test checkout_history_and_comparison_work_without_recent_client_options ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/svn_e2e.rs (target/debug/deps/svn_e2e-b9db7efd99d264a8)
+
+running 1 test
+test host_subversion_reads_and_writes_run_through_the_product_path ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/toolchain.rs (target/debug/deps/toolchain-7c1af799ec06d60a)
+
+running 4 tests
+test an_empty_saved_host_path_does_not_fall_back_to_the_launcher_path ... ok
+test skips_nonexecutables_and_reports_removed_tools ... ok
+test effective_path_overrides_host_path_but_cannot_restore_appdir_tools ... ok
+test skips_candidates_without_execute_access_for_the_current_user ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/workspace.rs (target/debug/deps/workspace-82f8e968ad965e48)
+
+running 13 tests
+test workspace_entries_are_plain_data_capped_by_the_reader ... ok
+test stashes_on_a_plain_directory_are_empty_with_a_note_not_an_error ... ok
+test stash_save_argv_is_positional_because_the_baseline_has_no_dash_m ... ok
+test worktree_parameters_are_validated_before_any_process ... ok
+test the_workspace_operations_are_git_only_and_parameter_checked ... ok
+test stash_parameters_are_validated_before_any_process ... ok
+test worktree_add_list_remove_round_trip ... ok
+test worktree_list_reports_the_main_worktree_even_without_worktree_support ... ok
+test submodule_on_a_repository_without_submodules_is_a_normal_result ... ok
+test stash_operations_on_an_empty_stack_report_the_real_git_reason ... ok
+test stash_drop_and_pop_target_the_named_stash_only ... ok
+test submodule_init_and_update_check_out_the_pinned_commit ... ok
+test stash_save_pop_apply_and_drop_round_trip ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/worktree_e2e.rs (target/debug/deps/worktree_e2e-e92234459bda22fa)
+
+running 1 test
+test bundled_git_worktree_round_trip_runs_through_the_product_path ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/write.rs (target/debug/deps/write-7308163a4ad5ae80)
+
+running 13 tests
+test every_operation_code_round_trips_and_unknown_codes_are_refused ... ok
+test the_write_gate_is_also_enforced_by_the_runner ... ok
+test parameters_outside_the_operation_contract_are_refused ... ok
+test credentials_travel_in_the_environment_and_are_redacted ... ok
+test batch_4a_parameters_are_validated_before_any_process ... ok
+test the_read_gate_still_refuses_every_subcommand_the_write_path_runs ... ok
+test the_backend_must_match_the_operation ... ok
+test a_directory_that_is_not_a_working_tree_is_refused ... ok
+test a_tool_failure_is_a_normal_result_not_a_rejected_request ... ok
+test batch_4a_operations_build_the_documented_invocations ... ok
+test accepted_operations_build_exactly_one_documented_invocation ... ok
+test git_round_trip_runs_in_a_temp_fixture ... ok
+test git_remote_round_trip_against_a_local_bare_repository ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+   Doc-tests vd_config
+
+running 1 test
+test crates/vd-config/src/lib.rs - (line 27) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+   Doc-tests vd_deeplint
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vd_editor
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vd_ffi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vd_fim
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vd_lsp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vd_search
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vd_settings
+
+running 1 test
+test crates/vd-settings/src/schema.rs - schema::normalize_tool_entries (line 379) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+   Doc-tests vd_syntax
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vd_vcs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+GATES PASS (local)
+exit: 0
