@@ -1,0 +1,17 @@
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+STARTUP-TRACE t_ms=696 wall_ms=1796030833669 launch-ready
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=4
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+DIAG-ROWS count=66 option-names=0 upper=0 lower=66 slang-req=0 slang-fail=0 slang-msg='' revision=7
+DIAG-ROWS count=66 option-names=0 upper=0 lower=66 slang-req=0 slang-fail=0 slang-msg='' revision=8
+[app-shell] Realtime analysis covers at most 64 file(s) per document and 128 files in total; the rest are not analysed until fewer documents are open
+DIAG-ROWS count=0 option-names=0 upper=0 lower=66 slang-req=0 slang-fail=0 slang-msg='' revision=9
+DIAG-ROWS count=0 option-names=0 upper=0 lower=66 slang-req=0 slang-fail=0 slang-msg='' revision=10
+DIAG-ROWS count=21000 option-names=0 upper=0 lower=21066 slang-req=0 slang-fail=0 slang-msg='' revision=12
+DIAG-ROWS count=105000 option-names=0 upper=0 lower=105066 slang-req=0 slang-fail=0 slang-msg='' revision=20
+DIAG-ROWS count=189000 option-names=0 upper=0 lower=189066 slang-req=0 slang-fail=0 slang-msg='' revision=28
+DIAG-ROWS count=241500 option-names=0 upper=0 lower=241566 slang-req=0 slang-fail=0 slang-msg='' revision=33
+DIAG-ROWS count=283500 option-names=0 upper=0 lower=283566 slang-req=0 slang-fail=0 slang-msg='' revision=37
+DIAG-ROWS count=325500 option-names=0 upper=0 lower=325566 slang-req=0 slang-fail=0 slang-msg='' revision=41
+DIAG-ROWS count=367500 option-names=0 upper=0 lower=367566 slang-req=0 slang-fail=0 slang-msg='' revision=45

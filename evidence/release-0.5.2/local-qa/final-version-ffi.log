@@ -1,0 +1,32 @@
+time=2026-12-01T09:33:54+08:00
+5e709ff9cee540b3a2d0a6c190b048d88910ca13
+e856a07af6ebe069013e9acf76adc9331d1ca9eec909290a21beee580038c6be  target/qt6-build/src/app/vedit-app
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+QThreadStorage: entry 1 destroyed before end of thread 0x612b9caaea40
+QThreadStorage: entry 0 destroyed before end of thread 0x612b9caaea40
+version=vedit-app 0.5.2
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+FFI-ABI fixture=crates/vd-ffi/tests/fixtures/project
+CHECK ffi.service.create PASS
+CHECK ffi.abi-version PASS
+CHECK ffi.project.start.returns-job PASS
+CHECK ffi.project.start.non-blocking PASS
+FFI-TIMING project-start-ms=0
+CHECK ffi.project.ready PASS
+CHECK ffi.project.file-count PASS actual=3 files=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_a.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_b.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_c.sv] (C ABI fixture expects 3)
+CHECK ffi.project.file-order PASS actual=[rtl_a.sv,rtl_b.sv,rtl_c.sv]
+CHECK ffi.project.include-dir PASS actual=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/inc]
+CHECK ffi.project.defines PASS actual=[WIDTH=8,SIM]
+CHECK ffi.project.unknown-job-rejected PASS
+CHECK ffi.fim.start PASS
+CHECK ffi.fim.disabled-by-default PASS
+CHECK ffi.vcs.start PASS
+CHECK ffi.vcs.backend-detected PASS
+CHECK ffi.settings.temp-dir PASS
+CHECK ffi.settings.save.start PASS
+CHECK ffi.settings.save.ready PASS
+CHECK ffi.settings.load.start PASS
+CHECK ffi.settings.load.ready PASS
+CHECK ffi.settings.round-trip PASS
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+exit: 0

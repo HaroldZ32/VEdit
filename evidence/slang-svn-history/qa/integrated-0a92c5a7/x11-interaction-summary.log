@@ -1,0 +1,37 @@
+Focused window title:  (1280x820, map=2)
+Sent F12 and typed a deliberate syntax error without saving
+native_input mode=standalone exit=0
+run=integrated-nav-standalone-0a92c5a7 exit=124 state=/qa/runs/integrated-nav-standalone-0a92c5a7/state.mlHLuN
+Focused window title:  (1280x1032, map=2)
+Sent F12 and typed a deliberate syntax error without saving
+native_input mode=project exit=0
+run=integrated-nav-project-0a92c5a7 exit=124 state=/qa/runs/integrated-nav-project-0a92c5a7/state.0BYZYw
+case=integrated-nav-project-0a92c5a7 sessions=2
+ session=1
+  initialize root=isolated-context latency=2.99ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=345 latency=2.41ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=345 latency=0.36ms result_count=1
+  didOpen_total=1 first_files=top.sv didChange=0 diagnostic_messages=6 target_negative=True
+ session=2
+  initialize root=isolated-context latency=2.95ms
+  workspace/executeCommand file= didOpen_before=1 didOpen_bytes=345 latency=2.80ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=1 didOpen_bytes=345 latency=0.38ms result_count=1
+  textDocument/definition file=top.sv didOpen_before=1 didOpen_bytes=345 latency=0.64ms result_count=1
+  workspace/executeCommand file= didOpen_before=2 didOpen_bytes=557 latency=0.83ms result_count=1
+  textDocument/documentSymbol file=leaf.sv didOpen_before=2 didOpen_bytes=557 latency=0.14ms result_count=1
+  workspace/executeCommand file= didOpen_before=2 didOpen_bytes=557 latency=0.83ms result_count=1
+  textDocument/documentSymbol file=leaf.sv didOpen_before=2 didOpen_bytes=557 latency=0.22ms result_count=1
+  didOpen_total=2 first_files=top.sv,leaf.sv didChange=2 diagnostic_messages=11 target_negative=True
+case=integrated-nav-standalone-0a92c5a7 sessions=2
+ session=1
+  initialize root=isolated-context latency=2.60ms
+  textDocument/documentSymbol file=active.sv didOpen_before=1 didOpen_bytes=232 latency=0.46ms result_count=1
+  textDocument/definition file=active.sv didOpen_before=1 didOpen_bytes=232 latency=0.55ms result_count=1
+  didOpen_total=1 first_files=active.sv didChange=1 diagnostic_messages=2 target_negative=False
+ session=2
+  initialize root=isolated-context latency=3.28ms
+  workspace/executeCommand file= didOpen_before=2 didOpen_bytes=451 latency=2.58ms result_count=None
+  textDocument/documentSymbol file=probe_child.sv didOpen_before=2 didOpen_bytes=451 latency=0.17ms result_count=1
+  workspace/executeCommand file= didOpen_before=2 didOpen_bytes=451 latency=1.19ms result_count=1
+  textDocument/documentSymbol file=probe_child.sv didOpen_before=2 didOpen_bytes=451 latency=0.28ms result_count=1
+  didOpen_total=2 first_files=active.sv,probe_child.sv didChange=1 diagnostic_messages=4 target_negative=False

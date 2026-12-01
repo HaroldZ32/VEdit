@@ -1,0 +1,36 @@
+final=5e709ff9cee540b3a2d0a6c190b048d88910ca13
+verified_at=2026-12-01T09:27:10+08:00
+M	CMakeLists.txt
+M	Cargo.lock
+M	Cargo.toml
+M	README.md
+M	docs/BUILD.md
+M	docs/USER_GUIDE.md
+M	docs/capability-matrix.md
+A	docs/releases/0.5.2.md
+M	docs/rust-crates.txt
+A	evidence/release-0.5.2/README.md
+A	evidence/release-0.5.2/documentation.md
+A	evidence/release-0.5.2/hosted-qt6-apt.md
+A	evidence/release-0.5.2/preparation.log
+M	packaging/runtime/verify/STEPS.md
+M	src/app/main.cpp
+M	src/terminal/CMakeLists.txt
+matches final blob: CMakeLists.txt
+matches final blob: Cargo.lock
+matches final blob: Cargo.toml
+matches final blob: README.md
+matches final blob: docs/BUILD.md
+matches final blob: docs/USER_GUIDE.md
+matches final blob: docs/capability-matrix.md
+matches final blob: docs/releases/0.5.2.md
+matches final blob: docs/rust-crates.txt
+matches final blob: evidence/release-0.5.2/README.md
+matches final blob: evidence/release-0.5.2/documentation.md
+matches final blob: evidence/release-0.5.2/hosted-qt6-apt.md
+matches final blob: evidence/release-0.5.2/preparation.log
+matches final blob: packaging/runtime/verify/STEPS.md
+matches final blob: src/app/main.cpp
+matches final blob: src/terminal/CMakeLists.txt
+tree=91b80894a9605fee11bd3d9231f43728d77874fb
+134f4d0b495bb271bf701b109346ee0b28a348da4388cc408e0b85c191b66459  /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-final/packaging/runtime/out/AppDir/bin/slang-server

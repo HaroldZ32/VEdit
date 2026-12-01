@@ -1,0 +1,42 @@
+   Compiling vd-lsp v0.5.0 (/home/haroldzhao/MyProj/DshProj/VEdit/crates/vd-lsp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.14s
+     Running tests/slang_standalone.rs (target/debug/deps/slang_standalone-69a2cddd1dbcd46c)
+
+running 4 tests
+test standalone_adjacent_definition_survives_the_directory_entry_boundary ... OBSERVED ready=30.276047ms files-opened=1
+OBSERVED directory-entries=256 adjacent=["/tmp/vedit-loose-cap-152-1796031758227489659/work/adjacent.sv"]
+OBSERVED directory-entries=256 unrelated=[]
+OBSERVED unsaved diagnostic expected ';'
+OBSERVED ready=30.211383ms files-opened=1
+OBSERVED directory-entries=257 adjacent=["/tmp/vedit-loose-cap-152-1796031758227489659/work/adjacent.sv"]
+OBSERVED directory-entries=257 unrelated=[]
+OBSERVED unsaved diagnostic expected ';'
+ok
+test standalone_keeps_explicit_index_roots_without_the_implicit_workspace_crawl ... OBSERVED ready=30.224698ms files-opened=1
+OBSERVED explicit-index chosen=["/tmp/vedit-loose-native-index-152-1796031758499406731/library/mod_file.sv"] excluded=[] unrelated=[]
+ok
+test standalone_keeps_native_build_and_nested_library_operands ... OBSERVED ready=3.021257145s files-opened=2
+OBSERVED native width=false builds=["INFO: Creating ServerDriver with 3 trees", "INFO: Creating ServerDriver with 4 trees"]
+
+thread 'standalone_keeps_native_build_and_nested_library_operands' (212) panicked at crates/vd-lsp/tests/slang_standalone.rs:277:5:
+native build macro missing: [SymbolNode { name: "top", detail: None, kind: 2, range: Range { start: Position { line: 0, character: 7 }, end: Position { line: 0, character: 10 } } }, SymbolNode { name: "data", detail: Some("logic [-1:0]"), kind: 13, range: Range { start: Position { line: 1, character: 28 }, end: Position { line: 1, character: 32 } } }, SymbolNode { name: "flagged", detail: None, kind: 2, range: Range { start: Position { line: 2, character: 2 }, end: Position { line: 2, character: 9 } } }, SymbolNode { name: "from_flag", detail: None, kind: 19, range: Range { start: Position { line: 2, character: 10 }, end: Position { line: 2, character: 19 } } }, SymbolNode { name: "searched", detail: None, kind: 2, range: Range { start: Position { line: 3, character: 2 }, end: Position { line: 3, character: 10 } } }, SymbolNode { name: "from_libdir", detail: None, kind: 19, range: Range { start: Position { line: 3, character: 11 }, end: Position { line: 3, character: 22 } } }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test standalone_tab_switch_keeps_unopened_adjacent_dependencies ... OBSERVED ready=30.290064ms files-opened=2
+OBSERVED same-process tabs before=[] switched=[] after=[] excluded=[]
+
+thread 'standalone_tab_switch_keeps_unopened_adjacent_dependencies' (248) panicked at crates/vd-lsp/tests/slang_standalone.rs:310:5:
+assertion `left == right` failed
+  left: []
+ right: ["/tmp/vedit-loose-tabs-152-1796031761653691856/work/child.sv"]
+FAILED
+
+failures:
+
+failures:
+    standalone_keeps_native_build_and_nested_library_operands
+    standalone_tab_switch_keeps_unopened_adjacent_dependencies
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.53s
+
+error: test failed, to rerun pass `-p vd-lsp --test slang_standalone`

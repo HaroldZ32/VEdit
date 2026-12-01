@@ -1,0 +1,49 @@
+svn 1.14.5
+svnadmin 1.14.5
+native_svn locale=en exit=0
+CHECK svn.ui.project-popup-opens-and-cancels-without-comparing PASS
+CHECK svn.ui.project-popup-no-base-is-disabled PASS
+CHECK svn.ui.project-popup-compares-base PASS
+CHECK svn.ui.project-popup-compares-base PASS
+CHECK svn.ui.project-popup-compares-before-change PASS
+CHECK svn.ui.project-popup-compares-before-change PASS
+CHECK svn.ui.project-popup-compares-disk PASS
+CHECK svn.ui.project-popup-compares-disk PASS
+CHECK svn.ui.project-popup-compares-nonactive-buffer PASS
+CHECK svn.ui.project-popup-compares-nonactive-buffer PASS
+CHECK svn.ui.file-popup-opens-and-cancels-without-comparing PASS
+CHECK svn.ui.file-popup-compares-base PASS
+CHECK svn.ui.file-popup-compares-base PASS
+CHECK svn.ui.file-popup-compares-before-change PASS
+CHECK svn.ui.file-popup-compares-before-change PASS
+CHECK svn.ui.file-popup-compares-buffer PASS
+CHECK svn.ui.file-popup-compares-buffer PASS
+CHECK svn.ui.file-popup-stale-root-cannot-open-comparison PASS
+CHECK svn.ui.project-popup-reselect-workspace PASS
+CHECK svn.ui.project-popup-stale-row-cannot-open-comparison PASS
+SVN-WORKBENCH failures=0
+native_svn locale=zh exit=0
+CHECK svn.ui.project-popup-opens-and-cancels-without-comparing PASS
+CHECK svn.ui.project-popup-no-base-is-disabled PASS
+CHECK svn.ui.project-popup-compares-base PASS
+CHECK svn.ui.project-popup-compares-base PASS
+CHECK svn.ui.project-popup-compares-before-change PASS
+CHECK svn.ui.project-popup-compares-before-change PASS
+CHECK svn.ui.project-popup-compares-disk PASS
+CHECK svn.ui.project-popup-compares-disk PASS
+CHECK svn.ui.project-popup-compares-nonactive-buffer PASS
+CHECK svn.ui.project-popup-compares-nonactive-buffer PASS
+CHECK svn.ui.file-popup-opens-and-cancels-without-comparing PASS
+CHECK svn.ui.file-popup-compares-base PASS
+CHECK svn.ui.file-popup-compares-base PASS
+CHECK svn.ui.file-popup-compares-before-change PASS
+CHECK svn.ui.file-popup-compares-before-change PASS
+CHECK svn.ui.file-popup-compares-buffer PASS
+CHECK svn.ui.file-popup-compares-buffer PASS
+SVN-WORKBENCH failures=0
+[lrelease] /usr/lib/qt6/bin/lrelease /qa/catalogs/release-vedit_zh_CN.ts -qm /tmp/tmp.hdS4gYdssA/release-vedit_zh_CN.qm
+Updating '/tmp/tmp.hdS4gYdssA/release-vedit_zh_CN.qm'...
+    Generated 1909 translation(s) (1909 finished and 0 unfinished)
+[lrelease] counts: 1909 translation(s) (1909 finished, 0 unfinished, 0 untranslated)
+[lrelease] qm: 211352 bytes sha256=b43442cf304aadd1ef8f32fdf53558093653d50953298386f33eede9718d2a59
+[lrelease] PASS: 0 unfinished and 0 untranslated in /qa/catalogs/release-vedit_zh_CN.ts

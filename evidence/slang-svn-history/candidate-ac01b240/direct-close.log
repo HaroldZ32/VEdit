@@ -1,0 +1,2 @@
+direct_close revision=baseline exit=0 elapsed_s=24
+direct_close revision=candidate-ac01b240 exit=124 elapsed_s=32

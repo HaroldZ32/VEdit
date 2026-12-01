@@ -1,0 +1,12 @@
+case=x11-visible-project-baseline sessions=2
+ session=1
+  initialize root=isolated-context latency=2.63ms
+  workspace/executeCommand file= didOpen_before=3 didOpen_bytes=785 latency=2.41ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=3 didOpen_bytes=785 latency=0.27ms result_count=1
+  didOpen_total=3 first_files=leaf.sv,second.sv,top.sv didChange=0 diagnostic_messages=9 target_negative=True
+ session=2
+  initialize root=isolated-context latency=2.66ms
+  workspace/executeCommand file= didOpen_before=3 didOpen_bytes=785 latency=2.35ms result_count=None
+  textDocument/documentSymbol file=top.sv didOpen_before=3 didOpen_bytes=785 latency=0.27ms result_count=1
+  textDocument/definition file=top.sv didOpen_before=3 didOpen_bytes=785 latency=0.30ms result_count=0
+  didOpen_total=3 first_files=leaf.sv,second.sv,top.sv didChange=0 diagnostic_messages=9 target_negative=True

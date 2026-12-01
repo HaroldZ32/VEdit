@@ -80,13 +80,17 @@ pub fn run(mode: &str) -> Result<()> {
                     .as_str()
                     .context("missing build file")?;
                 let content = std::fs::read_to_string(path)?;
-                if mode == "context-timeout" {
+                if matches!(mode, "context-timeout" | "indexed-build-budget") {
                     std::fs::write("active-context-path", path)?;
                     writeln!(events, "applied {pid} {}", serde_json::to_string(&content)?)?;
                     if Path::new("drop-context-reply").is_file() {
                         std::fs::remove_file("drop-context-reply")?;
                         writeln!(events, "reply withheld {pid}")?;
                         continue;
+                    }
+                    if Path::new("delay-context-reply").is_file() {
+                        std::fs::remove_file("delay-context-reply")?;
+                        std::thread::sleep(Duration::from_millis(900));
                     }
                 } else if mode == "context-interleave" {
                     let encoded = serde_json::to_string(&content)?;
@@ -112,7 +116,14 @@ pub fn run(mode: &str) -> Result<()> {
                 }
                 Value::Null
             }
-            Some("textDocument/documentSymbol") => json!([]),
+            Some("textDocument/documentSymbol") => {
+                if mode == "outline-timeout" && Path::new("drop-outline-reply").is_file() {
+                    std::fs::remove_file("drop-outline-reply")?;
+                    writeln!(events, "outline reply withheld {pid}")?;
+                    continue;
+                }
+                json!([])
+            }
             Some("shutdown") => {
                 if mode == "context-timeout" {
                     let path = std::fs::read_to_string("active-context-path")?;

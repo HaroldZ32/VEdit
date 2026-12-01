@@ -4,6 +4,7 @@
 
 #include <QDateTime>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <QHash>
 #include <QRegularExpression>
@@ -65,6 +66,7 @@ constexpr int kLargePassWarningFiles = 1000;
 /// `collectLspDiagnostics()` accepts a poll at this bound; `finaliseState()`
 /// keeps the round open until the same bound.
 constexpr qint64 kBufferSettleMs = 2500;
+constexpr qint64 kLspDiagnosticsCollectMs = 8;
 
 /// batch-20261118 AC-2: how long the controller keeps re-asking for a document
 /// the server has no diagnostics entry for. The re-ask exists so the analysis
@@ -522,6 +524,14 @@ bool DiagnosticsController::analyzeFile(const QString &file, const QString &buff
         desired = QStringList{file};
     } else {
         desired = realtimeSessionFiles_;
+        if (lsp_ && lsp_->backendKind() == LspBackendKind::Slang && realtimeProjectIndex_.isEmpty()) {
+            // Reuse a loose session for adjacent tabs, even after a workspace
+            // switch left old-project editors open in the same window.
+            const QString directory = QFileInfo(file).absolutePath();
+            desired.removeIf([&directory](const QString &candidate) {
+                return QFileInfo(candidate).absolutePath() != directory;
+            });
+        }
         if (desired.isEmpty() || !desired.contains(file)) {
             desired.append(file);
         }
@@ -767,6 +777,7 @@ void DiagnosticsController::startLsp()
     }
     QString error;
     lsp_->setProjectIndex(realtimeProjectIndex_);
+    lsp_->setInitialDocument(files_.contains(analysisFile_) ? analysisFile_ : QString());
     if (lsp_->start(lsPath_, workspaceRoot_, rulesPath_, files_, &error)) {
         runningProjectIndex_ = realtimeProjectIndex_;
         lspStarted_ = true;
@@ -871,8 +882,12 @@ void DiagnosticsController::sampleLspSession()
     }
     session_ = std::move(next);
     report_.lspFilesOpened = session_.filesOpened;
-    report_.lspReceivedWholeSet = session_.filesOpened == files_.size()
-        && session_.filesExpected == files_.size();
+    const bool indexedSlang = lsp_->backendKind() == LspBackendKind::Slang
+        && !runningProjectIndex_.isEmpty();
+    // Indexed inputs are compiled as a set, but only editor buffers need didOpen.
+    report_.lspReceivedWholeSet = session_.filesExpected == files_.size()
+        && (indexedSlang ? session_.state == BackendState::Ready && lsp_->buildContextReady()
+                         : session_.filesOpened == files_.size());
     if (healthChanged || !session_.message.isEmpty()) {
         report_.lspMessage = session_.message;
     }
@@ -974,6 +989,12 @@ void DiagnosticsController::refresh()
                 lspDiagnosticsRequested_ = false;
             }
             const bool awaitingBuffer = !analysisFile_.isEmpty() && !bufferApplied_ && files_.contains(analysisFile_);
+            if (!awaitingBuffer && !analysisFile_.isEmpty() && !symbolsRequested_ && outlineRequest_ == 0) {
+                outlineRequest_ = lsp_->requestSymbols(analysisFile_);
+                outlineAnalysis_ = analysisCount_;
+                symbolsRequested_ = outlineRequest_ != 0;
+            }
+
             if (!awaitingBuffer && !lspDiagnosticsRequested_ && lspDiagnostics_.isEmpty()) {
                 lspDiagnosticsRequested_ = true;
                 // batch-20261116 L1.1: the request set is the REALTIME session
@@ -1000,12 +1021,6 @@ void DiagnosticsController::refresh()
                 }
                 diagnosticsRequestCount_ +=
                     static_cast<quint64>(lastDiagnosticsRequestFiles_.size());
-            }
-
-            if (!awaitingBuffer && !analysisFile_.isEmpty() && !symbolsRequested_ && outlineRequest_ == 0) {
-                outlineRequest_ = lsp_->requestSymbols(analysisFile_);
-                outlineAnalysis_ = analysisCount_;
-                symbolsRequested_ = outlineRequest_ != 0;
             }
         }
     }
@@ -1085,7 +1100,14 @@ void DiagnosticsController::collectLspDiagnostics()
         return;
     }
     QVector<DiagnosticTicket> pending;
-    for (const DiagnosticTicket &ticket : lspDiagnostics_) {
+    QElapsedTimer elapsed;
+    elapsed.start();
+    for (qsizetype index = 0; index < lspDiagnostics_.size(); ++index) {
+        if (index > 0 && elapsed.elapsed() >= kLspDiagnosticsCollectMs) {
+            pending.append(lspDiagnostics_.sliced(index));
+            break;
+        }
+        const DiagnosticTicket &ticket = lspDiagnostics_.at(index);
         LspPolled polled = lsp_->poll(ticket.id);
         if (polled.pending) {
             pending.append(ticket);
@@ -1145,28 +1167,23 @@ void DiagnosticsController::collectLspDiagnostics()
         // One analysis = one truth per file: replace the previous entries of
         // this file instead of appending, so re-requesting diagnostics after a
         // buffer edit cannot duplicate rows.
-        for (int index = diagnostics_.size() - 1; index >= 0; --index) {
-            if (diagnostics_.at(index).file == ticket.file) {
-                diagnostics_.removeAt(index);
-            }
-        }
-        for (DiagnosticEntry entry : polled.diagnostics) {
+        diagnostics_.removeIf([&ticket](const DiagnosticEntry &entry) {
+            return entry.file == ticket.file;
+        });
+        for (DiagnosticEntry &entry : polled.diagnostics) {
             entry.file = ticket.file;
             if (entry.source.isEmpty()) {
                 entry.source = QStringLiteral("verible");
             }
-            diagnostics_.append(entry);
         }
-        // The lower layer really evaluated this file. A zero-row answer is a
-        // CLEAN verdict, not "unknown" - that is the green dot for the file the
-        // user is looking at, independent of any project pass.
+        diagnostics_.append(polled.diagnostics);
+        // A published empty answer is a clean verdict. Retain these exact rows
+        // for the file tree without rescanning diagnostics from other files.
         lowerAnalyzed_.insert(ticket.file);
-        // RM-9: retain the verdict per file. Retaining is the ONLY new store:
-        // it is fed here, from the rows the merged view already reads, so the
-        // dot/count/hover never compute a second answer.
-        retainLowerRows(ticket.file);
+        retainedLowerRows_.insert(ticket.file, std::move(polled.diagnostics));
+        retainedLowerEvaluated_.insert(ticket.file);
+        invalidateFile(ticket.file);
         clearNotAnalyzed(ticket.file);
-        invalidateView();
     }
     lspDiagnostics_ = pending;
 }

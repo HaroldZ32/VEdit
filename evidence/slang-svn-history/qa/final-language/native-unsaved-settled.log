@@ -1,0 +1,25 @@
+before 164b55470eea99eac9f00e03edc0805b641c9d831459ddcac707406405298869  /qa/incremental-unsaved/standalone/active.sv
+Focused window title:  (1280x820, map=2)
+Typed a previously unseen module reference and requested its definition (unsaved)
+run=live-unsaved-settled-7ec01c42 exit=124 state=/qa/runs/live-unsaved-settled-7ec01c42/state.Z4ZLdN
+editor_case=unsaved-settled process_exit=124
+after 164b55470eea99eac9f00e03edc0805b641c9d831459ddcac707406405298869  /qa/incremental-unsaved/standalone/active.sv
+case=live-unsaved-settled-7ec01c42 sessions=2
+ session=1
+  initialize root=isolated-context latency=2.61ms
+  textDocument/documentSymbol file=active.sv didOpen_before=1 didOpen_bytes=218 latency=0.75ms result_count=1
+  textDocument/documentSymbol file=active.sv didOpen_before=1 didOpen_bytes=218 latency=1.23ms result_count=1
+  textDocument/definition file=active.sv didOpen_before=1 didOpen_bytes=218 latency=0.41ms result_count=0
+  textDocument/definition file=active.sv didOpen_before=1 didOpen_bytes=218 latency=0.53ms result_count=1
+  didOpen_total=1 first_files=active.sv didChange=2 diagnostic_messages=4 target_negative=False
+ session=2
+  initialize root=isolated-context latency=3.03ms
+  textDocument/documentSymbol file=oddname.sv didOpen_before=2 didOpen_bytes=435 latency=0.55ms result_count=1
+  didOpen_total=2 first_files=active.sv,oddname.sv didChange=1 diagnostic_messages=3 target_negative=False
+{"pid":38,"ns":682971101548070,"direction":"client","method":"textDocument/didChange","id":null,"file":"active.sv","root":"","bytes":212,"result_count":null,"diagnostic_count":0,"missing_symbol":false,"syntax_error":false,"position":null,"destinations":[],"symbols":[],"error":false}
+{"pid":38,"ns":682972801783134,"direction":"client","method":"textDocument/didChange","id":null,"file":"active.sv","root":"","bytes":225,"result_count":null,"diagnostic_count":0,"missing_symbol":false,"syntax_error":false,"position":null,"destinations":[],"symbols":[],"error":false}
+{"pid":38,"ns":682973403039173,"direction":"client","method":"textDocument/definition","id":3,"file":"active.sv","root":"","bytes":183,"result_count":null,"diagnostic_count":0,"missing_symbol":false,"syntax_error":false,"position":{"character":4,"line":1},"destinations":[],"symbols":[],"error":false}
+{"pid":38,"ns":682973403645385,"direction":"client","method":"workspace/didChangeWatchedFiles","id":null,"file":"","root":"","bytes":155,"result_count":null,"diagnostic_count":0,"missing_symbol":false,"syntax_error":false,"position":null,"destinations":[],"symbols":[],"error":false}
+{"pid":38,"ns":682973403674571,"direction":"client","method":"textDocument/definition","id":4,"file":"active.sv","root":"","bytes":183,"result_count":null,"diagnostic_count":0,"missing_symbol":false,"syntax_error":false,"position":{"character":4,"line":1},"destinations":[],"symbols":[],"error":false}
+{"pid":38,"ns":682973404201471,"direction":"server","method":null,"id":4,"file":"","root":"","bytes":173,"result_count":1,"diagnostic_count":0,"missing_symbol":false,"syntax_error":false,"position":null,"destinations":["oddname.sv"],"symbols":[],"error":false}
+{"pid":61,"ns":682973900985878,"direction":"client","method":"textDocument/didChange","id":null,"file":"oddname.sv","root":"","bytes":211,"result_count":null,"diagnostic_count":0,"missing_symbol":false,"syntax_error":false,"position":null,"destinations":[],"symbols":[],"error":false}

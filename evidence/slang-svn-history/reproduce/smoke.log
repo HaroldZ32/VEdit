@@ -1,0 +1,33 @@
+standalone_decoys=4 project_inputs=3 declarations_per_generated_child=20 declarations_per_decoy=1
+standalone_decoys=7417 project_inputs=65 declarations_per_generated_child=10500 declarations_per_decoy=60
+threshold_shape=7417_decoys,65_filelist_inputs,62_generated_children,10500_declarations_each
+mode=standalone app_sha256=d9b7bbbd12246cc9e3097387feacca67c534ee541b27cd52a4a864114c24a1e1 server_sha256=134f4d0b495bb271bf701b109346ee0b28a348da4388cc408e0b85c191b66459
+run=standalone.bReZjQ app_exit=0 elapsed_s=3
+sessions=1
+ session=1
+  initialize root=isolated didOpen_before=0 didOpen_bytes=0 latency=2.13ms result_count=None error=False
+  textDocument/documentSymbol didOpen_before=1 didOpen_bytes=225 latency=0.49ms result_count=1 error=False
+  shutdown didOpen_before=1 didOpen_bytes=225 latency=0.24ms result_count=None error=False
+  didOpen_total=1 didChange=1 diagnostic_messages=2 diagnostic_rows=0 missing_module=False
+mode=project app_sha256=d9b7bbbd12246cc9e3097387feacca67c534ee541b27cd52a4a864114c24a1e1 server_sha256=134f4d0b495bb271bf701b109346ee0b28a348da4388cc408e0b85c191b66459
+run=project.BwE9w2 app_exit=0 elapsed_s=5
+sessions=2
+ session=1
+  initialize root=isolated didOpen_before=0 didOpen_bytes=0 latency=2.58ms result_count=None error=False
+  workspace/executeCommand didOpen_before=1 didOpen_bytes=338 latency=2.48ms result_count=None error=False
+  textDocument/documentSymbol didOpen_before=1 didOpen_bytes=338 latency=0.16ms result_count=1 error=False
+  shutdown didOpen_before=1 didOpen_bytes=338 latency=0.12ms result_count=None error=False
+  didOpen_total=1 didChange=0 diagnostic_messages=6 diagnostic_rows=11 missing_module=True
+ session=2
+  initialize root=isolated didOpen_before=0 didOpen_bytes=0 latency=3.04ms result_count=None error=False
+  workspace/executeCommand didOpen_before=1 didOpen_bytes=338 latency=2.70ms result_count=None error=False
+  textDocument/documentSymbol didOpen_before=1 didOpen_bytes=338 latency=0.29ms result_count=1 error=False
+  shutdown didOpen_before=1 didOpen_bytes=338 latency=0.49ms result_count=None error=False
+  didOpen_total=1 didChange=0 diagnostic_messages=6 diagnostic_rows=7 missing_module=True
+mode=standalone app_sha256=d9b7bbbd12246cc9e3097387feacca67c534ee541b27cd52a4a864114c24a1e1 server_sha256=134f4d0b495bb271bf701b109346ee0b28a348da4388cc408e0b85c191b66459
+run=standalone.y6kutR app_exit=0 elapsed_s=2
+mode=queued document_opens=3
+id=1 response_ms=1.9 error=False
+didOpen_send_ms=0.1
+id=3 response_ms=7.3 error=False
+syntax=PASS original_frame_bytes=PASS metadata_redaction=PASS

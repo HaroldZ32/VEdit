@@ -285,6 +285,7 @@ public:
         const QByteArray ls = effectiveServer.toUtf8();
         const QByteArray root = workspaceRoot.toUtf8();
         const QByteArray rules = rulesPath.toUtf8();
+        const QByteArray initial = initialDocument_.toUtf8();
         const VdStringList filesView = fileList.view();
         const VdStringList includeView = includeList.view();
         const VdStringList defineView = defineList.view();
@@ -292,7 +293,7 @@ public:
         const VdStringList defineOverridesView = defineOverrides.view();
         // AC-2.5: record the argv the session is about to use (no process yet).
         commandLine_ = readCommandLine(effectiveServer, workspaceRoot, rulesPath);
-        session_ = vd_lsp_session_start_v4(service_.get(),
+        session_ = vd_lsp_session_start_v5(service_.get(),
                                            ls.constData(),
                                            root.constData(),
                                            rulesPath.isEmpty() ? nullptr : rules.constData(),
@@ -301,7 +302,8 @@ public:
                                            includeDirs_.isEmpty() ? nullptr : &includeView,
                                            defines_.isEmpty() ? nullptr : &defineView,
                                            projectIndex_.isEmpty() ? nullptr : &projectIndexView,
-                                           projectDefineOverrides_.isEmpty() ? nullptr : &defineOverridesView);
+                                           projectDefineOverrides_.isEmpty() ? nullptr : &defineOverridesView,
+                                           initial.isEmpty() ? nullptr : initial.constData());
         if (session_ == 0) {
             if (error != nullptr) {
                 *error = service_.lastError();
@@ -316,6 +318,11 @@ public:
     }
 
     void setProjectIndex(const QStringList &files) override { projectIndex_ = files; }
+    void setInitialDocument(const QString &file) override { initialDocument_ = file; }
+    bool buildContextReady() const override
+    {
+        return session_ != 0 && vd_lsp_session_build_ready(session_) == 1;
+    }
 
     void setProjectDefineOverrides(const QStringList &defines) override
     {
@@ -672,6 +679,7 @@ private:
     ServiceHandle service_;
     quint64 session_ = 0;
     QStringList projectIndex_;
+    QString initialDocument_;
     QStringList projectDefineOverrides_;
     LspBackendKind backend_ = LspBackendKind::Verible;
     QString serverPath_;

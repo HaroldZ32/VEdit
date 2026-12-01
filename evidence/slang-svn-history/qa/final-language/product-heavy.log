@@ -1,0 +1,47 @@
+standalone_decoys=7417 project_inputs=65 declarations_per_generated_child=10500 declarations_per_decoy=60
+mode=project app_sha256=7ec01c42b5dbd0698e0849216d747dd4fe61488be3f3ac870b1fb433b804e88b server_sha256=134f4d0b495bb271bf701b109346ee0b28a348da4388cc408e0b85c191b66459
+run=project.jayYFY app_exit=0 elapsed_s=38
+sessions=2
+ session=1
+  initialize root=isolated didOpen_before=0 didOpen_bytes=0 latency=365.21ms result_count=None error=False
+  workspace/executeCommand didOpen_before=1 didOpen_bytes=1587 latency=15.17ms result_count=None error=False
+  textDocument/documentSymbol didOpen_before=1 didOpen_bytes=1587 latency=221.40ms result_count=1 error=False
+  shutdown didOpen_before=1 didOpen_bytes=1587 latency=0.23ms result_count=None error=False
+  didOpen_total=1 didChange=0 diagnostic_messages=4 diagnostic_rows=70 missing_module=True
+ session=2
+  initialize root=isolated didOpen_before=0 didOpen_bytes=0 latency=189.74ms result_count=None error=False
+  workspace/executeCommand didOpen_before=1 didOpen_bytes=1587 latency=13304.45ms result_count=None error=False
+  textDocument/documentSymbol didOpen_before=1 didOpen_bytes=1587 latency=39.23ms result_count=1 error=False
+  shutdown didOpen_before=1 didOpen_bytes=1587 latency=0.20ms result_count=None error=False
+  didOpen_total=1 didChange=0 diagnostic_messages=128 diagnostic_rows=640508 missing_module=True
+mode=standalone app_sha256=7ec01c42b5dbd0698e0849216d747dd4fe61488be3f3ac870b1fb433b804e88b server_sha256=134f4d0b495bb271bf701b109346ee0b28a348da4388cc408e0b85c191b66459
+run=standalone.xasD21 app_exit=0 elapsed_s=12
+sessions=1
+ session=1
+  initialize root=isolated didOpen_before=0 didOpen_bytes=0 latency=2.90ms result_count=None error=False
+  textDocument/documentSymbol didOpen_before=1 didOpen_bytes=244 latency=0.65ms result_count=1 error=False
+  shutdown didOpen_before=1 didOpen_bytes=244 latency=0.17ms result_count=None error=False
+  didOpen_total=1 didChange=1 diagnostic_messages=2 diagnostic_rows=0 missing_module=False
+FFI-ABI fixture=/vedit-build/crates/vd-ffi/tests/fixtures/project
+CHECK ffi.service.create PASS
+CHECK ffi.abi-version PASS
+CHECK ffi.project.start.returns-job PASS
+CHECK ffi.project.start.non-blocking PASS
+FFI-TIMING project-start-ms=0
+CHECK ffi.project.ready PASS
+CHECK ffi.project.file-count PASS actual=3 files=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_a.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_b.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_c.sv] (C ABI fixture expects 3)
+CHECK ffi.project.file-order PASS actual=[rtl_a.sv,rtl_b.sv,rtl_c.sv]
+CHECK ffi.project.include-dir PASS actual=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/inc]
+CHECK ffi.project.defines PASS actual=[WIDTH=8,SIM]
+CHECK ffi.project.unknown-job-rejected PASS
+CHECK ffi.fim.start PASS
+CHECK ffi.fim.disabled-by-default PASS
+CHECK ffi.vcs.start PASS
+CHECK ffi.vcs.backend-detected PASS
+CHECK ffi.settings.temp-dir PASS
+CHECK ffi.settings.save.start PASS
+CHECK ffi.settings.save.ready PASS
+CHECK ffi.settings.load.start PASS
+CHECK ffi.settings.load.ready PASS
+CHECK ffi.settings.round-trip PASS
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0

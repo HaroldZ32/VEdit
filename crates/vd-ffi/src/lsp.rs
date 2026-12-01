@@ -22,6 +22,7 @@ use std::path::{Path, PathBuf};
 use std::ptr;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
+use std::time::Duration;
 
 use vd_lsp::{
     capabilities, filelist_text, range_parts, LspBackend, LspConfig, PollOutcome as LspPollOutcome,
@@ -795,6 +796,7 @@ unsafe fn start_session_impl(
     defines: *const VdStringList,
     project_index: *const VdStringList,
     project_define_overrides: *const VdStringList,
+    active_document: *const c_char,
 ) -> u64 {
     let Some(state) = service_state(service) else {
         return 0;
@@ -922,6 +924,35 @@ unsafe fn start_session_impl(
             }
         }
     }
+    if backend == LspBackend::Slang && !project_index.is_null() {
+        // Configure and refresh the bounded compilation independently of the
+        // interactive request budget.
+        config = config
+            .with_timeouts(
+                Duration::from_secs(30),
+                Duration::from_secs(15),
+                Duration::from_secs(5),
+            )
+            .with_build_timeout(Duration::from_secs(45));
+        if !active_document.is_null() {
+            // SAFETY: the caller supplies a readable NUL-terminated string.
+            let Some(active) = (unsafe { c_str(active_document) }).map(Path::new) else {
+                state.record_error(VdError::new(
+                    VD_ERR_INVALID_ARGUMENT,
+                    "active document must be valid UTF-8",
+                ));
+                return 0;
+            };
+            if !file_set.iter().any(|file| file == active) {
+                state.record_error(VdError::new(
+                    VD_ERR_INVALID_ARGUMENT,
+                    "active document must belong to the compilation file set",
+                ));
+                return 0;
+            }
+            config = config.with_initial_document(active);
+        }
+    }
     let command_line = config.command_line();
     match SessionHandle::start(config, file_set) {
         Ok(handle) => {
@@ -996,6 +1027,7 @@ pub unsafe extern "C" fn vd_lsp_session_start(
             ptr::null(),
             ptr::null(),
             ptr::null(),
+            ptr::null(),
         )
     }
 }
@@ -1036,12 +1068,14 @@ pub unsafe extern "C" fn vd_lsp_session_start_v2(
             defines,
             ptr::null(),
             ptr::null(),
+            ptr::null(),
         )
     }
 }
 
-/// Start realtime LSP with separate open/compile files and project index files.
-/// A null `project_index` preserves the ordinary loose-file server discovery.
+/// Start realtime LSP with separate compilation and project index file sets.
+/// An indexed Slang session opens the first readable file at startup. A null
+/// `project_index` uses nearby discovery for Slang.
 ///
 /// # Safety
 ///
@@ -1072,6 +1106,7 @@ pub unsafe extern "C" fn vd_lsp_session_start_v3(
             include_dirs,
             defines,
             project_index,
+            ptr::null(),
             ptr::null(),
         )
     }
@@ -1112,8 +1147,57 @@ pub unsafe extern "C" fn vd_lsp_session_start_v4(
             defines,
             project_index,
             project_define_overrides,
+            ptr::null(),
         )
     }
+}
+
+/// Start realtime LSP with the active editor path separate from its compilation
+/// and index inputs. The optional path is used only for indexed Slang and must
+/// belong to `files`; its selection never changes compiler input order.
+///
+/// # Safety
+///
+/// The contract of [`vd_lsp_session_start_v4`] applies. `active_document` must
+/// be null or a valid NUL-terminated UTF-8 string.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn vd_lsp_session_start_v5(
+    service: *mut VdService,
+    ls_path: *const c_char,
+    workspace_root: *const c_char,
+    rules_path: *const c_char,
+    files: *const VdStringList,
+    backend: i32,
+    include_dirs: *const VdStringList,
+    defines: *const VdStringList,
+    project_index: *const VdStringList,
+    project_define_overrides: *const VdStringList,
+    active_document: *const c_char,
+) -> u64 {
+    // SAFETY: the documented pointer contracts match start_session_impl's.
+    unsafe {
+        start_session_impl(
+            service,
+            ls_path,
+            workspace_root,
+            rules_path,
+            files,
+            backend,
+            include_dirs,
+            defines,
+            project_index,
+            project_define_overrides,
+            active_document,
+        )
+    }
+}
+
+/// Return whether the indexed session's current child accepted its build context.
+/// An unknown session returns 0. This snapshot never waits for the child.
+#[no_mangle]
+pub extern "C" fn vd_lsp_session_build_ready(session: u64) -> i32 {
+    i32::from(session_for(session).is_some_and(|slot| slot.handle.status().build_context_ready))
 }
 
 /// Read a `VdStringList` of plain strings (defines) into owned `String`s.

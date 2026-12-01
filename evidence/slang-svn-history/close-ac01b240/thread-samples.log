@@ -1,0 +1,152 @@
+run=t12-natural-candidate state=/qa/runs/t12-natural-candidate/state.cXs2Cm root_pid=13 hold_ms=24000 bound_s=90
+sample elapsed_s=2
+     13       7 Sl   00:00:00 125100 poll_schedule_timeout.const vedit-app
+     30      13 Rl   00:00:02 579724 -                          slang
+     71      13 Sl   00:00:01 89352 anon_pipe_read              slang-server
+     13 Sl   00:00:00 poll_schedule_timeout.const vedit-app
+     15 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     24 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     25 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     29 Sl   00:00:00 hrtimer_nanosleep           vd-catalog-4503
+     31 Sl   00:00:00 anon_pipe_read              vd-catalog-4503
+     32 Sl   00:00:00 anon_pipe_read              vd-catalog-4503
+     50 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     70 Sl   00:00:00 ep_poll                     vd-lsp-session
+sample elapsed_s=12
+     13       7 Sl   00:00:02 94328 poll_schedule_timeout.const vedit-app
+    140      13 Sl   00:00:05 1397468 anon_pipe_read            slang-server
+     13 Sl   00:00:00 poll_schedule_timeout.const vedit-app
+     15 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     24 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     25 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     50 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    139 Sl   00:00:00 ep_poll                     vd-lsp-session
+sample elapsed_s=20
+     13       7 Sl   00:00:08 316512 poll_schedule_timeout.const vedit-app
+    140      13 Sl   00:00:09 1456752 anon_pipe_read            slang-server
+     13 Sl   00:00:00 poll_schedule_timeout.const vedit-app
+     15 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     24 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     25 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     50 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    139 Rl   00:00:05 -                           vd-lsp-session
+sample elapsed_s=23
+     13       7 Rl   00:00:11 461344 -                          vedit-app
+    140      13 Sl   00:00:09 1456656 anon_pipe_read            slang-server
+     13 Rl   00:00:00 -                           vedit-app
+     15 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     24 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     25 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     50 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    139 Rl   00:00:08 -                           vd-lsp-session
+sample elapsed_s=25
+     13       7 Rl   00:00:13 648648 -                          vedit-app
+    140      13 Sl   00:00:09 1411880 anon_pipe_read            slang-server
+     13 Rl   00:00:02 -                           vedit-app
+     15 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     24 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     25 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     50 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    139 Sl   00:00:09 ep_poll                     vd-lsp-session
+sample elapsed_s=28
+     13       7 Rl   00:00:16 648532 -                          vedit-app
+    140      13 Sl   00:00:09 1411872 anon_pipe_read            slang-server
+     13 Rl   00:00:05 -                           vedit-app
+     15 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     24 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     25 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     50 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    139 Sl   00:00:09 ep_poll                     vd-lsp-session
+sample elapsed_s=32
+     13       7 Rl   00:00:21 865616 -                          vedit-app
+    140      13 Sl   00:00:09 1411872 anon_pipe_read            slang-server
+     13 Rl   00:00:10 -                           vedit-app
+     15 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     24 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     25 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     50 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    139 Sl   00:00:09 ep_poll                     vd-lsp-session
+sample elapsed_s=40
+     13       7 Rl   00:00:29 799992 -                          vedit-app
+    140      13 Sl   00:00:09 1411872 anon_pipe_read            slang-server
+     13 Rl   00:00:18 -                           vedit-app
+     15 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     24 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     25 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    139 Sl   00:00:09 ep_poll                     vd-lsp-session
+sample elapsed_s=55
+     13       7 Rl   00:00:44 799992 -                          vedit-app
+    140      13 Sl   00:00:09 1411872 anon_pipe_read            slang-server
+     13 Rl   00:00:32 -                           vedit-app
+     15 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     16 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     17 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     18 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     24 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+     25 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     26 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     27 Sl   00:00:00 futex_do_wait               Thread (pooled)
+     28 Sl   00:00:00 futex_do_wait               Thread (pooled)
+    139 Sl   00:00:09 ep_poll                     vd-lsp-session
+sample elapsed_s=70
+     13       7 Rl   00:00:59 799864 -                          vedit-app
+    140      13 Sl   00:00:09 1411872 anon_pipe_read            slang-server
+     13 Rl   00:00:47 -                           vedit-app
+     24 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+    139 Sl   00:00:09 ep_poll                     vd-lsp-session
+sample elapsed_s=85
+     13       7 Rl   00:01:14 799864 -                          vedit-app
+    140      13 Sl   00:00:09 1411872 anon_pipe_read            slang-server
+     13 Rl   00:01:02 -                           vedit-app
+     24 Sl   00:00:00 poll_schedule_timeout.const QDBusConnection
+    139 Sl   00:00:09 ep_poll                     vd-lsp-session
+outer_cutoff elapsed_s=90
+process_exit status=143 elapsed_s=90

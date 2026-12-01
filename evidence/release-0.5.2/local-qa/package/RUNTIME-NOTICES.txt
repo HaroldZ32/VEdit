@@ -1,0 +1,32 @@
+VEdit private runtime — components and licences (evidence, not legal advice)
+form: F2 (self-built KSyntaxHighlighting, QRC_SYNTAX=OFF, NO_STANDARD_PATHS=OFF)
+whitelist: Markdown,Scala,SystemVerilog,Tcl,VHDL,Verilog
+
+KSyntaxHighlighting  self-built 6.24.0 (KDE tarball, MIT library); definitions: whitelist only (see above)
+Qt6                  6.10.2+dfsg-7  LGPL-3.0 / GPL-3.0 / commercial
+KF6 (KTextEditor)    6.24.0-0ubuntu1  LGPL-2.1-or-later
+tree-sitter          0.25.9-7  MIT
+glibc                2.43-2ubuntu2.4  LGPL-2.1-or-later
+DejaVu fonts         2.37-8build1  Bitstream Vera + public domain
+
+The integrated terminal and version-control panel use host shells, Git and Subversion.
+GNU diff (bundled)  3.3  GPL-3.0-or-later  usr/lib/vedit/file-compare/diff
+  licence and corresponding source: usr/share/doc/vedit/diffutils/{GPL-3.0.txt,diffutils-3.3-5.el7.src.rpm}
+
+Verible (bundled)    v0.0-4298-g085eef05  Apache-2.0  bin/verible-verilog-{ls,lint,format}
+  licence text: usr/share/doc/vedit/licenses/Apache-2.0.txt
+slang (bundled)      12.1  MIT  bin/slang
+  licence text: usr/share/doc/vedit/licenses/slang-LICENSE.txt
+slang-server (bundled) 0.3.1  MIT  bin/slang-server -> usr/lib/lsp/
+  licence text: usr/share/doc/vedit/licenses/slang-server-MIT.txt
+VHDL (bundled)       vhdl_ls 0.88.0  MPL-2.0     bin/vhdl_ls -> usr/lib/vhdl/bin/vhdl_ls (libraries: usr/lib/vhdl/vhdl_libraries/)
+                     GHDL 6.0.0 (mcode)  GPL-2.0-or-later  bin/ghdl -> usr/lib/vhdl/ghdl/
+                     CPython 3.12.8  PSF-2.0  bin/python3 -> usr/lib/vhdl/python/
+                     VSG 3.36.0  GPL-3.0  bin/vsg (python -E -s vsg_launcher.py)
+  licence texts: usr/share/doc/vedit/licenses/{vhdl_ls-MPL-2.0,ghdl-GPL-2.0,vsg-GPL-3.0,Python-2.0}.txt
+  all four start through the AppDir loader with LD_LIBRARY_PATH/LOCPATH cleared (host isolation).
+Toolchain discovery  bundled > local checkout > PATH > env; the chosen source and the missing list are
+                     reported in the status bar, the outline/diagnostics panel and --selfcheck.
+
+NOT shipped: KDE systemverilog.xml (GPL-3.0-or-later), KDE verilog.xml (undeclared),
+             syntax-bundled/, distro libKF6SyntaxHighlighting (embeds 36 strict-GPL definitions).

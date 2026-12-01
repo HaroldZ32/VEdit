@@ -1,0 +1,206 @@
+candidate=5e709ff9cee540b3a2d0a6c190b048d88910ca13
+condition=slang-default
+started=2026-12-01T09:41:07+08:00
+slang-server version 0.3.1+
+slang version 12.1.0+0
+UpdateCTestConfiguration  from :/vedit-build/target/qt6-build/DartConfiguration.tcl
+Test project /vedit-build/target/qt6-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 73
+    Start 73: vedit-diagnostics-product-seam
+
+73: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-diagnostics-product-seam
+73: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+73: Environment variables: 
+73:  QT_QPA_PLATFORM=offscreen
+73:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/xdg-runtime-diagnostics
+73:  VEDIT_QUIET=1
+73: Test timeout computed to be: 180
+73: CHECK seam.file-written PASS
+73: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+73: SETTINGS-WARNINGS count=0
+73: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+73: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+73: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+73: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/build/slang/out/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+73: BACKEND-AUX aux source=slang-server:local verible-format:local verible-lint:local missing=[]
+73: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+73: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+73: PROJECT-ROOT-CHANGED root='/tmp/vedit-app-FCCqMX/normal-launch-project' files=0 (waiting for the new file set)
+73: PROJECT-ROOT-ENV root='/tmp/vedit-app-FCCqMX/normal-launch-project' source=cleared include-dirs=0 defines=0 env=''
+73: PROJECT-EXPAND-INPUTS root='/tmp/vedit-app-FCCqMX/normal-launch-project' filelists=0 variables=0 project-include=0 project-defines=0 settings='/tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml'
+73: OBSERVED normal-launch settings-path observed='/tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml' expected='/tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml' applicationDirPath='/vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics'
+73: CHECK seam.normal-launch-settings-published PASS  keys=defines,includeDirs,pinned,root,settingsPath
+73: CHECK seam.normal-launch-settings-path PASS  observed='/tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml' expected='/tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml'
+73: CHECK seam.normal-launch-settings-not-appdir PASS  /tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml
+73: CHECK seam.normal-launch-settings-xdg-product-path PASS  /tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml
+73: CHECK seam.edit-core-provider PASS
+73: kf.sonnet.core: Sonnet: No speller backends available!
+73: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+73: SETTINGS-WARNINGS count=0
+73: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+73: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+73: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+73: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/build/slang/out/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+73: BACKEND-AUX aux source=slang-server:local verible-format:local verible-lint:local missing=[]
+73: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+73: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+73: This plugin does not support propagateSizeHints()
+73: CHECK seam.panel-installed PASS
+73: CHECK seam.active-pane PASS
+73: CHECK seam.file-opened PASS
+73: This plugin does not support propagateSizeHints()
+73: WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=1008,37 100x30
+73: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+73: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=4
+73: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+73: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+73: This plugin does not support propagateSizeHints()
+73: This plugin does not support propagateSizeHints()
+73: CHECK seam.analysis-after-open PASS  edited.sv — analyzed 01:41:08 (saved file): 2 diagnostic(s)
+73: OBSERVED seam.after-open status='edited.sv — analyzed 01:41:08 (saved file): 2 diagnostic(s)'
+73: CHECK seam.editor-widget PASS
+73: DIAG-ROWS-DELTA files=1 merged=0 revision=4
+73: This plugin does not support propagateSizeHints()
+73: This plugin does not support propagateSizeHints()
+73: This plugin does not support propagateSizeHints()
+73: This plugin does not support propagateSizeHints()
+73: OBSERVED seam.after-edit status='edited.sv — analyzed 01:41:09 (editor buffer, not saved yet): 4 diagnostic(s)'
+73: OBSERVED seam.controller state=3 session='degraded: lsp 1/1 file(s), diagnostics 4' diagnostics=4 analyses=2
+73: CHECK seam.panel-shows-buffer-source PASS  edited.sv — analyzed 01:41:09 (editor buffer, not saved yet): 4 diagnostic(s)
+73: CHECK seam.buffer-edit-diagnosed PASS  edited.sv — analyzed 01:41:09 (editor buffer, not saved yet): 4 diagnostic(s)
+73: CHECK seam.disk-untouched PASS  disk=76 bytes
+73: CHECK seam.panel-lists-the-issue PASS  4
+73: CHECK seam.ktexteditor-view PASS
+73: CHECK seam.annotations-installed PASS
+73: DIAG-ROWS count=4 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=5
+73: DIAG-ROW file='/tmp/vedit-app-FCCqMX/edited.sv' line=2 column=9 severity=2 code='unused-but-set-variable' option='' source='slang' origin=0
+73: DIAG-ROW file='/tmp/vedit-app-FCCqMX/edited.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+73: DIAG-ROW file='/tmp/vedit-app-FCCqMX/edited.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+73: DIAG-ROW file='/tmp/vedit-app-FCCqMX/edited.sv' line=4 column=9 severity=1 code='' option='' source='slang' origin=0
+73: This plugin does not support propagateSizeHints()
+73: OBSERVED seam.annotation_lines=2 tooltip='variable 'a' is assigned but its value is never used [unused-but-set-variable]
+73: expected ';' [slang]
+73: expected a declaration name [slang]'
+73: CHECK seam.annotation-on-error-line PASS  variable 'a' is assigned but its value is never used [unused-but-set-variable]
+73: expected ';' [slang]
+73: expected a declaration name [slang]
+73: CHECK seam.annotation-tooltip-has-syntax FAIL  variable 'a' is assigned but its value is never used [unused-but-set-variable]
+73: expected ';' [slang]
+73: expected a declaration name [slang]
+73: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+73: SETTINGS-WARNINGS count=0
+73: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+73: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+73: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+73: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/build/slang/out/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+73: BACKEND-AUX aux source=slang-server:local verible-format:local verible-lint:local missing=[]
+73: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+73: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+73: This plugin does not support propagateSizeHints()
+73: WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=1008,37 100x30
+73: OBSERVED seam.reverse-control status='idle: lsp 0/0 file(s), diagnostics 0'
+73: CHECK seam.reverse-control-no-analysis PASS  idle: lsp 0/0 file(s), diagnostics 0
+73: VE-DIAGNOSTICS-PRODUCT-SEAM checks=20 failures=1 skipped=0
+1/1 Test #73: vedit-diagnostics-product-seam ...***Failed    6.32 sec
+CHECK seam.file-written PASS
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/build/slang/out/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:local verible-format:local verible-lint:local missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+PROJECT-ROOT-CHANGED root='/tmp/vedit-app-FCCqMX/normal-launch-project' files=0 (waiting for the new file set)
+PROJECT-ROOT-ENV root='/tmp/vedit-app-FCCqMX/normal-launch-project' source=cleared include-dirs=0 defines=0 env=''
+PROJECT-EXPAND-INPUTS root='/tmp/vedit-app-FCCqMX/normal-launch-project' filelists=0 variables=0 project-include=0 project-defines=0 settings='/tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml'
+OBSERVED normal-launch settings-path observed='/tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml' expected='/tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml' applicationDirPath='/vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics'
+CHECK seam.normal-launch-settings-published PASS  keys=defines,includeDirs,pinned,root,settingsPath
+CHECK seam.normal-launch-settings-path PASS  observed='/tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml' expected='/tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml'
+CHECK seam.normal-launch-settings-not-appdir PASS  /tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml
+CHECK seam.normal-launch-settings-xdg-product-path PASS  /tmp/qt_temp-RfWkzO/VEdit/vedit-app/settings.toml
+CHECK seam.edit-core-provider PASS
+kf.sonnet.core: Sonnet: No speller backends available!
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/build/slang/out/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:local verible-format:local verible-lint:local missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+CHECK seam.panel-installed PASS
+CHECK seam.active-pane PASS
+CHECK seam.file-opened PASS
+This plugin does not support propagateSizeHints()
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=1008,37 100x30
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=4
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK seam.analysis-after-open PASS  edited.sv — analyzed 01:41:08 (saved file): 2 diagnostic(s)
+OBSERVED seam.after-open status='edited.sv — analyzed 01:41:08 (saved file): 2 diagnostic(s)'
+CHECK seam.editor-widget PASS
+DIAG-ROWS-DELTA files=1 merged=0 revision=4
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+OBSERVED seam.after-edit status='edited.sv — analyzed 01:41:09 (editor buffer, not saved yet): 4 diagnostic(s)'
+OBSERVED seam.controller state=3 session='degraded: lsp 1/1 file(s), diagnostics 4' diagnostics=4 analyses=2
+CHECK seam.panel-shows-buffer-source PASS  edited.sv — analyzed 01:41:09 (editor buffer, not saved yet): 4 diagnostic(s)
+CHECK seam.buffer-edit-diagnosed PASS  edited.sv — analyzed 01:41:09 (editor buffer, not saved yet): 4 diagnostic(s)
+CHECK seam.disk-untouched PASS  disk=76 bytes
+CHECK seam.panel-lists-the-issue PASS  4
+CHECK seam.ktexteditor-view PASS
+CHECK seam.annotations-installed PASS
+DIAG-ROWS count=4 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=5
+DIAG-ROW file='/tmp/vedit-app-FCCqMX/edited.sv' line=2 column=9 severity=2 code='unused-but-set-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-app-FCCqMX/edited.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-app-FCCqMX/edited.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-app-FCCqMX/edited.sv' line=4 column=9 severity=1 code='' option='' source='slang' origin=0
+This plugin does not support propagateSizeHints()
+OBSERVED seam.annotation_lines=2 tooltip='variable 'a' is assigned but its value is never used [unused-but-set-variable]
+expected ';' [slang]
+expected a declaration name [slang]'
+CHECK seam.annotation-on-error-line PASS  variable 'a' is assigned but its value is never used [unused-but-set-variable]
+expected ';' [slang]
+expected a declaration name [slang]
+CHECK seam.annotation-tooltip-has-syntax FAIL  variable 'a' is assigned but its value is never used [unused-but-set-variable]
+expected ';' [slang]
+expected a declaration name [slang]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/build/slang/out/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:local verible-format:local verible-lint:local missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=1008,37 100x30
+OBSERVED seam.reverse-control status='idle: lsp 0/0 file(s), diagnostics 0'
+CHECK seam.reverse-control-no-analysis PASS  idle: lsp 0/0 file(s), diagnostics 0
+VE-DIAGNOSTICS-PRODUCT-SEAM checks=20 failures=1 skipped=0
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   6.33 sec
+
+The following tests FAILED:
+	 73 - vedit-diagnostics-product-seam (Failed)
+Errors while running CTest
+ctest exit: 8

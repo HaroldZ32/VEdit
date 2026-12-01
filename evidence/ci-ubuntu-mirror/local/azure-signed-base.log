@@ -1,0 +1,6 @@
+azure base libc6 2.43-2ubuntu2 expected_bytes=2103270 expected_sha256=c13775dc0c984403f3fcad229d14507a9f387763bd07ace1e5f93897ee6b8434
+http=200 bytes=2103270 seconds=0.536728 url=https://azure.archive.ubuntu.com/ubuntu/pool/main/g/glibc/libc6_2.43-2ubuntu2_amd64.deb
+libc6 signed size and SHA-256 match
+azure base libexpat1 2.7.4-1 expected_bytes=93950 expected_sha256=ef78089497946219cac03209d951bbfff93480104e791b770a7bf6429452e475
+http=200 bytes=93950 seconds=0.381324 url=https://azure.archive.ubuntu.com/ubuntu/pool/main/e/expat/libexpat1_2.7.4-1_amd64.deb
+libexpat1 signed size and SHA-256 match

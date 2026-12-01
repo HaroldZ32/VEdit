@@ -1,0 +1,16 @@
+   Compiling vd-lsp v0.5.0 (/home/haroldzhao/MyProj/DshProj/VEdit/crates/vd-lsp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running tests/session_health.rs (target/debug/deps/session_health-2ac3201dffcf8dc9)
+
+running 1 test
+Error: previous outline timeout poisoned the queued request: Failed("request failed: LSP request textDocument/documentSymbol timed out after 600ms (0/3 restart(s))")
+test outline_timeout_does_not_fail_a_live_session_or_its_queued_requests ... FAILED
+
+failures:
+
+failures:
+    outline_timeout_does_not_fail_a_live_session_or_its_queued_requests
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.64s
+
+error: test failed, to rerun pass `-p vd-lsp --test session_health`

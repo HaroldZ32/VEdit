@@ -184,9 +184,9 @@ Actions 从对应构建任务取得 F2、Qt6 和预热的 Scala 输入。它在�
 隔离边界，并验证实际包的解包与启动。按[打包说明](../packaging/runtime/README.md)检查交付字节，暂存 AppDir
 是构建中间产物。如需复查用户安装命令，见[用户手册](USER_GUIDE.md#附录-a-产物形态与安装)。
 
-**版本号**为 **0.5.1**。`Cargo.toml` 的工作区版本必须与 `Cargo.lock`、根目录和终端的 CMake 项目版本、
+**版本号**为 **0.5.2**。`Cargo.toml` 的工作区版本必须与 `Cargo.lock`、根目录和终端的 CMake 项目版本、
 应用和窗口冒烟程序的版本一致。打包从工作区版本派生文件名和桌面文件的 `X-AppImage-Version`。
-从源码运行 `target/qt6-build/src/app/vedit-app --version`，或解包后运行 `./AppRun --version`。两者都应显示 `vedit-app 0.5.1`，与 `Help → About VEdit` 中的版本一致。主窗口标题显示 `VEdit` 和当前文件或工作区。
+从源码运行 `target/qt6-build/src/app/vedit-app --version`，或解包后运行 `./AppRun --version`。两者都应显示 `vedit-app 0.5.2`，与 `Help → About VEdit` 中的版本一致。主窗口标题显示 `VEdit` 和当前文件或工作区。
 
 ### 7.2 旧版 GTK 产物（不是 Qt 交付物）
 
@@ -464,6 +464,11 @@ CMake 构建树在 gitignored 的 **`target/qt6-build/`**，探针目录在 `tar
 3. `cmake/VEditVersions.cmake`：把同一份 env 读进 CMake，所有依赖用 `EXACT` 请求
    （Qt6 / KF6 / KTextEditor / KSyntaxHighlighting / tree-sitter），版本漂移在
    configure 阶段就报错。
+
+Qt6 镜像只从 `20261101T000000Z` 快照下载 Ubuntu 签名元数据。`.deb` 下载优先走
+Ubuntu 的 Azure HTTPS 镜像，其次走官方归档。历史版本可依次回退到 11 月 1 日和 11 月 2 日的快照，
+比如当前镜像已撤下的 `ca-certificates` 和 `libc6`。APT 用 11 月 1 日签名索引校验所有镜像返回的包，
+项目锁定包仍须通过独立的 SHA-256 和安装版本检查。镜像构建日志记录镜像优先顺序和 APT 实际使用的来源。
 
 ### 12.4 CMake 骨架
 

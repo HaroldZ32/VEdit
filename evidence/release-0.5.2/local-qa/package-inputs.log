@@ -1,0 +1,17 @@
+time: 2026-12-01T09:16:25+08:00
+packaging/runtime/out/scala-cache/jdk.tar.gz: OK
+packaging/runtime/out/scala-cache/scala-cli.gz: OK
+packaging/runtime/out/scala-cache/sbt.tgz: OK
+packaging/runtime/out/scala-cache/cs.gz: OK
+packaging/runtime/out/vhdl-cache/Python-3.12.8.tgz: OK
+packaging/runtime/out/vhdl-cache/ghdl.tar.gz: OK
+packaging/runtime/out/vhdl-cache/vhdl_ls.zip: OK
+packaging/runtime/out/vhdl-cache/vsg.whl: OK
+packaging/runtime/out/vhdl-cache/pyyaml.whl: OK
+packaging/runtime/out/slang-server-cache/slang-server-0.3.1.tar.gz: OK
+build/slang/out/slang: OK
+target/ksh-selfbuild/F2/syntax-highlighting-6.24.0.tar.xz: OK
+.mpd/recon/verible/bin/verible-verilog-ls: OK
+.mpd/recon/verible/bin/verible-verilog-lint: OK
+.mpd/recon/verible/bin/verible-verilog-format: OK
+staged pinned tool caches

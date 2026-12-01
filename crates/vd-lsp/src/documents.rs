@@ -80,7 +80,15 @@ impl DocumentStore {
     }
 
     pub(crate) fn get(&self, uri: &Url) -> Result<Option<OpenDocument>> {
-        Ok(self.lock()?.get(uri).cloned())
+        self.inspect(uri, OpenDocument::clone)
+    }
+
+    pub(crate) fn inspect<T>(
+        &self,
+        uri: &Url,
+        inspect: impl FnOnce(&OpenDocument) -> T,
+    ) -> Result<Option<T>> {
+        Ok(self.lock()?.get(uri).map(inspect))
     }
 
     /// Every open document, sorted by URI, for restart re-synchronisation.

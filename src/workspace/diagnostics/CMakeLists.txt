@@ -267,7 +267,7 @@ endif()
 # --- Product-seam self-test (T118): open a file, edit the BUFFER, see it ----
 # Builds the real ApplicationShell, calls installDiagnostics() exactly like
 # vedit-app (no --project), opens a file through the document seam and edits the
-# buffer only. SKIPs when the real verible-verilog-ls is not resolvable.
+# buffer only. Runs each resolvable real Verible or Slang language server.
 if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL AND VEDIT_DIAGNOSTICS_FFI)
   add_executable(vedit-diagnostics-product-seam selftests/diagnostics_product_seam.cpp)
   target_link_libraries(vedit-diagnostics-product-seam PRIVATE

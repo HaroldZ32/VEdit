@@ -40,6 +40,7 @@ pub(crate) struct CompilerFlags<'a> {
     workspace: &'a Path,
     output: &'a Path,
     environment: &'a BTreeMap<String, String>,
+    authoritative: bool,
     rewritten: BTreeMap<(PathBuf, PathBuf), PathBuf>,
     stack: Vec<PathBuf>,
     next: usize,
@@ -50,11 +51,13 @@ impl<'a> CompilerFlags<'a> {
         workspace: &'a Path,
         output: &'a Path,
         environment: &'a BTreeMap<String, String>,
+        authoritative: bool,
     ) -> Self {
         Self {
             workspace,
             output,
             environment,
+            authoritative,
             rewritten: BTreeMap::new(),
             stack: Vec::new(),
             next: 0,
@@ -63,6 +66,15 @@ impl<'a> CompilerFlags<'a> {
 
     pub(crate) fn rebase(&mut self, flags: &str) -> io::Result<String> {
         self.rebase_from(flags, self.workspace)
+    }
+
+    pub(crate) fn rebase_build_file(&mut self, path: &str, relative: bool) -> io::Result<PathBuf> {
+        let kind = if relative {
+            Input::RelativeCommand
+        } else {
+            Input::WorkspaceCommand
+        };
+        self.command_file(self.workspace, path, kind)
     }
 
     fn rebase_from(&mut self, flags: &str, base: &Path) -> io::Result<String> {
@@ -77,7 +89,10 @@ impl<'a> CompilerFlags<'a> {
                         .ok_or_else(|| io::Error::other(format!("missing {option} argument")))?,
                 };
                 match kind {
-                    Input::ProjectSource => {}
+                    Input::ProjectSource if self.authoritative => {}
+                    Input::ProjectSource => {
+                        write_path_option(&mut result, option, raw, base, self.environment);
+                    }
                     Input::Literal => {
                         result.push_str(option);
                         result.push(' ');
@@ -85,23 +100,7 @@ impl<'a> CompilerFlags<'a> {
                         result.push('\n');
                     }
                     Input::IncludePath => {
-                        result.push_str(option);
-                        if option.starts_with("--") {
-                            result.push('=');
-                        }
-                        let decoded = decode_path(raw, self.environment);
-                        let delimiter = if option == "+incdir+" { '+' } else { ',' };
-                        for (idx, path) in decoded.split(delimiter).enumerate() {
-                            if idx > 0 {
-                                result.push(delimiter);
-                            }
-                            if path.starts_with('~') {
-                                result.push_str(&quote_path(Path::new(path)));
-                            } else {
-                                result.push_str(&quote_path(&base.join(path)));
-                            }
-                        }
-                        result.push('\n');
+                        write_path_option(&mut result, option, raw, base, self.environment);
                     }
                     Input::WorkspaceCommand | Input::RelativeCommand => {
                         let decoded = decode_path(raw, self.environment);
@@ -116,6 +115,8 @@ impl<'a> CompilerFlags<'a> {
             } else if token.starts_with(['-', '+']) || !is_source_operand(token) {
                 result.push_str(token);
                 result.push(' ');
+            } else if !self.authoritative {
+                write_paths(&mut result, token, base, self.environment, ',');
             }
         }
         Ok(result)
@@ -159,6 +160,42 @@ impl<'a> CompilerFlags<'a> {
         self.rewritten.insert(key, output.clone());
         Ok(output)
     }
+}
+
+fn write_path_option(
+    output: &mut String,
+    option: &str,
+    raw: &str,
+    base: &Path,
+    environment: &BTreeMap<String, String>,
+) {
+    output.push_str(option);
+    if option.starts_with("--") {
+        output.push('=');
+    }
+    let delimiter = if option == "+incdir+" { '+' } else { ',' };
+    write_paths(output, raw, base, environment, delimiter);
+}
+
+fn write_paths(
+    output: &mut String,
+    raw: &str,
+    base: &Path,
+    environment: &BTreeMap<String, String>,
+    delimiter: char,
+) {
+    let decoded = decode_path(raw, environment);
+    for (idx, path) in decoded.split(delimiter).enumerate() {
+        if idx > 0 {
+            output.push(delimiter);
+        }
+        if path.starts_with('~') {
+            output.push_str(&quote_path(Path::new(path)));
+        } else {
+            output.push_str(&quote_path(&base.join(path)));
+        }
+    }
+    output.push('\n');
 }
 
 fn option(token: &str) -> Option<(&'static str, Input, Option<&str>)> {

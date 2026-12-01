@@ -444,6 +444,7 @@ private:
     void promptCommit();
     void buildSvnMenu(QMenu &menu, bool context);
     void updateSvnActions();
+    bool canOpenSvnFileHistory(const QString &path) const;
     QStringList selectedSvnPaths() const;
     QString svnChangelist(const QString &path) const;
     void promptSvnCommit(QStringList paths, QString changelist = {});

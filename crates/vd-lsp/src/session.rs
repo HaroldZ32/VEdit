@@ -27,7 +27,7 @@
 //! * `stop` is a channel send; [`SessionHandle::wait_for_stop`] is the only
 //!   blocking call and exists for tests and shutdown paths.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::ffi::OsStr;
 use std::io::Write;
 use std::path::{Component, Path, PathBuf};
@@ -46,7 +46,7 @@ use serde_json::Value;
 use tokio::sync::mpsc;
 
 use crate::backend::{capabilities_from_server, BackendCapabilities, LspBackend};
-use crate::client::{LspClient, MAX_RESTARTS};
+use crate::client::{LspClient, RequestTimeout, MAX_RESTARTS};
 use crate::config::LspConfig;
 use crate::diagnostics::PublishedDiagnostics;
 
@@ -62,7 +62,7 @@ pub const DEFAULT_TAB_SIZE: u32 = 2;
 pub enum SessionPhase {
     /// The worker is opening documents.
     Starting,
-    /// The file set is open; requests are served.
+    /// Startup completed and requests are served.
     Ready,
     /// The session could not be established; the message says why.
     Failed,
@@ -101,9 +101,11 @@ pub struct SessionStatus {
     /// Capability table: the static one until the server answered `initialize`,
     /// then the live one. `None` only before the worker has a table to report.
     pub capabilities: Option<BackendCapabilities>,
+    /// The current server has acknowledged the bounded compilation context.
+    pub build_context_ready: bool,
     /// How many files the caller handed in (the project model's effective set).
     pub files_expected: usize,
-    /// How many of those were opened on the server.
+    /// How many of those were opened on the server at startup.
     pub files_opened: usize,
     /// Files in the set that could not be opened, with the reason.
     pub skipped: Vec<SkippedFile>,
@@ -125,6 +127,7 @@ impl SessionStatus {
             phase: SessionPhase::Starting,
             backend,
             capabilities: Some(crate::backend::capabilities(backend)),
+            build_context_ready: false,
             files_expected,
             files_opened: 0,
             skipped: Vec::new(),
@@ -397,6 +400,7 @@ impl Inner {
     fn fail(&self, message: String, client: Option<&LspClient>) {
         let mut status = self.lock_status();
         status.phase = SessionPhase::Failed;
+        status.build_context_ready = false;
         status.server_pid = client.and_then(LspClient::pid);
         status.restarts = client.map_or(0, LspClient::restart_count);
         status.message = message.clone();
@@ -428,6 +432,7 @@ impl Inner {
     fn stopped(&self) {
         let mut status = self.lock_status();
         status.server_pid = None;
+        status.build_context_ready = false;
         if status.phase != SessionPhase::Failed {
             status.phase = SessionPhase::Stopped;
             status.message = "stopped".to_string();
@@ -503,8 +508,8 @@ impl SessionHandle {
     /// Start a session over `files` (the project model's effective file set).
     ///
     /// No server process is started here: the worker thread does that on its
-    /// first `didOpen`. `files` is used verbatim — duplicates are not removed
-    /// here because the caller already flattened the set.
+    /// first `didOpen`. For indexed Slang the first readable path is the initial
+    /// editor buffer, and the full set supplies the bounded build context.
     ///
     /// # Errors
     ///
@@ -745,17 +750,45 @@ async fn session_loop(
     diagnostics_budget: Duration,
     mut commands: mpsc::UnboundedReceiver<Command>,
 ) {
-    if let Some(index) = config.pending_slang_index.take() {
-        if let Err(error) = config.prepare_project_index(&index) {
-            inner.fail(format!("cannot prepare the project index: {error}"), None);
-            return;
+    let indexed_slang = config.pending_slang_index.is_some();
+    let mut loose_lookup = None;
+    if config.backend == LspBackend::Slang {
+        let index = config
+            .pending_slang_index
+            .take()
+            .unwrap_or_else(|| crate::slang_project::loose_index_files(&files));
+        match config.prepare_project_index(&index, indexed_slang) {
+            Ok(true) => {
+                loose_lookup = crate::slang_project::loose_directory(&files).map(LooseLookup::new);
+            }
+            Ok(false) => {}
+            Err(error) => {
+                inner.fail(format!("cannot prepare the Slang index: {error}"), None);
+                return;
+            }
         }
     }
+    let initial_document = config.initial_document.take();
+    if indexed_slang
+        && initial_document
+            .as_ref()
+            .is_some_and(|active| !files.contains(active))
+    {
+        inner.fail(
+            "the active document is outside the compilation file set".to_owned(),
+            None,
+        );
+        return;
+    }
+    let startup = match initial_document.as_ref() {
+        Some(active) if indexed_slang => std::slice::from_ref(active),
+        _ => &files,
+    };
     let mut client = LspClient::new(config);
     let mut opened: Vec<(Url, PathBuf)> = Vec::new();
     let mut skipped: Vec<SkippedFile> = Vec::new();
 
-    for path in &files {
+    for path in startup {
         let text = match std::fs::read_to_string(path) {
             Ok(text) => text,
             Err(error) => {
@@ -789,12 +822,23 @@ async fn session_loop(
             return;
         }
         opened.push((uri, path.clone()));
+        if indexed_slang {
+            // Other inputs belong to the build and index. Opening them would
+            // run a separate shallow analysis for each file.
+            break;
+        }
     }
 
     if opened.is_empty() {
         inner.fail(
             if skipped.is_empty() {
                 "the effective file set is empty: there is nothing to open".to_string()
+            } else if let Some(active) = initial_document.as_ref().filter(|_| indexed_slang) {
+                format!(
+                    "cannot open the active document {}: {}",
+                    active.display(),
+                    skipped[0].reason
+                )
             } else {
                 format!(
                     "none of the {} file(s) in the effective set could be opened",
@@ -861,7 +905,7 @@ async fn session_loop(
     let backend = inner.lock_status().backend;
     let mut child_exit_noted = false;
     let mut build_context = BuildContextState::default();
-    loop {
+    while !inner.stop_sent.load(Ordering::SeqCst) {
         let command = tokio::select! {
             command = commands.recv() => command,
             () = tokio::time::sleep(Duration::from_millis(250)) => {
@@ -884,8 +928,21 @@ async fn session_loop(
                 if !matches!(inner.lock_requests().get(&id), Some(RequestState::Pending)) {
                     continue;
                 }
-                let outcome = serve(&mut client, request).await;
-                let error = outcome.as_ref().err().map(|error| format!("{error:#}"));
+                let lookup = loose_lookup.as_mut().filter(|_| {
+                    build_context.applied.is_none() && build_context.candidate.is_none()
+                });
+                let outcome = serve(&mut client, request, indexed_slang, lookup).await;
+                // The request's own budget is separate from transport health.
+                // Finish this ticket without retrying it or failing other tickets.
+                let error = outcome
+                    .as_ref()
+                    .err()
+                    .filter(|error| {
+                        !(backend == LspBackend::Slang
+                            && error.is::<RequestTimeout>()
+                            && client.is_running())
+                    })
+                    .map(|error| format!("{error:#}"));
                 inner.finish_request(id, outcome);
                 match error {
                     Some(error) => {
@@ -912,8 +969,21 @@ async fn session_loop(
                 // this transport, including in a standalone file session.
                 let refresh_slang = client.is_running()
                     && build_context.confirmed_restart == Some(client.restart_count());
-                let outcome = apply_buffer_change(&mut client, &path, text, refresh_slang).await;
+                let awaiting_context = indexed_slang
+                    && client.is_running()
+                    && inner.lock_status().phase == SessionPhase::Failed;
+                let outcome = apply_buffer_change(
+                    &mut client,
+                    &path,
+                    text,
+                    refresh_slang && !awaiting_context,
+                )
+                .await;
                 match outcome {
+                    Ok(_) if awaiting_context => {
+                        // A queued edit can update the buffer but cannot confirm
+                        // the earlier rejected or timed-out compiler context.
+                    }
                     Ok(bytes) => {
                         child_exit_noted = false;
                         inner.note_success(
@@ -934,18 +1004,36 @@ async fn session_loop(
                 include_dirs,
                 defines,
             } => {
-                let outcome = apply_build_context(
-                    &mut client,
-                    backend,
-                    &include_dirs,
-                    &defines,
-                    &files,
-                    &mut build_context,
-                )
-                .await;
+                if indexed_slang {
+                    inner.lock_status().build_context_ready = false;
+                }
+                let outcome = if backend == LspBackend::Slang
+                    && !indexed_slang
+                    && include_dirs.is_empty()
+                    && defines.is_empty()
+                    && build_context.applied.is_none()
+                    && build_context.candidate.is_none()
+                {
+                    // The editor supplies an empty startup hint in loose mode.
+                    // Keep the native build or Explore mode and its adjacent index.
+                    Ok(String::new())
+                } else {
+                    apply_build_context(
+                        &mut client,
+                        backend,
+                        &include_dirs,
+                        &defines,
+                        &files,
+                        &mut build_context,
+                    )
+                    .await
+                };
                 match outcome {
                     Ok(note) => {
                         child_exit_noted = false;
+                        if indexed_slang {
+                            inner.lock_status().build_context_ready = true;
+                        }
                         if !note.is_empty() {
                             inner.note_success(note, &client);
                         }
@@ -1013,20 +1101,26 @@ impl LspConfig {
     pub fn with_project_index(mut self, files: &[PathBuf]) -> Result<Self> {
         match self.backend {
             LspBackend::Slang => self.pending_slang_index = Some(files.to_vec()),
-            LspBackend::Verible => self.prepare_project_index(files)?,
+            LspBackend::Verible => {
+                self.prepare_project_index(files, true)?;
+            }
         }
         Ok(self)
     }
 
-    fn prepare_project_index(&mut self, files: &[PathBuf]) -> Result<()> {
+    fn prepare_project_index(&mut self, files: &[PathBuf], authoritative: bool) -> Result<bool> {
         let mut failure = anyhow!("no writable directory for the project index");
         for base in context_base_dirs() {
+            let mut live_discovery = false;
             let result = create_context_file_with(&base, "", |path, _| match self.backend {
                 LspBackend::Verible => create_private_file(
                     path,
                     &crate::filelist_text(files, &self.include_dirs, &self.defines),
                 ),
-                LspBackend::Slang => write_slang_project_index(path, files, self),
+                LspBackend::Slang => {
+                    live_discovery = write_slang_project_index(path, files, self, authoritative)?;
+                    Ok(())
+                }
             });
             match result {
                 Ok(index) => {
@@ -1040,7 +1134,7 @@ impl LspConfig {
                         }
                     }
                     self.project_index = Some(Arc::new(index));
-                    return Ok(());
+                    return Ok(live_discovery);
                 }
                 Err(error) => failure = error,
             }
@@ -1053,7 +1147,8 @@ fn write_slang_project_index(
     context: &Path,
     files: &[PathBuf],
     config: &LspConfig,
-) -> std::io::Result<()> {
+    authoritative: bool,
+) -> std::io::Result<bool> {
     let root = context
         .parent()
         .ok_or_else(|| std::io::Error::other("missing index directory"))?;
@@ -1085,6 +1180,7 @@ fn write_slang_project_index(
         &config.environment,
         patterns,
         &override_flags,
+        authoritative,
     )
 }
 
@@ -1354,7 +1450,7 @@ async fn apply_build_context(
         // Keep both file guards, but trust neither configuration until a reply.
         state.confirmed_restart = None;
         client
-            .execute_command("slang.setBuildFile", vec![argument])
+            .execute_build_command("slang.setBuildFile", vec![argument])
             .await?;
         if applied.is_none() {
             state.applied = state.candidate.take();
@@ -1382,10 +1478,28 @@ async fn apply_buffer_change(
 ) -> Result<usize> {
     let uri = document_uri(path)?;
     let bytes = text.len();
-    if refresh_slang && client.is_running() && client.document_matches(&uri, &text)? {
+    const BARRIER: &str = "slang.getModulesInFile";
+    let recheck_build = refresh_slang
+        && client
+            .server_capabilities()
+            .and_then(|caps| caps.execute_command_provider.as_ref())
+            .is_some_and(|provider| provider.commands.iter().any(|command| command == BARRIER));
+    if refresh_slang
+        && client.is_running()
+        && client.document_matches(&uri, &text)?
+        && (!recheck_build || client.current_diagnostics(&uri)?.is_some())
+    {
         return Ok(bytes);
     }
-    if client.is_open(&uri) {
+    let was_open = client.is_open(&uri);
+    if !was_open {
+        client
+            .open_document(uri.clone(), language_id(path), text.as_str())
+            .await?;
+    }
+    if was_open || recheck_build {
+        // A lazy didOpen for a disk-identical build source can publish no rows.
+        // A full change asks Slang to publish a real verdict for the editor text.
         client
             .change_document(
                 &uri,
@@ -1396,18 +1510,8 @@ async fn apply_buffer_change(
                 }],
             )
             .await?;
-    } else {
-        client
-            .open_document(uri.clone(), language_id(path), text)
-            .await?;
     }
-    const BARRIER: &str = "slang.getModulesInFile";
-    if refresh_slang
-        && client
-            .server_capabilities()
-            .and_then(|caps| caps.execute_command_provider.as_ref())
-            .is_some_and(|provider| provider.commands.iter().any(|command| command == BARRIER))
-    {
+    if recheck_build {
         // slang-server 0.3.1 uses its loose index for didChange diagnostics,
         // which misses definitions in guarded includes. didSave rechecks its
         // bounded build from the in-memory document. No file is written.
@@ -1415,13 +1519,88 @@ async fn apply_buffer_change(
         // Requests queue behind notifications in this server. Wait for the
         // build diagnostics before answering the UI's next snapshot request.
         client
-            .execute_command(BARRIER, vec![Value::String(path.display().to_string())])
+            .execute_build_command(BARRIER, vec![Value::String(path.display().to_string())])
             .await?;
     }
     Ok(bytes)
 }
 
-async fn serve(client: &mut LspClient, request: SessionRequest) -> Result<SessionResponse> {
+struct LooseLookup {
+    directory: PathBuf,
+    recent: VecDeque<RecentLookup>,
+}
+
+#[derive(PartialEq)]
+struct RecentLookup {
+    uri: Url,
+    version: i32,
+    restart: u32,
+    name: String,
+}
+
+impl LooseLookup {
+    fn new(directory: &Path) -> Self {
+        Self {
+            directory: directory.to_path_buf(),
+            recent: VecDeque::new(),
+        }
+    }
+
+    async fn retry_definition(
+        &mut self,
+        client: &mut LspClient,
+        file: &Path,
+        uri: &Url,
+        position: Position,
+    ) -> Result<Vec<Location>> {
+        use crate::slang_project::{adjacent_definitions, adjacent_reference_at};
+
+        if file.parent() != Some(self.directory.as_path()) {
+            return Ok(Vec::new());
+        }
+        let reference = client.inspect_document(uri, |document| {
+            adjacent_reference_at(&document.text, position)
+                .map(|name| (document.version, name.to_owned()))
+        })?;
+        let Some((version, name)) = reference.flatten() else {
+            return Ok(Vec::new());
+        };
+        let key = RecentLookup {
+            uri: uri.clone(),
+            version,
+            restart: client.restart_count(),
+            name,
+        };
+        if self.recent.contains(&key) {
+            return Ok(Vec::new());
+        }
+        const RECENT_LOOKUPS: usize = 64;
+        if self.recent.len() == RECENT_LOOKUPS {
+            self.recent.pop_front();
+        }
+        let paths = adjacent_definitions(&self.directory, &key.name, file);
+        self.recent.push_back(key);
+        let candidates: Vec<_> = paths
+            .iter()
+            .filter_map(|path| Url::from_file_path(path).ok())
+            .filter(|candidate| !client.is_open(candidate))
+            .collect();
+        if candidates.is_empty() {
+            return Ok(Vec::new());
+        }
+        // The pinned server updates these specific index entries before handling
+        // the next request. Open buffers and the current server configuration stay in place.
+        client.notify_indexed_files(candidates).await?;
+        client.definition(uri, position).await
+    }
+}
+
+async fn serve(
+    client: &mut LspClient,
+    request: SessionRequest,
+    indexed_slang: bool,
+    loose_lookup: Option<&mut LooseLookup>,
+) -> Result<SessionResponse> {
     let (file, line, character, new_name) = match &request {
         SessionRequest::Definition {
             file,
@@ -1453,12 +1632,24 @@ async fn serve(client: &mut LspClient, request: SessionRequest) -> Result<Sessio
             new_name,
         } => (file.clone(), *line, *character, Some(new_name.clone())),
     };
-    let uri = ensure_open(client, &file).await?;
+    let uri = if indexed_slang && matches!(request, SessionRequest::Diagnostics { .. }) {
+        // Inspect the existing compiler publication. Opening every requested
+        // dependency here would recreate the startup didOpen burst.
+        document_uri(&file)?
+    } else {
+        ensure_open(client, &file).await?
+    };
     let position = Position { line, character };
     match request {
-        SessionRequest::Definition { .. } => Ok(SessionResponse::Locations(
-            client.definition(&uri, position).await?,
-        )),
+        SessionRequest::Definition { .. } => {
+            let mut locations = client.definition(&uri, position).await?;
+            if let Some(lookup) = loose_lookup.filter(|_| locations.is_empty()) {
+                locations = lookup
+                    .retry_definition(client, &file, &uri, position)
+                    .await?;
+            }
+            Ok(SessionResponse::Locations(locations))
+        }
         SessionRequest::References { .. } => Ok(SessionResponse::Locations(
             client.references(&uri, position, true).await?,
         )),
@@ -1605,7 +1796,7 @@ fn document_uri(path: &Path) -> Result<Url> {
 
 async fn ensure_open(client: &mut LspClient, file: &Path) -> Result<Url> {
     let uri = document_uri(file)?;
-    if client.document(&uri)?.is_some() {
+    if client.inspect_document(&uri, |_| ())?.is_some() {
         return Ok(uri);
     }
     let text = std::fs::read_to_string(file)

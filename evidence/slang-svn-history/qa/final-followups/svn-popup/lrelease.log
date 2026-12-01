@@ -1,0 +1,6 @@
+[lrelease] /usr/lib/qt6/bin/lrelease /svnqa/catalogs/candidate-vedit_zh_CN.ts -qm /tmp/tmp.vhnAHDKmtP/candidate-vedit_zh_CN.qm
+Updating '/tmp/tmp.vhnAHDKmtP/candidate-vedit_zh_CN.qm'...
+    Generated 1909 translation(s) (1909 finished and 0 unfinished)
+[lrelease] counts: 1909 translation(s) (1909 finished, 0 unfinished, 0 untranslated)
+[lrelease] qm: 211352 bytes sha256=b43442cf304aadd1ef8f32fdf53558093653d50953298386f33eede9718d2a59
+[lrelease] PASS: 0 unfinished and 0 untranslated in /svnqa/catalogs/candidate-vedit_zh_CN.ts

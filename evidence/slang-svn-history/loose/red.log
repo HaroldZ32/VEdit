@@ -1,0 +1,42 @@
+   Compiling vd-lsp v0.5.0 (/home/haroldzhao/MyProj/DshProj/VEdit/crates/vd-lsp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.85s
+     Running tests/slang_standalone.rs (target/debug/deps/slang_standalone-69a2cddd1dbcd46c)
+
+running 3 tests
+test standalone_adjacent_definition_survives_the_directory_entry_boundary ... OBSERVED ready=60.775563ms files-opened=1
+OBSERVED directory-entries=256 adjacent=["/tmp/vedit-loose-cap-410-1796029738157800150/work/adjacent.sv"]
+OBSERVED unsaved diagnostic expected ';'
+OBSERVED ready=30.252472ms files-opened=1
+OBSERVED directory-entries=257 adjacent=[]
+
+thread 'standalone_adjacent_definition_survives_the_directory_entry_boundary' (411) panicked at crates/vd-lsp/tests/slang_standalone.rs:166:9:
+assertion `left == right` failed: directory-entries=257
+  left: []
+ right: ["/tmp/vedit-loose-cap-410-1796029738157800150/work/adjacent.sv"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test standalone_keeps_explicit_index_roots_without_the_implicit_workspace_crawl ... OBSERVED ready=30.27217ms files-opened=1
+OBSERVED explicit-index chosen=[] excluded=[] unrelated=[]
+
+thread 'standalone_keeps_explicit_index_roots_without_the_implicit_workspace_crawl' (466) panicked at crates/vd-lsp/tests/slang_standalone.rs:251:5:
+assertion `left == right` failed
+  left: []
+ right: ["/tmp/vedit-loose-native-index-410-1796029738386315075/library/mod_file.sv"]
+FAILED
+test standalone_keeps_native_build_and_nested_library_operands ... OBSERVED ready=30.244376ms files-opened=1
+OBSERVED native width=false -v=[] -y=[]
+
+thread 'standalone_keeps_native_build_and_nested_library_operands' (486) panicked at crates/vd-lsp/tests/slang_standalone.rs:222:5:
+native build macro missing: [SymbolNode { name: "top", detail: None, kind: 2, range: Range { start: Position { line: 0, character: 7 }, end: Position { line: 0, character: 10 } } }, SymbolNode { name: "data", detail: Some("logic [-1:0]"), kind: 13, range: Range { start: Position { line: 1, character: 28 }, end: Position { line: 1, character: 32 } } }, SymbolNode { name: "flagged", detail: None, kind: 2, range: Range { start: Position { line: 2, character: 2 }, end: Position { line: 2, character: 9 } } }, SymbolNode { name: "from_flag", detail: None, kind: 19, range: Range { start: Position { line: 2, character: 10 }, end: Position { line: 2, character: 19 } } }, SymbolNode { name: "searched", detail: None, kind: 2, range: Range { start: Position { line: 3, character: 2 }, end: Position { line: 3, character: 10 } } }, SymbolNode { name: "from_libdir", detail: None, kind: 19, range: Range { start: Position { line: 3, character: 11 }, end: Position { line: 3, character: 22 } } }]
+FAILED
+
+failures:
+
+failures:
+    standalone_adjacent_definition_survives_the_directory_entry_boundary
+    standalone_keeps_explicit_index_roots_without_the_implicit_workspace_crawl
+    standalone_keeps_native_build_and_nested_library_operands
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+error: test failed, to rerun pass `-p vd-lsp --test slang_standalone`

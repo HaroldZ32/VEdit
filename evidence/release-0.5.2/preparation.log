@@ -1,0 +1,27 @@
+VEdit 0.5.2 release preparation, 2026-12-01 Asia/Shanghai
+Branch baseline 80736929a7666a474d72de8263d502705f1af438
+Version metadata a14ed522d8ee4d6be893820bbb54c70d35ddc430 with documentation changes in the checkout
+
+$ gh release view v0.5.1 --repo HaroldZ32/VEdit --json tagName,isDraft,isPrerelease,url
+{"isDraft":false,"isPrerelease":false,"tagName":"v0.5.1","url":"https://github.com/HaroldZ32/VEdit/releases/tag/v0.5.1"}
+
+$ gh pr view 33 --repo HaroldZ32/VEdit --json state,mergeCommit,url
+{"mergeCommit":{"oid":"80736929a7666a474d72de8263d502705f1af438"},"state":"MERGED","url":"https://github.com/HaroldZ32/VEdit/pull/33"}
+
+$ bash scripts/ci-qt6.sh version
+0.5.2
+
+$ bash build/gates/docs.sh
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.5.2
+
+$ git diff --check 80736929a7666a474d72de8263d502705f1af438 --
+
+$ sha256sum docs/images/vedit-workbench.png
+dc8f44d42769df2e720ee293f046b441817a48a48a0ec2561a300424abcb3f4a  docs/images/vedit-workbench.png
+
+The metadata cross-check parsed Cargo.toml and Cargo.lock with Python tomllib and compared all 11 first-party rows in docs/rust-crates.txt. It then matched the product version declarations in CMakeLists.txt, src/terminal/CMakeLists.txt and src/app/main.cpp.
+11 checked workspace crates at 0.5.2, and all three Qt, terminal, and application version declarations agree
+
+A local Markdown link check covered README.md, docs/BUILD.md, docs/USER_GUIDE.md, docs/RELEASING.md, docs/capability-matrix.md, THIRD_PARTY_NOTICES.md, packaging/runtime/verify/STEPS.md, docs/releases/0.5.2.md and evidence/release-0.5.2/README.md. It resolved relative paths, decoded URL fragments and checked Markdown headings; external asset checks belong to publication.
+Relative links checked: 40; unresolved: 0

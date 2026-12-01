@@ -1,0 +1,162 @@
+kf.sonnet.core: Sonnet: No speller backends available!
+CHECK switch.fixture PASS
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-depth-switch-e2e-eioDdN' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-depth-switch-e2e-eioDdN' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK switch.controller PASS
+CHECK switch.pane PASS
+CHECK switch.project-set-recorded PASS  403
+CHECK switch.project-set-starts-no-session PASS  before=0 after=0
+CHECK switch.project-set-issues-no-request PASS  0
+CHECK switch.open-top PASS
+CHECK switch.open-other PASS
+CHECK switch.open-sub PASS
+CHECK switch.tabs PASS  3
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=928,37 100x30
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+CHECK switch.realtime-set-has-submodule PASS  set=/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv
+CHECK switch.realtime-set-has-current PASS  /tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv
+CHECK switch.realtime-set-is-one-level PASS  /tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv
+CHECK switch.session-set-is-union PASS  session=/tmp/vedit-realtime-depth-switch-e2e-eioDdN/other.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv
+CHECK switch.session-set-matches-controller PASS  controller=/tmp/vedit-realtime-depth-switch-e2e-eioDdN/other.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv
+CHECK switch.diagnostics-request-set-bounded PASS  requested=2 session=3
+CHECK switch.diagnostics-request-set-not-the-project-set PASS  requested=2 project=403
+CHECK switch.first-session-single PASS  starts=1
+OBSERVED switch.p95 ms=12 samples=10
+CHECK switch.p95-under-50ms PASS  p95=12ms
+CHECK switch.no-new-session PASS  before=1 after=1
+CHECK switch.no-session-stop PASS  before=0 after=0
+CHECK switch.display-panel PASS
+CHECK switch.display-issues-widget PASS
+DIAG-ROWS count=6 option-names=0 upper=0 lower=6 slang-req=0 slang-fail=0 slang-msg='' revision=7
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK switch.realtime-rows-current-file-only PASS  rows=3 display=/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv
+CHECK switch.editor-annotation-source PASS  merged=3
+OBSERVED switch.display-probe file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' for-file=3 merged=6 panel-rows=3 rebuilds=5 pre-settle-rows=3 active-tab='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv'
+CHECK switch.display-panel-settles PASS  panel=3 realtime=3
+CHECK switch.display-widget-rows-current-file PASS  rows=3 realtime=3 display=/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv
+CHECK switch.closure-cap-published PASS  64
+CHECK switch.session-cap-published PASS  128
+CHECK switch.real-catalog-closure SKIP (this lane installs only diagnostics, so it has no module-tree holder and cannot produce a catalog closure; the REAL path is asserted by vedit-module-closure-e2e (project + module-tree lanes, real slang) and the synthetic rule by vedit-module-tree-selftest (checkModuleClosure))
+CHECK restart.baseline-ready PASS  backend=slang · buffer changed (51 bytes): /tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv
+CHECK restart.clean-edit PASS
+DIAG-ROWS-DELTA files=2 merged=3 revision=7
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK restart.clean-reaches-backend PASS  analyses=11 state=1 errors=0
+CHECK restart.sources-written PASS
+DIAG-ROWS count=3 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=8
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+PROJECT-EXPAND-INPUTS root='/tmp/vedit-realtime-depth-switch-e2e-eioDdN' filelists=1 variables=0 project-include=0 project-defines=0 settings='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/state/settings.toml'
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-depth-switch-e2e-eioDdN' files=7
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-depth-switch-e2e-eioDdN' source=project pinned=1 include-dirs=0 defines=0 env=''
+CHECK restart.adoption-arrived PASS  projectFiles=7
+DIAG-ROWS count=3 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=9
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+This plugin does not support propagateSizeHints()
+CHECK restart.adoption-started-session PASS  starts=1 -> 2 state=2
+CHECK restart.adoption-request-set-realtime PASS  requested=2 realtime=3
+CHECK restart.adoption-edit PASS
+DIAG-ROWS count=0 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=11
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=12
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK restart.adoption-new-diagnostic PASS  errors=2
+CHECK restart.settings-written PASS
+CHECK restart.settings-applied PASS
+DIAG-ROWS-DELTA files=2 merged=6 revision=12
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=6 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=16
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+BADGE requested-lsp=verible effective-lsp=verible lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=verible warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'verible · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=verible lint=slang lsp=/vedit-build/.mpd/recon/verible/bin/verible-verilog-ls engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=verible program=/vedit-build/.mpd/recon/verible/bin/verible-verilog-ls'
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+SWITCH elapsed-ms=0 backend=verible lint=slang basis=measured
+This plugin does not support propagateSizeHints()
+DIAG-ROWS count=6 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=17
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+BADGE requested-lsp=verible effective-lsp=verible lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=verible warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'verible · lint=slang · basis=live · reason=ok'
+This plugin does not support propagateSizeHints()
+CHECK restart.settings-started-session PASS  starts=2 -> 3 state=2
+CHECK restart.settings-edit PASS
+DIAG-ROWS count=6 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=18
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK restart.settings-new-diagnostic PASS  syntax error at "d"
+CHECK midlevel.fixture PASS
+CHECK midlevel.open-leaf PASS
+DIAG-ROWS count=2 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=19
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv' line=2 column=11 severity=1 code='' option='' source='verible' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv' line=2 column=11 severity=1 code='' option='' source='verible' origin=0
+This plugin does not support propagateSizeHints()
+CHECK midlevel.realtime-set-has-leaf PASS  set=/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/leaf.sv
+CHECK midlevel.realtime-set-has-active PASS  /tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/leaf.sv
+CHECK midlevel.realtime-set-exact PASS  /tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/leaf.sv
+CHECK midlevel.realtime-set-excludes-top PASS  /tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/leaf.sv
+CHECK midlevel.realtime-set-excludes-unrelated PASS  /tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/leaf.sv
+CHECK midlevel.realtime-set-excludes-sibling PASS  /tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/leaf.sv
+CHECK midlevel.session-covers-tops-other-child PASS  session=/tmp/vedit-realtime-depth-switch-e2e-eioDdN/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/other.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sibling.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv
+CHECK midlevel.request-set-exact PASS  /tmp/vedit-realtime-depth-switch-e2e-eioDdN/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv
+CHECK midlevel.request-set-has-leaf PASS  requested=/tmp/vedit-realtime-depth-switch-e2e-eioDdN/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv
+CHECK midlevel.request-set-scoped-to-the-active-closure PASS  requested=/tmp/vedit-realtime-depth-switch-e2e-eioDdN/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv
+CHECK midlevel.request-set-excludes-sibling PASS  requested=/tmp/vedit-realtime-depth-switch-e2e-eioDdN/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv
+CHECK midlevel.session-keeps-the-open-documents PASS  session=/tmp/vedit-realtime-depth-switch-e2e-eioDdN/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/other.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sibling.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/top.sv
+CHECK pathspelling.fixture PASS
+CHECK pathspelling.symlink PASS
+CHECK pathspelling.open PASS
+DIAG-ROWS count=0 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=21
+CHECK pathspelling.canonical-fallback PASS  set=/tmp/vedit-realtime-depth-switch-e2e-eioDdN/linked/parent.sv,/tmp/vedit-realtime-depth-switch-e2e-eioDdN/canonical/child.sv
+SUMMARY checks=62 failures=0 skips=1
