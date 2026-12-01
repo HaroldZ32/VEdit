@@ -1,0 +1,15 @@
+candidate=a14ed522d8ee4d6be893820bbb54c70d35ddc430
+verified_at=2026-12-01T09:16:58+08:00
+M	CMakeLists.txt
+M	Cargo.lock
+M	Cargo.toml
+M	docs/rust-crates.txt
+M	src/app/main.cpp
+M	src/terminal/CMakeLists.txt
+matches frozen blob: CMakeLists.txt
+matches frozen blob: Cargo.lock
+matches frozen blob: Cargo.toml
+matches frozen blob: docs/rust-crates.txt
+matches frozen blob: src/app/main.cpp
+matches frozen blob: src/terminal/CMakeLists.txt
+f8e9ad6cd93f6e49b1ee53d1a57980824b7eb8fb

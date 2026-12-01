@@ -1,0 +1,32 @@
+[assemble] vd-app: e856a07af6ebe069013e9acf76adc9331d1ca9eec909290a21beee580038c6be  probe: 2a6d6ff3c6966f591d8e112a1e55f7b728d0ee35a25b617443d32556437fc87e
+[assemble] translations: qtbase_zh_CN.qm vedit_zh_CN.qm 
+[assemble] locale: C.utf8 416K (bundled glibc)
+[assemble] syntax data root: 6 xml under <root>/syntax/
+[assemble] whitelist: Markdown,Scala,SystemVerilog,Tcl,VHDL,Verilog
+binary verible-verilog-ls sha256=07bf6b456dae27815cc1d6f9952beb232a5d4b3242c5e11a417028b64e67b845
+binary verible-verilog-lint sha256=b9d56f9a180c33fb57f601174586c81348422ca28e27632074106c130d673b29
+binary verible-verilog-format sha256=b0a7b1ae948ca82e9d73a8a93e3844e4b2daa1db59df1f1eb5e1050260828473
+[assemble] toolchain: verible bundled (3 binaries, sha256 pinned)
+binary slang sha256=63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252
+[assemble] toolchain: slang bundled (sha256 pinned)
+[assemble] slang-server: bundled (v0.3.1 sha256=5162701e675e5b2cc8b43eab1b98a2af8bc2081667fc80d07aa971866bc9b867, runs through the AppDir loader)
+[assemble] vhdl toolchain: bundled (vhdl_ls 0.88.0, ghdl 6.0.0, python 3.12.8, vsg 3.36.0)
+[assemble] scala toolchain: bundled (jdk 21.0.13_9, scala-cli 1.18.0, sbt 1.13.1, metals 1.6.9, bloop 1.5.18)
+[assemble] toolchain: complete (verible + slang), missing=[]
+/vedit-build/packaging/runtime/assets/diffutils/diff.bin: OK
+/vedit-build/packaging/runtime/assets/diffutils/GPL-3.0.txt: OK
+/vedit-build/packaging/runtime/assets/diffutils/diffutils-3.3-5.el7.src.rpm: OK
+[assemble] file comparison: private GNU diff 3.3 (diffutils-3.3-5.el7.src.rpm ships in usr/share/doc/vedit/diffutils/)
+[assemble] cjk font: 19484784 bytes sha256=b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a; licence: usr/share/doc/vedit/licenses/Noto-CJK-OFL-1.1.txt
+[assemble] icons: AppDir root + .DirIcon + hicolor 16..512 from resources/icons/hicolor (256px light)
+[assemble] active whitelist files: 6 (no syntax-bundled/)
+[assemble] icon invariants: vedit.desktop + StartupWMClass + root/16/64/256/512 PNGs present
+[assemble] delivery invariants: vd-app + Qt platform plugins + toolchain + whitelist present
+[assemble] AppDir: /vedit-build/packaging/runtime/out/AppDir files=13665 bytes=2298592693
+[assemble] f2lib sha256: aac288a16e508d529e9ae275daf4e3766fe4309a68c2b93ed16083d252785fa6
+APPDIR=/vedit-build/packaging/runtime/out/AppDir
+APPDIR_FORM=F2
+APPDIR_FILES=13665
+APPDIR_BYTES=2298592693
+APPDIR_WHITELIST=Markdown,Scala,SystemVerilog,Tcl,VHDL,Verilog
+assemble exit=0

@@ -1,0 +1,38 @@
+402
+whitelist: Markdown,Scala,SystemVerilog,Tcl,VHDL,Verilog
+whitelist_entries: 6
+fixtures: host_xml=402 user_xml=1 shadow_xml=1
+== positive (AppDir) ==
+appdir winners: Markdown=/app/usr/share/org.kde.syntax-highlighting/syntax/vedit-markdown.xml Scala=/app/usr/share/org.kde.syntax-highlighting/syntax/vedit-scala.xml SystemVerilog=/app/usr/share/org.kde.syntax-highlighting/syntax/vedit-systemverilog.xml Tcl=/app/usr/share/org.kde.syntax-highlighting/syntax/vedit-tcl.xml VHDL=/app/usr/share/org.kde.syntax-highlighting/syntax/vedit-vhdl.xml Verilog=/app/usr/share/org.kde.syntax-highlighting/syntax/vedit-verilog.xml
+CHECK PASS  appdir: defs=6 (whitelist entries)
+CHECK PASS  appdir: names == whitelist [Markdown,Scala,SystemVerilog,Tcl,VHDL,Verilog]
+CHECK PASS  appdir: every whitelist name wins from /app/usr/share/org.kde.syntax-highlighting/syntax
+CHECK PASS  appdir: all 6 loaded definitions win from the AppDir
+CHECK PASS  appdir: HostLeakProbe invisible
+CHECK PASS  appdir: UserLeakProbe invisible
+== icon chain (AppDir) ==
+CHECK PASS  appdir: vedit.desktop carries Icon=io.github.vedit.VEdit
+CHECK PASS  appdir: vedit.desktop carries StartupWMClass=io.github.vedit.VEdit
+CHECK PASS  appdir: icon artifact present: io.github.vedit.VEdit.png (34447 bytes)
+CHECK PASS  appdir: icon artifact present: .DirIcon (34447 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/16x16/apps/io.github.vedit.VEdit.png (629 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/24x24/apps/io.github.vedit.VEdit.png (1129 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/32x32/apps/io.github.vedit.VEdit.png (1946 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/48x48/apps/io.github.vedit.VEdit.png (3331 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/64x64/apps/io.github.vedit.VEdit.png (5073 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/128x128/apps/io.github.vedit.VEdit.png (12061 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/256x256/apps/io.github.vedit.VEdit.png (34447 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/512x512/apps/io.github.vedit.VEdit.png (122932 bytes)
+CHECK PASS  appdir: io.github.vedit.VEdit.png is a PNG (magic ok)
+CHECK PASS  appdir: .DirIcon is a PNG (magic ok)
+== reverse control: host leak (AppDir) ==
+CHECK PASS  appdir-reverse: reverse control reproduces the host leak (defs=407 > whitelist 6)
+== reverse control: user-level leak (AppDir) ==
+CHECK PASS  appdir-reverse-user: XDG_DATA_HOME=$HOME/.local/share makes the user definition visible (defs=7 > 6; UserLeakProbe=/root/.local/share/org.kde.syntax-highlighting/syntax/UserLeakProbe.xml)
+== negative control: same-name higher-version shadow (AppDir) ==
+CHECK PASS  appdir-shadow: higher-version same-name host Tcl.xml wins when visible (/shadow/org.kde.syntax-highlighting/syntax/Tcl.xml)
+CHECK PASS  appdir-shadow: the winner-path assertion REPORTS the shadowed Tcl (offenders: Tcl=/shadow/org.kde.syntax-highlighting/syntax/Tcl.xml)
+CHECK PASS  appdir-shadow: shadow leaves the name set unchanged (defs=6) - why names alone are insufficient
+== summary: pass=25 fail=0 ==
+F2-ISOLATION PASS
+isolation(appimage) exit=0

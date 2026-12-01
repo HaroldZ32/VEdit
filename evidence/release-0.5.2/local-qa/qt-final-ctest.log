@@ -1,0 +1,298 @@
+Test project /vedit-build/target/qt6-build
+        Start   1: vedit-app-syntax-startup
+  1/101 Test   #1: vedit-app-syntax-startup .........................   Passed    3.47 sec
+        Start   2: vedit-m0-smoke
+  2/101 Test   #2: vedit-m0-smoke ...................................   Passed    0.07 sec
+        Start   3: vedit-syntax-provider-tests
+  3/101 Test   #3: vedit-syntax-provider-tests ......................   Passed    0.00 sec
+        Start   4: vedit-syntax-kde-data
+  4/101 Test   #4: vedit-syntax-kde-data ............................   Passed    0.06 sec
+        Start   5: vedit-syntax-directory-equivalence
+  5/101 Test   #5: vedit-syntax-directory-equivalence ...............   Passed    0.02 sec
+        Start   6: vedit-syn-grammars-tests
+  6/101 Test   #6: vedit-syn-grammars-tests .........................   Passed    0.19 sec
+        Start   7: vedit-syntax-product-tests
+  7/101 Test   #7: vedit-syntax-product-tests .......................   Passed    0.07 sec
+        Start   8: vedit-terminal-selftest
+  8/101 Test   #8: vedit-terminal-selftest ..........................   Passed    1.25 sec
+        Start   9: vedit-terminal-env-inheritance
+  9/101 Test   #9: vedit-terminal-env-inheritance ...................   Passed    0.02 sec
+        Start  10: vedit-terminal-env-imported
+ 10/101 Test  #10: vedit-terminal-env-imported ......................   Passed    0.02 sec
+        Start  11: vedit-syntax-overlay-selftest
+ 11/101 Test  #11: vedit-syntax-overlay-selftest ....................   Passed    2.23 sec
+        Start  12: vedit-app-ffi-abi-selftest
+ 12/101 Test  #12: vedit-app-ffi-abi-selftest .......................   Passed    4.19 sec
+        Start  13: vedit-app-shell-selftest
+ 13/101 Test  #13: vedit-app-shell-selftest .........................   Passed    3.31 sec
+        Start  14: vedit-signal-trace-selftest
+ 14/101 Test  #14: vedit-signal-trace-selftest ......................   Passed    1.30 sec
+        Start  15: vedit-signal-trace-oversize-selftest
+ 15/101 Test  #15: vedit-signal-trace-oversize-selftest .............   Passed    3.70 sec
+        Start  16: vedit-app-crash-reporter-selftest
+ 16/101 Test  #16: vedit-app-crash-reporter-selftest ................   Passed    0.20 sec
+        Start  17: vedit-app-crash-report-shipped
+ 17/101 Test  #17: vedit-app-crash-report-shipped ...................   Passed    0.18 sec
+        Start  18: vedit-file-dialog-filters-selftest
+ 18/101 Test  #18: vedit-file-dialog-filters-selftest ...............   Passed    0.19 sec
+        Start  19: vedit-app-i18n-selftest
+ 19/101 Test  #19: vedit-app-i18n-selftest ..........................   Passed    0.02 sec
+        Start  20: vedit-file-compare-selftest
+ 20/101 Test  #20: vedit-file-compare-selftest ......................   Passed   15.74 sec
+        Start  21: vedit-file-compare-close-active-diff
+ 21/101 Test  #21: vedit-file-compare-close-active-diff .............   Passed    0.11 sec
+        Start  22: vedit-file-compare-exit-active-diff
+ 22/101 Test  #22: vedit-file-compare-exit-active-diff ..............   Passed    0.11 sec
+        Start  23: vedit-file-compare-stale-diff
+ 23/101 Test  #23: vedit-file-compare-stale-diff ....................   Passed    0.25 sec
+        Start  24: vedit-svn-workbench-selftest
+ 24/101 Test  #24: vedit-svn-workbench-selftest .....................   Passed    7.33 sec
+        Start  25: vedit-editor-area-selftest
+ 25/101 Test  #25: vedit-editor-area-selftest .......................   Passed    0.19 sec
+        Start  26: vedit-app-ui-theme-selftest
+ 26/101 Test  #26: vedit-app-ui-theme-selftest ......................   Passed    0.04 sec
+        Start  27: vedit-app-ux-selftest
+ 27/101 Test  #27: vedit-app-ux-selftest ............................   Passed    0.31 sec
+        Start  28: vedit-app-disabled-look-selftest
+ 28/101 Test  #28: vedit-app-disabled-look-selftest .................   Passed    0.28 sec
+        Start  29: vedit-app-reset-layout-guard-selftest
+ 29/101 Test  #29: vedit-app-reset-layout-guard-selftest ............   Passed    0.17 sec
+        Start  30: vedit-editor-pane-activation-tests
+ 30/101 Test  #30: vedit-editor-pane-activation-tests ...............   Passed    0.39 sec
+        Start  31: vedit-shortcut-key-path-tests
+ 31/101 Test  #31: vedit-shortcut-key-path-tests ....................   Passed    1.06 sec
+        Start  32: vedit-app-ux-screenshots
+ 32/101 Test  #32: vedit-app-ux-screenshots .........................   Passed    0.41 sec
+        Start  33: vedit-editor-open-bench
+ 33/101 Test  #33: vedit-editor-open-bench ..........................   Passed    0.96 sec
+        Start  34: vedit-app-batch-layout-selftest
+ 34/101 Test  #34: vedit-app-batch-layout-selftest ..................   Passed    0.97 sec
+        Start  35: vedit-editor-tab-drag-tests
+ 35/101 Test  #35: vedit-editor-tab-drag-tests ......................   Passed    0.22 sec
+        Start  36: vedit-native-fold-tests
+ 36/101 Test  #36: vedit-native-fold-tests ..........................   Passed    0.23 sec
+        Start  37: vedit-fold-gutter-click
+ 37/101 Test  #37: vedit-fold-gutter-click ..........................   Passed    0.25 sec
+        Start  38: vedit-find-bar-drag
+ 38/101 Test  #38: vedit-find-bar-drag ..............................   Passed    0.14 sec
+        Start  39: vedit-block-selection-drag
+ 39/101 Test  #39: vedit-block-selection-drag .......................   Passed    0.12 sec
+        Start  40: vedit-edit-core-selftest
+ 40/101 Test  #40: vedit-edit-core-selftest .........................   Passed    0.21 sec
+        Start  41: vedit-highlight-mode-selftest
+ 41/101 Test  #41: vedit-highlight-mode-selftest ....................   Passed    0.12 sec
+        Start  42: vedit-editor-find-replace-selftest
+ 42/101 Test  #42: vedit-editor-find-replace-selftest ...............   Passed    0.10 sec
+        Start  43: vedit-editor-multi-cursor-selftest
+ 43/101 Test  #43: vedit-editor-multi-cursor-selftest ...............   Passed    0.22 sec
+        Start  44: vedit-signature-help-selftest
+ 44/101 Test  #44: vedit-signature-help-selftest ....................   Passed    0.33 sec
+        Start  45: vedit-fim-wiring-selftest
+ 45/101 Test  #45: vedit-fim-wiring-selftest ........................   Passed    5.68 sec
+        Start  46: vedit-editor-language-tests
+ 46/101 Test  #46: vedit-editor-language-tests ......................   Passed    7.50 sec
+        Start  47: vedit-undo-view-lifetime-tests
+ 47/101 Test  #47: vedit-undo-view-lifetime-tests ...................   Passed    0.41 sec
+        Start  48: after-unsubscribe-the-binding-has-no-listener
+ 48/101 Test  #48: after-unsubscribe-the-binding-has-no-listener ....   Passed    0.06 sec
+        Start  49: destroyed-view-leaves-no-registry-entry
+ 49/101 Test  #49: destroyed-view-leaves-no-registry-entry ..........   Passed    0.06 sec
+        Start  50: relay-outlived-by-a-captured-lambda-is-a-no-op
+ 50/101 Test  #50: relay-outlived-by-a-captured-lambda-is-a-no-op ...   Passed    0.05 sec
+        Start  51: vedit-breadcrumb-tests
+ 51/101 Test  #51: vedit-breadcrumb-tests ...........................   Passed    0.06 sec
+        Start  52: vedit-breadcrumb-click-tests
+ 52/101 Test  #52: vedit-breadcrumb-click-tests .....................   Passed    0.08 sec
+        Start  53: vedit-jump-tests
+ 53/101 Test  #53: vedit-jump-tests .................................   Passed    0.00 sec
+        Start  54: vedit-fim-selftest
+ 54/101 Test  #54: vedit-fim-selftest ...............................   Passed    0.11 sec
+        Start  55: vedit-workspace-palette-selftest
+ 55/101 Test  #55: vedit-workspace-palette-selftest .................   Passed    0.19 sec
+        Start  56: vedit-workspace-palette-integration-selftest
+ 56/101 Test  #56: vedit-workspace-palette-integration-selftest .....   Passed    0.35 sec
+        Start  57: vedit-workspace-search-selftest
+ 57/101 Test  #57: vedit-workspace-search-selftest ..................   Passed   12.67 sec
+        Start  58: vedit-search-replace-tests
+ 58/101 Test  #58: vedit-search-replace-tests .......................   Passed    8.30 sec
+        Start  59: vedit-filelist-open-e2e
+ 59/101 Test  #59: vedit-filelist-open-e2e ..........................   Passed    0.93 sec
+        Start  60: vedit-project-variables-e2e
+ 60/101 Test  #60: vedit-project-variables-e2e ......................   Passed    0.31 sec
+        Start  61: vedit-workspace-project-selftest
+ 61/101 Test  #61: vedit-workspace-project-selftest .................   Passed    1.38 sec
+        Start  62: vedit-module-tree-selftest
+ 62/101 Test  #62: vedit-module-tree-selftest .......................   Passed    1.66 sec
+        Start  63: vedit-module-tree-catalog-test
+ 63/101 Test  #63: vedit-module-tree-catalog-test ...................   Passed    4.65 sec
+        Start  64: vedit-module-tree-lane-b-test
+ 64/101 Test  #64: vedit-module-tree-lane-b-test ....................   Passed    5.23 sec
+        Start  65: vedit-project-lint-dock-test
+ 65/101 Test  #65: vedit-project-lint-dock-test .....................   Passed    2.95 sec
+        Start  66: vedit-lint-orchestration-probe
+ 66/101 Test  #66: vedit-lint-orchestration-probe ...................   Passed    0.02 sec
+        Start  67: vedit-workspace-diagnostics-selftest
+ 67/101 Test  #67: vedit-workspace-diagnostics-selftest .............   Passed    4.49 sec
+        Start  68: vedit-edit-jank-bench-100
+ 68/101 Test  #68: vedit-edit-jank-bench-100 ........................   Passed    0.02 sec
+        Start  69: vedit-edit-jank-bench-1000
+ 69/101 Test  #69: vedit-edit-jank-bench-1000 .......................   Passed    0.04 sec
+        Start  70: vedit-verdict-retention-selftest
+ 70/101 Test  #70: vedit-verdict-retention-selftest .................   Passed    0.01 sec
+        Start  71: vedit-toolchain-missing-selftest
+ 71/101 Test  #71: vedit-toolchain-missing-selftest .................   Passed    0.01 sec
+        Start  72: vedit-diagnostics-ffi-selftest
+ 72/101 Test  #72: vedit-diagnostics-ffi-selftest ...................   Passed    0.28 sec
+        Start  73: vedit-diagnostics-product-seam
+ 73/101 Test  #73: vedit-diagnostics-product-seam ...................***Failed    6.47 sec
+CHECK seam.file-written PASS
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/build/slang/out/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:local verible-format:local verible-lint:local missing=[]
+SWITCH elapsed-ms=5 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+PROJECT-ROOT-CHANGED root='/tmp/vedit-app-DCsreN/normal-launch-project' files=0 (waiting for the new file set)
+PROJECT-ROOT-ENV root='/tmp/vedit-app-DCsreN/normal-launch-project' source=cleared include-dirs=0 defines=0 env=''
+PROJECT-EXPAND-INPUTS root='/tmp/vedit-app-DCsreN/normal-launch-project' filelists=0 variables=0 project-include=0 project-defines=0 settings='/tmp/qt_temp-VAfUnf/VEdit/vedit-app/settings.toml'
+OBSERVED normal-launch settings-path observed='/tmp/qt_temp-VAfUnf/VEdit/vedit-app/settings.toml' expected='/tmp/qt_temp-VAfUnf/VEdit/vedit-app/settings.toml' applicationDirPath='/vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics'
+CHECK seam.normal-launch-settings-published PASS  keys=defines,includeDirs,pinned,root,settingsPath
+CHECK seam.normal-launch-settings-path PASS  observed='/tmp/qt_temp-VAfUnf/VEdit/vedit-app/settings.toml' expected='/tmp/qt_temp-VAfUnf/VEdit/vedit-app/settings.toml'
+CHECK seam.normal-launch-settings-not-appdir PASS  /tmp/qt_temp-VAfUnf/VEdit/vedit-app/settings.toml
+CHECK seam.normal-launch-settings-xdg-product-path PASS  /tmp/qt_temp-VAfUnf/VEdit/vedit-app/settings.toml
+CHECK seam.edit-core-provider PASS
+kf.sonnet.core: Sonnet: No speller backends available!
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/build/slang/out/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:local verible-format:local verible-lint:local missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+CHECK seam.panel-installed PASS
+CHECK seam.active-pane PASS
+CHECK seam.file-opened PASS
+This plugin does not support propagateSizeHints()
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=1008,37 100x30
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=4
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+This plugin does not support propagateSizeHints()
+CHECK seam.analysis-after-open PASS  edited.sv — analyzed 01:34:40 (saved file): 2 diagnostic(s)
+OBSERVED seam.after-open status='edited.sv — analyzed 01:34:40 (saved file): 2 diagnostic(s)'
+CHECK seam.editor-widget PASS
+This plugin does not support propagateSizeHints()
+DIAG-ROWS-DELTA files=1 merged=0 revision=4
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+OBSERVED seam.after-edit status='edited.sv — analyzed 01:34:41 (editor buffer, not saved yet): 4 diagnostic(s)'
+OBSERVED seam.controller state=3 session='degraded: lsp 1/1 file(s), diagnostics 4' diagnostics=4 analyses=2
+CHECK seam.panel-shows-buffer-source PASS  edited.sv — analyzed 01:34:41 (editor buffer, not saved yet): 4 diagnostic(s)
+CHECK seam.buffer-edit-diagnosed PASS  edited.sv — analyzed 01:34:41 (editor buffer, not saved yet): 4 diagnostic(s)
+CHECK seam.disk-untouched PASS  disk=76 bytes
+CHECK seam.panel-lists-the-issue PASS  4
+CHECK seam.ktexteditor-view PASS
+CHECK seam.annotations-installed PASS
+DIAG-ROWS count=4 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=5
+DIAG-ROW file='/tmp/vedit-app-DCsreN/edited.sv' line=2 column=9 severity=2 code='unused-but-set-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-app-DCsreN/edited.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-app-DCsreN/edited.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-app-DCsreN/edited.sv' line=4 column=9 severity=1 code='' option='' source='slang' origin=0
+This plugin does not support propagateSizeHints()
+OBSERVED seam.annotation_lines=2 tooltip='variable 'a' is assigned but its value is never used [unused-but-set-variable]
+expected ';' [slang]
+expected a declaration name [slang]'
+CHECK seam.annotation-on-error-line PASS  variable 'a' is assigned but its value is never used [unused-but-set-variable]
+expected ';' [slang]
+expected a declaration name [slang]
+CHECK seam.annotation-tooltip-has-syntax FAIL  variable 'a' is assigned but its value is never used [unused-but-set-variable]
+expected ';' [slang]
+expected a declaration name [slang]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/build/slang/out/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:local verible-format:local verible-lint:local missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=1008,37 100x30
+OBSERVED seam.reverse-control status='idle: lsp 0/0 file(s), diagnostics 0'
+CHECK seam.reverse-control-no-analysis PASS  idle: lsp 0/0 file(s), diagnostics 0
+VE-DIAGNOSTICS-PRODUCT-SEAM checks=20 failures=1 skipped=0
+
+        Start  74: vedit-active-watcher-cap-selftest
+ 74/101 Test  #74: vedit-active-watcher-cap-selftest ................   Passed    6.32 sec
+        Start  75: vedit-lint-experience-selftest
+ 75/101 Test  #75: vedit-lint-experience-selftest ...................   Passed    3.40 sec
+        Start  76: vedit-rename-e2e
+ 76/101 Test  #76: vedit-rename-e2e .................................   Passed    1.55 sec
+        Start  77: vedit-project-lint-e2e
+ 77/101 Test  #77: vedit-project-lint-e2e ...........................   Passed  144.47 sec
+        Start  78: vedit-realtime-depth-switch-e2e
+ 78/101 Test  #78: vedit-realtime-depth-switch-e2e ..................   Passed    6.57 sec
+        Start  79: vedit-slang-build-context-e2e
+ 79/101 Test  #79: vedit-slang-build-context-e2e ....................   Passed    0.17 sec
+        Start  80: vedit-b3-wiring-e2e
+ 80/101 Test  #80: vedit-b3-wiring-e2e ..............................   Passed   24.43 sec
+        Start  81: vedit-split-pane-mouse-e2e
+ 81/101 Test  #81: vedit-split-pane-mouse-e2e .......................   Passed    4.15 sec
+        Start  82: vedit-rm2-project-switch-e2e
+ 82/101 Test  #82: vedit-rm2-project-switch-e2e .....................   Passed    5.67 sec
+        Start  83: vedit-rm9-status-dots-e2e
+ 83/101 Test  #83: vedit-rm9-status-dots-e2e ........................   Passed    1.58 sec
+        Start  84: vedit-rm17b-top-scope-e2e
+ 84/101 Test  #84: vedit-rm17b-top-scope-e2e ........................   Passed    3.79 sec
+        Start  85: vedit-b3-repair-api-selftest
+ 85/101 Test  #85: vedit-b3-repair-api-selftest .....................   Passed    0.03 sec
+        Start  86: vedit-toolchain-ux-selftest
+ 86/101 Test  #86: vedit-toolchain-ux-selftest ......................   Passed    0.20 sec
+        Start  87: vedit-verible-preprocess-hint-selftest
+ 87/101 Test  #87: vedit-verible-preprocess-hint-selftest ...........   Passed    0.02 sec
+        Start  88: vedit-module-closure-e2e
+ 88/101 Test  #88: vedit-module-closure-e2e .........................   Passed   11.15 sec
+        Start  89: vedit-realtime-context-e2e
+ 89/101 Test  #89: vedit-realtime-context-e2e .......................   Passed   27.10 sec
+        Start  90: vedit-filelist-authority-e2e
+ 90/101 Test  #90: vedit-filelist-authority-e2e .....................   Passed    4.69 sec
+        Start  91: vedit-filelist-authority-verible-e2e
+ 91/101 Test  #91: vedit-filelist-authority-verible-e2e .............   Passed    2.00 sec
+        Start  92: vedit-filelist-authority-config-e2e
+ 92/101 Test  #92: vedit-filelist-authority-config-e2e ..............   Passed    4.45 sec
+        Start  93: vedit-filelist-authority-include-e2e
+ 93/101 Test  #93: vedit-filelist-authority-include-e2e .............   Passed    2.96 sec
+        Start  94: vedit-filelist-authority-wrapper-e2e
+ 94/101 Test  #94: vedit-filelist-authority-wrapper-e2e .............   Passed    3.20 sec
+        Start  95: vedit-workspace-vcs-selftest
+ 95/101 Test  #95: vedit-workspace-vcs-selftest .....................   Passed   16.08 sec
+        Start  96: vedit-svn-workspaces-selftest
+ 96/101 Test  #96: vedit-svn-workspaces-selftest ....................   Passed    2.28 sec
+        Start  97: vedit-workspace-settings-selftest
+ 97/101 Test  #97: vedit-workspace-settings-selftest ................   Passed    3.86 sec
+        Start  98: vedit-host-shell-selftest
+ 98/101 Test  #98: vedit-host-shell-selftest ........................   Passed    0.21 sec
+        Start  99: vedit-ui-scale-restart
+ 99/101 Test  #99: vedit-ui-scale-restart ...........................   Passed    0.34 sec
+        Start 100: vedit-env-import-ui
+100/101 Test #100: vedit-env-import-ui ..............................   Passed    0.24 sec
+        Start 101: vedit-rename-ui-probe
+101/101 Test #101: vedit-rename-ui-probe ............................   Passed    0.82 sec
+
+99% tests passed, 1 tests failed out of 101
+
+Total Test time (real) = 396.54 sec
+
+The following tests FAILED:
+	 73 - vedit-diagnostics-product-seam (Failed)
+Errors while running CTest

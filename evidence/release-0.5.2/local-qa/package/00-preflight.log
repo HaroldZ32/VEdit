@@ -1,0 +1,13 @@
+image: sha256:21b17947963ee00e16e71fcdd20b4bbb051ab9ad28b988035b12262d8263790b
+image_id=sha256:21b17947963ee00e16e71fcdd20b4bbb051ab9ad28b988035b12262d8263790b size=2246894406
+vd-app: /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/target/qt6-build/src/app/vedit-app
+  sha256=e856a07af6ebe069013e9acf76adc9331d1ca9eec909290a21beee580038c6be
+probe: /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/target/qt6-build/cmake/smoke/vedit-ksh-env-probe
+  sha256=2a6d6ff3c6966f591d8e112a1e55f7b728d0ee35a25b617443d32556437fc87e
+f2 install: /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/target/ksh-selfbuild/F2/install
+aac288a16e508d529e9ae275daf4e3766fe4309a68c2b93ed16083d252785fa6  /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/target/ksh-selfbuild/F2/install/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6.24.0
+whitelist: 6 xml in resources/syntax/
+07bf6b456dae27815cc1d6f9952beb232a5d4b3242c5e11a417028b64e67b845  /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/.mpd/recon/verible/bin/verible-verilog-ls
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/build/slang/out/slang
+appimagetool: vendored=/home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/packaging/appimage/vendor/appimagetool-x86_64 cache=/home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/packaging/appimage/.cache/appimagetool.AppImage
+	libfuse3.so.4 (libc6,x86-64) => /usr/lib/x86_64-linux-gnu/libfuse3.so.4

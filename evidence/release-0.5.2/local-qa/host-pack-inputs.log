@@ -1,0 +1,13 @@
+time=2026-12-01T09:30:40+08:00
+packaging/appimage/vendor/appimagetool-x86_64: OK
+packaging/appimage/vendor/type2-runtime-x86_64: OK
+/usr/bin/sha256sum
+/usr/bin/tar
+/usr/bin/gzip
+/usr/bin/timeout
+/usr/bin/readelf
+/usr/bin/nm
+/usr/bin/flock
+/dev/fuse unavailable
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  938G  530G  361G  60% /home/haroldzhao/MyProj/DshProj/VEdit

@@ -1,0 +1,54 @@
+appimagetool sha256 OK (793fca0ce4bcc309dc65d3f66669f58e3755643e4dadbe03932e7b436128494f)
+AppImage runtime sha256 OK (617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46)
+SOURCE_DATE_EPOCH=1796088080
+$ appimagetool --no-appstream /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/packaging/runtime/out/AppDir /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/packaging/runtime/out/.release.zUFyUa/release/VEdit-0.5.2-x86_64.AppImage
+appimagetool, continuous build (git version b082d2e), build 333 built on 2026-10-29 19:15:25 UTC
+/home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/packaging/runtime/out/AppDir/vedit.desktop: hint: value item "TextEditor" in key "Categories" in group "Desktop Entry" can be extended with another category among the following categories: Utility
+Using architecture x86_64
+/home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/packaging/runtime/out/AppDir should be packaged as /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/packaging/runtime/out/.release.zUFyUa/release/VEdit-0.5.2-x86_64.AppImage
+Generating squashfs...
+Parallel mksquashfs: Using 16 processors
+Creating 4.0 filesystem on /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/packaging/runtime/out/.release.zUFyUa/release/VEdit-0.5.2-x86_64.AppImage, block size 131072.
+[===========================================================/] 28648/28648 100%
+
+Exportable Squashfs 4.0 filesystem, zstd compressed, data block size 131072
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 950291.66 Kbytes (928.02 Mbytes)
+	42.31% of uncompressed filesystem size (2246001.66 Kbytes)
+Inode table size 162257 bytes (158.45 Kbytes)
+	27.31% of uncompressed inode table size (594029 bytes)
+Directory table size 144573 bytes (141.18 Kbytes)
+	24.70% of uncompressed directory table size (585230 bytes)
+Number of duplicate files found 4541
+Number of inodes 16252
+Number of files 13665
+Number of fragments 590
+Number of symbolic links 207
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 2380
+Number of hard-links 0
+Number of ids (unique uids + gids) 1
+Number of uids 1
+	root (0)
+Number of gids 1
+	root (0)
+Embedding ELF...
+Marking the AppImage as executable...
+Embedding MD5 digest
+Success
+
+Please consider submitting your AppImage to AppImageHub, the crowd-sourced
+central directory of available AppImages, by opening a pull request
+at https://github.com/AppImage/appimage.github.io
+EXIT=0
+APPIMAGE=/home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/packaging/runtime/out/.release.zUFyUa/release/VEdit-0.5.2-x86_64.AppImage
+APPIMAGE_BYTES=974043640
+APPIMAGE_SHA256=cde03c896027cf31f9eb2ddcfa5e0b44d526d4158c8dcd09b9f85a663c0b55f6
+PACKAGE /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/packaging/runtime/out/.release.zUFyUa/release/VEdit-0.5.2-x86_64.AppImage 974043640 bytes
+PACKAGE /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/packaging/runtime/out/.release.zUFyUa/release/VEdit-0.5.2-x86_64.run 1514270014 bytes
+PACKAGE /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source-pack/packaging/runtime/out/.release.zUFyUa/release/vedit-0.5.2-linux-x86_64.tar.gz 1514268715 bytes
+release packaging exit=0
