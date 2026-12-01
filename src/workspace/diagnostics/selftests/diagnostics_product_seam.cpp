@@ -10,8 +10,8 @@
 //   * a buffer-only edit (deleted comma, not saved) produces a syntax diagnostic;
 //   * the file on disk is untouched, which is what proves the BUFFER was linted.
 //
-// Requires the real verible-verilog-ls (bundled/local/PATH/env); it SKIPs with an
-// explicit reason instead of pretending when the toolchain is absent.
+// Runs with each real language server found by the product resolver and selects
+// it through a private settings profile. Reports missing servers explicitly.
 #include "diagnostics_controller.h"
 #include "diagnostics_integration.h"
 #include "diagnostics_panel.h"
@@ -29,7 +29,6 @@
 #include <KTextEditor/Document>
 #include <KTextEditor/View>
 
-#include <QImage>
 #include <QPixmap>
 
 #include <QApplication>
@@ -37,11 +36,11 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
-#include <QPlainTextEdit>
 #include <QTemporaryDir>
 #include <QThread>
 #include <QWidget>
 
+#include <algorithm>
 #include <cstdio>
 #include <functional>
 #include <memory>
@@ -84,17 +83,144 @@ bool waitUntil(const std::function<bool()> &done, int timeoutMs)
     return true;
 }
 
-void setBufferText(QWidget *editor, const QString &text)
+void checkBufferSeam(const QString &stateDir, const QString &backend, const QString &parserError,
+                     const QString &file, const QString &goodText, const QString &brokenText,
+                     const QString &shotPath)
 {
-    if (auto *view = qobject_cast<KTextEditor::View *>(editor)) {
-        if (view->document() != nullptr) {
-            view->document()->setText(text);
-        }
+    std::printf("OBSERVED seam.backend='%s'\n", qPrintable(backend));
+    QFile settings(vedit::app::i18n::settingsFilePath(stateDir));
+    const QByteArray selection = QStringLiteral("\"tools.lsp_backend\" = \"%1\"\n")
+                                     .arg(backend).toUtf8();
+    const bool configured = QDir().mkpath(stateDir) && settings.open(QIODevice::WriteOnly)
+                            && settings.write(selection) == selection.size() && settings.flush();
+    settings.close();
+    check("seam.backend-settings-written", configured, settings.fileName());
+    if (!configured) {
         return;
     }
-    if (auto *plain = qobject_cast<QPlainTextEdit *>(editor)) {
-        plain->setPlainText(text);
+
+    vedit::app::ShellOptions options;
+    options.stateDir = stateDir;
+    options.restoreSession = false;
+    options.showDefaultPanels = false;
+    // The KTextEditor provider must outlive its shell.
+    auto provider = vedit::editor::makeEditCoreProvider();
+    check("seam.edit-core-provider", provider != nullptr);
+    vedit::app::ApplicationShell shell(options);
+    if (provider != nullptr) {
+        shell.editorArea()->setProvider(provider.get());
     }
+    shell.editorArea()->ensurePane();
+    vedit::workspace::IntegrationOptions integration;
+    integration.stateDir = stateDir; // no project: the double-click case
+    vedit::workspace::installDiagnostics(shell, integration);
+    shell.panels()->showPanel(QStringLiteral("outline"), &shell);
+    shell.resize(1280, 860);
+    shell.show();
+    QCoreApplication::processEvents();
+
+    auto *panel = shell.findChild<vedit::workspace::diagnostics::DiagnosticsPanel *>();
+    auto *pane = shell.editorArea()->activePane();
+    check("seam.panel-installed", panel != nullptr);
+    check("seam.active-pane", pane != nullptr);
+    if (panel == nullptr || pane == nullptr) {
+        return;
+    }
+
+    auto *controller = panel->controller();
+    const QString missingToolNotice = controller->toolchainReport().userMessage();
+    const auto showsAnalysisStatus = [&](const QString &expected) {
+        const QString status = panel->statusText();
+        return missingToolNotice.isEmpty() ? status.contains(expected) : status == missingToolNotice;
+    };
+    QString openError;
+    check("seam.file-opened", pane->openFile(file, &openError), openError);
+    const bool analyzedAfterOpen = waitUntil([&]() {
+        return controller->analyzeFileName() == file && controller->analysisCount() > 0
+               && showsAnalysisStatus(QStringLiteral("analyzed"));
+    }, 30000);
+    check("seam.analysis-after-open", analyzedAfterOpen, panel->statusText());
+    using FileStatus = vedit::workspace::diagnostics::DiagnosticsController::FileStatus;
+    const auto hasErrorFreeVerdict = [controller, &file]() {
+        const FileStatus status = controller->statusForFile(file);
+        return status == FileStatus::Clean || status == FileStatus::Warning;
+    };
+    const bool cleanOnOpen = waitUntil(hasErrorFreeVerdict, 5000);
+    check("seam.valid-source-has-no-errors", cleanOnOpen, panel->statusText());
+
+    const QVariantMap badge = shell.property("vedit.diagnostics.badge").toMap();
+    const QString requested = badge.value(QStringLiteral("requestedLsp")).toString();
+    const QString effective = badge.value(QStringLiteral("effectiveLsp")).toString();
+    check("seam.backend-selected", requested == backend && effective == backend
+                                       && badge.value(QStringLiteral("lspOk")).toBool(),
+          QStringLiteral("requested=%1 effective=%2 expected=%3").arg(requested, effective, backend));
+
+    auto *editor = qobject_cast<KTextEditor::View *>(pane->editorWidget());
+    auto *document = editor != nullptr ? editor->document() : nullptr;
+    check("seam.ktexteditor-view", document != nullptr);
+    if (document == nullptr) {
+        return;
+    }
+    constexpr int errorLine = 1; // zero-based line of the removed comma
+    constexpr int errorSeverity = 1;
+    document->setText(brokenText);
+    const auto hasParserError = [&]() {
+        const auto rows = controller->mergedDiagnosticsForFile(file);
+        return std::any_of(rows.cbegin(), rows.cend(), [&](const auto &row) {
+            return row.file == file && row.line == errorLine && row.severity == errorSeverity
+                   && row.source == backend && row.message == parserError;
+        });
+    };
+    const QString unsaved = QStringLiteral("not saved");
+    const bool diagnosed = waitUntil([&]() {
+        return controller->analyzeWasDirty() && showsAnalysisStatus(unsaved) && hasParserError();
+    }, 30000);
+    check(missingToolNotice.isEmpty() ? "seam.panel-shows-buffer-source"
+                                     : "seam.panel-shows-missing-tools",
+          showsAnalysisStatus(unsaved), panel->statusText());
+    check("seam.buffer-edit-diagnosed", diagnosed,
+          QStringLiteral("%1 | parser message: %2 [%3]").arg(panel->statusText(), parserError, backend));
+    QFile onDisk(file);
+    const QString disk = onDisk.open(QIODevice::ReadOnly) ? QString::fromUtf8(onDisk.readAll())
+                                                         : QString();
+    check("seam.disk-untouched", disk == goodText, QStringLiteral("disk=%1 bytes").arg(disk.size()));
+    check("seam.panel-lists-the-issue", panel->issueRowCount() > 0,
+          QString::number(panel->issueRowCount()));
+
+    auto *annotations = vedit::editor::DiagnosticsAnnotations::forView(editor);
+    check("seam.annotations-installed", annotations != nullptr);
+    if (annotations == nullptr) {
+        return;
+    }
+    const auto isInlineError = [](const auto &entry) {
+        return entry.line == errorLine && entry.severity == errorSeverity;
+    };
+    const QString expectedTooltip = QStringLiteral("%1 [%2]").arg(parserError, backend);
+    const bool inlineError = waitUntil([&]() {
+        const auto &entries = annotations->entries();
+        const bool matchingAnnotation = std::any_of(entries.cbegin(), entries.cend(), [&](const auto &entry) {
+            return isInlineError(entry) && entry.message == parserError && entry.rule == backend;
+        });
+        return matchingAnnotation && annotations->tooltipForLine(errorLine)
+                                         .split(QLatin1Char('\n')).contains(expectedTooltip);
+    }, 5000);
+    check("seam.annotation-on-error-line", inlineError, annotations->tooltipForLine(errorLine));
+
+    if (!shotPath.isEmpty()) {
+        const QPixmap shot = shell.grab();
+        check("seam.screenshot-saved", !shot.isNull() && shot.save(shotPath),
+              QStringLiteral("%1 (%2x%3)").arg(shotPath).arg(shot.width()).arg(shot.height()));
+    }
+
+    const quint64 analyzedBeforeRepair = controller->analysisCount();
+    document->setText(goodText);
+    const bool errorsCleared = waitUntil([&]() {
+        const auto &entries = annotations->entries();
+        return controller->analysisCount() > analyzedBeforeRepair && hasErrorFreeVerdict()
+               && std::none_of(entries.cbegin(), entries.cend(), isInlineError);
+    }, 30000);
+    check("seam.repaired-buffer-clears-error", diagnosed && inlineError && errorsCleared,
+          panel->statusText());
 }
 
 } // namespace
@@ -102,7 +228,7 @@ void setBufferText(QWidget *editor, const QString &text)
 int main(int argc, char **argv)
 {
     // T134 / AGENT.md §4: this selftest builds the REAL shell and lets the
-    // diagnostics lane drive a REAL Verible LSP child through the Rust service
+    // diagnostics lane drive real language servers through the Rust service
     // layer, so install the Rust runtime's SIGPIPE default before anything else.
     vedit_runtime_init();
     // batch-20261117 / AC-1: pin the XDG config home BEFORE QApplication, so
@@ -207,118 +333,21 @@ int main(int argc, char **argv)
               expectedSettings);
     }
 
-    vedit::app::ShellOptions options;
-    options.stateDir = dir.path() + QStringLiteral("/state");
-    options.restoreSession = false;
-    options.showDefaultPanels = false;
-    // The PRODUCT editor (KTextEditor): inline annotations only exist on a real
-    // KTextEditor::View. The provider outlives the shell (declared first).
-    std::unique_ptr<vedit::app::EditorProvider> provider = vedit::editor::makeEditCoreProvider();
-    check("seam.edit-core-provider", provider != nullptr);
-    std::unique_ptr<vedit::app::ApplicationShell> shell(new vedit::app::ApplicationShell(options));
-    if (provider != nullptr) {
-        shell->editorArea()->setProvider(provider.get());
+    namespace diagnostics = vedit::workspace::diagnostics;
+    const auto tools = diagnostics::resolveToolchain(diagnostics::applicationToolchainContext());
+    const QString shotPath = qEnvironmentVariable("VEDIT_SEAM_SCREENSHOT");
+    if (tools.verible.found()) {
+        checkBufferSeam(dir.filePath(QStringLiteral("verible")), QStringLiteral("verible"),
+                        QStringLiteral("syntax error at \"b\""), file, goodText, brokenText, shotPath);
+    } else {
+        skip("seam.verible", tools.missingMessage(diagnostics::ToolKind::Verible));
     }
-    shell->editorArea()->ensurePane();
-    vedit::workspace::IntegrationOptions integration;
-    integration.projectRoot = QString(); // the double-click case: no project at all
-    integration.stateDir = dir.path() + QStringLiteral("/state");
-    vedit::workspace::installDiagnostics(*shell, integration);
-    shell->panels()->showPanel(QStringLiteral("outline"), shell.get());
-    shell->resize(1280, 860);
-    shell->show();
-    QCoreApplication::processEvents();
-
-    auto *panel = shell->findChild<vedit::workspace::diagnostics::DiagnosticsPanel *>();
-    check("seam.panel-installed", panel != nullptr);
-
-    vedit::app::EditorPane *pane = shell->editorArea()->activePane();
-    check("seam.active-pane", pane != nullptr);
-    if (panel == nullptr || pane == nullptr) {
-        std::printf("VE-DIAGNOSTICS-PRODUCT-SEAM checks=%d failures=%d skipped=%d\n", g_checks,
-                    g_failures, g_skips);
-        return g_failures == 0 ? 0 : 1;
-    }
-
-    // "The user opens the file" - the same document seam the shell uses.
-    QString openError;
-    check("seam.file-opened", pane->openFile(file, &openError), openError);
-    const bool analyzedAfterOpen = waitUntil(
-        [&panel]() { return panel->statusText().contains(QStringLiteral("analyzed")); }, 30000);
-    if (!analyzedAfterOpen
-        && panel->statusText().contains(QCoreApplication::translate("VEdit", "Diagnostics unavailable"))) {
-        skip("seam.analysis-after-open", panel->statusText());
-        skip("seam.panel-shows-buffer-source", QStringLiteral("no toolchain"));
-        skip("seam.buffer-edit-diagnosed", QStringLiteral("no toolchain"));
-        skip("seam.disk-untouched", QStringLiteral("no toolchain"));
-        std::printf("VE-DIAGNOSTICS-PRODUCT-SEAM checks=%d failures=%d skipped=%d\n", g_checks,
-                    g_failures, g_skips);
-        return g_failures == 0 ? 0 : 1;
-    }
-    check("seam.analysis-after-open", analyzedAfterOpen, panel->statusText());
-    std::printf("OBSERVED seam.after-open status='%s'\n",
-                panel->statusText().toUtf8().constData());
-
-    // "The user deletes one comma" - in the BUFFER only.
-    QWidget *editor = pane->editorWidget();
-    check("seam.editor-widget", editor != nullptr);
-    if (editor != nullptr) {
-        setBufferText(editor, brokenText);
-        const bool diagnosed = waitUntil(
-            [&panel]() {
-                return panel->statusText().contains(QStringLiteral("not saved"))
-                       && !panel->statusText().contains(QCoreApplication::translate("VEdit", ": 0 diagnostic(s)"));
-            },
-            30000);
-        std::printf("OBSERVED seam.after-edit status='%s'\n",
-                    panel->statusText().toUtf8().constData());
-        std::printf("OBSERVED seam.controller state=%d session='%s' diagnostics=%lld analyses=%llu\n",
-                    static_cast<int>(panel->controller()->state()),
-                    qPrintable(panel->controller()->session().message),
-                    static_cast<long long>(panel->controller()->diagnostics().size()),
-                    static_cast<unsigned long long>(panel->controller()->analysisCount()));
-        check("seam.panel-shows-buffer-source",
-              panel->statusText().contains(QStringLiteral("not saved")), panel->statusText());
-        check("seam.buffer-edit-diagnosed", diagnosed, panel->statusText());
-        QFile onDisk(file);
-        QString disk;
-        if (onDisk.open(QIODevice::ReadOnly)) {
-            disk = QString::fromUtf8(onDisk.readAll());
-        }
-        check("seam.disk-untouched", disk == goodText,
-              QStringLiteral("disk=%1 bytes").arg(disk.size()));
-        check("seam.panel-lists-the-issue", panel->issueRowCount() > 0,
-              QString::number(panel->issueRowCount()));
-
-        // T131: the same diagnostics must be INLINE in the editor (annotation border).
-        auto *view = qobject_cast<KTextEditor::View *>(editor);
-        check("seam.ktexteditor-view", view != nullptr);
-        if (view != nullptr) {
-            auto *annotations = vedit::editor::DiagnosticsAnnotations::forView(view);
-            check("seam.annotations-installed", annotations != nullptr);
-            if (annotations != nullptr) {
-                // The bridge pushes on its own 300 ms tick: give it a moment.
-                waitUntil([annotations]() { return annotations->annotatedLineCount() > 0; }, 5000);
-            }
-            if (annotations != nullptr) {
-                const int lines = annotations->annotatedLineCount();
-                const QString tooltip = annotations->tooltipForLine(1); // "logic a b;" is line 1
-                std::printf("OBSERVED seam.annotation_lines=%d tooltip='%s'\n", lines,
-                            tooltip.toUtf8().constData());
-                check("seam.annotation-on-error-line", lines >= 1 && !tooltip.isEmpty(), tooltip);
-                check("seam.annotation-tooltip-has-syntax",
-                      tooltip.contains(QStringLiteral("syntax"), Qt::CaseInsensitive), tooltip);
-            }
-        }
-
-        // Pixel evidence: the window with the inline marker AND the diagnostics
-        // panel visible in one frame.
-        const QString shotPath = qEnvironmentVariable("VEDIT_SEAM_SCREENSHOT");
-        if (!shotPath.isEmpty()) {
-            const QPixmap shot = shell->grab();
-            check("seam.screenshot-saved", !shot.isNull() && shot.save(shotPath),
-                  QStringLiteral("%1 (%2x%3)").arg(shotPath).arg(shot.width()).arg(shot.height()));
-        }
+    if (tools.slangServer.found()) {
+        checkBufferSeam(dir.filePath(QStringLiteral("slang")), QStringLiteral("slang"),
+                        QStringLiteral("expected ';'"), file, goodText, brokenText,
+                        tools.verible.found() ? QString() : shotPath);
+    } else {
+        skip("seam.slang", tools.missingMessage(diagnostics::ToolKind::SlangServer));
     }
 
     // ---- reverse control: without ActiveFileWatcher the same open does NOT
@@ -342,8 +371,10 @@ int main(int argc, char **argv)
         QCoreApplication::processEvents();
         auto *panel2 = shell2->findChild<vedit::workspace::diagnostics::DiagnosticsPanel *>();
         auto *pane2 = shell2->editorArea()->activePane();
+        check("seam.reverse-control-ready", panel2 != nullptr && pane2 != nullptr);
         if (panel2 != nullptr && pane2 != nullptr) {
-            pane2->openFile(file);
+            QString openError;
+            check("seam.reverse-control-file-opened", pane2->openFile(file, &openError), openError);
             QElapsedTimer timer;
             timer.start();
             while (timer.elapsed() < 4000) {
@@ -353,7 +384,8 @@ int main(int argc, char **argv)
             std::printf("OBSERVED seam.reverse-control status='%s'\n",
                         panel2->statusText().toUtf8().constData());
             check("seam.reverse-control-no-analysis",
-                  !panel2->statusText().contains(QStringLiteral("analyzed")),
+                  panel2->controller()->analysisCount() == 0
+                      && !panel2->statusText().contains(QStringLiteral("analyzed")),
                   panel2->statusText());
         }
         qunsetenv("VEDIT_NO_ACTIVE_FILE_WATCHER");
