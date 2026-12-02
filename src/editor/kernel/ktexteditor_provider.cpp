@@ -485,9 +485,12 @@ QWidget *EditCoreProvider::createEditorForExistingDocument(QWidget *sourceEditor
 {
     auto *view = createSharedView(sourceEditor, parent);
     if (view != nullptr) {
+        auto *sourceView = viewFrom(sourceEditor);
+        const QString fontKey = QStringLiteral("font");
+        view->setConfigValue(fontKey, sourceView->configValue(fontKey));
         configureView(view);
         const QString wrapKey = QStringLiteral("dynamic-word-wrap");
-        view->setConfigValue(wrapKey, viewFrom(sourceEditor)->configValue(wrapKey));
+        view->setConfigValue(wrapKey, sourceView->configValue(wrapKey));
     }
     return view;
 }

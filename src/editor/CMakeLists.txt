@@ -266,15 +266,39 @@ set_tests_properties(vedit-edit-core-selftest PROPERTIES
   TIMEOUT 300
 )
 if(VEDIT_EDIT_CORE_HAVE_APP_SEAM)
-  set(columns_profile "${CMAKE_CURRENT_BINARY_DIR}/columns-proportional-profile")
-  file(GENERATE OUTPUT "${columns_profile}/vedit-edit-core-selftestrc" CONTENT [=[
+  add_executable(vedit-editor-column-layout-test kernel/column_layout_selftest.cpp)
+  target_link_libraries(vedit-editor-column-layout-test PRIVATE vedit_editor_core KF6::ConfigCore)
+  target_include_directories(vedit-editor-column-layout-test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../app")
+  if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(vedit-editor-column-layout-test PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+
+  set(columns_clean_profile "${CMAKE_CURRENT_BINARY_DIR}/columns-clean-profile")
+  set(columns_proportional_profile "${CMAKE_CURRENT_BINARY_DIR}/columns-proportional-profile")
+  file(GENERATE OUTPUT "${columns_clean_profile}/vedit-editor-column-layout-testrc" CONTENT [=[
+[KTextEditor View]
+Dynamic Word Wrap=false
+Dynamic Word Wrap Align Indent=80
+]=])
+  file(GENERATE OUTPUT "${columns_proportional_profile}/vedit-editor-column-layout-testrc" CONTENT [=[
+[KTextEditor View]
+Dynamic Word Wrap=true
+Dynamic Word Wrap Align Indent=80
 [KTextEditor Renderer]
 Text Font=DejaVu Sans,13,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 ]=])
-  add_test(NAME vedit-edit-core-stored-proportional-font COMMAND vedit-edit-core-selftest)
+  add_test(NAME vedit-edit-core-column-layout COMMAND vedit-editor-column-layout-test --clean-font)
+  add_test(NAME vedit-edit-core-stored-proportional-font
+           COMMAND vedit-editor-column-layout-test --stored-proportional-font)
+  set(columns_test_env
+      "QT_QPA_PLATFORM=offscreen;XDG_RUNTIME_DIR=${CMAKE_BINARY_DIR}/xdg-runtime;XDG_CONFIG_DIRS=${CMAKE_CURRENT_BINARY_DIR}/columns-system-profile")
+  set_tests_properties(vedit-edit-core-column-layout PROPERTIES
+    ENVIRONMENT "${columns_test_env};XDG_CONFIG_HOME=${columns_clean_profile}"
+    TIMEOUT 120
+  )
   set_tests_properties(vedit-edit-core-stored-proportional-font PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_RUNTIME_DIR=${CMAKE_BINARY_DIR}/xdg-runtime;XDG_CONFIG_HOME=${columns_profile};VEDIT_TEST_STORED_PROPORTIONAL_FONT=1"
-    TIMEOUT 300
+    ENVIRONMENT "${columns_test_env};XDG_CONFIG_HOME=${columns_proportional_profile}"
+    TIMEOUT 120
   )
 endif()
 

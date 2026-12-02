@@ -11,9 +11,6 @@
 
 #if defined(VEDIT_EDIT_CORE_HAVE_APP_SEAM)
 #include "ktexteditor_provider.h"
-
-#include <KConfigGroup>
-#include <KSharedConfig>
 #endif
 
 #include <KTextEditor/Cursor>
@@ -29,8 +26,6 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QFontDatabase>
-#include <QFontInfo>
 #include <QMainWindow>
 #include <QStringList>
 #include <QTemporaryDir>
@@ -631,101 +626,6 @@ void checkProvider()
           readFixture(fixture) == QByteArrayLiteral("module provider_saved;\nendmodule\n"));
     delete editor;
 }
-
-void checkProviderColumnLayout(const QString &scratch)
-{
-    const QString path = scratch + QStringLiteral("/columns.sv");
-    const QByteArray contents = QByteArrayLiteral(
-        "module columns;\n   logic iiiii;   // marker\n   logic WWWWW;   // marker\n"
-        "     logic odd_indent;\n    logic tab_equal;\n\tlogic tab_equal;\n"
-        "     logic mixed_equal;\n \t logic mixed_equal;\n"
-        "     assign continuation = value_with_a_long_name + another_long_name + yet_another_name;\n"
-        "endmodule\n");
-    check("editcore.columns.fixture", writeFixture(path, contents));
-
-    EditCoreProvider provider;
-    std::unique_ptr<QWidget> widget(provider.createEditor(nullptr));
-    auto *view = viewFor(widget.get());
-    check("editcore.columns.view", view != nullptr);
-    if (view == nullptr) {
-        return;
-    }
-    const auto config = KSharedConfig::openConfig();
-    const KConfigGroup viewConfig(config, QStringLiteral("KTextEditor View"));
-    const KConfigGroup rendererConfig(config, QStringLiteral("KTextEditor Renderer"));
-    const bool explicitFont = rendererConfig.hasKey("Text Font");
-    const QString fontKey = QStringLiteral("font");
-    QFont preferredFont = rendererConfig.readEntry("Text Font", QFont());
-    if (!explicitFont) {
-        preferredFont = QFontDatabase::systemFont(QFontDatabase::GeneralFont);
-        preferredFont.setPointSize(13);
-    }
-    const bool explicitMonospace = explicitFont && QFontInfo(preferredFont).fixedPitch();
-    if (qEnvironmentVariableIsSet("VEDIT_TEST_STORED_PROPORTIONAL_FONT")) {
-        check("editcore.columns.stored-proportional-font", explicitFont && !explicitMonospace);
-    }
-    const QString theme = QStringLiteral("Breeze Dark");
-    const QString wrapKey = QStringLiteral("dynamic-word-wrap");
-    check("editcore.columns.initial-wrap",
-          view->configValue(wrapKey).toBool() == viewConfig.readEntry("Dynamic Word Wrap", false));
-    provider.applySyntaxTheme(theme);
-    if (!explicitFont) {
-        view->setConfigValue(fontKey, preferredFont);
-    }
-    view->setConfigValue(wrapKey, true);
-    QString error;
-    check("editcore.columns.open", provider.openFile(widget.get(), path, &error), error);
-    view->document()->setConfigValue(QStringLiteral("tab-width"), 4);
-    std::unique_ptr<QWidget> split(provider.createEditorForExistingDocument(widget.get(), nullptr));
-    check("editcore.columns.split-shares-buffer",
-          split != nullptr && documentFor(split.get()) == view->document());
-
-    for (auto *editor : {view, viewFor(split.get())}) {
-        if (editor == nullptr) {
-            continue;
-        }
-        check("editcore.columns.theme", editor->theme().name() == theme);
-        check("editcore.columns.explicit-wrap", editor->configValue(wrapKey).toBool());
-        const QFont actualFont = editor->configValue(fontKey).value<QFont>();
-        const QFontInfo actualFontInfo(actualFont);
-        check("editcore.columns.fixed-pitch", actualFontInfo.fixedPitch(), actualFontInfo.family());
-        if (explicitMonospace) {
-            check("editcore.columns.explicit-monospaced-font", actualFont.family() == preferredFont.family());
-        }
-        if (explicitFont || editor == view) {
-            check("editcore.columns.editor-font-size", actualFont.pointSizeF() == preferredFont.pointSizeF()
-                      && actualFont.pixelSize() == preferredFont.pixelSize(),
-                  QStringLiteral("points=%1 pixels=%2").arg(actualFont.pointSizeF()).arg(actualFont.pixelSize()));
-        }
-        editor->resize(460, 350);
-        editor->show();
-        QCoreApplication::processEvents();
-        const auto x = [editor](int line, int column) {
-            return editor->cursorToCoordinate(KTextEditor::Cursor(line, column)).x();
-        };
-        const int narrow = x(1, 18);
-        const int wide = x(2, 18);
-        check("editcore.columns.same-ascii-column", narrow >= 0 && narrow == wide,
-              QStringLiteral("narrow=%1 wide=%2").arg(narrow).arg(wide));
-        check("editcore.columns.odd-indent",
-              x(1, 3) >= 0 && x(3, 5) > x(4, 4) && x(4, 4) > x(1, 3));
-        check("editcore.columns.tab-equivalent", x(4, 4) >= 0 && x(4, 4) == x(5, 1));
-        check("editcore.columns.mixed-equivalent", x(6, 5) >= 0 && x(6, 5) == x(7, 3));
-        const QPoint firstToken = editor->cursorToCoordinate(KTextEditor::Cursor(8, 5));
-        QPoint continuation;
-        for (int column = 6; column < editor->document()->lineLength(8); ++column) {
-            const QPoint point = editor->cursorToCoordinate(KTextEditor::Cursor(8, column));
-            if (point.y() > firstToken.y()) {
-                continuation = point;
-                break;
-            }
-        }
-        check("editcore.columns.wrap-keeps-indent", firstToken.x() >= 0
-                  && continuation.y() > firstToken.y() && continuation.x() == firstToken.x());
-    }
-    check("editcore.columns.buffer-unchanged", !view->document()->isModified()
-              && view->document()->text().toUtf8() == contents && readFixture(path) == contents);
-}
 #endif
 
 void checkBoundary(const BoundaryHooks &hooks)
@@ -853,7 +753,6 @@ SelfCheckResult runSelfChecks(const BoundaryHooks &hooks)
     checkLspActionGates();
 #if defined(VEDIT_EDIT_CORE_HAVE_APP_SEAM)
     checkProvider();
-    checkProviderColumnLayout(scratch.path());
 #else
     skip("editcore.provider", QStringLiteral("built without the src/app EditorProvider seam"));
 #endif
