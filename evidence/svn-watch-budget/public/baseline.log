@@ -1,0 +1,13 @@
+1: CHECK vcs.svn.watch.fixture PASS subdirectories=384 tracked-files=386
+1: CHECK vcs.svn.watch.initial-clean PASS Subversion repo @ 3 · 0 changed file(s)
+1: CHECK vcs.svn.watch.zero-and-stable FAIL paths=780->780
+1: CHECK vcs.svn.watch.idle-cadence FAIL status-starts=0 in 5500 ms, rows=0
+1: CHECK vcs.svn.watch.deep-edit PASS initial
+1: CHECK vcs.svn.watch.deep-create-and-delete PASS watcher
+1: CHECK vcs.svn.watch.no-paths-after-edits FAIL paths=779
+1: CHECK vcs.svn.watch.manual-refresh PASS
+1: CHECK vcs.svn.watch.stops-after-root-switch PASS status-starts=0 after switch
+1: WORKSPACE-VCS-SELFTEST ok=0 checks=703 failures=3
+1/1 Test #1: vedit-workspace-vcs-selftest .....***Failed   26.12 sec
+0% tests passed, 1 tests failed out of 1
+Total Test time (real) =  26.12 sec
