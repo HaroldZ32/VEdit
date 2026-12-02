@@ -130,6 +130,8 @@ if(VEDIT_EDIT_CORE_HAVE_FIM)
 endif()
 
 if(VEDIT_EDIT_CORE_HAVE_APP_SEAM)
+  find_package(KF6Config REQUIRED)
+  target_link_libraries(vedit_editor_core PRIVATE KF6::ConfigCore)
   target_include_directories(vedit_editor_core PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../app")
   target_compile_definitions(vedit_editor_core PUBLIC VEDIT_EDIT_CORE_HAVE_APP_SEAM=1)
   message(STATUS "VEdit edit-core: src/app EditorProvider seam found -> provider adapter built")
@@ -263,6 +265,18 @@ set_tests_properties(vedit-edit-core-selftest PROPERTIES
   ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_RUNTIME_DIR=${CMAKE_BINARY_DIR}/xdg-runtime"
   TIMEOUT 300
 )
+if(VEDIT_EDIT_CORE_HAVE_APP_SEAM)
+  set(columns_profile "${CMAKE_CURRENT_BINARY_DIR}/columns-proportional-profile")
+  file(GENERATE OUTPUT "${columns_profile}/vedit-edit-core-selftestrc" CONTENT [=[
+[KTextEditor Renderer]
+Text Font=DejaVu Sans,13,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+]=])
+  add_test(NAME vedit-edit-core-stored-proportional-font COMMAND vedit-edit-core-selftest)
+  set_tests_properties(vedit-edit-core-stored-proportional-font PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_RUNTIME_DIR=${CMAKE_BINARY_DIR}/xdg-runtime;XDG_CONFIG_HOME=${columns_profile};VEDIT_TEST_STORED_PROPORTIONAL_FONT=1"
+    TIMEOUT 300
+  )
+endif()
 
 # --- A3: extension -> definition mapping (VHDL / Markdown / Tcl + SDC/XDC) ---
 # Asserts the explicit table wins over the editor repository (`.v` stays
