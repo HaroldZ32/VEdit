@@ -1,0 +1,13 @@
+TREE aux |  | Top-level definition
+TREE qa_top |  | Top-level definition
+TREE   branch | left_instance | top.sv:2:12
+TREE     leaf | leaf_instance | branch_impl.svh:2:10
+TREE   branch | right_instance | top.sv:3:12
+TREE     leaf | leaf_instance | branch_impl.svh:2:10
+QA project tab layout width=272 elided=false scroll-buttons=true
+QA project tab Filelists page=project-filelists-page captured=1
+QA project tab Files page=project-files-page captured=1
+QA project tab Libraries page=project-libraries-page captured=1
+QA project tab Options page=project-options-page captured=1
+QA project tab Diagnostics page=project-diagnostics-page captured=1
+QA project tab scroll clicks=1

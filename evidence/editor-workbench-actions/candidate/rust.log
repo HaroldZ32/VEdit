@@ -1,0 +1,6 @@
+[rust-ffi] pinned Rust image: vedit-build:local (toolchain 1.99.0)
+[rust-ffi] reusing the existing image vedit-build:local
+image_id=sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0
+[rust-ffi] build + unit tests + dependency-tree + header checks in vedit-build:local
+test catalog::tests::elaborated_tree_releases_owned_rows_and_resets_output ... ok
+[rust-ffi] PASS: release library, unit tests, dependency tree and generated header

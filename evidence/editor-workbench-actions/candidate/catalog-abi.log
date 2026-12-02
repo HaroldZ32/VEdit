@@ -1,0 +1,2 @@
+ABI native typedefs and catalog prototypes checked=86 changed=0
+ABI added: VdElaboratedModule, VdElaboratedModuleTree, vd_catalog_elaborated_tree_free, vd_catalog_poll_v3

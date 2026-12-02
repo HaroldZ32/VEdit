@@ -1,0 +1,6 @@
+QA relative clipboard=1
+QA tree-to-tab triggered=1 shown=1 dirty-documents-shared=1 disk-unchanged=1 captured=1
+QA relative clipboard=1
+QA tab-to-tree triggered=1 shown=1 dirty-documents-shared=1 disk-unchanged=1 captured=1
+QA empty-jump delivered=1 line=1 painted-yellow-pixels=672 focused=1 text-unchanged=1 captured=1
+QA final-empty-jump delivered=1 line=3 painted-yellow-pixels=672 focused=1 text-unchanged=1 captured=1

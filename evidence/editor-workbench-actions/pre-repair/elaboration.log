@@ -1,0 +1,16 @@
+TREE qa_top |  | Top-level definition
+TREE   branch | left_instance | qa_top.sv:2:25
+TREE     leaf_left | specialized | branch.sv:3:19
+TREE     leaf_right | specialized | branch.sv:5:20
+TREE   branch | right_instance | qa_top.sv:3:25
+TREE     leaf_left | specialized | branch.sv:3:19
+TREE     leaf_right | specialized | branch.sv:5:20
+TREE   leaf_index | indexed_instance | qa_top.sv:5:20
+ELAB instance qa_top.lane[0].indexed_instance module=leaf_index
+ELAB instance qa_top.left_instance module=branch
+ELAB instance qa_top.left_instance.enabled.specialized module=leaf_left
+ELAB instance qa_top.left_instance.enabled.specialized module=leaf_right
+ELAB instance qa_top.right_instance module=branch
+ELAB instance qa_top.right_instance.enabled.specialized module=leaf_left
+ELAB instance qa_top.right_instance.enabled.specialized module=leaf_right
+ELAB exact instance count=7 expected=7 pass=0
