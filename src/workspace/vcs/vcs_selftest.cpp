@@ -2554,6 +2554,30 @@ void checkAutoRefresh()
           QStringLiteral("5 triggers -> %1 refresh(es) in %2 ms")
               .arg(panel.refreshCount() - refreshesBefore)
               .arg(panel.coalesceWindowMs()));
+
+    const QString sibling = repo + QStringLiteral("/rtl-other");
+    const bool scopeFixture = QDir().mkpath(sibling)
+        && writeText(sibling + QStringLiteral("/outside.sv"), QStringLiteral("// sibling\n"))
+        && writeText(repo + QStringLiteral("/parent.sv"), QStringLiteral("// parent\n"))
+        && runProcess(git, {"add", "rtl-other/outside.sv"}, repo);
+    check("vcs.git.folder.fixture", scopeFixture);
+    if (scopeFixture) {
+        panel.setRoot((repo + QStringLiteral("/rtl")).toStdString());
+        panel.refresh();
+        const bool scoped = waitUntil([&] { return panel.fileCount() == 2
+            && panel.fileText(0).startsWith(QStringLiteral("rtl/a.sv  "))
+            && panel.fileText(1).startsWith(QStringLiteral("rtl/b.sv  ")); }, 4000);
+        check("vcs.git.folder.rows", scoped,
+              QStringLiteral("count=%1 first=%2").arg(panel.fileCount()).arg(panel.fileText(0)));
+        panel.selectFile("rtl/a.sv");
+        check("vcs.git.folder.diff", waitUntil([&] {
+            return panel.diffText().contains(QStringLiteral("change-2"));
+        }, 4000), panel.diffText().left(100));
+        panel.setRoot(sibling.toStdString());
+        panel.refresh();
+        check("vcs.git.folder.switch", waitUntil([&] { return panel.fileCount() == 1
+            && panel.fileText(0).startsWith(QStringLiteral("rtl-other/outside.sv  ")); }, 4000), panel.fileText(0));
+    }
 #else
     for (const char *name : {"vcs.refresh.fixture", "vcs.refresh.initial",
                              "vcs.refresh.diff-before", "vcs.refresh.save-detected",

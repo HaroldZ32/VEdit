@@ -171,15 +171,26 @@ fn entries(xml: &str, list: Option<&str>, result: &mut Vec<StatusEntry>) {
     }
 }
 
-/// The local working-copy status, or the paths with incoming changes.
+/// The local status under `root`, or the whole working copy's incoming changes.
 ///
 /// # Errors
 /// Returns the SVN failure if status cannot be obtained.
 pub fn status(root: &Path, remote: bool) -> Result<Vec<StatusEntry>, String> {
     let cwd = working_copy(root)?;
     let mut args = vec!["--xml", "--ignore-externals"];
+    let target;
     if remote {
         args.push("--show-updates");
+    } else if root != cwd {
+        let relative = root
+            .strip_prefix(&cwd)
+            .ok()
+            .and_then(Path::to_str)
+            .ok_or("The SVN status directory must be a UTF-8 path inside the working copy.")?;
+        // Keeping the relative target and the working-copy cwd preserves the
+        // paths consumed by the panel's comparison, patch and write requests.
+        target = literal_target(&format!("./{relative}"));
+        args.extend(["--", &target]);
     }
     let xml = svn(&cwd, "status", &args)?;
     let mut result = Vec::new();

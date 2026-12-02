@@ -1,0 +1,1197 @@
+[1/5] Automatic MOC for target vedit-workspace-vcs-selftest
+[2/4] Linking CXX executable src/app/vedit-svn-workbench-selftest
+[3/4] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-workspace-vcs-selftest.dir/vcs_selftest.cpp.o
+[4/4] Linking CXX executable src/app/workspace-lane-vcs/vedit-workspace-vcs-selftest
+UpdateCTestConfiguration  from :/vedit-build/target/vcs-folder-product/DartConfiguration.tcl
+Test project /vedit-build/target/vcs-folder-product
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 26
+    Start 26: vedit-svn-workbench-selftest
+
+26: Test command: /vedit-build/target/vcs-folder-product/src/app/vedit-svn-workbench-selftest
+26: Working Directory: /vedit-build/target/vcs-folder-product/src/app
+26: Environment variables: 
+26:  QT_QPA_PLATFORM=offscreen
+26: Test timeout computed to be: 60
+test 99
+    Start 99: vedit-workspace-vcs-selftest
+
+99: Test command: /vedit-build/target/vcs-folder-product/src/app/workspace-lane-vcs/vedit-workspace-vcs-selftest "--selfcheck"
+99: Working Directory: /vedit-build/target/vcs-folder-product/src/app/workspace-lane-vcs
+99: Environment variables: 
+99:  QT_QPA_PLATFORM=offscreen
+99:  XDG_RUNTIME_DIR=/vedit-build/target/vcs-folder-product/xdg-runtime-vcs
+99: Test timeout computed to be: 120
+99: WORKSPACE-VCS-SELFTEST start
+99: CHECK vcs.panel.empty-state.backend-none PASS No repository
+99: CHECK vcs.panel.empty-state.header PASS No repository
+99: CHECK vcs.panel.empty-state.note-visible PASS not a Git or Subversion working tree
+99: 
+99: Open a directory that is a Git or Subversi
+99: CHECK vcs.panel.empty-state.no-files PASS
+99: CHECK vcs.panel.empty-state.stub-queried PASS calls=1
+99: CHECK vcs.panel.empty-state.no-write-attempt PASS
+99: CHECK vcs.panel.git.backend PASS Git feature/vcs-panel → origin/feature/vcs-panel @ abc1234 · 2 changed file(s)
+99: CHECK vcs.panel.git.branch-and-revision PASS Git feature/vcs-panel → origin/feature/vcs-panel @ abc1234 · 2 changed file(s)
+99: CHECK vcs.panel.git.changed-file-count PASS rows=2
+99: CHECK vcs.panel.git.file-row PASS rtl/top.sv  modified
+99: CHECK vcs.panel.git.added-row PASS rtl/added.sv  added
+99: CHECK vcs.panel.git.empty-state-hidden PASS
+99: CHECK vcs.panel.diff.shown PASS diff --git a/rtl/top.sv b/rtl/top.sv
+99: --- a/rtl/top.sv
+99: +++ b/rtl/top.sv
+99: @@ -1 +1 @@
+99: -module
+99: CHECK vcs.panel.diff.read-only PASS
+99: CHECK vcs.panel.diff.missing-is-a-note PASS rtl/missing.sv: stub has no diff for this path
+99: CHECK vcs.panel.diff.no-write-attempt PASS calls=4
+99: CHECK vcs.panel.svn.backend-and-revision PASS Subversion trunk @ 42 · 1 changed file(s)
+99: CHECK vcs.panel.svn.file-count PASS Subversion trunk @ 42 · 1 changed file(s)
+99: CHECK vcs.panel.no-source.empty-state PASS No repository
+99: CHECK vcs.panel.refresh.empty-stays-empty PASS
+99: CHECK vcs.panel.refresh.populates PASS
+99: CHECK vcs.ffi.service PASS
+99: CHECK vcs.ffi.info.start PASS
+99: CHECK vcs.ffi.info-empty-state PASS not a Git or Subversion working tree
+99: CHECK vcs.ffi.diff.start PASS
+99: CHECK vcs.ffi.diff-empty-state PASS not a repository
+99: CHECK vcs.ffi.invalid-root-rejected PASS
+99: CHECK vcs.ffi.write.unknown-op-refused PASS
+99: CHECK vcs.ffi.write.unknown-op-typed-error PASS
+99: CHECK vcs.ffi.write.null-request-refused PASS
+99: CHECK vcs.ffi.write.temp-dir PASS
+99: CHECK vcs.ffi.write.listed-op-starts-a-job PASS
+99: CHECK vcs.ffi.write.norepo-default-deny PASS
+99: CHECK vcs.ffi.write.norepo-typed-error PASS
+99: CHECK vcs.ffi.write.poll-null-out-misuse PASS
+99: CHECK vcs.ffi.write.free-null-safe PASS
+99: CHECK vcs.read.compat.git-available PASS /usr/bin/git
+99: CHECK vcs.read.compat.fixture PASS
+99: CHECK vcs.read.compat.fixture-committed PASS
+99: CHECK vcs.read.compat.second-repo PASS
+99: CHECK vcs.read.compat.service PASS
+99: CHECK vcs.read.compat.status PASS state=1 branch=master count=1 path=rtl/a.sv
+99: CHECK vcs.read.compat.cwd-isolation PASS state=1 count=1 path=rtl/b.sv
+99: CHECK vcs.read.compat.info PASS 4686c66
+99: CHECK vcs.read.compat.diff PASS diff --git a/rtl/a.sv b/rtl/a.sv
+99: index 0fb97fc..a0e8734 1006
+99: CHECK vcs.read.compat.no-write-executed PASS head_same=1 porcelain_same=1
+99: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+99: CHECK vcs.toolchain.line-shape PASS VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+99: CHECK vcs.toolchain.sources-known PASS git_source=path svn_source=missing
+99: CHECK vcs.toolchain.appdir PASS /vedit-build/target/vcs-folder-product/src/app/workspace-lane-vcs
+99: CHECK vcs.toolchain.git-version PASS /usr/bin/git -> 2.53.0
+99: CHECK vcs.toolchain.svn-version SKIP svn is not available in this environment
+99: CHECK vcs.toolchain.panel-properties PASS VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+99: CHECK vcs.toolchain.fake-appdir PASS
+99: CHECK vcs.toolchain.ignores-old-appdir PASS
+99: CHECK vcs.nonblocking.temp-dir PASS
+99: CHECK vcs.nonblocking.fake-git PASS
+99: CHECK vcs.nonblocking.start-returns-fast PASS start took 0 ms while the fake git sleeps 400 ms
+26: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/tmp/vedit-svn-workbench-selftest-RDACEk/svn-delay-bin/svn version=1.14.5 source=path git_source=path svn_source=path
+26: kf.sonnet.core: Sonnet: No speller backends available!
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+99: CHECK vcs.nonblocking.event-loop-ticks PASS ticks=12
+99: CHECK vcs.nonblocking.job-still-pending PASS polls=24
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+99: CHECK vcs.nonblocking.result-delivered PASS git repository has no commit yet
+99: CHECK vcs.write.service PASS
+99: CHECK vcs.write.start-returns-fast PASS start took 0 ms while the fake git sleeps 400 ms
+26: This plugin does not support propagateSizeHints()
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+99: CHECK vcs.write.whitelisted-op-runs PASS polls=235 state=0
+99: CHECK vcs.write.event-loop-ticks PASS ticks=12
+99: CHECK vcs.write.result-delivered PASS fatal: not a git repository (or any of the parent directorie
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+99: CHECK vcs.nonblocking.metric-detects-block PASS timer fired at 300 ms after scheduling (expected late)
+99: CHECK vcs.layout.splitter PASS
+99: CHECK vcs-column-refs PASS
+99: CHECK vcs-column-changes PASS
+99: CHECK vcs-column-diff PASS
+99: CHECK vcs.layout.refs-column PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+99: CHECK vcs.layout.changes-and-staged-columns PASS changes=2 staged=0
+99: CHECK vcs.layout.changes-list PASS changes=2 staged=0
+99: CHECK vcs.layout.action-bar PASS vcs-action-refresh,vcs-action-stage,vcs-action-unstage,vcs-action-discard,vcs-action-commit,vcs-action-fetch,vcs-action-pull,vcs-action-push,vcs-action-branch,vcs-action-tag,vcs-action-remote,vcs-action-workspace,vcs-action-remove
+99: CHECK vcs.layout.action-bar-gated PASS actions are gated on a selection
+99: CHECK vcs.seam.write-op-codes PASS stage=1 fetch=5 push=7 remote-add=20 set-upstream=23
+99: CHECK vcs.state.ready PASS Git feature/vcs-panel → origin/feature/vcs-panel @ abc1234 · 2 changed file(s)
+99: CHECK vcs.state.empty PASS not a repository
+99: 
+99: Open a directory that is a Git or Subversi
+99: CHECK vcs.state.error PASS The VCS backend failed: git: fatal: not a repository
+99: CHECK vcs.state.loading PASS Loading…
+99: CHECK vcs.state.loading-clears PASS changes=2
+99: CHECK vcs.write.discard-confirm-declines PASS
+99: CHECK vcs.write.discard-confirm-zero-write PASS writes=0
+99: CHECK vcs.write.discard-requested PASS
+99: CHECK vcs.write.discard-op-and-path PASS writes=1 op=3
+99: CHECK vcs.write.discard-reported PASS Discarded the working-tree changes of rtl/top.sv
+99: CHECK vcs.write.stage-requested PASS
+99: CHECK vcs.write.stage-op PASS
+99: CHECK vcs.write.stage-moves-the-row PASS changes=1 staged=1
+99: CHECK vcs.write.unstage-requested PASS
+99: CHECK vcs.write.unstage-op PASS
+99: CHECK vcs.write.unstage-restores-the-row PASS changes=2 staged=0
+99: CHECK vcs.write.commit-requires-a-message PASS
+99: CHECK vcs.write.commit-empty-is-zero-write PASS writes=3
+99: CHECK vcs.write.commit-requested PASS
+99: CHECK vcs.write.commit-carries-message-author PASS
+99: CHECK vcs.write.amend-confirm-declines PASS
+99: CHECK vcs.write.amend-confirm-zero-write PASS writes=4
+99: CHECK vcs.write.amend-requested PASS
+99: CHECK vcs.write.amend-op-and-flag PASS writes=5
+99: CHECK vcs.write.failure-is-reported PASS
+99: CHECK vcs.write.failure-reason-visible PASS The VCS operation failed: fatal: pathspec 'rtl/top.sv' did not match any files
+99: CHECK vcs.refs.sections PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+99: CHECK vcs.refs.current-branch-marked PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+99: CHECK vcs.refs.tag-listed PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+99: CHECK vcs.refs.remote-branch-listed PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+99: CHECK vcs.refs.remote-url-listed PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+99: CHECK vcs.refs.upstream-in-header PASS Git feature/vcs-panel → origin/feature/vcs-panel @ abc1234 · 2 changed file(s)
+99: CHECK vcs.refs.row-count PASS rows=5
+99: CHECK vcs.refs.kind-codes PASS branch=1 tag=2 remote=3
+99: CHECK vcs.seam.network-op-set PASS
+99: CHECK vcs.seam.irreversible-branch-tag PASS
+99: CHECK vcs.op.fetch-requested PASS
+99: CHECK vcs.op.fetch-request PASS op=5 target=origin
+99: CHECK vcs.op.pull-requested PASS
+99: CHECK vcs.op.pull-uses-the-configured-upstream PASS op=6 name= target=
+99: CHECK vcs.op.push-requested PASS
+99: CHECK vcs.op.push-request PASS op=7 target=origin name=feature/vcs-panel up=0
+99: CHECK vcs.op.push-first-publishes PASS
+99: CHECK vcs.op.push-first-sets-upstream PASS up=1 target=origin
+99: CHECK vcs.op.push-no-remote-refused PASS
+99: CHECK vcs.op.push-no-remote-zero-write PASS writes=4
+26: This plugin does not support propagateSizeHints()
+99: CHECK vcs.op.branch-create-requested PASS
+99: CHECK vcs.op.branch-create-request PASS name=feature/new start=main
+99: CHECK vcs.op.branch-create-switch-requested PASS
+99: CHECK vcs.op.branch-create-switch-is-a-chain PASS writes=7 last-op=9
+99: CHECK vcs.op.branch-switch-requested PASS
+99: CHECK vcs.op.branch-switch-request PASS main
+99: CHECK vcs.op.branch-rename-requested PASS
+99: CHECK vcs.op.branch-rename-request PASS old-name -> new-name
+99: CHECK vcs.op.branch-delete-declined PASS
+99: CHECK vcs.op.branch-delete-declined-zero-write PASS writes=9
+99: CHECK vcs.op.branch-delete-requested PASS
+99: CHECK vcs.op.branch-delete-request PASS main
+99: CHECK vcs.op.tag-create-requested PASS
+99: CHECK vcs.op.tag-create-request PASS name=v2.0 target=abc1234
+99: CHECK vcs.op.tag-delete-declined PASS
+99: CHECK vcs.op.tag-delete-declined-zero-write PASS writes=11
+99: CHECK vcs.op.tag-delete-requested PASS
+99: CHECK vcs.op.tag-delete-request PASS v1.0
+99: CHECK vcs.op.checkout-requested PASS
+99: CHECK vcs.op.checkout-request PASS v1.0
+99: CHECK vcs.op.remote-add-requested PASS
+99: CHECK vcs.op.remote-add-request PASS name=upstream url=https://example.com/upstream.git
+99: CHECK vcs.op.remote-set-url-requested PASS
+99: CHECK vcs.op.remote-set-url-request PASS https://example.com/moved.git
+99: CHECK vcs.op.set-upstream-requested PASS
+99: CHECK vcs.op.set-upstream-request PASS name=feature/vcs-panel target=origin/feature/vcs-panel
+99: CHECK vcs.op.remote-remove-declined PASS
+99: CHECK vcs.op.remote-remove-declined-zero-write PASS writes=16
+99: CHECK vcs.op.remote-remove-requested PASS
+99: CHECK vcs.op.remote-remove-request PASS upstream
+99: CHECK vcs.op.branch-create-empty-refused PASS
+99: CHECK vcs.op.tag-create-empty-refused PASS
+99: CHECK vcs.op.remote-add-empty-refused PASS
+99: CHECK vcs.op.invalid-args-zero-write PASS writes=17
+99: CHECK vcs.cred.prompt-is-sanitized PASS The push operation needs credentials for https://example.com/vedit.git. They are kept in memory for this operation only and are never written to disk.
+99: CHECK vcs.cred.push-issued PASS
+99: CHECK vcs.cred.prompted-once PASS prompts=1
+99: CHECK vcs.cred.retried-with-credentials PASS writes=19 user=alice
+99: CHECK vcs.cred.secret-never-rendered PASS The VCS operation failed: fatal: could not read Username for 'https://example.com': terminal prompts disabled
+99: CHECK vcs.cred.retry-only-once PASS writes=19 prompts=1
+99: CHECK vcs.cred.cancel-push-issued PASS
+99: CHECK vcs.cred.cancel-no-retry PASS writes=20
+99: CHECK vcs.cred.cancel-reports-real-reason PASS The VCS operation failed: fatal: could not read Username for 'https://example.com': terminal prompts disabled
+99: CHECK vcs.cred.cancel-says-aborted PASS Authentication cancelled; the operation was aborted and nothing was written.
+99: CHECK vcs.cred.headless-push-issued PASS
+99: CHECK vcs.cred.headless-default-refusal PASS prompts=3
+99: CHECK vcs.cred.headless-no-modal PASS modals=0
+99: CHECK vcs.cred.headless-no-retry PASS writes=21
+99: CHECK vcs.cred.headless-says-aborted PASS Authentication cancelled; the operation was aborted and nothing was written.
+99: CHECK vcs.cred.non-auth-failure-issued PASS
+99: CHECK vcs.cred.non-auth-failure-no-prompt PASS prompts=3
+99: CHECK vcs.cred.classifier PASS
+99: CHECK vcs.write.e2e.git PASS /usr/bin/git
+99: CHECK vcs.write.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-iWxwUP/write-repo
+99: CHECK vcs.write.e2e.not-worktree PASS fixture=/tmp/vedit-workspace-vcs-selftest-iWxwUP/write-repo cwd=/vedit-build/target/vcs-folder-product/src/app/workspace-lane-vcs
+99: CHECK vcs.write.e2e.status-first PASS files=1
+99: CHECK vcs.write.e2e.stage-requested PASS
+99: CHECK vcs.write.e2e.stage-ok PASS Staged rtl/a.sv
+99: CHECK vcs.write.e2e.staged-porcelain PASS M  rtl/a.sv
+99: CHECK vcs.write.e2e.staged-column PASS staged=1
+99: CHECK vcs.write.e2e.unstage-requested PASS
+99: CHECK vcs.write.e2e.unstage-ok PASS
+99: CHECK vcs.write.e2e.unstaged-porcelain PASS M rtl/a.sv
+99: CHECK vcs.write.e2e.discard-cancel PASS
+99: CHECK vcs.write.e2e.discard-cancel-zero-write PASS M rtl/a.sv
+99: CHECK vcs.write.e2e.discard-requested PASS
+99: CHECK vcs.write.e2e.discard-ok PASS Discarded the working-tree changes of rtl/a.sv
+99: CHECK vcs.write.e2e.discarded-porcelain PASS
+99: CHECK vcs.write.e2e.stage-new PASS
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+99: CHECK vcs.write.e2e.stage-new-ok PASS Staged rtl/new.sv
+99: CHECK vcs.write.e2e.commit-requested PASS
+99: CHECK vcs.write.e2e.commit-ok PASS Commit written.
+99: CHECK vcs.write.e2e.commit-subject PASS fixture: add new.sv
+99: CHECK vcs.write.e2e.commit-author PASS VEdit Test <test@vedit.local>
+99: CHECK vcs.write.e2e.amend-requested PASS
+99: CHECK vcs.write.e2e.amend-ok PASS Commit written.
+99: CHECK vcs.write.e2e.amend-subject PASS fixture: add new.sv (amended)
+99: CHECK vcs.write.e2e.amend-rewrote-one-commit PASS 2 -> 2
+99: CHECK vcs.remote.e2e.git PASS /usr/bin/git
+99: CHECK vcs.remote.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-yjwIRm
+99: CHECK vcs.remote.e2e.not-worktree PASS fixture=/tmp/vedit-workspace-vcs-selftest-yjwIRm/work cwd=/vedit-build/target/vcs-folder-product/src/app/workspace-lane-vcs
+99: CHECK vcs.remote.e2e.info-ready PASS refs=1
+99: CHECK vcs.remote.e2e.remote-add-requested PASS
+99: CHECK vcs.remote.e2e.remote-add-reported PASS
+99: CHECK vcs.remote.e2e.remote-add-reported PASS
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+99: CHECK vcs.remote.e2e.remote-reported PASS origin	/tmp/vedit-workspace-vcs-selftest-yjwIRm/origin.git (fetch)
+99: origin	/tmp/vedit-workspace-vcs-selftest-yjwIRm/origin.git (push)
+26: This plugin does not support propagateSizeHints()
+99: CHECK vcs.remote.e2e.branch-known PASS master
+99: CHECK vcs.remote.e2e.push-requested PASS
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+99: CHECK vcs.remote.e2e.push-ok PASS
+99: CHECK vcs.remote.e2e.push-landed-in-bare PASS fixture base
+99: CHECK vcs.remote.e2e.upstream-established PASS origin/master
+99: CHECK vcs.remote.e2e.push2-ok PASS
+99: CHECK vcs.remote.e2e.push2-landed PASS  | second commit
+99: fixture base
+99: CHECK vcs.remote.e2e.clone PASS /tmp/vedit-workspace-vcs-selftest-yjwIRm/work2
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+99: CHECK vcs.remote.e2e.pull-ok PASS
+26: This plugin does not support propagateSizeHints()
+99: CHECK vcs.remote.e2e.pull-moved-worktree PASS work=635e6faa9697153b4930df0ea7c9c30af4a0e8e0 work2=635e6faa9697153b4930df0ea7c9c30af4a0e8e0
+99: CHECK vcs.remote.e2e.pull-file-content PASS file updated
+99: CHECK vcs.remote.e2e.fetch-ok PASS
+99: CHECK vcs.remote.e2e.fetch-updated-tracking PASS tracking=96077fa24dc7e286fc978a000a6537cbcfe19fdf work2=96077fa24dc7e286fc978a000a6537cbcfe19fdf
+99: CHECK vcs.remote.e2e.fetch-left-worktree PASS 635e6faa9697153b4930df0ea7c9c30af4a0e8e0
+99: CHECK vcs.remote.e2e.pull-diverged-fails PASS
+99: CHECK vcs.remote.e2e.pull-diverged-reason PASS The VCS operation failed: From /tmp/vedit-workspace-vcs-selftest-yjwIRm/origin
+99: CHECK vcs.remote.e2e.recovery-requested PASS
+99: CHECK vcs.remote.e2e.recovered-after-failure PASS The VCS operation failed: From /tmp/vedit-workspace-vcs-selftest-yjwIRm/origin
+99: CHECK vcs.remote.e2e.branch-create-ok PASS
+99: CHECK vcs.remote.e2e.branch-created PASS feature/e2e,master
+99: CHECK vcs.remote.e2e.branch-switched PASS
+99: CHECK vcs.remote.e2e.branch-switched PASS feature/e2e
+99: CHECK vcs.remote.e2e.branch-rename-ok PASS
+99: CHECK vcs.remote.e2e.branch-renamed PASS feature/renamed,master
+99: CHECK vcs.remote.e2e.branch-switch-back PASS
+99: CHECK vcs.remote.e2e.branch-delete-declined PASS
+99: CHECK vcs.remote.e2e.branch-still-present PASS feature/renamed,master
+99: CHECK vcs.remote.e2e.branch-delete-requested PASS
+99: CHECK vcs.remote.e2e.branch-deleted PASS master
+99: CHECK vcs.remote.e2e.tag-create-ok PASS
+99: CHECK vcs.remote.e2e.tag-created PASS v-e2e
+99: CHECK vcs.remote.e2e.tag-delete-declined PASS
+99: CHECK vcs.remote.e2e.tag-still-present PASS v-e2e
+99: CHECK vcs.remote.e2e.tag-delete-requested PASS
+99: CHECK vcs.remote.e2e.tag-deleted PASS
+99: CHECK vcs.remote.e2e.detached-tag-created PASS
+99: CHECK vcs.remote.e2e.checkout-detached PASS
+99: CHECK vcs.remote.e2e.checkout-detached-head PASS HEAD
+99: CHECK vcs.remote.e2e.checkout-back PASS
+99: CHECK vcs.remote.e2e.refs-match-for-each-ref PASS panel=master|v-detached git=master|v-detached
+99: CHECK vcs.remote.e2e.current-ref-flagged PASS master
+99: CHECK vcs.remote.e2e.remote-set-url-ok PASS
+99: CHECK vcs.remote.e2e.remote-url-changed PASS /tmp/vedit-workspace-vcs-selftest-yjwIRm/other-origin.git
+99: CHECK vcs.remote.e2e.remote-set-url-back PASS
+99: CHECK vcs.remote.e2e.unreachable-set-url PASS
+99: CHECK vcs.remote.e2e.unreachable-fetch-issued PASS
+99: CHECK vcs.remote.e2e.unreachable-fails PASS The VCS operation failed: fatal: '/tmp/vedit-workspace-vcs-selftest-yjwIRm/missing-origin.git' does not appear to be a git repository
+99: CHECK vcs.remote.e2e.unreachable-recovered PASS
+99: CHECK vcs.remote.e2e.unreachable-recovered-fetch PASS The VCS operation failed: fatal: '/tmp/vedit-workspace-vcs-selftest-yjwIRm/missing-origin.git' does not appear to be a git repository
+99: CHECK vcs.remote.e2e.upstream-set-ok PASS
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+99: CHECK vcs.remote.e2e.upstream-set PASS origin/master
+99: CHECK vcs.remote.e2e.remote-remove-declined PASS
+99: CHECK vcs.remote.e2e.remote-still-configured PASS origin
+99: CHECK vcs.remote.e2e.remote-remove-requested PASS
+99: CHECK vcs.remote.e2e.remote-removed PASS
+99: CHECK vcs.cred.e2e.server PASS port=35315
+99: CHECK vcs.cred.e2e.remote-add-ok PASS
+99: CHECK vcs.cred.e2e.remote-read PASS remotes=1
+99: CHECK vcs.cred.e2e.push-requested PASS
+99: CHECK vcs.cred.e2e.prompt-content PASS The push operation needs credentials for http://127.0.0.1:35315/repo.git. They are kept in memory for this operation only and are never written to disk.
+99: CHECK vcs.cred.e2e.prompted PASS prompts=1
+99: CHECK vcs.cred.e2e.transport-received-credentials PASS authorized=1 requests=3
+99: CHECK vcs.cred.e2e.op-fails-honestly PASS The VCS operation failed: fatal: Authentication failed for 'http://127.0.0.1:35315/repo.git/'
+99: CHECK vcs.cred.e2e.secret-not-in-ui PASS The VCS operation failed: fatal: Authentication failed for 'http://127.0.0.1:35315/repo.git/'
+99: CHECK vcs.cred.e2e.secret-not-in-argv PASS lines=2
+99: CHECK vcs.cred.e2e.helper-not-in-argv-value PASS the retry configured the helper without carrying the secret
+99: CHECK vcs.cred.e2e.cancel-push-requested PASS
+99: CHECK vcs.cred.e2e.cancel-prompted-once PASS prompts=1
+99: CHECK vcs.cred.e2e.cancel-no-authorization PASS authorized=1 push-lines=1
+99: CHECK vcs.cred.e2e.cancel-real-reason PASS The VCS operation failed: fatal: could not read Username for 'http://127.0.0.1:35315': terminal prompts disabled
+99: CHECK vcs.cred.e2e.cancel-says-aborted PASS Authentication cancelled; the operation was aborted and nothing was written.
+99: CHECK vcs.cred.e2e.modal-fixture PASS /tmp/vedit-workspace-vcs-selftest-yjwIRm/creds2
+99: CHECK vcs.cred.e2e.modal-push-requested PASS
+99: This plugin does not support propagateSizeHints()
+99: CHECK vcs.cred.e2e.modal-dialog-opened PASS driven=1 ticks=2
+99: CHECK vcs.cred.e2e.modal-exactly-one-authorization PASS authorized 1 -> 2
+99: CHECK vcs.cred.e2e.modal-secret-cleared PASS
+99: CHECK vcs.cred.e2e.modal-secret-not-in-ui PASS The VCS operation failed: fatal: Authentication failed for 'http://127.0.0.1:35315/repo.git/'
+99: CHECK vcs.cred.e2e.modal-dialog-destroyed PASS
+99: CHECK vcs.cred.e2e.secret-not-on-disk PASS scanned /tmp/vedit-workspace-vcs-selftest-yjwIRm
+99: This plugin does not support propagateSizeHints()
+99: CHECK vcs.modal.credential-push-issued PASS
+99: CHECK vcs.modal.credential-dialog-opened PASS driven=1 ticks=1
+99: CHECK vcs.modal.credential-prompt-shown PASS
+99: CHECK vcs.modal.credential-password-masked PASS
+99: CHECK vcs.modal.credential-retried PASS writes=2
+99: CHECK vcs.modal.credential-dialog-destroyed PASS
+99: CHECK vcs.modal.credential-secret-cleared PASS
+99: CHECK vcs.modal.credential-counted PASS credential=1 dialogs=1
+99: CHECK vcs.modal.credential-secret-not-in-ui PASS
+99: This plugin does not support propagateSizeHints()
+99: CHECK vcs.modal.credential-cancel-issued PASS
+99: CHECK vcs.modal.credential-cancel-dialog-opened PASS
+99: CHECK vcs.modal.credential-cancel-no-retry PASS writes=1
+99: CHECK vcs.modal.credential-cancel-real-reason PASS The VCS operation failed: fatal: could not read Username for 'https://example.com': terminal prompts disabled
+99: CHECK vcs.modal.credential-cancel-says-aborted PASS Authentication cancelled; the operation was aborted and nothing was written.
+99: CHECK vcs.modal.credential-cancel-no-secret-retained PASS
+99: CHECK vcs.modal.credential-cancel-dialog-destroyed PASS
+99: CHECK vcs.modal.credential-cancel-secret-not-in-ui PASS
+99: CHECK vcs.dialog.select-ref PASS
+99: CHECK vcs.dialog.selected-ref PASS main
+99: This plugin does not support propagateSizeHints()
+99: CHECK vcs.dialog.branch-prefill-from-selection PASS main
+99: CHECK vcs.dialog.branch-cancel-zero-write PASS writes=0
+99: CHECK vcs.dialog.branch-cancel-message PASS Branch creation cancelled; nothing was written.
+99: This plugin does not support propagateSizeHints()
+99: CHECK vcs.dialog.branch-accept-request PASS writes=2
+99: CHECK vcs.dialog.select-tag PASS
+99: This plugin does not support propagateSizeHints()
+99: CHECK vcs.dialog.tag-prefill-from-selection PASS v1.0
+99: CHECK vcs.dialog.tag-cancel-zero-write PASS writes=2
+99: This plugin does not support propagateSizeHints()
+99: CHECK vcs.dialog.tag-accept-request PASS writes=3
+99: This plugin does not support propagateSizeHints()
+99: CHECK vcs.dialog.remote-add-request PASS
+99: This plugin does not support propagateSizeHints()
+99: CHECK vcs.dialog.edit-remote-opened PASS driven=1 returned=false
+99: CHECK vcs.dialog.edit-remote-prefill PASS origin https://example.com/vedit.git
+99: CHECK vcs.dialog.edit-remote-cancel-zero-write PASS writes=4
+99: This plugin does not support propagateSizeHints()
+99: CHECK vcs.dialog.edit-remote-accept PASS
+99: CHECK vcs.dialog.edit-remote-request PASS
+99: CHECK vcs.dialog.modal-count PASS dialogs=7
+99: CHECK vcs.dialog.reject-empty-branch PASS
+99: CHECK vcs.dialog.reject-space-branch PASS
+99: CHECK vcs.dialog.reject-dash-branch PASS
+99: CHECK vcs.dialog.reject-dotdot-tag PASS
+99: CHECK vcs.dialog.reject-slash-branch PASS
+99: CHECK vcs.dialog.reject-lock-branch PASS
+99: CHECK vcs.dialog.reject-bad-rename PASS
+99: CHECK vcs.dialog.reject-bad-upstream PASS
+99: CHECK vcs.dialog.reject-bad-url PASS
+99: CHECK vcs.dialog.reject-dash-url PASS
+99: CHECK vcs.dialog.validation-zero-writes PASS writes=5
+99: CHECK vcs.dialog.validation-reason PASS Invalid URL: it starts with '-'; nothing was written.
+99: CHECK vcs.history.rows PASS rows=3
+99: CHECK vcs.history.row-columns PASS 0123456 | Alice | commit 0
+99: CHECK vcs.history.hashes-in-data PASS 0123456789abcdef0123456789abcdef01234560,0123456789abcdef0123456789abcdef01234561,0123456789abcdef0123456789abcdef01234562
+99: CHECK vcs.history.page-label PASS Commits 1–3
+99: CHECK vcs.history.request-kind PASS commits
+99: CHECK vcs.history.state-ready PASS
+99: CHECK vcs.history.next-page-offset PASS offset=150
+99: CHECK vcs.history.next-page-rows PASS
+99: CHECK vcs.history.last-page-no-more PASS
+99: CHECK vcs.history.next-page-uses-offset PASS offset=100
+99: CHECK vcs.history.previous-page-uses-offset PASS offset=50
+99: CHECK vcs.history.previous-never-negative PASS
+99: CHECK vcs.history.search-request PASS alu carry
+99: CHECK vcs.history.search-box-kept PASS
+99: CHECK vcs.history.search-cleared PASS
+99: CHECK vcs.history.detail-request PASS 0123456789abcdef0123456789abcdef01234560
+99: CHECK vcs.history.detail-text PASS Commit 0123456789abcdef0123456789abcdef01234567
+99: Author Alice <alice@example.com>
+99: Date 2023-11-14 22:13
+99: Subject add the A
+99: CHECK vcs.history.tabs PASS Commit,File history,Blame,Compare
+99: CHECK vcs.history.file-request PASS rtl/top.sv
+99: CHECK vcs.history.file-text PASS History of rtl/top.sv
+99: 
+99: 0123456  2023-11-14 22:13  Alice  commit 0
+99: 0123456  2023-11-14 22:13  Alice  commit 1
+99: 0123456  20
+99: CHECK vcs.history.file-empty-path-ignored PASS
+99: CHECK vcs.history.blame-request PASS
+99: CHECK vcs.history.blame-text PASS Blame of rtl/top.sv
+99: 
+99:     1 aaaaaaa Alice             module top;
+99:     2 bbbbbbb Bob               endmodule
+99: CHECK vcs.history.compare-needs-two PASS Select two commits to compare.
+99: CHECK vcs.history.tree-exists PASS
+99: CHECK vcs.history.compare-request PASS 0123456789abcdef0123456789abcdef01234561 -> 0123456789abcdef0123456789abcdef01234560
+99: CHECK vcs.history.compare-text PASS aaaa → bbbb
+99: +2  -0  rtl/top.sv
+99: 
+99: diff --git a/rtl/top.sv b/rtl/top.sv
+99: +// added
+99: 
+99: CHECK vcs.history.empty-state PASS No commits to show: this repository has no commits yet
+99: CHECK vcs.history.empty-text PASS No commits to show: this repository has no commits yet
+99: CHECK vcs.history.error-state PASS The history read failed: fatal: not a git repository
+99: CHECK vcs.history.error-text PASS The history read failed: fatal: not a git repository
+99: CHECK vcs.history.no-source PASS No commits to show: no VCS backend available
+99: CHECK vcs.history.e2e.p1000 PASS /tmp/vedit-workspace-vcs-selftest-GUNKIR/history-1000
+99: CHECK vcs.history.e2e.not-worktree PASS fixture=/tmp/vedit-workspace-vcs-selftest-GUNKIR/history-1000 cwd=/vedit-build/target/vcs-folder-product/src/app/workspace-lane-vcs
+99: CHECK vcs.history.abi.raw-page PASS state=1 kind=1 count=2 hash0=0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d
+99: CHECK vcs.history.e2e.page PASS rows=50 more=1
+99: CHECK vcs.history.e2e.page-newest-first PASS commit 0999
+99: CHECK vcs.history.e2e.page-label PASS Commits 1–50
+99: CHECK vcs.history.nonblocking.returns-fast PASS setSource() returned in 0 ms
+99: CHECK vcs.history.nonblocking.ticks PASS 2 ticks of 5 ms while the read was in flight (17 ms, rows=50)
+99: HISTORY-TIMING p1000 rows=50 read_ms=17 ticks=2
+99: CHECK vcs.history.e2e.last-page PASS rows=50 more=0
+99: CHECK vcs.history.e2e.search PASS commit 0777
+99: CHECK vcs.history.e2e.search-empty PASS No commit matches "no such message anywhere".
+99: CHECK vcs.history.e2e.detail PASS Commit 0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d
+99: Author VEdit History <history@example.com>
+99: Date 2020-09-13 12:43
+99: Subject
+99: CHECK vcs.history.e2e.detail-patch PASS Commit 0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d
+99: Author VEdit History <history@example.com>
+99: Date 2020-09-13 12:43
+99: Subject commit 0999
+99: Files
+99: +1  -1  rtl/a.sv
+99: 
+99: diff --git a/rtl/a.sv b/rtl/a.sv
+99: index 2d95
+99: CHECK vcs.history.e2e.file-history PASS History of rtl/a.sv
+99: 
+99: 0b2cd3c  2020-09-13 12:43  VEdit History  commit 0999
+99: 0f0fe42  2020-09-13 12:43  VEdit History  com
+99: CHECK vcs.history.e2e.file-history-rows PASS row present
+99: CHECK vcs.history.e2e.blame PASS Blame of rtl/a.sv
+99: 
+99:     1 22f9e3a VEdit History     module a;
+99:     2 22f9e3a VEdit History     endmodule
+99: CHECK vcs.history.e2e.blame-author PASS author present
+99: CHECK vcs.history.e2e.compare PASS 0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d → 0f0fe42d8a9150583bccb531e5ed1a75d3348195
+99: +1  -1  rtl/a.sv
+99: 
+99: diff --git a/rtl/a.sv b/rtl/a.sv
+99: index bef6c07..2d957d3 10
+99: CHECK vcs.history.e2e.compare-patch PASS 0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d → 0f0fe42d8a9150583bccb531e5ed1a75d3348195
+99: +1  -1  rtl/a.sv
+99: 
+99: diff --git a/rtl/a.sv b/rtl/a.sv
+99: index bef6c07..2d957d3 100644
+99: --- a/rtl/a.sv
+99: +++ b/rtl/a.sv
+99: @@ -1
+99: CHECK vcs.history.nonblocking.sync-control PASS 0 ticks for a synchronous source (the metric detects blocking)
+99: CHECK vcs.history.e2e.empty-repo PASS No commits to show: this repository has no commits yet
+99: CHECK vcs.history.e2e.empty-repo-text PASS No commits to show: this repository has no commits yet
+99: CHECK vcs.ops.merge-requested PASS
+99: CHECK vcs.ops.merge-request PASS feature/x
+99: CHECK vcs.ops.rebase-requested PASS
+99: CHECK vcs.ops.rebase-request PASS
+99: CHECK vcs.ops.rebase-declined PASS
+99: CHECK vcs.ops.rebase-declined-zero-write PASS writes=2
+99: CHECK vcs.ops.rebase-single-confirm PASS confirm calls=1
+99: CHECK vcs.ops.rebase-preview-spells-consequence PASS Rebase feature/vcs-panel onto main?
+99: 
+99: Rebase rewrites the commits of feature/vcs-panel: every commit after main is replayed on top of it and gets a new id. A pub
+99: CHECK vcs.ops.rebase-empty-target-refused PASS
+99: CHECK vcs.ops.rebase-empty-target-zero-write PASS
+99: CHECK vcs.ops.rebase-confirmed-requested PASS
+99: CHECK vcs.ops.rebase-confirmed-request PASS
+99: CHECK vcs.ops.cherry-pick-requested PASS
+99: CHECK vcs.ops.cherry-pick-request PASS
+99: CHECK vcs.ops.revert-requested PASS
+99: CHECK vcs.ops.revert-request PASS
+99: CHECK vcs.ops.reset-invalid-mode-refused PASS
+99: CHECK vcs.ops.reset-invalid-mode-zero-write PASS writes=5
+99: CHECK vcs.ops.reset-hard-declined PASS
+99: CHECK vcs.ops.reset-hard-declined-zero-write PASS writes=5
+99: CHECK vcs.ops.reset-hard-first-confirm PASS
+99: CHECK vcs.ops.reset-preview-mentions-target PASS Reset feature/vcs-panel to abc1234 (hard)?
+99: 
+99: Commits after abc1234 are removed from the branch; hard decides whether the 
+99: CHECK vcs.ops.reset-hard-requested PASS
+99: CHECK vcs.ops.reset-hard-double-confirmed PASS calls=6
+99: CHECK vcs.ops.reset-request PASS hard
+99: CHECK vcs.ops.reset-soft-single-confirm PASS
+99: CHECK vcs.ops.reset-soft-request PASS calls=7
+99: CHECK vcs.ops.clean-declined PASS
+99: CHECK vcs.ops.clean-declined-zero-write PASS
+99: CHECK vcs.ops.clean-requested PASS
+99: CHECK vcs.ops.clean-request PASS
+99: CHECK vcs.ops.clean-empty-refused PASS
+99: CHECK vcs.ops.discard-second-step-declined PASS
+99: CHECK vcs.ops.discard-second-step-zero-write PASS writes=8
+99: CHECK vcs.ops.discard-second-step-two-confirms PASS confirm calls=2
+99: CHECK vcs.ops.discard-second-step-message PASS Discard cancelled; nothing was written.
+99: CHECK vcs.ops.discard-first-step-accepted-after PASS
+99: CHECK vcs.ops.continue-without-operation PASS
+99: CHECK vcs.ops.abort-without-operation PASS
+99: CHECK vcs.ops.continue-without-operation-zero-write PASS
+99: CHECK vcs.conflict.operation-reported PASS merge
+99: CHECK vcs.conflict.banner-visible PASS Merge in progress: 1 conflicted file(s). Resolve them, stage the result, then Continue (or Abort).
+99: CHECK vcs.conflict.banner-names-operation-and-count PASS Merge in progress: 1 conflicted file(s). Resolve them, stage the result, then Continue (or Abort).
+99: CHECK vcs.conflict.continue-available PASS
+99: CHECK vcs.conflict.abort-available PASS
+99: CHECK vcs.conflict.file-row-shows-conflict PASS rtl/top.sv  conflict
+99: CHECK vcs.conflict.continue-requested PASS
+99: CHECK vcs.conflict.continue-request PASS merge
+99: CHECK vcs.conflict.abort-requested PASS
+99: CHECK vcs.conflict.abort-request PASS merge
+99: CHECK vcs.conflict.no-banner-when-idle PASS
+99: CHECK vcs.conflict.no-continue-when-idle PASS
+99: CHECK vcs.conflict.no-abort-when-idle PASS
+99: CHECK vcs.ops.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-FSOqNu/ops-repo
+99: CHECK vcs.ops.e2e.merge-conflict PASS
+99: CHECK vcs.ops.e2e.merge-conflict-failed PASS Nothing was written.
+99: CHECK vcs.ops.e2e.conflict-state PASS op=merge banner='Merge in progress: 1 conflicted file(s). Resolve them, stage the result, then Continue (or Abort).'
+99: CHECK vcs.ops.e2e.conflict-banner PASS Merge in progress: 1 conflicted file(s). Resolve them, stage the result, then Continue (or Abort).
+99: CHECK vcs.ops.e2e.conflict-file-row PASS rtl/a.sv  conflict
+99: CHECK vcs.ops.e2e.stage-resolution PASS
+99: CHECK vcs.ops.e2e.continue-requested PASS
+99: CHECK vcs.ops.e2e.continue-ok PASS Continued the merge.
+99: CHECK vcs.ops.e2e.operation-cleared PASS none
+99: CHECK vcs.ops.e2e.merge-commit-created PASS e3ba2d9274b1aa5942005928fb99905d967267fb b3140443b939eb13d6631df997a04e487c0a1817 2b28e42d154b66d02be6609180b943a839534176
+99: CHECK vcs.ops.e2e.reset-hard-declined PASS
+99: CHECK vcs.ops.e2e.reset-hard-declined-zero-write PASS calls=1
+99: CHECK vcs.ops.e2e.reset-hard-declined-head PASS
+99: CHECK vcs.ops.e2e.reset-hard-requested PASS
+99: CHECK vcs.ops.e2e.reset-hard-ok PASS The VCS operation failed.
+99: CHECK vcs.ops.e2e.reset-hard-moved-head PASS
+99: CHECK vcs.ops.e2e.reset-hard-clean-tree PASS
+99: CHECK vcs.ops.e2e.clean-requested PASS
+99: CHECK vcs.ops.e2e.clean-ok PASS The VCS operation failed.
+99: CHECK vcs.ops.e2e.clean-removed PASS
+99: CHECK vcs.workspace.button-present PASS
+99: CHECK vcs.workspace.button-enabled PASS
+99: CHECK vcs.workspace.stub-requests PASS requests=2
+99: CHECK vcs.workspace.stub-stash-request PASS /tmp/repo-git
+99: CHECK vcs.workspace.stub-worktree-request PASS
+99: CHECK vcs.workspace.stashes-visible PASS stash@{0}  On main: first
+99: CHECK vcs.workspace.stash-text PASS stash@{0}  On main: first
+99: CHECK vcs.workspace.worktrees-visible PASS rows=2
+99: CHECK vcs.workspace.worktree-text-with-space PASS /repo/wt with space [feature/x]
+99: CHECK vcs.workspace.status-text PASS 1 stash(es), 2 worktree(s)
+99: CHECK vcs.workspace.out-of-range-row PASS
+99: CHECK vcs.workspace.stash-save-requested PASS
+99: CHECK vcs.workspace.stash-save-request PASS wip message
+99: CHECK vcs.workspace.stash-save-empty-message PASS
+99: CHECK vcs.workspace.stash-save-empty-request PASS
+99: CHECK vcs.workspace.stash-pop-requested PASS
+99: CHECK vcs.workspace.stash-pop-request PASS stash@{0}
+99: CHECK vcs.workspace.stash-apply-requested PASS
+99: CHECK vcs.workspace.stash-apply-request PASS
+99: CHECK vcs.workspace.worktree-add-requested PASS
+99: CHECK vcs.workspace.worktree-add-request PASS ../wt-new
+99: CHECK vcs.workspace.submodule-init-requested PASS
+99: CHECK vcs.workspace.submodule-init-request PASS
+99: CHECK vcs.workspace.submodule-update-requested PASS
+99: CHECK vcs.workspace.submodule-update-request PASS
+99: CHECK vcs.workspace.stash-drop-declined PASS
+99: CHECK vcs.workspace.stash-drop-declined-zero-write PASS writes=7
+99: CHECK vcs.workspace.stash-drop-first-confirm PASS
+99: CHECK vcs.workspace.stash-drop-requested PASS
+99: CHECK vcs.workspace.stash-drop-request PASS
+99: CHECK vcs.workspace.stash-drop-double-confirmed PASS confirm calls=3
+99: CHECK vcs.workspace.worktree-remove-declined PASS
+99: CHECK vcs.workspace.worktree-remove-declined-zero-write PASS
+99: CHECK vcs.workspace.worktree-remove-first-confirm PASS
+99: CHECK vcs.workspace.worktree-remove-requested PASS
+99: CHECK vcs.workspace.worktree-remove-request PASS
+99: CHECK vcs.workspace.worktree-remove-double-confirmed PASS
+99: CHECK vcs.workspace.worktree-remove-second-step-declined PASS
+99: CHECK vcs.workspace.worktree-remove-second-step-zero-write PASS
+99: CHECK vcs.workspace.worktree-remove-second-step-two-confirms PASS
+99: CHECK vcs.workspace.worktree-add-empty-path-refused PASS
+99: CHECK vcs.workspace.worktree-add-empty-path-zero-write PASS
+99: CHECK vcs.workspace.worktree-add-option-path-refused PASS
+99: CHECK vcs.workspace.worktree-add-option-path-zero-write PASS
+99: CHECK vcs.workspace.worktree-remove-empty-refused PASS
+99: CHECK vcs.workspace.error-visible PASS git: 'worktree' is not a git command. See 'git --help'.
+99: CHECK vcs.workspace.error-status-text PASS
+99: CHECK vcs.workspace.dialog.fields PASS
+99: CHECK vcs.workspace.dialog.stash-list PASS rows=2
+99: CHECK vcs.workspace.dialog.worktree-list PASS
+99: CHECK vcs.workspace.dialog.selected-stash PASS stash@{0}
+99: CHECK vcs.workspace.dialog.selected-worktree PASS /repo
+99: CHECK vcs.workspace.dialog.detached-row PASS /wt  (detached)
+99: CHECK vcs.workspace.dialog.no-action-by-default PASS
+99: CHECK vcs.workspace.dialog.save-button PASS
+99: CHECK vcs.workspace.dialog.click-selects-action PASS
+99: CHECK vcs.workspace.dialog.drop-action PASS
+99: CHECK vcs.workspace.e2e.git PASS /usr/bin/git
+99: CHECK vcs.workspace.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-PIrqpp/workspace-repo
+99: CHECK vcs.workspace.e2e.not-worktree PASS fixture=/tmp/vedit-workspace-vcs-selftest-PIrqpp/workspace-repo cwd=/vedit-build/target/vcs-folder-product/src/app/workspace-lane-vcs
+99: CHECK vcs.workspace.e2e.stash-save-requested PASS
+99: CHECK vcs.workspace.e2e.stash-save PASS The working tree was stashed.
+99: CHECK vcs.workspace.e2e.stash-save-git PASS stash@{0}: On master: e2e stash one
+99: CHECK vcs.workspace.e2e.stash-list PASS stashes=1
+99: CHECK vcs.workspace.e2e.stash-ref PASS stash@{0}
+99: CHECK vcs.workspace.e2e.stash-apply-requested PASS
+99: CHECK vcs.workspace.e2e.stash-apply PASS The stash was applied.
+99: CHECK vcs.workspace.e2e.stash-apply-kept PASS module a;
+99: stashed change
+99: endmodule
+99: CHECK vcs.workspace.e2e.stash-apply-count PASS
+99: CHECK vcs.workspace.e2e.stash-drop-requested PASS
+99: CHECK vcs.workspace.e2e.stash-drop PASS The stash was dropped.
+99: CHECK vcs.workspace.e2e.stash-drop-count PASS
+99: CHECK vcs.workspace.e2e.stash-save-two PASS
+99: CHECK vcs.workspace.e2e.stash-pop-requested PASS
+99: CHECK vcs.workspace.e2e.stash-pop PASS The stash was applied and dropped.
+99: CHECK vcs.workspace.e2e.stash-pop-dropped PASS
+99: CHECK vcs.workspace.e2e.stash-pop-content PASS module a;
+99: popped change
+99: endmodule
+99: CHECK vcs.workspace.e2e.worktree-add-requested PASS
+99: CHECK vcs.workspace.e2e.worktree-add PASS Worktree added at /tmp/vedit-workspace-vcs-selftest-PIrqpp/linked worktree.
+99: CHECK vcs.workspace.e2e.worktree-list PASS worktrees=1
+99: CHECK vcs.workspace.e2e.worktree-list-text PASS /tmp/vedit-workspace-vcs-selftest-PIrqpp/linked worktree [feature/ws]
+99: CHECK vcs.workspace.e2e.worktree-remove-requested PASS
+99: CHECK vcs.workspace.e2e.worktree-dirty PASS Nothing was written.
+99: CHECK vcs.workspace.e2e.worktree-remove-requested-two PASS
+99: CHECK vcs.workspace.e2e.worktree-remove PASS Worktree /tmp/vedit-workspace-vcs-selftest-PIrqpp/linked worktree removed.
+99: CHECK vcs.workspace.e2e.worktree-remove-count PASS
+99: CHECK vcs.workspace.e2e.submodule-init-requested PASS
+99: CHECK vcs.workspace.e2e.submodule-init PASS Submodules initialized.
+99: CHECK vcs.workspace.e2e.submodule-update-requested PASS
+99: CHECK vcs.workspace.e2e.submodule-update PASS Submodules updated.
+99: CHECK vcs.workspace.e2e.submodule-in-sync PASS f73e6b730b6b682a7fcfb5fc014093267ed04de1 sub (heads/master)
+99: CHECK vcs.capability.svn.table-size PASS rows=17
+99: CHECK vcs.capability.svn.add-supported PASS
+99: CHECK vcs.capability.svn.revert-supported PASS
+99: CHECK vcs.capability.svn.commit-supported PASS
+99: CHECK vcs.capability.svn.remove-supported PASS
+99: CHECK vcs.capability.svn.update-supported PASS
+99: CHECK vcs.capability.svn.refresh-supported PASS
+99: CHECK vcs.capability.svn.branch-supported PASS
+99: CHECK vcs.capability.svn.history-supported PASS
+99: CHECK vcs.capability.svn.unstage-unsupported PASS
+99: CHECK vcs.capability.svn.unstage-reason PASS
+99: CHECK vcs.capability.svn.fetch-unsupported PASS
+99: CHECK vcs.capability.svn.fetch-reason PASS
+99: CHECK vcs.capability.svn.pull-unsupported PASS
+99: CHECK vcs.capability.svn.pull-reason PASS
+99: CHECK vcs.capability.svn.push-unsupported PASS
+99: CHECK vcs.capability.svn.push-reason PASS
+99: CHECK vcs.capability.svn.tag-unsupported PASS
+99: CHECK vcs.capability.svn.tag-reason PASS
+99: CHECK vcs.capability.svn.remote-unsupported PASS
+99: CHECK vcs.capability.svn.remote-reason PASS
+99: CHECK vcs.capability.svn.workspace-unsupported PASS
+99: CHECK vcs.capability.svn.workspace-reason PASS
+99: CHECK vcs.capability.svn.continue-unsupported PASS
+99: CHECK vcs.capability.svn.continue-reason PASS
+99: CHECK vcs.capability.svn.abort-unsupported PASS
+99: CHECK vcs.capability.svn.abort-reason PASS
+99: CHECK vcs.capability.svn.unstage-reason PASS Subversion has no staging area: changed files are committed directly from the working copy.
+99: CHECK vcs.capability.svn.workspace-reason PASS Stashes and linked worktrees are Git concepts; a Subversion working copy is a single directory.
+99: CHECK vcs.capability.svn.remote-reason PASS A Subversion working copy is bound to one URL; there is no remote set to add or remove.
+99: CHECK vcs.capability.svn.disabled-count PASS disabled=9
+99: CHECK vcs.capability.svn.report PASS svn refresh=yes add=yes unstage=no(Subversion has no staging area: changed files are committed directly from the working
+99: CHECK vcs.capability.git.table-size PASS
+99: CHECK vcs.capability.git.unstage-supported PASS
+99: CHECK vcs.capability.git.remove-unsupported PASS Git records a deletion when the deleted file is staged; there is no separate remove operation.
+99: CHECK vcs.capability.git.update-unsupported PASS
+99: CHECK vcs.capability.none.only-refresh PASS
+99: CHECK vcs.svn.panel.backend PASS
+99: CHECK vcs.svn.panel.header PASS Subversion trunk @ 42 · 2 changed file(s)
+99: CHECK vcs.svn.panel.three-columns PASS files=2
+99: CHECK vcs.svn.panel.add-label PASS Add
+99: CHECK vcs.svn.panel.revert-label PASS Revert…
+99: CHECK vcs.svn.panel.update-label PASS
+99: CHECK vcs.svn.panel.remove-label PASS
+99: CHECK vcs.svn.panel.capability-line PASS Subversion: add, commit, revert, remove and update. Use SVN Actions for changelists, branches, conflict resolution and patches.
+99: CHECK vcs.svn.panel.staged-column-hidden PASS
+99: CHECK vcs.svn.panel.enabled.add-before-selection PASS
+99: CHECK vcs.svn.panel.enabled.add PASS
+99: CHECK vcs.svn.panel.enabled.commit PASS
+99: CHECK vcs.svn.panel.enabled.update PASS
+99: CHECK vcs.svn.panel.disabled.unstage PASS
+99: CHECK vcs.svn.panel.unstage-reason PASS Subversion has no staging area: changed files are committed directly from the working copy.
+99: CHECK vcs.svn.panel.disabled.workspace PASS
+99: CHECK vcs.svn.panel.workspace-reason PASS Stashes and linked worktrees are Git concepts; a Subversion working copy is a single directory.
+99: CHECK vcs.svn.panel.disabled.fetch-push-branch-tag-remote PASS
+99: CHECK vcs.svn.panel.disabled.continue-abort PASS
+99: CHECK vcs.svn.panel.no-inline-diff PASS
+99: CHECK vcs.svn.write.add-requested PASS
+99: CHECK vcs.svn.write.add-request PASS rtl/top.sv
+99: CHECK vcs.svn.write.commit-requested PASS
+99: CHECK vcs.svn.write.commit-request PASS svn fixture message
+99: CHECK vcs.svn.write.amend-refused PASS
+99: CHECK vcs.svn.write.amend-zero-write PASS
+99: CHECK vcs.svn.write.amend-reason PASS Subversion has no amend: commit a new revision instead; nothing was written.
+99: CHECK vcs.svn.write.update-requested PASS
+99: CHECK vcs.svn.write.update-request PASS
+99: CHECK vcs.svn.write.revert-declined PASS
+99: CHECK vcs.svn.write.revert-declined-zero-write PASS
+99: CHECK vcs.svn.write.revert-first-confirm PASS
+99: CHECK vcs.svn.write.revert-requested PASS
+99: CHECK vcs.svn.write.revert-request PASS
+99: CHECK vcs.svn.write.revert-double-confirmed PASS
+99: CHECK vcs.svn.write.remove-declined PASS
+99: CHECK vcs.svn.write.remove-declined-zero-write PASS
+99: CHECK vcs.svn.write.remove-requested PASS
+99: CHECK vcs.svn.write.remove-request PASS
+99: CHECK vcs.svn.write.remove-double-confirmed PASS
+99: CHECK vcs.svn.write.unstage-refused PASS
+99: CHECK vcs.svn.write.unstage-zero-write PASS
+99: CHECK vcs.svn.write.unstage-message PASS Subversion has no staging area: changed files are committed directly from the working copy.
+99: CHECK vcs.git.panel.stage-label PASS
+99: CHECK vcs.git.panel.staged-column-visible PASS
+99: CHECK vcs.git.panel.remove-disabled PASS
+99: CHECK vcs.git.panel.remove-reason PASS Git records a deletion when the deleted file is staged; there is no separate remove operation.
+99: CHECK vcs.git.panel.capability-line PASS
+99: CHECK vcs.svn.e2e.tools PASS /vedit-build/target/vcs-folder-tools/svn + /vedit-build/target/vcs-folder-tools/svnadmin
+99: CHECK vcs.svn.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-mJtwtJ/wc
+99: CHECK vcs.svn.e2e.not-worktree PASS /tmp/vedit-workspace-vcs-selftest-mJtwtJ/wc
+99: CHECK vcs.svn.e2e.backend PASS
+99: CHECK vcs.svn.e2e.header PASS Subversion repo @ 0 · 1 changed file(s)
+99: CHECK vcs.svn.e2e.no-cannot-run PASS Subversion repo @ 0 · 1 changed file(s)
+99: CHECK vcs.svn.e2e.changed-row PASS a.sv  unversioned
+99: CHECK vcs.svn.e2e.add-request PASS
+99: CHECK vcs.svn.e2e.add-ok PASS Added a.sv.
+99: CHECK vcs.svn.e2e.commit-request PASS
+99: CHECK vcs.svn.e2e.commit-ok PASS Committed the working copy.
+99: CHECK vcs.svn.e2e.revision-1 PASS ------------------------------------------------------------------------
+99: r1 | root | 2026-12-02 16:49:25 +0000 (Wed, 02 Dec 2026)
+99: ------------------------------------------------------------------------
+99: CHECK vcs.svn.e2e.no-inline-diff PASS
+99: CHECK vcs.svn.e2e.revert-request PASS
+99: CHECK vcs.svn.e2e.revert-ok PASS Reverted a.sv.
+99: CHECK vcs.svn.e2e.revert-restored PASS module a;
+99: endmodule
+99: CHECK vcs.svn.e2e.update-request PASS
+99: CHECK vcs.svn.e2e.update-ok PASS Working copy updated.
+99: CHECK vcs.svn.e2e.update-file PASS /tmp/vedit-workspace-vcs-selftest-mJtwtJ/wc/b.sv
+99: CHECK vcs.svn.e2e.update-row PASS Subversion repo @ 0 · 1 changed file(s)
+99: CHECK vcs.svn.e2e.remove-request PASS
+99: CHECK vcs.svn.e2e.remove-ok PASS Removed b.sv.
+99: CHECK vcs.svn.e2e.remove-commit-request PASS
+99: CHECK vcs.svn.e2e.remove-committed PASS Committed the working copy.
+99: CHECK vcs.svn.e2e.revision-3 PASS ------------------------------------------------------------------------
+99: r3 | root | 2026-12-02 16:49:25 +0000 (Wed, 02 Dec 2026)
+99: ------------------------------------------------------------------------
+99: r2 | root | 2026-12-02 16:49:25 +0000 (Wed, 02 Dec 2026)
+99: ------------------------------------------------------------------------
+99: r1 | root | 2026-12-02 16:49:25 +0000 (Wed, 02 Dec 2026)
+99: ------------------------------------------------------------------------
+99: CHECK vcs.svn.watch.fixture PASS subdirectories=384 tracked-files=386
+99: CHECK vcs.svn.watch.initial-clean PASS Subversion repo @ 3 · 0 changed file(s)
+99: CHECK vcs.svn.watch.zero-and-stable PASS paths=0->0
+99: CHECK vcs.svn.watch.idle-cadence PASS status-starts=2 in 5500 ms, rows=0
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: CHECK svn.ui.fixture PASS
+26: CHECK svn.ui.delay-proxy PASS
+26: CHECK svn.ui.ready PASS
+26: CHECK svn.ui.project-history-sibling PASS
+26: CHECK svn.ui.history-deferred PASS
+26: CHECK svn.ui.assign-changelist PASS
+26: CHECK svn.ui.open-file PASS
+26: CHECK svn.ui.editor-gutter PASS
+26: CHECK svn.ui.patch-changelist PASS
+26: CHECK svn.ui.commit-selected PASS
+26: CHECK svn.ui.gutter-clears-on-commit PASS
+26: CHECK svn.ui.previous-message-picker PASS
+26: CHECK svn.ui.history-automatically-follows-open-file PASS
+26: CHECK svn.ui.text-search PASS
+26: CHECK svn.ui.revision-search PASS
+26: CHECK svn.ui.file-log PASS
+26: CHECK svn.ui.revision-to-base PASS
+26: CHECK svn.ui.history-no-manual-svn-target PASS
+26: CHECK svn.ui.saved-repositories-independent PASS
+26: CHECK svn.ui.add-saved-repository PASS
+26: CHECK svn.ui.persist-saved-repository PASS
+26: CHECK svn.ui.remote-detail PASS
+26: CHECK svn.ui.open-remote-revision PASS
+26: CHECK svn.ui.remote-shared-comparison PASS
+26: CHECK svn.ui.remove-saved-repository PASS
+26: CHECK svn.ui.remote-fixture PASS
+26: CHECK svn.ui.remote-refresh PASS
+26: CHECK svn.ui.incoming-shared-comparison PASS
+26: CHECK svn.ui.file-menu-checkout PASS
+26: CHECK svn.ui.unselected-edit-on-disk PASS
+26: CHECK svn.ui.editor-file-menu PASS
+26: CHECK svn.ui.editor-copy-discovered PASS
+26: CHECK svn.ui.editor-different-copy-selected PASS
+26: CHECK svn.ui.editor-fixture PASS
+26: CHECK svn.ui.editor-file-tabs PASS
+26: CHECK svn.ui.editor-unsaved-buffer PASS
+26: CHECK svn.ui.editor-base PASS
+26: CHECK svn.ui.editor-history PASS
+26: CHECK svn.ui.editor-history-controls PASS
+26: CHECK svn.ui.history-layout-controls PASS
+26: SVN-HISTORY width=663 button=208 contents=206 text=194 Compare With Previous Revision
+26: SVN-HISTORY width=663 button=187 contents=185 text=172 Compare With Working Copy
+26: CHECK svn.ui.history-compare-previous-fits PASS
+26: CHECK svn.ui.history-compare-working-fits PASS
+26: SVN-HISTORY width=496 button=208 contents=206 text=194 Compare With Previous Revision
+26: SVN-HISTORY width=496 button=187 contents=185 text=172 Compare With Working Copy
+26: CHECK svn.ui.history-compare-previous-fits PASS
+26: CHECK svn.ui.history-compare-working-fits PASS
+26: CHECK svn.ui.editor-compare-working-enabled PASS
+26: CHECK svn.ui.editor-revision-to-buffer PASS
+26: CHECK svn.ui.editor-restores-file-history PASS
+26: CHECK svn.ui.editor-revision-change PASS
+26: CHECK svn.ui.editor-empty-fixture PASS
+26: CHECK svn.ui.editor-revision-to-empty-buffer PASS
+26: CHECK svn.ui.editor-non-svn-actions PASS
+26: CHECK svn.ui.editor-reject-stale-base PASS
+26: CHECK svn.ui.delay-file-log-new-editor PASS
+26: CHECK svn.ui.delay-file-log-keeps-only-latest-request PASS
+26: CHECK svn.ui.editor-switch-follow PASS
+26: CHECK svn.ui.editor-untitled-clears-history PASS
+26: CHECK svn.ui.editor-close-untitled-follows-file PASS
+26: CHECK svn.ui.editor-untracked-empty-history PASS
+26: CHECK svn.ui.editor-reopening-history-follows-file PASS
+26: CHECK svn.ui.standalone-editor-file-history PASS
+26: CHECK svn.ui.editor-buffer-preserved PASS
+26: CHECK svn.ui.project-history-fixture PASS
+26: CHECK svn.ui.working-snapshot-rows PASS
+26: CHECK svn.ui.working-open-folder-scope FAIL
+26: CHECK svn.ui.working-open-folder-refresh FAIL
+26: CHECK svn.ui.working-switch-within-copy FAIL
+26: CHECK svn.ui.working-switch-back FAIL
+26: CHECK svn.ui.working-single-click-selects PASS
+26: CHECK svn.ui.working-tree-history-targets-openable-file PASS
+26: CHECK svn.ui.working-base-double-click PASS
+26: CHECK svn.ui.working-added-double-click PASS
+26: CHECK svn.ui.working-deleted-double-click PASS
+26: CHECK svn.ui.working-unversioned-double-click PASS
+26: CHECK svn.ui.delay-working-new-selection PASS
+26: CHECK svn.ui.delay-working-away-back PASS
+26: CHECK svn.ui.delay-explicit-hidden-dock PASS
+26: CHECK svn.ui.delay-explicit-hidden-dock-compares PASS
+26: CHECK svn.ui.project-history-commit PASS
+26: CHECK svn.ui.project-history-scope PASS
+26: CHECK svn.ui.project-history-revision-selection PASS
+26: CHECK svn.ui.project-history-modified PASS
+26: CHECK svn.ui.project-history-added PASS
+26: CHECK svn.ui.project-history-deleted PASS
+26: CHECK svn.ui.project-history-copied PASS
+26: CHECK svn.ui.project-current-clean-disk PASS
+26: CHECK svn.ui.project-current-dirty-fixture PASS
+26: CHECK svn.ui.project-current-dirty-disk PASS
+26: CHECK svn.ui.project-current-buffer-fixture PASS
+26: CHECK svn.ui.project-current-other-active-editor PASS
+26: CHECK This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support propagateSizeHints()
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: This plugin does not support raise()
+26: This plugin does not support grabbing the keyboard
+26: svn.ui.project-current-nonactive-buffer PASS
+26: CHECK svn.ui.project-current-nontext-disk-fixture PASS
+26: CHECK svn.ui.project-current-buffer-before-disk-validation PASS
+26: CHECK svn.ui.project-current-preserves-save-conflict PASS
+26: CHECK svn.ui.project-current-missing-disk-with-buffer-fixture PASS
+26: CHECK svn.ui.project-current-buffer-when-disk-missing PASS
+26: CHECK svn.ui.project-current-restore-disk-fixture PASS
+26: CHECK svn.ui.project-current-added PASS
+26: CHECK svn.ui.project-current-deleted-fixture PASS
+26: CHECK svn.ui.project-current-deleted PASS
+26: CHECK svn.ui.project-current-missing-fixture PASS
+26: CHECK svn.ui.project-current-missing-working-file PASS
+26: CHECK svn.ui.delay-project-snapshot-new-revision PASS
+26: CHECK svn.ui.delay-project-detail-new-revision PASS
+26: CHECK svn.ui.delay-project-current-new-revision PASS
+26: CHECK svn.ui.file-history-deleted-path-is-untracked PASS
+26: CHECK svn.ui.file-history-untracked-has-no-prior-revisions PASS
+26: CHECK svn.ui.delay-file-history-log PASS
+26: CHECK svn.ui.delay-file-snapshot-away PASS
+26: CHECK svn.ui.delay-project-log-away PASS
+26: CHECK svn.ui.delay-project-log-working-copy-switch PASS
+26: CHECK svn.ui.project-current-subdirectory-checkout-fixture PASS
+26: CHECK svn.ui.project-current-subdirectory-checkout-scope PASS
+26: CHECK svn.ui.project-current-subdirectory-checkout PASS
+26: CHECK svn.ui.project-current-missing-checkout-fixture PASS
+26: CHECK svn.ui.project-current-missing-checkout PASS
+26: CHECK svn.ui.compare-menu-fixture PASS
+26: CHECK svn.ui.compare-menu-panels PASS
+26: CHECK svn.ui.compare-menu-project-revision PASS
+26: CHECK svn.ui.project-popup-opens-and-cancels-without-comparing PASS
+26: CHECK svn.ui.project-popup-no-base-is-disabled PASS
+26: CHECK svn.ui.project-popup-compares-base PASS
+26: CHECK svn.ui.project-popup-compares-before-change PASS
+26: CHECK svn.ui.project-popup-compares-disk PASS
+26: CHECK svn.ui.compare-menu-open-editor PASS
+26: CHECK svn.ui.compare-menu-dirty-editor PASS
+26: CHECK svn.ui.project-popup-compares-nonactive-buffer PASS
+26: CHECK svn.ui.file-popup-opens-and-cancels-without-comparing PASS
+26: CHECK svn.ui.file-popup-compares-base PASS
+26: CHECK svn.ui.file-popup-compares-before-change PASS
+26: CHECK svn.ui.file-popup-compares-buffer PASS
+26: CHECK svn.ui.file-popup-stale-root-cannot-open-comparison PASS
+26: CHECK svn.ui.project-popup-reselect-workspace PASS
+26: CHECK svn.ui.project-popup-stale-row-cannot-open-comparison PASS
+26: SVN-WORKBENCH failures=4
+1/2 Test #26: vedit-svn-workbench-selftest .....***Failed   25.03 sec
+99: CHECK vcs.svn.watch.periodic-external-revision PASS Subversion repo @ 3 · 0 changed file(s) -> Subversion repo @ 4 · 0 changed file(s), mtime preserved=1
+99: CHECK vcs.svn.watch.deep-edit PASS svn-poll
+99: CHECK vcs.svn.watch.deep-create-and-delete PASS svn-poll
+99: CHECK vcs.svn.watch.no-paths-after-edits PASS paths=0
+99: CHECK vcs.svn.watch.external-revision PASS Subversion repo @ 4 · 3 changed file(s) -> Subversion repo @ 5 · 2 changed file(s)
+99: CHECK vcs.svn.watch.manual-refresh PASS
+99: CHECK vcs.svn.watch.stops-after-root-switch PASS status-starts=0 after switch
+99: CHECK vcs.svn.watch.slow-poll-started PASS
+99: CHECK vcs.svn.watch.slow-poll-no-overlap PASS status-starts=1 while busy
+99: CHECK vcs.svn.watch.slow-poll-coalesces PASS status-starts=2 after completion
+99: CHECK vcs.svn.watch.info-no-overlap PASS requests=1
+99: CHECK vcs.svn.watch.info-first-failure-retried PASS elapsed=15194 ms, Subversion @ 1 · 0 changed file(s)
+99: CHECK vcs.svn.watch.info-follows-root PASS requests=4, Subversion @ 2 · 0 changed file(s)
+99: CHECK vcs.refresh.fixture PASS /tmp/vedit-workspace-vcs-selftest-MyDNaf/refresh-repo
+99: CHECK vcs.refresh.initial PASS backend=1 files=1
+99: CHECK vcs.refresh.diff-before PASS diff --git a/rtl/a.sv b/rtl/a.sv
+99: index 0fb97fc..8873923 1006
+99: CHECK vcs.refresh.save-written PASS
+99: CHECK vcs.refresh.save-detected PASS refreshes 1 -> 2 (file-saved)
+99: CHECK vcs.refresh.save-state-after PASS diff --git a/rtl/a.sv b/rtl/a.sv
+99: index 0fb97fc..259fdcb 1006
+99: CHECK vcs.refresh.new-file-written PASS
+99: CHECK vcs.refresh.new-file-detected PASS files=2 refreshes=3
+99: CHECK vcs.refresh.activation-detected PASS refreshes 3 -> 4
+99: CHECK vcs.refresh.activation-reason PASS activated
+99: CHECK vcs.refresh.write-requested PASS
+99: CHECK vcs.refresh.write-completed PASS ok
+99: CHECK vcs.refresh.write-detected PASS refreshes 4 -> 5
+99: CHECK vcs.refresh.write-reason PASS write
+99: CHECK vcs.refresh.coalesce-requests PASS requests=5
+99: CHECK vcs.refresh.coalesce-merged PASS merged=4
+99: CHECK vcs.refresh.coalesce-single PASS
+99: CHECK vcs.refresh.coalesce-no-storm PASS 5 triggers -> 1 refresh(es) in 1000 ms
+99: CHECK vcs.git.folder.fixture PASS
+99: CHECK vcs.git.folder.rows FAIL count=4 first=rtl-other/outside.sv  added
+99: CHECK vcs.git.folder.diff PASS
+99: CHECK vcs.git.folder.switch FAIL
+99: This plugin does not support propagateSizeHints()
+99: This plugin does not support propagateSizeHints()
+99: This plugin does not support propagateSizeHints()
+99: This plugin does not support propagateSizeHints()
+99: This plugin does not support propagateSizeHints()
+99: This plugin does not support propagateSizeHints()
+99: CHECK vcs.panel.close-reopen.no-crash PASS 3 show/refresh/close/destroy cycles
+99: CHECK vcs.panel.close-reopen.pending-job PASS destroyed with a status job pending
+99: CHECK vcs.i18n.zh-cn-catalogue SKIP the built vedit_zh_CN.qm was not found next to the lane binary
+99: CHECK vcs.i18n.action-bar SKIP no compiled catalogue
+99: CHECK vcs.i18n.confirmations SKIP no compiled catalogue
+99: CHECK vcs.i18n.states SKIP no compiled catalogue
+99: CHECK vcs.i18n.ops SKIP no compiled catalogue
+99: CHECK vcs.i18n.history SKIP no compiled catalogue
+99: CHECK vcs.i18n.credentials SKIP no compiled catalogue
+99: CHECK vcs.i18n.workspace SKIP no compiled catalogue
+99: CHECK vcs.i18n.source-literals SKIP no compiled catalogue
+99: CHECK vcs.i18n.change-row-chinese SKIP no compiled catalogue
+99: CHECK vcs.i18n.svn SKIP no compiled catalogue
+99: CHECK vcs.i18n.svn-button-labels SKIP no compiled catalogue
+99: WORKSPACE-VCS-SELFTEST ok=0 checks=715 failures=2
+2/2 Test #99: vedit-workspace-vcs-selftest .....***Failed   73.67 sec
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =  73.69 sec
+
+The following tests FAILED:
+	 26 - vedit-svn-workbench-selftest (Failed)
+	 99 - vedit-workspace-vcs-selftest (Failed)
+Errors while running CTest
+Output from these tests are in: /vedit-build/target/vcs-folder-product/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

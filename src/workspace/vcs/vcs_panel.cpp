@@ -991,12 +991,16 @@ void VcsPanel::setSource(std::unique_ptr<VcsSource> source)
     refresh();
 }
 
-void VcsPanel::setRoot(const std::string &root)
+void VcsPanel::setRoot(const std::string &root, std::string statusRoot)
 {
-    if (root_ == root) {
+    if (statusRoot.empty()) {
+        statusRoot = root;
+    }
+    if (root_ == root && statusRoot_ == statusRoot) {
         return;
     }
     root_ = root;
+    statusRoot_ = std::move(statusRoot);
     ++rootEpoch_;
     ++svnSelectionEpoch_;
     externalSelection_ = {};
@@ -1078,7 +1082,7 @@ void VcsPanel::refreshWithReason(const QString &reason)
     if (benchmark) {
         qInfo("VCS-STATUS phase=start reason=%s", qPrintable(reason));
     }
-    source_->requestStatus(root_, [panel = QPointer(this), epoch, reason, benchmark](Status status) {
+    source_->requestStatus(statusRoot_, [panel = QPointer(this), epoch, reason, benchmark](Status status) {
         if (!panel) {
             return;
         }
@@ -1112,7 +1116,7 @@ void VcsPanel::applyStatus(Status status)
     loading_->setVisible(false);
     const bool svn = status.backend == Backend::Subversion;
     if (svn) {
-        // SVN status covers the whole working copy without consuming any watches.
+        // SVN polling tracks the open directory without consuming file watches.
         delete std::exchange(watcher_, nullptr);
     }
     if (status.error) {
@@ -1460,8 +1464,19 @@ void VcsPanel::watchGitPaths(const Status &status)
             scheduleRefresh(QStringLiteral("filesystem"));
         });
     }
-    const QDir root(QString::fromStdString(root_));
-    QSet<QString> wanted{root.absolutePath()};
+    const QDir folder(QString::fromStdString(statusRoot_));
+    QDir ancestor = folder;
+    QDir repository = folder;
+    for (int depth = 0; depth < 64; ++depth) {
+        if (ancestor.exists(QStringLiteral(".git"))) {
+            repository = ancestor;
+            break;
+        }
+        if (!ancestor.cdUp()) {
+            break;
+        }
+    }
+    QSet<QString> wanted{folder.absolutePath()};
     int considered = 0;
     for (const Change &change : status.changes) {
         // Bounded watch count: a status with thousands of files must not exhaust
@@ -1469,7 +1484,7 @@ void VcsPanel::watchGitPaths(const Status &status)
         if (++considered > 200) {
             break;
         }
-        const QFileInfo info(root.filePath(QString::fromStdString(change.path)));
+        const QFileInfo info(repository.filePath(QString::fromStdString(change.path)));
         if (info.exists()) {
             wanted << info.absoluteFilePath();
         }
