@@ -102,6 +102,14 @@
         <translation>双击转到顶层定义</translation>
     </message>
     <message>
+        <source>Exact instance data is unavailable. Showing the module definition hierarchy.</source>
+        <translation>无法获取精确的例化数据，当前显示模块定义层级。</translation>
+    </message>
+    <message>
+        <source>No elaborated top belongs to the module catalog.</source>
+        <translation>模块索引中没有展开后的顶层模块。</translation>
+    </message>
+    <message>
         <source>Module tree ready — double-click to open an instantiation or a top-level definition.</source>
         <translation>模块树已就绪。双击打开例化位置或顶层定义。</translation>
     </message>
