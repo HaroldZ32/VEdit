@@ -110,7 +110,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use crate::catalog_instances::{self, ElaboratedModuleTree};
+use crate::catalog_instances::{self, BodyPresentation, ElaboratedModuleTree};
 use crate::hierarchy::{
     join_path, node_kind, project_root, run_ast_json_cancellable, scope_instances, symbol_position,
     Bodies,
@@ -1143,10 +1143,7 @@ fn parse_catalog_value(
         if name.is_empty() {
             continue;
         }
-        let definition = body
-            .get("definition")
-            .and_then(Value::as_str)
-            .and_then(definition_address);
+        let definition = body_definition_address(body);
         let (file, line, column) = symbol_position(body).unwrap_or_default();
         if file_set_applies && !file_order.contains(&file) {
             outside_body_files.entry(name.to_string()).or_insert(file);
@@ -1195,6 +1192,7 @@ fn parse_catalog_value(
     // ONE byte->character conversion for the whole catalog (see `Columns`): the
     // tool reports UTF-8 byte columns, the editor counts UTF-16 units.
     let mut columns = Columns::new();
+    let mut display_definitions = HashMap::new();
     for name in &names {
         let declared = declarations.get(name).map_or(&[][..], Vec::as_slice);
         let candidates = body_groups.get(name).map_or(&[][..], Vec::as_slice);
@@ -1247,6 +1245,26 @@ fn parse_catalog_value(
             (None, Some(selected)) => catalog_position(selected.body, &mut columns),
             (None, None) => continue,
         };
+        if capture_elaboration {
+            let adopted = match (winner, selected) {
+                (Some(winner), _) => {
+                    let unique_source = !declared.iter().any(|candidate| {
+                        let other = candidate.info;
+                        other.addr != winner.info.addr
+                            && matches_source(other.source(), winner.info.source())
+                    });
+                    Some(DisplayDefinition::Declared {
+                        definition: winner.info,
+                        unique_source,
+                    })
+                }
+                (None, Some(selected)) => Some(DisplayDefinition::Inferred(selected.body)),
+                (None, None) => None,
+            };
+            if let Some(adopted) = adopted {
+                display_definitions.insert(name.as_str(), adopted);
+            }
+        }
         let port_members: Vec<&Value> = match selected {
             Some(candidate) => body_members(candidate.body),
             None => Vec::new(),
@@ -1380,8 +1398,20 @@ fn parse_catalog_value(
     parsed.shadowed_files = shadowed_files;
     parsed.shadowed_warning = shadowed_warning;
     if capture_elaboration {
-        parsed.elaborated = catalog_instances::build(&roots, &bodies, &mut columns, |body| {
-            is_module_definition(body, &definitions)
+        parsed.elaborated = catalog_instances::build(&roots, &bodies, &mut columns, |body, module| {
+            if !is_module_definition(body, &definitions) {
+                return BodyPresentation::Ignore;
+            }
+            if display_definitions
+                .get(module)
+                .is_some_and(|adopted| adopted.matches(body))
+            {
+                BodyPresentation::Expand
+            } else {
+                // The row's source site belongs to the already-approved parent
+                // body. Only its descendants depend on this body being adopted.
+                BodyPresentation::Site
+            }
         });
     }
     Ok(parsed)
@@ -1407,6 +1437,64 @@ struct DefinitionInfo {
     /// A caller with NO file set cannot decide, so every declaration counts as
     /// inside there and the old collect-everything behaviour is preserved.
     in_file_set: bool,
+}
+
+impl DefinitionInfo {
+    fn source(&self) -> (&Path, u32, u32) {
+        (&self.file, self.line, self.column)
+    }
+}
+
+enum DisplayDefinition<'a> {
+    Declared {
+        definition: &'a DefinitionInfo,
+        unique_source: bool,
+    },
+    Inferred(&'a Value),
+}
+
+impl DisplayDefinition<'_> {
+    fn matches(&self, body: &Value) -> bool {
+        let address = body_definition_address(body);
+        match self {
+            Self::Declared {
+                definition,
+                unique_source,
+            } => {
+                // The declaration address distinguishes duplicate bodies even
+                // when the same header was included from two compilation units.
+                address.map_or_else(
+                    || {
+                        *unique_source && symbol_position(body).is_some_and(|(file, line, column)| {
+                            matches_source((&file, line, column), definition.source())
+                        })
+                    },
+                    |address| address == definition.addr,
+                )
+            }
+            Self::Inferred(adopted) => {
+                if std::ptr::eq(*adopted, body) {
+                    return true;
+                }
+                let adopted_address = body_definition_address(adopted);
+                if address.is_some() && adopted_address.is_some() && address != adopted_address {
+                    return false;
+                }
+                symbol_position(adopted)
+                    .zip(symbol_position(body))
+                    .is_some_and(|(first, second)| {
+                        matches_source((&first.0, first.1, first.2), (&second.0, second.1, second.2))
+                    })
+            }
+        }
+    }
+}
+
+fn matches_source(first: (&Path, u32, u32), second: (&Path, u32, u32)) -> bool {
+    !first.0.as_os_str().is_empty()
+        && !second.0.as_os_str().is_empty()
+        && (first.1, first.2) == (second.1, second.2)
+        && (first.0 == second.0 || real_path(first.0) == real_path(second.0))
 }
 
 /// The declaration of every `Definition` node, keyed by AST address.
@@ -1473,13 +1561,16 @@ fn definition_address(reference: &str) -> Option<u64> {
     reference.split_whitespace().next()?.parse::<u64>().ok()
 }
 
+fn body_definition_address(body: &Value) -> Option<u64> {
+    body.get("definition")
+        .and_then(Value::as_str)
+        .and_then(definition_address)
+}
+
 /// Whether one `InstanceBody` declares a module (as opposed to an interface,
 /// package or program).
 fn is_module_definition(body: &Value, definitions: &HashMap<u64, DefinitionInfo>) -> bool {
-    let Some(reference) = body.get("definition").and_then(Value::as_str) else {
-        return true;
-    };
-    let Some(address) = definition_address(reference) else {
+    let Some(address) = body_definition_address(body) else {
         return true;
     };
     match definitions.get(&address) {

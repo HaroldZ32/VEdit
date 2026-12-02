@@ -26,11 +26,18 @@ pub struct ElaboratedModule {
     pub depth_limited: bool,
 }
 
+#[derive(PartialEq, Eq)]
+pub(crate) enum BodyPresentation {
+    Ignore,
+    Site,
+    Expand,
+}
+
 pub(crate) fn build<'ast>(
     roots: &[&'ast Value],
     bodies: &Bodies<'ast>,
     columns: &mut Columns,
-    is_module: impl Fn(&Value) -> bool,
+    presentation: impl Fn(&Value, &str) -> BodyPresentation,
 ) -> Option<ElaboratedModuleTree> {
     let mut state = Walk {
         tree: ElaboratedModuleTree {
@@ -39,7 +46,7 @@ pub(crate) fn build<'ast>(
         },
         bodies,
         columns,
-        is_module,
+        presentation,
     };
     let mut roots = roots.to_vec();
     roots.sort_by_key(|root| field(root, "name"));
@@ -56,10 +63,10 @@ struct Walk<'input, 'ast, F> {
     tree: ElaboratedModuleTree,
     bodies: &'input Bodies<'ast>,
     columns: &'input mut Columns,
-    is_module: F,
+    presentation: F,
 }
 
-impl<'ast, F: Fn(&Value) -> bool> Walk<'_, 'ast, F> {
+impl<'ast, F: Fn(&Value, &str) -> BodyPresentation> Walk<'_, 'ast, F> {
     fn instance(
         &mut self,
         instance: &'ast Value,
@@ -68,7 +75,9 @@ impl<'ast, F: Fn(&Value) -> bool> Walk<'_, 'ast, F> {
         name: &str,
     ) -> Option<()> {
         let body = self.bodies.of(instance)?;
-        if !(self.is_module)(body) {
+        let module = field(body, "name")?;
+        let presentation = (self.presentation)(body, module);
+        if presentation == BodyPresentation::Ignore {
             return Some(());
         }
         if depth > MAX_DEPTH {
@@ -92,7 +101,7 @@ impl<'ast, F: Fn(&Value) -> bool> Walk<'_, 'ast, F> {
             parent,
             name: name.to_owned(),
             source: ModuleInstance {
-                module: field(body, "name")?.to_owned(),
+                module: module.to_owned(),
                 path,
                 file,
                 line,
@@ -100,7 +109,12 @@ impl<'ast, F: Fn(&Value) -> bool> Walk<'_, 'ast, F> {
             },
             depth_limited: false,
         });
-        self.scope(members(body), self.tree.rows.len(), depth + 1, "")
+        match presentation {
+            BodyPresentation::Expand => {
+                self.scope(members(body), self.tree.rows.len(), depth + 1, "")
+            }
+            BodyPresentation::Ignore | BodyPresentation::Site => Some(()),
+        }
     }
 
     fn scope(
