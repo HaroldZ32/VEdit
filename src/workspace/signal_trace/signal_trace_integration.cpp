@@ -31,7 +31,7 @@
 
 namespace vedit::workspace {
 namespace {
-constexpr int kFileLimit = 2000;
+constexpr qsizetype kWatchLimit = 4000;
 constexpr auto kSlangProperty = "vedit.diagnostics.toolchainSlang";
 
 struct Command {
@@ -91,8 +91,9 @@ public:
         pollTimer_.setInterval(35);
         connect(&pollTimer_, &QTimer::timeout, this, [this]() { poll(); });
         connect(&model_, &project::ProjectModel::stateChanged, this, [this]() { invalidate(); updateGate(); });
-        connect(&watcher_, &QFileSystemWatcher::fileChanged, this, [this]() { invalidate(); });
-        connect(&watcher_, &QFileSystemWatcher::directoryChanged, this, [this]() { invalidate(); });
+        connect(&shell_, &vedit::app::ApplicationShell::projectRootChanged, this, &TraceLane::dismissResults);
+        connect(&watcher_, &QFileSystemWatcher::fileChanged, this, &TraceLane::invalidate);
+        connect(&watcher_, &QFileSystemWatcher::directoryChanged, this, &TraceLane::invalidate);
         updateGate();
     }
 
@@ -135,9 +136,6 @@ private:
         if (shell_.property(kSlangProperty).toString().isEmpty()) {
             return QCoreApplication::translate("VEdit", "Signal tracing requires the slang compiler. Check Preferences → Tools.");
         }
-        if (model_.files().size() > kFileLimit) {
-            return QCoreApplication::translate("VEdit", "Signal tracing supports up to %1 project files.").arg(kFileLimit);
-        }
         const QString path = editor != nullptr ? editor->document()->url().toLocalFile() : QString();
         const auto *language = project::LanguageRegistry::instance().languageFor(path);
         if (language == nullptr || language->id != QStringLiteral("systemverilog")) {
@@ -171,19 +169,24 @@ private:
         if (!directories.isEmpty()) {
             watcher_.removePaths(directories);
         }
-        if (dialog_) {
-            dialog_->close();
-        }
         if (pending_) {
             pending_ = false;
             status(QCoreApplication::translate("VEdit", "Project inputs changed. Run the trace again."));
         }
     }
 
+    void dismissResults()
+    {
+        if (auto *dialog = dialog_.data()) {
+            dialog_.clear();
+            dialog->close();
+        }
+    }
+
     void request(Command command);
     void poll();
     void present(const QJsonObject &answer);
-    void status(const QString &message) { shell_.statusBar()->showMessage(message, 6000); }
+    void status(const QString &message, int timeout = 6000) { shell_.statusBar()->showMessage(message, timeout); }
 
     vedit::app::ApplicationShell &shell_;
     project::ProjectModel &model_;
@@ -226,6 +229,7 @@ void TraceLane::request(Command command)
         status(QCoreApplication::translate("VEdit", "Place the cursor on a signal identifier."));
         return;
     }
+    dismissResults();
     while (start > 0 && identifier(line[start - 1])) {
         --start;
     }
@@ -262,10 +266,16 @@ void TraceLane::request(Command command)
         options.top = top.isEmpty() ? nullptr : top.constData();
         options.include_dirs = includes.list();
         options.defines = defines.list();
-        options.max_files = kFileLimit;
         auto watched = inputs + model_.filelists() + model_.includeDirs() + libFileList + libDirList;
+        watched.append(file_);
         watched.removeDuplicates();
-        cacheable_ = watched.isEmpty() || watcher_.addPaths(watched).isEmpty();
+        cacheable_ = watched.size() <= kWatchLimit;
+        if (cacheable_) {
+            cacheable_ = watcher_.addPaths(watched).isEmpty();
+        } else {
+            // The request still runs, but incomplete watches cannot justify reuse.
+            watcher_.addPath(file_);
+        }
         const auto list = source.list();
         const auto libFilesView = libFiles.list();
         const auto libDirsView = libDirs.list();
@@ -277,7 +287,7 @@ void TraceLane::request(Command command)
             VdError error{};
             vd_service_error(service_, &error);
             invalidate();
-            status(QCoreApplication::translate("VEdit", "Could not start signal tracing. %1").arg(QString::fromUtf8(error.message)));
+            status(QCoreApplication::translate("VEdit", "Could not start signal tracing. %1").arg(QString::fromUtf8(error.message)), 0);
             return;
         }
     }
@@ -285,13 +295,16 @@ void TraceLane::request(Command command)
     pending_ = true;
     poll();
     if (pending_) {
-        status(QCoreApplication::translate("VEdit", "Analyzing project signals with slang…"));
+        status(QCoreApplication::translate("VEdit", "Analyzing project signals with slang…"), 0);
         pollTimer_.start();
     }
 }
 
 void TraceLane::poll()
 {
+    if (!pending_) {
+        return;
+    }
     const QByteArray file = file_.toUtf8();
     char *json = nullptr;
     const int result = vd_hier_trace_poll(service_, job_, file.constData(),
@@ -305,14 +318,14 @@ void TraceLane::poll()
         VdError error{};
         vd_service_error(service_, &error);
         invalidate();
-        status(QCoreApplication::translate("VEdit", "Signal tracing failed. %1").arg(QString::fromUtf8(error.message)));
+        status(QCoreApplication::translate("VEdit", "Signal tracing failed. %1").arg(QString::fromUtf8(error.message)), 0);
         return;
     }
     const auto answer = QJsonDocument::fromJson(QByteArray(json)).object();
     vd_string_free(json);
-    if (answer.contains(QStringLiteral("dependencies"))) {
+    if (cacheable_ && answer.contains(QStringLiteral("dependencies"))) {
         const auto dependencies = answer.value(QStringLiteral("dependencies")).toArray();
-        if (dependencies.isEmpty() || dependencies.size() > 4000) {
+        if (dependencies.isEmpty() || dependencies.size() > kWatchLimit) {
             cacheable_ = false;
         } else {
             QStringList additional;
@@ -325,7 +338,8 @@ void TraceLane::poll()
                 }
             }
             additional.removeDuplicates();
-            if (!additional.isEmpty() && !watcher_.addPaths(additional).isEmpty()) {
+            if (currentFiles.size() + watcher_.directories().size() + additional.size() > kWatchLimit
+                || (!additional.isEmpty() && !watcher_.addPaths(additional).isEmpty())) {
                 cacheable_ = false;
             }
         }
@@ -344,9 +358,6 @@ void TraceLane::poll()
 
 void TraceLane::present(const QJsonObject &answer)
 {
-    if (dialog_) {
-        dialog_->close();
-    }
     using namespace signal_trace;
     const auto roots = answer.value(QStringLiteral("roots")).toArray();
     const auto children = roots.isEmpty() ? QJsonArray{} : roots.at(0).toObject()

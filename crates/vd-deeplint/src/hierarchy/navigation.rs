@@ -1,6 +1,6 @@
 use super::{
-    collect_assignments, endpoint, expr_position, node_kind, EndpointKind, HierarchyReport,
-    SignalInfo,
+    build_design, collect_assignments, endpoint, expr_position, node_kind, Design, EndpointKind,
+    HierarchyReport, SignalInfo,
 };
 use crate::{tool_paths::Columns, LintFailure};
 use serde_json::{json, Value};
@@ -10,9 +10,42 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 mod ast;
+mod dependencies;
 mod trace;
+#[cfg(test)]
 pub(super) use ast::read_ast;
+pub(super) use dependencies::read_dependencies;
 pub use trace::TraceIndex;
+
+pub(super) fn read_design(
+    path: &Path,
+    root: &Path,
+    cancel: &AtomicBool,
+) -> Result<Design, LintFailure> {
+    let budget = || GraphBudget::new(cancel);
+    match ast::read_ast(path, root, cancel) {
+        Ok(document) => build_design(&document, Some(&budget())),
+        Err(LintFailure::AstJsonNestedTooDeep { .. }) => std::thread::scope(|scope| {
+            // The parser, graph walk and drop of the projected JSON all recurse.
+            // Keep them together on the larger stack used for deep ASTs.
+            std::thread::Builder::new()
+                .name("vd-trace-walk".to_owned())
+                .stack_size(crate::ast_prune::WALK_STACK_BYTES)
+                .spawn_scoped(scope, || {
+                    let document = ast::read_deep_ast(path, root, cancel)?;
+                    build_design(&document, Some(&budget()))
+                })
+                .map_err(|error| LintFailure::Io {
+                    message: format!("starting the signal trace walk failed: {error}"),
+                })?
+                .join()
+                .map_err(|_| LintFailure::Io {
+                    message: "the signal trace walk panicked; its result was discarded".to_owned(),
+                })?
+        }),
+        Err(failure) => Err(failure),
+    }
+}
 
 const GRAPH_BUDGET: usize = 256 * 1024 * 1024;
 

@@ -230,10 +230,6 @@
         <translation>信号追踪需要 slang 编译器。请检查“首选项 → 工具”。</translation>
     </message>
     <message>
-        <source>Signal tracing supports up to %1 project files.</source>
-        <translation>信号追踪最多支持 %1 个工程文件。</translation>
-    </message>
-    <message>
         <source>Open a Verilog or SystemVerilog file to trace signals.</source>
         <translation>请打开 Verilog 或 SystemVerilog 文件以追踪信号。</translation>
     </message>

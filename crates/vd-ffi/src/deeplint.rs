@@ -1432,13 +1432,6 @@ unsafe fn start_hierarchy(
             }
         }
     }
-    if root.is_some() && file_set.len() > 2000 {
-        state.record_error(VdError::new(
-            VD_ERR_INVALID_ARGUMENT,
-            "signal tracing supports up to 2000 source files",
-        ));
-        return 0;
-    }
     let id = FIRST_HIER_ID + NEXT_HIERARCHY.fetch_add(1, Ordering::Relaxed);
     if let Some(root) = root {
         let result = trace_jobs::get_or_start().map(|runner| {
