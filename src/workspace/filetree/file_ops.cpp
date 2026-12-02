@@ -133,6 +133,32 @@ FileOpResult createDirectory(const QString &directory, const QString &name)
     return FileOpResult::success(path);
 }
 
+FileOpResult copyFile(const QString &source, const QString &directory)
+{
+    const QFileInfo info(source);
+    if (!info.isAbsolute() || !info.isFile()) {
+        return FileOpResult::failure(source, QCoreApplication::translate("VEdit", "The copied file is no longer available."));
+    }
+    if (!QFileInfo(directory).isDir()) {
+        return FileOpResult::failure(directory, QCoreApplication::translate("VEdit", "Choose a folder to paste the file into."));
+    }
+
+    const QString target = QDir(directory).filePath(info.fileName());
+    const QFileInfo destination(target);
+    if (destination.exists() || destination.isSymLink()) {
+        return FileOpResult::failure(
+            target, QCoreApplication::translate("VEdit", "A file or folder named %1 already exists").arg(describeTarget(info.fileName())));
+    }
+
+    QFile file(source);
+    if (!file.copy(target)) {
+        return FileOpResult::failure(
+            target, QCoreApplication::translate("VEdit", "Could not copy file %1").arg(describeTarget(info.fileName())),
+            file.errorString());
+    }
+    return FileOpResult::success(target);
+}
+
 FileOpResult renameEntry(const QString &path, const QString &newName)
 {
     QString invalid;

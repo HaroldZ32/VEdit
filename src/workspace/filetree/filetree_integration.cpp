@@ -10,7 +10,9 @@
 #include "file_compare.h"
 #include "panel_registry.h"
 
+#include <QAction>
 #include <QDebug>
+#include <QMenu>
 #include <QVariantMap>
 
 #include <memory>
@@ -81,7 +83,24 @@ void installFileTree(vedit::app::ApplicationShell &shell, const IntegrationOptio
     const auto factory = [&shell, contextMenu = std::move(contextMenu)]() {
         QWidget *panel = makeFileTreePanel(shell.projectRoot());
         if (auto *tree = qobject_cast<FileTreeWidget *>(panel)) {
-            tree->setContextMenuExtension(contextMenu);
+            tree->setContextMenuExtension([&shell, contextMenu](QMenu &menu, const QString &path,
+                                                                std::function<bool()> stillCurrent) {
+                menu.addAction(QCoreApplication::translate("VEdit", "Select for Compare"), &shell,
+                               [&shell, path, stillCurrent] {
+                    if (stillCurrent()) {
+                        shell.selectFileForCompare(path);
+                    }
+                });
+                menu.addAction(QCoreApplication::translate("VEdit", "Compare with Selected"), &shell,
+                               [&shell, path, stillCurrent] {
+                    if (stillCurrent()) {
+                        shell.compareWithSelected(path);
+                    }
+                })->setEnabled(shell.canCompareWithSelected(path));
+                if (contextMenu) {
+                    contextMenu(menu, path, std::move(stillCurrent));
+                }
+            });
             QObject::connect(tree, &FileTreeWidget::openFileRequested, &shell,
                              [&shell](const QString &path) { openFileInEditor(shell, path); });
             QObject::connect(tree, &FileTreeWidget::compareFileRequested, &shell,

@@ -106,7 +106,10 @@ private:
     void reportFailure(const QString &error, const QString &detail);
     void refreshAfterOperation(const QString &directory, const QString &selectPath);
     QString targetDirectory() const;
+    QString directoryForIndex(const QModelIndex &index) const;
     QString targetEntryPath() const;
+    void copyFileToClipboard(const QModelIndex &index);
+    void pasteFileFromClipboard(const QString &directory);
 
     void onOpenFolder();
     void onNewFile();

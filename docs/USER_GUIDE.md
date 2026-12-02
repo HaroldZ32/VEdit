@@ -69,7 +69,9 @@ VEdit 是面向 Verilog / SystemVerilog 的桌面编辑器。可以直接打开�
 
 - `File → Open…`（`Ctrl+O`）打开一个文件。文件对话框的过滤器分三组：`Verilog/SystemVerilog (*.v *.sv *.svh *.vh)`、`Filelists (*.f *.F)`、`All Files (*)`。过滤器只列 `*.f` / `*.F`；`.flist` 长拼写不在过滤器里，可通过 `All Files (*)` 当作普通文本文件打开，但**不会**按 filelist 导入。
 - 也可以在启动时把文件路径作为参数：`./VEdit-<版本>-x86_64.AppImage path/to/top.sv`；给多个文件时，每个文件各占一个分屏。
-- 从 `Files` 树双击文件，或从 `Project` 面板双击文件，也会打开它。
+- 从 `Files` 树双击文件，或从 `Project` 面板的 `Files` 标签双击文件，也会打开它。
+- 在 `Files` 树中用右键菜单或 `Ctrl+C` / `Ctrl+V` 复制和粘贴文件。在文件夹上粘贴会复制到该文件夹，在文件上粘贴会复制到它所在的目录，在空白处粘贴会复制到工程根。同名目标会保留原内容。
+- 在 `Files` 树或文件标签的右键菜单中，`Copy Relative Path` 从工程根计算路径。`Select for Compare` 选中第一个文件，再从任一入口对另一个文件使用 `Compare with Selected`。
 
 打开普通源文件**不会**自动切换工程，只是把文件加进当前窗口。
 
@@ -104,18 +106,17 @@ VEdit 是面向 Verilog / SystemVerilog 的桌面编辑器。可以直接打开�
 
 ### 2.4 工程面板
 
-`Project` 面板从上到下是：
+`Project` 面板顶部保留工程摘要、`Refresh` 和 `Import Filelist…`。使用标签切换面板内容。
 
-- 摘要行与按钮：`Refresh`、`Import Filelist…`、`Remove Selected Filelist`、`Edit Variables…`；
-- `Filelists`：已导入的 filelist，双击打开；
-- `Files`：展开出的源文件，双击打开；
-- `Include dirs (-I)` 与 `Defines (-D)`：本工程添加的包含目录与宏，以及展开后生效的条目；
-- `Variables`：工程变量表；
-- `Diagnostics`：filelist 解析诊断（缺失的 `+incdir+`、未知指令、嵌套问题等）。这些都显示在面板里，不弹模态框。
+- `Filelists` 列出已导入的清单。双击打开清单，或选择它并使用 `Remove Selected Filelist` 将它移出工程。
+- `Files` 列出展开后的源文件。双击打开文件。
+- `Libraries` 列出 `-v` 库文件与 `-y` 库目录。
+- `Options` 显示工程的包含目录、宏和变量。用 `Edit Variables…` 编辑变量表。
+- `Diagnostics` 显示 filelist 解析诊断，例如缺失的 `+incdir+` 目录、未知指令和嵌套问题。
 
 没有工程时，面板显示一行提示；这不是错误。
 
-在 `Defines (-D)` 下点 `Add Define…`，输入 `NAME` 或 `NAME=VALUE`。用相同名称提交不同值会更新原有条目，改动按工程保存。导入 filelist 后，工程展开同名宏时依次取 `Project` 面板、`vedit.toml` 的 `[project] defines`、filelist、`Preferences → Tools` 中的第一个定义。选中本工程添加的宏并点 `Remove`，就会恢复下一来源的值。比如 filelist 定义了 `WIDTH=2`，在面板添加 `WIDTH=4` 后工程展开值变成 `4`，移除后恢复 `2`。改动会触发 slang 重新分析当前文件，原生 slang 配置的同名宏见第 10 节。
+在 `Options` 标签的 `Defines (-D)` 下点 `Add Define…`，输入 `NAME` 或 `NAME=VALUE`。用相同名称提交不同值会更新原有条目，改动按工程保存。导入 filelist 后，工程展开同名宏时依次取 `Project` 面板、`vedit.toml` 的 `[project] defines`、filelist、`Preferences → Tools` 中的第一个定义。选中本工程添加的宏并点 `Remove`，就会恢复下一来源的值。比如 filelist 定义了 `WIDTH=2`，在面板添加 `WIDTH=4` 后工程展开值变成 `4`，移除后恢复 `2`。改动会触发 slang 重新分析当前文件，原生 slang 配置的同名宏见第 10 节。
 
 ### 2.5 filelist 里的变量与转义
 
@@ -291,9 +292,10 @@ auto_discover = true
 
 - 打开：`View → Toggle Module Tree Panel`（右侧）。
 - **根节点**：顶部 `Top module` 下拉显式选择一个顶层模块时，树根就是该 top 的子树；`Auto`（空）时根节点 = 从未被任何模块例化的模块（顶层模块），可以有一个或多个。全部模块都被例化过时，面板会明确说「没有顶层模块」。顶层选择按工程根持久化，并影响 lint 的 top scope；无效的 top 会回退 `Auto` 并在汇总行说明。
-- 同一个模块被两个父模块例化时，它在**两个父下各出现一行**（靠缩进区分实例路径）。
-- 列：`Module` / `Instantiations` / `Definition`。`Instantiations` 是该父下这一模块的例化次数，`Definition` 是定义位置（`文件:行:列`）。
-- **双击模块行**打开它的定义文件，并把光标定位到模块声明处。
+- 每个实例都有一行。同一父实例下同类型的兄弟实例也分别显示，例如 `left_instance` 和 `right_instance` 都可以展开到各自的子树。
+- `Module` 显示模块定义名，`Instance` 显示实例名，`Instantiation Site` 显示例化位置（`文件:行:列`）。顶层只有定义位置时，第三列标记 `Top-level definition`。
+- 双击实例行跳到例化位置，双击仅有定义的顶层行跳到模块声明。编辑器会突出目标标识符，只有行号时会高亮目标行。
+- 右键菜单可转到例化位置（`Go to Instantiation`）或模块定义（`Go to Definition`），也可复制完整实例路径（`Copy Instance Path`）和例化源文件相对于工程根的路径（`Copy Relative File Path`）。顶层定义行仅启用定义跳转。
 - 工具栏：`Refresh`（对整个工程重新跑一次模块目录；需要已导入 filelist）、`Filter modules…`（不区分大小写，匹配任一列；匹配行的父行始终保留可见）。
 - 底部汇总行给出 `slang`、模块数、顶层数、本次目录耗时与峰值内存；有告警时在同一行末尾追加警告。
 - 空状态只显示一行原因（没有工程、还没跑过目录、`slang` 没报出模块、没有顶层模块等），不会把每个文件渲染成错误。
@@ -687,8 +689,10 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 
 `Appearance` 页：
 
-- **Font size**：界面字号，**立即生效**；选 `Follow the system` 表示不保存任何值。编辑器自身的字体由编辑器组件管理，不在这里改。
-- **Interface scale**：`100 %` / `125 %` / `150 %` / `200 %`。Qt 只在程序启动时读一次缩放，所以**下次启动**才生效，页面会提示重启；选 `100 %` 表示不覆盖系统缩放。
+- **Interface → Font size**：立即调整界面字号。选 `Follow the system` 恢复系统字号。
+- **Interface → Interface scale**：可选 `100 %`、`125 %`、`150 %` 或 `200 %`，下次启动生效。选 `100 %` 保留系统缩放。
+- **Code editor → Font family / Size (pt)**：从可用的等宽字体中选择字体，字号范围为 6–72 磅。两项均可独立选 `Editor default`。已打开的编辑器和比较页会立即预览，之后打开的视图也使用当前设置。点 `Apply` 或 `OK` 保存，重启后继续使用。点 `Cancel` 恢复上次应用的设置。
+- 代码编辑器继续使用 CJK 字体回退。等宽字体保持 ASCII 代码列对齐。混合中英文时，CJK 字符的宽度取决于回退字体，可能与两个 ASCII 字符的宽度不同。比较页两侧使用相同的字体设置。
 
 ### 8.7 Lint
 

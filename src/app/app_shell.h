@@ -143,6 +143,10 @@ public:
     QString projectRoot() const;
     void setProjectRoot(const QString &root);
 
+    void selectFileForCompare(const QString &path, QWidget *editor = nullptr);
+    bool canCompareWithSelected(const QString &path) const;
+    void compareWithSelected(const QString &path, QWidget *editor = nullptr);
+
     // Test seam (same pattern as setOpenFileDialogProvider): answers the folder
     // question programmatically, so the headless probe exercises the real
     // File -> Open Folder command without a modal dialog. Clearing it restores
@@ -391,6 +395,8 @@ private:
     QLabel *statusLayout_ = nullptr;
     QPointer<QWidget> activeEditorView_;
     QString activeEditorPath_;
+    QString compareSourcePath_;
+    QPointer<QWidget> compareSourceEditor_;
     // T12: "● 未保存的更改" — the explicit, always-visible unsaved indicator
     // (AC-8.1); hidden while the active document is clean (AC-8.2).
     QLabel *statusDirty_ = nullptr;

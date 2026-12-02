@@ -22,12 +22,104 @@
 <context>
     <name>VEdit</name>
     <message>
+        <source>Copy Relative Path</source>
+        <translation>复制相对路径</translation>
+    </message>
+    <message>
+        <source>Select for Compare</source>
+        <translation>选择以进行比较</translation>
+    </message>
+    <message>
+        <source>Compare with Selected</source>
+        <translation>与所选文件比较</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>复制</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>粘贴</translation>
+    </message>
+    <message>
+        <source>The copied file is no longer available.</source>
+        <translation>复制的文件已不可用。</translation>
+    </message>
+    <message>
+        <source>Choose a folder to paste the file into.</source>
+        <translation>请选择要粘贴到的文件夹。</translation>
+    </message>
+    <message>
+        <source>Could not copy file %1</source>
+        <translation>无法复制文件 %1</translation>
+    </message>
+    <message>
+        <source>Copied &apos;%1&apos;</source>
+        <translation>已复制「%1」</translation>
+    </message>
+    <message>
+        <source>Selected for comparison: %1</source>
+        <translation>已选为比较对象：%1</translation>
+    </message>
+    <message>
+        <source>Filelists</source>
+        <translation>文件列表</translation>
+    </message>
+    <message>
+        <source>Libraries</source>
+        <translation>库</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>选项</translation>
+    </message>
+    <message>
         <source>Recent Searches</source>
         <translation>最近搜索</translation>
     </message>
     <message>
         <source>No Recent Searches</source>
         <translation>暂无最近搜索</translation>
+    </message>
+    <message>
+        <source>Instance</source>
+        <translation>例化名</translation>
+    </message>
+    <message>
+        <source>Instantiation Site</source>
+        <translation>例化位置</translation>
+    </message>
+    <message>
+        <source>Top-level definition</source>
+        <translation>顶层定义</translation>
+    </message>
+    <message>
+        <source>Double-click to go to the instantiation</source>
+        <translation>双击转到例化位置</translation>
+    </message>
+    <message>
+        <source>Double-click to go to the top-level definition</source>
+        <translation>双击转到顶层定义</translation>
+    </message>
+    <message>
+        <source>Exact instance data is unavailable. Showing the module definition hierarchy.</source>
+        <translation>无法获取精确的例化数据，当前显示模块定义层级。</translation>
+    </message>
+    <message>
+        <source>No elaborated top belongs to the module catalog.</source>
+        <translation>模块索引中没有展开后的顶层模块。</translation>
+    </message>
+    <message>
+        <source>Module tree ready — double-click to open an instantiation or a top-level definition.</source>
+        <translation>模块树已就绪。双击打开例化位置或顶层定义。</translation>
+    </message>
+    <message>
+        <source>%1 has no instantiation position in the module catalog</source>
+        <translation>模块索引中没有 %1 的例化位置</translation>
+    </message>
+    <message>
+        <source>%1 instantiation</source>
+        <translation>%1 的例化位置</translation>
     </message>
     <message>
         <source>Checking SVN status…</source>
@@ -7736,9 +7828,24 @@ Right-click here or choose File → Open Folder.</source>
         <translation>界面缩放：</translation>
     </message>
     <message>
-        <location filename="../src/workspace/settings/settings_panel.cpp" line="1912"/>
-        <source>The font applies to the whole interface immediately. The editor&apos;s own font is a KTextEditor setting and belongs to the editor lane.</source>
-        <translation>字体立即作用于整个界面。编辑器自身的字体是 KTextEditor 的设置，属于编辑器 lane。</translation>
+        <source>Code editor</source>
+        <translation>代码编辑器</translation>
+    </message>
+    <message>
+        <source>Editor default</source>
+        <translation>编辑器默认</translation>
+    </message>
+    <message>
+        <source>Font family:</source>
+        <translation>字体：</translation>
+    </message>
+    <message>
+        <source>Size (pt):</source>
+        <translation>字号（磅）：</translation>
+    </message>
+    <message>
+        <source>The code font preference could not be saved.</source>
+        <translation>无法保存代码字体设置。</translation>
     </message>
     <message>
         <location filename="../src/workspace/settings/settings_panel.cpp" line="1930"/>
@@ -8525,6 +8632,22 @@ Right-click here or choose File → Open Folder.</source>
 <context>
     <name>EditorPane</name>
     <message>
+        <source>Split Up</source>
+        <translation>向上分栏</translation>
+    </message>
+    <message>
+        <source>Split Down</source>
+        <translation>向下分栏</translation>
+    </message>
+    <message>
+        <source>Split Left</source>
+        <translation>向左分栏</translation>
+    </message>
+    <message>
+        <source>Split Right</source>
+        <translation>向右分栏</translation>
+    </message>
+    <message>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
@@ -9007,6 +9130,14 @@ Right-click here or choose File → Open Folder.</source>
 </context>
 <context>
     <name>vedit::workspace::module_tree::ModuleTreePanel</name>
+    <message>
+        <source>Go to Instantiation</source>
+        <translation>转到例化位置</translation>
+    </message>
+    <message>
+        <source>Copy Relative File Path</source>
+        <translation>复制文件相对路径</translation>
+    </message>
     <message>
         <source>Go to Definition</source>
         <translation>转到定义</translation>

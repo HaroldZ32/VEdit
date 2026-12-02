@@ -33,6 +33,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QClipboard>
+#include <QContextMenuEvent>
 #include <QDir>
 #include <QDragEnterEvent>
 #include <QDropEvent>
@@ -48,9 +49,11 @@
 #include <QPointer>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QSplitter>
 #include <QStyleOptionSlider>
 #include <QTabBar>
 #include <QTemporaryDir>
+#include <QToolButton>
 #include <QWheelEvent>
 
 #include <cstdio>
@@ -130,6 +133,106 @@ QWidget *innerWidget(KTextEditor::View *view)
     const QPoint point = view->cursorToCoordinate(view->cursorPosition());
     QWidget *target = view->childAt(point);
     return target != nullptr ? target : view;
+}
+
+void checkDirectionalSplits(const QString &selectedPath, const QString &activePath)
+{
+    using namespace vedit::app;
+    auto provider = vedit::editor::makeEditCoreProvider();
+    EditorArea area;
+    area.setProvider(provider.get());
+    area.resize(1200, 800);
+    EditorPane *source = area.ensurePane();
+    check(QStringLiteral("directional.open"),
+          source->openFile(selectedPath) && source->openFile(activePath));
+    const int selectedIndex = source->tabIndexForPath(selectedPath);
+    auto *selected = vedit::editor::documentFor(source->tabEditorWidget(selectedIndex));
+    EditorPane *anchor = area.splitPane(source, Qt::Horizontal, false);
+    area.show();
+    area.activateWindow();
+    QApplication::processEvents();
+    const bool nativePopupFocus = QGuiApplication::platformName() != QLatin1String("offscreen");
+    if (!nativePopupFocus) {
+        std::puts("SKIP directional.keyboard-focus: run with QT_QPA_PLATFORM=xcb under Xvfb");
+    }
+
+    struct Direction {
+        const char *name;
+        Qt::Orientation orientation;
+        bool first;
+    };
+    const Direction directions[]{{"up", Qt::Vertical, true}, {"down", Qt::Vertical, false},
+                                 {"left", Qt::Horizontal, true}, {"right", Qt::Horizontal, false}};
+    for (const Direction &direction : directions) {
+        const QString name = QString::fromLatin1(direction.name);
+        const QString prefix = QStringLiteral("directional.") + name;
+        auto *bar = source->tabBar();
+        const QPoint clicked = bar->tabRect(selectedIndex).center();
+        QContextMenuEvent event(QContextMenuEvent::Mouse, clicked, bar->mapToGlobal(clicked));
+        QApplication::sendEvent(bar, &event);
+        auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+        QAction *action = menuAction(menu, QStringLiteral("tab-menu.split-") + name);
+        check(prefix + QStringLiteral(".menu"), action != nullptr && action->isEnabled());
+        if (action == nullptr) {
+            return;
+        }
+        QTest::mouseClick(menu, Qt::LeftButton, Qt::NoModifier, menu->actionGeometry(action).center());
+        QApplication::processEvents();
+        EditorPane *created = area.activePane();
+        check(prefix + QStringLiteral(".created"),
+              area.paneCount() == 3 && created != source && created != anchor);
+        if (area.paneCount() != 3 || created == nullptr || created == source || created == anchor) {
+            return;
+        }
+        auto *nested = qobject_cast<QSplitter *>(source->parentWidget()->parentWidget());
+        const QPoint sourcePos = source->mapToGlobal(source->rect().center());
+        const QPoint createdPos = created->mapToGlobal(created->rect().center());
+        const int distance = direction.orientation == Qt::Horizontal ? createdPos.x() - sourcePos.x()
+                                                                     : createdPos.y() - sourcePos.y();
+        check(prefix + QStringLiteral(".geometry"), nested != nullptr &&
+              nested->orientation() == direction.orientation &&
+              (direction.first ? distance < 0 : distance > 0));
+        check(prefix + QStringLiteral(".clicked-document"), selected != nullptr &&
+              vedit::editor::documentFor(created->editorWidget()) == selected &&
+              created->currentFilePath() == selectedPath && source->currentFilePath() == activePath);
+        if (nativePopupFocus) {
+            check(prefix + QStringLiteral(".focused"),
+                  created->containsEditorWidget(QApplication::focusWidget()));
+        }
+
+        // Closing this leaf prunes only its nested splitter and restores the source focus.
+        auto *close = qobject_cast<QToolButton *>(created->tabBar()->tabButton(0, QTabBar::RightSide));
+        if (close != nullptr) {
+            QTest::mouseClick(close, Qt::LeftButton);
+        }
+        QApplication::processEvents();
+        check(prefix + QStringLiteral(".collapsed"),
+              area.panes() == QList<EditorPane *>{source, anchor} && area.activePane() == source);
+        if (nativePopupFocus) {
+            check(prefix + QStringLiteral(".focus-restored"),
+                  source->containsEditorWidget(QApplication::focusWidget()));
+        }
+        if (area.paneCount() != 2) {
+            return;
+        }
+    }
+
+    // Opening the same path independently must not bypass the dirty prompt.
+    check(QStringLiteral("directional.independent-open"), anchor->openFile(selectedPath));
+    auto *independent = vedit::editor::documentFor(anchor->editorWidget());
+    check(QStringLiteral("directional.independent-buffer"), independent != nullptr &&
+          independent != selected);
+    if (independent == nullptr) {
+        return;
+    }
+    independent->setModified(true);
+    anchor->setOnTabCloseRequested([](EditorPane *, int) { return SaveDecision::Cancel; });
+    check(QStringLiteral("directional.dirty-cancel-keeps-split"),
+          !anchor->closeTab(0) && area.panes() == QList<EditorPane *>{source, anchor});
+    anchor->setOnTabCloseRequested([](EditorPane *, int) { return SaveDecision::Discard; });
+    check(QStringLiteral("directional.inactive-collapse-keeps-focus"),
+          anchor->closeTab(0) && area.panes() == QList<EditorPane *>{source} &&
+          area.activePane() == source);
 }
 #endif
 
@@ -380,7 +483,9 @@ void checkAuxiliaryTabs(const QString &directory, const QString &ordinaryFile)
     check(QStringLiteral("aux.close-cancel-keeps-page"), !right->closeTab(0) && !page.isNull());
     check(QStringLiteral("aux.close-save-releases-page"),
           right->closeTab(0) && closePrompts == 2 && saves == 4 && page.isNull() &&
-              area->findAuxiliaryTab(id) == nullptr && right->tabCount() == 1);
+              area->findAuxiliaryTab(id) == nullptr);
+    check(QStringLiteral("aux.empty-split-collapses"),
+          area->panes() == QList<EditorPane *>{left} && area->activePane() == left);
 }
 
 } // namespace
@@ -401,6 +506,9 @@ int main(int argc, char **argv)
 
     checkScrollingTabs(temp.path());
     checkAuxiliaryTabs(temp.path(), a);
+#if defined(VEDIT_EDIT_AREA_HAVE_EDIT_CORE)
+    checkDirectionalSplits(a, b);
+#endif
 
     vedit::app::DemoEditorProvider provider;
     vedit::app::EditorArea area;
@@ -444,8 +552,28 @@ int main(int argc, char **argv)
     check(QStringLiteral("drag.index-for-path"),
           pane->tabIndexForPath(a) == 2 && pane->tabIndexForPath(b) == 0);
 
-    // --- RIGHT-CLICK menu: every entry is really executed -------------------
+    // --- RIGHT-CLICK menu: actions target the clicked, inactive tab ----------
     resetPane(pane, {a, b, c});
+    area.setDisplayRoot(temp.path());
+    pane->setActiveTab(pane->tabIndexForPath(c));
+    QString copyRequested;
+    QString selected;
+    QString compared;
+    QWidget *selectedEditor = nullptr;
+    QWidget *comparedEditor = nullptr;
+    QObject::connect(&area, &vedit::app::EditorArea::copyRelativePathRequested, &area,
+                     [&](const QString &path) { copyRequested = path; });
+    QObject::connect(&area, &vedit::app::EditorArea::selectForCompareRequested, &area,
+                     [&](const QString &path, QWidget *editor) {
+                         selected = path;
+                         selectedEditor = editor;
+                         area.setCompareSourcePath(path);
+                     });
+    QObject::connect(&area, &vedit::app::EditorArea::compareWithSelectedRequested, &area,
+                     [&](const QString &path, QWidget *editor) {
+                         compared = path;
+                         comparedEditor = editor;
+                     });
     QMenu *menu = pane->createTabContextMenu(1);
     check(QStringLiteral("menu.created"), menu != nullptr);
     const QStringList expectedItems{QStringLiteral("tab-menu.close"),
@@ -453,7 +581,10 @@ int main(int argc, char **argv)
                                     QStringLiteral("tab-menu.close-left"),
                                     QStringLiteral("tab-menu.close-right"),
                                     QStringLiteral("tab-menu.close-all"),
-                                    QStringLiteral("tab-menu.copy-path")};
+                                    QStringLiteral("tab-menu.copy-path"),
+                                    QStringLiteral("tab-menu.copy-relative-path"),
+                                    QStringLiteral("tab-menu.select-for-compare"),
+                                    QStringLiteral("tab-menu.compare-with-selected")};
     bool everyItem = menu != nullptr;
     for (const QString &name : expectedItems) {
         if (menuAction(menu, name) == nullptr) {
@@ -468,6 +599,34 @@ int main(int argc, char **argv)
         check(QStringLiteral("menu.copy-path"), QGuiApplication::clipboard()->text() == b,
               QGuiApplication::clipboard()->text());
         menu->deleteLater();
+    }
+    if (everyItem) {
+        QMenu *clickedMenu = pane->createTabContextMenu(1);
+        const auto enabled = [](QMenu *menu, const QString &name) {
+            return menuAction(menu, name)->isEnabled();
+        };
+        check(QStringLiteral("menu.compare-without-selection-disabled"),
+              !enabled(clickedMenu, QStringLiteral("tab-menu.compare-with-selected")));
+        // Reordering while the menu is built must still target the clicked file.
+        pane->tabBar()->moveTab(1, 0);
+        menuAction(clickedMenu, QStringLiteral("tab-menu.copy-relative-path"))->trigger();
+        menuAction(clickedMenu, QStringLiteral("tab-menu.select-for-compare"))->trigger();
+        check(QStringLiteral("menu.copy-and-select-clicked"), copyRequested == b && selected == b &&
+              selectedEditor == pane->tabEditorWidget(0) && pane->currentFilePath() == c);
+        QMenu *sameFileMenu = pane->createTabContextMenu(0);
+        check(QStringLiteral("menu.compare-same-file-disabled"),
+              !enabled(sameFileMenu, QStringLiteral("tab-menu.compare-with-selected")));
+        area.setDisplayRoot(QString());
+        const int indexA = pane->tabIndexForPath(a);
+        QMenu *otherFileMenu = pane->createTabContextMenu(indexA);
+        check(QStringLiteral("menu.copy-without-root-disabled"),
+              !enabled(otherFileMenu, QStringLiteral("tab-menu.copy-relative-path")));
+        menuAction(otherFileMenu, QStringLiteral("tab-menu.compare-with-selected"))->trigger();
+        check(QStringLiteral("menu.compare-clicked"), compared == a &&
+              comparedEditor == pane->tabEditorWidget(indexA) && pane->currentFilePath() == c);
+        delete clickedMenu;
+        delete sameFileMenu;
+        delete otherFileMenu;
     }
 
     // Close (the tab the menu was opened on).
@@ -553,6 +712,16 @@ int main(int argc, char **argv)
     check(QStringLiteral("split.empty-pane"),
           split != nullptr && split->tabCount() == 1 && split->currentFilePath().isEmpty(),
           split != nullptr ? split->currentFilePath() : QStringLiteral("<none>"));
+    if (split != nullptr) {
+        check(QStringLiteral("split.close-all-open"), split->openFile(a) && split->openFile(b));
+        QPointer<vedit::app::EditorPane> closed = split;
+        QMenu *splitMenu = split->createTabContextMenu(0);
+        menuAction(splitMenu, QStringLiteral("tab-menu.close-all"))->trigger();
+        check(QStringLiteral("split.close-all-collapses"),
+              area.panes() == QList<vedit::app::EditorPane *>{pane} && area.activePane() == pane);
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        check(QStringLiteral("split.close-all-releases-pane"), closed.isNull());
+    }
 
 #if defined(VEDIT_EDIT_AREA_HAVE_EDIT_CORE)
     // --- SPLIT VIEW: the SAME document in two panes (real KTextEditor) ------
@@ -615,10 +784,15 @@ int main(int argc, char **argv)
         check(QStringLiteral("shared.modified-both"),
               editCore->isModified(leftWidget) && editCore->isModified(rightWidget));
 
-        // Closing one pane must NOT discard the buffer: the document stays
-        // modified and reachable through the surviving pane.
+        // The shared buffer still has a visible owner after closing the right tab.
         const QString editedText = afterTyping;
-        check(QStringLiteral("shared.close-right"), sharedArea.closePane(right));
+        int prompts = 0;
+        sharedArea.setOnTabCloseRequested([&prompts](vedit::app::EditorPane *, int) {
+            ++prompts;
+            return vedit::app::SaveDecision::Cancel;
+        });
+        check(QStringLiteral("shared.close-right"),
+              right != nullptr && right->closeTab(0) && prompts == 0);
         QApplication::processEvents();
         QWidget *survivingWidget = left != nullptr ? left->editorWidget() : nullptr;
         KTextEditor::Document *survivingDocument = vedit::editor::documentFor(survivingWidget);
@@ -633,6 +807,9 @@ int main(int argc, char **argv)
               QStringLiteral("modified=%1 text='%2'")
                   .arg(survivingDocument != nullptr && survivingDocument->isModified() ? 1 : 0)
                   .arg(survivingDocument != nullptr ? survivingDocument->text() : QString()));
+        check(QStringLiteral("shared.last-view-cancel"),
+              left != nullptr && !left->closeTab(0) && prompts == 1 &&
+              left->currentFilePath() == sharedPath && left->editorWidget() == survivingWidget);
     }
 #endif
 

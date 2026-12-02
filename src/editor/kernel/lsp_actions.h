@@ -70,6 +70,8 @@ struct WorkspaceLocation {
     QString filePath; // absolute path
     int line = 0;     // 0-based
     int column = 0;   // 0-based
+    int endLine = -1;
+    int endColumn = -1;
 };
 
 /// One row of the references list.
@@ -80,6 +82,8 @@ struct ReferenceRow {
     /// The source line (trimmed and length-capped for display); "" when the file
     /// could not be read — a location is still useful on its own.
     QString snippet;
+    int endLine = -1;
+    int endColumn = -1;
     /// "path:line:column" with 1-based line/column, exactly what the list shows.
     QString location() const;
 };

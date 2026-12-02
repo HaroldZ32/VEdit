@@ -1,0 +1,11 @@
+QA project tab layout width=272 elided=false scroll-buttons=true
+QA project tab Filelists page=project-filelists-page captured=1
+QA project tab Files page=project-files-page captured=1
+QA project tab Libraries page=project-libraries-page captured=1
+QA project tab Options page=project-options-page captured=1
+QA project tab Diagnostics page=project-diagnostics-page captured=1
+QA project tab scroll clicks=1
+CHECK panel.tabs-scroll-full-labels PASS
+CHECK panel.tabs-switch-existing-views PASS
+CHECK panel.tabs-preserve-file-selection PASS
+PROJECT-MODEL-SELFTEST ok=1 checks=228 failures=0

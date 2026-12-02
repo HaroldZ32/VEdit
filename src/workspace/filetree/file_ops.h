@@ -40,6 +40,7 @@ bool isPlainEntryName(const QString &name, QString *error);
 
 FileOpResult createFile(const QString &directory, const QString &name);
 FileOpResult createDirectory(const QString &directory, const QString &name);
+FileOpResult copyFile(const QString &source, const QString &directory);
 FileOpResult renameEntry(const QString &path, const QString &newName);
 FileOpResult removeEntry(const QString &path, bool recursive);
 

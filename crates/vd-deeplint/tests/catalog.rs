@@ -412,6 +412,10 @@ fn an_over_budget_document_degrades_to_a_warning_not_a_failure() {
         "an over-budget document must not fail the whole catalog: {:?}",
         catalog.failure
     );
+    assert!(
+        catalog.elaborated.is_none(),
+        "partial AST cannot certify instance paths"
+    );
     let warning = catalog
         .warning
         .as_deref()
@@ -1219,6 +1223,76 @@ fn a_duplicate_module_is_adopted_from_the_first_file_of_the_file_set() {
          (line 1) has no body in the elaborated AST"
     );
     assert_eq!(parsed.warnings.len(), 2, "{:?}", parsed.warnings);
+}
+
+#[test]
+fn exact_tree_uses_the_adopted_definition_without_losing_the_parent_site() {
+    let _serial = spawn_serial();
+    let dir = tempfile::tempdir().unwrap_or_else(|error| panic!("tempdir: {error}"));
+    let root = dir.path();
+    let winner = root.join("rtl/uart.v");
+    let shadowed = root.join("sim/uart.v");
+    let top = root.join("rtl/top.sv");
+    let wrapper = root.join("rtl/live.sv");
+    let included = root.join("inc/live.svh");
+    write_source(&winner, "module uart; leaf approved_child(); endmodule\n");
+    write_source(&shadowed, "module uart; leaf shadowed_child(); endmodule\n");
+    write_source(
+        &top,
+        "module leaf; endmodule\nmodule qa_top;\n  uart site();\n  live unrelated();\nendmodule\n",
+    );
+    write_source(&wrapper, "`include \"live.svh\"\n");
+    write_source(
+        &included,
+        "module live;\n  leaf included_child();\nendmodule\n",
+    );
+    let catalog = build_catalog(
+        &[
+            winner.clone(),
+            shadowed.clone(),
+            top.clone(),
+            wrapper.clone(),
+        ],
+        &CatalogOptions {
+            slang_binary: Some(slang_binary()),
+            include_dirs: vec![root.join("inc")],
+            top: Some("qa_top".to_owned()),
+            ..CatalogOptions::default()
+        },
+    );
+    assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+    assert!(
+        catalog.reachable_files.contains(&shadowed),
+        "the raw Slang elaboration retained the last duplicate body"
+    );
+    assert_eq!(catalog.shadowed_files, vec![shadowed]);
+    let uart = module(&catalog.modules, "uart");
+    assert_eq!(uart.file, winner);
+    assert!(
+        uart.children.is_empty(),
+        "the selected declaration has no elaborated body"
+    );
+    let live = module(&catalog.modules, "live");
+    assert_eq!(live.compilation_unit.as_deref(), Some(wrapper.as_path()));
+    assert_eq!(live.children.len(), 1);
+    let tree = catalog.elaborated.as_ref().expect("supported Slang AST");
+    let paths: Vec<_> = tree
+        .rows
+        .iter()
+        .map(|row| row.source.path.as_str())
+        .collect();
+    assert_eq!(
+        paths,
+        [
+            "qa_top",
+            "qa_top.site",
+            "qa_top.unrelated",
+            "qa_top.unrelated.included_child"
+        ]
+    );
+    assert_eq!(tree.rows[1].source.file, top);
+    assert_eq!(tree.rows[1].source.line, 2);
+    assert_eq!(tree.rows[3].source.file, included);
 }
 
 #[test]

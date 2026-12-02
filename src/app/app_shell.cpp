@@ -14,6 +14,7 @@
 #include "product_theme.h"
 #include "session_store.h"
 #include "theme_manager.h"
+#include "workbench_file_paths.h"
 #include "workbench_interaction.h"
 
 #include <QAction>
@@ -21,6 +22,7 @@
 #include <QApplication>
 #include <QByteArray>
 #include <QChildEvent>
+#include <QClipboard>
 #include <QCloseEvent>
 #include <QDebug>
 #include <QDialog>
@@ -173,6 +175,16 @@ ApplicationShell::ApplicationShell(ShellOptions options, QWidget *parent)
     // FIX 1: panes render paths (the tab tooltip) with the ONE display rule, so
     // they need the current root — and a root switch repaints them below.
     editorArea_->setDisplayRoot(options_.projectRoot);
+    connect(editorArea_, &EditorArea::copyRelativePathRequested, this, [this](const QString &path) {
+        const QString relative = workbench::projectRelativePath(projectRoot(), path);
+        if (!relative.isEmpty()) {
+            QApplication::clipboard()->setText(relative);
+        }
+    });
+    connect(editorArea_, &EditorArea::selectForCompareRequested,
+            this, &ApplicationShell::selectFileForCompare);
+    connect(editorArea_, &EditorArea::compareWithSelectedRequested,
+            this, &ApplicationShell::compareWithSelected);
     // FIX 2: the single open seam. Every way a document can be opened (File >
     // Open, the CLI, the Files tree, Ctrl+P, a search jump, a project-panel
     // double click) ends in EditorPane::openFile, so this callback is the ONE
@@ -494,6 +506,41 @@ void ApplicationShell::setProjectRoot(const QString &root)
     // AC-1.2: the lanes rebind their LIVE widgets here. Emitted last, so a
     // receiver already sees the new projectRoot().
     emit projectRootChanged(options_.projectRoot);
+}
+
+void ApplicationShell::selectFileForCompare(const QString &path, QWidget *editor)
+{
+    const QString normalized = workbench::normalizedFilePath(path);
+    if (normalized.isEmpty()) {
+        return;
+    }
+    compareSourcePath_ = normalized;
+    compareSourceEditor_ = editor;
+    editorArea_->setCompareSourcePath(compareSourcePath_);
+    statusBar()->showMessage(QCoreApplication::translate("VEdit", "Selected for comparison: %1").arg(path), 5000);
+}
+
+bool ApplicationShell::canCompareWithSelected(const QString &path) const
+{
+    if (compareSourcePath_.isEmpty()) {
+        return false;
+    }
+    const QString normalized = workbench::normalizedFilePath(path);
+    return !normalized.isEmpty() && normalized != compareSourcePath_;
+}
+
+void ApplicationShell::compareWithSelected(const QString &path, QWidget *editor)
+{
+    if (!canCompareWithSelected(path)) {
+        return;
+    }
+    CompareInput left;
+    left.localPath = compareSourcePath_;
+    left.editorView = compareSourceEditor_;
+    CompareInput right;
+    right.localPath = path;
+    right.editorView = editor;
+    showFileComparison(*this, std::move(left), std::move(right));
 }
 
 void ApplicationShell::setOpenFolderDialogProvider(std::function<QString()> provider)

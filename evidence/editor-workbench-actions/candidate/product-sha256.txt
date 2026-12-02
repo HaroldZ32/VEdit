@@ -1,0 +1,1 @@
+1c92faada85e2deeb383fd34ccdadbf9767036e163cc992f3d9e52d242db324a  target/qt6-build/src/app/vedit-app

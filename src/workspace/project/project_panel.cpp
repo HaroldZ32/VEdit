@@ -35,6 +35,7 @@
 #include <QStyledItemDelegate>
 #include <QStyle>
 #include <QStyleOptionViewItem>
+#include <QTabWidget>
 #include <QTimer>
 #include <QToolTip>
 #include <QVBoxLayout>
@@ -224,29 +225,59 @@ ProjectPanel::ProjectPanel(ProjectModel *model, QWidget *parent)
     emptyHint_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     layout->addWidget(emptyHint_);
 
-    filelistsHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Filelists (0)"), content);
+    auto *tabs = new QTabWidget(content);
+    tabs->setObjectName(QStringLiteral("project-tabs"));
+    tabs->setUsesScrollButtons(true);
+    tabs->setElideMode(Qt::ElideNone);
+    layout->addWidget(tabs, 1);
+    const auto addPage = [tabs](const QString &label, const QString &name) {
+        auto *scroll = new QScrollArea(tabs);
+        scroll->setObjectName(name);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setWidgetResizable(true);
+        auto *page = new QWidget(scroll);
+        auto *pageLayout = new QVBoxLayout(page);
+        pageLayout->setContentsMargins(6, 6, 6, 6);
+        pageLayout->setSpacing(6);
+        scroll->setWidget(page);
+        tabs->addTab(scroll, label);
+        return pageLayout;
+    };
+    auto *filelistsLayout = addPage(QCoreApplication::translate("VEdit", "Filelists"),
+                                    QStringLiteral("project-filelists-page"));
+    auto *filesLayout = addPage(QCoreApplication::translate("VEdit", "Files"),
+                                QStringLiteral("project-files-page"));
+    auto *librariesLayout = addPage(QCoreApplication::translate("VEdit", "Libraries"),
+                                    QStringLiteral("project-libraries-page"));
+    auto *optionsLayout = addPage(QCoreApplication::translate("VEdit", "Options"),
+                                  QStringLiteral("project-options-page"));
+    auto *diagnosticsLayout = addPage(QCoreApplication::translate("VEdit", "Diagnostics"),
+                                      QStringLiteral("project-diagnostics-page"));
+
+    auto *filelistsPage = filelistsLayout->parentWidget();
+    filelistsHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Filelists (0)"), filelistsPage);
     filelistsHeader_->setObjectName(QStringLiteral("project-filelists-header"));
     makeHeader(filelistsHeader_);
-    layout->addWidget(filelistsHeader_);
-
-    filelists_ = makeList(content, QStringLiteral("project-filelist-list"));
-    filelists_->setMinimumHeight(48);
-    filelists_->setMaximumHeight(90);
-    filelists_->setToolTip(QCoreApplication::translate("VEdit", "Imported .f filelists; double-click to open one"));
-    layout->addWidget(filelists_);
+    filelistsLayout->addWidget(filelistsHeader_);
 
     auto *filelistButtons = new vedit::common::FlowLayout(nullptr, 0, 6, 4);
-    removeButton_ = new QPushButton(QCoreApplication::translate("VEdit", "Remove Selected Filelist"), content);
+    removeButton_ = new QPushButton(QCoreApplication::translate("VEdit", "Remove Selected Filelist"), filelistsPage);
     removeButton_->setObjectName(QStringLiteral("project-remove-filelist"));
     filelistButtons->addWidget(removeButton_);
-    layout->addLayout(filelistButtons);
+    filelistsLayout->addLayout(filelistButtons);
 
-    filesHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Files (0)"), content);
+    filelists_ = makeList(filelistsPage, QStringLiteral("project-filelist-list"));
+    filelists_->setMinimumHeight(48);
+    filelists_->setToolTip(QCoreApplication::translate("VEdit", "Imported .f filelists; double-click to open one"));
+    filelistsLayout->addWidget(filelists_, 1);
+
+    auto *filesPage = filesLayout->parentWidget();
+    filesHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Files (0)"), filesPage);
     filesHeader_->setObjectName(QStringLiteral("project-files-header"));
     makeHeader(filesHeader_);
-    layout->addWidget(filesHeader_);
+    filesLayout->addWidget(filesHeader_);
 
-    fileList_ = makeList(content, QStringLiteral("project-file-list"));
+    fileList_ = makeList(filesPage, QStringLiteral("project-file-list"));
     fileList_->setMinimumHeight(80);
     fileList_->setToolTip(QCoreApplication::translate("VEdit", "Double-click a file to open it (AC-7.4)"));
     // RM-9: the Files list is the only surface that can list a filelist-only
@@ -321,96 +352,94 @@ ProjectPanel::ProjectPanel(ProjectModel *model, QWidget *parent)
         }
     });
     statusTimer_->start();
-    layout->addWidget(fileList_, 3);
+    filesLayout->addWidget(fileList_, 1);
 
-    libFilesHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Library files (-v) (0)"), content);
+    auto *librariesPage = librariesLayout->parentWidget();
+    libFilesHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Library files (-v) (0)"), librariesPage);
     libFilesHeader_->setObjectName(QStringLiteral("project-lib-files-header"));
     makeHeader(libFilesHeader_);
-    layout->addWidget(libFilesHeader_);
+    librariesLayout->addWidget(libFilesHeader_);
 
-    libFiles_ = makeList(content, QStringLiteral("project-lib-files"));
+    libFiles_ = makeList(librariesPage, QStringLiteral("project-lib-files"));
     libFiles_->setMinimumHeight(48);
-    libFiles_->setMaximumHeight(80);
     libFiles_->setToolTip(QCoreApplication::translate("VEdit", "Library files (-v) resolved on demand; double-click to open"));
-    layout->addWidget(libFiles_);
+    librariesLayout->addWidget(libFiles_, 1);
 
-    libDirsHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Library dirs (-y) (0)"), content);
+    libDirsHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Library dirs (-y) (0)"), librariesPage);
     libDirsHeader_->setObjectName(QStringLiteral("project-lib-dirs-header"));
     makeHeader(libDirsHeader_);
-    layout->addWidget(libDirsHeader_);
+    librariesLayout->addWidget(libDirsHeader_);
 
-    libDirs_ = makeList(content, QStringLiteral("project-lib-dirs"));
+    libDirs_ = makeList(librariesPage, QStringLiteral("project-lib-dirs"));
     libDirs_->setMinimumHeight(48);
-    libDirs_->setMaximumHeight(80);
     libDirs_->setToolTip(QCoreApplication::translate("VEdit", "Library search directories (-y) searched for unresolved modules"));
-    layout->addWidget(libDirs_);
+    librariesLayout->addWidget(libDirs_, 1);
 
-    includeHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Include dirs (-I) (0)"), content);
+    auto *optionsPage = optionsLayout->parentWidget();
+    includeHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Include dirs (-I) (0)"), optionsPage);
     includeHeader_->setObjectName(QStringLiteral("project-include-header"));
     makeHeader(includeHeader_);
-    layout->addWidget(includeHeader_);
-
-    includeDirs_ = makeList(content, QStringLiteral("project-include-dirs"));
-    includeDirs_->setMinimumHeight(48);
-    includeDirs_->setMaximumHeight(80);
-    layout->addWidget(includeDirs_);
+    optionsLayout->addWidget(includeHeader_);
 
     auto *includeButtons = new vedit::common::FlowLayout(nullptr, 0, 6, 4);
-    addIncludeButton_ = new QPushButton(QCoreApplication::translate("VEdit", "Add Include Dir…"), content);
+    addIncludeButton_ = new QPushButton(QCoreApplication::translate("VEdit", "Add Include Dir…"), optionsPage);
     addIncludeButton_->setObjectName(QStringLiteral("project-add-include"));
-    removeIncludeButton_ = new QPushButton(QCoreApplication::translate("VEdit", "Remove"), content);
+    removeIncludeButton_ = new QPushButton(QCoreApplication::translate("VEdit", "Remove"), optionsPage);
     removeIncludeButton_->setObjectName(QStringLiteral("project-remove-include"));
     removeIncludeButton_->setEnabled(false);
     includeButtons->addWidget(addIncludeButton_);
     includeButtons->addWidget(removeIncludeButton_);
-    layout->addLayout(includeButtons);
+    optionsLayout->addLayout(includeButtons);
 
-    definesHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Defines (-D) (0)"), content);
+    includeDirs_ = makeList(optionsPage, QStringLiteral("project-include-dirs"));
+    includeDirs_->setMinimumHeight(48);
+    optionsLayout->addWidget(includeDirs_, 1);
+
+    definesHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Defines (-D) (0)"), optionsPage);
     definesHeader_->setObjectName(QStringLiteral("project-defines-header"));
     makeHeader(definesHeader_);
-    layout->addWidget(definesHeader_);
-
-    defines_ = makeList(content, QStringLiteral("project-defines"));
-    defines_->setMinimumHeight(48);
-    defines_->setMaximumHeight(80);
-    layout->addWidget(defines_);
+    optionsLayout->addWidget(definesHeader_);
 
     auto *defineButtons = new vedit::common::FlowLayout(nullptr, 0, 6, 4);
-    addDefineButton_ = new QPushButton(QCoreApplication::translate("VEdit", "Add Define…"), content);
+    addDefineButton_ = new QPushButton(QCoreApplication::translate("VEdit", "Add Define…"), optionsPage);
     addDefineButton_->setObjectName(QStringLiteral("project-add-define"));
-    removeDefineButton_ = new QPushButton(QCoreApplication::translate("VEdit", "Remove"), content);
+    removeDefineButton_ = new QPushButton(QCoreApplication::translate("VEdit", "Remove"), optionsPage);
     removeDefineButton_->setObjectName(QStringLiteral("project-remove-define"));
     removeDefineButton_->setEnabled(false);
     defineButtons->addWidget(addDefineButton_);
     defineButtons->addWidget(removeDefineButton_);
-    layout->addLayout(defineButtons);
+    optionsLayout->addLayout(defineButtons);
 
-    variablesHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Variables (0)"), content);
+    defines_ = makeList(optionsPage, QStringLiteral("project-defines"));
+    defines_->setMinimumHeight(48);
+    optionsLayout->addWidget(defines_, 1);
+
+    variablesHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Variables (0)"), optionsPage);
     variablesHeader_->setObjectName(QStringLiteral("project-variables-header"));
     makeHeader(variablesHeader_);
-    layout->addWidget(variablesHeader_);
-
-    variables_ = makeList(content, QStringLiteral("project-variables"));
-    variables_->setMinimumHeight(48);
-    variables_->setMaximumHeight(80);
-    variables_->setToolTip(QCoreApplication::translate("VEdit", "Project variable table; wins over the environment"));
-    layout->addWidget(variables_);
+    optionsLayout->addWidget(variablesHeader_);
 
     auto *variableButtons = new vedit::common::FlowLayout(nullptr, 0, 6, 4);
-    editVariablesButton_ = new QPushButton(QCoreApplication::translate("VEdit", "Edit Variables…"), content);
+    editVariablesButton_ = new QPushButton(QCoreApplication::translate("VEdit", "Edit Variables…"), optionsPage);
     editVariablesButton_->setObjectName(QStringLiteral("project-edit-variables"));
     variableButtons->addWidget(editVariablesButton_);
-    layout->addLayout(variableButtons);
+    optionsLayout->addLayout(variableButtons);
 
-    diagnosticsHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Diagnostics (0)"), content);
+    variables_ = makeList(optionsPage, QStringLiteral("project-variables"));
+    variables_->setMinimumHeight(48);
+    variables_->setToolTip(QCoreApplication::translate("VEdit", "Project variable table; wins over the environment"));
+    optionsLayout->addWidget(variables_, 1);
+
+    auto *diagnosticsPage = diagnosticsLayout->parentWidget();
+    diagnosticsHeader_ = new QLabel(QCoreApplication::translate("VEdit", "Diagnostics (0)"), diagnosticsPage);
     diagnosticsHeader_->setObjectName(QStringLiteral("project-diagnostics-header"));
     makeHeader(diagnosticsHeader_);
-    layout->addWidget(diagnosticsHeader_);
+    diagnosticsLayout->addWidget(diagnosticsHeader_);
 
-    diagnostics_ = makeList(content, QStringLiteral("project-diagnostics"));
+    diagnostics_ = makeList(diagnosticsPage, QStringLiteral("project-diagnostics"));
     diagnostics_->setMinimumHeight(60);
     diagnostics_->setWordWrap(true);
-    layout->addWidget(diagnostics_, 2);
+    diagnosticsLayout->addWidget(diagnostics_, 1);
 
     status_ = new QLabel(content);
     status_->setObjectName(QStringLiteral("project-status"));
@@ -1030,9 +1059,6 @@ void ProjectPanel::updateUi()
         auto *item = new QListWidgetItem(listDisplays.value(row), filelists_);
         item->setData(Qt::UserRole, lists.value(row));
     }
-    filelists_->setVisible(!lists.isEmpty());
-    filelistsHeader_->setVisible(!lists.isEmpty());
-    removeButton_->setVisible(!lists.isEmpty());
     removeButton_->setEnabled(filelists_->currentRow() >= 0);
 
     const QStringList paths = model_->files();
@@ -1057,8 +1083,6 @@ void ProjectPanel::updateUi()
         item->setData(Qt::UserRole, libFilePaths.at(row));
         item->setToolTip(libFilePaths.at(row));
     }
-    libFilesHeader_->setVisible(!libFilePaths.isEmpty());
-    libFiles_->setVisible(!libFilePaths.isEmpty());
 
     const QStringList libDirPaths = model_->libDirs();
     const QStringList libDirDisplays = model_->displayLibDirs();
@@ -1070,8 +1094,6 @@ void ProjectPanel::updateUi()
         item->setData(Qt::UserRole, libDirPaths.at(row));
         item->setToolTip(libDirPaths.at(row));
     }
-    libDirsHeader_->setVisible(!libDirPaths.isEmpty());
-    libDirs_->setVisible(!libDirPaths.isEmpty());
 
     // AC-1.5: the list shows the project's OWN entries as typed (editable rows)
     // followed by the effective entries the expansion contributed. The raw value
@@ -1106,8 +1128,6 @@ void ProjectPanel::updateUi()
     variablesHeader_->setText(QCoreApplication::translate("VEdit", "Variables (%1)").arg(variables.size()));
     variables_->clear();
     variables_->addItems(variables);
-    variables_->setVisible(!variables.isEmpty());
-    variablesHeader_->setVisible(!variables.isEmpty());
     editVariablesButton_->setEnabled(model_->hasProject());
 
     const QStringList diagnostics = model_->diagnostics();

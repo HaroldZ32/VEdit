@@ -10,6 +10,8 @@
 //
 // Ordinary editor tabs use this seam. Comparison views use the same provider
 // to create and share documents, and compose native views in the comparison page.
+#include "editor_font.h"
+
 #include <QCryptographicHash>
 #include <QFile>
 #include <QFileInfo>
@@ -79,6 +81,8 @@ public:
     // cannot honour that contract returns nullptr and the caller keeps today's
     // empty-pane split behaviour.
     virtual QWidget *createEditorForExistingDocument(QWidget *sourceEditor, QWidget *parent);
+    // Stable identity of a live buffer, shared by every view of that buffer.
+    virtual const QObject *documentIdentity(QWidget *) const { return nullptr; }
     virtual QWidget *createComparisonEditor(QWidget *, QWidget *, const ComparisonEditorInput &, QString *)
     {
         return nullptr;
@@ -100,6 +104,7 @@ public:
     // to every view created later; a provider whose widget simply follows the
     // application palette keeps the default no-op.
     virtual void applySyntaxTheme(const QString &themeName);
+    virtual void applyCodeFont(const EditorFont &) {}
 
     // --- document seam (edit-core, Slice 1) --------------------------------
     // Open/save the file shown in one editor widget. Callers (the shell, the

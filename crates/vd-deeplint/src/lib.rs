@@ -53,6 +53,7 @@ mod ast_prune;
 mod batch;
 pub mod binary;
 mod catalog;
+mod catalog_instances;
 mod dedup;
 mod diagnostic;
 mod engine;
@@ -76,6 +77,7 @@ pub use catalog::{
     CatalogModule, CatalogOptions, ModuleCatalog, ModuleInstance, ModulePort, ParsedCatalog,
     PortDirection,
 };
+pub use catalog_instances::{ElaboratedModule, ElaboratedModuleTree};
 pub use dedup::{
     class_of_cli_code, class_of_deeplint, class_of_lsp, diagnostic_key, normalize_message,
     DiagnosticSource, SeverityClass,

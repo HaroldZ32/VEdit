@@ -11,7 +11,9 @@
 #include <QFile>
 #include <QFontDatabase>
 #include <QFontInfo>
+#include <QGlyphRun>
 #include <QTemporaryDir>
+#include <QTextLayout>
 
 #include <cstdio>
 #include <memory>
@@ -186,6 +188,105 @@ void checkProviderColumnLayout(const QStringList &arguments)
               && fixture.open(QIODevice::ReadOnly) && fixture.readAll() == contents);
 }
 
+void checkCodeFontPreference()
+{
+    const QStringList families = QFontDatabase::families();
+    QString family;
+    for (const QString &candidate : families) {
+        if (QFontDatabase::isFixedPitch(candidate)) {
+            family = candidate;
+            break;
+        }
+    }
+    check("preference-installed-font", !family.isEmpty(), family);
+    if (family.isEmpty()) {
+        return;
+    }
+    const QString fontKey = QStringLiteral("font");
+    QTemporaryDir scratch;
+    QFile fixture(scratch.filePath(QStringLiteral("font.v")));
+    const QByteArray text = QStringLiteral("module iiiii; // 汉字\nmodule WWWWW; // 汉字\nendmodule\n").toUtf8();
+    const bool written = scratch.isValid() && fixture.open(QIODevice::WriteOnly)
+        && fixture.write(text) == text.size();
+    fixture.close();
+    check("preference-fixture", written);
+    if (!written) {
+        return;
+    }
+
+    vedit::editor::EditCoreProvider provider;
+    std::unique_ptr<QWidget> editor(provider.createEditor(nullptr));
+    const QString path = fixture.fileName();
+    QString error;
+    check("preference-editor-open", provider.openFile(editor.get(), path, &error), error);
+    const vedit::app::ComparisonEditorInput writable{path, path, path, false};
+    const vedit::app::ComparisonEditorInput snapshot{QString(), path, path, true};
+    std::unique_ptr<QWidget> left(provider.createComparisonEditor(editor.get(), nullptr, writable, &error));
+    std::unique_ptr<QWidget> right(provider.createComparisonEditor(nullptr, nullptr, snapshot, &error));
+    auto *leftView = vedit::editor::viewFor(left.get());
+    auto *rightView = vedit::editor::viewFor(right.get());
+    check("preference-comparison-open", leftView && rightView, error);
+    if (!leftView || !rightView) {
+        return;
+    }
+
+    const auto fontFor = [&fontKey](QWidget *widget) {
+        return vedit::editor::viewFor(widget)->configValue(fontKey).value<QFont>();
+    };
+    const auto matches = [&fontFor, &family](QWidget *widget, int pointSize) {
+        const QFont font = fontFor(widget);
+        const QFontInfo info(font);
+        return font.family() == family && info.fixedPitch() && font.pointSize() == pointSize;
+    };
+    const QFont originalFont = fontFor(editor.get());
+    provider.applyCodeFont({family, 18});
+    check("preference-existing-views", matches(editor.get(), 18)
+              && matches(left.get(), 18) && matches(right.get(), 18));
+
+    for (auto *view : {leftView, rightView}) {
+        view->resize(640, 350);
+        view->show();
+    }
+    QCoreApplication::processEvents();
+    const auto leftNarrow = leftView->cursorToCoordinate(KTextEditor::Cursor(0, 12));
+    const auto leftWide = leftView->cursorToCoordinate(KTextEditor::Cursor(1, 12));
+    const auto rightWide = rightView->cursorToCoordinate(KTextEditor::Cursor(1, 12));
+    check("preference-native-coordinates", leftNarrow.x() >= 0 && leftNarrow.x() == leftWide.x()
+              && leftWide == rightWide);
+    const int endColumn = leftView->document()->lineLength(1);
+    check("preference-cjk-columns", leftView->cursorToCoordinate({1, endColumn})
+              == rightView->cursorToCoordinate({1, endColumn}));
+
+    if (QFontDatabase::families(QFontDatabase::SimplifiedChinese).isEmpty()) {
+        std::printf("SKIP editcore.columns.preference-cjk-font no installed Simplified Chinese font\n");
+    } else {
+        QTextLayout layout(QStringLiteral("汉字"), fontFor(left.get()));
+        layout.beginLayout();
+        layout.createLine();
+        layout.endLayout();
+        qsizetype renderedGlyphs = 0;
+        for (const QGlyphRun &run : layout.glyphRuns()) {
+            for (const auto glyph : run.glyphIndexes()) {
+                renderedGlyphs += glyph != 0 ? 1 : 0;
+            }
+        }
+        check("preference-cjk-font", renderedGlyphs == 2);
+    }
+
+    vedit::editor::EditCoreProvider anotherProvider;
+    std::unique_ptr<QWidget> newEditor(anotherProvider.createEditor(nullptr));
+    std::unique_ptr<QWidget> newComparison(anotherProvider.createComparisonEditor(nullptr, nullptr, snapshot, &error));
+    check("preference-new-provider", newComparison && matches(newEditor.get(), 18)
+              && matches(newComparison.get(), 18), error);
+    anotherProvider.applyCodeFont({QStringLiteral("DejaVu Sans"), 20});
+    check("preference-proportional-fallback", QFontInfo(fontFor(editor.get())).fixedPitch()
+              && fontFor(editor.get()).family() == originalFont.family()
+              && fontFor(editor.get()).pointSize() == 20);
+    anotherProvider.applyCodeFont({});
+    check("preference-restored", fontFor(editor.get()) == originalFont
+              && fontFor(left.get()) == fontFor(right.get()));
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -194,6 +295,7 @@ int main(int argc, char **argv)
     QApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("vedit-editor-column-layout-test"));
     checkProviderColumnLayout(QCoreApplication::arguments());
+    checkCodeFontPreference();
     std::printf("EDITOR-COLUMN-LAYOUT-SELFTEST ok=%d checks=%d failures=%d\n",
                 failures == 0 ? 1 : 0, checks, failures);
     return failures == 0 ? 0 : 1;

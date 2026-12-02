@@ -56,6 +56,7 @@ public:
     // closing one pane keeps the other pane's buffer (and its unsaved flag)
     // alive.
     QWidget *createEditorForExistingDocument(QWidget *sourceEditor, QWidget *parent) override;
+    const QObject *documentIdentity(QWidget *editor) const override;
     QWidget *createComparisonEditor(QWidget *sourceEditor, QWidget *parent,
                                     const vedit::app::ComparisonEditorInput &input, QString *error) override;
     QWidget *createEditorForOpenComparison(const QString &path, QWidget *parent) override;
@@ -64,6 +65,7 @@ public:
     // from vedit::app::ThemeManager; it is applied to every open view and to
     // every view created later (KTextEditor keeps the theme per view).
     void applySyntaxTheme(const QString &themeName) override;
+    void applyCodeFont(const vedit::app::EditorFont &font) override;
 
     bool openFile(QWidget *editor, const QString &absolutePath, QString *error) override;
     QString currentFilePath(QWidget *editor) const override;

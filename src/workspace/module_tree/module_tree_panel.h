@@ -2,17 +2,9 @@
 
 // The module-tree panel after UX batch 2 (item 1).
 //
-// It paints a PURE MODULE HIERARCHY: the `is_top` modules as roots and, under
-// each module, the modules its body instantiates. There are no instance paths,
-// nets, drivers, loads or chains anywhere in this panel - the old elaborated
-// hierarchy was replaced, not filtered. A module instantiated by two parents
-// appears under both parents (the model, not the panel, guarantees it).
-//
-// The panel owns no data collection: it renders the `ModuleCatalog` a
-// CatalogClient hands it, so it can be exercised headlessly without slang. Its
-// only way to open an editor is the application-wide `jump::jumpTo()` contract:
-// a double-click on a module row opens that module's DEFINITION file and lands
-// on the declaration line.
+// The panel renders source instantiation sites beneath the catalog's top
+// definitions. A double-click opens the instance site, or the declaration for
+// a top row, through the application-wide jump registry.
 #include "module_catalog.h"
 #include "module_hierarchy.h"
 
@@ -74,8 +66,7 @@ public:
     /// follows this focus rule (a) through the integration.
     void setOnSelectionChanged(std::function<void(const QString &moduleName)> callback);
 
-    /// Activates one row exactly like a double-click. A marker or a module with
-    /// no definition performs NO jump and says why.
+    /// Activates one row exactly like a double-click.
     bool activateItem(QTreeWidgetItem *item);
 
     QTreeWidget *tree() const;
@@ -103,7 +94,8 @@ private:
     void setPreparing(bool preparing);
     void applyFilter(const QString &needle);
     QTreeWidgetItem *addRow(QTreeWidgetItem *parent, const ModuleTreeNode &node, bool descendants = true);
-    bool deliver(const ModuleJump &jump, const QString &description);
+    bool activateLocation(QTreeWidgetItem *item, bool definition);
+    bool deliver(const ModuleJump &jump, const QString &description, bool lineOnly);
     void setActionStatus(const QString &text);
     void notifySelection();
 

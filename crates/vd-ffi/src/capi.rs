@@ -804,6 +804,29 @@ pub struct VdModuleInstanceList {
     pub items: *mut VdModuleInstance,
 }
 
+/// One exact module occurrence from the elaborated AST.
+#[repr(C)]
+pub struct VdElaboratedModule {
+    /// Parent row index plus one, or zero for a root definition.
+    pub parent: usize,
+    /// Local instance name, including generate and array scopes.
+    pub name: *mut c_char,
+    pub source: VdModuleInstance,
+    /// 1 if further children exceed the presentation depth limit.
+    pub depth_limited: u8,
+}
+
+/// Presentation-only result of `vd_catalog_poll_v3`.
+#[repr(C)]
+pub struct VdElaboratedModuleTree {
+    /// 0 if the exact tree is unavailable, independently of catalog validity.
+    pub available: u8,
+    pub truncated: u8,
+    pub count: usize,
+    /// Owned array in preorder. Release with `vd_catalog_elaborated_tree_free`.
+    pub items: *mut VdElaboratedModule,
+}
+
 /// One module definition with its ports and child instantiations.
 #[repr(C)]
 #[derive(Clone, Copy)]

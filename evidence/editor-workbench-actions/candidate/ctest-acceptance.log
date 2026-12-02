@@ -1,0 +1,56 @@
+CHECK jump.product.highlight-exact-utf16-range PASS
+CHECK jump.product.highlight-line-only PASS
+CHECK jump.product.highlight-empty-file PASS
+CHECK jump.product.highlight-empty-final-line PASS
+CHECK jump.product.empty-line-highlight-is-view-local PASS
+CHECK jump.product.empty-line-highlight-dismissed PASS
+WORKSPACE-SEARCH-SELFTEST ok=1 checks=170 failures=0 skipped=2
+CHECK settings.code-font.seed PASS
+CHECK settings.code-font.load PASS
+CHECK settings.code-font.controls PASS
+CHECK settings.code-font.preview PASS
+CHECK settings.code-font.preview-only PASS
+CHECK settings.code-font.cancel-restores-loaded PASS
+CHECK settings.code-font.apply PASS
+CHECK settings.code-font.cancel-restores-applied PASS
+CHECK settings.code-font.reopened PASS
+CHECK settings.code-font.reopened-control PASS
+CHECK settings.code-font.ok-persists PASS
+CHECK clipboard.fixture ok=1
+CHECK clipboard.copy-key-file-url ok=1
+CHECK clipboard.paste-clicked-directory ok=1
+CHECK clipboard.collision-fixture ok=1
+CHECK clipboard.collision-keeps-bytes ok=1
+CHECK clipboard.paste-clicked-file-parent ok=1
+CHECK clipboard.paste-blank-to-root ok=1
+CHECK clipboard.copy-relative-is-text ok=1
+CHECK clipboard.copy-clicked-file-url ok=1
+FILETREE-TESTS checks=159 failures=0
+CHECK panel.tabs-scroll-full-labels PASS
+CHECK panel.tabs-switch-existing-views PASS
+CHECK panel.tabs-preserve-file-selection PASS
+PROJECT-MODEL-SELFTEST ok=1 checks=228 failures=0
+CHECK editcore.columns.preference-installed-font PASS
+CHECK editcore.columns.preference-fixture PASS
+CHECK editcore.columns.preference-editor-open PASS
+CHECK editcore.columns.preference-comparison-open PASS
+CHECK editcore.columns.preference-existing-views PASS
+CHECK editcore.columns.preference-native-coordinates PASS
+CHECK editcore.columns.preference-cjk-columns PASS
+CHECK editcore.columns.preference-cjk-font PASS
+CHECK editcore.columns.preference-new-provider PASS
+CHECK editcore.columns.preference-proportional-fallback PASS
+CHECK editcore.columns.preference-restored PASS
+EDITOR-COLUMN-LAYOUT-SELFTEST ok=1 checks=52 failures=0
+CHECK editcore.columns.preference-installed-font PASS
+CHECK editcore.columns.preference-fixture PASS
+CHECK editcore.columns.preference-editor-open PASS
+CHECK editcore.columns.preference-comparison-open PASS
+CHECK editcore.columns.preference-existing-views PASS
+CHECK editcore.columns.preference-native-coordinates PASS
+CHECK editcore.columns.preference-cjk-columns PASS
+CHECK editcore.columns.preference-cjk-font PASS
+CHECK editcore.columns.preference-new-provider PASS
+CHECK editcore.columns.preference-proportional-fallback PASS
+CHECK editcore.columns.preference-restored PASS
+EDITOR-COLUMN-LAYOUT-SELFTEST ok=1 checks=52 failures=0

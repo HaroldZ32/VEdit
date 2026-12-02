@@ -12,6 +12,7 @@ namespace {
 
 struct BuildState {
     const ModuleCatalog *catalog = nullptr;
+    QHash<QString, QSet<QString>> instancePathsByModule;
     int maxRows = kModuleTreeMaxRows;
     int maxDepth = kModuleTreeMaxDepth;
     int rows = 0;
@@ -29,62 +30,67 @@ ModuleTreeNode markerNode(ModuleRowKind kind, const QString &moduleName, const Q
     return node;
 }
 
-/// One distinct child module of a parent body, with the first instance path and
-/// how many instantiation sites the parent contains.
-struct ChildGroup {
-    QString moduleName;
-    QString instancePath;
-    int count = 0;
-};
-
-QVector<ChildGroup> childGroups(const ModuleDefinition &parent)
+// Catalog edges keep a canonical path from an elaborated occurrence or a
+// definition-relative fallback. Rebase its local suffix under the displayed
+// parent so a shared body expands correctly under each sibling instance.
+QString localInstancePath(const QString &path, const QString &parentModule,
+                          const BuildState &state)
 {
-    QVector<ChildGroup> groups;
-    QHash<QString, int> indexByName;
-    for (const ModuleInstance &instance : parent.children) {
-        if (instance.module.isEmpty()) {
-            continue;
+    const auto paths = state.instancePathsByModule.constFind(parentModule);
+    qsizetype separator = path.lastIndexOf(QLatin1Char('.'));
+    while (separator > 0) {
+        const QString prefix = path.left(separator);
+        if (prefix == parentModule
+            || (paths != state.instancePathsByModule.cend() && paths->contains(prefix))) {
+            return path.mid(separator + 1);
         }
-        const auto found = indexByName.constFind(instance.module);
-        if (found == indexByName.constEnd()) {
-            ChildGroup group;
-            group.moduleName = instance.module;
-            group.instancePath = instance.path.isEmpty()
-                                     ? parent.name + QLatin1Char('.') + instance.module
-                                     : instance.path;
-            group.count = 1;
-            indexByName.insert(instance.module, groups.size());
-            groups.append(group);
-        } else {
-            ChildGroup &group = groups[found.value()];
-            ++group.count;
-            if (group.instancePath.isEmpty()) {
-                group.instancePath = instance.path;
-            }
-        }
+        separator = path.lastIndexOf(QLatin1Char('.'), separator - 1);
     }
-    return groups;
+    return path.mid(path.lastIndexOf(QLatin1Char('.')) + 1);
 }
 
-ModuleTreeNode buildNode(const ModuleDefinition &definition, const QString &instancePath,
-                         int depth, QSet<QString> ancestors, int instantiationCount,
-                         BuildState &state)
+ModuleTreeNode instanceNode(const ModuleInstance &instance, const QString &parentModule,
+                            const QString &parentPath, const BuildState &state)
 {
-    ++state.rows;
     ModuleTreeNode node;
-    node.kind = ModuleRowKind::Module;
+    node.moduleName = instance.module;
+    const QString suffix = localInstancePath(instance.path, parentModule, state);
+    node.instanceName = suffix.mid(suffix.lastIndexOf(QLatin1Char('.')) + 1);
+    if (!suffix.isEmpty() && !parentPath.isEmpty()) {
+        node.instancePath = parentPath + QLatin1Char('.') + suffix;
+    }
+    node.instanceFile = instance.file;
+    node.instanceLine = instance.line;
+    node.instanceColumn = instance.column;
+    return node;
+}
+
+ModuleTreeNode rootNode(const QString &name)
+{
+    ModuleTreeNode node;
+    node.instancePath = name;
+    node.isTop = true;
+    return node;
+}
+
+void setDefinition(ModuleTreeNode &node, const ModuleDefinition &definition)
+{
     node.moduleName = definition.name;
-    node.instancePath = instancePath;
     node.definitionFile = definition.file;
     node.definitionLine = definition.line;
     node.definitionColumn = definition.column;
-    node.isTop = definition.isTop;
-    node.instantiationCount = instantiationCount;
+}
+
+ModuleTreeNode buildNode(const ModuleDefinition &definition, ModuleTreeNode node,
+                         int depth, QSet<QString> ancestors, BuildState &state)
+{
+    ++state.rows;
+    setDefinition(node, definition);
 
     if (depth >= state.maxDepth) {
         if (!definition.children.isEmpty()) {
             node.children.append(markerNode(
-                ModuleRowKind::DepthLimit, definition.name, instancePath,
+                ModuleRowKind::DepthLimit, definition.name, node.instancePath,
                 QCoreApplication::translate(
                     "VEdit", "depth limit %1 reached — this module's children are not expanded")
                     .arg(state.maxDepth)));
@@ -93,47 +99,107 @@ ModuleTreeNode buildNode(const ModuleDefinition &definition, const QString &inst
     }
 
     ancestors.insert(definition.name);
-    const QVector<ChildGroup> groups = childGroups(definition);
-    for (const ChildGroup &group : groups) {
+    for (const ModuleInstance &instance : definition.children) {
+        if (instance.module.isEmpty()) {
+            continue;
+        }
         if (state.rows >= state.maxRows) {
-            state.truncated = true;
-            node.children.append(markerNode(
-                ModuleRowKind::Truncated, QString(), instancePath,
-                QCoreApplication::translate("VEdit",
-                                            "the module tree was truncated at %1 rows")
-                    .arg(state.maxRows)));
+            if (!state.truncated) {
+                state.truncated = true;
+                node.children.append(markerNode(
+                    ModuleRowKind::Truncated, QString(), node.instancePath,
+                    QCoreApplication::translate("VEdit", "the module tree was truncated at %1 rows")
+                        .arg(state.maxRows)));
+            }
             break;
         }
-        if (ancestors.contains(group.moduleName)) {
-            ++state.rows;
-            node.children.append(
-                markerNode(ModuleRowKind::Cycle, group.moduleName, group.instancePath,
-                           QCoreApplication::translate(
-                               "VEdit",
-                               "cycle: %1 is already an ancestor of this row — not expanded")
-                               .arg(group.moduleName)));
-            continue;
-        }
-        const ModuleDefinition *child = state.catalog->find(group.moduleName);
+        ModuleTreeNode childNode = instanceNode(instance, definition.name, node.instancePath, state);
+        const ModuleDefinition *child = state.catalog->find(instance.module);
         if (child == nullptr) {
-            // The ABI can name a child module whose definition slang did not
-            // catalogue (e.g. an unresolved module that still elaborated). Show
-            // it, but never pretend it has a definition to jump to.
             ++state.rows;
-            ModuleTreeNode missing;
-            missing.moduleName = group.moduleName;
-            missing.instancePath = group.instancePath;
-            missing.instantiationCount = group.count;
-            missing.note = QCoreApplication::translate(
-                               "VEdit", "no module definition was catalogued for `%1`")
-                               .arg(group.moduleName);
-            node.children.append(missing);
-            continue;
+            childNode.note = QCoreApplication::translate(
+                                 "VEdit", "no module definition was catalogued for `%1`")
+                                 .arg(instance.module);
+        } else if (ancestors.contains(instance.module)) {
+            ++state.rows;
+            setDefinition(childNode, *child);
+            childNode.kind = ModuleRowKind::Cycle;
+            childNode.note = QCoreApplication::translate(
+                                 "VEdit", "cycle: %1 is already an ancestor of this row — not expanded")
+                                 .arg(instance.module);
+        } else {
+            childNode = buildNode(*child, std::move(childNode), depth + 1, ancestors, state);
         }
-        node.children.append(buildNode(*child, group.instancePath, depth + 1, ancestors,
-                                       group.count, state));
+        node.children.append(std::move(childNode));
     }
     return node;
+}
+
+QVector<ModuleTreeNode> buildElaboratedTree(const ModuleCatalog &catalog,
+                                            int maxRows, int maxDepth)
+{
+    const auto &tree = *catalog.elaborated;
+    QVector<QVector<qsizetype>> children(tree.rows.size() + 1);
+    for (qsizetype index = 0; index < tree.rows.size(); ++index) {
+        children[tree.rows.at(index).parent].append(index + 1);
+    }
+    int availableRows = maxRows;
+    bool truncated = tree.truncated;
+    const auto build = [&](const auto &self, qsizetype index, int depth) -> ModuleTreeNode {
+        --availableRows;
+        const auto &row = tree.rows.at(index - 1);
+        ModuleTreeNode node;
+        node.moduleName = row.source.module;
+        node.instancePath = row.source.path;
+        node.isTop = row.parent == 0;
+        if (!node.isTop) {
+            node.instanceName = row.name;
+            node.instanceFile = row.source.file;
+            node.instanceLine = row.source.line;
+            node.instanceColumn = row.source.column;
+        }
+        if (const auto *definition = catalog.find(node.moduleName)) {
+            setDefinition(node, *definition);
+        } else {
+            node.note = QCoreApplication::translate(
+                "VEdit", "no module definition was catalogued for `%1`").arg(node.moduleName);
+        }
+        const auto &subtree = children.at(index);
+        if (row.depthLimited || (depth >= maxDepth && !subtree.isEmpty())) {
+            node.children.append(markerNode(
+                ModuleRowKind::DepthLimit, node.moduleName, node.instancePath,
+                QCoreApplication::translate("VEdit", "depth limit %1 reached — this module's children are not expanded")
+                    .arg(maxDepth)));
+            return node;
+        }
+        for (qsizetype child : subtree) {
+            if (availableRows == 0) {
+                truncated = true;
+                break;
+            }
+            node.children.append(self(self, child, depth + 1));
+        }
+        return node;
+    };
+    QVector<ModuleTreeNode> roots;
+    const ModuleDefinition *chosen = catalog.find(catalog.top);
+    for (qsizetype root : children.front()) {
+        const auto *definition = catalog.find(tree.rows.at(root - 1).source.module);
+        if (definition == nullptr || (chosen != nullptr && definition != chosen)) {
+            continue;
+        }
+        if (availableRows == 0) {
+            truncated = true;
+            break;
+        }
+        roots.append(build(build, root, 1));
+    }
+    if (truncated) {
+        roots.append(markerNode(ModuleRowKind::Truncated, {}, {},
+                                QCoreApplication::translate("VEdit", "the module tree was truncated at %1 rows")
+                                    .arg(maxRows)));
+    }
+    return roots;
 }
 
 } // namespace
@@ -146,6 +212,17 @@ QVector<ModuleTreeNode> buildModuleTree(const ModuleCatalog &catalog,
     state.catalog = &catalog;
     state.maxRows = options.maxRows > 0 ? options.maxRows : kModuleTreeMaxRows;
     state.maxDepth = options.maxDepth > 0 ? options.maxDepth : kModuleTreeMaxDepth;
+    if (catalog.elaborated.has_value()) {
+        return buildElaboratedTree(catalog, qMin(state.maxRows, kModuleTreeMaxRows),
+                                   qMin(state.maxDepth, kModuleTreeMaxDepth));
+    }
+    for (const ModuleDefinition &module : catalog.modules) {
+        for (const ModuleInstance &instance : module.children) {
+            if (!instance.module.isEmpty() && !instance.path.isEmpty()) {
+                state.instancePathsByModule[instance.module].insert(instance.path);
+            }
+        }
+    }
 
     // AC-7.1 (batch-20261115): when the user named a top, the tree is THAT
     // module's subtree - the catalog's own `is_top` flags describe the
@@ -154,7 +231,7 @@ QVector<ModuleTreeNode> buildModuleTree(const ModuleCatalog &catalog,
     // falls back to `is_top`, which is the historical behaviour.
     if (!catalog.top.isEmpty()) {
         if (const ModuleDefinition *chosen = catalog.find(catalog.top)) {
-            roots.append(buildNode(*chosen, chosen->name, 1, {}, 0, state));
+            roots.append(buildNode(*chosen, rootNode(chosen->name), 1, {}, state));
             return roots;
         }
     }
@@ -163,14 +240,15 @@ QVector<ModuleTreeNode> buildModuleTree(const ModuleCatalog &catalog,
             continue;
         }
         if (state.rows >= state.maxRows) {
-            state.truncated = true;
-            roots.append(markerNode(ModuleRowKind::Truncated, QString(), QString(),
-                                    QCoreApplication::translate(
-                                        "VEdit", "the module tree was truncated at %1 rows")
-                                        .arg(state.maxRows)));
+            if (!state.truncated) {
+                roots.append(markerNode(ModuleRowKind::Truncated, QString(), QString(),
+                                        QCoreApplication::translate(
+                                            "VEdit", "the module tree was truncated at %1 rows")
+                                            .arg(state.maxRows)));
+            }
             break;
         }
-        roots.append(buildNode(module, module.name, 1, {}, 0, state));
+        roots.append(buildNode(module, rootNode(module.name), 1, {}, state));
     }
     return roots;
 }

@@ -830,6 +830,41 @@ typedef struct VdModuleCatalog {
 } VdModuleCatalog;
 
 /*
+ One exact module occurrence from the elaborated AST.
+ */
+typedef struct VdElaboratedModule {
+  /*
+   Parent row index plus one, or zero for a root definition.
+   */
+  size_t parent;
+  /*
+   Local instance name, including generate and array scopes.
+   */
+  char *name;
+  struct VdModuleInstance source;
+  /*
+   1 if further children exceed the presentation depth limit.
+   */
+  uint8_t depth_limited;
+} VdElaboratedModule;
+
+/*
+ Presentation-only result of `vd_catalog_poll_v3`.
+ */
+typedef struct VdElaboratedModuleTree {
+  /*
+   0 if the exact tree is unavailable, independently of catalog validity.
+   */
+  uint8_t available;
+  uint8_t truncated;
+  size_t count;
+  /*
+   Owned array in preorder. Release with `vd_catalog_elaborated_tree_free`.
+   */
+  struct VdElaboratedModule *items;
+} VdElaboratedModuleTree;
+
+/*
  Inputs of one project-wide lint pass (borrowed for the duration of the call).
  */
 typedef struct VdLintBatchOptions {
@@ -3024,6 +3059,28 @@ int32_t vd_catalog_poll_v2(struct VdService *service,
                            uint64_t job,
                            struct VdModuleCatalog *out,
                            struct VdStringList *units);
+
+/*
+ Poll a catalog and optionally return the exact elaborated module tree for display.
+ Existing catalog and compilation-unit outputs keep their layout and meaning.
+
+ # Safety
+ Same as `vd_catalog_poll_v2`. `tree` must be null or writable for one
+ `VdElaboratedModuleTree` and must be released before reuse.
+ */
+int32_t vd_catalog_poll_v3(struct VdService *service,
+                           uint64_t job,
+                           struct VdModuleCatalog *out,
+                           struct VdStringList *units,
+                           struct VdElaboratedModuleTree *tree);
+
+/*
+ Release the presentation data returned by `vd_catalog_poll_v3`.
+
+ # Safety
+ `tree` must be null or a live, unaliased output of `vd_catalog_poll_v3`.
+ */
+void vd_catalog_elaborated_tree_free(struct VdElaboratedModuleTree *tree);
 
 /*
  Free the compilation unit list returned by `vd_catalog_poll_v2`.

@@ -4316,8 +4316,8 @@ private:
                         qPrintable(state_.lspBackendName()), qPrintable(target),
                         location.startLine + 1, location.startCharacter + 1);
             std::fflush(stdout);
-            vedit::workspace::jump::jumpTo(target, location.startLine + 1,
-                                           location.startCharacter + 1);
+            jump::jumpTo(target, location.startLine + 1, location.startCharacter + 1,
+                         jump::JumpHighlight::range(location.endLine + 1, location.endCharacter + 1));
             return;
         }
 #if defined(VEDIT_DIAGNOSTICS_HAVE_KTEXTEDITOR)
@@ -4351,6 +4351,8 @@ private:
             location.filePath = QUrl(raw.uri).toLocalFile();
             location.line = raw.startLine;
             location.column = raw.startCharacter;
+            location.endLine = raw.endLine;
+            location.endColumn = raw.endCharacter;
             list.append(location);
         }
         const QString symbol = symbolUnderCursor();
@@ -4373,8 +4375,9 @@ private:
                                              index, qPrintable(row.filePath), row.line + 1,
                                              row.column + 1);
                                  std::fflush(stdout);
-                                 vedit::workspace::jump::jumpTo(row.filePath, row.line + 1,
-                                                                row.column + 1);
+                                 jump::jumpTo(row.filePath, row.line + 1, row.column + 1,
+                                              jump::JumpHighlight::range(row.endLine + 1,
+                                                                         row.endColumn + 1));
                              });
             referencesDialog_ = dialog;
         }

@@ -727,20 +727,19 @@ int runSelfCheck()
     check("close.last-single-view",
           shell->editorArea()->paneCount() == 1 && shell->isVisible());
 
-    // Per-pane X button: splitting once more gives the new pane a button; one
-    // click removes exactly that split and the window stays open.
-    EditorPane *buttonPane = shell->editorArea()->splitActive(Qt::Horizontal);
+    EditorPane *tabPane = shell->editorArea()->splitActive(Qt::Horizontal);
     pump();
-    check("close.button.split", buttonPane != nullptr && shell->editorArea()->paneCount() == 2);
-    auto *button = buttonPane != nullptr
-                       ? buttonPane->findChild<QToolButton *>(QStringLiteral("pane-close-button"))
-                       : nullptr;
-    check("close.button.present", button != nullptr);
+    check("close.tab.split", tabPane != nullptr && shell->editorArea()->paneCount() == 2);
+    check("close.pane-button.removed", tabPane != nullptr &&
+          tabPane->findChild<QToolButton *>(QStringLiteral("pane-close-button")) == nullptr);
+    auto *button = tabPane != nullptr
+        ? qobject_cast<QToolButton *>(tabPane->tabBar()->tabButton(0, QTabBar::RightSide)) : nullptr;
+    check("close.tab.button", button != nullptr);
     if (button != nullptr) {
         button->click();
     }
     pump();
-    check("close.button.single-view",
+    check("close.tab.single-view",
           shell->editorArea()->paneCount() == 1 && shell->isVisible());
 
     // T137: File -> Open is a real command, and the shared openPaths() used by

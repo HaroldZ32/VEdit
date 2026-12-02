@@ -80,6 +80,7 @@ ModuleCatalog &ModuleCatalog::operator=(const ModuleCatalog &other)
     shadowedWarning = other.shadowedWarning;
     fileSetSize = other.fileSetSize;
     modules = other.modules;
+    elaborated = other.elaborated;
     valid = other.valid;
     error = other.error;
     // The index travels with the value: a copy shares it through Qt's implicit

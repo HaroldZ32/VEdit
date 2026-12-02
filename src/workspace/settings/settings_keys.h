@@ -63,6 +63,8 @@ inline constexpr char kFimProtocolLlamaCpp[] = "llama_cpp";
 // QApplication exists — see `ui_scale.h`).
 inline constexpr char kUiFontPointSize[] = "ui.font_point_size";
 inline constexpr char kUiScalePercent[] = "ui.scale_percent";
+inline constexpr char kEditorFontFamily[] = "editor.font_family";
+inline constexpr char kEditorFontPointSize[] = "editor.font_point_size";
 
 // --- UX batch 2 / A4: format (verible-verilog-format, plan §1 F3) ----------
 // One key per formatter flag; an ABSENT key means "verible's own default", and

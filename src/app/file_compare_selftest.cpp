@@ -9,11 +9,14 @@
 #include "vcs_integration.h"
 #include "vcs_panel.h"
 
+#include <KActionCollection>
 #include <KTextEditor/Attribute>
 #include <KTextEditor/Document>
 #include <KTextEditor/View>
 #include <QApplication>
+#include <QClipboard>
 #include <QDialog>
+#include <QImage>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileDialog>
@@ -37,6 +40,7 @@
 #include <QTranslator>
 #include <QTreeWidget>
 #include <QUrl>
+#include <QWheelEvent>
 
 #include <cerrno>
 #include <csignal>
@@ -453,6 +457,123 @@ bool syntaxUnderDiff(KTextEditor::View *view, const QString &moduleName)
         && view->property("compare-diff-range-count").toInt() > 0;
 }
 
+void alignmentAndDelete(app::ApplicationShell &shell, const QString &directory)
+{
+    const QString left = directory + QStringLiteral("/alignment-left.txt");
+    const QString right = directory + QStringLiteral("/alignment-right.txt");
+    const QByteArray leftText = "drop head\nkept head\n\nsame A\nleft one\nleft two\nsame B\nsame C\nlast\nremove tail";
+    const QByteArray rightText = "kept head\n\nsame A\nright one\nsame B\nright only\nsame C\nlast\n";
+    if (!check("alignment.fixtures", put(left, leftText) && put(right, rightText))) {
+        return;
+    }
+    app::showFileComparison(shell, {left, {}, {}, false}, {right, {}, {}, false});
+    auto *page = comparisonPage(shell);
+    auto *leftView = sideView(page, "compare-left-editor");
+    auto *rightView = sideView(page, "compare-right-editor");
+    if (!check("alignment.comparison-ready", diffReady(page) && leftView && rightView)) {
+        if (page) {
+            close(shell, page);
+        }
+        return;
+    }
+    auto *leftDoc = leftView->document();
+    auto *rightDoc = rightView->document();
+    check("alignment.sources-stay-exact", leftDoc->text().toUtf8() == leftText && rightDoc->text().toUtf8() == rightText);
+    auto *leftInput = focusText(leftView);
+    auto *rightInput = focusText(rightView);
+    const QPoint leftOrigin = leftView->cursorToCoordinate({0, 0});
+    const QPoint rightOrigin = rightView->cursorToCoordinate({0, 0});
+    const int lineHeight = rightView->cursorToCoordinate({1, 0}).y() - rightOrigin.y();
+    if (check("alignment.same-pane-origin", lineHeight > 0
+            && leftView->mapTo(page, leftOrigin).y() == rightView->mapTo(page, rightOrigin).y())) {
+        const auto clickRow = [lineHeight](KTextEditor::View *view, QWidget *input, const QPoint &origin, int row) {
+            QTest::mouseClick(input, Qt::LeftButton, {},
+                input->mapFrom(view, origin + QPoint(2, row * lineHeight + lineHeight / 2)));
+        };
+        const QImage rendered = rightView->grab().toImage();
+        const auto hasPattern = [&](int row) {
+            const qreal scale = rendered.devicePixelRatio();
+            const int y = qRound((rightOrigin.y() + row * lineHeight + lineHeight / 2) * scale);
+            const int x = rendered.width() / 2;
+            if (!rendered.valid(x + 20, y)) {
+                return false;
+            }
+            const auto base = rendered.pixelColor(x, y);
+            for (int offset = 1; offset <= 20; ++offset) {
+                if (rendered.pixelColor(x + offset, y) != base) {
+                    return true;
+                }
+            }
+            return false;
+        };
+        check("alignment.padding-hatched-real-empty-plain", hasPattern(0) && hasPattern(5) && !hasPattern(2));
+        if (const auto output = qEnvironmentVariable("VEDIT_COMPARE_ALIGNMENT_SCREENSHOT"); !output.isEmpty()) {
+            check("alignment.capture", shell.grab().save(output));
+        }
+        clickRow(leftView, leftInput, leftOrigin, 6);
+        clickRow(rightView, rightInput, rightOrigin, 6);
+        check("alignment.shared-row-mapped-to-both-sources", leftView->cursorPosition().line() == 6
+            && rightView->cursorPosition().line() == 4);
+        clickRow(rightView, rightInput, rightOrigin, 0);
+        check("alignment.placeholder-has-no-cursor", rightView->cursorPosition().line() == 4);
+        clickRow(rightView, rightInput, rightOrigin, 2);
+        check("alignment.empty-source-row-has-cursor", rightView->cursorPosition().line() == 1);
+
+        const auto fontKey = QStringLiteral("font");
+        const auto originalFont = leftView->configValue(fontKey).value<QFont>();
+        auto largerFont = originalFont;
+        largerFont.setPointSize(originalFont.pointSize() > 0 ? originalFont.pointSize() + 3 : 16);
+        const auto rowHeight = [](KTextEditor::View *view) {
+            return view->cursorToCoordinate({1, 0}).y() - view->cursorToCoordinate({0, 0}).y();
+        };
+        leftView->setConfigValue(fontKey, largerFont);
+        check("alignment.live-zoom-matches-row-height", until([&] {
+            return rightView->configValue(fontKey).value<QFont>() == largerFont
+                && rowHeight(leftView) > lineHeight && rowHeight(leftView) == rowHeight(rightView);
+        }));
+        leftView->setConfigValue(fontKey, originalFont);
+    }
+    rightView->setSelection({{0, 0}, rightDoc->documentEnd()});
+    auto *copy = rightView->actionCollection()->action(QStringLiteral("edit_copy"));
+    QApplication::clipboard()->clear();
+    if (copy) {
+        copy->trigger();
+    }
+    check("alignment.copy-omits-placeholders", copy && QApplication::clipboard()->text().toUtf8() == rightText);
+    rightView->removeSelection();
+
+    button(page, "compare-apply-left")->click();
+    check("delete.first-row-in-memory", diffReady(page) && leftDoc->text().toUtf8() == leftText.mid(10)
+        && leftDoc->isModified() && get(left) == leftText);
+    button(page, "compare-undo")->click();
+    check("delete.first-row-undo", diffReady(page) && leftDoc->text().toUtf8() == leftText && !leftDoc->isModified());
+    while (button(page, "compare-next")->isEnabled()) {
+        button(page, "compare-next")->click();
+    }
+    button(page, "compare-apply-left")->click();
+    check("delete.eof-without-final-newline", diffReady(page) && leftDoc->text().toUtf8() == leftText.chopped(11));
+    button(page, "compare-undo")->click();
+    check("delete.eof-undo", diffReady(page) && leftDoc->text().toUtf8() == leftText);
+    close(shell, page);
+
+    if (!check("delete.trailing-empty-fixture", put(left, "same\n\n"))) {
+        return;
+    }
+    app::showFileComparison(shell, {left, {}, {}, false}, {{}, QStringLiteral("Revision"), "same\n", false});
+    page = comparisonPage(shell);
+    if (check("delete.trailing-empty-ready", diffReady(page))) {
+        leftDoc = sideView(page, "compare-left-editor")->document();
+        button(page, "compare-apply-left")->click();
+        check("delete.trailing-empty-row", diffReady(page) && status(page) == QStringLiteral("No differences")
+            && leftDoc->text() == QStringLiteral("same\n"));
+        button(page, "compare-undo")->click();
+        check("delete.trailing-empty-undo", diffReady(page) && leftDoc->text() == QStringLiteral("same\n\n"));
+    }
+    if (page) {
+        close(shell, page);
+    }
+}
+
 void nativeEditing(app::ApplicationShell &shell, const QString &directory)
 {
     const QString left = directory + QStringLiteral("/native-left.sv");
@@ -484,6 +605,16 @@ void nativeEditing(app::ApplicationShell &shell, const QString &directory)
         && syntaxUnderDiff(rightView, QStringLiteral("right_design")));
     if (const auto output = qEnvironmentVariable("VEDIT_COMPARE_SCREENSHOT"); !output.isEmpty()) {
         check("native.capture", shell.grab().save(output));
+    }
+    if (auto *viewport = leftView->focusProxy()) {
+        const QPoint origin = leftView->cursorToCoordinate({0, 0});
+        const int height = leftView->cursorToCoordinate({1, 0}).y() - origin.y();
+        const QPoint position = viewport->mapFrom(leftView, origin + QPoint(2, 2));
+        QWheelEvent wheel(position, viewport->mapToGlobal(position), {0, -2 * height}, {},
+                          Qt::NoButton, Qt::NoModifier, Qt::ScrollUpdate, false);
+        QCoreApplication::sendEvent(viewport, &wheel);
+        check("native.scroll-into-visual-gap", height > 0 && leftView->firstDisplayedLine() == 2
+            && rightView->firstDisplayedLine() == 2);
     }
     for (auto *bar : leftView->findChildren<QScrollBar *>()) {
         if (bar->orientation() == Qt::Vertical && bar->maximum() >= 70) {
@@ -1058,6 +1189,7 @@ int main(int argc, char *argv[])
     invalidComparison(shell, fixture.path());
     if (translations.isEmpty()) {
         localComparison(shell, fixture.path());
+        alignmentAndDelete(shell, fixture.path());
         nativeEditing(shell, fixture.path());
         inlineDifferencesAndNavigation(shell, fixture.path());
         saveAsComparison(shell, fixture.path());

@@ -37,6 +37,7 @@
 
 #include <KTextEditor/Document>
 #include <KTextEditor/View>
+#include <KSyntaxHighlighting/Theme>
 #endif
 
 #include <QApplication>
@@ -45,6 +46,8 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QFontMetrics>
+#include <QImage>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
@@ -1034,6 +1037,32 @@ void testShellSeam(const Fixture &fixture)
     }
 }
 
+#if defined(VEDIT_SEARCH_HAVE_EDITOR_CORE)
+int jumpHighlightPixels(KTextEditor::View *view, int line)
+{
+    const QPoint origin = view->cursorToCoordinate({line, 0});
+    if (origin.x() < 0 || origin.y() < 0) {
+        return 0;
+    }
+    const QImage image = view->grab().toImage();
+    const qreal scale = image.devicePixelRatio();
+    const auto font = view->configValue(QStringLiteral("font")).value<QFont>();
+    const int height = QFontMetrics(font).height();
+    const QRect row = QRect(qRound(scale * (origin.x() + 2)), qRound(scale * origin.y()),
+                            qRound(scale * 6 * height), qRound(scale * height))
+                          .intersected(image.rect());
+    const auto highlight = QColor::fromRgba(
+        view->theme().editorColor(KSyntaxHighlighting::Theme::SearchHighlight)).rgb();
+    int pixels = 0;
+    for (int y = row.top(); y <= row.bottom(); ++y) {
+        for (int x = row.left(); x <= row.right(); ++x) {
+            pixels += image.pixelColor(x, y).rgb() == highlight;
+        }
+    }
+    return pixels;
+}
+#endif
+
 // The PRODUCTION jump path (verdict H1): installSearch() installs the consumer of
 // jumpRequested, so a real click on a hit row has to open the hit file in the
 // shell's editor and put the cursor on the hit line. Everything asserted below is
@@ -1193,6 +1222,73 @@ void testProductJump(const Fixture &fixture)
     check("jump.product.second-open-paint-stable",
           documentText() == expectedB && cursorLine() == hitB.line
               && pane->currentFilePath() == hitB.filePath);
+
+#if defined(VEDIT_SEARCH_HAVE_EDITOR_CORE)
+    const QString unicodePath = fixture.path(QStringLiteral("jump-span.sv"));
+    const QString unicodeLine = QStringLiteral("// 🚀 abcJumpMarker123");
+    const QString needle = QStringLiteral("JumpMarker");
+    const QString contents = unicodeLine + QStringLiteral("\nmodule anchor;\nendmodule\n");
+    writeFile(unicodePath, contents.toUtf8());
+    panel->setQuery(needle);
+    panel->startSearch();
+    waitForSearch(*panel);
+    const auto spanHits = panel->hits();
+    check("jump.product.partial-word-hit", spanHits.size() == 1 && spanHits.front().filePath == unicodePath);
+    if (spanHits.size() == 1 && clickHitRow(*panel, spanHits.front())) {
+        refreshTab();
+        const auto marker = view != nullptr
+            ? view->findChild<QObject *>(QStringLiteral("source-jump-highlight")) : nullptr;
+        const auto bounds = marker != nullptr ? marker->property("targetRange").toList() : QVariantList{};
+        const int column = static_cast<int>(unicodeLine.indexOf(needle));
+        check("jump.product.highlight-exact-utf16-range",
+              bounds == QVariantList{0, column, 0, column + static_cast<int>(needle.size())}
+                  && view->cursorPosition() == KTextEditor::Cursor(0, column) && !view->selection());
+    } else {
+        check("jump.product.highlight-exact-utf16-range", false);
+    }
+    using vedit::workspace::jump::JumpHighlight;
+    using vedit::workspace::jump::JumpStatus;
+    const auto lineJump = vedit::workspace::jump::jumpTo(unicodePath, 2, 1, JumpHighlight::line());
+    refreshTab();
+    const auto marker = view != nullptr
+        ? view->findChild<QObject *>(QStringLiteral("source-jump-highlight")) : nullptr;
+    check("jump.product.highlight-line-only", lineJump.status == JumpStatus::Delivered && marker != nullptr
+              && marker->property("wholeLine").toBool()
+              && marker->property("targetRange").toList() == QVariantList{1, 0, 2, 0}
+              && view->cursorPosition() == KTextEditor::Cursor(1, 0));
+
+    const auto verifyEmptyJump = [&](const QString &name, const QByteArray &bytes, int line,
+                                     const char *checkName) {
+        const QString path = fixture.path(name);
+        writeFile(path, bytes);
+        const auto result = vedit::workspace::jump::jumpTo(path, line + 1, 1, JumpHighlight::line());
+        refreshTab();
+        QCoreApplication::processEvents();
+        const bool landed = result.status == JumpStatus::Delivered && view && document
+            && view->cursorPosition() == KTextEditor::Cursor(line, 0)
+            && !view->selection() && !document->isModified() && document->text().toUtf8() == bytes;
+        check(checkName, landed && jumpHighlightPixels(view, line) > 12);
+        return landed;
+    };
+    verifyEmptyJump(QStringLiteral("jump-empty.sv"), {}, 0, "jump.product.highlight-empty-file");
+    if (verifyEmptyJump(QStringLiteral("jump-empty-last.sv"), "// nonempty\n", 1,
+                        "jump.product.highlight-empty-final-line")) {
+        std::unique_ptr<QWidget> sibling(shell->editorProvider()->createEditorForExistingDocument(view, nullptr));
+        auto *siblingView = vedit::editor::viewFor(sibling.get());
+        if (siblingView) {
+            siblingView->resize(view->size());
+            siblingView->show();
+            siblingView->setCursorPosition({1, 0});
+            QCoreApplication::processEvents();
+        }
+        check("jump.product.empty-line-highlight-is-view-local",
+              siblingView && siblingView->document() == document && jumpHighlightPixels(siblingView, 1) == 0
+                  && jumpHighlightPixels(view, 1) > 12);
+        view->setCursorPosition({0, 0});
+        QCoreApplication::processEvents();
+        check("jump.product.empty-line-highlight-dismissed", jumpHighlightPixels(view, 1) == 0);
+    }
+#endif
 }
 
 #endif // VEDIT_WORKSPACE_SEARCH_HAVE_SHELL
