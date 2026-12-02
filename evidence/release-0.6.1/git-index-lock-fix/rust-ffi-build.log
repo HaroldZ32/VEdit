@@ -1,0 +1,6 @@
+Rust image sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0
+$ env -u GIT_OPTIONAL_LOCKS cargo build --locked --offline -p vd-ffi --release --jobs 2
+   Compiling vd-vcs v0.6.1 (/vedit-build/crates/vd-vcs)
+   Compiling vd-ffi v0.6.1 (/vedit-build/crates/vd-ffi)
+    Finished `release` profile [optimized] target(s) in 7.65s
+6eca233da83a1252708368dbf81a47e85e512fc4400ff186995dca47c7de9774  target/release/libvd_ffi.a

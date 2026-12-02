@@ -1,0 +1,17 @@
+EDITOR file=driver.sv line=1 column=43
+EDITOR file=load.sv line=1 column=24
+WORKTREE initial=1 rows=active/direct.sv  modified | active/sub/deep.sv  modified
+WORKTREE refreshed=1 rows=active/direct.sv  modified | active/sub/after-refresh.sv  unversioned | active/sub/deep.sv  modified
+WORKTREE open_folder_action=Open F&older… enabled=1
+WORKTREE picked_folder=active-old selected=/tmp/tmp.egUob12ivv/wc/active-old
+WORKTREE switched=1 rows=active-old/private.sv  modified
+WORKTREE initial=1 rows=active/direct.sv  modified | active/sub/deep.sv  modified
+WORKTREE refreshed=1 rows=active/direct.sv  modified | active/sub/deep.sv  modified | active/sub/after-refresh.sv  added
+WORKTREE open_folder_action=Open F&older… enabled=1
+WORKTREE picked_folder=active-old selected=/tmp/tmp.i20fnI52RW/wc/active-old
+WORKTREE switched=1 rows=active-old/private.sv  modified
+TRACE_WINDOW first_double_click=1 line7=1 same_visible=1
+TRACE_WINDOW edited=1 retained_unsaved=1 saved=1 persisted=1 retained_saved=1
+TRACE_CAPTURE saved=1
+TRACE_WINDOW second_double_click=1 line8=1 same_visible=1
+TRACE_WINDOW manual_close=1

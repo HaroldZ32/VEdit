@@ -1,0 +1,22 @@
+   Compiling vd-deeplint v0.6.0 (<worktree>/crates/vd-deeplint)
+   Compiling vd-ffi v0.6.0 (<worktree>/crates/vd-ffi)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.37s
+     Running unittests src/lib.rs (target/trace-cargo/debug/deps/vd_ffi-79c54e1c2030bf81)
+
+running 10 tests
+test deeplint::tests::the_slang_command_line_shows_the_project_settings ... ok
+test deeplint::tests::the_dedup_key_is_identical_for_an_lsp_and_a_cli_row ... ok
+test deeplint::tests::frozen_autofix_and_waiver_knobs_are_refused_not_ignored ... ok
+test deeplint::tests::the_engine_option_name_is_lifted_into_a_typed_field ... ok
+test deeplint::tests::the_verible_command_line_states_that_it_takes_no_include_dirs ... ok
+test deeplint::trace_jobs::tests::stale_work_is_retired_before_the_latest_request_and_never_fills_the_queue ... ok
+test deeplint::tests::a_batch_cancel_really_stops_it_and_delivers_no_results ... ok
+test deeplint::tests::a_batch_reports_progress_and_delivers_its_result_once ... ok
+test deeplint::tests::a_missing_slang_binary_fails_the_elaboration_with_its_tool_name ... ok
+test deeplint::tests::the_elaboration_job_returns_the_hierarchy_and_the_driver_load_positions ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.21s
+
+   Compiling vd-ffi v0.6.0 (<worktree>/crates/vd-ffi)
+    Checking vd-deeplint v0.6.0 (<worktree>/crates/vd-deeplint)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.06s

@@ -1,0 +1,133 @@
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-tafPfa' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-tafPfa' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-EheOHP/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+kf.sonnet.core: Sonnet: No speller backends available!
+search: jump opened '/tmp/vedit-signal-trace-selftest-tafPfa/leaf.sv' line=1 column=57 (cursor=1:57)
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+PASS open editor
+PASS trace actions and project model
+PASS Project menu owns the four live trace actions
+PASS folder alone disables trace
+PASS real filelist import
+PASS import enables trace
+PASS Preferences loaded
+PASS all four trace defaults are unique and conflict-free
+PASS editor menu leaves definition and references and adds trace
+PASS editor menu displays all four trace shortcuts
+PASS F7 single driver opens across files
+observed action to jump ms=99
+PASS driver jumps to child port declaration
+PASS F9 duplicate instances open direct chooser
+PASS chooser distinguishes both paths
+PASS direct chooser stays one hop
+PASS direct chooser reopens
+PASS direct column size survives reopening
+PASS open top for the direct load chooser
+PASS two direct loads open a chooser
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+search: jump opened '/tmp/vedit-signal-trace-selftest-tafPfa/top.sv' line=7 column=17 (cursor=7:17)
+search: jump opened '/tmp/vedit-signal-trace-selftest-tafPfa/top.sv' line=8 column=17 (cursor=8:17)
+search: jump opened '/tmp/vedit-signal-trace-selftest-tafPfa/leaf.sv' line=1 column=57 (cursor=1:57)
+PASS same-project file and focus change keep the chooser
+PASS first mouse double-click jumps across files
+PASS first jump keeps the original chooser visible
+PASS second mouse double-click jumps from the same chooser
+PASS same-project model refresh keeps the chooser
+PASS the next trace dismisses the old chooser at request time
+PASS the next trace opens a new chooser
+PASS Close dismisses and destroys the chooser
+PASS return to leaf for the load chain
+PASS Shift+F9 load chain across module boundary
+PASS load chain follows the actual signal and port sequence
+PASS load chain branches at the same signal
+PASS chain header drag enables horizontal scrolling
+PASS open top again
+PASS Shift+F7 driver chain opens
+PASS driver upstream walk preserves direction and both branches
+PASS chain column size survives reopening in the opposite direction
+PASS keyboard activates a tree endpoint
+PASS one keyboard activation delivers one jump
+PASS return to top
+PASS cycle result opens
+PASS cycle terminates visibly
+PASS inout driver tree opens
+PASS inout child-to-parent driver and terminal assign are explicit
+PASS editing the source buffer keeps the trace window in place
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-tafPfa' files=3
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-tafPfa' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=12
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+RENAME-GATE enabled=1 reason='-' documents=1 project-files=3
+PASS saving the source keeps the trace window in place
+PASS inout load tree opens
+PASS inout parent-to-child load is explicit
+PASS external source edit keeps the trace window in place
+PASS non-signal cursor has explicit empty feedback
+PASS open cap fixture
+PASS capped load tree opens
+PASS depth cap is visible and omits deep endpoints
+PASS removing a filelist keeps the trace window in place
+PASS reimporting the filelist keeps the trace window in place
+PASS clearing the slang tool keeps the trace window in place
+PASS restoring the slang tool keeps the trace window in place
+PASS Preferences exposes the trace rebind controls
+PASS rebind immediately updates the live QAction
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=15
+PASS trace rebind persisted
+PASS load chain is ready after Preferences refresh
+PASS rebind removes the old key
+PASS new shortcut triggers the same chain in the live editor
+PROJECT-ROOT-CHANGED root='/tmp/vedit-signal-trace-selftest-iqAILE' files=0 (waiting for the new file set)
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-iqAILE' source=cleared include-dirs=0 defines=0 env=''
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-iqAILE' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-iqAILE' source=project pinned=1 include-dirs=0 defines=0 env=''
+PASS switching projects dismisses the displayed chooser
+PROJECT-ROOT-CHANGED root='/tmp/vedit-signal-trace-selftest-tafPfa' files=0 (waiting for the new file set)
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-tafPfa' source=cleared include-dirs=0 defines=0 env=''
+PASS original project is ready for a fresh trace
+PASS cold trace is pending at the project switch
+PROJECT-ROOT-CHANGED root='/tmp/vedit-signal-trace-selftest-iqAILE' files=0 (waiting for the new file set)
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-iqAILE' source=cleared include-dirs=0 defines=0 env=''
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-iqAILE' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-iqAILE' source=project pinned=1 include-dirs=0 defines=0 env=''
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=32
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=slang program=/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server'
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=33
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+PASS a pending trace cannot reopen a chooser in another project
+failures=0
+XCB_WINDOW_EXIT=0

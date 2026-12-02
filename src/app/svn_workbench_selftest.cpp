@@ -527,15 +527,18 @@ void exerciseProjectComparisons(app::ApplicationShell &shell, QTabWidget &tabs, 
 {
     const auto wc = root + QStringLiteral("/history wc");
     const auto project = wc + QStringLiteral("/project");
+    const auto sibling = wc + QStringLiteral("/project-other");
+    const auto nested = QStringLiteral("nested/new.sv");
     const auto modified = QStringLiteral("modified.sv");
     const auto deleted = QStringLiteral("deleted.sv");
     const auto added = QStringLiteral("新增 @ file.sv");
     const auto unversioned = QStringLiteral("unversioned.sv");
     const auto copied = QStringLiteral("copied.sv");
     if (!check("svn.ui.project-history-fixture", run(svn, root, {QStringLiteral("checkout"), QStringLiteral("-q"), url, wc})
-        && QDir().mkpath(project) && put(project + u'/' + modified, "module before_modify; endmodule\n")
+        && QDir().mkpath(project + QStringLiteral("/nested")) && QDir().mkpath(sibling)
+        && put(project + u'/' + modified, "module before_modify; endmodule\n")
         && put(project + u'/' + deleted, "module before_delete; endmodule\n")
-        && run(svn, wc, {QStringLiteral("add"), QStringLiteral("project")})
+        && run(svn, wc, {QStringLiteral("add"), QStringLiteral("project"), QStringLiteral("project-other")})
         && run(svn, wc, {QStringLiteral("commit"), QStringLiteral("-qm"), QStringLiteral("Project baseline")})
         && run(svn, project, {QStringLiteral("copy"), deleted, copied})
         && put(project + u'/' + copied, "module copied_then_modified; endmodule\n")
@@ -544,6 +547,8 @@ void exerciseProjectComparisons(app::ApplicationShell &shell, QTabWidget &tabs, 
         && put(project + u'/' + added, "module after_add; endmodule\n")
         && put(project + u'/' + unversioned, "module local_unversioned; endmodule\n")
         && run(svn, project, {QStringLiteral("add"), added + u'@'})
+        && put(project + u'/' + nested, "module nested_change; endmodule\n")
+        && put(sibling + QStringLiteral("/outside.sv"), "module sibling_change; endmodule\n")
         && put(wc + QStringLiteral("/b.sv"), "module outside_project; endmodule\n"))) { return; }
 
     shell.setProjectRoot(project);
@@ -555,6 +560,26 @@ void exerciseProjectComparisons(app::ApplicationShell &shell, QTabWidget &tabs, 
             return workingRow(*changes, localPath(modified)) && workingRow(*changes, localPath(added))
                 && workingRow(*changes, localPath(deleted)) && workingRow(*changes, localPath(unversioned));
         }))) { return; }
+    const auto scoped = [&] {
+        return workingRow(*changes, localPath(nested))
+            && !workingRow(*changes, QStringLiteral("b.sv"))
+            && !workingRow(*changes, QStringLiteral("project-other/outside.sv"));
+    };
+    check("svn.ui.working-open-folder-scope", changes->count() == 6 && scoped());
+    capture(shell, "working-open-folder");
+    const auto refreshed = QStringLiteral("nested/refresh.sv");
+    const bool created = put(project + u'/' + refreshed, "module refreshed; endmodule\n");
+    panel.refresh();
+    check("svn.ui.working-open-folder-refresh", created && until([&] {
+        return changes->count() == 7 && scoped() && workingRow(*changes, localPath(refreshed));
+    }));
+    shell.setProjectRoot(sibling);
+    check("svn.ui.working-switch-within-copy", until([&] {
+        return changes->count() == 1 && workingRow(*changes, QStringLiteral("project-other/outside.sv"));
+    }));
+    shell.setProjectRoot(project);
+    check("svn.ui.working-switch-back", until([&] { return changes->count() == 7 && scoped(); }));
+    if (!until([&] { return workingRow(*changes, localPath(modified)); })) { return; }
     auto *row = workingRow(*changes, localPath(modified));
     clickRow(*changes->viewport(), changes->visualItemRect(row));
     check("svn.ui.working-single-click-selects", changes->currentItem() == row && !comparisonPage(shell) && inlineDiff->isHidden());

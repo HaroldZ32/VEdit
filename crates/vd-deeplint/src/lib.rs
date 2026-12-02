@@ -293,6 +293,8 @@ pub enum LintFailure {
     Timeout { after: Duration },
     /// A newer lint run cancelled this one.
     Cancelled,
+    /// A source changed before a new trace index was ready.
+    TraceInputsChanged,
     /// The process exited without producing a usable JSON file.
     MissingOutput {
         exit_code: Option<i32>,
@@ -361,6 +363,7 @@ impl LintFailure {
                 )
             }
             Self::Cancelled => "lint cancelled".to_string(),
+            Self::TraceInputsChanged => "Project inputs changed during analysis. Run the trace again.".to_string(),
             Self::MissingOutput {
                 exit_code,
                 signal,
@@ -453,6 +456,7 @@ impl fmt::Display for LintFailure {
             Self::Spawn { message } => write!(f, "spawn failed: {message}"),
             Self::Timeout { after } => write!(f, "timed out after {after:?}"),
             Self::Cancelled => f.write_str("cancelled"),
+            Self::TraceInputsChanged => f.write_str("project inputs changed during signal tracing"),
             Self::MissingOutput {
                 exit_code,
                 signal,

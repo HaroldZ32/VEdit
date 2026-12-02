@@ -17,6 +17,7 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QDialog>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QDirIterator>
 #include <QElapsedTimer>
@@ -2554,6 +2555,73 @@ void checkAutoRefresh()
           QStringLiteral("5 triggers -> %1 refresh(es) in %2 ms")
               .arg(panel.refreshCount() - refreshesBefore)
               .arg(panel.coalesceWindowMs()));
+
+    const QString sibling = repo + QStringLiteral("/rtl-other");
+    const bool scopeFixture = QDir().mkpath(sibling)
+        && writeText(sibling + QStringLiteral("/outside.sv"), QStringLiteral("// sibling\n"))
+        && writeText(repo + QStringLiteral("/parent.sv"), QStringLiteral("// parent\n"))
+        && runProcess(git, {"add", "rtl-other/outside.sv"}, repo);
+    check("vcs.git.folder.fixture", scopeFixture);
+    if (scopeFixture) {
+        panel.setRoot((repo + QStringLiteral("/rtl")).toStdString());
+        panel.refresh();
+        const bool scoped = waitUntil([&] { return panel.fileCount() == 2
+            && panel.fileText(0).startsWith(QStringLiteral("rtl/a.sv  "))
+            && panel.fileText(1).startsWith(QStringLiteral("rtl/b.sv  ")); }, 4000);
+        check("vcs.git.folder.rows", scoped,
+              QStringLiteral("count=%1 first=%2").arg(panel.fileCount()).arg(panel.fileText(0)));
+        panel.selectFile("rtl/a.sv");
+        check("vcs.git.folder.diff", waitUntil([&] {
+            return panel.diffText().contains(QStringLiteral("change-2"));
+        }, 4000), panel.diffText().left(100));
+        panel.setRoot(sibling.toStdString());
+        panel.refresh();
+        check("vcs.git.folder.switch", waitUntil([&] { return panel.fileCount() == 1
+            && panel.fileText(0).startsWith(QStringLiteral("rtl-other/outside.sv  ")); }, 4000), panel.fileText(0));
+
+        panel.setRoot((repo + QStringLiteral("/rtl")).toStdString());
+        panel.refresh();
+        auto *commitButton = panel.findChild<QPushButton *>(QStringLiteral("vcs-action-commit"));
+        const bool commitReady = waitUntil([&] { return commitButton && commitButton->isEnabled()
+            && panel.fileCount() == 2; }, 4000);
+        QString stagedBefore;
+        const bool stagedBoth = runProcess(git, {"diff", "--cached", "--name-only"}, repo, &stagedBefore)
+            && stagedBefore.trimmed() == QStringLiteral("rtl-other/outside.sv\nrtl/a.sv");
+        check("vcs.git.folder.commit-mixed-index", commitReady && stagedBoth, stagedBefore.trimmed());
+        if (commitReady && stagedBoth) {
+            const auto submit = [&](bool accept) {
+                bool scopeShown = false;
+                QTimer::singleShot(0, &panel, [&] {
+                    auto *dialog = dynamic_cast<CommitDialog *>(QApplication::activeModalWidget());
+                    if (!dialog) { return; }
+                    const auto *scope = dialog->findChild<QLabel *>(QStringLiteral("vcs-commit-scope"));
+                    scopeShown = scope && scope->isVisible()
+                        && scope->text().contains(QStringLiteral("all staged changes in this repository"))
+                        && scope->text().contains(QStringLiteral("outside the open folder"));
+                    dialog->setFields(QStringLiteral("mixed scope fixture"), {}, false);
+                    auto *controls = dialog->findChild<QDialogButtonBox *>();
+                    controls->button(accept ? QDialogButtonBox::Ok : QDialogButtonBox::Cancel)->click();
+                });
+                commitButton->click();
+                return scopeShown;
+            };
+            QString headBefore, headAfterCancel, stagedAfterCancel;
+            runProcess(git, {"rev-parse", "HEAD"}, repo, &headBefore);
+            check("vcs.git.folder.commit-dialog-scope", submit(false));
+            check("vcs.git.folder.commit-cancel-preserves-index", !panel.writeInFlight()
+                && runProcess(git, {"rev-parse", "HEAD"}, repo, &headAfterCancel)
+                && runProcess(git, {"diff", "--cached", "--name-only"}, repo, &stagedAfterCancel)
+                && headAfterCancel == headBefore && stagedAfterCancel == stagedBefore);
+            submit(true);
+            const bool commitSucceeded = waitUntil([&] { return !panel.writeInFlight(); }, 4000)
+                && panel.lastWriteOp() == WriteOp::GitCommit && panel.lastWriteOk();
+            QString committed;
+            const bool hasCommitPaths = runProcess(git, {"diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"},
+                                                   repo, &committed);
+            check("vcs.git.folder.commit-keeps-index-scope", commitSucceeded && hasCommitPaths && committed == stagedBefore,
+                  QStringLiteral("%1 %2 %3").arg(panel.messageText(), panel.errorText(), committed.trimmed()));
+        }
+    }
 #else
     for (const char *name : {"vcs.refresh.fixture", "vcs.refresh.initial",
                              "vcs.refresh.diff-before", "vcs.refresh.save-detected",
@@ -4750,11 +4818,37 @@ void checkHistoryOpsE2E()
                                     && panel.fileText(0).contains(QStringLiteral("conflict")); }, 20000),
           panel.fileCount() >= 1 ? panel.fileText(0) : QStringLiteral("no rows"));
 
+    const QString scopedFolder = repo + QStringLiteral("/open-folder");
+    QDir().mkpath(scopedFolder);
+    panel.setRoot(scopedFolder.toStdString());
+    panel.refresh();
+    const auto scopedMerge = [&] { return waitUntil([&] { return panel.fileCount() == 0
+        && panel.operation() == GitOperation::Merge && panel.continueAvailable(); }, 4000); };
+    const bool scoped = scopedMerge();
+    const QString scopedBanner = panel.conflictBannerText();
+    check("vcs.ops.e2e.scoped-conflict-banner", scoped
+        && scopedBanner.contains(QStringLiteral("0 conflicted file(s) in this folder"))
+        && scopedBanner.contains(QStringLiteral("all repository conflicts")), scopedBanner);
+    QString conflictPaths;
+    auto *continueButton = panel.findChild<QPushButton *>(QStringLiteral("vcs-action-continue"));
+    const bool canContinue = continueButton && continueButton->isEnabled();
+    if (canContinue) { continueButton->click(); }
+    check("vcs.ops.e2e.scoped-continue-refuses-outside-conflict", canContinue && writeDone()
+        && panel.lastWriteOp() == WriteOp::GitContinue && !panel.lastWriteOk()
+        && runProcess(git, {"diff", "--name-only", "--diff-filter=U"}, repo, &conflictPaths)
+        && conflictPaths.trimmed() == QStringLiteral("rtl/a.sv"), panel.errorText());
+
+    panel.setRoot(repo.toStdString());
+    panel.refresh();
+    waitUntil([&] { return panel.operation() == GitOperation::Merge && panel.fileCount() == 1; }, 4000);
     // Resolve: write the resolution, select the conflicted row and stage it.
     writeText(repo + QStringLiteral("/rtl/a.sv"), QStringLiteral("module a;\nresolved\nendmodule\n"));
     panel.selectFile("rtl/a.sv");
     check("vcs.ops.e2e.stage-resolution", panel.stageSelected());
     writeDone();
+    panel.setRoot(scopedFolder.toStdString());
+    panel.refresh();
+    check("vcs.ops.e2e.scoped-merge-can-continue", scopedMerge());
     check("vcs.ops.e2e.continue-requested", panel.continueOperation());
     writeDone();
     check("vcs.ops.e2e.continue-ok", panel.lastWriteOk(), panel.messageText());
@@ -4849,10 +4943,10 @@ void checkI18n()
           zh("Loading…"));
     check("vcs.i18n.ops",
           zh("Continue") != QStringLiteral("Continue") && zh("Abort") != QStringLiteral("Abort")
-              && zh("%1 in progress: %2 conflicted file(s). Resolve them, stage the result, then "
-                    "Continue (or Abort).")
-                  != QStringLiteral("%1 in progress: %2 conflicted file(s). Resolve them, stage the "
-                                    "result, then Continue (or Abort).")
+              && zh("%1 in progress. %2 conflicted file(s) in this folder. Resolve and stage all repository conflicts, "
+                    "including files outside this folder, before continuing.").contains(QStringLiteral("此文件夹内有 %2 个冲突文件"))
+              && zh("Commit includes all staged changes in this repository, including any files outside the open folder.")
+                     .contains(QStringLiteral("所有已暂存的变更"))
               && zh("Reset the branch?") != QStringLiteral("Reset the branch?"),
           zh("Continue") + QStringLiteral(" / ") + zh("Abort"));
     check("vcs.i18n.history",

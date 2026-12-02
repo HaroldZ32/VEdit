@@ -9,7 +9,8 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use vd_deeplint::{
-    elaborate, parse_ast_json, EndpointKind, HierarchyOptions, InstanceNode, LintFailure,
+    elaborate, elaborate_navigation, parse_ast_json, EndpointKind, HierarchyOptions, InstanceNode,
+    LintFailure, TraceIndex,
 };
 
 // The process-spawning tests write an executable fake binary (the hang test) and
@@ -544,6 +545,166 @@ fn ports_inside_a_generate_block_reach_the_parent_signal() {
     let loads: Vec<&str> = a.loads.iter().map(|load| load.path.as_str()).collect();
     assert!(loads.contains(&"top1.u_mid.g_leaf[0].u.a"), "{loads:?}");
     assert!(loads.contains(&"top1.u_mid.g_if.u_if.a"), "{loads:?}");
+}
+
+#[test]
+fn navigation_finds_both_directions_in_a_deep_elaborated_design() -> std::io::Result<()> {
+    use std::fmt::Write as _;
+    use std::sync::atomic::AtomicBool;
+
+    let _serial = serial();
+    let project = tempfile::tempdir()?;
+    let file = project.path().join("design.sv");
+    let mut design = String::from(
+        "module layer_0(input logic d, output logic q);\n  wire signal;\n  assign signal = d;\n  assign q = signal;\nendmodule\n",
+    );
+    for depth in 1..64 {
+        writeln!(
+            design,
+            "module layer_{depth}(input logic d, output logic q);\n  layer_{} u(d, q);\nendmodule",
+            depth - 1
+        )
+        .map_err(std::io::Error::other)?;
+    }
+    fs::write(&file, design)?;
+    let options = HierarchyOptions {
+        slang_binary: Some(slang_binary()),
+        top: Some("layer_63".to_string()),
+        ..HierarchyOptions::default()
+    };
+    let (report, _) = elaborate_navigation(
+        std::slice::from_ref(&file),
+        &options,
+        project.path(),
+        &AtomicBool::new(false),
+    );
+    assert!(report.failure.is_none(), "{:?}", report.failure);
+    assert_eq!(report.instances.len(), 64);
+    let trace = TraceIndex::from_report(report);
+    for (driver, line, column) in [(true, 2, 9), (false, 3, 13)] {
+        let response = trace.query(&file, 1, 7, driver, false);
+        assert_eq!(response["matched"], 1, "{response}");
+        assert_eq!(
+            response["roots"][0]["children"][0]["location"],
+            serde_json::json!({"file": file, "line": line, "column": column}),
+            "{response}"
+        );
+    }
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn navigation_elaborates_a_command_line_larger_than_exec_allows() -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    use std::sync::atomic::AtomicBool;
+
+    let _serial = serial();
+    let project = tempfile::tempdir()?;
+    let root = project.path();
+    let rtl = PathBuf::from("rtl dir's #$HOME \"quoted\"");
+    let top = rtl.join("top.sv");
+    fs::create_dir(root.join(&rtl))?;
+    fs::write(
+        root.join(&top),
+        "`include \"trace.svh\"\nmodule top(input wire d, output wire q);\n  if (`TRACE_ON && (`TRACE_TEXT == \"literal $HOME # ' text\")) begin : active\n    leaf u(d, q);\n  end else assign q = 1'b0;\nendmodule\n",
+    )?;
+    let header_dir = PathBuf::from("inc dir's #$HOME");
+    fs::create_dir(root.join(&header_dir))?;
+    fs::write(
+        root.join(&header_dir).join("trace.svh"),
+        "`define TRACE_ON 1\n",
+    )?;
+    fs::create_dir(root.join("later"))?;
+    fs::write(root.join("later/trace.svh"), "`define TRACE_ON 0\n")?;
+    let leaf = rtl.join("leaf lib.sv");
+    fs::write(
+        root.join(&leaf),
+        "module leaf(input wire d, output wire q);\n  wire signal;\n  assign signal = d;\n  assign q = signal;\n  extra x();\nendmodule\n",
+    )?;
+    let lib_dir = PathBuf::from("library dir");
+    fs::create_dir(root.join(&lib_dir))?;
+    fs::write(
+        root.join(&lib_dir).join("extra.sv"),
+        "module extra; endmodule\n",
+    )?;
+
+    fs::write(
+        root.join("slang-path"),
+        slang_binary()
+            .canonicalize()?
+            .as_os_str()
+            .as_encoded_bytes(),
+    )?;
+    let wrapper = root.join("slang-wrapper");
+    fs::write(
+        &wrapper,
+        "#!/bin/sh\nprintf '%s\\n' \"$1\" \"$2\" >> launch-log\nslang=$(cat slang-path)\nexec \"$slang\" \"$@\"\n",
+    )?;
+    fs::set_permissions(&wrapper, fs::Permissions::from_mode(0o700))?;
+    let mut options = HierarchyOptions {
+        slang_binary: Some(wrapper),
+        top: Some("top".to_string()),
+        include_dirs: vec![header_dir, PathBuf::from("later")],
+        defines: vec![String::from("TRACE_TEXT=\"literal $HOME # ' text\"")],
+        lib_files: vec![leaf.clone()],
+        lib_dirs: vec![lib_dir],
+        ..HierarchyOptions::default()
+    };
+
+    let cancel = AtomicBool::new(false);
+    let (small, _) = elaborate_navigation(std::slice::from_ref(&top), &options, root, &cancel);
+    assert!(small.failure.is_none(), "{:?}", small.failure);
+    assert_eq!(
+        paths(&small.instances),
+        vec!["top", "top.active.u", "top.active.u.x"]
+    );
+    let long_dir: PathBuf = (0..5).map(|_| "nested".repeat(33)).collect();
+    fs::create_dir_all(root.join(&long_dir))?;
+    let mut files = vec![top];
+    for index in 0..2200 {
+        let file = long_dir.join(format!("empty-{index:04}.sv"));
+        fs::write(root.join(&file), "// intentionally empty\n")?;
+        files.push(file);
+    }
+    options
+        .defines
+        .push(format!("UNUSED={}", "x".repeat(140 * 1024)));
+    let path_bytes: usize = files.iter().map(|path| path.as_os_str().len() + 1).sum();
+    println!(
+        "files={} argv_path_bytes={path_bytes} long_define_bytes={}",
+        files.len(),
+        options.defines[1].len()
+    );
+    let (large, dependencies) = elaborate_navigation(&files, &options, root, &cancel);
+    assert!(large.failure.is_none(), "{:?}", large.failure);
+    assert_eq!(paths(&large.instances), paths(&small.instances));
+    let leaf = root.join(leaf);
+    assert!(
+        dependencies.contains(&leaf),
+        "relative library dependency is missing"
+    );
+    let trace = TraceIndex::from_report(large);
+    for (driver, line, column) in [(true, 2, 9), (false, 3, 13)] {
+        let response = trace.query(&leaf, 1, 7, driver, false);
+        assert_eq!(
+            response["roots"][0]["children"][0]["location"],
+            serde_json::json!({"file": leaf, "line": line, "column": column})
+        );
+    }
+    let launches = fs::read_to_string(root.join("launch-log"))?;
+    let launches: Vec<_> = launches.lines().collect();
+    assert_eq!(
+        launches.len(),
+        4,
+        "one slang invocation per request: {launches:?}"
+    );
+    assert_eq!(&launches[..3], &["--top", "top", "-f"]);
+    assert!(
+        !Path::new(launches[3]).exists(),
+        "response file should have been cleaned up"
+    );
+    Ok(())
 }
 
 #[test]

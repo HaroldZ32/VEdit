@@ -1,0 +1,75 @@
+candidate=02953759600b9538fd8f5286e7becbbb22b67744
+tree=3866579a28a1b37a19a7f5b5403e23611a8aa28b
+epoch=1796239740
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.6.1
+[lrelease] counts: 1947 translation(s) (1947 finished, 0 unfinished, 0 untranslated)
+PASS[lock]: no tree-sitter/openssl/native-tls; gtk-rs 0.18 generation; sourceview4 0.5 line
+[gate] cargo fmt --all -- --check
+[gate] cargo clippy --workspace --all-targets -- -D warnings
+[gate] cargo test --workspace
+rust_workspace_gate_exit=0 finished=2026-12-03T03:33:17+08:00
+Rust workspace: passed=892 failed=0 ignored=4
+Rust FFI: passed=284 failed=0 ignored=0
+HOST-TOOLS shell=bash git=pass svn=pass
+HOST-TOOLS shell=csh git=pass svn=pass
+HOST-TOOLS shell=tcsh git=pass svn=pass
+HOST-TOOLS shell=fish git=pass svn=pass
+HOST-TOOLS shell=dash git=pass svn=pass
+test read_and_write_preserve_arguments_and_use_the_selected_shell_environment ... ok
+focused_rust_exit=0 finished=2026-12-03T03:34:09+08:00
+GIT_OPTIONAL_LOCKS unset in test environment
+WORKSPACE-VCS-SELFTEST ok=1 checks=722 failures=0
+native_vcs_exit=0 finished=2026-12-03T03:38:54+08:00
+CHECK vcs.git.folder.rows PASS
+CHECK vcs.git.folder.commit-mixed-index PASS
+CHECK vcs.git.folder.commit-dialog-scope PASS
+CHECK vcs.git.folder.commit-cancel-preserves-index PASS
+CHECK vcs.git.folder.commit-keeps-index-scope PASS
+EDITOR-AREA-SELFTEST ok=1 checks=108 failures=0
+WORKSPACE-SEARCH-SELFTEST ok=1 checks=176 failures=0 skipped=0
+CLI vedit-app 0.6.1
+GUI exit=0 finished=2026-12-03T03:38:02+08:00
+LINT-PASS-FINISHED automatic=0 errors=0 files=3
+workbench PNG RGB 1440 900
+about PNG RGB 412 287
+Workbench comparison: changed_pixels=2410 total_pixels=1296000
+100% tests passed, 0 tests failed out of 107
+CLI version=vedit-app 0.6.1
+Embedded candidate=02953759600b9538fd8f5286e7becbbb22b67744
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+qt_gate_exit=0 finished=2026-12-03T03:45:08+08:00
+M0-SMOKE ok=1 platform=xcb qt=6.10.2 kf6=6.24.0
+Offscreen VCS headless credential assertions passed=5
+SUMMARY checks=11 failures=0 skips=0
+packaging_gate_exit=0 finished=2026-12-03T03:45:53+08:00
+VEdit-0.6.1-x86_64.AppImage: OK
+VEdit-0.6.1-x86_64.run: OK
+vedit-0.6.1-linux-x86_64.tar.gz: OK
+Packaged application embeds candidate 02953759600b9538fd8f5286e7becbbb22b67744
+Verified AppImage notices, pinned executable bytes and GNU diff source RPM.
+Delivery verification finished=2026-12-03T03:46:03+08:00
+CHECK PASS  tar.gz matches AppDir contents and links
+vedit-app 0.6.1
+CHECK PASS  tar.gz starts VEdit without FUSE
+CHECK PASS  .run matches AppDir contents and links
+vedit-app 0.6.1
+CHECK PASS  .run starts VEdit without FUSE
+CHECK PASS  .run forwards arguments, preserves exit 2 and cleans up temporary extracts
+CHECK PASS  AppImage matches AppDir contents and links
+vedit-app 0.6.1
+CHECK PASS  AppImage starts VEdit without FUSE
+selfcheck(appdir) exit=0
+selfcheck(appimage) exit=0
+40-f2-isolation-appdir.log: == summary: pass=25 fail=0 ==
+61-f2-isolation-appimage.log: == summary: pass=25 fail=0 ==
+== summary: pass=9 fail=0 expected_red=0 ==
+host: CentOS Linux release 7.9.2009 (Core)
+glibc: ldd (GNU libc) 2.17
+centos7_smoke_exit=0
+centos7_no_vcs_exit=0
+Positive host VCS launcher: Git 2.53.0 and SVN 1.14.5
+AppImage --appimage-extract-and-run: launch-ready
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+CHISEL-OK width=8 rtl=rtl/Counter.sv

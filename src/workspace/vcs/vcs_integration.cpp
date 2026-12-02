@@ -63,22 +63,16 @@ EditorSvnFile activeSvnFile(const vedit::app::ApplicationShell &shell)
     return {pane->editorWidget(), path, root, QDir(root).relativeFilePath(canonical)};
 }
 
-// AC-1.1/AC-1.2 (batch 1): the ONE place a VCS panel is pointed at the workspace
-// root. The panel's own API has setRoot() + refresh() as two steps (setRoot()
-// only stores the string), so both go through here.
-//
-// The header widget shows backend / branch / revision — the ROOT itself is
-// carried in its tooltip and in a probe-readable property, so a user hovering the
-// header (and the acceptance probe reading it) can tell which working copy this
-// snapshot describes after a folder switch.
-void applyRoot(vcs::VcsPanel *panel, const QString &root)
+// The active working copy owns row actions. The status folder controls which
+// changes the panel lists and is shown in the header tooltip.
+void applyRoot(vcs::VcsPanel *panel, const QString &root, const QString &statusFolder)
 {
     if (panel == nullptr) {
         return;
     }
-    panel->setRoot(root.toStdString());
+    panel->setRoot(root.toStdString(), statusFolder.toStdString());
     if (auto *header = panel->findChild<QLabel *>(QStringLiteral("vcs-header"))) {
-        header->setToolTip(root);
+        header->setToolTip(statusFolder);
     }
     panel->setProperty("veditProjectRoot", root);
     if (qEnvironmentVariableIsSet("VEDIT_DEBUG")) {
@@ -692,7 +686,7 @@ void installVcs(vedit::app::ApplicationShell &shell, const IntegrationOptions &o
             projectHistory->setRoot(projectRoot.toStdString());
             tabs->setTabVisible(projectIndex, !projectRoot.isEmpty());
             if (!projectRoot.isEmpty() && projectHistory->isVisible()) { projectHistory->refresh(); }
-            applyRoot(panel, root);
+            applyRoot(panel, root, working.isEmpty() ? root : projectRoot);
             if (!updateFileHistory() && !root.isEmpty() && history->isVisible()) { history->refresh(); }
             if (root.isEmpty()) { gutter->clearClosedMarks(); }
         }, [panel] { panel->refreshSvnRemote(false); }, std::make_unique<vcs::FfiVcsSource>());

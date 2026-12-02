@@ -1,0 +1,39 @@
+$ env -u GIT_OPTIONAL_LOCKS cargo test --locked --offline -p vd-vcs --test host_execution -- --nocapture
+error: the 'cargo' binary, normally provided by the 'cargo' component, is not applicable to the '1.99.0-x86_64-unknown-linux-gnu' toolchain
+$ env -u GIT_OPTIONAL_LOCKS cargo +stable test --locked --offline -p vd-vcs --test host_execution -- --nocapture
+error: no matching package named `glib` found
+location searched: crates.io index
+required by package `vd-app v0.6.1 (<release-tree>/crates/vd-app)`
+note: offline mode (via `--offline`) can sometimes cause surprising resolution failures
+help: if this error is too confusing you may wish to retry without `--offline`
+$ env -u GIT_OPTIONAL_LOCKS CARGO_HOME=target/cargo-home cargo +stable test --locked --offline -p vd-vcs --test host_execution -- --nocapture
+   Compiling rustix v1.1.6
+   Compiling libc v0.2.191
+   Compiling bitflags v2.13.2
+   Compiling linux-raw-sys v0.12.1
+   Compiling getrandom v0.4.3
+   Compiling cfg-if v1.0.5
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling tempfile v3.27.0
+   Compiling vd-vcs v0.6.1 (<release-tree>/crates/vd-vcs)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.14s
+     Running tests/host_execution.rs (target/debug/deps/host_execution-6f10faf25007d1d5)
+
+running 1 test
+
+thread 'read_and_write_preserve_arguments_and_use_the_selected_shell_environment' (454) panicked at crates/vd-vcs/tests/host_execution.rs:151:9:
+assertion `left == right` failed: Git status via bash
+  left: Some("git status expected GIT_OPTIONAL_LOCKS=0")
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test read_and_write_preserve_arguments_and_use_the_selected_shell_environment ... FAILED
+
+failures:
+
+failures:
+    read_and_write_preserve_arguments_and_use_the_selected_shell_environment
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p vd-vcs --test host_execution`

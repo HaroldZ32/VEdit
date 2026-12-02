@@ -107,7 +107,7 @@ void jumpTo(QWidget *host, const Location &location)
 QDialog *showResults(QWidget *host, const QString &title, const QJsonObject &answer, bool full,
                      const QByteArray &headerState)
 {
-    auto *dialog = new QDialog(host);
+    auto *dialog = new QDialog(host, Qt::Tool);
     dialog->setObjectName(QStringLiteral("signal-trace-results"));
     dialog->setWindowTitle(title);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
@@ -171,14 +171,8 @@ QDialog *showResults(QWidget *host, const QString &title, const QJsonObject &ans
             ? locationOf(QJsonObject::fromVariantMap(item->data(0, kLocationRole).toMap()))
             : Location{};
     };
-    const auto activate = [=](QTreeWidgetItem *item) {
-        const Location target = location(item);
-        if (!target.file.isEmpty()) {
-            if (!full) {
-                dialog->close();
-            }
-            jumpTo(host, target);
-        }
+    const auto activate = [host, location](QTreeWidgetItem *item) {
+        jumpTo(host, location(item));
     };
     QObject::connect(tree, &QTreeWidget::itemActivated, dialog, activate);
     QObject::connect(tree, &QTreeWidget::currentItemChanged, dialog,

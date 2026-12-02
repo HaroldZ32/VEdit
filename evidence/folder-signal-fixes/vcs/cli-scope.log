@@ -1,0 +1,24 @@
+
+SVN current arguments from working-copy root
+   path=".">
+   path="parent.sv">
+   path="project @/child.sv">
+   path="project @/nested/nested.sv">
+   path="project @-other/outside.sv">
+
+SVN scoped arguments from working-copy root
+   path="project @">
+   path="project @/child.sv">
+   path="project @/nested/nested.sv">
+
+Git current arguments from repository root
+## No commits yet on master
+A  parent.sv
+A  "project @-other/outside.sv"
+A  "project @/child.sv"
+A  "project @/nested/nested.sv"
+
+Git scoped arguments from open folder
+## No commits yet on master
+A  "project @/child.sv"
+A  "project @/nested/nested.sv"
