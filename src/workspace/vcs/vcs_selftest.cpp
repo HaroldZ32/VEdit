@@ -23,6 +23,7 @@
 #include <QEvent>
 #include <QFile>
 #include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QGuiApplication>
 #include <QImage>
 #include <QLabel>
@@ -2058,6 +2059,119 @@ void checkSvnCapabilities()
 }
 
 #if defined(VEDIT_VCS_HAVE_FFI)
+void checkSvnWatchBudget(const QString &svn, const QString &wc, const QString &outside)
+{
+    const QString relative = QStringLiteral("rtl/a/b/c/d/e/f/");
+    const QString deep = wc + u'/' + relative;
+    constexpr int subdirectories = 384;
+    const QString tracked = deep + QStringLiteral("tracked.sv");
+    const QString deleted = deep + QStringLiteral("deleted.sv");
+    const QString created = deep + QStringLiteral("created.sv");
+    bool fixture = runProcess(svn, {"update", "-q"}, wc) && QDir().mkpath(deep);
+    for (int index = 0; fixture && index < subdirectories; ++index) {
+        const QString dir = deep + QString::number(index);
+        fixture = QDir().mkdir(dir) && writeText(dir + QStringLiteral("/fixture.sv"), QStringLiteral("// fixture\n"));
+    }
+    fixture = fixture && writeText(tracked, QStringLiteral("// tracked\n"))
+        && writeText(deleted, QStringLiteral("// to be deleted\n"))
+        && runProcess(svn, {"add", "-q", "rtl"}, wc)
+        && runProcess(svn, {"commit", "-q", "-m", "svn watch fixture"}, wc);
+    check("vcs.svn.watch.fixture", fixture,
+          QStringLiteral("subdirectories=%1 tracked-files=%2").arg(subdirectories).arg(subdirectories + 2));
+    if (!fixture) {
+        return;
+    }
+
+    VcsPanel panel;
+    panel.setRoot(wc.toStdString());
+    panel.setSource(std::make_unique<FfiVcsSource>());
+    const bool ready = waitUntil([&]() {
+        return panel.backend() == Backend::Subversion && panel.headerText().contains(QStringLiteral("@ "));
+    }, 6000);
+    check("vcs.svn.watch.initial-clean", ready && panel.fileCount() == 0, panel.headerText());
+
+    const auto watchCount = [&panel]() {
+        const auto *watcher = panel.findChild<QFileSystemWatcher *>();
+        return watcher ? watcher->files().size() + watcher->directories().size() : 0;
+    };
+    pump(350);
+    const auto initialWatches = watchCount();
+    const int initialRefreshes = panel.refreshCount();
+    pump(5500);
+    const int idleRefreshes = panel.refreshCount() - initialRefreshes;
+    check("vcs.svn.watch.zero-and-stable", initialWatches == 0 && watchCount() == 0,
+          QStringLiteral("paths=%1->%2").arg(initialWatches).arg(watchCount()));
+    check("vcs.svn.watch.idle-cadence", idleRefreshes >= 1 && idleRefreshes <= 3 && panel.fileCount() == 0,
+          QStringLiteral("status-starts=%1 in 5500 ms, rows=%2").arg(idleRefreshes).arg(panel.fileCount()));
+
+    QFile metadata(wc + QStringLiteral("/.svn/wc.db"));
+    const auto originalTime = QFileInfo(metadata).lastModified();
+    const QString originalHeader = panel.headerText();
+    QString periodicRevision;
+    const bool updatedWithOldTime = originalTime.isValid()
+        && runProcess(svn, {"update", "-q"}, wc)
+        && runProcess(svn, {"info", "--show-item", "revision"}, wc, &periodicRevision)
+        && metadata.open(QIODevice::ReadWrite) && metadata.setFileTime(originalTime, QFileDevice::FileModificationTime);
+    metadata.close();
+    const bool periodicRevisionShown = updatedWithOldTime && QFileInfo(metadata).lastModified() == originalTime
+        && waitUntil([&]() {
+            const QString header = panel.headerText();
+            return header != originalHeader && header.contains(QStringLiteral("@ %1 ").arg(periodicRevision.trimmed()));
+        }, 20000);
+    const bool mtimeStillMatches = QFileInfo(metadata).lastModified() == originalTime;
+    check("vcs.svn.watch.periodic-external-revision", periodicRevisionShown && mtimeStillMatches && panel.fileCount() == 0,
+          QStringLiteral("%1 -> %2, mtime preserved=%3").arg(originalHeader, panel.headerText()).arg(mtimeStillMatches));
+
+    const auto hasChange = [&panel, &relative](const QString &name) {
+        for (int row = 0; row < panel.fileCount(); ++row) {
+            if (panel.fileText(row).startsWith(relative + name + QStringLiteral("  "))) {
+                return true;
+            }
+        }
+        return false;
+    };
+    const bool edited = writeText(tracked, QStringLiteral("// external edit of an existing tracked file\n"));
+    const bool editShown = edited && waitUntil([&]() { return hasChange(QStringLiteral("tracked.sv")); }, 7000);
+    check("vcs.svn.watch.deep-edit", editShown, panel.lastRefreshReason());
+    const bool changed = QFile::remove(deleted) && writeText(created, QStringLiteral("// external creation\n"));
+    const bool createAndDeleteShown = changed && waitUntil([&]() {
+        return hasChange(QStringLiteral("created.sv")) && hasChange(QStringLiteral("deleted.sv"));
+    }, 7000);
+    check("vcs.svn.watch.deep-create-and-delete", createAndDeleteShown, panel.lastRefreshReason());
+    check("vcs.svn.watch.no-paths-after-edits", watchCount() == 0,
+          QStringLiteral("paths=%1").arg(watchCount()));
+
+    const QString oldHeader = panel.headerText();
+    QString revision;
+    const bool updated = runProcess(svn, {"mkdir", "-q", "-m", "svn watch next revision", "^/revision-probe"}, wc)
+        && runProcess(svn, {"update", "-q"}, wc)
+        && runProcess(svn, {"info", "--show-item", "revision"}, wc, &revision);
+    const bool revisionShown = updated && !revision.trimmed().isEmpty() && waitUntil([&]() {
+        const QString header = panel.headerText();
+        return header != oldHeader && header.contains(QStringLiteral("@ %1 ").arg(revision.trimmed()));
+    }, 7000);
+    check("vcs.svn.watch.external-revision", revisionShown,
+          QStringLiteral("%1 -> %2").arg(oldHeader, panel.headerText()));
+
+    const int beforeManual = panel.refreshCount();
+    auto *refresh = panel.findChild<QPushButton *>(QStringLiteral("vcs-action-refresh"));
+    if (refresh) {
+        refresh->click();
+    }
+    check("vcs.svn.watch.manual-refresh", refresh && waitUntil([&]() {
+        return panel.refreshCount() > beforeManual && panel.lastRefreshReason() == QStringLiteral("manual");
+    }, 6000));
+
+    panel.setRoot(outside.toStdString());
+    panel.refresh();
+    const bool switched = waitUntil([&]() { return panel.emptyStateVisible(); }, 6000);
+    const int outsideRefreshes = panel.refreshCount();
+    pump(3000);
+    check("vcs.svn.watch.stops-after-root-switch", switched && panel.refreshCount() == outsideRefreshes
+              && watchCount() == 0,
+          QStringLiteral("status-starts=%1 after switch").arg(panel.refreshCount() - outsideRefreshes));
+}
+
 void checkSvnE2E()
 {
     const QString svn = qEnvironmentVariable("VEDIT_SVN_BIN");
@@ -2073,7 +2187,7 @@ void checkSvnE2E()
                                  "vcs.svn.e2e.update-file", "vcs.svn.e2e.update-row",
                                  "vcs.svn.e2e.remove-ok",
                                  "vcs.svn.e2e.remove-committed", "vcs.svn.e2e.revision-3",
-                                 "vcs.svn.e2e.no-cannot-run"}) {
+                                 "vcs.svn.e2e.no-cannot-run", "vcs.svn.watch.fixture"}) {
             skip(name, "set VEDIT_SVN_BIN and VEDIT_SVNADMIN to run the real Subversion E2E");
         }
         return;
@@ -2198,6 +2312,7 @@ void checkSvnE2E()
     runProcess(svn, {"log", "-q", url}, temp.path(), &log);
     check("vcs.svn.e2e.revision-3", log.contains(QStringLiteral("r3")), log.trimmed());
 
+    checkSvnWatchBudget(svn, wc2, temp.path());
     if (previousSvn.isEmpty()) {
         qunsetenv("VEDIT_SVN");
     } else {
@@ -2210,6 +2325,115 @@ void checkSvnE2E()
     skip("vcs.svn.e2e.backend", "lane built without vd-ffi (stub-only build)");
 }
 #endif
+
+void checkSvnPollBackpressure()
+{
+    Status status;
+    status.backend = Backend::Subversion;
+    Info info;
+    info.backend = Backend::Subversion;
+    auto source = std::make_unique<StubVcsSource>(info, status, std::vector<Diff>{});
+    auto *stub = source.get();
+    VcsPanel panel;
+    panel.setRoot("/tmp/repo-svn");
+    panel.setSource(std::move(source));
+    stub->setDeferStatus(true);
+
+    const int initialRefreshes = panel.refreshCount();
+    const bool started = waitUntil([&]() { return stub->statusPending(); }, 6000);
+    check("vcs.svn.watch.slow-poll-started", started && panel.lastRefreshReason() == QStringLiteral("svn-poll"));
+    if (!started) {
+        return;
+    }
+    panel.refresh();
+    panel.refresh();
+    pump(2800);
+    check("vcs.svn.watch.slow-poll-no-overlap", panel.refreshCount() == initialRefreshes + 1
+              && stub->statusPending() && !panel.loadingStateVisible(),
+          QStringLiteral("status-starts=%1 while busy").arg(panel.refreshCount() - initialRefreshes));
+    stub->setDeferStatus(false);
+    stub->flushStatus();
+    check("vcs.svn.watch.slow-poll-coalesces", panel.refreshCount() == initialRefreshes + 2
+              && !stub->statusPending(),
+          QStringLiteral("status-starts=%1 after completion").arg(panel.refreshCount() - initialRefreshes));
+}
+
+class DeferredSvnInfoSource final : public VcsSource {
+public:
+    Info info(const std::string &) override { return {}; }
+    Status status(const std::string &) override
+    {
+        Status result;
+        result.backend = Backend::Subversion;
+        return result;
+    }
+    Diff diff(const std::string &, const std::string &) override { return {}; }
+
+    void requestInfo(const std::string &root, InfoCallback done) override
+    {
+        roots.push_back(root);
+        pending = std::move(done);
+    }
+
+    void finishInfo(std::string revision, std::string note = {})
+    {
+        Info result;
+        result.backend = Backend::Subversion;
+        result.revision = std::move(revision);
+        result.note = std::move(note);
+        auto callback = std::move(pending);
+        pending = {};
+        if (callback) {
+            callback(std::move(result));
+        }
+    }
+
+    std::vector<std::string> roots;
+    InfoCallback pending;
+};
+
+void checkSvnInfoRefresh()
+{
+    auto source = std::make_unique<DeferredSvnInfoSource>();
+    auto *stub = source.get();
+    VcsPanel panel;
+    panel.setRoot("/tmp/svn-info-first");
+    panel.setSource(std::move(source));
+    panel.refresh();
+    panel.refresh();
+    check("vcs.svn.watch.info-no-overlap", stub->roots.size() == 1 && stub->pending,
+          QStringLiteral("requests=%1").arg(stub->roots.size()));
+
+    QElapsedTimer retryTimer;
+    retryTimer.start();
+    stub->finishInfo({}, "svn info temporarily failed");
+    const auto requestsBeforeRetry = stub->roots.size();
+    const bool retried = waitUntil([&]() { return stub->roots.size() > requestsBeforeRetry; }, 20000);
+    const auto retryMs = retryTimer.elapsed();
+    stub->finishInfo("1");
+    check("vcs.svn.watch.info-first-failure-retried", retried && retryMs >= 15000
+              && panel.headerText().contains(QStringLiteral("@ 1 ")),
+          QStringLiteral("elapsed=%1 ms, %2").arg(retryMs).arg(panel.headerText()));
+
+    auto *refresh = panel.findChild<QPushButton *>(QStringLiteral("vcs-action-refresh"));
+    if (refresh) {
+        refresh->click();
+    }
+    const auto beforeSwitch = stub->roots.size();
+    const bool manualStarted = refresh && stub->pending;
+    panel.setRoot("/tmp/svn-info-second");
+    panel.refresh();
+    const bool serialized = stub->roots.size() == beforeSwitch;
+    stub->finishInfo("99");
+    const bool staleIgnored = !panel.headerText().contains(QStringLiteral("@ 99 "));
+    const bool newRootRequested = waitUntil([&]() {
+        return stub->roots.size() > beforeSwitch && stub->roots.back() == "/tmp/svn-info-second";
+    }, 6000);
+    stub->finishInfo("2");
+    check("vcs.svn.watch.info-follows-root", manualStarted && serialized && staleIgnored && newRootRequested
+              && panel.headerText().contains(QStringLiteral("@ 2 ")),
+          QStringLiteral("requests=%1, %2").arg(stub->roots.size()).arg(panel.headerText()));
+}
 
 void checkAutoRefresh()
 {
@@ -5178,6 +5402,8 @@ int main(int argc, char **argv)
     checkWorkspaceE2E();
     checkSvnCapabilities();
     checkSvnE2E();
+    checkSvnPollBackpressure();
+    checkSvnInfoRefresh();
     checkAutoRefresh();
     checkCloseReopen();
     checkI18n();

@@ -1,0 +1,33 @@
+1.14.5
+1.14.5
+1: CHECK vcs.svn.e2e.add-ok PASS Added a.sv.
+1: CHECK vcs.svn.e2e.commit-ok PASS Committed the working copy.
+1: CHECK vcs.svn.e2e.revert-ok PASS Reverted a.sv.
+1: CHECK vcs.svn.e2e.update-ok PASS Working copy updated.
+1: CHECK vcs.svn.e2e.remove-ok PASS Removed b.sv.
+1: CHECK vcs.svn.watch.fixture PASS subdirectories=384 tracked-files=386
+1: CHECK vcs.svn.watch.initial-clean PASS Subversion repo @ 3 · 0 changed file(s)
+1: CHECK vcs.svn.watch.zero-and-stable PASS paths=0->0
+1: CHECK vcs.svn.watch.idle-cadence PASS status-starts=2 in 5500 ms, rows=0
+1: CHECK vcs.svn.watch.periodic-external-revision PASS Subversion repo @ 3 · 0 changed file(s) -> Subversion repo @ 4 · 0 changed file(s), mtime preserved=1
+1: CHECK vcs.svn.watch.deep-edit PASS svn-poll
+1: CHECK vcs.svn.watch.deep-create-and-delete PASS svn-poll
+1: CHECK vcs.svn.watch.no-paths-after-edits PASS paths=0
+1: CHECK vcs.svn.watch.external-revision PASS Subversion repo @ 4 · 3 changed file(s) -> Subversion repo @ 5 · 2 changed file(s)
+1: CHECK vcs.svn.watch.manual-refresh PASS
+1: CHECK vcs.svn.watch.stops-after-root-switch PASS status-starts=0 after switch
+1: CHECK vcs.svn.watch.slow-poll-started PASS
+1: CHECK vcs.svn.watch.slow-poll-no-overlap PASS status-starts=1 while busy
+1: CHECK vcs.svn.watch.slow-poll-coalesces PASS status-starts=2 after completion
+1: CHECK vcs.svn.watch.info-no-overlap PASS requests=1
+1: CHECK vcs.svn.watch.info-first-failure-retried PASS elapsed=15198 ms, Subversion @ 1 · 0 changed file(s)
+1: CHECK vcs.svn.watch.info-follows-root PASS requests=4, Subversion @ 2 · 0 changed file(s)
+1: CHECK vcs.refresh.save-detected PASS refreshes 1 -> 2 (file-saved)
+1: CHECK vcs.refresh.activation-detected PASS refreshes 3 -> 4
+1: CHECK vcs.refresh.coalesce-no-storm PASS 5 triggers -> 1 refresh(es) in 1000 ms
+1: WORKSPACE-VCS-SELFTEST ok=1 checks=711 failures=0
+1/2 Test #1: vedit-workspace-vcs-selftest .....   Passed   65.30 sec
+2: SVN-WORKSPACES failures=0
+2/2 Test #2: vedit-svn-workspaces-selftest ....   Passed    2.31 sec
+100% tests passed, 0 tests failed out of 2
+Total Test time (real) =  67.61 sec
