@@ -1,0 +1,8 @@
+Scala CLI, Coursier and Java launcher bytes match pinned archives
+subversion_1.14.5-6build1_amd64.deb: OK
+libsvn1_1.14.5-6build1_amd64.deb: OK
+libapr1t64_1.7.6-3_amd64.deb: OK
+libaprutil1t64_1.6.3-3ubuntu3.1_amd64.deb: OK
+libserf-1-1_1.3.10-3ubuntu2_amd64.deb: OK
+libutf8proc3_2.10.0-2_amd64.deb: OK
+Package and SVN inputs staged

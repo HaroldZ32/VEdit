@@ -1,0 +1,1650 @@
+00a7304cb6c0910ff976d2ba3b1bb95f70812119
+[rust-ffi] pinned Rust image: sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0 (toolchain 1.99.0)
+[rust-ffi] reusing the existing image sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0
+image_id=sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0
+[rust-ffi] build + unit tests + dependency-tree + header checks in sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0
+== cargo build -p vd-ffi --release (verbose: the target list is in the log) ==
+       Fresh unicode-ident v1.0.27
+       Fresh proc-macro2 v1.0.107
+       Fresh quote v1.0.47
+       Fresh syn v3.0.9
+       Fresh synstructure v0.14.0
+       Fresh zerofrom-derive v0.1.8
+       Fresh yoke-derive v0.8.4
+       Fresh zerofrom v0.1.8
+       Fresh stable_deref_trait v1.2.1
+       Fresh yoke v0.8.4
+       Fresh zerovec-derive v0.11.7
+       Fresh zerovec v0.11.9
+       Fresh displaydoc v0.2.7
+       Fresh serde_derive v1.0.229
+       Fresh tinystr v0.8.5
+       Fresh utf_types v1.0.0
+       Fresh litemap v0.8.3
+       Fresh writeable v0.6.4
+       Fresh icu_locale_core v2.4.0
+       Fresh utf8_iter v1.1.0
+       Fresh potential_utf v0.1.6
+       Fresh zerotrie v0.2.5
+       Fresh find-msvc-tools v0.1.15
+       Fresh shlex v2.0.1
+       Fresh cc v1.10.0
+       Fresh serde_core v1.0.229
+       Fresh icu_provider v2.4.0
+       Fresh icu_collections v2.4.0
+       Fresh icu_normalizer_data v2.4.0
+       Fresh icu_properties_data v2.4.0
+       Fresh syn v2.0.119
+       Fresh pin-project-lite v0.2.17
+       Fresh smallvec v1.16.4
+       Fresh bytes v1.12.1
+       Fresh utf8parse v0.2.2
+       Fresh percent-encoding v2.3.2
+       Fresh anstyle-parse v1.0.0
+       Fresh icu_normalizer v2.4.0
+       Fresh icu_properties v2.4.0
+       Dirty ring v0.17.14: the env variable SOURCE_DATE_EPOCH changed
+   Compiling ring v0.17.14
+       Fresh futures-core v0.3.34
+     Running `/vedit-build/target/release/build/ring-1abe248a8531d715/build-script-build`
+       Fresh zeroize v1.9.1
+       Fresh is_terminal_polyfill v1.70.2
+       Fresh colorchoice v1.0.5
+       Fresh futures-sink v0.3.34
+       Fresh anstyle v1.0.14
+       Fresh anstyle-query v1.1.5
+       Fresh anstream v1.0.0
+       Fresh rustls-pki-types v1.15.1
+       Fresh idna_adapter v1.2.2
+       Fresh libc v0.2.191
+       Fresh getrandom v0.2.17
+       Fresh strsim v0.11.1
+       Fresh bitflags v2.13.2
+       Fresh futures-io v0.3.34
+       Fresh untrusted v0.9.0
+       Fresh cfg-if v1.0.5
+       Fresh clap_lex v1.1.1
+       Fresh linux-raw-sys v0.12.1
+       Fresh rustix v1.1.6
+       Fresh clap_builder v4.6.7
+       Fresh zmij v1.0.23
+       Fresh idna v1.1.0
+       Fresh anyhow v1.0.104
+       Fresh futures-channel v0.3.34
+       Fresh form_urlencoded v1.2.2
+       Fresh toml_datetime v0.7.5+spec-1.1.0
+       Fresh errno v0.3.14
+       Fresh futures-macro v0.3.34
+       Fresh itoa v1.0.18
+       Fresh hashbrown v0.17.1
+       Fresh futures-task v0.3.34
+       Fresh winnow v1.0.4
+       Fresh slab v0.4.12
+       Fresh winnow v0.7.15
+       Fresh once_cell v1.21.4
+       Fresh equivalent v1.0.3
+       Fresh memchr v2.8.3
+       Fresh serde_json v1.0.154
+       Fresh indexmap v2.14.2
+       Fresh toml v0.9.12+spec-1.1.0
+       Fresh futures-util v0.3.34
+       Fresh toml_parser v1.1.5+spec-1.1.0
+       Fresh signal-hook-registry v1.4.8
+       Fresh url v2.5.8
+       Fresh serde v1.0.229
+       Fresh httparse v1.10.1
+       Fresh clap v4.6.7
+       Fresh http v1.5.0
+       Fresh tracing-attributes v0.1.31
+       Fresh tracing-core v0.1.36
+       Fresh serde_spanned v1.1.2
+       Fresh toml_datetime v1.1.2+spec-1.1.0
+       Fresh aho-corasick v1.1.5
+       Fresh mio v1.2.4
+       Fresh thiserror-impl v2.0.21
+       Fresh serde_repr v0.1.21
+       Fresh tokio-macros v2.7.2
+       Fresh heck v0.5.0
+       Fresh toml_writer v1.1.3+spec-1.1.0
+       Fresh regex-syntax v0.8.11
+       Fresh log v0.4.34
+       Fresh bitflags v1.3.2
+       Fresh subtle v2.6.1
+       Fresh base64 v0.23.1
+       Fresh ureq-proto v0.6.5
+       Fresh lsp-types v0.95.1
+       Fresh cbindgen v0.29.4
+       Fresh regex-automata v0.4.18
+       Fresh toml v1.1.8+spec-1.1.0
+       Fresh tokio v1.54.1
+       Fresh thiserror v2.0.21
+       Fresh getrandom v0.4.3
+       Fresh tracing v0.1.44
+       Fresh futures v0.3.34
+       Fresh webpki-roots v1.0.11
+       Fresh waitpid-any v0.3.0
+       Fresh tower-service v0.3.3
+       Fresh tower-layer v0.3.3
+       Fresh fastrand v2.5.0
+       Fresh utf8-zero v0.8.1
+       Fresh tempfile v3.27.0
+       Fresh async-lsp v0.2.4
+       Fresh tokio-util v0.7.20
+       Fresh regex v1.13.1
+       Fresh vd-search v0.6.0 (/vedit-build/crates/vd-search)
+       Fresh vd-lsp v0.6.0 (/vedit-build/crates/vd-lsp)
+       Fresh vd-deeplint v0.6.0 (/vedit-build/crates/vd-deeplint)
+       Fresh vd-settings v0.6.0 (/vedit-build/crates/vd-settings)
+       Fresh vd-config v0.6.0 (/vedit-build/crates/vd-config)
+       Fresh vd-vcs v0.6.0 (/vedit-build/crates/vd-vcs)
+       Dirty rustls v0.23.46: info of dependency `ring` changed
+   Compiling rustls v0.23.46
+     Running `/vedit-build/target/release/build/rustls-5bebd89d513c2c42/build-script-build`
+     Running `/opt/rust/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name ring --edition=2021 /vedit-build/target/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/ring-0.17.14/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type lib --emit=dep-info,metadata,link -C opt-level=3 -C embed-bitcode=no --cfg 'feature="alloc"' --cfg 'feature="default"' --cfg 'feature="dev_urandom_fallback"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("alloc", "default", "dev_urandom_fallback", "less-safe-getrandom-custom-or-rdrand", "less-safe-getrandom-espidf", "slow_tests", "std", "test_logging", "unstable-testing-arm-no-hw", "unstable-testing-arm-no-neon", "wasm32_unknown_unknown_js"))' -C metadata=4e78c09a12a37ce0 -C extra-filename=-523533656505ed5b --out-dir /vedit-build/target/release/deps -C strip=debuginfo -L dependency=/vedit-build/target/release/deps --extern cfg_if=/vedit-build/target/release/deps/libcfg_if-43d33f0ff296827c.rmeta --extern getrandom=/vedit-build/target/release/deps/libgetrandom-bb3b348a86209811.rmeta --extern untrusted=/vedit-build/target/release/deps/libuntrusted-d31168ecdad612e1.rmeta --cap-lints allow --remap-path-prefix=/vedit-build/target/cargo-home=/cargo --remap-path-prefix=/root/.cargo=/cargo --remap-path-prefix=/opt/cargo=/cargo --remap-path-prefix=/opt/rust=/rust --remap-path-prefix=/vedit-build=/vedit -L native=/vedit-build/target/release/build/ring-3d39bd3b074f0337/out -l static=ring_core_0_17_14_ -l static=ring_core_0_17_14__test`
+       Dirty rustls-webpki v0.103.16: info of dependency `ring` changed
+   Compiling rustls-webpki v0.103.16
+     Running `/opt/rust/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name webpki --edition=2021 /vedit-build/target/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/rustls-webpki-0.103.16/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type lib --emit=dep-info,metadata,link -C opt-level=3 -C embed-bitcode=no --cfg 'feature="alloc"' --cfg 'feature="ring"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("alloc", "aws-lc-rs", "aws-lc-rs-fips", "aws-lc-rs-unstable", "default", "ring", "std"))' -C metadata=dff3b657b89b0d03 -C extra-filename=-4940f71347822128 --out-dir /vedit-build/target/release/deps -C strip=debuginfo -L dependency=/vedit-build/target/release/deps --extern ring=/vedit-build/target/release/deps/libring-523533656505ed5b.rmeta --extern pki_types=/vedit-build/target/release/deps/librustls_pki_types-be8e2cda1ee73e04.rmeta --extern untrusted=/vedit-build/target/release/deps/libuntrusted-d31168ecdad612e1.rmeta --cap-lints allow --remap-path-prefix=/vedit-build/target/cargo-home=/cargo --remap-path-prefix=/root/.cargo=/cargo --remap-path-prefix=/opt/cargo=/cargo --remap-path-prefix=/opt/rust=/rust --remap-path-prefix=/vedit-build=/vedit -L native=/vedit-build/target/release/build/ring-3d39bd3b074f0337/out`
+     Running `/opt/rust/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name rustls --edition=2021 /vedit-build/target/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/rustls-0.23.46/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type lib --emit=dep-info,metadata,link -C opt-level=3 -C embed-bitcode=no --cfg 'feature="log"' --cfg 'feature="logging"' --cfg 'feature="ring"' --cfg 'feature="std"' --cfg 'feature="tls12"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("aws-lc-rs", "aws_lc_rs", "brotli", "custom-provider", "default", "fips", "hashbrown", "log", "logging", "prefer-post-quantum", "read_buf", "ring", "rustversion", "std", "tls12", "zlib"))' -C metadata=e419c10323d1d6c4 -C extra-filename=-1ff5ec9b032f388e --out-dir /vedit-build/target/release/deps -C strip=debuginfo -L dependency=/vedit-build/target/release/deps --extern log=/vedit-build/target/release/deps/liblog-4627a581eb8d2ad1.rmeta --extern once_cell=/vedit-build/target/release/deps/libonce_cell-e6f0249d2fc4c475.rmeta --extern ring=/vedit-build/target/release/deps/libring-523533656505ed5b.rmeta --extern pki_types=/vedit-build/target/release/deps/librustls_pki_types-be8e2cda1ee73e04.rmeta --extern webpki=/vedit-build/target/release/deps/libwebpki-4940f71347822128.rmeta --extern subtle=/vedit-build/target/release/deps/libsubtle-29503b27fd12fb72.rmeta --extern zeroize=/vedit-build/target/release/deps/libzeroize-cccd7e5cb0f0915f.rmeta --cap-lints allow --remap-path-prefix=/vedit-build/target/cargo-home=/cargo --remap-path-prefix=/root/.cargo=/cargo --remap-path-prefix=/opt/cargo=/cargo --remap-path-prefix=/opt/rust=/rust --remap-path-prefix=/vedit-build=/vedit -L native=/vedit-build/target/release/build/ring-3d39bd3b074f0337/out`
+       Dirty ureq v3.5.0: info of dependency `rustls` changed
+   Compiling ureq v3.5.0
+     Running `/opt/rust/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name ureq --edition=2024 /vedit-build/target/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/ureq-3.5.0/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type lib --emit=dep-info,metadata,link -C opt-level=3 -C embed-bitcode=no --cfg 'feature="_ring"' --cfg 'feature="_rustls"' --cfg 'feature="_tls"' --cfg 'feature="json"' --cfg 'feature="rustls"' --cfg 'feature="rustls-no-provider"' --cfg 'feature="rustls-webpki-roots"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("_doc", "_ring", "_rustls", "_test", "_tls", "_url", "brotli", "charset", "cookies", "default", "gzip", "json", "multipart", "native-tls", "native-tls-no-default", "native-tls-webpki-roots", "platform-verifier", "rustls", "rustls-no-provider", "rustls-webpki-roots", "socks-proxy", "vendored", "win-system-proxy"))' -C metadata=1403036e0e5a3142 -C extra-filename=-93723af33a571123 --out-dir /vedit-build/target/release/deps -C strip=debuginfo -L dependency=/vedit-build/target/release/deps --extern base64=/vedit-build/target/release/deps/libbase64-e10345e294ee1c8f.rmeta --extern log=/vedit-build/target/release/deps/liblog-4627a581eb8d2ad1.rmeta --extern percent_encoding=/vedit-build/target/release/deps/libpercent_encoding-a435b640c8b91649.rmeta --extern rustls=/vedit-build/target/release/deps/librustls-1ff5ec9b032f388e.rmeta --extern rustls_pki_types=/vedit-build/target/release/deps/librustls_pki_types-be8e2cda1ee73e04.rmeta --extern serde=/vedit-build/target/release/deps/libserde-0102a1a29b0fd63d.rmeta --extern serde_json=/vedit-build/target/release/deps/libserde_json-1de6d1d220aaea00.rmeta --extern ureq_proto=/vedit-build/target/release/deps/libureq_proto-3261a46f6b2ddcce.rmeta --extern utf8_zero=/vedit-build/target/release/deps/libutf8_zero-8742e8148fe7748c.rmeta --extern webpki_roots=/vedit-build/target/release/deps/libwebpki_roots-130798a27352a444.rmeta --cap-lints allow --remap-path-prefix=/vedit-build/target/cargo-home=/cargo --remap-path-prefix=/root/.cargo=/cargo --remap-path-prefix=/opt/cargo=/cargo --remap-path-prefix=/opt/rust=/rust --remap-path-prefix=/vedit-build=/vedit -L native=/vedit-build/target/release/build/ring-3d39bd3b074f0337/out`
+       Dirty vd-fim v0.6.0 (/vedit-build/crates/vd-fim): info of dependency `ureq` changed
+   Compiling vd-fim v0.6.0 (/vedit-build/crates/vd-fim)
+     Running `/opt/rust/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name vd_fim --edition=2021 crates/vd-fim/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type lib --emit=dep-info,metadata,link -C opt-level=3 -C embed-bitcode=no '--deny=clippy::unwrap_used' --forbid=unsafe_code '--deny=clippy::expect_used' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=7f6de808ea41098e -C extra-filename=-8b386d2ae69a1bda --out-dir /vedit-build/target/release/deps -C strip=debuginfo -L dependency=/vedit-build/target/release/deps --extern anyhow=/vedit-build/target/release/deps/libanyhow-89dfb0e5baa455c5.rmeta --extern serde=/vedit-build/target/release/deps/libserde-0102a1a29b0fd63d.rmeta --extern serde_json=/vedit-build/target/release/deps/libserde_json-1de6d1d220aaea00.rmeta --extern ureq=/vedit-build/target/release/deps/libureq-93723af33a571123.rmeta --remap-path-prefix=/vedit-build/target/cargo-home=/cargo --remap-path-prefix=/root/.cargo=/cargo --remap-path-prefix=/opt/cargo=/cargo --remap-path-prefix=/opt/rust=/rust --remap-path-prefix=/vedit-build=/vedit -L native=/vedit-build/target/release/build/ring-3d39bd3b074f0337/out`
+       Dirty vd-ffi v0.6.0 (/vedit-build/crates/vd-ffi): info of dependency `vd-fim` changed
+   Compiling vd-ffi v0.6.0 (/vedit-build/crates/vd-ffi)
+     Running `/opt/rust/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name vd_ffi --edition=2021 crates/vd-ffi/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type staticlib --crate-type rlib --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no '--deny=clippy::unwrap_used' --allow=unsafe_code '--deny=clippy::expect_used' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=d5c5d7da279dad45 -C extra-filename=-e858873c65ccc9c6 --out-dir /vedit-build/target/release/deps -C strip=debuginfo -L dependency=/vedit-build/target/release/deps --extern serde_json=/vedit-build/target/release/deps/libserde_json-1de6d1d220aaea00.rlib --extern vd_config=/vedit-build/target/release/deps/libvd_config-c09c5f5f97cabd67.rlib --extern vd_deeplint=/vedit-build/target/release/deps/libvd_deeplint-9a342a6cc9581721.rlib --extern vd_fim=/vedit-build/target/release/deps/libvd_fim-8b386d2ae69a1bda.rlib --extern vd_lsp=/vedit-build/target/release/deps/libvd_lsp-3405a0e242d6db16.rlib --extern vd_search=/vedit-build/target/release/deps/libvd_search-db9a8c0ab6705863.rlib --extern vd_settings=/vedit-build/target/release/deps/libvd_settings-a216c27c5b43b040.rlib --extern vd_vcs=/vedit-build/target/release/deps/libvd_vcs-cf8a7af341267274.rlib --remap-path-prefix=/vedit-build/target/cargo-home=/cargo --remap-path-prefix=/root/.cargo=/cargo --remap-path-prefix=/opt/cargo=/cargo --remap-path-prefix=/opt/rust=/rust --remap-path-prefix=/vedit-build=/vedit -L native=/vedit-build/target/release/build/ring-3d39bd3b074f0337/out`
+    Finished `release` profile [optimized] target(s) in 29.94s
+-rw-r--r-- 2 root root 75369720 Dec  2 09:20 target/release/libvd_ffi.a
+== compiled Rust targets (rustc --crate-name lines, or Fresh lines when cached) ==
+aho-corasick
+anstream
+anstyle
+anstyle-parse
+anstyle-query
+anyhow
+async-lsp
+base64
+bitflags
+bytes
+cbindgen
+cc
+cfg-if
+clap
+clap_builder
+clap_lex
+colorchoice
+displaydoc
+equivalent
+errno
+fastrand
+find-msvc-tools
+form_urlencoded
+futures
+futures-channel
+futures-core
+futures-io
+futures-macro
+futures-sink
+futures-task
+futures-util
+getrandom
+hashbrown
+heck
+http
+httparse
+icu_collections
+icu_locale_core
+icu_normalizer
+icu_normalizer_data
+icu_properties
+icu_properties_data
+icu_provider
+idna
+idna_adapter
+indexmap
+is_terminal_polyfill
+itoa
+libc
+linux-raw-sys
+litemap
+log
+lsp-types
+memchr
+mio
+once_cell
+percent-encoding
+pin-project-lite
+potential_utf
+proc-macro2
+quote
+regex
+regex-automata
+regex-syntax
+ring
+rustix
+rustls
+rustls-pki-types
+serde
+serde_core
+serde_derive
+serde_json
+serde_repr
+serde_spanned
+shlex
+signal-hook-registry
+slab
+smallvec
+stable_deref_trait
+strsim
+subtle
+syn
+synstructure
+tempfile
+thiserror
+thiserror-impl
+tinystr
+tokio
+tokio-macros
+tokio-util
+toml
+toml_datetime
+toml_parser
+toml_writer
+tower-layer
+tower-service
+tracing
+tracing-attributes
+tracing-core
+unicode-ident
+untrusted
+ureq
+ureq-proto
+url
+utf8-zero
+utf8_iter
+utf8parse
+utf_types
+vd-config
+vd-deeplint
+vd-lsp
+vd-search
+vd-settings
+vd-vcs
+vd_ffi
+vd_fim
+waitpid-any
+webpki
+webpki-roots
+winnow
+writeable
+yoke
+yoke-derive
+zerofrom
+zerofrom-derive
+zeroize
+zerotrie
+zerovec
+zerovec-derive
+zmij
+== cargo test (the service unit tests, AC-0.2) ==
+   Compiling ring v0.17.14
+   Compiling rustls v0.23.46
+   Compiling rustls-webpki v0.103.16
+   Compiling ureq v3.5.0
+   Compiling vd-fim v0.6.0 (/vedit-build/crates/vd-fim)
+   Compiling vd-ffi v0.6.0 (/vedit-build/crates/vd-ffi)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 51.60s
+     Running unittests src/lib.rs (target/debug/deps/vd_ffi-ba7e78b317050b88)
+
+running 89 tests
+test catalog::tests::job_ids_live_in_their_own_range ... ok
+test deeplint::tests::the_dedup_key_is_identical_for_an_lsp_and_a_cli_row ... ok
+test catalog::tests::cancelling_an_unknown_job_is_a_no_op ... ok
+test catalog::tests::a_catalog_warning_reaches_the_abi_verbatim ... ok
+test catalog::tests::an_empty_catalog_converts_and_frees_cleanly ... ok
+test catalog::tests::the_failure_code_carries_the_class_the_ui_acts_on ... ok
+test catalog::tests::elaborated_tree_releases_owned_rows_and_resets_output ... ok
+test deeplint::tests::the_engine_option_name_is_lifted_into_a_typed_field ... ok
+test deeplint::tests::the_verible_command_line_states_that_it_takes_no_include_dirs ... ok
+test deeplint::tests::the_slang_command_line_shows_the_project_settings ... ok
+test catalog::tests::the_shadowed_file_list_reaches_the_abi_and_is_freed ... ok
+test capi::tests::the_scanner_catches_a_known_collision ... ok
+test deeplint::tests::frozen_autofix_and_waiver_knobs_are_refused_not_ignored ... ok
+test deeplint::trace_jobs::tests::stale_work_is_retired_before_the_latest_request_and_never_fills_the_queue ... ok
+test capi::tests::no_generated_abi_name_collides_with_a_qt_or_windows_macro ... ok
+FIM: /tmp/vd-ffi-fim-711-0/settings.toml carries no `fim.ui_owned="true"` marker (or cannot be read); using vedit.toml / VEDIT_FIM_*
+test deeplint::tests::a_batch_cancel_really_stops_it_and_delivers_no_results ... ok
+test fim::tests::a_markerless_store_takes_the_missing_key_from_the_key_file_next_to_it ... ok
+test fim::tests::configured_loopback_request_reaches_the_rust_transport ... ok
+test deeplint::tests::a_batch_reports_progress_and_delivers_its_result_once ... ok
+test fim::tests::default_config_is_disabled_and_sends_nothing ... ok
+test fim::tests::loaded_project_and_environment_configure_the_service ... ok
+test fim::tests::mapping_carries_every_configured_value_without_leaking_the_key ... ok
+test fim::tests::unreachable_endpoint_is_an_explicit_error_without_the_key ... ok
+test fim::tests::a_markerless_store_prefers_the_environment_key_over_the_key_file ... ok
+test fim_detect::tests::a_401_probe_reports_the_status_and_tries_the_candidates_in_order ... ok
+test fim_detect::tests::a_failed_probe_keeps_the_same_shape_and_the_existing_reason ... ok
+test deeplint::tests::a_missing_slang_binary_fails_the_elaboration_with_its_tool_name ... ok
+test fim::tests::a_markerless_store_prefers_the_key_file_over_the_vedit_toml_key ... ok
+test fim_detect::tests::a_real_probe_reports_models_and_the_normalised_completion_url ... ok
+test fim_detect::tests::an_empty_endpoint_is_a_value_not_an_abi_error ... ok
+test fim_detect::tests::an_unreachable_endpoint_reports_a_transport_reason ... ok
+test fim_detect::tests::argument_misuse_returns_minus_one_and_writes_nothing ... ok
+test fim_detect::tests::detection_is_get_only ... ok
+test fim_detect::tests::the_json_carries_exactly_the_frozen_field_set ... ok
+test fim_detect::tests::the_key_goes_on_the_wire_but_never_enters_the_json ... ok
+test fim_detect::tests::the_timeout_is_clamped_like_the_completion_settings ... ok
+test lsp::tests::an_invalid_backend_is_rejected ... ok
+test lsp::tests::hover_response_maps_to_kind_text_and_range ... ok
+test lsp::tests::signature_help_response_maps_labels_and_active_indexes ... ok
+test fim::tests::a_store_that_declares_ui_ownership_takes_over ... ok
+test lsp::tests::the_slang_command_line_shows_the_include_dirs_and_defines ... ok
+test lsp::tests::the_slang_table_is_the_measured_one_from_the_spike ... ok
+test lsp::tests::the_verible_file_list_preview_carries_incdir_and_define ... ok
+test lsp::tests::start_v2_rejects_an_unknown_backend_and_starts_a_known_one ... ok
+test lsp::tests::the_verible_table_is_measured_and_answers_every_action ... ok
+test project::tests::a_missing_project_root_is_a_typed_error ... ok
+test lsp::tests::the_verible_file_list_route_is_visible_in_the_session_argv ... ok
+test project::tests::a_present_rules_file_produces_no_panel_noise ... ok
+test project::tests::actionable_filelist_warnings_still_reach_the_panel ... ok
+test project::tests::bad_entries_render_actionable_diagnostics ... ok
+test project::tests::default_expansion_without_auto_discover_returns_no_files ... ok
+test project::tests::expand_with_inputs_merges_the_imported_filelists_and_the_tools_page ... ok
+test deeplint::tests::the_elaboration_job_returns_the_hierarchy_and_the_driver_load_positions ... ok
+test project::tests::expand_reports_the_three_bad_filelist_cases_with_file_and_line ... ok
+test project::tests::missing_optional_rules_file_is_not_a_panel_diagnostic ... ok
+test project::tests::the_engine_command_line_carries_the_expansion_include_dirs_and_defines ... ok
+test fim::tests::a_refused_store_path_keeps_the_previous_binding ... ok
+test project::tests::the_expand_abi_collects_unresolved_variables_and_skipped_lines ... ok
+test project::tests::the_expand_abi_delivers_the_union_through_a_job ... ok
+test project::tests::the_expand_abi_reports_every_referenced_variable_with_its_layer ... ok
+test project::tests::unreadable_rules_file_still_warns_without_an_absolute_path ... ok
+test settings::tests::a_partial_store_overrides_only_the_fields_it_carries ... ok
+test project::tests::expansion_is_deterministic ... ok
+test project::tests::vd_project_expand_v3_carries_project_entries_and_rejects_bad_ones ... ok
+test project::tests::fixture_expansion_matches_the_service_contract ... ok
+test settings::tests::an_unconfigured_store_keeps_fim_disabled_without_a_transport ... ok
+test settings::tests::a_plaintext_store_key_never_reaches_the_transport_or_a_debug_line ... ok
+test settings::tests::a_world_readable_key_file_is_refused ... ok
+test fim::tests::a_store_with_fim_keys_but_no_ui_owned_marker_leaves_the_vd_config_path_in_charge ... ok
+test settings::tests::the_takeover_predicate_needs_the_ui_ownership_marker ... ok
+test vcs::tests::diff_job_reaches_ready_for_a_plain_directory ... ok
+test vcs::tests::info_job_reaches_ready_for_a_plain_directory ... ok
+test vcs::tests::invalid_arguments_return_no_job ... ok
+test vcs::tests::polling_a_job_with_the_wrong_kind_is_misuse ... ok
+test catalog::tests::cancelling_a_running_job_kills_the_tool_and_reports_cancelled ... ok
+test settings::tests::the_settings_pages_reach_the_vd_fim_settings_type ... ok
+test fim::tests::a_store_without_fim_keys_leaves_the_vd_config_path_untouched ... ok
+test settings::tests::a_store_without_the_ownership_marker_has_no_projection ... ok
+test settings::tests::the_environment_key_wins_over_the_user_file ... ok
+test fim::tests::a_ui_owned_store_inherits_the_fields_it_does_not_carry ... ok
+test fim::tests::a_ui_owned_store_takes_over_and_its_max_tokens_reach_the_transport ... ok
+test settings::tests::the_delivered_entries_carry_canonical_backends_and_explain_a_refusal ... ok
+test fim::tests::a_ui_owned_store_takes_the_missing_key_from_vedit_toml ... ok
+test fim::tests::an_explicit_store_field_beats_the_inherited_one ... ok
+test fim::tests::an_unbound_store_resolves_the_key_environment_then_vedit_toml ... ok
+test fim::tests::every_field_the_store_carries_comes_from_the_store ... ok
+test fim::tests::without_a_binding_the_vd_config_path_is_used ... ok
+test fim_detect::tests::a_null_key_resolves_the_owner_only_file_next_to_the_store ... ok
+test fim_detect::tests::a_null_key_takes_the_vedit_toml_key_when_the_store_carries_none ... ok
+
+test result: ok. 89 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s
+
+     Running tests/abi.rs (target/debug/deps/abi-0625358a81db93b1)
+
+running 21 tests
+test abi_version_is_three ... ok
+test null_and_unknown_arguments_are_rejected_with_a_typed_error ... ok
+test cancelling_a_job_discards_its_result ... ok
+test projected_fixture_serves_all_seven_services ... ok
+test vcs_write_codes_are_stable ... ok
+test lsp_rejects_a_missing_server_binary ... ok
+test lsp_configures_lazily_without_starting_the_server ... ok
+test vcs_reports_the_empty_state_for_a_plain_directory ... ok
+test search_returns_hits_over_the_project_file_list ... ok
+test vcs_write_job_refuses_invalid_requests ... ok
+test fim_is_disabled_by_default_and_starts_no_worker ... ok
+test settings_round_trip_through_the_abi ... ok
+test project_parse_expands_the_fixture_filelist ... ok
+test vcs_write_poll_misuse_is_typed ... ok
+test deeplint_reports_a_missing_binary_as_a_typed_failure ... ok
+test vcs_read_jobs_return_status_info_and_diff_from_a_real_repository ... ok
+test vcs_history_jobs_return_pages_detail_blame_and_comparison ... ok
+test vcs_write_job_runs_a_real_git_round_trip ... ok
+test history_and_workspace_polls_reject_a_foreign_payload ... ok
+test vcs_workspace_codes_and_listings_are_stable ... ok
+test vcs_history_op_codes_and_operation_state_are_stable ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.73s
+
+     Running tests/abi_batch.rs (target/debug/deps/abi_batch-0d66e9f6805ee23c)
+
+running 12 tests
+test the_frozen_surface_is_linked_at_abi_version_three ... ok
+test env_selection_load_degrades_a_broken_or_missing_store ... ok
+test waiver_append_writes_a_slang_block_and_refuses_an_unloadable_file ... ok
+test waiver_generate_builds_rules_and_reports_skipped_rows ... ok
+test env_selection_save_validates_its_rows_before_any_job ... ok
+test rename_validates_identifiers_and_separates_its_three_job_kinds ... ok
+test waiver_append_writes_one_verible_line_and_dedupes_it ... ok
+test lint_autofix_and_slang_waiver_knobs_are_refused_until_wired ... ok
+test env_selection_round_trips_both_layers_through_the_real_store ... ok
+test scala_run_validates_argv_and_reports_the_missing_engine ... ok
+test waiver_register_updates_the_documented_settings_keys ... ok
+test env_capture_runs_a_real_shell_and_reports_each_failure_mode ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/build_context_no_filelist.rs (target/debug/deps/build_context_no_filelist-f4d6cdb7cf78cbd7)
+
+running 1 test
+test the_generated_build_context_never_nests_the_project_filelist ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.15s
+
+     Running tests/env_effective.rs (target/debug/deps/env_effective-4f63a4b45607c40c)
+
+running 3 tests
+test product_lsp_session_start_injects_the_imported_selection ... ok
+test language_server_child_receives_the_imported_selection ... ok
+test effective_snapshot_carries_process_and_imported_entries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/env_seam.rs (target/debug/deps/env_seam-4903fb2a45facf91)
+
+running 5 tests
+test a_broken_selection_file_degrades_to_an_empty_layer_with_warnings ... ok
+test the_c_abi_apply_verb_sets_and_clears_the_tool_child_layer ... ok
+test a_real_tool_child_receives_the_imported_environment ... ok
+test the_filelist_resolves_project_then_imported_then_process ... ok
+test the_frozen_v2_entry_point_does_not_read_the_imported_layer ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/library_vy.rs (target/debug/deps/library_vy-9e8d7890e6d4adf0)
+
+running 1 test
+test ffi_expands_v_and_y_separately_and_resolves_them_in_catalog_v2 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/qt_abi_guard.rs (target/debug/deps/qt_abi_guard-4d7086156075cc95)
+
+running 1 test
+test the_generated_header_compiles_together_with_a_real_qt_header ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/rename_include.rs (target/debug/deps/rename_include-241b98038116cbd3)
+
+running 2 tests
+test the_index_needs_the_project_include_dir_and_succeeds_with_it ... ok
+test the_plan_lists_the_cross_file_change_and_the_apply_verifies_it ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/ux_batch_2.rs (target/debug/deps/ux_batch_2-860afd83db5b0661)
+
+running 9 tests
+test unsupported_knob_lists_are_exposed_for_the_settings_page ... ok
+test catalog_rejects_an_empty_file_set_with_a_typed_error ... ok
+test lint_batch_rejects_an_invalid_knob_before_any_job_starts ... ok
+test lint_defaults_send_no_flag_and_each_engine_gets_only_its_own_knobs ... ok
+test extended_search_regex_and_invalid_pattern_are_observable ... ok
+test extended_search_returns_every_occurrence_with_its_exact_range ... ok
+test project_info_exposes_the_discovered_rules_file_absolute_or_null ... ok
+test catalog_abi_returns_the_definition_keyed_module_tree ... ok
+test catalog_size_warning_reaches_the_abi_and_failures_are_truthful ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_search-df9080a6685155db)
+
+running 22 tests
+test tests::missing_root_is_reported ... ok
+test tests::empty_needle_and_zero_limit_return_nothing ... ok
+test tests::tree_missing_root_is_reported ... ok
+test tests::preview_is_trimmed_and_capped ... ok
+test tests::limit_truncates_from_the_tail ... ok
+test tests::non_utf8_and_missing_files_are_skipped ... ok
+test tests::query_finds_every_line_in_file_order ... ok
+test tests::tree_zero_width_matches_are_not_hits_and_never_loop ... ok
+test tests::tree_without_root_scans_only_explicit_absolute_files ... ok
+test tests::tree_all_matches_returns_every_occurrence_with_its_range ... ok
+test tests::tree_skips_binary_oversized_and_excluded_dirs ... ok
+test tests::tree_honours_the_result_limit_and_timeout ... ok
+test tests::tree_case_sensitive_option_narrows_the_match ... ok
+test tests::tree_match_columns_are_characters_not_bytes ... ok
+test tests::tree_extension_filter_restricts_the_walk ... ok
+test tests::tree_whole_word_rejects_embedded_matches ... ok
+test tests::tree_regex_mode_matches_patterns_and_rejects_bad_syntax ... ok
+test tests::tree_reports_exact_match_ranges_for_replacement ... ok
+test tests::tree_explicit_file_set_is_a_union_with_the_walk ... ok
+test tests::tree_matches_case_insensitively_and_reports_summary ... ok
+test tests::tree_explicit_file_set_names_every_skip ... ok
+test tests::tree_explicit_file_set_keeps_every_match_option ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_settings-7955eb7db2d41919)
+
+running 29 tests
+test schema::tests::an_empty_store_yields_the_baseline_defaults ... ok
+test schema::tests::backend_values_round_trip_and_unknown_values_keep_the_default ... ok
+test schema::tests::api_key_debug_is_redacted ... ok
+test schema::tests::a_missing_store_and_key_file_resolve_to_no_key ... ok
+test schema::tests::every_accepted_tool_spelling_normalises_to_the_canonical_token ... ok
+test schema::tests::a_plaintext_api_key_in_the_store_is_ignored_and_never_debug_printed ... ok
+test schema::tests::a_world_readable_key_file_is_refused_not_used ... ok
+test schema::tests::key_contract_is_stable ... ok
+test schema::tests::fim_values_parse_and_unparsable_numbers_keep_the_default ... ok
+test schema::tests::the_documented_flag_lists_match_the_measured_value_sets ... ok
+test schema::tests::the_appearance_keys_default_to_follow_the_system ... ok
+test schema::tests::the_format_keys_are_absent_until_the_user_sets_them ... ok
+test schema::tests::the_two_lint_configurations_are_independent_key_sets ... ok
+test schema::tests::tool_paths_and_lists_are_read_verbatim ... ok
+test schema::tests::unrelated_keys_are_left_alone_by_normalisation ... ok
+test tests::missing_file_is_the_default_state ... ok
+test tests::non_string_values_are_reported_and_skipped ... ok
+test tests::broken_toml_degrades_to_a_warning ... ok
+test tests::a_bare_dotted_key_names_the_flat_key_to_write ... ok
+test tests::a_refused_tool_value_is_explained_and_never_dropped ... ok
+test schema::tests::a_successful_write_leaves_only_the_key_file_behind ... ok
+test schema::tests::writing_an_empty_key_removes_the_file ... ok
+test tests::round_trip_preserves_every_pair ... ok
+test schema::tests::an_existing_loose_key_file_is_replaced_by_an_owner_only_one ... ok
+test schema::tests::the_environment_key_wins_over_the_user_file ... ok
+test schema::tests::the_key_file_is_written_owner_only_and_can_be_removed ... ok
+test tests::a_canonical_pair_survives_a_fresh_load ... ok
+test tests::failed_rename_leaves_the_original_file_intact ... ok
+test tests::save_replaces_atomically_and_leaves_no_temporary_file ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_vcs-7c5975bbe2959afe)
+
+running 22 tests
+test history::tests::a_page_requests_one_extra_row_to_detect_more ... ok
+test history::tests::parses_a_commit_header_with_body ... ok
+test service::tests::svn_info_xml_yields_revision_and_url ... ok
+test service::tests::svn_info_xml_without_values_is_the_empty_state_not_a_panic ... ok
+test history::tests::parses_numstat_with_binary ... ok
+test history::tests::parses_blame_porcelain ... ok
+test tests::git_porcelain_maps_statuses_and_branch ... ok
+test history::tests::refuses_an_escaping_path ... ok
+test history::tests::a_log_failure_is_an_error_and_an_empty_repository_is_not ... ok
+test tests::git_detached_head_has_no_branch ... ok
+test history::tests::parses_a_log_page ... ok
+test history::tests::refuses_an_option_shaped_hash ... ok
+test tests::plain_directory_is_the_empty_state_not_an_error ... ok
+test tests::markers_select_the_backend ... ok
+test tests::nested_directory_finds_the_repository_above_it ... ok
+test tests::svn_status_maps_codes ... ok
+test workspace::tests::a_bare_worktree_row_has_no_commit_id ... ok
+test workspace::tests::malformed_stash_rows_are_skipped ... ok
+test workspace::tests::stash_rows_are_split_on_tabs ... ok
+test workspace::tests::stash_rows_keep_a_tab_in_the_subject ... ok
+test workspace::tests::worktree_rows_survive_spaces_in_the_path ... ok
+test host::tests::native_shells_keep_empty_and_multiline_arguments ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/compat.rs (target/debug/deps/compat-726d990e6ccec643)
+
+running 3 tests
+test the_read_gate_still_refuses_every_write_subcommand_on_the_new_seam ... ok
+test read_path_returns_status_info_and_diff_on_the_installed_git ... ok
+test two_repositories_keep_their_own_working_tree ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/history.rs (target/debug/deps/history-f0f27f26f90f590d)
+
+running 9 tests
+test a_non_repository_and_a_foreign_backend_are_reported ... ok
+test an_empty_repository_is_an_empty_state_not_an_error ... ok
+test blame_attributes_each_line_to_its_commit ... ok
+test commit_search_is_literal_and_case_insensitive ... ok
+test comparison_lists_the_files_and_the_patch ... ok
+test commit_detail_reports_meta_files_and_patch ... ok
+test commit_pages_are_bounded_and_carry_has_more ... ok
+test file_history_lists_only_the_paths_commits ... ok
+test a_repository_with_many_commits_pages_without_reading_everything ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/host_execution.rs (target/debug/deps/host_execution-5a4d37c4b22ca07b)
+
+running 1 test
+test read_and_write_preserve_arguments_and_use_the_selected_shell_environment ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/ops.rs (target/debug/deps/ops-2d5154c9d1ed1d02)
+
+running 9 tests
+test a_non_repository_reports_the_empty_operation_state ... ok
+test the_no_edit_flags_are_present_so_no_editor_blocks ... ok
+test clean_removes_only_the_given_untracked_files ... ok
+test continue_and_abort_require_the_operation_in_progress ... ok
+test reset_soft_mixed_and_hard_move_different_state ... ok
+test cherry_pick_replays_one_commit_and_revert_undoes_it ... ok
+test merge_fast_forwards_and_merges_with_a_commit ... ok
+test a_merge_conflict_is_a_visible_state_that_continues_and_aborts ... ok
+test rebase_replays_the_branch_and_abort_restores_it ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/readonly.rs (target/debug/deps/readonly-83055a034b13df52)
+
+running 10 tests
+test allow_lists_are_disjoint_from_write_lists ... ok
+test stub_service_drives_the_panel_without_processes ... ok
+test production_runner_gate_refuses_writes_without_spawning ... ok
+test every_svn_write_subcommand_is_refused_before_spawn ... ok
+test read_and_write_tables_are_disjoint_and_default_deny ... ok
+test every_git_write_subcommand_is_refused_before_spawn ... ok
+test plain_directory_is_the_empty_state_in_every_query ... ok
+test unknown_tool_and_empty_subcommand_are_refused ... ok
+test svn_session_reads_status_info_and_diff ... ok
+test git_session_uses_only_read_only_subcommands ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/svn_compare_e2e.rs (target/debug/deps/svn_compare_e2e-d4173bf6fc7799d6)
+
+running 1 test
+test checkout_history_and_comparison_work_without_recent_client_options ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/svn_e2e.rs (target/debug/deps/svn_e2e-10ada0f6f63762ef)
+
+running 1 test
+test host_subversion_reads_and_writes_run_through_the_product_path ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/toolchain.rs (target/debug/deps/toolchain-ac9eefe9d472c7d6)
+
+running 4 tests
+test an_empty_saved_host_path_does_not_fall_back_to_the_launcher_path ... ok
+test skips_nonexecutables_and_reports_removed_tools ... ok
+test effective_path_overrides_host_path_but_cannot_restore_appdir_tools ... ok
+test skips_candidates_without_execute_access_for_the_current_user ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/workspace.rs (target/debug/deps/workspace-30ffb8f2c11cfb48)
+
+running 13 tests
+test workspace_entries_are_plain_data_capped_by_the_reader ... ok
+test stash_save_argv_is_positional_because_the_baseline_has_no_dash_m ... ok
+test worktree_parameters_are_validated_before_any_process ... ok
+test stashes_on_a_plain_directory_are_empty_with_a_note_not_an_error ... ok
+test the_workspace_operations_are_git_only_and_parameter_checked ... ok
+test stash_parameters_are_validated_before_any_process ... ok
+test worktree_add_list_remove_round_trip ... ok
+test worktree_list_reports_the_main_worktree_even_without_worktree_support ... ok
+test stash_operations_on_an_empty_stack_report_the_real_git_reason ... ok
+test submodule_on_a_repository_without_submodules_is_a_normal_result ... ok
+test stash_drop_and_pop_target_the_named_stash_only ... ok
+test submodule_init_and_update_check_out_the_pinned_commit ... ok
+test stash_save_pop_apply_and_drop_round_trip ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests/worktree_e2e.rs (target/debug/deps/worktree_e2e-21cd6ee178dd21fa)
+
+running 1 test
+test bundled_git_worktree_round_trip_runs_through_the_product_path ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/write.rs (target/debug/deps/write-6bf3b4c81ab29804)
+
+running 13 tests
+test every_operation_code_round_trips_and_unknown_codes_are_refused ... ok
+test the_backend_must_match_the_operation ... ok
+test the_write_gate_is_also_enforced_by_the_runner ... ok
+test a_directory_that_is_not_a_working_tree_is_refused ... ok
+test a_tool_failure_is_a_normal_result_not_a_rejected_request ... ok
+test the_read_gate_still_refuses_every_subcommand_the_write_path_runs ... ok
+test parameters_outside_the_operation_contract_are_refused ... ok
+test credentials_travel_in_the_environment_and_are_redacted ... ok
+test batch_4a_parameters_are_validated_before_any_process ... ok
+test accepted_operations_build_exactly_one_documented_invocation ... ok
+test batch_4a_operations_build_the_documented_invocations ... ok
+test git_round_trip_runs_in_a_temp_fixture ... ok
+test git_remote_round_trip_against_a_local_bare_repository ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+   Doc-tests vd_ffi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vd_search
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vd_settings
+
+running 1 test
+test crates/vd-settings/src/schema.rs - schema::normalize_tool_entries (line 383) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+   Doc-tests vd_vcs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== cargo tree (GTK isolation, AC-0.3 / AC-S0.5) ==
+├── vd-config v0.6.0 (/vedit-build/crates/vd-config)
+├── vd-deeplint v0.6.0 (/vedit-build/crates/vd-deeplint)
+├── vd-fim v0.6.0 (/vedit-build/crates/vd-fim)
+├── vd-lsp v0.6.0 (/vedit-build/crates/vd-lsp)
+== cbindgen header ==
+header check: no Rust type outside comments
+[rust-ffi] PASS: release library, unit tests, dependency tree and generated header
+candidate=00a7304cb6c0910ff976d2ba3b1bb95f70812119
+1.14.5
+1.14.5
+slang-server version 0.3.1+
+[qt6] container facts
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+glibc: ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43
+qt6-base-dev: 6.10.2+dfsg-7
+kf6-texteditor: 6.24.0-0ubuntu1
+kf6-syntaxhighlighting: 6.24.0-0ubuntu1
+tree-sitter (pkg-config): 0.25.9
+cmake: cmake version 4.2.3
+g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+## image facts
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+glibc: 2.43-2ubuntu2.4
+Minimum supported kernel: 3.2.0
+qt6-base-dev: 6.10.2+dfsg-7
+kf6-texteditor: 6.24.0-0ubuntu1
+kf6-syntaxhighlighting: 6.24.0-0ubuntu1
+tree-sitter: 0.25.9
+cmake: cmake version 4.2.3
+g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+[qt6] cmake configure (versions are requested EXACT from scripts/versions-qt.env)
+-- VEdit version matrix (scripts/versions-qt.env):
+--   distro:            Ubuntu 26.04.1 LTS build image, glibc 2.43-2ubuntu2.4 (min kernel 3.2.0)
+--   Qt6:               6.10.2 (floor 6.5)
+--   KF6:               6.24.0 (floor 6.5, upstream needs Qt >= 6.8.0)
+--   KTextEditor:       6.24.0
+--   KSyntaxHighlighting: 6.24.0
+--   tree-sitter:       0.25.9
+-- Could NOT find Cups (missing: CUPS_LIBRARIES CUPS_INCLUDE_DIR) 
+--   tree-sitter:       0.25.9 at /usr/lib/x86_64-linux-gnu
+-- VEdit: Rust service layer vd-ffi -> /vedit-build/target/release/libvd_ffi.a
+-- VEdit: Rust C header           -> /vedit-build/crates/vd-ffi/include/vd_ffi.h
+-- VEdit: Qt/ABI compile-only guard enabled (in-tree header: /vedit-build/crates/vd-ffi/include/vd_ffi.h)
+-- VEdit: building lane directory src/syntax/provider
+-- VEdit: building lane directory src/syntax/kde
+-- syn-grammars: compiled grammar id='verilog' verilog=1 systemverilog=1
+-- VEdit: building lane directory src/syntax/grammars
+-- terminal: pty child receives the imported environment (vd_ffi)
+-- VEdit: building lane directory src/terminal
+-- VEdit: building lane directory src/syntax/overlay
+-- VEdit: vendored Qt standard-dialog translation wired: /vedit-build/src/app/../../translations/qtbase_zh_CN.qm
+-- VEdit: translations compiled -> /vedit-build/target/qt6-build/src/app/translations/vedit_zh_CN.qm;/vedit-build/target/qt6-build/src/app/translations/qtbase_zh_CN.qm
+-- VEdit edit-core: breadcrumb lane wired into the live editor (T94; T29 dropped the folding lib)
+-- VEdit FIM: Rust service layer linked (the Qt side never sends HTTP)
+-- VEdit edit-core: FIM inline-completion lane wired into the live editor (T104)
+-- VEdit edit-core: src/app EditorProvider seam found -> provider adapter built
+-- VEdit edit-core: find/replace bar selftest enabled (T13)
+-- VEdit edit-core: multi-cursor/editing selftest enabled (T14)
+-- VEdit edit-core: signatureHelp selftest enabled (T16)
+-- VEdit edit-core: undo/view-lifetime regression enabled (RM-5a)
+-- VEdit edit-core: status-listener lifetime probe enabled (batch-20261113 T3)
+-- VEdit: edit-core lane wired (vedit_editor_core); KTextEditor is the product editor
+-- VEdit: vedit-app links the Rust service layer (vd-ffi); ABI selftest registered
+-- VEdit: workspace lane 'jump' included
+-- VEdit file tree: Qt 6.10.2 (standalone=OFF)
+-- VEdit file tree: vedit_app_shell present -> installFileTree() is active
+-- VEdit: workspace lane 'filetree' included
+-- VEdit palette: edit-core provider assertions enabled in the integration selftest
+-- VEdit: workspace lane 'palette' included
+-- VEdit: workspace lane 'search' included
+-- VEdit project panel: Qt 6.10.2 (standalone=OFF)
+-- VEdit: workspace lane 'project' included
+-- VEdit: workspace lane 'module_tree' included
+-- VEdit: diagnostics lane links the Rust service layer (vd-ffi)
+-- VEdit: workspace lane 'diagnostics' included
+-- workspace-vcs: linking the vd-ffi VCS ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'vcs' included
+-- workspace-settings: linking the vd-ffi settings ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'settings' included
+-- VEdit: workspace lane 'rename' included
+-- VEdit: workspace lane 'vhdl' included
+-- workspace-scala: linking the Rust service layer (vd_ffi)
+-- VEdit: workspace lane 'scala' included
+-- VEdit: workspace lane 'signal_trace' included
+-- VEdit: workspace lane 'jump' wired (vedit_workspace_jump)
+-- VEdit: workspace lane 'filetree' wired (vedit_file_tree)
+-- VEdit: workspace lane 'palette' wired (vedit_workspace_palette)
+-- VEdit: workspace lane 'search' wired (vedit_workspace_search)
+-- VEdit: workspace lane 'project' wired (vedit_workspace_project)
+-- VEdit: workspace lane 'module_tree' wired (vedit_workspace_module_tree)
+-- VEdit: workspace lane 'diagnostics' wired (vedit_workspace_diagnostics)
+-- VEdit: workspace lane 'vcs' wired (vedit_workspace_vcs)
+-- VEdit: workspace lane 'settings' wired (vedit_workspace_settings)
+-- VEdit: workspace lane 'rename' wired (vedit_workspace_rename)
+-- VEdit: workspace lane 'vhdl' wired (vedit_workspace_vhdl)
+-- VEdit: workspace lane 'scala' wired (vedit_workspace_scala)
+-- VEdit: workspace lane 'signal_trace' wired (vedit_workspace_signal_trace)
+-- VEdit: workspace integration enabled (src/workspace/integration.cpp)
+-- VEdit: editor pane mounts the breadcrumb lane's clickable Bar (T20/A-3)
+-- VEdit: split-pane activation test enabled (two panes, real KTextEditor)
+-- VEdit: shortcut key-path regression enabled (RM-5b)
+-- VEdit: disabled-look selftest covers the file-status dot (RM-7b/M2)
+-- VEdit: building src/app (application shell)
+-- syn-provider: baked grammar id='verilog' for /vedit-build/src/syntax/provider (owner: src/syntax/grammars)
+-- syn-product: vedit-app links the syntax stack (provider+kde+grammars, tree-sitter, KTextEditor, KSyntaxHighlighting) and its startup hook is asserted by ctest
+-- Configuring done (0.6s)
+-- Generating done (0.6s)
+-- Build files have been written to: /vedit-build/target/qt6-build
+[qt6] cmake build
+[qt6] cmake --parallel 2
+[1/353] Building CXX object src/syntax/grammars/CMakeFiles/vedit_syntax_grammars.dir/bindings.cpp.o
+[2/353] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/grammar_binding.cpp.o
+[3/353] Linking CXX static library src/syntax/provider/libvedit_syntax_provider.a
+[4/353] Linking CXX static library src/syntax/grammars/libvedit_syntax_grammars.a
+[5/353] Building CXX object src/syntax/grammars/syntax-product/CMakeFiles/vedit_syntax_product.dir/syntax_product.cpp.o
+[6/353] Linking CXX static library src/syntax/grammars/syntax-product/libvedit_syntax_product.a
+[7/353] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/syntax_breadcrumb_source.cpp.o
+[8/353] Linking CXX static library src/app/editor-lane/breadcrumb-lane/libvedit_workspace_breadcrumb.a
+[9/353] Automatic RCC for ../../resources/help/user_manual.qrc
+[10/353] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o
+[11/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/desktop_shortcuts.cpp.o
+[12/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/vedit_app_shell_autogen/mocs_compilation.cpp.o
+[13/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/command_registry.cpp.o
+[14/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/crash_reporter.cpp.o
+[15/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/app_shell.cpp.o
+[16/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/editor_provider.cpp.o
+[17/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/file_compare.cpp.o
+[18/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/editor_area.cpp.o
+[19/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/help_viewer.cpp.o
+[20/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/file_compare_page.cpp.o
+[21/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/i18n.cpp.o
+[22/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/product_theme.cpp.o
+[23/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/panel_registry.cpp.o
+[24/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/theme_manager.cpp.o
+[25/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/session_store.cpp.o
+[26/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/themed_icons.cpp.o
+[27/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/vedit_app_shell_autogen/BZE6GYSHLK/qrc_user_manual.cpp.o
+[28/353] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/workbench_interaction.cpp.o
+[29/353] Linking CXX static library src/app/libvedit_app_shell.a
+[30/353] Building CXX object src/syntax/grammars/CMakeFiles/vedit_syn_grammars_tests.dir/tests/test_syn_grammars.cpp.o
+[31/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/vedit_workspace_project_autogen/mocs_compilation.cpp.o
+[32/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_filelist.cpp.o
+[33/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_model.cpp.o
+[34/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_panel.cpp.o
+[35/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_service.cpp.o
+[36/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_subscription.cpp.o
+[37/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_state.cpp.o
+[38/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_variables_dialog.cpp.o
+[39/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_integration.cpp.o
+[40/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/vedit_workspace_diagnostics_autogen/mocs_compilation.cpp.o
+[41/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/badge_text.cpp.o
+[42/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/autofix.cpp.o
+[43/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostic_hover.cpp.o
+[44/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_hint.cpp.o
+[45/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_outline_model.cpp.o
+[46/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_controller.cpp.o
+[47/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/lint_progress.cpp.o
+[48/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/ffi_backends.cpp.o
+[49/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/project_lint_trigger.cpp.o
+[50/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/project_lint_notice.cpp.o
+[51/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/symbol_scan.cpp.o
+[52/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/toolchain.cpp.o
+[53/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/waiver_actions.cpp.o
+[54/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/autofix_document.cpp.o
+[55/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_panel.cpp.o
+[56/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/project_lint_panel.cpp.o
+[57/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/realtime_module_references.cpp.o
+[58/353] Linking CXX static library src/app/workspace-lane-project/libvedit_workspace_project.a
+[59/353] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/vedit_file_tree_autogen/mocs_compilation.cpp.o
+[60/353] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/file_kind.cpp.o
+[61/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o
+[62/353] Linking CXX static library src/app/workspace-lane-diagnostics/libvedit_workspace_diagnostics.a
+[63/353] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/file_ops.cpp.o
+[64/353] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/file_status_delegate.cpp.o
+[65/353] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/file_tree_model.cpp.o
+[66/353] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/filetree_panel.cpp.o
+[67/353] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/file_tree_widget.cpp.o
+[68/353] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit_workspace_palette.dir/vedit_workspace_palette_autogen/mocs_compilation.cpp.o
+[69/353] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/filetree_integration.cpp.o
+[70/353] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit_workspace_palette.dir/command_palette.cpp.o
+[71/353] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit_workspace_palette.dir/fuzzy_matcher.cpp.o
+[72/353] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit_workspace_palette.dir/file_index.cpp.o
+[73/353] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit_workspace_palette.dir/palette_integration.cpp.o
+[74/353] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/vedit_workspace_search_autogen/mocs_compilation.cpp.o
+[75/353] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/document_sync.cpp.o
+[76/353] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/global_search.cpp.o
+[77/353] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/project_replace.cpp.o
+[78/353] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/search_types.cpp.o
+[79/353] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/search_panel.cpp.o
+[80/353] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/search_integration.cpp.o
+[81/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/vedit_workspace_module_tree_autogen/mocs_compilation.cpp.o
+[82/353] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/search_jump_target.cpp.o
+[83/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_hierarchy.cpp.o
+[84/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_catalog.cpp.o
+[85/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/catalog_client.cpp.o
+[86/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_tree_panel.cpp.o
+[87/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/interface_panel.cpp.o
+[88/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vedit_workspace_vcs_autogen/mocs_compilation.cpp.o
+[89/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_tree_integration.cpp.o
+[90/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_source.cpp.o
+[91/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_svn_panel.cpp.o
+[92/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_panel.cpp.o
+[93/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_svn_repositories.cpp.o
+[94/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/svn_workspaces.cpp.o
+[95/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_toolchain.cpp.o
+[96/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_history.cpp.o
+[97/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_capabilities.cpp.o
+[98/353] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/vedit_workspace_settings_autogen/mocs_compilation.cpp.o
+[99/353] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/format_options.cpp.o
+[100/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_integration.cpp.o
+[101/353] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/lint_options.cpp.o
+[102/353] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_client.cpp.o
+[103/353] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_dialog.cpp.o
+[104/353] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/ui_scale.cpp.o
+[105/353] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_panel.cpp.o
+[106/353] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_integration.cpp.o
+[107/353] Building CXX object src/app/workspace-lane-rename/CMakeFiles/vedit_workspace_rename.dir/vedit_workspace_rename_autogen/mocs_compilation.cpp.o
+[108/353] Building CXX object src/app/workspace-lane-rename/CMakeFiles/vedit_workspace_rename.dir/rename_preview.cpp.o
+[109/353] Building CXX object src/app/workspace-lane-rename/CMakeFiles/vedit_workspace_rename.dir/rename_integration.cpp.o
+[110/353] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit_workspace_vhdl.dir/vedit_workspace_vhdl_autogen/mocs_compilation.cpp.o
+[111/353] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit_workspace_vhdl.dir/vhdl_integration.cpp.o
+[112/353] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit_workspace_vhdl.dir/vhdl_lsp.cpp.o
+[113/353] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit_workspace_vhdl.dir/vhdl_lint.cpp.o
+[114/353] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit_workspace_vhdl.dir/vhdl_format.cpp.o
+[115/353] Building CXX object src/app/workspace-lane-scala/CMakeFiles/vedit_workspace_scala.dir/vedit_workspace_scala_autogen/mocs_compilation.cpp.o
+[116/353] Building CXX object src/app/workspace-lane-scala/CMakeFiles/vedit_workspace_scala.dir/scala_run.cpp.o
+[117/353] Building CXX object src/app/workspace-lane-signal_trace/CMakeFiles/vedit_workspace_signal_trace.dir/vedit_workspace_signal_trace_autogen/mocs_compilation.cpp.o
+[118/353] Building CXX object src/app/workspace-lane-scala/CMakeFiles/vedit_workspace_scala.dir/scala_integration.cpp.o
+[119/353] Building CXX object src/app/workspace-lane-signal_trace/CMakeFiles/vedit_workspace_signal_trace.dir/trace_dialog.cpp.o
+[120/353] Linking CXX static library src/app/workspace-lane-filetree/libvedit_file_tree.a
+[121/353] Linking CXX static library src/app/workspace-lane-palette/libvedit_workspace_palette.a
+[122/353] Linking CXX static library src/app/workspace-lane-search/libvedit_workspace_search.a
+[123/353] Linking CXX static library src/app/workspace-lane-module_tree/libvedit_workspace_module_tree.a
+[124/353] Linking CXX static library src/app/workspace-lane-vcs/libvedit_workspace_vcs.a
+[125/353] Linking CXX static library src/app/workspace-lane-settings/libvedit_workspace_settings.a
+[126/353] Building CXX object src/app/workspace-lane-signal_trace/CMakeFiles/vedit_workspace_signal_trace.dir/signal_trace_integration.cpp.o
+[127/353] Linking CXX static library src/app/workspace-lane-rename/libvedit_workspace_rename.a
+[128/353] Linking CXX static library src/app/workspace-lane-scala/libvedit_workspace_scala.a
+[129/353] Linking CXX static library src/app/workspace-lane-signal_trace/libvedit_workspace_signal_trace.a
+[130/353] Linking CXX static library src/app/workspace-lane-vhdl/libvedit_workspace_vhdl.a
+[131/353] Building CXX object src/app/CMakeFiles/vedit_workspace_integration.dir/vedit_workspace_integration_autogen/mocs_compilation.cpp.o
+[132/353] Building CXX object src/app/CMakeFiles/vedit_workspace_integration.dir/__/workspace/integration.cpp.o
+[133/353] Building CXX object src/syntax/overlay/CMakeFiles/vedit-syntax-overlay-selftest.dir/overlay_selftest.cpp.o
+[134/353] Building CXX object src/app/CMakeFiles/vedit-app-ui-theme-selftest.dir/vedit-app-ui-theme-selftest_autogen/mocs_compilation.cpp.o
+[135/353] Building CXX object src/app/CMakeFiles/vedit_workspace_integration.dir/__/workspace/filetree/svn_explorer_integration.cpp.o
+[136/353] Linking CXX static library src/app/libvedit_workspace_integration.a
+[137/353] Building CXX object src/app/CMakeFiles/vedit-app.dir/vedit-app_autogen/mocs_compilation.cpp.o
+[138/353] Building CXX object src/app/CMakeFiles/vedit-app-ui-theme-selftest.dir/ui_theme_selftest.cpp.o
+[139/353] Building CXX object src/app/CMakeFiles/vedit-app.dir/startup_welcome.cpp.o
+[140/353] Building CXX object src/app/CMakeFiles/vedit-app.dir/vedit-app_autogen/2IJVMW47S4/qrc_theme.qss.cpp.o
+[141/353] Building CXX object src/app/CMakeFiles/vedit-app.dir/vedit-app_autogen/7BV4YJK25R/qrc_app_icon.cpp.o
+[142/353] Building CXX object src/app/CMakeFiles/vedit-app-ui-theme-selftest.dir/vedit-app-ui-theme-selftest_autogen/2IJVMW47S4/qrc_theme.qss.cpp.o
+[143/353] Building CXX object src/app/CMakeFiles/vedit-app-ui-theme-selftest.dir/vedit-app-ui-theme-selftest_autogen/7BV4YJK25R/qrc_app_icon.cpp.o
+[144/353] Building CXX object src/app/CMakeFiles/vedit-app-batch-layout-selftest.dir/vedit-app-batch-layout-selftest_autogen/mocs_compilation.cpp.o
+[145/353] Building CXX object src/app/CMakeFiles/vedit-app-batch-layout-selftest.dir/batch_layout_selftest.cpp.o
+[146/353] Building CXX object src/app/CMakeFiles/vedit-app-batch-layout-selftest.dir/vedit-app-batch-layout-selftest_autogen/2IJVMW47S4/qrc_theme.qss.cpp.o
+[147/353] Building CXX object src/app/CMakeFiles/vedit-app-batch-layout-selftest.dir/vedit-app-batch-layout-selftest_autogen/7BV4YJK25R/qrc_app_icon.cpp.o
+[148/353] Building CXX object src/app/CMakeFiles/vedit-signal-trace-selftest.dir/vedit-signal-trace-selftest_autogen/mocs_compilation.cpp.o
+[149/353] Building CXX object src/app/CMakeFiles/vedit-app.dir/main.cpp.o
+[150/353] Building CXX object src/app/CMakeFiles/vedit-dock-sizing-selftest.dir/vedit-dock-sizing-selftest_autogen/mocs_compilation.cpp.o
+[151/353] Building CXX object src/app/CMakeFiles/vedit-dock-sizing-selftest.dir/dock_sizing_selftest.cpp.o
+[152/353] Building CXX object src/app/CMakeFiles/vedit-signal-trace-selftest.dir/signal_trace_selftest.cpp.o
+[153/353] Building CXX object src/app/CMakeFiles/vedit-app-crash-reporter-selftest.dir/vedit-app-crash-reporter-selftest_autogen/mocs_compilation.cpp.o
+[154/353] Building CXX object src/app/CMakeFiles/vedit-file-dialog-filters-selftest.dir/vedit-file-dialog-filters-selftest_autogen/mocs_compilation.cpp.o
+[155/353] Building CXX object src/app/CMakeFiles/vedit-app-crash-reporter-selftest.dir/crash_reporter_selftest.cpp.o
+[156/353] Building CXX object src/app/CMakeFiles/vedit-app-i18n-selftest.dir/vedit-app-i18n-selftest_autogen/mocs_compilation.cpp.o
+[157/353] Building CXX object src/app/CMakeFiles/vedit-file-dialog-filters-selftest.dir/file_dialog_filters_selftest.cpp.o
+[158/353] Building CXX object src/app/CMakeFiles/vedit-editor-area-selftest.dir/vedit-editor-area-selftest_autogen/mocs_compilation.cpp.o
+[159/353] Building CXX object src/app/CMakeFiles/vedit-app-i18n-selftest.dir/i18n_selftest.cpp.o
+[160/353] Building CXX object src/app/CMakeFiles/vedit-file-compare-selftest.dir/vedit-file-compare-selftest_autogen/mocs_compilation.cpp.o
+[161/353] Building CXX object src/app/CMakeFiles/vedit-editor-area-selftest.dir/editor_area_selftest.cpp.o
+[162/353] Building CXX object src/app/CMakeFiles/vedit-svn-workbench-selftest.dir/vedit-svn-workbench-selftest_autogen/mocs_compilation.cpp.o
+[163/353] Building CXX object src/app/CMakeFiles/vedit-file-compare-selftest.dir/file_compare_selftest.cpp.o
+[164/353] Building CXX object src/app/CMakeFiles/vedit-app-ux-selftest.dir/vedit-app-ux-selftest_autogen/mocs_compilation.cpp.o
+[165/353] Building CXX object src/app/CMakeFiles/vedit-app-ux-selftest.dir/ux_selftest.cpp.o
+[166/353] Building CXX object src/app/CMakeFiles/vedit-app-disabled-look-selftest.dir/vedit-app-disabled-look-selftest_autogen/mocs_compilation.cpp.o
+[167/353] Building CXX object src/app/CMakeFiles/vedit-svn-workbench-selftest.dir/svn_workbench_selftest.cpp.o
+[168/353] Building CXX object src/app/CMakeFiles/vedit-app-reset-layout-guard-selftest.dir/vedit-app-reset-layout-guard-selftest_autogen/mocs_compilation.cpp.o
+[169/353] Building CXX object src/app/CMakeFiles/vedit-app-reset-layout-guard-selftest.dir/reset_layout_guard_selftest.cpp.o
+[170/353] Building CXX object src/app/CMakeFiles/vedit-app-disabled-look-selftest.dir/disabled_look_selftest.cpp.o
+[171/353] Building CXX object src/app/CMakeFiles/vedit-editor-pane-activation-tests.dir/vedit-editor-pane-activation-tests_autogen/mocs_compilation.cpp.o
+[172/353] Building CXX object src/app/CMakeFiles/vedit-shortcut-key-path-tests.dir/vedit-shortcut-key-path-tests_autogen/mocs_compilation.cpp.o
+[173/353] Building CXX object src/app/CMakeFiles/vedit-editor-pane-activation-tests.dir/editor_area_activation_test.cpp.o
+[174/353] Building CXX object src/app/CMakeFiles/vedit-editor-open-bench.dir/vedit-editor-open-bench_autogen/mocs_compilation.cpp.o
+[175/353] Building CXX object src/app/CMakeFiles/vedit-shortcut-key-path-tests.dir/shortcut_key_path_test.cpp.o
+[176/353] Building CXX object src/app/CMakeFiles/vedit-editor-tab-drag-tests.dir/vedit-editor-tab-drag-tests_autogen/mocs_compilation.cpp.o
+[177/353] Building CXX object src/app/CMakeFiles/vedit-editor-open-bench.dir/editor_open_bench_test.cpp.o
+[178/353] Building CXX object src/app/editor-lane/CMakeFiles/vedit-editor-language-tests.dir/vedit-editor-language-tests_autogen/mocs_compilation.cpp.o
+[179/353] Building CXX object src/app/CMakeFiles/vedit-editor-tab-drag-tests.dir/tab_drag_test.cpp.o
+[180/353] Building CXX object src/app/editor-lane/CMakeFiles/vedit-undo-view-lifetime-tests.dir/vedit-undo-view-lifetime-tests_autogen/mocs_compilation.cpp.o
+[181/353] Building CXX object src/app/editor-lane/CMakeFiles/vedit-editor-language-tests.dir/kernel/editor_language_test.cpp.o
+[182/353] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit-workspace-palette-selftest.dir/vedit-workspace-palette-selftest_autogen/mocs_compilation.cpp.o
+[183/353] Building CXX object src/app/editor-lane/CMakeFiles/vedit-undo-view-lifetime-tests.dir/kernel/undo_view_lifetime_test.cpp.o
+[184/353] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit-workspace-palette-bench.dir/vedit-workspace-palette-bench_autogen/mocs_compilation.cpp.o
+[185/353] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit-workspace-palette-selftest.dir/palette_selftest.cpp.o
+[186/353] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit-workspace-palette-integration-selftest.dir/vedit-workspace-palette-integration-selftest_autogen/mocs_compilation.cpp.o
+[187/353] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit-workspace-palette-bench.dir/palette_bench.cpp.o
+[188/353] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit-workspace-search-selftest.dir/vedit-workspace-search-selftest_autogen/mocs_compilation.cpp.o
+[189/353] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit-workspace-palette-integration-selftest.dir/palette_integration_selftest.cpp.o
+[190/353] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit-search-replace-tests.dir/vedit-search-replace-tests_autogen/mocs_compilation.cpp.o
+[191/353] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit-workspace-search-selftest.dir/search_selftest.cpp.o
+[192/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit-workspace-project-selftest.dir/vedit-workspace-project-selftest_autogen/mocs_compilation.cpp.o
+[193/353] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit-search-replace-tests.dir/search_replace_selftest.cpp.o
+[194/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit-filelist-open-e2e.dir/vedit-filelist-open-e2e_autogen/mocs_compilation.cpp.o
+[195/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit-filelist-open-e2e.dir/filelist_open_e2e.cpp.o
+[196/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit-project-variables-e2e.dir/vedit-project-variables-e2e_autogen/mocs_compilation.cpp.o
+[197/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit-workspace-project-selftest.dir/project_selftest.cpp.o
+[198/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-selftest.dir/vedit-module-tree-selftest_autogen/mocs_compilation.cpp.o
+[199/353] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit-project-variables-e2e.dir/project_variables_e2e.cpp.o
+[200/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-catalog-test.dir/vedit-module-tree-catalog-test_autogen/mocs_compilation.cpp.o
+[201/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-selftest.dir/module_tree_selftest.cpp.o
+[202/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-lane-b-test.dir/vedit-module-tree-lane-b-test_autogen/mocs_compilation.cpp.o
+[203/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-catalog-test.dir/module_tree_catalog_test.cpp.o
+[204/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-project-lint-dock-test.dir/vedit-project-lint-dock-test_autogen/mocs_compilation.cpp.o
+[205/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-project-lint-dock-test.dir/project_lint_dock_test.cpp.o
+[206/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-workspace-diagnostics-selftest.dir/vedit-workspace-diagnostics-selftest_autogen/mocs_compilation.cpp.o
+[207/353] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-lane-b-test.dir/module_tree_lane_b_test.cpp.o
+[208/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-lint-orchestration-probe.dir/vedit-lint-orchestration-probe_autogen/mocs_compilation.cpp.o
+[209/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-lint-orchestration-probe.dir/selftests/lint_orchestration_probe.cpp.o
+[210/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-edit-jank-bench.dir/vedit-edit-jank-bench_autogen/mocs_compilation.cpp.o
+[211/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-edit-jank-bench.dir/selftests/edit_jank_bench.cpp.o
+[212/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-verdict-retention-selftest.dir/vedit-verdict-retention-selftest_autogen/mocs_compilation.cpp.o
+[213/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-verdict-retention-selftest.dir/selftests/verdict_retention_selftest.cpp.o
+[214/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-toolchain-selftest.dir/vedit-toolchain-selftest_autogen/mocs_compilation.cpp.o
+[215/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-workspace-diagnostics-selftest.dir/diagnostics_selftest.cpp.o
+[216/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-diagnostics-ffi-selftest.dir/vedit-diagnostics-ffi-selftest_autogen/mocs_compilation.cpp.o
+[217/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-toolchain-selftest.dir/toolchain_selftest.cpp.o
+[218/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-diagnostics-product-seam.dir/vedit-diagnostics-product-seam_autogen/mocs_compilation.cpp.o
+[219/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-diagnostics-ffi-selftest.dir/diagnostics_ffi_selftest.cpp.o
+[220/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-active-watcher-cap-selftest.dir/vedit-active-watcher-cap-selftest_autogen/mocs_compilation.cpp.o
+[221/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-diagnostics-product-seam.dir/selftests/diagnostics_product_seam.cpp.o
+[222/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-lint-experience-selftest.dir/vedit-lint-experience-selftest_autogen/mocs_compilation.cpp.o
+[223/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-active-watcher-cap-selftest.dir/selftests/active_watcher_cap_selftest.cpp.o
+[224/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rename-e2e.dir/vedit-rename-e2e_autogen/mocs_compilation.cpp.o
+[225/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rename-e2e.dir/selftests/rename_e2e.cpp.o
+[226/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-project-lint-e2e.dir/vedit-project-lint-e2e_autogen/mocs_compilation.cpp.o
+[227/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-lint-experience-selftest.dir/selftests/lint_experience_selftest.cpp.o
+[228/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-depth-switch-e2e.dir/vedit-realtime-depth-switch-e2e_autogen/mocs_compilation.cpp.o
+[229/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-project-lint-e2e.dir/selftests/project_lint_e2e.cpp.o
+[230/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-slang-build-context-e2e.dir/vedit-slang-build-context-e2e_autogen/mocs_compilation.cpp.o
+[231/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-slang-build-context-e2e.dir/selftests/slang_build_context_e2e.cpp.o
+[232/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-b3-wiring-e2e.dir/vedit-b3-wiring-e2e_autogen/mocs_compilation.cpp.o
+[233/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-depth-switch-e2e.dir/selftests/realtime_depth_switch_e2e.cpp.o
+[234/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-split-pane-mouse-e2e.dir/vedit-split-pane-mouse-e2e_autogen/mocs_compilation.cpp.o
+[235/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-split-pane-mouse-e2e.dir/selftests/split_pane_mouse_e2e.cpp.o
+[236/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rm2-project-switch-e2e.dir/vedit-rm2-project-switch-e2e_autogen/mocs_compilation.cpp.o
+[237/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-b3-wiring-e2e.dir/selftests/b3_wiring_e2e.cpp.o
+[238/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rm9-status-dots-e2e.dir/vedit-rm9-status-dots-e2e_autogen/mocs_compilation.cpp.o
+[239/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rm9-status-dots-e2e.dir/selftests/rm9_status_dots_e2e.cpp.o
+[240/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rm17b-top-scope-e2e.dir/vedit-rm17b-top-scope-e2e_autogen/mocs_compilation.cpp.o
+[241/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rm2-project-switch-e2e.dir/selftests/rm2_project_switch_e2e.cpp.o
+[242/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-b3-repair-api-selftest.dir/vedit-b3-repair-api-selftest_autogen/mocs_compilation.cpp.o
+[243/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-b3-repair-api-selftest.dir/selftests/b3_repair_api_selftest.cpp.o
+[244/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-toolchain-ux-selftest.dir/vedit-toolchain-ux-selftest_autogen/mocs_compilation.cpp.o
+[245/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rm17b-top-scope-e2e.dir/selftests/top_scope_e2e.cpp.o
+[246/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-verible-preprocess-hint-selftest.dir/vedit-verible-preprocess-hint-selftest_autogen/mocs_compilation.cpp.o
+[247/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-toolchain-ux-selftest.dir/toolchain_ux_selftest.cpp.o
+[248/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-module-closure-e2e.dir/vedit-module-closure-e2e_autogen/mocs_compilation.cpp.o
+[249/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-verible-preprocess-hint-selftest.dir/selftests/verible_preprocess_hint_selftest.cpp.o
+[250/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-context-e2e.dir/vedit-realtime-context-e2e_autogen/mocs_compilation.cpp.o
+[251/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-context-e2e.dir/selftests/realtime_context_e2e.cpp.o
+[252/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-filelist-authority-e2e.dir/vedit-filelist-authority-e2e_autogen/mocs_compilation.cpp.o
+[253/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-module-closure-e2e.dir/selftests/module_closure_e2e.cpp.o
+[254/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-workspace-vcs-selftest.dir/vedit-workspace-vcs-selftest_autogen/mocs_compilation.cpp.o
+[255/353] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-filelist-authority-e2e.dir/selftests/filelist_authority_e2e.cpp.o
+[256/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-svn-workspaces-selftest.dir/vedit-svn-workspaces-selftest_autogen/mocs_compilation.cpp.o
+[257/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-svn-workspaces-selftest.dir/svn_workspaces_selftest.cpp.o
+[258/353] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit-workspace-settings-selftest.dir/vedit-workspace-settings-selftest_autogen/mocs_compilation.cpp.o
+[259/353] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-workspace-vcs-selftest.dir/vcs_selftest.cpp.o
+[260/353] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit-host-shell-selftest.dir/vedit-host-shell-selftest_autogen/mocs_compilation.cpp.o
+[261/353] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit-workspace-settings-selftest.dir/settings_selftest.cpp.o
+[262/353] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit-host-shell-selftest.dir/host_shell_selftest.cpp.o
+[263/353] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-lint-probe.dir/vedit-vhdl-lint-probe_autogen/mocs_compilation.cpp.o
+[264/353] Building CXX object src/app/workspace-lane-rename/CMakeFiles/vedit-rename-ui-probe.dir/selftests/rename_ui_probe.cpp.o
+[265/353] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-lane-probe.dir/vedit-vhdl-lane-probe_autogen/mocs_compilation.cpp.o
+[266/353] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-lint-probe.dir/vhdl_lint.cpp.o
+[267/353] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-format-probe.dir/vedit-vhdl-format-probe_autogen/mocs_compilation.cpp.o
+[268/353] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-lane-probe.dir/vhdl_lint.cpp.o
+[269/353] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-format-probe.dir/vhdl_format.cpp.o
+[270/353] Linking CXX executable src/syntax/provider/vedit_syntax_provider_tests
+[271/353] Linking CXX executable src/syntax/grammars/vedit_syn_grammars_tests
+[272/353] Linking CXX executable src/syntax/grammars/syntax-product/vedit_syntax_product_tests
+[273/353] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-format-probe.dir/vhdl_lint.cpp.o
+[274/353] Linking CXX executable src/syntax/overlay/vedit-syntax-overlay-selftest
+[275/353] Linking CXX executable src/terminal/vedit-terminal-selftest
+[276/353] Linking CXX executable src/app/vedit-app
+[277/353] Linking CXX executable src/app/vedit-signal-trace-selftest
+[278/353] Linking CXX executable src/app/vedit-app-crash-reporter-selftest
+[279/353] Linking CXX executable src/app/vedit-file-dialog-filters-selftest
+[280/353] Linking CXX executable src/app/vedit-app-i18n-selftest
+[281/353] Linking CXX executable src/app/vedit-app-ui-theme-selftest
+[282/353] Linking CXX executable src/app/vedit-dock-sizing-selftest
+[283/353] Linking CXX executable src/app/vedit-editor-area-selftest
+[284/353] Linking CXX executable src/app/vedit-file-compare-selftest
+[285/353] Linking CXX executable src/app/vedit-svn-workbench-selftest
+[286/353] Linking CXX executable src/app/vedit-app-disabled-look-selftest
+[287/353] Linking CXX executable src/app/vedit-app-ux-selftest
+[288/353] Linking CXX executable src/app/vedit-app-reset-layout-guard-selftest
+[289/353] Linking CXX executable src/app/vedit-editor-pane-activation-tests
+[290/353] Linking CXX executable src/app/vedit-shortcut-key-path-tests
+[291/353] Linking CXX executable src/app/vedit-editor-open-bench
+[292/353] Linking CXX executable src/app/vedit-app-batch-layout-selftest
+[293/353] Linking CXX executable src/app/vedit-editor-tab-drag-tests
+[294/353] Linking CXX executable src/app/editor-lane/vedit-edit-core-selftest
+[295/353] Linking CXX executable src/app/editor-lane/vedit-native-fold-tests
+[296/353] Linking CXX executable src/app/editor-lane/find-bar-drag-probe
+[297/353] Linking CXX executable src/app/editor-lane/block-selection-xcb-probe
+[298/353] Linking CXX executable src/app/editor-lane/vedit-highlight-mode-selftest
+[299/353] Linking CXX executable src/app/editor-lane/vedit-editor-column-layout-test
+[300/353] Linking CXX executable src/app/editor-lane/vedit-editor-find-replace-selftest
+[301/353] Linking CXX executable src/app/editor-lane/vedit-editor-multi-cursor-selftest
+[302/353] Linking CXX executable src/app/editor-lane/vedit-signature-help-selftest
+[303/353] Linking CXX executable src/app/editor-lane/vedit-fim-wiring-selftest
+[304/353] Linking CXX executable src/app/editor-lane/vedit-editor-language-tests
+[305/353] Linking CXX executable src/app/editor-lane/vedit-undo-view-lifetime-tests
+[306/353] Linking CXX executable src/app/editor-lane/status-listener-lifetime-probe
+[307/353] Linking CXX executable src/app/editor-lane/breadcrumb-lane/vedit-breadcrumb-tests
+[308/353] Linking CXX executable src/app/editor-lane/breadcrumb-lane/vedit-breadcrumb-click-tests
+[309/353] Linking CXX executable src/app/workspace-lane-palette/vedit-workspace-palette-selftest
+[310/353] Linking CXX executable src/app/editor-lane/fim-lane/vedit-fim-selftest
+[311/353] Linking CXX executable src/app/workspace-lane-palette/vedit-workspace-palette-bench
+[312/353] Linking CXX executable src/app/workspace-lane-palette/vedit-workspace-palette-integration-selftest
+[313/353] Linking CXX executable src/app/workspace-lane-search/vedit-workspace-search-selftest
+[314/353] Linking CXX executable src/app/workspace-lane-search/vedit-search-replace-tests
+[315/353] Linking CXX executable src/app/workspace-lane-project/vedit-workspace-project-selftest
+[316/353] Linking CXX executable src/app/workspace-lane-project/vedit-filelist-open-e2e
+[317/353] Linking CXX executable src/app/workspace-lane-project/vedit-project-variables-e2e
+[318/353] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-selftest
+[319/353] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-catalog-test
+[320/353] Linking CXX executable src/app/workspace-lane-module_tree/vedit-project-lint-dock-test
+[321/353] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-lane-b-test
+[322/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-workspace-diagnostics-selftest
+[323/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-lint-orchestration-probe
+[324/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-verdict-retention-selftest
+[325/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-edit-jank-bench
+[326/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-toolchain-selftest
+[327/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-diagnostics-ffi-selftest
+[328/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-diagnostics-product-seam
+[329/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-active-watcher-cap-selftest
+[330/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-lint-experience-selftest
+[331/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-rename-e2e
+[332/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-project-lint-e2e
+[333/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-depth-switch-e2e
+[334/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-slang-build-context-e2e
+[335/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-split-pane-mouse-e2e
+[336/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-b3-wiring-e2e
+[337/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-rm9-status-dots-e2e
+[338/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-rm2-project-switch-e2e
+[339/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-b3-repair-api-selftest
+[340/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-toolchain-ux-selftest
+[341/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-rm17b-top-scope-e2e
+[342/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-verible-preprocess-hint-selftest
+[343/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-module-closure-e2e
+[344/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+[345/353] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-filelist-authority-e2e
+[346/353] Linking CXX executable src/app/workspace-lane-vcs/vedit-workspace-vcs-selftest
+[347/353] Linking CXX executable src/app/workspace-lane-vcs/vedit-svn-workspaces-selftest
+[348/353] Linking CXX executable src/app/workspace-lane-settings/vedit-workspace-settings-selftest
+[349/353] Linking CXX executable src/app/workspace-lane-settings/vedit-host-shell-selftest
+[350/353] Linking CXX executable src/app/workspace-lane-vhdl/vedit-vhdl-lint-probe
+[351/353] Linking CXX executable src/app/workspace-lane-rename/vedit-rename-ui-probe
+[352/353] Linking CXX executable src/app/workspace-lane-vhdl/vedit-vhdl-lane-probe
+[353/353] Linking CXX executable src/app/workspace-lane-vhdl/vedit-vhdl-format-probe
+[qt6] Rust C ABI symbols in vedit-app
+## file
+/vedit-build/target/qt6-build/src/app/vedit-app: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=beba9dc217d7b329f22952cf4060e0081715b28e, for GNU/Linux 3.2.0, with debug_info, not stripped
+## exported vd_* C ABI symbols (nm)
+0000000000472230 T vd_settings_free
+0000000000472390 T vd_settings_load
+00000000004724a0 T vd_settings_poll
+0000000000472860 T vd_settings_save
+0000000000472d70 T vd_vcs_diff_free
+0000000000472e20 T vd_vcs_diff_job
+0000000000473000 T vd_vcs_diff_poll
+00000000004732e0 T vd_vcs_history_blame_job
+00000000004734c0 T vd_vcs_history_commit_job
+00000000004736a0 T vd_vcs_history_commits_job
+00000000004738c0 T vd_vcs_history_compare_job
+0000000000473bb0 T vd_vcs_history_file_job
+0000000000473dc0 T vd_vcs_history_free
+0000000000474330 T vd_vcs_history_poll
+0000000000475270 T vd_vcs_info_free
+00000000004754d0 T vd_vcs_info_job
+00000000004755e0 T vd_vcs_info_poll
+0000000000475d40 T vd_vcs_poll
+0000000000476160 T vd_vcs_status
+0000000000476270 T vd_vcs_status_free
+00000000004763c0 T vd_vcs_svn_previous_job
+00000000004765e0 T vd_vcs_svn_remote_job
+0000000000476ad0 T vd_vcs_svn_snapshot_job
+0000000000476d60 T vd_vcs_svn_working_job
+00000000004770a0 T vd_vcs_workspace_free
+0000000000477250 T vd_vcs_workspace_poll
+00000000004775f0 T vd_vcs_workspace_stashes_job
+0000000000477700 T vd_vcs_workspace_worktrees_job
+0000000000477810 T vd_vcs_write_free
+00000000004778c0 T vd_vcs_write_job
+0000000000478760 T vd_vcs_write_poll
+000000000048da40 T vd_catalog_cancel
+000000000048dc00 T vd_catalog_compilation_units_free
+000000000048dcc0 T vd_catalog_elaborated_tree_free
+000000000048de00 T vd_catalog_poll
+000000000048ebd0 T vd_catalog_release
+000000000048ed20 T vd_catalog_start
+000000000048ed50 T vd_module_catalog_free
+00000000004a0950 T vd_env_apply_selection
+00000000004a0e80 T vd_env_autocapture_start
+00000000004a1340 T vd_env_capture_cancel
+00000000004a13a0 T vd_env_capture_poll
+00000000004a1720 T vd_env_capture_release
+00000000004a1780 T vd_env_capture_result_free
+00000000004a1940 T vd_env_capture_start
+00000000004a22b0 T vd_env_effective_snapshot
+00000000004a2450 T vd_env_selection_free
+00000000004a25e0 T vd_env_selection_load
+00000000004a2700 T vd_env_selection_poll
+00000000004a2a30 T vd_env_selection_release
+00000000004a2a90 T vd_env_selection_save
+00000000004a3a40 T vd_env_snapshot_free
+00000000004b1e70 T vd_abi_version
+00000000004b1e80 T vd_fim_complete
+00000000004b23d0 T vd_fim_poll
+00000000004b25c0 T vd_fim_result_free
+00000000004b2610 T vd_fim_use_settings_store
+00000000004b27a0 T vd_job_cancel
+00000000004b2960 T vd_job_release
+00000000004b2af0 T vd_project_expand
+00000000004b3010 T vd_project_info_free
+00000000004b3610 T vd_project_parse
+00000000004b3a00 T vd_project_poll
+00000000004b3fe0 T vd_service_create
+00000000004b4180 T vd_service_destroy
+00000000004b41d0 T vd_service_error
+00000000004c35c0 T vd_fim_detect
+00000000004c46e0 T vd_fim_detect_free
+00000000004d2da0 T vd_diagnostic_key
+00000000004d2ef0 T vd_host_shell_choices
+00000000004d30a0 T vd_host_terminal_plan
+00000000004d3360 T vd_host_use_settings_store
+00000000004d3520 T vd_host_vcs_probe
+00000000004d3ad0 T vd_scala_run_cancel
+00000000004d3ce0 T vd_scala_run_poll
+00000000004d4470 T vd_scala_run_release
+00000000004d45d0 T vd_scala_run_start
+00000000004d57a0 T vd_scala_run_status_free
+00000000004d5820 T vd_string_free
+00000000004dd170 T vd_waiver_append_start
+00000000004dddb0 T vd_waiver_cancel
+00000000004dde10 T vd_waiver_generate_start
+00000000004de670 T vd_waiver_poll
+00000000004de960 T vd_waiver_register_start
+00000000004deb60 T vd_waiver_release
+00000000004debc0 T vd_waiver_result_free
+00000000004e76e0 T vd_deeplint_batch_cancel
+00000000004e7750 T vd_deeplint_batch_poll
+00000000004e7ac0 T vd_deeplint_batch_progress
+00000000004e7da0 T vd_deeplint_batch_release
+00000000004e7f10 T vd_deeplint_batch_start
+00000000004e7f40 T vd_deeplint_lint
+00000000004e8480 T vd_deeplint_poll
+00000000004e8640 T vd_diagnostics_free
+00000000004e87b0 T vd_hier_poll
+00000000004e90e0 T vd_hier_release
+00000000004e9270 T vd_hier_start
+00000000004e92d0 T vd_hier_trace_poll
+00000000004e97b0 T vd_hier_trace_start
+00000000004e98f0 T vd_hierarchy_free
+00000000004e9eb0 T vd_lint_batch_command_line
+00000000004e9ee0 T vd_lint_command_line
+00000000004ea5a0 T vd_lint_progress_free
+00000000004ea670 T vd_lint_unsupported_knobs
+00000000004f0a50 T vd_rename_apply_poll
+00000000004f0cc0 T vd_rename_apply_result_free
+00000000004f0d10 T vd_rename_apply_start
+00000000004f16e0 T vd_rename_cancel
+00000000004f17b0 T vd_rename_index_free
+00000000004f1860 T vd_rename_index_poll
+00000000004f1b20 T vd_rename_index_start
+00000000004f20b0 T vd_rename_plan_free
+00000000004f2370 T vd_rename_plan_poll
+00000000004f27f0 T vd_rename_plan_start
+00000000004f3330 T vd_rename_release
+0000000000af6660 T vd_lsp_backend_capabilities
+0000000000af66e0 T vd_lsp_capabilities_free
+0000000000af6880 T vd_lsp_command_line
+0000000000af7220 T vd_lsp_file_list_preview
+0000000000af7680 T vd_lsp_info_free
+0000000000af7700 T vd_lsp_poll
+0000000000af7960 T vd_lsp_request_poll
+0000000000af82a0 T vd_lsp_response_free
+0000000000af87d0 T vd_lsp_session_build_ready
+0000000000af8870 T vd_lsp_session_capabilities
+0000000000af8960 T vd_lsp_session_change
+0000000000af8c30 T vd_lsp_session_command_line
+0000000000af8ce0 T vd_lsp_session_free
+0000000000af8e90 T vd_lsp_session_request
+0000000000af9430 T vd_lsp_session_set_build_context
+0000000000af9a80 T vd_lsp_session_start
+0000000000af9c00 T vd_lsp_session_status
+0000000000af9e80 T vd_lsp_session_stop
+0000000000af9f30 T vd_lsp_start
+0000000000afa230 T vd_lsp_status_free
+0000000000afa340 T vd_search_poll
+0000000000afa520 T vd_search_query
+0000000000afa830 T vd_search_results_free
+0000000000afa910 T vd_search_tree_poll
+0000000000afac20 T vd_search_tree_query
+0000000000afb000 T vd_search_tree_query_ex
+0000000000afb390 T vd_search_tree_query_files
+## count
+142
+## highest GLIBC symbol the product binary requires (the private runtime supplies 2.43)
+GLIBC_2.39
+## sha256
+d2c89f82bea68cdf5616b4747fe52247553b20266ac4889517ac26430c8ac870  /vedit-build/target/qt6-build/src/app/vedit-app
+[qt6] ELF facts (T11 must bundle a glibc that satisfies this floor)
+## file
+/vedit-build/target/qt6-build/cmake/smoke/vedit-m0-smoke: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=e8d6b41c8030d0a1612bd3c932657cfee75ca2d5, for GNU/Linux 3.2.0, with debug_info, not stripped
+## NEEDED
+ 0x0000000000000001 (NEEDED)             Shared library: [libKF6TextEditor.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libKF6SyntaxHighlighting.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Widgets.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libtree-sitter.so.0.25]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+## highest GLIBC symbol the binary itself requires (informational; the private runtime supplies it)
+GLIBC_2.34
+## libraries resolved at build time
+	libKF6TextEditor.so.6 => /usr/lib/x86_64-linux-gnu/libKF6TextEditor.so.6 (0x000077bbb8de2000)
+	libKF6SyntaxHighlighting.so.6 => /usr/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6 (0x000077bbb8bf6000)
+	libQt6Core.so.6 => /usr/lib/x86_64-linux-gnu/libQt6Core.so.6 (0x000077bbb7e51000)
+	libtree-sitter.so.0.25 => /usr/lib/x86_64-linux-gnu/libtree-sitter.so.0.25 (0x000077bbb7e22000)
+	libstdc++.so.6 => /usr/lib/x86_64-linux-gnu/libstdc++.so.6 (0x000077bbb7b80000)
+	libc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (0x000077bbb7931000)
+## sha256
+5a724cd0c38f09c24a284882277346180aa15a0ab3ad4047179168b14c7f2374  /vedit-build/target/qt6-build/cmake/smoke/vedit-m0-smoke
+[qt6] ctest (offscreen: QMainWindow + KTextEditor document + KSyntaxHighlighting + tree-sitter)
+Test project /vedit-build/target/qt6-build
+        Start   1: vedit-app-syntax-startup
+  1/104 Test   #1: vedit-app-syntax-startup .........................   Passed    4.16 sec
+        Start   2: vedit-m0-smoke
+  2/104 Test   #2: vedit-m0-smoke ...................................   Passed    0.06 sec
+        Start   3: vedit-syntax-provider-tests
+  3/104 Test   #3: vedit-syntax-provider-tests ......................   Passed    0.00 sec
+        Start   4: vedit-syntax-kde-data
+  4/104 Test   #4: vedit-syntax-kde-data ............................   Passed    0.06 sec
+        Start   5: vedit-syntax-directory-equivalence
+  5/104 Test   #5: vedit-syntax-directory-equivalence ...............   Passed    0.02 sec
+        Start   6: vedit-syn-grammars-tests
+  6/104 Test   #6: vedit-syn-grammars-tests .........................   Passed    0.21 sec
+        Start   7: vedit-syntax-product-tests
+  7/104 Test   #7: vedit-syntax-product-tests .......................   Passed    0.07 sec
+        Start   8: vedit-terminal-selftest
+  8/104 Test   #8: vedit-terminal-selftest ..........................   Passed    1.22 sec
+        Start   9: vedit-terminal-env-inheritance
+  9/104 Test   #9: vedit-terminal-env-inheritance ...................   Passed    0.03 sec
+        Start  10: vedit-terminal-env-imported
+ 10/104 Test  #10: vedit-terminal-env-imported ......................   Passed    0.03 sec
+        Start  11: vedit-syntax-overlay-selftest
+ 11/104 Test  #11: vedit-syntax-overlay-selftest ....................   Passed    2.38 sec
+        Start  12: vedit-app-ffi-abi-selftest
+ 12/104 Test  #12: vedit-app-ffi-abi-selftest .......................   Passed    1.24 sec
+        Start  13: vedit-app-shell-selftest
+ 13/104 Test  #13: vedit-app-shell-selftest .........................   Passed    8.87 sec
+        Start  14: vedit-signal-trace-selftest
+ 14/104 Test  #14: vedit-signal-trace-selftest ......................   Passed    1.44 sec
+        Start  15: vedit-signal-trace-oversize-selftest
+ 15/104 Test  #15: vedit-signal-trace-oversize-selftest .............   Passed    4.25 sec
+        Start  16: vedit-dock-sizing-selftest
+ 16/104 Test  #16: vedit-dock-sizing-selftest .......................   Passed    1.15 sec
+        Start  17: vedit-app-crash-reporter-selftest
+ 17/104 Test  #17: vedit-app-crash-reporter-selftest ................   Passed    0.28 sec
+        Start  18: vedit-app-crash-report-shipped
+ 18/104 Test  #18: vedit-app-crash-report-shipped ...................   Passed    0.20 sec
+        Start  19: vedit-file-dialog-filters-selftest
+ 19/104 Test  #19: vedit-file-dialog-filters-selftest ...............   Passed    0.26 sec
+        Start  20: vedit-app-i18n-selftest
+ 20/104 Test  #20: vedit-app-i18n-selftest ..........................   Passed    0.02 sec
+        Start  21: vedit-file-compare-selftest
+ 21/104 Test  #21: vedit-file-compare-selftest ......................   Passed   17.10 sec
+        Start  22: vedit-file-compare-close-active-diff
+ 22/104 Test  #22: vedit-file-compare-close-active-diff .............   Passed    0.12 sec
+        Start  23: vedit-file-compare-exit-active-diff
+ 23/104 Test  #23: vedit-file-compare-exit-active-diff ..............   Passed    0.12 sec
+        Start  24: vedit-file-compare-stale-diff
+ 24/104 Test  #24: vedit-file-compare-stale-diff ....................   Passed    0.25 sec
+        Start  25: vedit-svn-workbench-selftest
+ 25/104 Test  #25: vedit-svn-workbench-selftest .....................   Passed   13.72 sec
+        Start  26: vedit-editor-area-selftest
+ 26/104 Test  #26: vedit-editor-area-selftest .......................   Passed    1.16 sec
+        Start  27: vedit-app-ui-theme-selftest
+ 27/104 Test  #27: vedit-app-ui-theme-selftest ......................   Passed    0.06 sec
+        Start  28: vedit-app-ux-selftest
+ 28/104 Test  #28: vedit-app-ux-selftest ............................   Passed    0.56 sec
+        Start  29: vedit-app-disabled-look-selftest
+ 29/104 Test  #29: vedit-app-disabled-look-selftest .................   Passed    0.42 sec
+        Start  30: vedit-app-reset-layout-guard-selftest
+ 30/104 Test  #30: vedit-app-reset-layout-guard-selftest ............   Passed    0.23 sec
+        Start  31: vedit-editor-pane-activation-tests
+ 31/104 Test  #31: vedit-editor-pane-activation-tests ...............   Passed    0.46 sec
+        Start  32: vedit-shortcut-key-path-tests
+ 32/104 Test  #32: vedit-shortcut-key-path-tests ....................   Passed    1.36 sec
+        Start  33: vedit-app-ux-screenshots
+ 33/104 Test  #33: vedit-app-ux-screenshots .........................   Passed    0.52 sec
+        Start  34: vedit-editor-open-bench
+ 34/104 Test  #34: vedit-editor-open-bench ..........................   Passed    1.04 sec
+        Start  35: vedit-app-batch-layout-selftest
+ 35/104 Test  #35: vedit-app-batch-layout-selftest ..................   Passed    1.04 sec
+        Start  36: vedit-editor-tab-drag-tests
+ 36/104 Test  #36: vedit-editor-tab-drag-tests ......................   Passed    0.24 sec
+        Start  37: vedit-native-fold-tests
+ 37/104 Test  #37: vedit-native-fold-tests ..........................   Passed    0.23 sec
+        Start  38: vedit-fold-gutter-click
+ 38/104 Test  #38: vedit-fold-gutter-click ..........................   Passed    0.27 sec
+        Start  39: vedit-find-bar-drag
+ 39/104 Test  #39: vedit-find-bar-drag ..............................   Passed    0.14 sec
+        Start  40: vedit-block-selection-drag
+ 40/104 Test  #40: vedit-block-selection-drag .......................   Passed    0.12 sec
+        Start  41: vedit-edit-core-selftest
+ 41/104 Test  #41: vedit-edit-core-selftest .........................   Passed    0.24 sec
+        Start  42: vedit-edit-core-column-layout
+ 42/104 Test  #42: vedit-edit-core-column-layout ....................   Passed    0.18 sec
+        Start  43: vedit-edit-core-stored-proportional-font
+ 43/104 Test  #43: vedit-edit-core-stored-proportional-font .........   Passed    0.17 sec
+        Start  44: vedit-highlight-mode-selftest
+ 44/104 Test  #44: vedit-highlight-mode-selftest ....................   Passed    0.13 sec
+        Start  45: vedit-editor-find-replace-selftest
+ 45/104 Test  #45: vedit-editor-find-replace-selftest ...............   Passed    0.11 sec
+        Start  46: vedit-editor-multi-cursor-selftest
+ 46/104 Test  #46: vedit-editor-multi-cursor-selftest ...............   Passed    0.23 sec
+        Start  47: vedit-signature-help-selftest
+ 47/104 Test  #47: vedit-signature-help-selftest ....................   Passed    0.34 sec
+        Start  48: vedit-fim-wiring-selftest
+ 48/104 Test  #48: vedit-fim-wiring-selftest ........................   Passed    5.66 sec
+        Start  49: vedit-editor-language-tests
+ 49/104 Test  #49: vedit-editor-language-tests ......................   Passed    7.51 sec
+        Start  50: vedit-undo-view-lifetime-tests
+ 50/104 Test  #50: vedit-undo-view-lifetime-tests ...................   Passed    0.39 sec
+        Start  51: after-unsubscribe-the-binding-has-no-listener
+ 51/104 Test  #51: after-unsubscribe-the-binding-has-no-listener ....   Passed    0.06 sec
+        Start  52: destroyed-view-leaves-no-registry-entry
+ 52/104 Test  #52: destroyed-view-leaves-no-registry-entry ..........   Passed    0.05 sec
+        Start  53: relay-outlived-by-a-captured-lambda-is-a-no-op
+ 53/104 Test  #53: relay-outlived-by-a-captured-lambda-is-a-no-op ...   Passed    0.06 sec
+        Start  54: vedit-breadcrumb-tests
+ 54/104 Test  #54: vedit-breadcrumb-tests ...........................   Passed    0.05 sec
+        Start  55: vedit-breadcrumb-click-tests
+ 55/104 Test  #55: vedit-breadcrumb-click-tests .....................   Passed    0.06 sec
+        Start  56: vedit-jump-tests
+ 56/104 Test  #56: vedit-jump-tests .................................   Passed    0.01 sec
+        Start  57: vedit-fim-selftest
+ 57/104 Test  #57: vedit-fim-selftest ...............................   Passed    0.11 sec
+        Start  58: vedit-workspace-palette-selftest
+ 58/104 Test  #58: vedit-workspace-palette-selftest .................   Passed    0.15 sec
+        Start  59: vedit-workspace-palette-integration-selftest
+ 59/104 Test  #59: vedit-workspace-palette-integration-selftest .....   Passed    0.39 sec
+        Start  60: vedit-workspace-search-selftest
+ 60/104 Test  #60: vedit-workspace-search-selftest ..................   Passed   12.85 sec
+        Start  61: vedit-search-replace-tests
+ 61/104 Test  #61: vedit-search-replace-tests .......................   Passed    7.47 sec
+        Start  62: vedit-filelist-open-e2e
+ 62/104 Test  #62: vedit-filelist-open-e2e ..........................   Passed    0.60 sec
+        Start  63: vedit-project-variables-e2e
+ 63/104 Test  #63: vedit-project-variables-e2e ......................   Passed    0.30 sec
+        Start  64: vedit-workspace-project-selftest
+ 64/104 Test  #64: vedit-workspace-project-selftest .................   Passed    1.05 sec
+        Start  65: vedit-module-tree-selftest
+ 65/104 Test  #65: vedit-module-tree-selftest .......................   Passed    0.83 sec
+        Start  66: vedit-module-tree-catalog-test
+ 66/104 Test  #66: vedit-module-tree-catalog-test ...................   Passed    3.94 sec
+        Start  67: vedit-module-tree-lane-b-test
+ 67/104 Test  #67: vedit-module-tree-lane-b-test ....................   Passed    5.03 sec
+        Start  68: vedit-project-lint-dock-test
+ 68/104 Test  #68: vedit-project-lint-dock-test .....................   Passed    2.94 sec
+        Start  69: vedit-lint-orchestration-probe
+ 69/104 Test  #69: vedit-lint-orchestration-probe ...................   Passed    0.02 sec
+        Start  70: vedit-workspace-diagnostics-selftest
+ 70/104 Test  #70: vedit-workspace-diagnostics-selftest .............   Passed    4.52 sec
+        Start  71: vedit-edit-jank-bench-100
+ 71/104 Test  #71: vedit-edit-jank-bench-100 ........................   Passed    0.02 sec
+        Start  72: vedit-edit-jank-bench-1000
+ 72/104 Test  #72: vedit-edit-jank-bench-1000 .......................   Passed    0.05 sec
+        Start  73: vedit-verdict-retention-selftest
+ 73/104 Test  #73: vedit-verdict-retention-selftest .................   Passed    0.01 sec
+        Start  74: vedit-toolchain-missing-selftest
+ 74/104 Test  #74: vedit-toolchain-missing-selftest .................   Passed    0.01 sec
+        Start  75: vedit-diagnostics-ffi-selftest
+ 75/104 Test  #75: vedit-diagnostics-ffi-selftest ...................   Passed    0.28 sec
+        Start  76: vedit-diagnostics-product-seam
+ 76/104 Test  #76: vedit-diagnostics-product-seam ...................   Passed   10.27 sec
+        Start  77: vedit-active-watcher-cap-selftest
+ 77/104 Test  #77: vedit-active-watcher-cap-selftest ................   Passed    6.52 sec
+        Start  78: vedit-lint-experience-selftest
+ 78/104 Test  #78: vedit-lint-experience-selftest ...................   Passed    3.38 sec
+        Start  79: vedit-rename-e2e
+ 79/104 Test  #79: vedit-rename-e2e .................................   Passed    2.74 sec
+        Start  80: vedit-project-lint-e2e
+ 80/104 Test  #80: vedit-project-lint-e2e ...........................   Passed  146.12 sec
+        Start  81: vedit-realtime-depth-switch-e2e
+ 81/104 Test  #81: vedit-realtime-depth-switch-e2e ..................   Passed    6.17 sec
+        Start  82: vedit-slang-build-context-e2e
+ 82/104 Test  #82: vedit-slang-build-context-e2e ....................   Passed    0.13 sec
+        Start  83: vedit-b3-wiring-e2e
+ 83/104 Test  #83: vedit-b3-wiring-e2e ..............................   Passed   24.47 sec
+        Start  84: vedit-split-pane-mouse-e2e
+ 84/104 Test  #84: vedit-split-pane-mouse-e2e .......................   Passed    4.16 sec
+        Start  85: vedit-rm2-project-switch-e2e
+ 85/104 Test  #85: vedit-rm2-project-switch-e2e .....................   Passed    5.88 sec
+        Start  86: vedit-rm9-status-dots-e2e
+ 86/104 Test  #86: vedit-rm9-status-dots-e2e ........................   Passed    1.67 sec
+        Start  87: vedit-rm17b-top-scope-e2e
+ 87/104 Test  #87: vedit-rm17b-top-scope-e2e ........................   Passed    3.79 sec
+        Start  88: vedit-b3-repair-api-selftest
+ 88/104 Test  #88: vedit-b3-repair-api-selftest .....................   Passed    0.03 sec
+        Start  89: vedit-toolchain-ux-selftest
+ 89/104 Test  #89: vedit-toolchain-ux-selftest ......................   Passed    0.13 sec
+        Start  90: vedit-verible-preprocess-hint-selftest
+ 90/104 Test  #90: vedit-verible-preprocess-hint-selftest ...........   Passed    0.02 sec
+        Start  91: vedit-module-closure-e2e
+ 91/104 Test  #91: vedit-module-closure-e2e .........................   Passed   10.88 sec
+        Start  92: vedit-realtime-context-e2e
+ 92/104 Test  #92: vedit-realtime-context-e2e .......................   Passed   23.24 sec
+        Start  93: vedit-filelist-authority-e2e
+ 93/104 Test  #93: vedit-filelist-authority-e2e .....................   Passed    4.81 sec
+        Start  94: vedit-filelist-authority-verible-e2e
+ 94/104 Test  #94: vedit-filelist-authority-verible-e2e .............   Passed    1.79 sec
+        Start  95: vedit-filelist-authority-config-e2e
+ 95/104 Test  #95: vedit-filelist-authority-config-e2e ..............   Passed    4.50 sec
+        Start  96: vedit-filelist-authority-include-e2e
+ 96/104 Test  #96: vedit-filelist-authority-include-e2e .............   Passed    2.90 sec
+        Start  97: vedit-filelist-authority-wrapper-e2e
+ 97/104 Test  #97: vedit-filelist-authority-wrapper-e2e .............   Passed    3.20 sec
+        Start  98: vedit-workspace-vcs-selftest
+ 98/104 Test  #98: vedit-workspace-vcs-selftest .....................   Passed   65.18 sec
+        Start  99: vedit-svn-workspaces-selftest
+ 99/104 Test  #99: vedit-svn-workspaces-selftest ....................   Passed    2.28 sec
+        Start 100: vedit-workspace-settings-selftest
+100/104 Test #100: vedit-workspace-settings-selftest ................   Passed    3.99 sec
+        Start 101: vedit-host-shell-selftest
+101/104 Test #101: vedit-host-shell-selftest ........................   Passed    0.30 sec
+        Start 102: vedit-ui-scale-restart
+102/104 Test #102: vedit-ui-scale-restart ...........................   Passed    0.35 sec
+        Start 103: vedit-env-import-ui
+103/104 Test #103: vedit-env-import-ui ..............................   Passed    0.23 sec
+        Start 104: vedit-rename-ui-probe
+104/104 Test #104: vedit-rename-ui-probe ............................   Passed    0.78 sec
+
+100% tests passed, 0 tests failed out of 104
+
+Total Test time (real) = 460.90 sec
+[qt6] xcb + software-rendering window smoke under Xvfb
+## renderer
+OpenGL renderer string: llvmpipe (LLVM 21.1.8, 256 bits)
+OpenGL version string: 4.5 (Compatibility Profile) Mesa 26.0.8-1ubuntu0.3
+## smoke (QT_QPA_PLATFORM=xcb, QT_OPENGL=software, LIBGL_ALWAYS_SOFTWARE=1)
+M0-SMOKE ok=1 platform=xcb qt=6.10.2 kf6=6.24.0 ktexteditor=1 ksynhl=6.24.0 tree_sitter=0.25.9 window=1 editor=1 document=1 definitions=451 themes=30 verilog=1 systemverilog=loadable(not-asserted,C7-pending) custom_path=1 tree_sitter_parser=1 builtin_valid_defs=450 whitelist_verilog=0 highlight_formats=-1 kshlib=/usr/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6.24.0 libc=/usr/lib/x86_64-linux-gnu/libc.so.6
+M0-SMOKE theme=Atom One Dark
+[lrelease] /usr/lib/qt6/bin/lrelease /vedit-build/translations/vedit_zh_CN.ts -qm /tmp/tmp.A3oEEV6nPa/vedit_zh_CN.qm
+Updating '/tmp/tmp.A3oEEV6nPa/vedit_zh_CN.qm'...
+    Generated 1948 translation(s) (1948 finished and 0 unfinished)
+[lrelease] counts: 1948 translation(s) (1948 finished, 0 unfinished, 0 untranslated)
+[lrelease] qm: 214401 bytes sha256=8d8b9012f056d36ce2442a4db289b5db1d2f607fac8c24a8e7dfdaadf92703d2
+[lrelease] PASS: 0 unfinished and 0 untranslated in /vedit-build/translations/vedit_zh_CN.ts
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+QThreadStorage: entry 1 destroyed before end of thread 0x6100db5d4a40
+QThreadStorage: entry 0 destroyed before end of thread 0x6100db5d4a40
+CLI version=vedit-app 0.6.0
+Embedded candidate=00a7304cb6c0910ff976d2ba3b1bb95f70812119
+d2c89f82bea68cdf5616b4747fe52247553b20266ac4889517ac26430c8ac870  target/qt6-build/src/app/vedit-app
+63b35d2ade92b026c428013be8073bf2879e5f2269e018b63a19134c61f1ad37  target/release/libvd_ffi.a
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+FFI-ABI fixture=crates/vd-ffi/tests/fixtures/project
+CHECK ffi.service.create PASS
+CHECK ffi.abi-version PASS
+CHECK ffi.project.start.returns-job PASS
+CHECK ffi.project.start.non-blocking PASS
+FFI-TIMING project-start-ms=0
+CHECK ffi.project.ready PASS
+CHECK ffi.project.file-count PASS actual=3 files=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_a.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_b.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_c.sv] (C ABI fixture expects 3)
+CHECK ffi.project.file-order PASS actual=[rtl_a.sv,rtl_b.sv,rtl_c.sv]
+CHECK ffi.project.include-dir PASS actual=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/inc]
+CHECK ffi.project.defines PASS actual=[WIDTH=8,SIM]
+CHECK ffi.project.unknown-job-rejected PASS
+CHECK ffi.fim.start PASS
+CHECK ffi.fim.disabled-by-default PASS
+CHECK ffi.vcs.start PASS
+CHECK ffi.vcs.backend-detected PASS
+CHECK ffi.settings.temp-dir PASS
+CHECK ffi.settings.save.start PASS
+CHECK ffi.settings.save.ready PASS
+CHECK ffi.settings.load.start PASS
+CHECK ffi.settings.load.ready PASS
+CHECK ffi.settings.round-trip PASS
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0

@@ -1,0 +1,27 @@
+VEdit-0.6.0-x86_64.AppImage: OK
+VEdit-0.6.0-x86_64.run: OK
+vedit-0.6.0-linux-x86_64.tar.gz: OK
+CHECK PASS  tar.gz matches AppDir contents and links
+QThreadStorage: entry 1 destroyed before end of thread 0x55555a7afb30
+QThreadStorage: entry 0 destroyed before end of thread 0x55555a7afb30
+vedit-app 0.6.0
+STARTUP-TRACE t_ms=269 wall_ms=1796204545152 launch-ready
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+CHECK PASS  tar.gz starts VEdit without FUSE
+CHECK PASS  .run matches AppDir contents and links
+QThreadStorage: entry 1 destroyed before end of thread 0x55555dd50b40
+QThreadStorage: entry 0 destroyed before end of thread 0x55555dd50b40
+vedit-app 0.6.0
+STARTUP-TRACE t_ms=246 wall_ms=1796204617293 launch-ready
+VCS-TOOLCHAIN git=<missing> version=<missing> svn=<missing> version=<missing> source=missing git_source=missing svn_source=missing
+CHECK PASS  .run starts VEdit without FUSE
+FFI-ABI fixture=/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/release-0.6.0/target/release-qa/t3-11bfd39/source/packaging/runtime/out/.release.YMUeQX/.verify-release.LdNT7T/missing fixture
+FFI-ABI-SELFTEST ok=0 reason=wrong-fixture
+CHECK PASS  .run forwards arguments, preserves exit 2 and cleans up temporary extracts
+CHECK PASS  AppImage matches AppDir contents and links
+QThreadStorage: entry 1 destroyed before end of thread 0x55555f9b5b20
+QThreadStorage: entry 0 destroyed before end of thread 0x55555f9b5b20
+vedit-app 0.6.0
+STARTUP-TRACE t_ms=202 wall_ms=1796204663876 launch-ready
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+CHECK PASS  AppImage starts VEdit without FUSE

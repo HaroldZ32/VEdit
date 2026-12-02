@@ -1,0 +1,10 @@
+vhdl_ls 0.88.0
+GHDL 6.0.0 (6.0.0.r0.ge589c698c) [Dunoon edition]
+ Compiled with GNAT Version: 13.3.0
+ static elaboration, mcode JIT code generator
+Written by Tristan Gingold.
+
+Copyright (C) 2003 - 2026 Tristan Gingold.
+GHDL is free software, covered by the GNU General Public License.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+VHDL Style Guide (VSG) version: 3.36.0

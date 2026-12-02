@@ -1,0 +1,21 @@
+[vhdl-payload] cached ghdl.tar.gz sha256=30d6a977b8456d140bbafecbbe64b1947a3d92eeae8f5e6d9f528a174f9566e7
+[vhdl-payload] GHDL GHDL 6.0.0 (6.0.0.r0.ge589c698c) [Dunoon edition]
+[vhdl-payload] cached vhdl_ls.zip sha256=5cb90333e5f93e11d83d4f980b7c7ff204b11283c854efcafe2ff0b5cf41f7ec
+[vhdl-payload] vhdl_ls vhdl_ls 0.88.0 (libraries 2.3M)
+[vhdl-payload] CPython cached at /vedit-build/packaging/runtime/out/vhdl-payload/python
+[vhdl-payload] cached vsg.whl sha256=0bd937ee96b19b35e14c5e864ecd2702ea9c6dbdbc6be1f58819bc8d24151019
+[vhdl-payload] cached pyyaml.whl sha256=ba1cc08a7ccde2d2ec775841541641e4548226580ab850948cbfda66a1befcdc
+[vhdl-payload] VSG VHDL Style Guide (VSG) version: 3.36.0
+[vhdl-payload] payload: /vedit-build/packaging/runtime/out/vhdl-payload bytes=233988903 files=5200
+VHDL_LS_VERSION=0.88.0
+VHDL_LS_SHA256=5cb90333e5f93e11d83d4f980b7c7ff204b11283c854efcafe2ff0b5cf41f7ec
+GHDL_VERSION=6.0.0
+GHDL_SHA256=30d6a977b8456d140bbafecbbe64b1947a3d92eeae8f5e6d9f528a174f9566e7
+VHDL_PYTHON_VERSION=3.12.8
+VHDL_PYTHON_SHA256=5978435c479a376648cb02854df3b892ace9ed7d32b1fead652712bee9d03a45
+VSG_VERSION=3.36.0
+VSG_WHEEL_SHA256=0bd937ee96b19b35e14c5e864ecd2702ea9c6dbdbc6be1f58819bc8d24151019
+PYYAML_VERSION=6.0.3
+PYYAML_WHEEL_SHA256=ba1cc08a7ccde2d2ec775841541641e4548226580ab850948cbfda66a1befcdc
+PAYLOAD_BYTES=233988860
+PAYLOAD_FILES=5200

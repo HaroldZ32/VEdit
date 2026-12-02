@@ -1,0 +1,18 @@
+ README.md                                    |  18 +++----
+ crates/vd-deeplint/tests/catalog.rs          |   9 +++-
+ docs/BUILD.md                                |   4 +-
+ docs/USER_GUIDE.md                           |  47 +++++++++---------
+ docs/capability-matrix.md                    |   4 +-
+ docs/images/vedit-workbench.png              | Bin 208080 -> 188606 bytes
+ docs/releases/0.6.0.md                       |  35 +++++++++++++
+ evidence/release-0.6.0/README.md             |  23 +++++++++
+ evidence/release-0.6.0/about.png             | Bin 0 -> 34725 bytes
+ evidence/release-0.6.0/documentation.md      |  15 ++++++
+ evidence/release-0.6.0/preparation.log       |  71 +++++++++++++++++++++++++++
+ evidence/release-0.6.0/workbench-image.md    |  22 +++++++++
+ evidence/release-0.6.0/workbench-session.log |  23 +++++++++
+ packaging/runtime/verify/STEPS.md            |  20 ++++----
+ 14 files changed, 245 insertions(+), 46 deletions(-)
+## HEAD (no branch)
+## HEAD (no branch)
+prepared exact candidate 00a7304cb6c0910ff976d2ba3b1bb95f70812119

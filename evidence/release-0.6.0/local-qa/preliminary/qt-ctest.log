@@ -1,0 +1,307 @@
+Test project /vedit-build/target/qt6-build
+        Start   1: vedit-app-syntax-startup
+  1/104 Test   #1: vedit-app-syntax-startup .........................   Passed    5.03 sec
+        Start   2: vedit-m0-smoke
+  2/104 Test   #2: vedit-m0-smoke ...................................   Passed    0.10 sec
+        Start   3: vedit-syntax-provider-tests
+  3/104 Test   #3: vedit-syntax-provider-tests ......................   Passed    0.00 sec
+        Start   4: vedit-syntax-kde-data
+  4/104 Test   #4: vedit-syntax-kde-data ............................   Passed    0.22 sec
+        Start   5: vedit-syntax-directory-equivalence
+  5/104 Test   #5: vedit-syntax-directory-equivalence ...............   Passed    0.06 sec
+        Start   6: vedit-syn-grammars-tests
+  6/104 Test   #6: vedit-syn-grammars-tests .........................   Passed    0.20 sec
+        Start   7: vedit-syntax-product-tests
+  7/104 Test   #7: vedit-syntax-product-tests .......................   Passed    0.07 sec
+        Start   8: vedit-terminal-selftest
+  8/104 Test   #8: vedit-terminal-selftest ..........................   Passed    1.27 sec
+        Start   9: vedit-terminal-env-inheritance
+  9/104 Test   #9: vedit-terminal-env-inheritance ...................   Passed    0.03 sec
+        Start  10: vedit-terminal-env-imported
+ 10/104 Test  #10: vedit-terminal-env-imported ......................   Passed    0.28 sec
+        Start  11: vedit-syntax-overlay-selftest
+ 11/104 Test  #11: vedit-syntax-overlay-selftest ....................   Passed    2.67 sec
+        Start  12: vedit-app-ffi-abi-selftest
+ 12/104 Test  #12: vedit-app-ffi-abi-selftest .......................   Passed    2.46 sec
+        Start  13: vedit-app-shell-selftest
+ 13/104 Test  #13: vedit-app-shell-selftest .........................   Passed    8.28 sec
+        Start  14: vedit-signal-trace-selftest
+ 14/104 Test  #14: vedit-signal-trace-selftest ......................   Passed    1.12 sec
+        Start  15: vedit-signal-trace-oversize-selftest
+ 15/104 Test  #15: vedit-signal-trace-oversize-selftest .............   Passed    4.51 sec
+        Start  16: vedit-dock-sizing-selftest
+ 16/104 Test  #16: vedit-dock-sizing-selftest .......................   Passed    1.09 sec
+        Start  17: vedit-app-crash-reporter-selftest
+ 17/104 Test  #17: vedit-app-crash-reporter-selftest ................   Passed    0.16 sec
+        Start  18: vedit-app-crash-report-shipped
+ 18/104 Test  #18: vedit-app-crash-report-shipped ...................   Passed    0.22 sec
+        Start  19: vedit-file-dialog-filters-selftest
+ 19/104 Test  #19: vedit-file-dialog-filters-selftest ...............   Passed    0.19 sec
+        Start  20: vedit-app-i18n-selftest
+ 20/104 Test  #20: vedit-app-i18n-selftest ..........................   Passed    0.02 sec
+        Start  21: vedit-file-compare-selftest
+ 21/104 Test  #21: vedit-file-compare-selftest ......................   Passed   16.80 sec
+        Start  22: vedit-file-compare-close-active-diff
+ 22/104 Test  #22: vedit-file-compare-close-active-diff .............   Passed    0.14 sec
+        Start  23: vedit-file-compare-exit-active-diff
+ 23/104 Test  #23: vedit-file-compare-exit-active-diff ..............   Passed    0.13 sec
+        Start  24: vedit-file-compare-stale-diff
+ 24/104 Test  #24: vedit-file-compare-stale-diff ....................   Passed    0.26 sec
+        Start  25: vedit-svn-workbench-selftest
+ 25/104 Test  #25: vedit-svn-workbench-selftest .....................   Passed    9.83 sec
+        Start  26: vedit-editor-area-selftest
+ 26/104 Test  #26: vedit-editor-area-selftest .......................   Passed    0.40 sec
+        Start  27: vedit-app-ui-theme-selftest
+ 27/104 Test  #27: vedit-app-ui-theme-selftest ......................   Passed    0.04 sec
+        Start  28: vedit-app-ux-selftest
+ 28/104 Test  #28: vedit-app-ux-selftest ............................   Passed    0.37 sec
+        Start  29: vedit-app-disabled-look-selftest
+ 29/104 Test  #29: vedit-app-disabled-look-selftest .................   Passed    0.28 sec
+        Start  30: vedit-app-reset-layout-guard-selftest
+ 30/104 Test  #30: vedit-app-reset-layout-guard-selftest ............   Passed    0.16 sec
+        Start  31: vedit-editor-pane-activation-tests
+ 31/104 Test  #31: vedit-editor-pane-activation-tests ...............   Passed    0.40 sec
+        Start  32: vedit-shortcut-key-path-tests
+ 32/104 Test  #32: vedit-shortcut-key-path-tests ....................   Passed    1.20 sec
+        Start  33: vedit-app-ux-screenshots
+ 33/104 Test  #33: vedit-app-ux-screenshots .........................   Passed    0.42 sec
+        Start  34: vedit-editor-open-bench
+ 34/104 Test  #34: vedit-editor-open-bench ..........................   Passed    1.12 sec
+        Start  35: vedit-app-batch-layout-selftest
+ 35/104 Test  #35: vedit-app-batch-layout-selftest ..................   Passed    1.03 sec
+        Start  36: vedit-editor-tab-drag-tests
+ 36/104 Test  #36: vedit-editor-tab-drag-tests ......................   Passed    0.24 sec
+        Start  37: vedit-native-fold-tests
+ 37/104 Test  #37: vedit-native-fold-tests ..........................   Passed    0.23 sec
+        Start  38: vedit-fold-gutter-click
+ 38/104 Test  #38: vedit-fold-gutter-click ..........................   Passed    0.28 sec
+        Start  39: vedit-find-bar-drag
+ 39/104 Test  #39: vedit-find-bar-drag ..............................   Passed    0.16 sec
+        Start  40: vedit-block-selection-drag
+ 40/104 Test  #40: vedit-block-selection-drag .......................   Passed    0.14 sec
+        Start  41: vedit-edit-core-selftest
+ 41/104 Test  #41: vedit-edit-core-selftest .........................   Passed    0.51 sec
+        Start  42: vedit-edit-core-column-layout
+ 42/104 Test  #42: vedit-edit-core-column-layout ....................   Passed    0.27 sec
+        Start  43: vedit-edit-core-stored-proportional-font
+ 43/104 Test  #43: vedit-edit-core-stored-proportional-font .........   Passed    0.24 sec
+        Start  44: vedit-highlight-mode-selftest
+ 44/104 Test  #44: vedit-highlight-mode-selftest ....................   Passed    0.33 sec
+        Start  45: vedit-editor-find-replace-selftest
+ 45/104 Test  #45: vedit-editor-find-replace-selftest ...............   Passed    0.14 sec
+        Start  46: vedit-editor-multi-cursor-selftest
+ 46/104 Test  #46: vedit-editor-multi-cursor-selftest ...............   Passed    0.22 sec
+        Start  47: vedit-signature-help-selftest
+ 47/104 Test  #47: vedit-signature-help-selftest ....................   Passed    0.34 sec
+        Start  48: vedit-fim-wiring-selftest
+ 48/104 Test  #48: vedit-fim-wiring-selftest ........................   Passed    6.54 sec
+        Start  49: vedit-editor-language-tests
+ 49/104 Test  #49: vedit-editor-language-tests ......................***Failed   12.09 sec
+PASS fixtures 
+kf.sonnet.core: Sonnet: No speller backends available!
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+PASS open lists/chip.f 
+PASS typed relative directory active=1 entries=[rtl/]
+PASS replacement line 0   ../rtl/
+PASS accepted directory opens next level active=1 entries=[block space.sv, sub/]
+PASS replacement line 0   ../rtl/block space.sv
+PASS replacement line 0   ../rtl/bl
+PASS second +incdir+ argument only active=1 entries=[include/]
+PASS replacement line 1 +incdir+../keep+../include/+../after # retain
+FAIL manual -F completion in existing token active=0 entries=[]
+FAIL replacement line 2 -F ch
+FAIL attached -I completion active=1 entries=[]
+FAIL replacement line 3 -after.f  // retain
+FAIL lowercase -f completion active=0 entries=[]
+FAIL replacement line 4 -f ./ch
+PASS absolute path completion active=1 entries=[sub/]
+PASS absolute directory descends active=1 entries=[deep.v]
+FAIL replacement line 5 /tmp/vedit-editor-language-tests-yUdcZk/rtl/sub/in-old # retain
+FAIL no path candidates for comment, define and variable lines 6 
+PASS Escape dismisses any native candidates 
+FAIL no path candidates for comment, define and variable lines 7 
+PASS Escape dismisses any native candidates 
+PASS no path candidates for comment, define and variable lines 8 
+PASS Escape dismisses any native candidates 
+PASS Return still inserts a line after dismissal 
+PASS directory replacement before an existing path suffix active=1 entries=[rtl/]
+PASS replacement line 12 ../rtl/sub/deep.v # retain
+PASS literal dollar in a file name active=1 entries=[out$.sv]
+PASS replacement line 13 out$.sv
+PASS completion only edits the live buffer 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.md 
+PASS notes.md Markdown theme spans  Markdown:Header H1 #644a9b bold=1 italic=0 | Markdown:Code #b08000 bold=0 italic=0 | Markdown:Strong Text #1f1c1b bold=1 italic=0 | Markdown:Reference-Link: Link #898887 bold=0 italic=0 | Markdown:Fenced Code #b08000 bold=0 italic=0
+PASS notes.md path model absent 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.markdown 
+PASS notes.markdown Markdown theme spans  Markdown:Header H1 #644a9b bold=1 italic=0 | Markdown:Code #b08000 bold=0 italic=0 | Markdown:Strong Text #1f1c1b bold=1 italic=0 | Markdown:Reference-Link: Link #898887 bold=0 italic=0 | Markdown:Fenced Code #b08000 bold=0 italic=0
+PASS notes.markdown path model absent 
+This plugin does not support propagateSizeHints()
+PASS open board.sv 
+PASS board.sv live native repository SystemVerilog :/org.kde.syntax-highlighting/syntax-addons/vedit-systemverilog.xml
+PASS board.sv light definition and instance  SystemVerilog:Module Definition #644a9b bold=1 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0
+PASS board.sv light if/else vs begin/end  SystemVerilog:Conditional #1f1c1b bold=1 italic=1 | SystemVerilog:Block Delimiter #1f1c1b bold=1 italic=0
+PASS board.sv light square/curly brackets  SystemVerilog:Bracket #006e28 bold=0 italic=0 | SystemVerilog:Bracket #006e28 bold=0 italic=0 | plain #1f1c1b
+PASS board.sv light comment/string intact  SystemVerilog:Comment #898887 bold=0 italic=0 | SystemVerilog:String #bf0303 bold=0 italic=0 | SystemVerilog:Comment #898887 bold=0 italic=0
+PASS board.sv light mixed declarations  SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | <unformatted>
+PASS board.sv render refreshes on typed edit module renamed_board; | SystemVerilog:Module Definition #644a9b bold=1 italic=0
+PASS open board.v 
+PASS board.v live native repository Verilog :/org.kde.syntax-highlighting/syntax-addons/vedit-verilog.xml
+PASS board.v light definition and instance  SystemVerilog:Module Definition #644a9b bold=1 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0
+PASS board.v light if/else vs begin/end  SystemVerilog:Conditional #1f1c1b bold=1 italic=1 | SystemVerilog:Block Delimiter #1f1c1b bold=1 italic=0
+PASS board.v light square/curly brackets  SystemVerilog:Bracket #006e28 bold=0 italic=0 | SystemVerilog:Bracket #006e28 bold=0 italic=0 | plain #1f1c1b
+PASS board.v light comment/string intact  SystemVerilog:Comment #898887 bold=0 italic=0 | SystemVerilog:String #bf0303 bold=0 italic=0 | SystemVerilog:Comment #898887 bold=0 italic=0
+PASS board.v light mixed declarations  SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Normal Text #1f1c1b bold=0 italic=0
+PASS board.v render refreshes on typed edit module renamed_board; | SystemVerilog:Module Definition #644a9b bold=1 italic=0
+PASS board.sv dark after tab switch definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.sv dark after tab switch if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.sv dark after tab switch square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.sv dark after tab switch comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.sv dark after tab switch mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | <unformatted>
+PASS board.sv existing view applied dark theme 
+PASS board.v dark after tab switch definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.v dark after tab switch if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.v dark after tab switch square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.v dark after tab switch comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.v dark after tab switch mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Normal Text #cfcfc2 bold=0 italic=0
+PASS board.v existing view applied dark theme 
+This plugin does not support propagateSizeHints()
+PASS notes.markdown dark after tab switch Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+PASS notes.markdown existing view applied dark theme 
+PASS notes.md dark after tab switch Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+PASS notes.md existing view applied dark theme 
+PASS close Markdown tab 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.md 
+PASS notes.md reopened Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+This plugin does not support propagateSizeHints()
+PASS close SystemVerilog tab 
+PASS open board.sv 
+PASS board.sv reopened definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.sv reopened if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.sv reopened square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.sv reopened comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.sv reopened mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | <unformatted>
+FAIL filelist tab retained its edits on switch 
+LANGUAGE TEST failures=10
+
+        Start  50: vedit-undo-view-lifetime-tests
+ 50/104 Test  #50: vedit-undo-view-lifetime-tests ...................   Passed    0.53 sec
+        Start  51: after-unsubscribe-the-binding-has-no-listener
+ 51/104 Test  #51: after-unsubscribe-the-binding-has-no-listener ....   Passed    0.08 sec
+        Start  52: destroyed-view-leaves-no-registry-entry
+ 52/104 Test  #52: destroyed-view-leaves-no-registry-entry ..........   Passed    0.07 sec
+        Start  53: relay-outlived-by-a-captured-lambda-is-a-no-op
+ 53/104 Test  #53: relay-outlived-by-a-captured-lambda-is-a-no-op ...   Passed    0.07 sec
+        Start  54: vedit-breadcrumb-tests
+ 54/104 Test  #54: vedit-breadcrumb-tests ...........................   Passed    0.07 sec
+        Start  55: vedit-breadcrumb-click-tests
+ 55/104 Test  #55: vedit-breadcrumb-click-tests .....................   Passed    0.08 sec
+        Start  56: vedit-jump-tests
+ 56/104 Test  #56: vedit-jump-tests .................................   Passed    0.01 sec
+        Start  57: vedit-fim-selftest
+ 57/104 Test  #57: vedit-fim-selftest ...............................   Passed    0.12 sec
+        Start  58: vedit-workspace-palette-selftest
+ 58/104 Test  #58: vedit-workspace-palette-selftest .................   Passed    0.18 sec
+        Start  59: vedit-workspace-palette-integration-selftest
+ 59/104 Test  #59: vedit-workspace-palette-integration-selftest .....   Passed    0.41 sec
+        Start  60: vedit-workspace-search-selftest
+ 60/104 Test  #60: vedit-workspace-search-selftest ..................   Passed   13.07 sec
+        Start  61: vedit-search-replace-tests
+ 61/104 Test  #61: vedit-search-replace-tests .......................   Passed    7.07 sec
+        Start  62: vedit-filelist-open-e2e
+ 62/104 Test  #62: vedit-filelist-open-e2e ..........................   Passed    0.62 sec
+        Start  63: vedit-project-variables-e2e
+ 63/104 Test  #63: vedit-project-variables-e2e ......................   Passed    0.28 sec
+        Start  64: vedit-workspace-project-selftest
+ 64/104 Test  #64: vedit-workspace-project-selftest .................   Passed    1.07 sec
+        Start  65: vedit-module-tree-selftest
+ 65/104 Test  #65: vedit-module-tree-selftest .......................   Passed    0.81 sec
+        Start  66: vedit-module-tree-catalog-test
+ 66/104 Test  #66: vedit-module-tree-catalog-test ...................   Passed    4.03 sec
+        Start  67: vedit-module-tree-lane-b-test
+ 67/104 Test  #67: vedit-module-tree-lane-b-test ....................   Passed    5.09 sec
+        Start  68: vedit-project-lint-dock-test
+ 68/104 Test  #68: vedit-project-lint-dock-test .....................   Passed    2.95 sec
+        Start  69: vedit-lint-orchestration-probe
+ 69/104 Test  #69: vedit-lint-orchestration-probe ...................   Passed    0.02 sec
+        Start  70: vedit-workspace-diagnostics-selftest
+ 70/104 Test  #70: vedit-workspace-diagnostics-selftest .............   Passed    4.52 sec
+        Start  71: vedit-edit-jank-bench-100
+ 71/104 Test  #71: vedit-edit-jank-bench-100 ........................   Passed    0.03 sec
+        Start  72: vedit-edit-jank-bench-1000
+ 72/104 Test  #72: vedit-edit-jank-bench-1000 .......................   Passed    0.05 sec
+        Start  73: vedit-verdict-retention-selftest
+ 73/104 Test  #73: vedit-verdict-retention-selftest .................   Passed    0.01 sec
+        Start  74: vedit-toolchain-missing-selftest
+ 74/104 Test  #74: vedit-toolchain-missing-selftest .................   Passed    0.01 sec
+        Start  75: vedit-diagnostics-ffi-selftest
+ 75/104 Test  #75: vedit-diagnostics-ffi-selftest ...................   Passed    0.29 sec
+        Start  76: vedit-diagnostics-product-seam
+ 76/104 Test  #76: vedit-diagnostics-product-seam ...................   Passed   11.38 sec
+        Start  77: vedit-active-watcher-cap-selftest
+ 77/104 Test  #77: vedit-active-watcher-cap-selftest ................   Passed    7.87 sec
+        Start  78: vedit-lint-experience-selftest
+ 78/104 Test  #78: vedit-lint-experience-selftest ...................   Passed    3.91 sec
+        Start  79: vedit-rename-e2e
+ 79/104 Test  #79: vedit-rename-e2e .................................   Passed    6.29 sec
+        Start  80: vedit-project-lint-e2e
+ 80/104 Test  #80: vedit-project-lint-e2e ...........................   Passed  144.90 sec
+        Start  81: vedit-realtime-depth-switch-e2e
+ 81/104 Test  #81: vedit-realtime-depth-switch-e2e ..................   Passed    6.14 sec
+        Start  82: vedit-slang-build-context-e2e
+ 82/104 Test  #82: vedit-slang-build-context-e2e ....................   Passed    0.01 sec
+        Start  83: vedit-b3-wiring-e2e
+ 83/104 Test  #83: vedit-b3-wiring-e2e ..............................   Passed   24.49 sec
+        Start  84: vedit-split-pane-mouse-e2e
+ 84/104 Test  #84: vedit-split-pane-mouse-e2e .......................   Passed    4.17 sec
+        Start  85: vedit-rm2-project-switch-e2e
+ 85/104 Test  #85: vedit-rm2-project-switch-e2e .....................   Passed    5.89 sec
+        Start  86: vedit-rm9-status-dots-e2e
+ 86/104 Test  #86: vedit-rm9-status-dots-e2e ........................   Passed    1.64 sec
+        Start  87: vedit-rm17b-top-scope-e2e
+ 87/104 Test  #87: vedit-rm17b-top-scope-e2e ........................   Passed    3.80 sec
+        Start  88: vedit-b3-repair-api-selftest
+ 88/104 Test  #88: vedit-b3-repair-api-selftest .....................   Passed    0.06 sec
+        Start  89: vedit-toolchain-ux-selftest
+ 89/104 Test  #89: vedit-toolchain-ux-selftest ......................   Passed    0.21 sec
+        Start  90: vedit-verible-preprocess-hint-selftest
+ 90/104 Test  #90: vedit-verible-preprocess-hint-selftest ...........   Passed    0.02 sec
+        Start  91: vedit-module-closure-e2e
+ 91/104 Test  #91: vedit-module-closure-e2e .........................   Passed   11.05 sec
+        Start  92: vedit-realtime-context-e2e
+ 92/104 Test  #92: vedit-realtime-context-e2e .......................   Passed   22.35 sec
+        Start  93: vedit-filelist-authority-e2e
+ 93/104 Test  #93: vedit-filelist-authority-e2e .....................   Passed    4.69 sec
+        Start  94: vedit-filelist-authority-verible-e2e
+ 94/104 Test  #94: vedit-filelist-authority-verible-e2e .............   Passed    1.70 sec
+        Start  95: vedit-filelist-authority-config-e2e
+ 95/104 Test  #95: vedit-filelist-authority-config-e2e ..............   Passed    4.41 sec
+        Start  96: vedit-filelist-authority-include-e2e
+ 96/104 Test  #96: vedit-filelist-authority-include-e2e .............   Passed    2.88 sec
+        Start  97: vedit-filelist-authority-wrapper-e2e
+ 97/104 Test  #97: vedit-filelist-authority-wrapper-e2e .............   Passed    3.19 sec
+        Start  98: vedit-workspace-vcs-selftest
+ 98/104 Test  #98: vedit-workspace-vcs-selftest .....................   Passed   67.53 sec
+        Start  99: vedit-svn-workspaces-selftest
+ 99/104 Test  #99: vedit-svn-workspaces-selftest ....................   Passed    2.48 sec
+        Start 100: vedit-workspace-settings-selftest
+100/104 Test #100: vedit-workspace-settings-selftest ................   Passed    4.89 sec
+        Start 101: vedit-host-shell-selftest
+101/104 Test #101: vedit-host-shell-selftest ........................   Passed    0.26 sec
+        Start 102: vedit-ui-scale-restart
+102/104 Test #102: vedit-ui-scale-restart ...........................   Passed    0.41 sec
+        Start 103: vedit-env-import-ui
+103/104 Test #103: vedit-env-import-ui ..............................   Passed    0.36 sec
+        Start 104: vedit-rename-ui-probe
+104/104 Test #104: vedit-rename-ui-probe ............................   Passed    0.87 sec
+
+99% tests passed, 1 tests failed out of 104
+
+Total Test time (real) = 471.91 sec
+
+The following tests FAILED:
+	 49 - vedit-editor-language-tests (Failed)
+Errors while running CTest

@@ -17,7 +17,7 @@
 | Stage | Evidence scope |
 | --- | --- |
 | Source and documentation | The source metadata, expected package names, current docs and links were checked during preparation. [Documentation review](documentation.md) · [Preparation transcript](preparation.log) |
-| Candidate desktop and packages | Record the built product version, About dialog, native screenshot, Rust/Qt/translation gates, F2 controls, three package formats and strict checksums. Record CentOS 7 userspace tests and the host-tool, FUSE-free and failure-exit checks against the tested artifacts. |
+| Candidate desktop and packages | Candidate `00a7304` passed the Rust workspace gate, 104 Qt tests, 20 C ABI checks and translation checks. The three local packages passed strict checksum, FUSE-free launch, CentOS 7 userspace and offline HDL checks. [Local verification, asset hashes and coverage limits](local-qa/README.md) |
 | Promotion and public downloads | Record CI for the `main` PR and tag workflow, the merge commit, public asset sizes and SHA-256 digests, the rendered documentation and the `main`-to-`dev` sync PR. |
 
 The PR links document feature-level verification preceding the release. The [release guide](../../docs/RELEASING.md#6-github-actions-验证与发布qt-产品线) defines the candidate, promotion and download checks.

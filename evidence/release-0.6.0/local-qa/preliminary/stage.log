@@ -1,0 +1,9 @@
+## release/0.6.0...origin/release/0.6.0
+candidate=11bfd39693e8b56c12d7114ca0bfaa430cbb8fd9
+source=/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/release-0.6.0/target/release-qa/t3-11bfd39/source
+.mpd/recon/verible/bin/verible-verilog-ls: OK
+.mpd/recon/verible/bin/verible-verilog-lint: OK
+.mpd/recon/verible/bin/verible-verilog-format: OK
+build/slang/out/slang: OK
+build/slang/out/slang-server: OK
+source and build inputs ready

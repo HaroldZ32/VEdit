@@ -1,0 +1,9 @@
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+QThreadStorage: entry 1 destroyed before end of thread 0x59bcba0d6a40
+QThreadStorage: entry 0 destroyed before end of thread 0x59bcba0d6a40
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+QThreadStorage: entry 1 destroyed before end of thread 0x6392f5475a40
+QThreadStorage: entry 0 destroyed before end of thread 0x6392f5475a40
+vedit-app 0.6.0
+Embedded candidate=00a7304cb6c0910ff976d2ba3b1bb95f70812119
+d2c89f82bea68cdf5616b4747fe52247553b20266ac4889517ac26430c8ac870  target/qt6-build/src/app/vedit-app
