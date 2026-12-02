@@ -1,0 +1,15 @@
+$ env -u GIT_OPTIONAL_LOCKS cargo +stable test --locked --offline -p vd-vcs --test host_execution -- --nocapture
+   Compiling vd-vcs v0.6.1 (<release-tree>/crates/vd-vcs)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running tests/host_execution.rs (target/debug/deps/host_execution-6f10faf25007d1d5)
+
+running 1 test
+HOST-TOOLS shell=bash git=pass svn=skip
+HOST-TOOLS shell=csh git=pass svn=skip
+HOST-TOOLS shell=tcsh git=pass svn=skip
+HOST-TOOLS shell=fish git=pass svn=skip
+HOST-TOOLS shell=dash git=pass svn=skip
+test read_and_write_preserve_arguments_and_use_the_selected_shell_environment ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
