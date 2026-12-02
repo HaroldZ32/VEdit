@@ -200,6 +200,8 @@ struct LintPassRequest {
     QStringList files;
     QStringList includeDirs; ///< -I from the project model
     QStringList defines;     ///< -D from the project model
+    QStringList libFiles;    ///< -v library files from the project model
+    QStringList libDirs;     ///< -y library search dirs from the project model
     int engine = 0;          ///< 0 slang, 1 verible-verilog-lint
     QString slangPath;
     QString veriblePath;

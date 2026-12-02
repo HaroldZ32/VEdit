@@ -30,9 +30,11 @@
 #include <QLineEdit>
 #include <QComboBox>
 #include <QApplication>
+#include <QContextMenuEvent>
 #include <QElapsedTimer>
 #include <QHeaderView>
 #include <QLabel>
+#include <QMenu>
 #include <QMouseEvent>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -476,6 +478,9 @@ void checkPanels()
         treePanel.setCatalog({});
         treePanel.setCatalog(catalog);
     });
+    check("panel.tree.legacy-fallback-visible", !catalog.elaborated.has_value()
+              && treePanel.statusText().contains(QStringLiteral("Exact instance data is unavailable")),
+          treePanel.statusText());
     check("panel.tree.rows", treePanel.tree()->topLevelItemCount() == 3,
           QStringLiteral("roots=%1").arg(treePanel.tree()->topLevelItemCount()));
     check("panel.tree.shared-twice",
@@ -483,6 +488,29 @@ void checkPanels()
               && countLabel(treePanel.tree(), QStringLiteral("shared")) == 2,
           QStringLiteral("occurrences=%1")
               .arg(countLabel(treePanel.tree(), QStringLiteral("shared"))));
+
+    if (auto *child = findTreeItem(treePanel.tree(), QStringLiteral("shared"))) {
+        auto *viewport = treePanel.tree()->viewport();
+        treePanel.tree()->scrollToItem(child);
+        const QPoint point = treePanel.tree()->visualItemRect(child).center();
+        QContextMenuEvent event(QContextMenuEvent::Mouse, point, viewport->mapToGlobal(point));
+        QApplication::sendEvent(viewport, &event);
+        auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+        bool pathDisabled = false;
+        bool locationEnabled = false;
+        if (menu != nullptr) {
+            for (const auto *action : menu->actions()) {
+                if (action->text() == QLatin1String("Copy Instance Path")) {
+                    pathDisabled = !action->isEnabled();
+                }
+                if (action->text() == QLatin1String("Go to Instantiation")) {
+                    locationEnabled = action->isEnabled();
+                }
+            }
+            menu->close();
+        }
+        check("panel.tree.legacy-location-without-exact-path", pathDisabled && locationEnabled);
+    }
 
     // RM-17: the top control is the ONE place the top is set: Auto / detected
     // candidates / free text, the effective value is shown, and clearing it

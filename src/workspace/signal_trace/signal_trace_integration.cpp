@@ -250,6 +250,10 @@ void TraceLane::request(Command command)
         Strings source(inputs);
         Strings includes(model_.includeDirs());
         Strings defines(model_.defines());
+        const auto libFileList = model_.libFiles();
+        const auto libDirList = model_.libDirs();
+        Strings libFiles(libFileList);
+        Strings libDirs(libDirList);
         const QByteArray tool = shell_.property(kSlangProperty).toString().toUtf8();
         const QByteArray top = model_.top().toUtf8();
         const QByteArray root = model_.projectRoot().toUtf8();
@@ -259,11 +263,16 @@ void TraceLane::request(Command command)
         options.include_dirs = includes.list();
         options.defines = defines.list();
         options.max_files = kFileLimit;
-        auto watched = inputs + model_.filelists() + model_.includeDirs();
+        auto watched = inputs + model_.filelists() + model_.includeDirs() + libFileList + libDirList;
         watched.removeDuplicates();
         cacheable_ = watched.isEmpty() || watcher_.addPaths(watched).isEmpty();
         const auto list = source.list();
-        job_ = vd_hier_trace_start(service_, &list, &options, root.constData());
+        const auto libFilesView = libFiles.list();
+        const auto libDirsView = libDirs.list();
+        job_ = vd_hier_trace_start_v2(
+            service_, &list, &options, root.constData(),
+            libFileList.isEmpty() ? nullptr : &libFilesView,
+            libDirList.isEmpty() ? nullptr : &libDirsView);
         if (job_ == 0) {
             VdError error{};
             vd_service_error(service_, &error);

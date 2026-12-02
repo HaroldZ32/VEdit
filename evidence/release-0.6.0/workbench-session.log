@@ -1,0 +1,23 @@
+Candidate source 11bfd39693e8b56c12d7114ca0bfaa430cbb8fd9
+Qt container sha256:21b17947963ee00e16e71fcdd20b4bbb051ab9ad28b988035b12262d8263790b
+
+$ vedit-app --version
+CLI vedit-app 0.6.0
+
+Selected lines from the final xcb/Xvfb GUI launch:
+Noto Sans Mono CJK SC /usr/local/share/fonts/capture-noto/NotoSansCJK-Regular.ttc
+TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:local verible-format:local verible-lint:local missing=[] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+VHDL-TOOLCHAIN source=vhdl_ls:env:VEDIT_VHDL_LS ghdl:env:VEDIT_GHDL vsg:env:VEDIT_VSG missing=[]
+VHDL-STATUS (none: every VHDL tool is present)
+PROJECT-ROOT-FILES root='/signal_trace' files=3
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+
+X11 client geometry during final captures:
+0x200007 1440x900+0+0 VEdit — top.sv
+0x20001e 412x287+504+267 关于 VEdit
+
+File → Quit closed the GUI session with exit 0.
+
+$ sha256sum docs/images/vedit-workbench.png evidence/release-0.6.0/about.png
+16080eacaffae1ae254d1ae40ad704214dd5b6d28ae2eb22a5ef19f2aa0ab87e  docs/images/vedit-workbench.png
+061ecc93f52a9d6d178e12c180182dcf2c6d10861ff5e1c5d937aa6956659b82  evidence/release-0.6.0/about.png

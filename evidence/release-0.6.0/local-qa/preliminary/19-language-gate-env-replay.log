@@ -1,0 +1,275 @@
+candidate=11bfd39693e8b56c12d7114ca0bfaa430cbb8fd9
+9fbed2376a31aa0679b520b676dba02021b2495dbf53c3cdfbabf7aa18c43781  ./vedit-editor-language-tests
+run=1
+PASS fixtures 
+kf.sonnet.core: Sonnet: No speller backends available!
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+PASS open lists/chip.f 
+PASS typed relative directory active=1 entries=[rtl/]
+PASS replacement line 0   ../rtl/
+PASS accepted directory opens next level active=1 entries=[block space.sv, sub/]
+PASS replacement line 0   ../rtl/block space.sv
+PASS replacement line 0   ../rtl/bl
+PASS second +incdir+ argument only active=1 entries=[include/]
+PASS replacement line 1 +incdir+../keep+../include/+../after # retain
+PASS manual -F completion in existing token active=1 entries=[child.f, chip.f]
+PASS replacement line 2 -F child.f  // retain
+PASS attached -I completion active=1 entries=[include/]
+PASS replacement line 3 -I../include/ # retain
+PASS lowercase -f completion active=1 entries=[child.f, chip.f]
+PASS replacement line 4 -f ./child.f
+PASS absolute path completion active=1 entries=[sub/]
+PASS absolute directory descends active=1 entries=[deep.v]
+PASS replacement line 5 /tmp/vedit-editor-language-tests-cTVAol/rtl/sub/
+PASS no path candidates for comment, define and variable lines 6 
+PASS Escape dismisses any native candidates 
+PASS no path candidates for comment, define and variable lines 7 
+PASS Escape dismisses any native candidates 
+PASS no path candidates for comment, define and variable lines 8 
+PASS Escape dismisses any native candidates 
+PASS Return still inserts a line after dismissal 
+PASS directory replacement before an existing path suffix active=1 entries=[rtl/]
+PASS replacement line 10 ../rtl/sub/deep.v # retain
+PASS literal dollar in a file name active=1 entries=[out$.sv]
+PASS replacement line 11 out$.sv
+PASS completion only edits the live buffer 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.md 
+PASS notes.md Markdown theme spans  Markdown:Header H1 #644a9b bold=1 italic=0 | Markdown:Code #b08000 bold=0 italic=0 | Markdown:Strong Text #1f1c1b bold=1 italic=0 | Markdown:Reference-Link: Link #898887 bold=0 italic=0 | Markdown:Fenced Code #b08000 bold=0 italic=0
+PASS notes.md path model absent 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.markdown 
+PASS notes.markdown Markdown theme spans  Markdown:Header H1 #644a9b bold=1 italic=0 | Markdown:Code #b08000 bold=0 italic=0 | Markdown:Strong Text #1f1c1b bold=1 italic=0 | Markdown:Reference-Link: Link #898887 bold=0 italic=0 | Markdown:Fenced Code #b08000 bold=0 italic=0
+PASS notes.markdown path model absent 
+This plugin does not support propagateSizeHints()
+PASS open board.sv 
+PASS board.sv live native repository SystemVerilog :/org.kde.syntax-highlighting/syntax-addons/vedit-systemverilog.xml
+PASS board.sv light definition and instance  SystemVerilog:Module Definition #644a9b bold=1 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0
+PASS board.sv light if/else vs begin/end  SystemVerilog:Conditional #1f1c1b bold=1 italic=1 | SystemVerilog:Block Delimiter #1f1c1b bold=1 italic=0
+PASS board.sv light square/curly brackets  SystemVerilog:Bracket #006e28 bold=0 italic=0 | SystemVerilog:Bracket #006e28 bold=0 italic=0 | plain #1f1c1b
+PASS board.sv light comment/string intact  SystemVerilog:Comment #898887 bold=0 italic=0 | SystemVerilog:String #bf0303 bold=0 italic=0 | SystemVerilog:Comment #898887 bold=0 italic=0
+PASS board.sv light mixed declarations  SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | <unformatted>
+PASS board.sv render refreshes on typed edit module renamed_board; | SystemVerilog:Module Definition #644a9b bold=1 italic=0
+PASS open board.v 
+PASS board.v live native repository Verilog :/org.kde.syntax-highlighting/syntax-addons/vedit-verilog.xml
+PASS board.v light definition and instance  SystemVerilog:Module Definition #644a9b bold=1 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0
+PASS board.v light if/else vs begin/end  SystemVerilog:Conditional #1f1c1b bold=1 italic=1 | SystemVerilog:Block Delimiter #1f1c1b bold=1 italic=0
+PASS board.v light square/curly brackets  SystemVerilog:Bracket #006e28 bold=0 italic=0 | SystemVerilog:Bracket #006e28 bold=0 italic=0 | plain #1f1c1b
+PASS board.v light comment/string intact  SystemVerilog:Comment #898887 bold=0 italic=0 | SystemVerilog:String #bf0303 bold=0 italic=0 | SystemVerilog:Comment #898887 bold=0 italic=0
+PASS board.v light mixed declarations  SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Normal Text #1f1c1b bold=0 italic=0
+PASS board.v render refreshes on typed edit module renamed_board; | SystemVerilog:Module Definition #644a9b bold=1 italic=0
+PASS board.sv dark after tab switch definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.sv dark after tab switch if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.sv dark after tab switch square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.sv dark after tab switch comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.sv dark after tab switch mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | <unformatted>
+PASS board.sv existing view applied dark theme 
+PASS board.v dark after tab switch definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.v dark after tab switch if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.v dark after tab switch square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.v dark after tab switch comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.v dark after tab switch mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Normal Text #cfcfc2 bold=0 italic=0
+PASS board.v existing view applied dark theme 
+This plugin does not support propagateSizeHints()
+PASS notes.markdown dark after tab switch Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+PASS notes.markdown existing view applied dark theme 
+PASS notes.md dark after tab switch Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+PASS notes.md existing view applied dark theme 
+PASS close Markdown tab 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.md 
+PASS notes.md reopened Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+This plugin does not support propagateSizeHints()
+PASS close SystemVerilog tab 
+PASS open board.sv 
+PASS board.sv reopened definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.sv reopened if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.sv reopened square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.sv reopened comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.sv reopened mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | <unformatted>
+PASS filelist tab retained its edits on switch 
+LANGUAGE TEST failures=0
+exit=0
+run=2
+PASS fixtures 
+kf.sonnet.core: Sonnet: No speller backends available!
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+PASS open lists/chip.f 
+PASS typed relative directory active=1 entries=[rtl/]
+PASS replacement line 0   ../rtl/
+PASS accepted directory opens next level active=1 entries=[block space.sv, sub/]
+PASS replacement line 0   ../rtl/block space.sv
+PASS replacement line 0   ../rtl/bl
+PASS second +incdir+ argument only active=1 entries=[include/]
+PASS replacement line 1 +incdir+../keep+../include/+../after # retain
+PASS manual -F completion in existing token active=1 entries=[child.f, chip.f]
+PASS replacement line 2 -F child.f  // retain
+PASS attached -I completion active=1 entries=[include/]
+PASS replacement line 3 -I../include/ # retain
+PASS lowercase -f completion active=1 entries=[child.f, chip.f]
+PASS replacement line 4 -f ./child.f
+PASS absolute path completion active=1 entries=[sub/]
+PASS absolute directory descends active=1 entries=[deep.v]
+PASS replacement line 5 /tmp/vedit-editor-language-tests-raCYsg/rtl/sub/
+PASS no path candidates for comment, define and variable lines 6 
+PASS Escape dismisses any native candidates 
+PASS no path candidates for comment, define and variable lines 7 
+PASS Escape dismisses any native candidates 
+PASS no path candidates for comment, define and variable lines 8 
+PASS Escape dismisses any native candidates 
+PASS Return still inserts a line after dismissal 
+PASS directory replacement before an existing path suffix active=1 entries=[rtl/]
+PASS replacement line 10 ../rtl/sub/deep.v # retain
+PASS literal dollar in a file name active=1 entries=[out$.sv]
+PASS replacement line 11 out$.sv
+PASS completion only edits the live buffer 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.md 
+PASS notes.md Markdown theme spans  Markdown:Header H1 #644a9b bold=1 italic=0 | Markdown:Code #b08000 bold=0 italic=0 | Markdown:Strong Text #1f1c1b bold=1 italic=0 | Markdown:Reference-Link: Link #898887 bold=0 italic=0 | Markdown:Fenced Code #b08000 bold=0 italic=0
+PASS notes.md path model absent 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.markdown 
+PASS notes.markdown Markdown theme spans  Markdown:Header H1 #644a9b bold=1 italic=0 | Markdown:Code #b08000 bold=0 italic=0 | Markdown:Strong Text #1f1c1b bold=1 italic=0 | Markdown:Reference-Link: Link #898887 bold=0 italic=0 | Markdown:Fenced Code #b08000 bold=0 italic=0
+PASS notes.markdown path model absent 
+This plugin does not support propagateSizeHints()
+PASS open board.sv 
+PASS board.sv live native repository SystemVerilog :/org.kde.syntax-highlighting/syntax-addons/vedit-systemverilog.xml
+PASS board.sv light definition and instance  SystemVerilog:Module Definition #644a9b bold=1 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0
+PASS board.sv light if/else vs begin/end  SystemVerilog:Conditional #1f1c1b bold=1 italic=1 | SystemVerilog:Block Delimiter #1f1c1b bold=1 italic=0
+PASS board.sv light square/curly brackets  SystemVerilog:Bracket #006e28 bold=0 italic=0 | SystemVerilog:Bracket #006e28 bold=0 italic=0 | plain #1f1c1b
+PASS board.sv light comment/string intact  SystemVerilog:Comment #898887 bold=0 italic=0 | SystemVerilog:String #bf0303 bold=0 italic=0 | SystemVerilog:Comment #898887 bold=0 italic=0
+PASS board.sv light mixed declarations  SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | <unformatted>
+PASS board.sv render refreshes on typed edit module renamed_board; | SystemVerilog:Module Definition #644a9b bold=1 italic=0
+PASS open board.v 
+PASS board.v live native repository Verilog :/org.kde.syntax-highlighting/syntax-addons/vedit-verilog.xml
+PASS board.v light definition and instance  SystemVerilog:Module Definition #644a9b bold=1 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0
+PASS board.v light if/else vs begin/end  SystemVerilog:Conditional #1f1c1b bold=1 italic=1 | SystemVerilog:Block Delimiter #1f1c1b bold=1 italic=0
+PASS board.v light square/curly brackets  SystemVerilog:Bracket #006e28 bold=0 italic=0 | SystemVerilog:Bracket #006e28 bold=0 italic=0 | plain #1f1c1b
+PASS board.v light comment/string intact  SystemVerilog:Comment #898887 bold=0 italic=0 | SystemVerilog:String #bf0303 bold=0 italic=0 | SystemVerilog:Comment #898887 bold=0 italic=0
+PASS board.v light mixed declarations  SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Normal Text #1f1c1b bold=0 italic=0
+PASS board.v render refreshes on typed edit module renamed_board; | SystemVerilog:Module Definition #644a9b bold=1 italic=0
+PASS board.sv dark after tab switch definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.sv dark after tab switch if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.sv dark after tab switch square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.sv dark after tab switch comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.sv dark after tab switch mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | <unformatted>
+PASS board.sv existing view applied dark theme 
+PASS board.v dark after tab switch definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.v dark after tab switch if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.v dark after tab switch square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.v dark after tab switch comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.v dark after tab switch mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Normal Text #cfcfc2 bold=0 italic=0
+PASS board.v existing view applied dark theme 
+This plugin does not support propagateSizeHints()
+PASS notes.markdown dark after tab switch Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+PASS notes.markdown existing view applied dark theme 
+PASS notes.md dark after tab switch Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+PASS notes.md existing view applied dark theme 
+PASS close Markdown tab 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.md 
+PASS notes.md reopened Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+PASS close SystemVerilog tab 
+This plugin does not support propagateSizeHints()
+PASS open board.sv 
+PASS board.sv reopened definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.sv reopened if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.sv reopened square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.sv reopened comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.sv reopened mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | <unformatted>
+PASS filelist tab retained its edits on switch 
+LANGUAGE TEST failures=0
+exit=0
+run=3
+PASS fixtures 
+kf.sonnet.core: Sonnet: No speller backends available!
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+PASS open lists/chip.f 
+PASS typed relative directory active=1 entries=[rtl/]
+PASS replacement line 0   ../rtl/
+PASS accepted directory opens next level active=1 entries=[block space.sv, sub/]
+PASS replacement line 0   ../rtl/block space.sv
+PASS replacement line 0   ../rtl/bl
+PASS second +incdir+ argument only active=1 entries=[include/]
+PASS replacement line 1 +incdir+../keep+../include/+../after # retain
+PASS manual -F completion in existing token active=1 entries=[child.f, chip.f]
+PASS replacement line 2 -F child.f  // retain
+PASS attached -I completion active=1 entries=[include/]
+PASS replacement line 3 -I../include/ # retain
+PASS lowercase -f completion active=1 entries=[child.f, chip.f]
+PASS replacement line 4 -f ./child.f
+PASS absolute path completion active=1 entries=[sub/]
+PASS absolute directory descends active=1 entries=[deep.v]
+PASS replacement line 5 /tmp/vedit-editor-language-tests-tvEhlD/rtl/sub/
+PASS no path candidates for comment, define and variable lines 6 
+PASS Escape dismisses any native candidates 
+PASS no path candidates for comment, define and variable lines 7 
+PASS Escape dismisses any native candidates 
+PASS no path candidates for comment, define and variable lines 8 
+PASS Escape dismisses any native candidates 
+PASS Return still inserts a line after dismissal 
+PASS directory replacement before an existing path suffix active=1 entries=[rtl/]
+PASS replacement line 10 ../rtl/sub/deep.v # retain
+PASS literal dollar in a file name active=1 entries=[out$.sv]
+PASS replacement line 11 out$.sv
+PASS completion only edits the live buffer 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.md 
+PASS notes.md Markdown theme spans  Markdown:Header H1 #644a9b bold=1 italic=0 | Markdown:Code #b08000 bold=0 italic=0 | Markdown:Strong Text #1f1c1b bold=1 italic=0 | Markdown:Reference-Link: Link #898887 bold=0 italic=0 | Markdown:Fenced Code #b08000 bold=0 italic=0
+PASS notes.md path model absent 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.markdown 
+PASS notes.markdown Markdown theme spans  Markdown:Header H1 #644a9b bold=1 italic=0 | Markdown:Code #b08000 bold=0 italic=0 | Markdown:Strong Text #1f1c1b bold=1 italic=0 | Markdown:Reference-Link: Link #898887 bold=0 italic=0 | Markdown:Fenced Code #b08000 bold=0 italic=0
+PASS notes.markdown path model absent 
+This plugin does not support propagateSizeHints()
+PASS open board.sv 
+PASS board.sv live native repository SystemVerilog :/org.kde.syntax-highlighting/syntax-addons/vedit-systemverilog.xml
+PASS board.sv light definition and instance  SystemVerilog:Module Definition #644a9b bold=1 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0
+PASS board.sv light if/else vs begin/end  SystemVerilog:Conditional #1f1c1b bold=1 italic=1 | SystemVerilog:Block Delimiter #1f1c1b bold=1 italic=0
+PASS board.sv light square/curly brackets  SystemVerilog:Bracket #006e28 bold=0 italic=0 | SystemVerilog:Bracket #006e28 bold=0 italic=0 | plain #1f1c1b
+PASS board.sv light comment/string intact  SystemVerilog:Comment #898887 bold=0 italic=0 | SystemVerilog:String #bf0303 bold=0 italic=0 | SystemVerilog:Comment #898887 bold=0 italic=0
+PASS board.sv light mixed declarations  SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | <unformatted>
+PASS board.sv render refreshes on typed edit module renamed_board; | SystemVerilog:Module Definition #644a9b bold=1 italic=0
+PASS open board.v 
+PASS board.v live native repository Verilog :/org.kde.syntax-highlighting/syntax-addons/vedit-verilog.xml
+PASS board.v light definition and instance  SystemVerilog:Module Definition #644a9b bold=1 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0
+PASS board.v light if/else vs begin/end  SystemVerilog:Conditional #1f1c1b bold=1 italic=1 | SystemVerilog:Block Delimiter #1f1c1b bold=1 italic=0
+PASS board.v light square/curly brackets  SystemVerilog:Bracket #006e28 bold=0 italic=0 | SystemVerilog:Bracket #006e28 bold=0 italic=0 | plain #1f1c1b
+PASS board.v light comment/string intact  SystemVerilog:Comment #898887 bold=0 italic=0 | SystemVerilog:String #bf0303 bold=0 italic=0 | SystemVerilog:Comment #898887 bold=0 italic=0
+PASS board.v light mixed declarations  SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Normal Text #1f1c1b bold=0 italic=0
+PASS board.v render refreshes on typed edit module renamed_board; | SystemVerilog:Module Definition #644a9b bold=1 italic=0
+PASS board.sv dark after tab switch definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.sv dark after tab switch if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.sv dark after tab switch square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.sv dark after tab switch comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.sv dark after tab switch mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | <unformatted>
+PASS board.sv existing view applied dark theme 
+PASS board.v dark after tab switch definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.v dark after tab switch if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.v dark after tab switch square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.v dark after tab switch comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.v dark after tab switch mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Normal Text #cfcfc2 bold=0 italic=0
+PASS board.v existing view applied dark theme 
+This plugin does not support propagateSizeHints()
+PASS notes.markdown dark after tab switch Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+PASS notes.markdown existing view applied dark theme 
+PASS notes.md dark after tab switch Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+PASS notes.md existing view applied dark theme 
+PASS close Markdown tab 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.md 
+PASS notes.md reopened Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+This plugin does not support propagateSizeHints()
+PASS close SystemVerilog tab 
+PASS open board.sv 
+PASS board.sv reopened definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.sv reopened if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.sv reopened square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.sv reopened comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.sv reopened mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | <unformatted>
+PASS filelist tab retained its edits on switch 
+LANGUAGE TEST failures=0
+exit=0

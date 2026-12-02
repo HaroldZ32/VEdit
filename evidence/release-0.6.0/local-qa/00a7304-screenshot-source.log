@@ -1,0 +1,4 @@
+Capture revision: 11bfd39693e8b56c12d7114ca0bfaa430cbb8fd9
+Final candidate: 00a7304cb6c0910ff976d2ba3b1bb95f70812119
+Runtime UI sources, resources, translation catalogue and public screenshot fixture match.
+crates/vd-deeplint/tests/catalog.rs

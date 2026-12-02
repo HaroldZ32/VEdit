@@ -618,6 +618,9 @@ pub fn command_args_for(
         }
     }
     args.push(file.as_os_str().to_os_string());
+    if engine == LintEngine::Slang {
+        push_slang_libraries(&mut args, options);
+    }
     args
 }
 
@@ -652,6 +655,7 @@ pub(crate) fn project_command_args_for(
     for file in files {
         args.push(file.as_os_str().to_os_string());
     }
+    push_slang_libraries(&mut args, options);
     args
 }
 
@@ -706,6 +710,25 @@ fn push_slang_knobs(args: &mut Vec<OsString>, options: &EngineOptions) {
         // `--waiver-file <toml>` (measured on 12.1.0).
         args.push(OsString::from("--waiver-file"));
         args.push(waiver.as_os_str().to_os_string());
+    }
+    if !options.lib_files.is_empty() {
+        // Allow primary source definitions to override same-named modules from
+        // `-v` library files without duplicate-definition errors (standard
+        // Verilog library semantics).
+        args.push(OsString::from("--allow-lib-module-redef"));
+    }
+}
+
+/// Library files (`-v`) and library search directories (`-y`), emitted after
+/// primary source files so primary definitions always take precedence.
+fn push_slang_libraries(args: &mut Vec<OsString>, options: &EngineOptions) {
+    for lib_file in &options.lib_files {
+        args.push(OsString::from("-v"));
+        args.push(lib_file.as_os_str().to_os_string());
+    }
+    for lib_dir in &options.lib_dirs {
+        args.push(OsString::from("-y"));
+        args.push(lib_dir.as_os_str().to_os_string());
     }
 }
 

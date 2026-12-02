@@ -412,6 +412,10 @@ fn an_over_budget_document_degrades_to_a_warning_not_a_failure() {
         "an over-budget document must not fail the whole catalog: {:?}",
         catalog.failure
     );
+    assert!(
+        catalog.elaborated.is_none(),
+        "partial AST cannot certify instance paths"
+    );
     let warning = catalog
         .warning
         .as_deref()
@@ -1219,6 +1223,81 @@ fn a_duplicate_module_is_adopted_from_the_first_file_of_the_file_set() {
          (line 1) has no body in the elaborated AST"
     );
     assert_eq!(parsed.warnings.len(), 2, "{:?}", parsed.warnings);
+}
+
+#[test]
+fn exact_tree_uses_the_adopted_definition_without_losing_the_parent_site(
+) -> Result<(), &'static str> {
+    let _serial = spawn_serial();
+    let dir = tempfile::tempdir().unwrap_or_else(|error| panic!("tempdir: {error}"));
+    let root = dir.path();
+    let winner = root.join("rtl/uart.v");
+    let shadowed = root.join("sim/uart.v");
+    let top = root.join("rtl/top.sv");
+    let wrapper = root.join("rtl/live.sv");
+    let included = root.join("inc/live.svh");
+    write_source(&winner, "module uart; leaf approved_child(); endmodule\n");
+    write_source(&shadowed, "module uart; leaf shadowed_child(); endmodule\n");
+    write_source(
+        &top,
+        "module leaf; endmodule\nmodule qa_top;\n  uart site();\n  live unrelated();\nendmodule\n",
+    );
+    write_source(&wrapper, "`include \"live.svh\"\n");
+    write_source(
+        &included,
+        "module live;\n  leaf included_child();\nendmodule\n",
+    );
+    let catalog = build_catalog(
+        &[
+            winner.clone(),
+            shadowed.clone(),
+            top.clone(),
+            wrapper.clone(),
+        ],
+        &CatalogOptions {
+            slang_binary: Some(slang_binary()),
+            include_dirs: vec![root.join("inc")],
+            top: Some("qa_top".to_owned()),
+            ..CatalogOptions::default()
+        },
+    );
+    assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+    assert!(
+        catalog.reachable_files.contains(&shadowed),
+        "the raw Slang elaboration retained the last duplicate body"
+    );
+    assert_eq!(catalog.shadowed_files, vec![shadowed]);
+    let uart = module(&catalog.modules, "uart");
+    assert_eq!(uart.file, winner);
+    assert!(
+        uart.children.is_empty(),
+        "the selected declaration has no elaborated body"
+    );
+    let live = module(&catalog.modules, "live");
+    assert_eq!(live.compilation_unit.as_deref(), Some(wrapper.as_path()));
+    assert_eq!(live.children.len(), 1);
+    let tree = catalog
+        .elaborated
+        .as_ref()
+        .ok_or("missing elaborated tree for supported Slang AST")?;
+    let paths: Vec<_> = tree
+        .rows
+        .iter()
+        .map(|row| row.source.path.as_str())
+        .collect();
+    assert_eq!(
+        paths,
+        [
+            "qa_top",
+            "qa_top.site",
+            "qa_top.unrelated",
+            "qa_top.unrelated.included_child"
+        ]
+    );
+    assert_eq!(tree.rows[1].source.file, top);
+    assert_eq!(tree.rows[1].source.line, 2);
+    assert_eq!(tree.rows[3].source.file, included);
+    Ok(())
 }
 
 #[test]
@@ -2496,5 +2575,141 @@ fn many_shadowed_files_are_counted_and_listed_up_to_three_then_folded() {
             "4 files are excluded from the compiler input because every module they define lost \
              the duplicate pick (block_001.v, block_002.v, block_003.v, +1 more)"
         )
+    );
+}
+
+#[test]
+fn multiple_specializations_of_a_parameterized_module_merge_their_child_edges() {
+    let _serial = spawn_serial();
+    let dir = tempfile::tempdir().unwrap_or_else(|error| panic!("tempdir: {error}"));
+    let common = dir.path().join("common_leaf.sv");
+    let impl_a = dir.path().join("impl_a.sv");
+    let impl_b = dir.path().join("impl_b.sv");
+    let wrap = dir.path().join("wrap.sv");
+    let top = dir.path().join("top.sv");
+
+    fs::write(
+        &common,
+        "module common_leaf(input logic clk, output logic q); assign q = clk; endmodule\n",
+    )
+    .unwrap_or_else(|error| panic!("writing {}: {error}", common.display()));
+    fs::write(
+        &impl_a,
+        "module impl_a(input logic x, output logic y); assign y = x; endmodule\n",
+    )
+    .unwrap_or_else(|error| panic!("writing {}: {error}", impl_a.display()));
+    fs::write(
+        &impl_b,
+        "module impl_b(input logic x, output logic y); assign y = ~x; endmodule\n",
+    )
+    .unwrap_or_else(|error| panic!("writing {}: {error}", impl_b.display()));
+    fs::write(
+        &wrap,
+        "module wrap #(parameter bit MODE = 0)(input logic clk, input logic x, output logic y);\n\
+           logic c;\n\
+           common_leaf u_common(.clk(clk), .q(c));\n\
+           if (MODE == 0) begin : g_zero\n\
+             impl_a u_a(.x(x ^ c), .y(y));\n\
+           end else begin : g_one\n\
+             impl_b u_b(.x(x ^ c), .y(y));\n\
+           end\n\
+         endmodule\n",
+    )
+    .unwrap_or_else(|error| panic!("writing {}: {error}", wrap.display()));
+    fs::write(
+        &top,
+        "module top(input logic clk, input logic x, output logic y0, output logic y1);\n\
+           wrap #(.MODE(0)) u0(.clk(clk), .x(x), .y(y0));\n\
+           wrap #(.MODE(1)) u1(.clk(clk), .x(x), .y(y1));\n\
+         endmodule\n",
+    )
+    .unwrap_or_else(|error| panic!("writing {}: {error}", top.display()));
+
+    let files = vec![top, wrap, common, impl_a, impl_b];
+    let catalog = build_catalog(
+        &files,
+        &CatalogOptions {
+            slang_binary: Some(slang_binary()),
+            ..CatalogOptions::default()
+        },
+    );
+    assert!(
+        catalog.failure.is_none(),
+        "catalog failed: {:?}",
+        catalog.failure
+    );
+    assert!(
+        catalog.warning.is_none(),
+        "multiple specializations of one module must not warn as duplicates: {:?}",
+        catalog.warning
+    );
+    assert_eq!(
+        tops(&catalog.modules),
+        vec!["top"],
+        "every specialized child is instantiated under wrap"
+    );
+    let wrap_children: Vec<&str> = module(&catalog.modules, "wrap")
+        .children
+        .iter()
+        .map(|child| child.module.as_str())
+        .collect();
+    assert_eq!(
+        wrap_children,
+        vec!["common_leaf", "impl_a", "impl_b"],
+        "wrap must merge children across specializations while deduplicating shared sites"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_symlinked_compilation_unit_keeps_the_file_set_spelling() {
+    let _serial = spawn_serial();
+    let dir = tempfile::tempdir().unwrap_or_else(|error| panic!("tempdir: {error}"));
+    let store = dir.path().join("store");
+    let inc = dir.path().join("inc");
+    let rtl = dir.path().join("rtl");
+    fs::create_dir_all(&store)
+        .unwrap_or_else(|error| panic!("creating {}: {error}", store.display()));
+    fs::create_dir_all(&inc).unwrap_or_else(|error| panic!("creating {}: {error}", inc.display()));
+    fs::create_dir_all(&rtl).unwrap_or_else(|error| panic!("creating {}: {error}", rtl.display()));
+
+    let inc_header = inc.join("inc_leaf.svh");
+    fs::write(
+        &inc_header,
+        "module inc_leaf(input logic a, output logic b); assign b = a; endmodule\n",
+    )
+    .unwrap_or_else(|error| panic!("writing {}: {error}", inc_header.display()));
+    let real_wrapper = store.join("wrapper_real.sv");
+    fs::write(&real_wrapper, "`include \"inc_leaf.svh\"\n")
+        .unwrap_or_else(|error| panic!("writing {}: {error}", real_wrapper.display()));
+    let linked_wrapper = rtl.join("wrapper_alias.sv");
+    std::os::unix::fs::symlink(&real_wrapper, &linked_wrapper)
+        .unwrap_or_else(|error| panic!("symlinking {}: {error}", linked_wrapper.display()));
+    let top = rtl.join("top.sv");
+    fs::write(
+        &top,
+        "module top(input logic a, output logic b);\n  inc_leaf u_leaf(.a(a), .b(b));\nendmodule\n",
+    )
+    .unwrap_or_else(|error| panic!("writing {}: {error}", top.display()));
+
+    let files = vec![top, linked_wrapper.clone()];
+    let catalog = build_catalog(
+        &files,
+        &CatalogOptions {
+            slang_binary: Some(slang_binary()),
+            include_dirs: vec![inc],
+            ..CatalogOptions::default()
+        },
+    );
+    assert!(
+        catalog.failure.is_none(),
+        "catalog failed: {:?}",
+        catalog.failure
+    );
+    let leaf = module(&catalog.modules, "inc_leaf");
+    assert_eq!(
+        leaf.compilation_unit.as_deref(),
+        Some(linked_wrapper.as_path()),
+        "compilation_unit must keep the caller's .f path spelling for leaf symlinks"
     );
 }

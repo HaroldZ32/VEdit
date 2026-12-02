@@ -86,10 +86,23 @@ inline QString canonicalDirectoryVariant(const QString &path)
     return QDir::cleanPath(directory + QLatin1Char('/') + info.fileName());
 }
 
+inline QString canonicalLeafVariant(const QString &path)
+{
+    if (path.isEmpty()) {
+        return QString();
+    }
+    const QFileInfo info(path);
+    if (!info.isSymLink()) {
+        return QString();
+    }
+    const QString resolved = info.canonicalFilePath();
+    return resolved.isEmpty() ? QString() : QDir::cleanPath(resolved);
+}
+
 /// The golden project file set, pre-normalised for O(1) membership. `files` is
 /// the cleanPath spelling of every member; `canonicalFiles` holds the
-/// canonical-directory spelling of the SAME members (only where it differs), so
-/// a query spelled either way matches.
+/// canonical-directory (and leaf-symlink target) spelling of the SAME members
+/// (only where it differs), so a query spelled either way matches.
 struct GoldenFileSet {
     QSet<QString> files;
     QSet<QString> canonicalFiles;
@@ -102,37 +115,60 @@ struct GoldenFileSet {
 inline GoldenFileSet goldenFileSetFrom(const QStringList &files)
 {
     GoldenFileSet golden;
+    QHash<QString, QString> directoryCache;
     for (const QString &file : files) {
         if (file.isEmpty()) {
             continue;
         }
         const QString key = normalizeFileKey(file);
         golden.files.insert(key);
-        const QString canonical = canonicalDirectoryVariant(file);
-        if (!canonical.isEmpty() && canonical != key) {
-            golden.canonicalFiles.insert(canonical);
+        const QFileInfo info(file);
+        const QString parentDir = info.absolutePath();
+        auto cachedDir = directoryCache.constFind(parentDir);
+        if (cachedDir == directoryCache.cend()) {
+            cachedDir = directoryCache.insert(parentDir, QFileInfo(parentDir).canonicalFilePath());
+        }
+        if (!cachedDir->isEmpty()) {
+            const QString canonical =
+                QDir::cleanPath(*cachedDir + QLatin1Char('/') + info.fileName());
+            if (canonical != key) {
+                golden.canonicalFiles.insert(canonical);
+            }
+        }
+        if (info.isSymLink()) {
+            const QString leafTarget = info.canonicalFilePath();
+            if (!leafTarget.isEmpty()) {
+                const QString cleanTarget = QDir::cleanPath(leafTarget);
+                if (cleanTarget != key) {
+                    golden.canonicalFiles.insert(cleanTarget);
+                }
+            }
         }
     }
     return golden;
 }
 
 /// Is `path` a member of the golden set? Either spelling (as spelled, cleanPath,
-/// or canonical-directory) of either side matches.
+/// canonical-directory, or leaf-symlink target) of either side matches.
 inline bool isGoldenFile(const GoldenFileSet &golden, const QString &path)
 {
     if (path.isEmpty()) {
         return false;
     }
     const QString key = normalizeFileKey(path);
-    if (golden.files.contains(key)) {
+    if (golden.files.contains(key) || golden.canonicalFiles.contains(key)) {
         return true;
     }
     const QString canonical = canonicalDirectoryVariant(path);
-    if (canonical.isEmpty()) {
-        return false;
+    if (!canonical.isEmpty()
+        && (golden.files.contains(canonical) || golden.canonicalFiles.contains(canonical))) {
+        return true;
     }
-    return golden.files.contains(canonical) || golden.canonicalFiles.contains(key)
-        || golden.canonicalFiles.contains(canonical);
+    const QString leaf = canonicalLeafVariant(path);
+    if (!leaf.isEmpty() && (golden.files.contains(leaf) || golden.canonicalFiles.contains(leaf))) {
+        return true;
+    }
+    return false;
 }
 
 /// G1-c: the files whose EVERY module definition lost the catalog's duplicate
@@ -253,7 +289,21 @@ inline QStringList closureFilesFor(const QVariantMap &closure, const QString &pa
     if (direct != closure.cend()) {
         return direct->toStringList();
     }
-    return closure.value(canonicalDirectoryVariant(path)).toStringList();
+    const QString canonicalDir = canonicalDirectoryVariant(path);
+    if (!canonicalDir.isEmpty()) {
+        const auto byDir = closure.constFind(canonicalDir);
+        if (byDir != closure.cend()) {
+            return byDir->toStringList();
+        }
+    }
+    const QString canonicalLeaf = canonicalLeafVariant(path);
+    if (!canonicalLeaf.isEmpty()) {
+        const auto byLeaf = closure.constFind(canonicalLeaf);
+        if (byLeaf != closure.cend()) {
+            return byLeaf->toStringList();
+        }
+    }
+    return {};
 }
 
 /// AC-3.1 + G1-a: the realtime analysis file set of ONE document.

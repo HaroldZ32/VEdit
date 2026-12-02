@@ -127,8 +127,30 @@ QString absoluteSourcePath(const QString &file, const QString &root)
     return QDir::cleanPath(QDir(root).absoluteFilePath(file));
 }
 
+std::optional<ElaboratedModuleTree> toElaboratedTree(const VdElaboratedModuleTree &raw,
+                                                      const QString &root)
+{
+    if (raw.available == 0) {
+        return std::nullopt;
+    }
+    ElaboratedModuleTree tree;
+    tree.truncated = raw.truncated != 0;
+    tree.rows.reserve(static_cast<qsizetype>(raw.count));
+    for (size_t index = 0; index < raw.count; ++index) {
+        const VdElaboratedModule &row = raw.items[index];
+        if (row.parent > index) {
+            return std::nullopt;
+        }
+        ModuleInstance source = toInstance(row.source);
+        source.file = absoluteSourcePath(source.file, root);
+        tree.rows.append({static_cast<qsizetype>(row.parent), fromC(row.name),
+                          std::move(source), row.depth_limited != 0});
+    }
+    return tree;
+}
+
 ModuleCatalog toCatalog(const VdModuleCatalog &catalog, const VdStringList &units,
-                        const QString &root, int fileCount)
+                        const VdElaboratedModuleTree &tree, const QString &root, int fileCount)
 {
     ModuleCatalog snapshot;
     snapshot.projectRoot = root;
@@ -149,6 +171,7 @@ ModuleCatalog toCatalog(const VdModuleCatalog &catalog, const VdStringList &unit
     }
     snapshot.shadowedWarning = fromC(catalog.shadowed_warning);
     snapshot.fileSetSize = fileCount;
+    snapshot.elaborated = toElaboratedTree(tree, root);
     snapshot.valid = true;
     snapshot.modules.reserve(static_cast<int>(catalog.modules.count));
     for (size_t index = 0; index < catalog.modules.count; ++index) {
@@ -321,8 +344,8 @@ void CatalogClient::start(const QString &projectRoot)
         // fall through to the live expansion below, which runs with the SAME
         // authored inputs the panel has.
         if (ok && rootMatches && !state.filesStale && !state.files.isEmpty()) {
-            beginCatalog(state.files, state.includeDirs, state.defines, state.root,
-                         static_cast<int>(state.files.size()),
+            beginCatalog(state.files, state.includeDirs, state.defines, state.libFiles,
+                         state.libDirs, state.root, static_cast<int>(state.files.size()),
                          QStringLiteral("project model (%1)")
                              .arg(QFileInfo(store.path()).fileName()));
             return;
@@ -342,7 +365,8 @@ void CatalogClient::start(const QString &projectRoot)
 }
 
 void CatalogClient::startFromFileSet(const QString &root, const QStringList &files,
-                                     const QStringList &includeDirs, const QStringList &defines)
+                                     const QStringList &includeDirs, const QStringList &defines,
+                                     const QStringList &libFiles, const QStringList &libDirs)
 {
     resetJobs();
     projectRoot_ = root;
@@ -351,8 +375,8 @@ void CatalogClient::startFromFileSet(const QString &root, const QStringList &fil
              CatalogFailureKind::ToolError);
         return;
     }
-    beginCatalog(files, includeDirs, defines, root, static_cast<int>(files.size()),
-                 QStringLiteral("live project file set"));
+    beginCatalog(files, includeDirs, defines, libFiles, libDirs, root,
+                 static_cast<int>(files.size()), QStringLiteral("live project file set"));
 }
 
 void CatalogClient::beginProjectFallback()
@@ -423,7 +447,8 @@ void CatalogClient::beginProjectFallback()
 }
 
 void CatalogClient::beginCatalog(const QStringList &files, const QStringList &includeDirs,
-                                 const QStringList &defines, const QString &root, int fileCount,
+                                 const QStringList &defines, const QStringList &libFiles,
+                                 const QStringList &libDirs, const QString &root, int fileCount,
                                  const QString &source)
 {
 #if defined(VEDIT_MODULE_TREE_HAVE_FFI)
@@ -483,9 +508,15 @@ void CatalogClient::beginCatalog(const QStringList &files, const QStringList &in
     includeList.fill(includeDirs);
     BorrowedList defineList;
     defineList.fill(defines);
+    BorrowedList libFileList;
+    libFileList.fill(libFiles);
+    BorrowedList libDirList;
+    libDirList.fill(libDirs);
     VdStringList fileView = fileList.view();
     VdStringList includeView = includeList.view();
     VdStringList defineView = defineList.view();
+    VdStringList libFileView = libFileList.view();
+    VdStringList libDirView = libDirList.view();
 
     // The service spawns the tool with cwd = the project root, so a relative
     // override (VEDIT_SLANG=build/slang/out/slang) would not resolve.
@@ -515,7 +546,9 @@ void CatalogClient::beginCatalog(const QStringList &files, const QStringList &in
         std::fprintf(stderr, "module-catalog: run source='%s' files=%d kept=%d root='%s'\n",
                      qPrintable(source), fileCount, fileCount_, qPrintable(projectRoot_));
     }
-    job_ = vd_catalog_start(static_cast<VdService *>(service_), &fileView, &options);
+    job_ = vd_catalog_start_v2(static_cast<VdService *>(service_), &fileView, &options,
+                               libFiles.isEmpty() ? nullptr : &libFileView,
+                               libDirs.isEmpty() ? nullptr : &libDirView);
     catalogPhase_ = true;
     ticks_ = 0;
     if (job_ == 0) {
@@ -533,6 +566,8 @@ void CatalogClient::beginCatalog(const QStringList &files, const QStringList &in
     Q_UNUSED(files);
     Q_UNUSED(includeDirs);
     Q_UNUSED(defines);
+    Q_UNUSED(libFiles);
+    Q_UNUSED(libDirs);
     Q_UNUSED(root);
     Q_UNUSED(fileCount);
     Q_UNUSED(source);
@@ -576,15 +611,19 @@ void CatalogClient::poll()
         const QStringList files = toStringList(info.files);
         const QStringList includeDirs = toStringList(info.include_dirs);
         const QStringList defines = toStringList(info.defines);
+        const QStringList libFiles = toStringList(info.lib_files);
+        const QStringList libDirs = toStringList(info.lib_dirs);
         vd_project_info_free(&info);
         job_ = 0;
-        beginCatalog(files, includeDirs, defines, projectRoot_, static_cast<int>(files.size()),
+        beginCatalog(files, includeDirs, defines, libFiles, libDirs, projectRoot_,
+                     static_cast<int>(files.size()),
                      QStringLiteral("vd_project_expand_v2(%1)").arg(projectRoot_));
         return;
     }
     VdModuleCatalog raw{};
     VdStringList units{};
-    const int status = vd_catalog_poll_v2(static_cast<VdService *>(service_), job_, &raw, &units);
+    VdElaboratedModuleTree tree{};
+    const int status = vd_catalog_poll_v3(static_cast<VdService *>(service_), job_, &raw, &units, &tree);
     if (status == VD_STATUS_PENDING) {
         return;
     }
@@ -597,7 +636,8 @@ void CatalogClient::poll()
              catalogFailureKind(code));
         return;
     }
-    const ModuleCatalog catalog = toCatalog(raw, units, projectRoot_, fileCount_);
+    const ModuleCatalog catalog = toCatalog(raw, units, tree, projectRoot_, fileCount_);
+    vd_catalog_elaborated_tree_free(&tree);
     vd_catalog_compilation_units_free(&units);
     vd_module_catalog_free(&raw);
     job_ = 0;

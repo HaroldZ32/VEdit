@@ -561,6 +561,36 @@ QStringList ProjectModel::defines() const
     return state_.defines;
 }
 
+QStringList ProjectModel::libFiles() const
+{
+    return state_.libFiles;
+}
+
+QStringList ProjectModel::libDirs() const
+{
+    return state_.libDirs;
+}
+
+QStringList ProjectModel::displayLibFiles() const
+{
+    QStringList out;
+    out.reserve(state_.libFiles.size());
+    for (const QString &file : state_.libFiles) {
+        out.append(vedit::paths::displayPath(state_.root, file));
+    }
+    return out;
+}
+
+QStringList ProjectModel::displayLibDirs() const
+{
+    QStringList out;
+    out.reserve(state_.libDirs.size());
+    for (const QString &dir : state_.libDirs) {
+        out.append(vedit::paths::displayPath(state_.root, dir));
+    }
+    return out;
+}
+
 QStringList ProjectModel::projectIncludeDirs() const
 {
     return state_.projectIncludeDirs;
@@ -981,6 +1011,8 @@ void ProjectModel::startExpansion(bool force)
         state_.files.clear();
         state_.includeDirs.clear();
         state_.defines.clear();
+        state_.libFiles.clear();
+        state_.libDirs.clear();
         state_.diagnostics.clear();
         emit stateChanged();
         emit refreshFinished(true, QString());
@@ -1073,6 +1105,8 @@ void ProjectModel::adopt(const ExpansionPayload &payload)
     skipped_ = payload.skipped;
     state_.includeDirs = payload.includeDirs;
     state_.defines = payload.defines;
+    state_.libFiles = payload.libFiles;
+    state_.libDirs = payload.libDirs;
     state_.diagnostics = payload.diagnostics;
     state_.capturedAt = ProjectState::nowUtc();
     // G1-e (review): record WHICH authored inputs produced this file set. Saving

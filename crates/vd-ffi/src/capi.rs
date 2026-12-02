@@ -159,6 +159,14 @@ pub struct VdProjectInfo {
     /// several layers carry the same name. The two lists are parallel exactly
     /// like `files` / `relative_files`.
     pub referenced_variable_layers: VdStringList,
+    /// Library files (`-v` / `--libfile`) collected from the project's
+    /// filelists, absolute, deduplicated first-wins. Kept separate from primary
+    /// [`Self::files`] so tools load them with Verilog library-file semantics.
+    pub lib_files: VdStringList,
+    /// Library search directories (`-y` / `--libdir`) collected from the
+    /// project's filelists, absolute, deduplicated first-wins. Searched on
+    /// demand for unresolved module definitions.
+    pub lib_dirs: VdStringList,
 }
 
 /// One lint diagnostic.
@@ -794,6 +802,29 @@ pub struct VdModuleInstanceList {
     pub count: usize,
     /// Owned array of instances.
     pub items: *mut VdModuleInstance,
+}
+
+/// One exact module occurrence from the elaborated AST.
+#[repr(C)]
+pub struct VdElaboratedModule {
+    /// Parent row index plus one, or zero for a root definition.
+    pub parent: usize,
+    /// Local instance name, including generate and array scopes.
+    pub name: *mut c_char,
+    pub source: VdModuleInstance,
+    /// 1 if further children exceed the presentation depth limit.
+    pub depth_limited: u8,
+}
+
+/// Presentation-only result of `vd_catalog_poll_v3`.
+#[repr(C)]
+pub struct VdElaboratedModuleTree {
+    /// 0 if the exact tree is unavailable, independently of catalog validity.
+    pub available: u8,
+    pub truncated: u8,
+    pub count: usize,
+    /// Owned array in preorder. Release with `vd_catalog_elaborated_tree_free`.
+    pub items: *mut VdElaboratedModule,
 }
 
 /// One module definition with its ports and child instantiations.

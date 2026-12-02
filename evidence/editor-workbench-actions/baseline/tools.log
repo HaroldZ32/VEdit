@@ -1,0 +1,5 @@
+Verible language server SHA-256 checked: OK
+Slang language server SHA-256 checked: OK
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  build/slang/out/slang
+07bf6b456dae27815cc1d6f9952beb232a5d4b3242c5e11a417028b64e67b845  target/verible-pin/extract/verible-cached/bin/verible-verilog-ls
+134f4d0b495bb271bf701b109346ee0b28a348da4388cc408e0b85c191b66459  packaging/runtime/out/AppDir/bin/slang-server

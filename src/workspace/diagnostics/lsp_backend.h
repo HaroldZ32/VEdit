@@ -73,6 +73,10 @@ public:
     /// Explicit Project dock macros for the next imported slang session.
     virtual void setProjectDefineOverrides(const QStringList &) {}
 
+    /// Project library files (`-v`) and search directories (`-y`) kept separate
+    /// from primary compilation files.
+    virtual void setLibraryContext(const QStringList &, const QStringList &) {}
+
     /// Request a cooperative shutdown (idempotent, non-blocking).
     virtual void stop() = 0;
 

@@ -1,9 +1,10 @@
 //! A `.f` filelist preprocessor + parser covering the verible-relevant subset.
 //!
 //! Supported: one path per line, `//` and `#` comments, `+incdir+DIR` and
-//! `-IDIR` / `-I DIR`, `+define+NAME[=VALUE]` and `-DNAME[=VALUE]`, nested
-//! `-f FILE` (relative to the containing filelist, cycle- and depth-guarded)
-//! and variable references (ADDENDUM A-9):
+//! `-IDIR` / `-I DIR`, `+define+NAME[=VALUE]` and `-DNAME[=VALUE]`, library
+//! files (`-v FILE` / `-vFILE` / `--libfile`), library search directories
+//! (`-y DIR` / `-yDIR` / `--libdir`), nested `-f FILE` (relative to the
+//! containing filelist, cycle- and depth-guarded) and variable references (ADDENDUM A-9):
 //! `$VAR`, `${VAR}`, `$(VAR)`, `$$` as a literal `$`, and a leading `~` for the
 //! home directory. A `$` that starts none of those forms is a **literal `$`**
 //! (ADDENDUM A-17, the shell rule), so `out_dollar$.sv` and `out_tail.sv$` are
@@ -80,13 +81,7 @@ pub(crate) fn parse_with(
     }
     let mut parser = Parser::new(warnings, variables, missing, referenced, skipped);
     parser.visit(path, 0);
-    let (entries, include_dirs, defines) = parser.finish();
-    Some(Filelist {
-        path: path.to_path_buf(),
-        entries,
-        include_dirs,
-        defines,
-    })
+    Some(parser.into_filelist(path.to_path_buf()))
 }
 
 struct Parser<'a> {
@@ -96,6 +91,10 @@ struct Parser<'a> {
     include_seen: BTreeSet<PathBuf>,
     defines: Vec<Define>,
     define_seen: BTreeSet<Define>,
+    lib_files: Vec<PathBuf>,
+    lib_file_seen: BTreeSet<PathBuf>,
+    lib_dirs: Vec<PathBuf>,
+    lib_dir_seen: BTreeSet<PathBuf>,
     /// Active nesting stack: (canonical path, path as it was named).
     visiting: Vec<(PathBuf, PathBuf)>,
     variables: &'a Variables,
@@ -121,6 +120,10 @@ impl<'a> Parser<'a> {
             include_seen: BTreeSet::new(),
             defines: Vec::new(),
             define_seen: BTreeSet::new(),
+            lib_files: Vec::new(),
+            lib_file_seen: BTreeSet::new(),
+            lib_dirs: Vec::new(),
+            lib_dir_seen: BTreeSet::new(),
             visiting: Vec::new(),
             variables,
             missing,
@@ -130,8 +133,15 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn finish(self) -> (Vec<PathBuf>, Vec<PathBuf>, Vec<Define>) {
-        (self.entries, self.include_dirs, self.defines)
+    fn into_filelist(self, path: PathBuf) -> Filelist {
+        Filelist {
+            path,
+            entries: self.entries,
+            include_dirs: self.include_dirs,
+            defines: self.defines,
+            lib_files: self.lib_files,
+            lib_dirs: self.lib_dirs,
+        }
     }
 
     fn visit(&mut self, path: &Path, depth: u32) {
@@ -252,6 +262,10 @@ impl<'a> Parser<'a> {
                 }
                 FilelistArgument::Define(rest) => self.consume_define(rest, "-D", file, line),
                 FilelistArgument::IncludeDir(dir) => self.consume_incdir(base, dir, file, line),
+                FilelistArgument::LibFile(lib_file) => {
+                    self.consume_libfile(base, lib_file, file, line);
+                }
+                FilelistArgument::LibDir(dir) => self.consume_libdir(base, dir, file, line),
             }
             return;
         }
@@ -347,6 +361,56 @@ impl<'a> Parser<'a> {
         }
         if self.include_seen.insert(resolved.clone()) {
             self.include_dirs.push(resolved);
+        }
+    }
+
+    /// One library file (`-v` / `--libfile`), resolved against the filelist that
+    /// named it and deduplicated first-wins. Kept separate from primary entries
+    /// so tools load its definitions with Verilog library-file semantics (only
+    /// instantiated modules enter the design).
+    fn consume_libfile(&mut self, base: &Path, lib_file: &str, file: &Path, line: u32) {
+        let resolved = resolve(base, lib_file);
+        if !resolved.is_file() {
+            self.warnings.push(
+                Warning::new(
+                    WarningCode::FilelistMissing,
+                    format!(
+                        "library file `{lib_file}` does not exist (resolved to `{}`, or it is \
+                         not a file); the -v entry is kept so it works once the file appears",
+                        resolved.display()
+                    ),
+                )
+                .with_file(file)
+                .with_line(line),
+            );
+        }
+        if self.lib_file_seen.insert(resolved.clone()) {
+            self.lib_files.push(resolved);
+        }
+    }
+
+    /// One library search directory (`-y` / `--libdir`), resolved against the
+    /// filelist that named it and deduplicated first-wins. Searched on demand by
+    /// tools for unresolved module names, never eagerly added to primary entries.
+    fn consume_libdir(&mut self, base: &Path, dir: &str, file: &Path, line: u32) {
+        let resolved = resolve(base, dir);
+        if !resolved.is_dir() {
+            self.warnings.push(
+                Warning::new(
+                    WarningCode::FilelistMissing,
+                    format!(
+                        "library directory `{dir}` does not exist (resolved to `{}`, or it is \
+                         not a directory); the -y entry is kept so it works once the directory \
+                         appears",
+                        resolved.display()
+                    ),
+                )
+                .with_file(file)
+                .with_line(line),
+            );
+        }
+        if self.lib_dir_seen.insert(resolved.clone()) {
+            self.lib_dirs.push(resolved);
         }
     }
 
@@ -586,15 +650,27 @@ enum FilelistArgument<'a> {
     Define(&'a str),
     /// `-IDIR` / `-I DIR`: one include directory.
     IncludeDir(&'a str),
+    /// `-v FILE` / `-vFILE` / `--libfile FILE`: one library file.
+    LibFile(&'a str),
+    /// `-y DIR` / `-yDIR` / `--libdir DIR`: one library search directory.
+    LibDir(&'a str),
 }
 
-/// Classify a `-f`/`-F`/`-D`/`-I` line and return the argument it carries.
+/// Strip matching outer quotes (`"..."`) around a path argument when present.
+fn strip_optional_quotes(text: &str) -> &str {
+    text.strip_prefix('"')
+        .and_then(|rest| rest.strip_suffix('"'))
+        .filter(|inner| !inner.is_empty())
+        .unwrap_or(text)
+}
+
+/// Classify a `-f`/`-F`/`-D`/`-I`/`-v`/`-y` line and return the argument it carries.
 ///
 /// `-f` requires whitespace after the flag (`-ffoo` stays an unknown token),
-/// while the VCS-style `-D`/`-I` forms accept the argument attached or separated
-/// by whitespace (`-I` also tolerates a trailing slash, which path
-/// normalization removes). An empty argument is not classified, so a bare
-/// `-D`/`-I` still reaches the unknown-token diagnostic.
+/// while the VCS/slang-style `-D`/`-I`/`-v`/`-y` forms accept the argument
+/// attached or separated by whitespace (`--libfile` / `--libdir` accept `=` or
+/// whitespace). An empty argument is not classified, so a bare `-D`/`-I`/`-v`/`-y`
+/// still reaches the unknown-token diagnostic.
 fn filelist_argument(line: &str) -> Option<FilelistArgument<'_>> {
     if let Some(rest) = line.strip_prefix("-f").or_else(|| line.strip_prefix("-F")) {
         let trimmed = rest.trim_start();
@@ -602,7 +678,7 @@ fn filelist_argument(line: &str) -> Option<FilelistArgument<'_>> {
             // No whitespace after the flag: `-ffoo` is not a form we understand.
             return None;
         }
-        let argument = trimmed.trim();
+        let argument = strip_optional_quotes(trimmed.trim());
         return (!argument.is_empty()).then_some(FilelistArgument::Nested(argument));
     }
     if let Some(rest) = line.strip_prefix("-D") {
@@ -610,8 +686,36 @@ fn filelist_argument(line: &str) -> Option<FilelistArgument<'_>> {
         return (!argument.is_empty()).then_some(FilelistArgument::Define(argument));
     }
     if let Some(rest) = line.strip_prefix("-I") {
-        let argument = rest.trim();
+        let argument = strip_optional_quotes(rest.trim());
         return (!argument.is_empty()).then_some(FilelistArgument::IncludeDir(argument));
+    }
+    if let Some(rest) = line.strip_prefix("--libfile") {
+        let argument = rest
+            .strip_prefix('=')
+            .or_else(|| {
+                let trimmed = rest.trim_start();
+                (trimmed.len() < rest.len()).then_some(trimmed)
+            })
+            .map(|value| strip_optional_quotes(value.trim()))?;
+        return (!argument.is_empty()).then_some(FilelistArgument::LibFile(argument));
+    }
+    if let Some(rest) = line.strip_prefix("--libdir") {
+        let argument = rest
+            .strip_prefix('=')
+            .or_else(|| {
+                let trimmed = rest.trim_start();
+                (trimmed.len() < rest.len()).then_some(trimmed)
+            })
+            .map(|value| strip_optional_quotes(value.trim()))?;
+        return (!argument.is_empty()).then_some(FilelistArgument::LibDir(argument));
+    }
+    if let Some(rest) = line.strip_prefix("-v") {
+        let argument = strip_optional_quotes(rest.trim());
+        return (!argument.is_empty()).then_some(FilelistArgument::LibFile(argument));
+    }
+    if let Some(rest) = line.strip_prefix("-y") {
+        let argument = strip_optional_quotes(rest.trim());
+        return (!argument.is_empty()).then_some(FilelistArgument::LibDir(argument));
     }
     None
 }
@@ -798,39 +902,54 @@ mod tests {
 
     /// The classifier is not a catch-all: a flag we cannot use is still reported
     /// with its `file:line` and counted as skipped, and a malformed `-D` is
-    /// reported instead of being silently accepted.
+    /// reported instead of being silently accepted. `-y` is now a first-class
+    /// library directory (reporting `filelist.missing` when absent rather than
+    /// `filelist.unknown_token`), while bare `-v`/`-y`/`-D` and `-P` remain
+    /// unknown tokens.
     #[test]
     fn an_unclassifiable_token_is_still_reported() -> Result<(), Box<dyn std::error::Error>> {
         let temp = tempfile::tempdir()?;
         let root = temp.path();
         write(
             &root.join("top.f"),
-            "-P WIDTH=8\n-y rtl/lib\n-D\n-D9BAD=1\n",
+            "-P WIDTH=8\n-y rtl/lib\n-D\n-D9BAD=1\n-v\n-y\n",
         )?;
         let vars = variables(&[], &[]);
         let (filelist, warnings, missing, skipped) = parse_expanding(&root.join("top.f"), &vars);
         let filelist = require(filelist)?;
         assert!(filelist.defines.is_empty(), "{:?}", filelist.defines);
         assert!(filelist.include_dirs.is_empty());
+        assert!(filelist.lib_files.is_empty());
+        assert_eq!(filelist.lib_dirs, vec![root.join("rtl/lib")]);
         assert!(missing.is_empty());
         assert_eq!(
-            skipped, 4,
+            skipped, 5,
             "every unusable line must be counted: {warnings:?}"
         );
         let unknown: Vec<_> = warnings
             .iter()
             .filter(|warning| warning.code == WarningCode::FilelistUnknownToken)
             .collect();
-        assert_eq!(unknown.len(), 3, "{warnings:?}");
+        assert_eq!(unknown.len(), 4, "{warnings:?}");
         assert!(unknown
             .iter()
             .any(|warning| warning.line == Some(1) && warning.message.contains("-P")));
         assert!(unknown
             .iter()
-            .any(|warning| warning.line == Some(2) && warning.message.contains("-y")));
+            .any(|warning| warning.line == Some(3) && warning.message.contains("-D")));
         assert!(unknown
             .iter()
-            .any(|warning| warning.line == Some(3) && warning.message.contains("-D")));
+            .any(|warning| warning.line == Some(5) && warning.message.contains("-v")));
+        assert!(unknown
+            .iter()
+            .any(|warning| warning.line == Some(6) && warning.message.contains("-y")));
+        let missing_dir: Vec<_> = warnings
+            .iter()
+            .filter(|warning| warning.code == WarningCode::FilelistMissing)
+            .collect();
+        assert_eq!(missing_dir.len(), 1, "{warnings:?}");
+        assert_eq!(missing_dir[0].line, Some(2));
+        assert!(missing_dir[0].message.contains("rtl/lib"));
         let invalid: Vec<_> = warnings
             .iter()
             .filter(|warning| warning.code == WarningCode::FilelistDefineInvalid)
@@ -1276,6 +1395,80 @@ mod tests {
             2,
             "{warnings:?}"
         );
+        Ok(())
+    }
+
+    #[test]
+    fn parses_library_files_and_directories_separately_from_primary_entries(
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let temp = tempfile::tempdir()?;
+        let root = temp.path();
+        write(&root.join("rtl/top.sv"), "module top; endmodule\n")?;
+        write(&root.join("lib/cells.v"), "module cell_a; endmodule\n")?;
+        write(&root.join("lib/more.sv"), "module cell_b; endmodule\n")?;
+        write(
+            &root.join("nested/sub_lib.v"),
+            "module sub_cell; endmodule\n",
+        )?;
+        std::fs::create_dir_all(root.join("ydir_a"))?;
+        std::fs::create_dir_all(root.join("ydir_b"))?;
+        std::fs::create_dir_all(root.join("nested/ydir_nested"))?;
+        write(&root.join("nested/sub.f"), "-v sub_lib.v\n-y ydir_nested\n")?;
+        write(
+            &root.join("top.f"),
+            "rtl/top.sv\n\
+             -v lib/cells.v\n\
+             -vlib/more.sv\n\
+             --libfile=lib/cells.v\n\
+             -y ydir_a\n\
+             -yydir_b\n\
+             --libdir ydir_a\n\
+             -v $LIB_ROOT/cells.v\n\
+             -y ${LIB_ROOT}/../ydir_b\n\
+             -v missing_lib.v\n\
+             -y missing_ydir\n\
+             -f nested/sub.f\n",
+        )?;
+        let lib_root = root.join("lib").display().to_string();
+        let vars = variables(&[("LIB_ROOT", lib_root.as_str())], &[]);
+        let (filelist, warnings, missing, skipped) = parse_expanding(&root.join("top.f"), &vars);
+        let filelist = require(filelist)?;
+        assert!(missing.is_empty(), "{missing:?}");
+        assert_eq!(skipped, 0, "{warnings:?}");
+        assert_eq!(
+            filelist.entries,
+            vec![root.join("rtl/top.sv")],
+            "-v and -y must stay out of primary source entries"
+        );
+        assert_eq!(
+            filelist.lib_files,
+            vec![
+                root.join("lib/cells.v"),
+                root.join("lib/more.sv"),
+                root.join("missing_lib.v"),
+                root.join("nested/sub_lib.v"),
+            ]
+        );
+        assert_eq!(
+            filelist.lib_dirs,
+            vec![
+                root.join("ydir_a"),
+                root.join("ydir_b"),
+                root.join("missing_ydir"),
+                root.join("nested/ydir_nested"),
+            ]
+        );
+        let missing_warnings: Vec<_> = warnings
+            .iter()
+            .filter(|warning| warning.code == WarningCode::FilelistMissing)
+            .collect();
+        assert_eq!(missing_warnings.len(), 2, "{warnings:?}");
+        assert!(missing_warnings
+            .iter()
+            .any(|w| w.line == Some(10) && w.message.contains("missing_lib.v")));
+        assert!(missing_warnings
+            .iter()
+            .any(|w| w.line == Some(11) && w.message.contains("missing_ydir")));
         Ok(())
     }
 }

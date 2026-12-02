@@ -1,0 +1,92 @@
+glibc 2.17
+7.0.0-43-generic
+AppRun: locale 'C.UTF-8' (ANSI_X3.4-1968) -> 'C.UTF-8' (bundled UTF-8 fallback)
+QThreadStorage: entry 1 destroyed before end of thread 0x555574c83a70
+QThreadStorage: entry 0 destroyed before end of thread 0x555574c83a70
+AppRun: locale 'C.UTF-8' (ANSI_X3.4-1968) -> 'C.UTF-8' (bundled UTF-8 fallback)
+QThreadStorage: entry 1 destroyed before end of thread 0x55555c12ca70
+QThreadStorage: entry 0 destroyed before end of thread 0x55555c12ca70
+vedit-app 0.6.0
+AppRun: locale 'C.UTF-8' (ANSI_X3.4-1968) -> 'C.UTF-8' (bundled UTF-8 fallback)
+FFI-ABI fixture=/source/crates/vd-ffi/tests/fixtures/project
+CHECK ffi.service.create PASS
+CHECK ffi.abi-version PASS
+CHECK ffi.project.start.returns-job PASS
+CHECK ffi.project.start.non-blocking PASS
+FFI-TIMING project-start-ms=1
+CHECK ffi.project.ready PASS
+CHECK ffi.project.file-count PASS actual=3 files=[/source/crates/vd-ffi/tests/fixtures/project/rtl/rtl_a.sv,/source/crates/vd-ffi/tests/fixtures/project/rtl/rtl_b.sv,/source/crates/vd-ffi/tests/fixtures/project/rtl/rtl_c.sv] (C ABI fixture expects 3)
+CHECK ffi.project.file-order PASS actual=[rtl_a.sv,rtl_b.sv,rtl_c.sv]
+CHECK ffi.project.include-dir PASS actual=[/source/crates/vd-ffi/tests/fixtures/project/rtl/inc]
+CHECK ffi.project.defines PASS actual=[WIDTH=8,SIM]
+CHECK ffi.project.unknown-job-rejected PASS
+CHECK ffi.fim.start PASS
+CHECK ffi.fim.disabled-by-default PASS
+CHECK ffi.vcs.start PASS
+CHECK ffi.vcs.backend-detected PASS
+CHECK ffi.settings.temp-dir PASS
+CHECK ffi.settings.save.start PASS
+CHECK ffi.settings.save.ready PASS
+CHECK ffi.settings.load.start PASS
+CHECK ffi.settings.load.ready PASS
+CHECK ffi.settings.round-trip PASS
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+slang version 12.1.0+0
+slang-server version 0.3.1+
+Verible Verilog Language Server built at v0.0-4298-g085eef05
+commandline: /app/bin/verible-verilog-ls --version 
+Version	v0.0-4298-g085eef05
+Commit-Timestamp	2026-10-29T12:47:31Z
+Built	2026-10-29T12:52:33Z
+diff (GNU diffutils) 3.3
+Copyright (C) 2013 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>.
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+
+Written by Paul Eggert, Mike Haertel, David Hayes,
+Richard Stallman, and Len Tower.
+vhdl_ls 0.88.0
+GHDL 6.0.0 (6.0.0.r0.ge589c698c) [Dunoon edition]
+ Compiled with GNAT Version: 13.3.0
+ static elaboration, mcode JIT code generator
+Written by Tristan Gingold.
+
+Copyright (C) 2003 - 2026 Tristan Gingold.
+GHDL is free software, covered by the GNU General Public License.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+VHDL Style Guide (VSG) version: 3.36.0
+Scala CLI version: 1.18.0
+Scala version (default): 3.9.0
+openjdk version "21.0.13" 2026-10-20 LTS
+OpenJDK Runtime Environment Temurin-21.0.13+9 (build 21.0.13+9-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13+9 (build 21.0.13+9-LTS, mixed mode, sharing)
+SCALA-EXAMPLE name=spinalhdl appdir=/app home=/app/usr/lib/scala/prewarm-homes/spinalhdl work=/tmp/.cache/vedit/scala-examples/spinalhdl
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/.cache/vedit/scala-examples/spinalhdl/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to spinalhdl-counter (in build file:/tmp/.cache/vedit/scala-examples/spinalhdl/)
+[info] compiling 1 Scala source to /tmp/.cache/vedit/scala-examples/spinalhdl/target/scala-2.13/classes ...
+[warn] 1 deprecation (since 2.13.3); re-run with -deprecation for details
+[warn] one warning found
+[info] done compiling
+[info] running CounterMain 
+[Runtime] SpinalHDL v1.15.1    git head : 29acb00d94a438b959655fc7db981ac734c2d27c
+[Runtime] JVM max memory : 1024.0MiB
+[Runtime] Current date : 2026.12.02 09:46:00
+[Progress] at 0.000 : Elaborate components
+[Progress] at 0.191 : Checks and transforms
+[Progress] at 0.234 : Generate Verilog to rtl
+[Done] at 0.275
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+[success] Total time: 4 s, completed Dec 2, 2026, 9:46:00 AM
+SCALA-EXAMPLE name=chisel appdir=/app home=/app/usr/lib/scala/prewarm-homes/chisel work=/tmp/.cache/vedit/scala-examples/chisel
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/.cache/vedit/scala-examples/chisel/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to chisel-counter (in build file:/tmp/.cache/vedit/scala-examples/chisel/)
+[info] compiling 1 Scala source to /tmp/.cache/vedit/scala-examples/chisel/target/scala-2.13/classes ...
+[info] done compiling
+[info] running CounterMain 
+CHISEL-OK width=8 rtl=rtl/Counter.sv
+[success] Total time: 4 s, completed Dec 2, 2026, 9:46:11 AM

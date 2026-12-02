@@ -1,0 +1,68 @@
+=== 1. Rust format & clippy gates ===
+$ cargo fmt --all -- --check
+(exit 0)
+
+$ cargo clippy --offline -p vd-deeplint -p vd-lsp -p vd-ffi --all-targets -- -D warnings
+    Checking vd-deeplint v0.5.2 (/vedit-build/crates/vd-deeplint)
+    Checking vd-fim v0.5.2 (/vedit-build/crates/vd-fim)
+    Checking vd-lsp v0.5.2 (/vedit-build/crates/vd-lsp)
+    Checking vd-ffi v0.5.2 (/vedit-build/crates/vd-ffi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s)
+(exit 0)
+
+=== 2. Rust catalog & service unit tests ===
+$ cargo test --offline -p vd-deeplint --test catalog
+running 48 tests
+test a_symlinked_compilation_unit_keeps_the_file_set_spelling ... ok
+test multiple_specializations_of_a_parameterized_module_merge_their_child_edges ... ok
+test the_real_slang_binary_matches_the_hand_written_catalog ... ok
+test the_real_slang_binary_resolves_a_duplicate_module_deterministically ... ok
+test result: ok. 45 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 1.55s
+
+$ cargo test --offline -p vd-deeplint -p vd-lsp -p vd-ffi --lib
+vd_deeplint: test result: ok. 124 passed; 0 failed
+vd_ffi:      test result: ok. 88 passed; 0 failed
+vd_lsp:      test result: ok. 41 passed; 0 failed
+
+=== 3. Pinned Rust staticlib + Qt6/KF6 C++ container build ===
+$ docker run --rm ... vedit-build:local cargo build --locked --offline -p vd-ffi --release
+Finished `release` profile [optimized] target(s) in 22.20s
+
+$ docker run --rm ... vedit-qt6-build:local bash scripts/build-qt-in-container.sh --no-tests
+[557/557] Built all targets (-Wall -Wextra -Wpedantic -Werror)
+exported vd_* C ABI symbols count: 141
+
+=== 4. CTest diagnostics & module-tree verification suites (vedit-qt6-build:local) ===
+$ ctest --test-dir /vedit-build/target/qt6-build --output-on-failure -R "diagnostics|realtime|module-closure|module-tree|filelist-authority|slang-build-context|toolchain|verdict-retention"
+ 1/18 Test #62: vedit-module-tree-selftest .............   Passed    0.65 sec
+ 2/18 Test #63: vedit-module-tree-catalog-test .........   Passed    3.99 sec
+ 3/18 Test #64: vedit-module-tree-lane-b-test ..........   Passed    5.01 sec
+ 4/18 Test #67: vedit-workspace-diagnostics-selftest ...   Passed    4.49 sec
+ 5/18 Test #70: vedit-verdict-retention-selftest .......   Passed    0.01 sec
+ 6/18 Test #71: vedit-toolchain-missing-selftest .......   Passed    0.01 sec
+ 7/18 Test #72: vedit-diagnostics-ffi-selftest .........   Passed    0.28 sec
+ 8/18 Test #73: vedit-diagnostics-product-seam .........   Passed   10.27 sec
+ 9/18 Test #78: vedit-realtime-depth-switch-e2e ........   Passed    6.06 sec
+10/18 Test #79: vedit-slang-build-context-e2e ..........   Passed    0.01 sec
+11/18 Test #86: vedit-toolchain-ux-selftest ............   Passed    0.14 sec
+12/18 Test #88: vedit-module-closure-e2e ...............   Passed   10.86 sec
+13/18 Test #89: vedit-realtime-context-e2e .............   Passed   23.93 sec
+14/18 Test #90: vedit-filelist-authority-e2e ...........   Passed    4.84 sec
+15/18 Test #91: vedit-filelist-authority-verible-e2e ...   Passed    2.14 sec
+16/18 Test #92: vedit-filelist-authority-config-e2e ....   Passed    4.56 sec
+17/18 Test #93: vedit-filelist-authority-include-e2e ...   Passed    3.46 sec
+18/18 Test #94: vedit-filelist-authority-wrapper-e2e ...   Passed    3.01 sec
+100% tests passed, 0 tests failed out of 18
+
+=== 5. Observed selftest & E2E probe lines ===
+CHECK PASS g1a.leaf-symlink-fixture
+CHECK PASS g1a.leaf-symlink-target-is-a-member
+CHECK PASS g1a.leaf-symlink-closure-kept
+CHECK PASS g1a.leaf-symlink-alias-is-a-member
+CHECK PASS g1a.leaf-symlink-closure-lookup
+CHECK PASS reparse.slang-lsp-initial-analyze
+CHECK PASS reparse.slang-lsp-skips-single-file-cli-lint  linted=0 requested=0
+CHECK PASS reparse.slang-lsp-reaches-ready  2
+VE-DIAGNOSTICS-SELFTEST checks=204 failures=0
+DIRTY-SYNTAX-KEPT-CHILD pass=1 inputs=[.../project/rtl/original.sv,.../project/rtl/top.sv] rows=[expected ')'|implicit net 'broken_mid_edit' created|'original' is a module definition but is used as a value|unknown module 'u_child'|unknown module 'genuinely_missing'|use of undeclared identifier 'only_undefined_width'|implicit net 'broken_mid_edit' is unused elsewhere]
+IFDEF-PORTS-CHILD pass=1 inputs=[.../project/lib/alternate.sv,.../project/rtl/top.sv] rows=[unknown module 'genuinely_missing'|use of undeclared identifier 'only_undefined_width']

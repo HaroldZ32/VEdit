@@ -1,0 +1,23 @@
+Candidate 00a7304cb6c0910ff976d2ba3b1bb95f70812119
+26/104 Testing: vedit-editor-area-selftest
+SKIP directional.keyboard-focus: run with QT_QPA_PLATFORM=xcb under Xvfb
+29/104 Testing: vedit-app-disabled-look-selftest
+SKIP disabled.pixels.style.Breeze not offered by this image; the bounded child measures it where Qt exposes it (user-style unmeasured here)
+29/104 Testing: vedit-app-disabled-look-selftest
+SKIP disabled.pixels.style.Oxygen not offered by this image; the bounded child measures it where Qt exposes it (user-style unmeasured here)
+41/104 Testing: vedit-edit-core-selftest
+SKIP editcore.boundary.zero-calls no C ABI hooks in this build
+60/104 Testing: vedit-workspace-search-selftest
+CHECK empty.unreadable-root SKIP (running as root: chmod 000 does not deny access)
+60/104 Testing: vedit-workspace-search-selftest
+CHECK entries.unreadable SKIP (running as root: chmod 000 does not deny access)
+66/104 Testing: vedit-module-tree-catalog-test
+SKIP screenshot — no screenshot path was requested
+80/104 Testing: vedit-project-lint-e2e
+SKIP product.explicit-pass  the project file set never arrived
+81/104 Testing: vedit-realtime-depth-switch-e2e
+CHECK switch.real-catalog-closure SKIP (this lane installs only diagnostics, so it has no module-tree holder and cannot produce a catalog closure; the REAL path is asserted by vedit-module-closure-e2e (project + module-tree lanes, real slang) and the synthetic rule by vedit-module-tree-selftest (checkModuleClosure))
+83/104 Testing: vedit-b3-wiring-e2e
+SKIP product.explicit-pass  the project file set never arrived
+91/104 Testing: vedit-module-closure-e2e
+CHECK g1d.build-context-file SKIP (the generated slang build file is owned by the Rust session worker (no handle here); content locked by crates/vd-ffi/tests/build_context_no_filelist.rs)

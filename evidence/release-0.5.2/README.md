@@ -1,5 +1,9 @@
 # VEdit 0.5.2 release evidence
 
+## Published release
+
+VEdit 0.5.2 was published from `80e268caa8054aa04c1c242225f338ab30d8c8f6`. All seven tag workflow jobs passed. An independent download of the three public packages and `SHA256SUMS` matched the byte counts and SHA-256 digests from the tag build. [Public download verification](publication.md) · [Successful release PR](pr-success.md) · [Local package checks](local-qa/README.md) · [Local 101-test Qt run with both language servers](diagnostics-backend.md)
+
 ## Candidate baseline
 
 On 2026-12-01 (Asia/Shanghai), `release/0.5.2` started at `80736929a7666a474d72de8263d502705f1af438`. The worktree was clean before release preparation. The previous release, `v0.5.1`, resolves locally to `21e3503621bbd417c77b3a9dcfdbbfbd6d0f12ed`. The [public release page](https://github.com/HaroldZ32/VEdit/releases/tag/v0.5.1) is documented in the [0.5.1 publication record](../release-0.5.1/publication.md).

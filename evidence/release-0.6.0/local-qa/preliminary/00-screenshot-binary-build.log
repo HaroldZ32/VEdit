@@ -1,0 +1,337 @@
+-- The C compiler identification is GNU 15.2.0
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- VEdit version matrix (scripts/versions-qt.env):
+--   distro:            Ubuntu 26.04.1 LTS build image, glibc 2.43-2ubuntu2.4 (min kernel 3.2.0)
+--   Qt6:               6.10.2 (floor 6.5)
+--   KF6:               6.24.0 (floor 6.5, upstream needs Qt >= 6.8.0)
+--   KTextEditor:       6.24.0
+--   KSyntaxHighlighting: 6.24.0
+--   tree-sitter:       0.25.9
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Found OpenGL: /usr/lib/x86_64-linux-gnu/libOpenGL.so
+-- Found WrapOpenGL: TRUE
+-- Found WrapVulkanHeaders: /usr/include
+-- Could NOT find Cups (missing: CUPS_LIBRARIES CUPS_INCLUDE_DIR) 
+-- Found X11: /usr/include
+-- Looking for XOpenDisplay in /usr/lib/x86_64-linux-gnu/libX11.so
+-- Looking for XOpenDisplay in /usr/lib/x86_64-linux-gnu/libX11.so - found
+-- Looking for gethostbyname
+-- Looking for gethostbyname - found
+-- Looking for connect
+-- Looking for connect - found
+-- Looking for remove
+-- Looking for remove - found
+-- Looking for shmat
+-- Looking for shmat - found
+-- Found PkgConfig: /usr/bin/pkg-config (found version "2.5.1")
+-- Checking for module 'tree-sitter=0.25.9'
+--   Found tree-sitter, version 0.25.9
+--   tree-sitter:       0.25.9 at /usr/lib/x86_64-linux-gnu
+-- VEdit: Rust service layer vd-ffi -> /vedit-build/target/release/libvd_ffi.a
+-- VEdit: Rust C header           -> /vedit-build/crates/vd-ffi/include/vd_ffi.h
+-- VEdit: Qt/ABI compile-only guard enabled (in-tree header: /vedit-build/crates/vd-ffi/include/vd_ffi.h)
+-- VEdit: building lane directory src/syntax/provider
+-- VEdit: building lane directory src/syntax/kde
+-- syn-grammars: compiled grammar id='verilog' verilog=1 systemverilog=1
+-- VEdit: building lane directory src/syntax/grammars
+-- terminal: pty child receives the imported environment (vd_ffi)
+-- VEdit: building lane directory src/terminal
+-- VEdit: building lane directory src/syntax/overlay
+-- VEdit: vendored Qt standard-dialog translation wired: /vedit-build/src/app/../../translations/qtbase_zh_CN.qm
+-- VEdit: translations compiled -> /vedit-build/target/qt6-build/src/app/translations/vedit_zh_CN.qm;/vedit-build/target/qt6-build/src/app/translations/qtbase_zh_CN.qm
+-- VEdit edit-core: breadcrumb lane wired into the live editor (T94; T29 dropped the folding lib)
+-- VEdit FIM: Rust service layer linked (the Qt side never sends HTTP)
+-- VEdit edit-core: FIM inline-completion lane wired into the live editor (T104)
+-- VEdit edit-core: src/app EditorProvider seam found -> provider adapter built
+-- VEdit edit-core: find/replace bar selftest enabled (T13)
+-- VEdit edit-core: multi-cursor/editing selftest enabled (T14)
+-- VEdit edit-core: signatureHelp selftest enabled (T16)
+-- VEdit edit-core: undo/view-lifetime regression enabled (RM-5a)
+-- VEdit edit-core: status-listener lifetime probe enabled (batch-20261113 T3)
+-- VEdit: edit-core lane wired (vedit_editor_core); KTextEditor is the product editor
+-- VEdit: vedit-app links the Rust service layer (vd-ffi); ABI selftest registered
+-- VEdit: workspace lane 'jump' included
+-- VEdit file tree: Qt 6.10.2 (standalone=OFF)
+-- VEdit file tree: vedit_app_shell present -> installFileTree() is active
+-- VEdit: workspace lane 'filetree' included
+-- VEdit palette: edit-core provider assertions enabled in the integration selftest
+-- VEdit: workspace lane 'palette' included
+-- VEdit: workspace lane 'search' included
+-- VEdit project panel: Qt 6.10.2 (standalone=OFF)
+-- VEdit: workspace lane 'project' included
+-- VEdit: workspace lane 'module_tree' included
+-- VEdit: diagnostics lane links the Rust service layer (vd-ffi)
+-- VEdit: workspace lane 'diagnostics' included
+-- workspace-vcs: linking the vd-ffi VCS ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'vcs' included
+-- workspace-settings: linking the vd-ffi settings ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'settings' included
+-- VEdit: workspace lane 'rename' included
+-- VEdit: workspace lane 'vhdl' included
+-- workspace-scala: linking the Rust service layer (vd_ffi)
+-- VEdit: workspace lane 'scala' included
+-- VEdit: workspace lane 'signal_trace' included
+-- VEdit: workspace lane 'jump' wired (vedit_workspace_jump)
+-- VEdit: workspace lane 'filetree' wired (vedit_file_tree)
+-- VEdit: workspace lane 'palette' wired (vedit_workspace_palette)
+-- VEdit: workspace lane 'search' wired (vedit_workspace_search)
+-- VEdit: workspace lane 'project' wired (vedit_workspace_project)
+-- VEdit: workspace lane 'module_tree' wired (vedit_workspace_module_tree)
+-- VEdit: workspace lane 'diagnostics' wired (vedit_workspace_diagnostics)
+-- VEdit: workspace lane 'vcs' wired (vedit_workspace_vcs)
+-- VEdit: workspace lane 'settings' wired (vedit_workspace_settings)
+-- VEdit: workspace lane 'rename' wired (vedit_workspace_rename)
+-- VEdit: workspace lane 'vhdl' wired (vedit_workspace_vhdl)
+-- VEdit: workspace lane 'scala' wired (vedit_workspace_scala)
+-- VEdit: workspace lane 'signal_trace' wired (vedit_workspace_signal_trace)
+-- VEdit: workspace integration enabled (src/workspace/integration.cpp)
+-- VEdit: editor pane mounts the breadcrumb lane's clickable Bar (T20/A-3)
+-- VEdit: split-pane activation test enabled (two panes, real KTextEditor)
+-- VEdit: shortcut key-path regression enabled (RM-5b)
+-- VEdit: disabled-look selftest covers the file-status dot (RM-7b/M2)
+-- VEdit: building src/app (application shell)
+-- syn-provider: baked grammar id='verilog' for /vedit-build/src/syntax/provider (owner: src/syntax/grammars)
+-- syn-product: vedit-app links the syntax stack (provider+kde+grammars, tree-sitter, KTextEditor, KSyntaxHighlighting) and its startup hook is asserted by ctest
+-- Configuring done (1.7s)
+-- Generating done (0.5s)
+-- Build files have been written to: /vedit-build/target/qt6-build
+[1/213] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/disabled_provider.cpp.o
+[2/213] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/grammar_binding.cpp.o
+[3/213] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/syntax_provider.cpp.o
+[4/213] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/syntax_service.cpp.o
+[5/213] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/owner_arbiter.cpp.o
+[6/213] Building C object src/syntax/grammars/CMakeFiles/vedit_tree_sitter_verilog.dir/__/__/__/third_party/tree-sitter/verilog/src/parser.c.o
+[7/213] Automatic MOC for target vedit_workspace_jump
+[8/213] Linking C static library src/syntax/grammars/libvedit_tree_sitter_verilog.a
+[9/213] Building CXX object src/syntax/grammars/CMakeFiles/vedit_syntax_grammars.dir/bindings.cpp.o
+[10/213] Building CXX object src/app/editor-lane/breadcrumb-lane/jump-lane/CMakeFiles/vedit_workspace_jump.dir/vedit_workspace_jump_autogen/mocs_compilation.cpp.o
+[11/213] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/tree_sitter_provider.cpp.o
+[12/213] Linking CXX static library src/syntax/provider/libvedit_syntax_provider.a
+[13/213] Building CXX object src/app/editor-lane/breadcrumb-lane/jump-lane/CMakeFiles/vedit_workspace_jump.dir/jump_registry.cpp.o
+[14/213] Linking CXX static library src/syntax/grammars/libvedit_syntax_grammars.a
+[15/213] Automatic MOC for target vedit_editor_fim
+[16/213] Building CXX object src/app/editor-lane/fim-lane/CMakeFiles/vedit_editor_fim.dir/vedit_editor_fim_autogen/mocs_compilation.cpp.o
+[17/213] Building CXX object src/app/editor-lane/breadcrumb-lane/jump-lane/CMakeFiles/vedit_workspace_jump.dir/jump_integration.cpp.o
+[18/213] Linking CXX static library src/app/editor-lane/breadcrumb-lane/jump-lane/libvedit_workspace_jump.a
+[19/213] Automatic MOC for target vedit_workspace_breadcrumb
+[20/213] Building CXX object src/app/editor-lane/fim-lane/CMakeFiles/vedit_editor_fim.dir/fim_backend.cpp.o
+[21/213] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/vedit_workspace_breadcrumb_autogen/mocs_compilation.cpp.o
+[22/213] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/breadcrumb_model.cpp.o
+[23/213] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/breadcrumb_bar.cpp.o
+[24/213] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/syntax_breadcrumb_source.cpp.o
+[25/213] Linking CXX static library src/app/editor-lane/breadcrumb-lane/libvedit_workspace_breadcrumb.a
+[26/213] Automatic MOC for target vedit_app_shell
+[27/213] Automatic RCC for ../../resources/help/user_manual.qrc
+[28/213] Building CXX object src/app/editor-lane/fim-lane/CMakeFiles/vedit_editor_fim.dir/fim_inline_completion.cpp.o
+[29/213] Linking CXX static library src/app/editor-lane/fim-lane/libvedit_editor_fim.a
+[30/213] Automatic MOC for target vedit_editor_core
+[31/213] Generating qrc_rendered_languages.cpp
+[32/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/vedit_app_shell_autogen/mocs_compilation.cpp.o
+[33/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/desktop_shortcuts.cpp.o
+[34/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/command_registry.cpp.o
+[35/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/crash_reporter.cpp.o
+[36/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/app_shell.cpp.o
+[37/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/editor_provider.cpp.o
+[38/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/file_compare.cpp.o
+[39/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/editor_area.cpp.o
+[40/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/help_viewer.cpp.o
+[41/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/i18n.cpp.o
+[42/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/file_compare_page.cpp.o
+[43/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/product_theme.cpp.o
+[44/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/panel_registry.cpp.o
+[45/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/theme_manager.cpp.o
+[46/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/session_store.cpp.o
+[47/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/themed_icons.cpp.o
+[48/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/vedit_app_shell_autogen/BZE6GYSHLK/qrc_user_manual.cpp.o
+[49/213] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/workbench_interaction.cpp.o
+[50/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/atomic_save.cpp.o
+[51/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/cross_boundary.cpp.o
+[52/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/vedit_editor_core_autogen/mocs_compilation.cpp.o
+[53/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/document_io.cpp.o
+[54/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/diagnostics_annotations.cpp.o
+[55/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/editor_advanced.cpp.o
+[56/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/editor_context_menu.cpp.o
+[57/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/filelist_path_completion.cpp.o
+[58/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/edit_core_selftest.cpp.o
+[59/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/goto_line.cpp.o
+[60/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/find_replace.cpp.o
+[61/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/highlight_diagnosis.cpp.o
+[62/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/highlight_mode.cpp.o
+[63/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/lsp_actions.cpp.o
+[64/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/multi_cursor.cpp.o
+[65/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/undo_ops.cpp.o
+[66/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/signature_help.cpp.o
+[67/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/fold_breadcrumb.cpp.o
+[68/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/ktexteditor_provider.cpp.o
+[69/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/qrc_rendered_languages.cpp.o
+[70/213] Linking CXX static library src/app/libvedit_app_shell.a
+[71/213] Automatic MOC for target vedit_terminal
+[72/213] Building CXX object src/app/editor-lane/CMakeFiles/vedit_editor_core.dir/kernel/fim_wiring.cpp.o
+[73/213] Automatic MOC for target vedit_workspace_project
+[74/213] Building CXX object src/terminal/CMakeFiles/vedit_terminal.dir/vedit_terminal_autogen/mocs_compilation.cpp.o
+[75/213] Building CXX object src/terminal/CMakeFiles/vedit_terminal.dir/pty_session.cpp.o
+[76/213] Linking CXX static library src/app/editor-lane/libvedit_editor_core.a
+[77/213] Building CXX object src/terminal/CMakeFiles/vedit_terminal.dir/terminal_panel.cpp.o
+[78/213] Automatic MOC for target vedit_workspace_diagnostics
+[79/213] Building CXX object src/terminal/CMakeFiles/vedit_terminal.dir/vt_screen.cpp.o
+[80/213] Building CXX object src/terminal/CMakeFiles/vedit_terminal.dir/terminal_widget.cpp.o
+[81/213] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/vedit_workspace_project_autogen/mocs_compilation.cpp.o
+[82/213] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_filelist.cpp.o
+[83/213] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_model.cpp.o
+[84/213] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_panel.cpp.o
+[85/213] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_service.cpp.o
+[86/213] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_subscription.cpp.o
+[87/213] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_state.cpp.o
+[88/213] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_variables_dialog.cpp.o
+[89/213] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_integration.cpp.o
+[90/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/vedit_workspace_diagnostics_autogen/mocs_compilation.cpp.o
+[91/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/badge_text.cpp.o
+[92/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/autofix.cpp.o
+[93/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostic_hover.cpp.o
+[94/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_hint.cpp.o
+[95/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_outline_model.cpp.o
+[96/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_controller.cpp.o
+[97/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/lint_progress.cpp.o
+[98/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/ffi_backends.cpp.o
+[99/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/project_lint_trigger.cpp.o
+[100/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/project_lint_notice.cpp.o
+[101/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/symbol_scan.cpp.o
+[102/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/waiver_actions.cpp.o
+[103/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/toolchain.cpp.o
+[104/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/autofix_document.cpp.o
+[105/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_panel.cpp.o
+[106/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/project_lint_panel.cpp.o
+[107/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/realtime_module_references.cpp.o
+[108/213] Linking CXX static library src/terminal/libvedit_terminal.a
+[109/213] Linking CXX static library src/app/workspace-lane-project/libvedit_workspace_project.a
+[110/213] Automatic MOC for target vedit_file_tree
+[111/213] Automatic MOC for target vedit_workspace_palette
+[112/213] Automatic MOC for target vedit_workspace_search
+[113/213] Automatic MOC for target vedit_workspace_module_tree
+[114/213] Automatic MOC for target vedit_workspace_vcs
+[115/213] Automatic MOC for target vedit_workspace_settings
+[116/213] Automatic MOC for target vedit_workspace_signal_trace
+[117/213] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/vedit_file_tree_autogen/mocs_compilation.cpp.o
+[118/213] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o
+[119/213] Linking CXX static library src/app/workspace-lane-diagnostics/libvedit_workspace_diagnostics.a
+[120/213] Automatic MOC for target vedit_workspace_rename
+[121/213] Automatic MOC for target vedit_workspace_vhdl
+[122/213] Automatic MOC for target vedit_workspace_scala
+[123/213] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/file_kind.cpp.o
+[124/213] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/file_ops.cpp.o
+[125/213] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/file_status_delegate.cpp.o
+[126/213] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/file_tree_model.cpp.o
+[127/213] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/file_tree_widget.cpp.o
+[128/213] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/filetree_panel.cpp.o
+[129/213] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit_workspace_palette.dir/vedit_workspace_palette_autogen/mocs_compilation.cpp.o
+[130/213] Building CXX object src/app/workspace-lane-filetree/CMakeFiles/vedit_file_tree.dir/filetree_integration.cpp.o
+[131/213] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit_workspace_palette.dir/command_palette.cpp.o
+[132/213] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit_workspace_palette.dir/file_index.cpp.o
+[133/213] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit_workspace_palette.dir/fuzzy_matcher.cpp.o
+[134/213] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit_workspace_palette.dir/palette_integration.cpp.o
+[135/213] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/vedit_workspace_search_autogen/mocs_compilation.cpp.o
+[136/213] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/document_sync.cpp.o
+[137/213] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/global_search.cpp.o
+[138/213] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/project_replace.cpp.o
+[139/213] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/search_types.cpp.o
+[140/213] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/search_panel.cpp.o
+[141/213] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/search_integration.cpp.o
+[142/213] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/vedit_workspace_module_tree_autogen/mocs_compilation.cpp.o
+[143/213] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/search_jump_target.cpp.o
+[144/213] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_hierarchy.cpp.o
+[145/213] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_catalog.cpp.o
+[146/213] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/catalog_client.cpp.o
+[147/213] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_tree_panel.cpp.o
+[148/213] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/interface_panel.cpp.o
+[149/213] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vedit_workspace_vcs_autogen/mocs_compilation.cpp.o
+[150/213] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_tree_integration.cpp.o
+[151/213] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_source.cpp.o
+[152/213] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_svn_panel.cpp.o
+[153/213] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_panel.cpp.o
+[154/213] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_svn_repositories.cpp.o
+[155/213] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/svn_workspaces.cpp.o
+[156/213] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_toolchain.cpp.o
+[157/213] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_history.cpp.o
+[158/213] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_capabilities.cpp.o
+[159/213] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/vedit_workspace_settings_autogen/mocs_compilation.cpp.o
+[160/213] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/format_options.cpp.o
+[161/213] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_integration.cpp.o
+[162/213] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/lint_options.cpp.o
+[163/213] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_client.cpp.o
+[164/213] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_dialog.cpp.o
+[165/213] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_panel.cpp.o
+[166/213] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/ui_scale.cpp.o
+[167/213] Building CXX object src/app/workspace-lane-rename/CMakeFiles/vedit_workspace_rename.dir/vedit_workspace_rename_autogen/mocs_compilation.cpp.o
+[168/213] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_integration.cpp.o
+[169/213] Building CXX object src/app/workspace-lane-rename/CMakeFiles/vedit_workspace_rename.dir/rename_preview.cpp.o
+[170/213] Building CXX object src/app/workspace-lane-rename/CMakeFiles/vedit_workspace_rename.dir/rename_integration.cpp.o
+[171/213] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit_workspace_vhdl.dir/vedit_workspace_vhdl_autogen/mocs_compilation.cpp.o
+[172/213] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit_workspace_vhdl.dir/vhdl_integration.cpp.o
+[173/213] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit_workspace_vhdl.dir/vhdl_lsp.cpp.o
+[174/213] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit_workspace_vhdl.dir/vhdl_lint.cpp.o
+[175/213] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit_workspace_vhdl.dir/vhdl_format.cpp.o
+[176/213] Building CXX object src/app/workspace-lane-scala/CMakeFiles/vedit_workspace_scala.dir/vedit_workspace_scala_autogen/mocs_compilation.cpp.o
+[177/213] Building CXX object src/app/workspace-lane-scala/CMakeFiles/vedit_workspace_scala.dir/scala_run.cpp.o
+[178/213] Building CXX object src/app/workspace-lane-signal_trace/CMakeFiles/vedit_workspace_signal_trace.dir/vedit_workspace_signal_trace_autogen/mocs_compilation.cpp.o
+[179/213] Building CXX object src/app/workspace-lane-scala/CMakeFiles/vedit_workspace_scala.dir/scala_integration.cpp.o
+[180/213] Building CXX object src/app/workspace-lane-signal_trace/CMakeFiles/vedit_workspace_signal_trace.dir/trace_dialog.cpp.o
+[181/213] Building CXX object src/app/workspace-lane-signal_trace/CMakeFiles/vedit_workspace_signal_trace.dir/signal_trace_integration.cpp.o
+[182/213] Linking CXX static library src/app/workspace-lane-filetree/libvedit_file_tree.a
+[183/213] Linking CXX static library src/app/workspace-lane-palette/libvedit_workspace_palette.a
+[184/213] Linking CXX static library src/app/workspace-lane-search/libvedit_workspace_search.a
+[185/213] Linking CXX static library src/app/workspace-lane-module_tree/libvedit_workspace_module_tree.a
+[186/213] Building CXX object src/syntax/kde/syn-common/CMakeFiles/vedit_syntax_common.dir/syntax_directory.cpp.o
+[187/213] Linking CXX static library src/app/workspace-lane-vcs/libvedit_workspace_vcs.a
+[188/213] Linking CXX static library src/app/workspace-lane-rename/libvedit_workspace_rename.a
+[189/213] Linking CXX static library src/app/workspace-lane-settings/libvedit_workspace_settings.a
+[190/213] Linking CXX static library src/app/workspace-lane-vhdl/libvedit_workspace_vhdl.a
+[191/213] Linking CXX static library src/app/workspace-lane-scala/libvedit_workspace_scala.a
+[192/213] Linking CXX static library src/app/workspace-lane-signal_trace/libvedit_workspace_signal_trace.a
+[193/213] Linking CXX static library src/syntax/kde/syn-common/libvedit_syntax_common.a
+[194/213] Automatic MOC for target vedit_workspace_integration
+[195/213] Building CXX object src/syntax/grammars/syntax-product/CMakeFiles/vedit_syntax_product.dir/syntax_product.cpp.o
+[196/213] Building CXX object src/app/CMakeFiles/vedit_workspace_integration.dir/vedit_workspace_integration_autogen/mocs_compilation.cpp.o
+[197/213] Building CXX object src/syntax/kde/CMakeFiles/vedit_syntax_kde.dir/ksyntax_data.cpp.o
+[198/213] Linking CXX static library src/syntax/kde/libvedit_syntax_kde.a
+[199/213] Building CXX object src/app/CMakeFiles/vedit_workspace_integration.dir/__/workspace/integration.cpp.o
+[200/213] Linking CXX static library src/syntax/grammars/syntax-product/libvedit_syntax_product.a
+[201/213] Generating translations/vedit_zh_CN.qm
+Updating '/vedit-build/target/qt6-build/src/app/translations/vedit_zh_CN.qm'...
+    Generated 1948 translation(s) (1948 finished and 0 unfinished)
+[202/213] Copying the vendored qtbase_zh_CN.qm next to the VEdit .qm (T38/C)
+[203/213] Building CXX object src/app/CMakeFiles/vedit_workspace_integration.dir/__/workspace/filetree/svn_explorer_integration.cpp.o
+[204/213] Linking CXX static library src/app/libvedit_workspace_integration.a
+[205/213] Automatic MOC for target vedit-app
+[206/213] Automatic RCC for ../../resources/themes/theme.qss.qrc
+[207/213] Automatic RCC for ../../resources/app_icon.qrc
+[208/213] Building CXX object src/app/CMakeFiles/vedit-app.dir/vedit-app_autogen/mocs_compilation.cpp.o
+[209/213] Building CXX object src/app/CMakeFiles/vedit-app.dir/startup_welcome.cpp.o
+[210/213] Building CXX object src/app/CMakeFiles/vedit-app.dir/vedit-app_autogen/2IJVMW47S4/qrc_theme.qss.cpp.o
+[211/213] Building CXX object src/app/CMakeFiles/vedit-app.dir/vedit-app_autogen/7BV4YJK25R/qrc_app_icon.cpp.o
+[212/213] Building CXX object src/app/CMakeFiles/vedit-app.dir/main.cpp.o
+[213/213] Linking CXX executable src/app/vedit-app
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+QThreadStorage: entry 1 destroyed before end of thread 0x5e17e50cea40
+QThreadStorage: entry 0 destroyed before end of thread 0x5e17e50cea40
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+QThreadStorage: entry 1 destroyed before end of thread 0x5e93515c0a40
+QThreadStorage: entry 0 destroyed before end of thread 0x5e93515c0a40
+vedit-app 0.6.0
+f74985749159c959eb2428f6fc255c518ddfbbb12fdb0f0ca46a7dd82c6876ce  target/qt6-build/src/app/vedit-app
+63b35d2ade92b026c428013be8073bf2879e5f2269e018b63a19134c61f1ad37  target/release/libvd_ffi.a
+slang-server version 0.3.1+

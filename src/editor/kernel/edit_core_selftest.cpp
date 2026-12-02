@@ -18,8 +18,10 @@
 #include <KTextEditor/Editor>
 #include <KTextEditor/View>
 #include <KSyntaxHighlighting/Definition>
+#include <KSyntaxHighlighting/Theme>
 
 #include <QAction>
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>

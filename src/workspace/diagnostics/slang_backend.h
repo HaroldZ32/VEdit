@@ -49,6 +49,9 @@ public:
                               const QStringList &includeDirs,
                               const QStringList &defines,
                               const QString &rulesPath);
+    /// Project library files (`-v`) and search directories (`-y`) kept separate
+    /// from primary compilation files.
+    virtual void setLibraryContext(const QStringList &, const QStringList &) {}
     virtual LintEngineKind engineKind() const { return LintEngineKind::Slang; }
     virtual QString engineName() const { return QStringLiteral("slang"); }
 };

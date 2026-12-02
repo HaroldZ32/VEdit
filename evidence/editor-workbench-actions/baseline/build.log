@@ -1,0 +1,28 @@
+[rust-ffi] pinned Rust image: vedit-build:local (toolchain 1.99.0)
+[rust-ffi] reusing the existing image vedit-build:local
+image_id=sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0
+[rust-ffi] build + unit tests + dependency-tree + header checks in vedit-build:local
+[qt6] pinned matrix: Qt 6.10.2 / KF6 6.24.0 / KTextEditor 6.24.0 / KSyntaxHighlighting 6.24.0 / tree-sitter 0.25.9
+[qt6] build image: sha256:21b17947963ee00e16e71fcdd20b4bbb051ab9ad28b988035b12262d8263790b (stage qt6-build of scripts/docker/Dockerfile.build, base docker.m.daocloud.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c)
+image_id=sha256:21b17947963ee00e16e71fcdd20b4bbb051ab9ad28b988035b12262d8263790b
+[qt6] container facts
+qt6-base-dev: 6.10.2+dfsg-7
+kf6-texteditor: 6.24.0-0ubuntu1
+kf6-syntaxhighlighting: 6.24.0-0ubuntu1
+tree-sitter (pkg-config): 0.25.9
+cmake: cmake version 4.2.3
+g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+qt6-base-dev: 6.10.2+dfsg-7
+kf6-texteditor: 6.24.0-0ubuntu1
+kf6-syntaxhighlighting: 6.24.0-0ubuntu1
+cmake: cmake version 4.2.3
+g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+[qt6] cmake configure (versions are requested EXACT from scripts/versions-qt.env)
+[qt6] cmake build
+[qt6] cmake --parallel 3
+[qt6] Rust C ABI symbols in vedit-app
+b3ba8b8449db00e5ea2207cac7319f85fb12cbedf4573162a866f5e28077e0b9  /vedit-build/target/qt6-build/src/app/vedit-app
+[qt6] ELF facts (T11 must bundle a glibc that satisfies this floor)
+[qt6] --no-tests: ctest and the xcb smoke were not run
+[qt6] PASS: Rust service layer + configure + build (warnings-as-errors) inside sha256:21b17947963ee00e16e71fcdd20b4bbb051ab9ad28b988035b12262d8263790b; tests skipped (--no-test)
+[qt6] evidence: evidence/ffi-abi/logs/ (Rust layer) and evidence/m0-build/build-logs/2x-qt6-*, 3x-qt6-*

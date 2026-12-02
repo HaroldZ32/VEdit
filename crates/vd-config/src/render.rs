@@ -201,6 +201,8 @@ mod tests {
                 filelists: Vec::new(),
                 include_dirs: Vec::new(),
                 defines: Vec::new(),
+                lib_files: Vec::new(),
+                lib_dirs: Vec::new(),
                 rules_path: None,
                 rules_search_stop: PathBuf::from("/project"),
             },

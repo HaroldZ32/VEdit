@@ -75,12 +75,14 @@ InterfacePanel::InterfacePanel(QWidget *parent)
     heading_ = new QLabel(this);
     heading_->setObjectName(QStringLiteral("interface-heading"));
     heading_->setWordWrap(true);
+    heading_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     heading_->setTextInteractionFlags(Qt::TextSelectableByMouse);
     layout->addWidget(heading_);
 
     auto *table = new PortTable(this);
     table_ = table;
     table_->setObjectName(QStringLiteral("interface-table"));
+    table_->setMinimumSize(60, 48);
     table_->setColumnCount(5);
     table_->setHorizontalHeaderLabels(
         {QCoreApplication::translate("VEdit", "Name"),
@@ -122,10 +124,12 @@ InterfacePanel::InterfacePanel(QWidget *parent)
     empty_ = new QLabel(this);
     empty_->setObjectName(QStringLiteral("interface-empty"));
     empty_->setWordWrap(true);
+    empty_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     layout->addWidget(empty_);
     status_ = new QLabel(this);
     status_->setObjectName(QStringLiteral("interface-status"));
     status_->setWordWrap(true);
+    status_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     layout->addWidget(status_);
 
     setStatus(QCoreApplication::translate(

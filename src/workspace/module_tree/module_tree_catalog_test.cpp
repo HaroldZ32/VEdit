@@ -11,7 +11,7 @@
 // Acceptance items (the numbers are the plan's §B1 acceptance list):
 //   (i)   root set == the set of never-instantiated (`is_top`) modules;
 //   (ii)  a module instantiated by two parents appears twice;
-//   (iii) double-clicking a module row lands the cursor on its declaration;
+//   (iii) double-clicking lands on the instance, or on the declaration for a top;
 //   (iv)  no row represents a net/driver/load;
 //   (v)   the interface panel shows the correct direction/type/width;
 //   (vi)  port double-click -> declaration, Ctrl+double-click -> instantiation.
@@ -34,12 +34,15 @@
 #include "project/project_state.h"
 
 #include <QApplication>
+#include <QClipboard>
+#include <QContextMenuEvent>
 #include <QCoreApplication>
 #include <QDir>
 #include <QDockWidget>
 #include <QElapsedTimer>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QMenu>
 #include <QStringList>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -173,6 +176,28 @@ void doubleClick(QWidget *viewport, const QRect &rect, Qt::KeyboardModifiers mod
     QTest::mouseDClick(viewport, Qt::LeftButton, modifiers, center);
     QTest::mouseRelease(viewport, Qt::LeftButton, modifiers, center);
     QCoreApplication::processEvents();
+}
+
+QMenu *openRowMenu(QTreeWidget *tree, QTreeWidgetItem *item)
+{
+    tree->scrollToItem(item);
+    const QRect rect = tree->visualItemRect(item);
+    const QPoint point(qMin(rect.center().x(), tree->viewport()->width() - 2), rect.center().y());
+    QContextMenuEvent event(QContextMenuEvent::Mouse, point, tree->viewport()->mapToGlobal(point));
+    QApplication::sendEvent(tree->viewport(), &event);
+    return qobject_cast<QMenu *>(QApplication::activePopupWidget());
+}
+
+QAction *menuAction(QMenu *menu, const QString &text)
+{
+    if (menu != nullptr) {
+        for (QAction *action : menu->actions()) {
+            if (action->text() == text) {
+                return action;
+            }
+        }
+    }
+    return nullptr;
 }
 
 QString oneLine(const QString &text)
@@ -478,6 +503,15 @@ int main(int argc, char **argv)
     if (topARow == nullptr) {
         return 1;
     }
+    auto *topMenu = openRowMenu(treePanel->tree(), topARow);
+    const auto *topGoToInstance = menuAction(topMenu, QStringLiteral("Go to Instantiation"));
+    const auto *topCopyRelative = menuAction(topMenu, QStringLiteral("Copy Relative File Path"));
+    check("panel.top-has-no-instantiation", topARow->text(2) == QLatin1String("Top-level definition")
+              && topGoToInstance != nullptr && !topGoToInstance->isEnabled()
+              && topCopyRelative != nullptr && !topCopyRelative->isEnabled());
+    if (topMenu != nullptr) {
+        topMenu->close();
+    }
     treePanel->tree()->setCurrentItem(topARow);
     QCoreApplication::processEvents();
     check("acceptance.v.focus-from-tree",
@@ -701,11 +735,8 @@ int main(int argc, char **argv)
               QStringLiteral("%1").arg(interfacePanel->lastChooserCandidates()));
     }
 
-    // --- (iii, declaration != instantiation) the `shared` module ------------
-    // `shared` is instantiated by BOTH top_a (top_a.sv:4) and top_b (top_b.sv:2),
-    // so an instance jump would land on one of those two lines. Double-clicking
-    // the tree row must land on the DEFINITION in shared.sv instead - the check
-    // the top_a case cannot make, because nothing instantiates top_a.
+    // The row opens its occurrence on double-click. The context menu keeps
+    // definition navigation and the two different paths available.
     const ModuleDefinition *sharedDefinition = catalog.find(QStringLiteral("shared"));
     check("acceptance.iii.shared-catalogued", sharedDefinition != nullptr);
     check("acceptance.iii.shared-has-two-instance-sites",
@@ -725,8 +756,62 @@ int main(int argc, char **argv)
             if (sharedRect.isValid()) {
                 doubleClick(treePanel->tree()->viewport(), sharedRect, Qt::NoModifier);
             }
-            const QString expectedShared =
-                QFileInfo(sharedDefinition->file).absoluteFilePath();
+            const auto occurrence = jump::Registry::instance().lastResult();
+            const ModuleDefinition *topA = catalog.find(QStringLiteral("top_a"));
+            const ModuleInstance *topSite = nullptr;
+            if (topA != nullptr) {
+                for (const auto &site : topA->children) {
+                    if (site.module == QLatin1String("shared")) {
+                        topSite = &site;
+                        break;
+                    }
+                }
+            }
+            check("acceptance.iii.double-click-opens-instance",
+                  topSite != nullptr && occurrence.filePath == topSite->file
+                      && occurrence.line == topSite->line + 1 && occurrence.column == topSite->column + 1
+                      && occurrence.status == jump::JumpStatus::Delivered,
+                  QStringLiteral("%1:%2:%3").arg(occurrence.filePath).arg(occurrence.line).arg(occurrence.column));
+#if defined(VEDIT_MODULE_TREE_HAVE_PRODUCT_JUMP) && defined(VEDIT_MODULE_TREE_HAVE_EDITOR_CORE)
+            if (auto *view = vedit::editor::viewFor(pane->editorWidget())) {
+                QObject *marker = view->findChild<QObject *>(QStringLiteral("source-jump-highlight"));
+                const auto bounds = marker != nullptr ? marker->property("targetRange").toList()
+                                                      : QVariantList{};
+                const int line = occurrence.line - 1;
+                const QString source = view->document()->line(line);
+                const int start = static_cast<int>(source.indexOf(QStringLiteral("u_shared")));
+                check("acceptance.iii.visible-instance-word-range",
+                      start >= 0 && bounds == QVariantList{line, start, line, start + 8}
+                          && view->cursorPosition() == KTextEditor::Cursor(line, occurrence.column - 1)
+                          && !view->selection() && !marker->property("wholeLine").toBool());
+            } else {
+                check("acceptance.iii.visible-instance-word-range", false);
+            }
+#endif
+            auto *menu = openRowMenu(treePanel->tree(), sharedTreeRow);
+            auto *copyInstance = menuAction(menu, QStringLiteral("Copy Instance Path"));
+            auto *copyFile = menuAction(menu, QStringLiteral("Copy Relative File Path"));
+            auto *goToInstance = menuAction(menu, QStringLiteral("Go to Instantiation"));
+            auto *goToDefinition = menuAction(menu, QStringLiteral("Go to Definition"));
+            check("acceptance.iii.menu-open-instance", goToInstance != nullptr && goToInstance->isEnabled());
+            if (copyInstance != nullptr && copyInstance->isEnabled()) {
+                copyInstance->trigger();
+            }
+            check("acceptance.iii.copy-instance-path",
+                  QApplication::clipboard()->text() == QLatin1String("top_a.u_shared"));
+            if (copyFile != nullptr && copyFile->isEnabled()) {
+                copyFile->trigger();
+            }
+            check("acceptance.iii.copy-relative-instance-file",
+                  QApplication::clipboard()->text() == QLatin1String("top_a.sv"));
+            check("acceptance.iii.menu-open-definition", goToDefinition != nullptr && goToDefinition->isEnabled());
+            if (goToDefinition != nullptr && goToDefinition->isEnabled()) {
+                goToDefinition->trigger();
+            }
+            if (menu != nullptr) {
+                menu->close();
+            }
+            const QString expectedShared = QFileInfo(sharedDefinition->file).absoluteFilePath();
             const bool openedShared = waitUntil([pane, expectedShared]() {
                 return QFileInfo(pane->currentFilePath()).absoluteFilePath() == expectedShared;
             }, 15000);
@@ -775,9 +860,9 @@ int main(int argc, char **argv)
                                         ? QStringLiteral("<unset>")
                                         : qEnvironmentVariable("DISPLAY")));
         } else {
-            // Put the panels back into the state worth photographing.
-            if (QTreeWidgetItem *row = findItem(treePanel->tree(), QStringLiteral("top_a"))) {
+            if (QTreeWidgetItem *row = findItem(treePanel->tree(), QStringLiteral("shared"))) {
                 treePanel->tree()->setCurrentItem(row);
+                treePanel->activateItem(row);
                 QCoreApplication::processEvents();
             }
             QDir().mkpath(QFileInfo(screenshot).absolutePath());

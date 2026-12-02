@@ -32,6 +32,10 @@ pub(crate) struct ProjectData {
     pub(crate) include_dirs: Vec<String>,
     /// Defines rendered as `NAME` or `NAME=VALUE`.
     pub(crate) defines: Vec<String>,
+    /// Library files (`-v`) from the project's filelists.
+    pub(crate) lib_files: Vec<String>,
+    /// Library search directories (`-y`) from the project's filelists.
+    pub(crate) lib_dirs: Vec<String>,
     /// Non-fatal diagnostics, already phrased for the UI.
     pub(crate) warnings: Vec<String>,
     /// Unresolved filelist variables (ADDENDUM A-9), unique and sorted.
@@ -73,6 +77,8 @@ impl ProjectData {
             rules_path: self.rules_path.as_deref().map_or(ptr::null_mut(), c_string),
             referenced_variables: c_string_list(&referenced_variables),
             referenced_variable_layers: c_string_list(&referenced_variable_layers),
+            lib_files: c_string_list(&self.lib_files),
+            lib_dirs: c_string_list(&self.lib_dirs),
         }
     }
 }
@@ -129,6 +135,18 @@ pub(crate) fn parse(start_dir: &Path) -> Result<ProjectData, VdError> {
             None => define.name.clone(),
         })
         .collect();
+    let lib_files = loaded
+        .project
+        .lib_files
+        .iter()
+        .map(|file| file.display().to_string())
+        .collect();
+    let lib_dirs = loaded
+        .project
+        .lib_dirs
+        .iter()
+        .map(|dir| dir.display().to_string())
+        .collect();
     let warnings = format_warnings(&loaded.warnings);
 
     Ok(ProjectData {
@@ -136,6 +154,8 @@ pub(crate) fn parse(start_dir: &Path) -> Result<ProjectData, VdError> {
         relative_files,
         include_dirs,
         defines,
+        lib_files,
+        lib_dirs,
         warnings,
         // The legacy entry does not read a project variable table; the A-9
         // collection is only available through `vd_project_expand_v2`.
@@ -306,6 +326,16 @@ pub(crate) fn expand_with_entry_inputs(
             .iter()
             .map(|path| path.display().to_string())
             .collect(),
+        lib_files: expansion
+            .lib_files
+            .iter()
+            .map(|path| path.display().to_string())
+            .collect(),
+        lib_dirs: expansion
+            .lib_dirs
+            .iter()
+            .map(|path| path.display().to_string())
+            .collect(),
         defines: expansion
             .defines
             .iter()
@@ -386,7 +416,7 @@ pub unsafe extern "C" fn vd_project_parse(
         return 0;
     };
     let start = PathBuf::from(start_dir);
-    state.start(move || parse(&start).map(JobValue::Project))
+    state.start(move || parse(&start).map(|data| JobValue::Project(Box::new(data))))
 }
 
 /// Start a full project-model expansion job (T6, AC-2.1–2.5).
@@ -676,7 +706,7 @@ unsafe fn start_expand_impl(
             &project_defines,
             imported_environment,
         )
-        .map(JobValue::Project)
+        .map(|data| JobValue::Project(Box::new(data)))
     })
 }
 
@@ -739,6 +769,8 @@ pub unsafe extern "C" fn vd_project_info_free(info: *mut VdProjectInfo) {
     free_string_list(&mut info.missing_variables);
     free_string_list(&mut info.referenced_variables);
     free_string_list(&mut info.referenced_variable_layers);
+    free_string_list(&mut info.lib_files);
+    free_string_list(&mut info.lib_dirs);
     // SAFETY: rules_path was produced by c_string in into_c.
     unsafe { free_string(info.rules_path) };
     info.skipped_lines = 0;
@@ -754,6 +786,8 @@ pub unsafe extern "C" fn vd_project_info_free(info: *mut VdProjectInfo) {
         rules_path: ptr::null_mut(),
         referenced_variables: VdStringList::empty(),
         referenced_variable_layers: VdStringList::empty(),
+        lib_files: VdStringList::empty(),
+        lib_dirs: VdStringList::empty(),
     };
 }
 
@@ -1236,6 +1270,8 @@ mod tests {
             rules_path: ptr::null_mut(),
             referenced_variables: VdStringList::empty(),
             referenced_variable_layers: VdStringList::empty(),
+            lib_files: VdStringList::empty(),
+            lib_dirs: VdStringList::empty(),
         };
         let mut status = VD_STATUS_PENDING;
         for _ in 0..4000 {
@@ -1281,6 +1317,8 @@ mod tests {
             rules_path: ptr::null_mut(),
             referenced_variables: VdStringList::empty(),
             referenced_variable_layers: VdStringList::empty(),
+            lib_files: VdStringList::empty(),
+            lib_dirs: VdStringList::empty(),
         };
         let mut bad_status = VD_STATUS_PENDING;
         for _ in 0..4000 {
@@ -1444,6 +1482,8 @@ mod tests {
             rules_path: ptr::null_mut(),
             referenced_variables: VdStringList::empty(),
             referenced_variable_layers: VdStringList::empty(),
+            lib_files: VdStringList::empty(),
+            lib_dirs: VdStringList::empty(),
         };
         let mut status = VD_STATUS_PENDING;
         for _ in 0..4000 {
@@ -1533,6 +1573,8 @@ mod tests {
             rules_path: ptr::null_mut(),
             referenced_variables: VdStringList::empty(),
             referenced_variable_layers: VdStringList::empty(),
+            lib_files: VdStringList::empty(),
+            lib_dirs: VdStringList::empty(),
         };
         let mut status = VD_STATUS_PENDING;
         for _ in 0..4000 {
@@ -1600,6 +1642,8 @@ mod tests {
             rules_path: ptr::null_mut(),
             referenced_variables: VdStringList::empty(),
             referenced_variable_layers: VdStringList::empty(),
+            lib_files: VdStringList::empty(),
+            lib_dirs: VdStringList::empty(),
         };
         let mut status = VD_STATUS_PENDING;
         for _ in 0..4000 {
@@ -1671,6 +1715,8 @@ mod tests {
             rules_path: ptr::null_mut(),
             referenced_variables: VdStringList::empty(),
             referenced_variable_layers: VdStringList::empty(),
+            lib_files: VdStringList::empty(),
+            lib_dirs: VdStringList::empty(),
         };
         let mut status = VD_STATUS_PENDING;
         for _ in 0..4000 {

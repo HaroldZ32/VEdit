@@ -1,0 +1,332 @@
+=== 1. vedit-app --selfcheck-ffi ===
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+FFI-ABI fixture=/vedit-build/crates/vd-ffi/tests/fixtures/project
+CHECK ffi.service.create PASS
+CHECK ffi.abi-version PASS
+CHECK ffi.project.start.returns-job PASS
+CHECK ffi.project.start.non-blocking PASS
+FFI-TIMING project-start-ms=0
+CHECK ffi.project.ready PASS
+CHECK ffi.project.file-count PASS actual=3 files=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_a.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_b.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_c.sv] (C ABI fixture expects 3)
+CHECK ffi.project.file-order PASS actual=[rtl_a.sv,rtl_b.sv,rtl_c.sv]
+CHECK ffi.project.include-dir PASS actual=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/inc]
+CHECK ffi.project.defines PASS actual=[WIDTH=8,SIM]
+CHECK ffi.project.unknown-job-rejected PASS
+CHECK ffi.fim.start PASS
+CHECK ffi.fim.disabled-by-default PASS
+CHECK ffi.vcs.start PASS
+CHECK ffi.vcs.backend-detected PASS
+CHECK ffi.settings.temp-dir PASS
+CHECK ffi.settings.save.start PASS
+CHECK ffi.settings.save.ready PASS
+CHECK ffi.settings.load.start PASS
+CHECK ffi.settings.load.ready PASS
+CHECK ffi.settings.round-trip PASS
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+=== 2. Xvfb 1920x1080 scaling verification (1.0x, 1.25x, 1.5x, 2.0x) ===
+--- scale=1.0 (en) ---
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:missing verible-format:local verible-lint:local missing=[slang-server] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=measured · reason=tool-missing'
+PROJECT-ROOT-FILES root='/tmp/vedit-dock-sizing-selftest-MXrHTv/a_very_long_verilog_project_directory_name_for_dock_width_check' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-dock-sizing-selftest-MXrHTv/a_very_long_verilog_project_directory_name_for_dock_width_check' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/vedit-dock-sizing-selftest-MXrHTv/state/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+PASS vy.project-panel-present
+PASS vy.import-accepted
+PASS vy.expansion-finished
+PASS vy.primary-files-separate -- /tmp/vedit-dock-sizing-selftest-MXrHTv/a_very_long_verilog_project_directory_name_for_dock_width_check/rtl/top.sv
+PASS vy.lib-files-populated -- /tmp/vedit-dock-sizing-selftest-MXrHTv/a_very_long_verilog_project_directory_name_for_dock_width_check/libs/stdcells.v
+PASS vy.lib-dirs-populated -- /tmp/vedit-dock-sizing-selftest-MXrHTv/a_very_long_verilog_project_directory_name_for_dock_width_check/lib_dir
+PASS vy.panel-displays-lib-files -- libs/stdcells.v
+PASS vy.panel-displays-lib-dirs -- lib_dir
+PASS vy.shell-publishes-lib-files
+PASS vy.shell-publishes-lib-dirs
+PASS left.docks-present
+INFO dock-file-tree min=62x85 actual=274x256
+INFO dock-project min=102x97 actual=274x394
+PASS left.file-tree-min-width-compact -- min=62x85
+PASS left.project-min-width-compact -- min=102x97
+PASS left.project-min-height-compact -- min=102x97
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=867,496 100x40
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+PASS left.resizable-narrow -- ft=150 proj=150
+INFO shell(bottom.shell-min-height-project-lint) min=352x454 actual=1280x820
+PASS bottom.shell-min-height-project-lint -- minHeight=454 maxAllowed=490
+search: root='/tmp/vedit-dock-sizing-selftest-MXrHTv/a_very_long_verilog_project_directory_name_for_dock_width_check' (ready)
+INFO dock-search min=150x132
+PASS bottom.search-min-width-compact -- min=150x132
+INFO shell(bottom.shell-min-height-search) min=307x470 actual=1280x820
+PASS bottom.shell-min-height-search -- minHeight=470 maxAllowed=490
+INFO dock-terminal min=193x98
+PASS bottom.terminal-min-height-compact -- min=193x98
+INFO shell(bottom.shell-min-height-terminal) min=307x436 actual=1280x820
+PASS bottom.shell-min-height-terminal -- minHeight=436 maxAllowed=490
+PROJECT-ROOT-FILES root='/tmp/vedit-dock-sizing-selftest-MXrHTv/a_very_long_verilog_project_directory_name_for_dock_width_check' files=1
+PROJECT-ROOT-ENV root='/tmp/vedit-dock-sizing-selftest-MXrHTv/a_very_long_verilog_project_directory_name_for_dock_width_check' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=1
+INFO dock-vcs min=120x126 actual=150x287
+PASS left.vcs-min-width-compact -- min=120x126
+PASS left.vcs-min-height-compact -- min=120x126
+INFO shell(bottom.shell-min-height-with-vcs-and-lint) min=352x483 actual=1280x820
+PASS bottom.shell-min-height-with-vcs-and-lint -- minHeight=483 maxAllowed=640
+PASS fullscreen.screen-available
+INFO screen=1920x1080 dpr=1.00 shellMin=352x483
+PASS fullscreen.min-fits-screen -- min=352x483 screen=1920x1080
+INFO fullscreen geom=1280x820 isFullScreen=1
+PASS fullscreen.geometry-fits -- actual=1280x820 screen=1920x1080
+PASS: 26 check(s), 0 failure(s)
+--- scale=1.25 (en) ---
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:missing verible-format:local verible-lint:local missing=[slang-server] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=measured · reason=tool-missing'
+PROJECT-ROOT-FILES root='/tmp/vedit-dock-sizing-selftest-yOvUok/a_very_long_verilog_project_directory_name_for_dock_width_check' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-dock-sizing-selftest-yOvUok/a_very_long_verilog_project_directory_name_for_dock_width_check' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/vedit-dock-sizing-selftest-yOvUok/state/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+PASS vy.project-panel-present
+PASS vy.import-accepted
+PASS vy.expansion-finished
+PASS vy.primary-files-separate -- /tmp/vedit-dock-sizing-selftest-yOvUok/a_very_long_verilog_project_directory_name_for_dock_width_check/rtl/top.sv
+PASS vy.lib-files-populated -- /tmp/vedit-dock-sizing-selftest-yOvUok/a_very_long_verilog_project_directory_name_for_dock_width_check/libs/stdcells.v
+PASS vy.lib-dirs-populated -- /tmp/vedit-dock-sizing-selftest-yOvUok/a_very_long_verilog_project_directory_name_for_dock_width_check/lib_dir
+PASS vy.panel-displays-lib-files -- libs/stdcells.v
+PASS vy.panel-displays-lib-dirs -- lib_dir
+PASS vy.shell-publishes-lib-files
+PASS vy.shell-publishes-lib-dirs
+PASS left.docks-present
+INFO dock-file-tree min=62x85 actual=274x256
+INFO dock-project min=102x97 actual=274x394
+PASS left.file-tree-min-width-compact -- min=62x85
+PASS left.project-min-width-compact -- min=102x97
+PASS left.project-min-height-compact -- min=102x97
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=867,496 100x40
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+PASS left.resizable-narrow -- ft=150 proj=150
+INFO shell(bottom.shell-min-height-project-lint) min=352x454 actual=1280x820
+PASS bottom.shell-min-height-project-lint -- minHeight=454 maxAllowed=490
+search: root='/tmp/vedit-dock-sizing-selftest-yOvUok/a_very_long_verilog_project_directory_name_for_dock_width_check' (ready)
+INFO dock-search min=150x132
+PASS bottom.search-min-width-compact -- min=150x132
+INFO shell(bottom.shell-min-height-search) min=307x470 actual=1280x820
+PASS bottom.shell-min-height-search -- minHeight=470 maxAllowed=490
+INFO dock-terminal min=193x98
+PASS bottom.terminal-min-height-compact -- min=193x98
+INFO shell(bottom.shell-min-height-terminal) min=307x436 actual=1280x820
+PASS bottom.shell-min-height-terminal -- minHeight=436 maxAllowed=490
+PROJECT-ROOT-FILES root='/tmp/vedit-dock-sizing-selftest-yOvUok/a_very_long_verilog_project_directory_name_for_dock_width_check' files=1
+PROJECT-ROOT-ENV root='/tmp/vedit-dock-sizing-selftest-yOvUok/a_very_long_verilog_project_directory_name_for_dock_width_check' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=1
+INFO dock-vcs min=120x126 actual=150x287
+PASS left.vcs-min-width-compact -- min=120x126
+PASS left.vcs-min-height-compact -- min=120x126
+INFO shell(bottom.shell-min-height-with-vcs-and-lint) min=352x483 actual=1280x820
+PASS bottom.shell-min-height-with-vcs-and-lint -- minHeight=483 maxAllowed=640
+PASS fullscreen.screen-available
+INFO screen=1536x864 dpr=1.25 shellMin=352x483
+PASS fullscreen.min-fits-screen -- min=352x483 screen=1536x864
+INFO fullscreen geom=1280x820 isFullScreen=1
+PASS fullscreen.geometry-fits -- actual=1280x820 screen=1536x864
+PASS: 26 check(s), 0 failure(s)
+--- scale=1.5 (en) ---
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:missing verible-format:local verible-lint:local missing=[slang-server] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=measured · reason=tool-missing'
+PROJECT-ROOT-FILES root='/tmp/vedit-dock-sizing-selftest-oHbORp/a_very_long_verilog_project_directory_name_for_dock_width_check' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-dock-sizing-selftest-oHbORp/a_very_long_verilog_project_directory_name_for_dock_width_check' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/vedit-dock-sizing-selftest-oHbORp/state/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+PASS vy.project-panel-present
+PASS vy.import-accepted
+PASS vy.expansion-finished
+PASS vy.primary-files-separate -- /tmp/vedit-dock-sizing-selftest-oHbORp/a_very_long_verilog_project_directory_name_for_dock_width_check/rtl/top.sv
+PASS vy.lib-files-populated -- /tmp/vedit-dock-sizing-selftest-oHbORp/a_very_long_verilog_project_directory_name_for_dock_width_check/libs/stdcells.v
+PASS vy.lib-dirs-populated -- /tmp/vedit-dock-sizing-selftest-oHbORp/a_very_long_verilog_project_directory_name_for_dock_width_check/lib_dir
+PASS vy.panel-displays-lib-files -- libs/stdcells.v
+PASS vy.panel-displays-lib-dirs -- lib_dir
+PASS vy.shell-publishes-lib-files
+PASS vy.shell-publishes-lib-dirs
+PASS left.docks-present
+INFO dock-file-tree min=62x85 actual=274x217
+INFO dock-project min=102x97 actual=274x333
+PASS left.file-tree-min-width-compact -- min=62x85
+PASS left.project-min-width-compact -- min=102x97
+PASS left.project-min-height-compact -- min=102x97
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=867,426 100x40
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+PASS left.resizable-narrow -- ft=150 proj=150
+INFO shell(bottom.shell-min-height-project-lint) min=352x454 actual=1280x720
+PASS bottom.shell-min-height-project-lint -- minHeight=454 maxAllowed=490
+search: root='/tmp/vedit-dock-sizing-selftest-oHbORp/a_very_long_verilog_project_directory_name_for_dock_width_check' (ready)
+INFO dock-search min=150x132
+PASS bottom.search-min-width-compact -- min=150x132
+INFO shell(bottom.shell-min-height-search) min=307x470 actual=1280x720
+PASS bottom.shell-min-height-search -- minHeight=470 maxAllowed=490
+INFO dock-terminal min=193x98
+PASS bottom.terminal-min-height-compact -- min=193x98
+INFO shell(bottom.shell-min-height-terminal) min=307x436 actual=1280x720
+PASS bottom.shell-min-height-terminal -- minHeight=436 maxAllowed=490
+PROJECT-ROOT-FILES root='/tmp/vedit-dock-sizing-selftest-oHbORp/a_very_long_verilog_project_directory_name_for_dock_width_check' files=1
+PROJECT-ROOT-ENV root='/tmp/vedit-dock-sizing-selftest-oHbORp/a_very_long_verilog_project_directory_name_for_dock_width_check' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=1
+INFO dock-vcs min=120x126 actual=150x264
+PASS left.vcs-min-width-compact -- min=120x126
+PASS left.vcs-min-height-compact -- min=120x126
+INFO shell(bottom.shell-min-height-with-vcs-and-lint) min=352x483 actual=1280x720
+PASS bottom.shell-min-height-with-vcs-and-lint -- minHeight=483 maxAllowed=640
+PASS fullscreen.screen-available
+INFO screen=1280x720 dpr=1.50 shellMin=352x483
+PASS fullscreen.min-fits-screen -- min=352x483 screen=1280x720
+INFO fullscreen geom=1280x720 isFullScreen=1
+PASS fullscreen.geometry-fits -- actual=1280x720 screen=1280x720
+PASS: 26 check(s), 0 failure(s)
+--- scale=2.0 (en) ---
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:missing verible-format:local verible-lint:local missing=[slang-server] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=measured · reason=tool-missing'
+PROJECT-ROOT-FILES root='/tmp/vedit-dock-sizing-selftest-rIiteb/a_very_long_verilog_project_directory_name_for_dock_width_check' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-dock-sizing-selftest-rIiteb/a_very_long_verilog_project_directory_name_for_dock_width_check' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/vedit-dock-sizing-selftest-rIiteb/state/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+PASS vy.project-panel-present
+PASS vy.import-accepted
+PASS vy.expansion-finished
+PASS vy.primary-files-separate -- /tmp/vedit-dock-sizing-selftest-rIiteb/a_very_long_verilog_project_directory_name_for_dock_width_check/rtl/top.sv
+PASS vy.lib-files-populated -- /tmp/vedit-dock-sizing-selftest-rIiteb/a_very_long_verilog_project_directory_name_for_dock_width_check/libs/stdcells.v
+PASS vy.lib-dirs-populated -- /tmp/vedit-dock-sizing-selftest-rIiteb/a_very_long_verilog_project_directory_name_for_dock_width_check/lib_dir
+PASS vy.panel-displays-lib-files -- libs/stdcells.v
+PASS vy.panel-displays-lib-dirs -- lib_dir
+PASS vy.shell-publishes-lib-files
+PASS vy.shell-publishes-lib-dirs
+PASS left.docks-present
+INFO dock-file-tree min=62x85 actual=274x146
+INFO dock-project min=102x97 actual=274x224
+PASS left.file-tree-min-width-compact -- min=62x85
+PASS left.project-min-width-compact -- min=102x97
+PASS left.project-min-height-compact -- min=102x97
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=547,301 100x40
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+PASS left.resizable-narrow -- ft=150 proj=150
+INFO shell(bottom.shell-min-height-project-lint) min=352x454 actual=960x540
+PASS bottom.shell-min-height-project-lint -- minHeight=454 maxAllowed=490
+search: root='/tmp/vedit-dock-sizing-selftest-rIiteb/a_very_long_verilog_project_directory_name_for_dock_width_check' (ready)
+INFO dock-search min=150x132
+PASS bottom.search-min-width-compact -- min=150x132
+INFO shell(bottom.shell-min-height-search) min=307x470 actual=960x540
+PASS bottom.shell-min-height-search -- minHeight=470 maxAllowed=490
+INFO dock-terminal min=193x98
+PASS bottom.terminal-min-height-compact -- min=193x98
+INFO shell(bottom.shell-min-height-terminal) min=307x436 actual=960x540
+PASS bottom.shell-min-height-terminal -- minHeight=436 maxAllowed=490
+PROJECT-ROOT-FILES root='/tmp/vedit-dock-sizing-selftest-rIiteb/a_very_long_verilog_project_directory_name_for_dock_width_check' files=1
+PROJECT-ROOT-ENV root='/tmp/vedit-dock-sizing-selftest-rIiteb/a_very_long_verilog_project_directory_name_for_dock_width_check' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=1
+INFO dock-vcs min=120x126 actual=150x167
+PASS left.vcs-min-width-compact -- min=120x126
+PASS left.vcs-min-height-compact -- min=120x126
+INFO shell(bottom.shell-min-height-with-vcs-and-lint) min=352x483 actual=960x540
+PASS bottom.shell-min-height-with-vcs-and-lint -- minHeight=483 maxAllowed=640
+PASS fullscreen.screen-available
+INFO screen=960x540 dpr=2.00 shellMin=352x483
+PASS fullscreen.min-fits-screen -- min=352x483 screen=960x540
+INFO fullscreen geom=960x540 isFullScreen=1
+PASS fullscreen.geometry-fits -- actual=960x540 screen=960x540
+PASS: 26 check(s), 0 failure(s)
+=== 3. slang-server realtime context & filelist authority e2e ===
+Test project /vedit-build/target/qt6-build
+    Start 90: vedit-realtime-context-e2e
+1/6 Test #90: vedit-realtime-context-e2e .............   Passed   23.81 sec
+    Start 91: vedit-filelist-authority-e2e
+2/6 Test #91: vedit-filelist-authority-e2e ...........   Passed    4.70 sec
+    Start 92: vedit-filelist-authority-verible-e2e
+3/6 Test #92: vedit-filelist-authority-verible-e2e ...   Passed    1.70 sec
+    Start 93: vedit-filelist-authority-config-e2e
+4/6 Test #93: vedit-filelist-authority-config-e2e ....   Passed    4.42 sec
+    Start 94: vedit-filelist-authority-include-e2e
+5/6 Test #94: vedit-filelist-authority-include-e2e ...   Passed    2.88 sec
+    Start 95: vedit-filelist-authority-wrapper-e2e
+6/6 Test #95: vedit-filelist-authority-wrapper-e2e ...   Passed    3.21 sec
+
+100% tests passed, 0 tests failed out of 6
+
+Total Test time (real) =  40.73 sec

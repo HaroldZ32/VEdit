@@ -14,6 +14,7 @@
 #include "filetree_panel.h"
 
 #include <QApplication>
+#include <QClipboard>
 #include <QContextMenuEvent>
 #include <QDir>
 #include <QElapsedTimer>
@@ -21,7 +22,9 @@
 #include <QFileInfo>
 #include <QImage>
 #include <QMenu>
+#include <QMimeData>
 #include <QToolBar>
+#include <QUrl>
 #include <QPainter>
 #include <QSignalSpy>
 #include <QStringList>
@@ -127,10 +130,11 @@ bool treeContains(FileTreeModel *model, const QString &directory, const QString 
 // file kind classification (the ".v" trap)
 // ---------------------------------------------------------------------------
 
-bool invokeTreeContextAction(FileTreeWidget &panel, const QString &label)
+bool invokeTreeContextAction(FileTreeWidget &panel, const QString &label, const QModelIndex &index = {})
 {
     QWidget *viewport = panel.view()->viewport();
-    const QPoint point(10, viewport->height() - 10);
+    const QPoint point = index.isValid() ? panel.view()->visualRect(index).center()
+                                        : QPoint(10, viewport->height() - 10);
     QContextMenuEvent event(QContextMenuEvent::Mouse, point, viewport->mapToGlobal(point));
     QApplication::sendEvent(viewport, &event);
     auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
@@ -146,6 +150,60 @@ bool invokeTreeContextAction(FileTreeWidget &panel, const QString &label)
     }
     menu->close();
     return false;
+}
+
+void testClipboard(const QString &scratch)
+{
+    const QDir root(QDir(scratch).filePath(QStringLiteral("clipboard")));
+    const QString source = root.filePath(QStringLiteral("source/with space.sv"));
+    const QString destination = root.filePath(QStringLiteral("destination"));
+    const QString sibling = root.filePath(QStringLiteral("sibling/existing.sv"));
+    const QString pasted = QDir(destination).filePath(QStringLiteral("with space.sv"));
+    const QByteArray contents("rtl\0bytes\n", 10);
+    check("clipboard.fixture", QDir().mkpath(QFileInfo(source).absolutePath()) &&
+          QDir().mkpath(destination) && QDir().mkpath(QFileInfo(sibling).absolutePath()) &&
+          writeFile(source, contents) && writeFile(sibling));
+
+    FileTreeWidget panel;
+    panel.resize(300, 400);
+    panel.openDirectory(root.path());
+    panel.show();
+    pump();
+    panel.selectPath(source);
+    auto *clipboard = QApplication::clipboard();
+    QTest::keyClick(panel.view(), Qt::Key_C, Qt::ControlModifier);
+    const auto *copied = clipboard->mimeData();
+    check("clipboard.copy-key-file-url", copied && copied->urls() == QList<QUrl>{QUrl::fromLocalFile(source)});
+
+    const QModelIndex destinationIndex = panel.model()->indexForPath(destination, true);
+    const bool pastedToDirectory = invokeTreeContextAction(panel, QStringLiteral("Paste"), destinationIndex);
+    {
+        QFile copy(pasted);
+        check("clipboard.paste-clicked-directory", pastedToDirectory && copy.open(QIODevice::ReadOnly) &&
+              copy.readAll() == contents && panel.model()->pathForIndex(panel.currentIndex()) == pasted);
+    }
+    check("clipboard.collision-fixture", writeFile(pasted, QByteArrayLiteral("keep this")));
+    QSignalSpy failures(&panel, &FileTreeWidget::operationFailed);
+    QTest::keyClick(panel.view(), Qt::Key_V, Qt::ControlModifier);
+    QFile existing(pasted);
+    check("clipboard.collision-keeps-bytes", failures.size() == 1 && existing.open(QIODevice::ReadOnly) &&
+          existing.readAll() == QByteArrayLiteral("keep this"));
+
+    panel.selectPath(sibling);
+    const bool pastedBesideFile = invokeTreeContextAction(panel, QStringLiteral("Paste"), panel.currentIndex());
+    check("clipboard.paste-clicked-file-parent", pastedBesideFile &&
+          QFileInfo::exists(root.filePath(QStringLiteral("sibling/with space.sv"))));
+    check("clipboard.paste-blank-to-root", invokeTreeContextAction(panel, QStringLiteral("Paste")) &&
+          QFileInfo::exists(root.filePath(QStringLiteral("with space.sv"))));
+
+    panel.selectPath(source);
+    check("clipboard.copy-relative-is-text",
+          invokeTreeContextAction(panel, QStringLiteral("Copy Relative Path"), panel.currentIndex()) &&
+          clipboard->text() == QStringLiteral("source/with space.sv") && !clipboard->mimeData()->hasUrls() &&
+          !invokeTreeContextAction(panel, QStringLiteral("Paste"), panel.model()->indexForPath(destination, true)));
+    check("clipboard.copy-clicked-file-url", invokeTreeContextAction(panel, QStringLiteral("Copy"), panel.currentIndex()) &&
+          clipboard->mimeData()->urls() == QList<QUrl>{QUrl::fromLocalFile(source)});
+    clipboard->clear();
 }
 
 void testBulkContextMenu(const QString &scratch)
@@ -946,6 +1004,7 @@ int main(int argc, char **argv)
         testFileKinds();
         testRootStates(scratch);
         testTreeAndInteraction(scratch);
+        testClipboard(scratch);
         testBulkContextMenu(scratch);
         testBulkExpansionContinuation(scratch);
         testLaziness(scratch);

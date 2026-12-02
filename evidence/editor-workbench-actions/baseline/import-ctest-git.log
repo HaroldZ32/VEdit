@@ -1,0 +1,25 @@
+12: CHECK ffi.project.start.returns-job PASS
+12: CHECK ffi.project.start.non-blocking PASS
+12: CHECK ffi.project.ready PASS
+12: CHECK ffi.project.file-count PASS
+12: CHECK ffi.project.file-order PASS
+12: CHECK ffi.project.include-dir PASS
+12: CHECK ffi.project.defines PASS
+12: CHECK ffi.project.unknown-job-rejected PASS
+12: CHECK ffi.vcs.backend-detected PASS
+12: FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+ 1/13 Test #12: vedit-app-ffi-abi-selftest .............   Passed    1.89 sec
+ 2/13 Test #91: vedit-module-closure-e2e ...............   Passed   11.08 sec
+ 3/13 Test #81: vedit-realtime-depth-switch-e2e ........   Passed    6.19 sec
+ 4/13 Test #92: vedit-realtime-context-e2e .............   Passed   20.67 sec
+ 5/13 Test #67: vedit-module-tree-lane-b-test ..........   Passed    5.11 sec
+ 6/13 Test #95: vedit-filelist-authority-config-e2e ....   Passed    4.42 sec
+ 7/13 Test #66: vedit-module-tree-catalog-test .........   Passed    3.94 sec
+ 8/13 Test #93: vedit-filelist-authority-e2e ...........   Passed    4.67 sec
+ 9/13 Test #97: vedit-filelist-authority-wrapper-e2e ...   Passed    2.96 sec
+10/13 Test #94: vedit-filelist-authority-verible-e2e ...   Passed    1.71 sec
+11/13 Test #96: vedit-filelist-authority-include-e2e ...   Passed    3.21 sec
+12/13 Test #62: vedit-filelist-open-e2e ................   Passed    0.49 sec
+13/13 Test #65: vedit-module-tree-selftest .............   Passed    0.72 sec
+100% tests passed, 0 tests failed out of 13
+Total Test time (real) =  33.61 sec

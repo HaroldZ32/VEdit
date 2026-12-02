@@ -125,6 +125,8 @@ public:
     int fileCount() const;
     QStringList displayedFiles() const;
     QStringList displayedFilelists() const;
+    QStringList displayedLibFiles() const;
+    QStringList displayedLibDirs() const;
     QStringList displayedIncludeDirs() const;
     QStringList displayedDefines() const;
     QStringList displayedDiagnostics() const;
@@ -141,6 +143,7 @@ private:
     void onRemoveRequested();
     void onFileActivated(int row);
     void onFilelistActivated(int row);
+    void onLibFileActivated(int row);
     void onEditVariablesRequested();
     void onAddIncludeRequested();
     void onAddDefineRequested();
@@ -156,6 +159,10 @@ private:
     QLabel *filesHeader_ = nullptr;
     QListWidget *fileList_ = nullptr;
     QStringList displayedFilePaths_;
+    QLabel *libFilesHeader_ = nullptr;
+    QListWidget *libFiles_ = nullptr;
+    QLabel *libDirsHeader_ = nullptr;
+    QListWidget *libDirs_ = nullptr;
     QLabel *includeHeader_ = nullptr;
     QListWidget *includeDirs_ = nullptr;
     QPushButton *addIncludeButton_ = nullptr;

@@ -18,6 +18,8 @@
 #include "fim_wiring.h"
 #endif
 
+#include <KConfigGroup>
+#include <KSharedConfig>
 #include <KTextEditor/Document>
 #include <KTextEditor/Editor>
 #include <KTextEditor/MovingCursor>
@@ -28,11 +30,14 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QFontDatabase>
+#include <QFontInfo>
 #include <QHash>
 #include <QIcon>
 #include <QPainter>
 #include <QPlainTextEdit>
 #include <QPointer>
+#include <QStringList>
 #include <QTimer>
 #include <QUrl>
 #include <QVariant>
@@ -345,6 +350,60 @@ void applyThemeToView(KTextEditor::View *view, const QString &themeName)
     view->setConfigValue(QStringLiteral("theme"), themeName);
 }
 
+constexpr auto kDefaultFontProperty = "vedit.defaultCodeFont";
+const QString kFontKey = QStringLiteral("font");
+
+vedit::app::EditorFont codeFontPreference;
+
+void applyFixedPitchFallback(KTextEditor::View *view)
+{
+    const QFont configured = view->configValue(kFontKey).value<QFont>();
+    if (QFontInfo(configured).fixedPitch()) {
+        return;
+    }
+
+    QFont fixed = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    if (!QFontInfo(fixed).fixedPitch()) {
+        fixed = QFont(QStringLiteral("DejaVu Sans Mono"));
+    }
+    if (configured.pixelSize() > 0) {
+        fixed.setPixelSize(configured.pixelSize());
+    } else if (configured.pointSizeF() > 0) {
+        fixed.setPointSizeF(configured.pointSizeF());
+    }
+    view->setConfigValue(kFontKey, fixed);
+}
+
+void applyFontPreference(KTextEditor::View *view)
+{
+    QFont font = view->property(kDefaultFontProperty).value<QFont>();
+    if (!codeFontPreference.family.isEmpty()) {
+        QFont selected = font;
+        QStringList families = font.families();
+        families.removeAll(codeFontPreference.family);
+        families.prepend(codeFontPreference.family);
+        selected.setFamilies(families);
+        selected.setStyleName(QString());
+        selected.setStyleHint(QFont::Monospace);
+        if (QFontInfo(selected).fixedPitch()) {
+            font = selected;
+        }
+    }
+    if (codeFontPreference.pointSize > 0) {
+        font.setPointSize(codeFontPreference.pointSize);
+    }
+    if (view->configValue(kFontKey).value<QFont>() != font) {
+        view->setConfigValue(kFontKey, font);
+    }
+}
+
+void initializeCodeFont(KTextEditor::View *view)
+{
+    applyFixedPitchFallback(view);
+    view->setProperty(kDefaultFontProperty, view->configValue(kFontKey));
+    applyFontPreference(view);
+}
+
 KTextEditor::View *viewFrom(QWidget *widget)
 {
     return qobject_cast<KTextEditor::View *>(widget);
@@ -457,10 +516,24 @@ KTextEditor::View *EditCoreProvider::createDocumentView(QWidget *parent)
     return view;
 }
 
+const QObject *EditCoreProvider::documentIdentity(QWidget *editor) const
+{
+    return documentFor(editor);
+}
+
 QWidget *EditCoreProvider::createEditorForExistingDocument(QWidget *sourceEditor, QWidget *parent)
 {
     auto *view = createSharedView(sourceEditor, parent);
-    configureView(view);
+    if (view != nullptr) {
+        auto *sourceView = viewFrom(sourceEditor);
+        const QVariant sourceDefault = sourceView->property(kDefaultFontProperty);
+        const bool hasPreference = codeFontPreference != vedit::app::EditorFont{};
+        view->setConfigValue(kFontKey, hasPreference && sourceDefault.isValid()
+                                         ? sourceDefault : sourceView->configValue(kFontKey));
+        configureView(view);
+        const QString wrapKey = QStringLiteral("dynamic-word-wrap");
+        view->setConfigValue(wrapKey, sourceView->configValue(wrapKey));
+    }
     return view;
 }
 
@@ -539,6 +612,7 @@ QWidget *EditCoreProvider::createComparisonEditor(QWidget *sourceEditor, QWidget
         delete view;
         return nullptr;
     }
+    initializeCodeFont(view);
     applyThemeToView(view, syntaxTheme_);
     view->setConfigValue(QStringLiteral("line-numbers"), true);
     FindReplaceBar::install(view);
@@ -579,6 +653,13 @@ void EditCoreProvider::configureView(KTextEditor::View *view)
         return;
     }
     view->setObjectName(QStringLiteral("ktexteditor-view"));
+    initializeCodeFont(view);
+    const KConfigGroup viewConfig(KSharedConfig::openConfig(), QStringLiteral("KTextEditor View"));
+    // Kate wraps by default. Use horizontal scrolling for new views unless the
+    // KTextEditor configuration explicitly selects a wrapping preference.
+    if (!viewConfig.hasKey("Dynamic Word Wrap")) {
+        view->setConfigValue(QStringLiteral("dynamic-word-wrap"), false);
+    }
     // UI-Mosaic F2: this view renders the syntax theme the shell selected. The
     // setting is per VIEW (KTextEditor keeps one theme per view, not per
     // document), so every newly created view has to be told; a later switch is
@@ -664,6 +745,28 @@ void EditCoreProvider::applySyntaxTheme(const QString &themeName)
     }
 }
 
+void EditCoreProvider::applyCodeFont(const vedit::app::EditorFont &font)
+{
+    vedit::app::EditorFont resolved = font;
+    if (!resolved.family.isEmpty() && !QFontDatabase::isFixedPitch(resolved.family)) {
+        resolved.family.clear();
+    }
+    if (resolved == codeFontPreference) {
+        return;
+    }
+    codeFontPreference = resolved;
+
+    if (auto *editor = KTextEditor::Editor::instance()) {
+        for (auto *document : editor->documents()) {
+            for (auto *view : document->views()) {
+                if (view->property(kDefaultFontProperty).isValid()) {
+                    applyFontPreference(view);
+                }
+            }
+        }
+    }
+}
+
 bool EditCoreProvider::openFile(QWidget *editor, const QString &absolutePath, QString *error)
 {
     KTextEditor::View *view = viewFrom(editor);
@@ -693,6 +796,7 @@ bool EditCoreProvider::openFile(QWidget *editor, const QString &absolutePath, QS
     if (auto *keeper = keeperFor(view->document())) {
         keeper->recordDisk(disk);
     }
+    applyFixedPitchFallback(view);
     view->document()->setModified(false);
     view->setProperty(kOpenFilePathProperty, info.absoluteFilePath());
 #if defined(VEDIT_EDIT_CORE_HAVE_FOLDING)

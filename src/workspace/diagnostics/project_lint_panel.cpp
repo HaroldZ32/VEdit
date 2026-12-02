@@ -126,6 +126,7 @@ ProjectLintPanel::ProjectLintPanel(DiagnosticsController *controller,
     summary_ = new QLabel(this);
     summary_->setObjectName(QStringLiteral("project-lint-summary"));
     summary_->setWordWrap(true);
+    summary_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     toolbar->addWidget(summary_, 1);
     layout->addLayout(toolbar);
 
@@ -137,12 +138,14 @@ ProjectLintPanel::ProjectLintPanel(DiagnosticsController *controller,
     tree_->setUniformRowHeights(true);
     tree_->setRootIsDecorated(true);
     tree_->setAlternatingRowColors(true);
+    tree_->setMinimumSize(60, 40);
     tree_->header()->setStretchLastSection(false);
     layout->addWidget(tree_, 1);
 
     empty_ = new QLabel(this);
     empty_->setObjectName(QStringLiteral("project-lint-empty"));
     empty_->setWordWrap(true);
+    empty_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     layout->addWidget(empty_);
 
     if (run_ != nullptr) {
@@ -317,6 +320,8 @@ void ProjectLintPanel::rebuild()
             row->setData(0, Qt::UserRole + 1, entry.line);
             row->setData(0, Qt::UserRole + 2, entry.column);
             row->setData(0, Qt::UserRole + 3, entry.severity);
+            row->setData(0, Qt::UserRole + 4, entry.endLine);
+            row->setData(0, Qt::UserRole + 5, entry.endColumn);
             ++issueRowCount_;
         }
         group->setExpanded(true);
@@ -375,7 +380,10 @@ void ProjectLintPanel::jumpToItem(QTreeWidgetItem *item)
         return; // a file group header has no position
     }
     // The jump contract is 1-based; the controller stores 0-based positions.
-    vedit::workspace::jump::jumpTo(file.toString(), line.toInt() + 1, item->data(0, Qt::UserRole + 2).toInt() + 1);
+    const int column = item->data(0, Qt::UserRole + 2).toInt();
+    const auto highlight = column < 0 ? jump::JumpHighlight::line() : jump::JumpHighlight::range(
+        item->data(0, Qt::UserRole + 4).toInt() + 1, item->data(0, Qt::UserRole + 5).toInt() + 1);
+    jump::jumpTo(file.toString(), line.toInt() + 1, qMax(0, column) + 1, highlight);
 }
 
 } // namespace vedit::workspace::diagnostics

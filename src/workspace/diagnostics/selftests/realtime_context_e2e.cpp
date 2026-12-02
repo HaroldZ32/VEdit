@@ -355,6 +355,20 @@ int main(int argc, char **argv)
     const bool removed = removeDefine(shell, u"PROJECT_WIDTH=3"_s);
     const bool removedMacro = expectWidth("REMOVED", u"only_undefined_width"_s);
 
+    QString brokenSyntaxTop = QString::fromUtf8(topText);
+    brokenSyntaxTop.replace(u"module top;\n"_s, u"module top;\n  assign broken_mid_edit = (\n"_s);
+    const quint64 beforeBrokenSyntax = controller->analysisCount();
+    view->document()->setText(brokenSyntaxTop);
+    const bool dirtySyntaxKeptChild = waitFor([&] {
+        const QString rows = diagnosticsText();
+        return controller->analysisCount() > beforeBrokenSyntax && controller->analyzeWasDirty()
+            && controller->state() != diagnostics::BackendState::Reparsing && !rows.isEmpty()
+            && controller->fileSetReport().files.contains(original)
+            && !rows.contains(u"unknown module 'original'");
+    });
+    std::printf("DIRTY-SYNTAX-KEPT-CHILD pass=%d inputs=[%s] rows=[%s]\n", dirtySyntaxKeptChild,
+                qPrintable(controller->fileSetReport().files.join(u',')), qPrintable(diagnosticsText()));
+
     QString edited = QString::fromUtf8(topText);
     edited.replace(u"original u_child"_s, u"alternate u_child"_s);
     edited.replace(u".correct"_s, u".intentional_bad_port"_s);
@@ -385,6 +399,26 @@ int main(int argc, char **argv)
     const bool fresh = corrected && settled && knownInstanceResolved() && diskUnchanged;
     std::printf("DIRECT-CHILD-CORRECTED fresh=%d disk-unchanged=%d rows=[%s]\n", fresh, diskUnchanged,
                 qPrintable(diagnosticsText()));
+
+    QString ifdefPortEdited = edited;
+    ifdefPortEdited.replace(
+        u"alternate u_child (.correct(1'b0));"_s,
+        u"alternate u_child (\n`ifdef PROJECT_WIDTH\n    .correct(1'b0)\n`else\n    .correct(1'b0)\n`endif\n  );"_s);
+    const quint64 beforeIfdefPorts = controller->analysisCount();
+    view->document()->setText(ifdefPortEdited);
+    const bool ifdefPortsResolved = waitFor([&] {
+        return controller->analysisCount() > beforeIfdefPorts && knownInstanceResolved()
+            && controller->fileSetReport().files.contains(alternateOwner)
+            && !controller->fileSetReport().files.contains(original);
+    });
+    std::printf("IFDEF-PORTS-CHILD pass=%d inputs=[%s] rows=[%s]\n", ifdefPortsResolved,
+                qPrintable(controller->fileSetReport().files.join(u',')), qPrintable(diagnosticsText()));
+    const quint64 beforeRestoreEdited = controller->analysisCount();
+    view->document()->setText(edited);
+    const bool restoredEdited = waitFor([&] {
+        return controller->analysisCount() > beforeRestoreEdited && knownInstanceResolved();
+    });
+
     auto *save = shell.commands()->action(u"file.save"_s);
     if (save == nullptr) {
         std::puts("FAIL: missing Save action");
@@ -543,7 +577,8 @@ int main(int argc, char **argv)
         shell, *model, *controller, state, writeFile,
         [](auto predicate) { return waitFor(predicate); }, addDefine, removeDefine);
     return initial && added && catalogReady && importedMacro && changed && changedMacro
-            && removed && removedMacro && childResolved && fresh && reopened && scopedTreeReady
+            && removed && removedMacro && dirtySyntaxKeptChild && childResolved && fresh
+            && ifdefPortsResolved && restoredEdited && reopened && scopedTreeReady
             && siblingResolved && restoredAuto && variantResolved && emptyCleared && oversizedCleared
             && inactiveEditCleared && inactiveCloseCleared && keptMacroOwner && manualOnly
             && macroOverride ? 0 : 1;

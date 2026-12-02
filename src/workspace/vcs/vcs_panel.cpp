@@ -1,5 +1,6 @@
 #include "vcs_panel.h"
 
+#include "../../common/flow_layout.h"
 #include "vcs_capabilities.h"
 
 #include <QCheckBox>
@@ -10,8 +11,6 @@
 #include <QFileInfo>
 #include <QFileSystemWatcher>
 #include <QFont>
-#include <QFutureWatcher>
-#include <QPromise>
 #include <QFormLayout>
 #include <QGuiApplication>
 #include <QHBoxLayout>
@@ -27,7 +26,6 @@
 #include <QSignalBlocker>
 #include <QSplitter>
 #include <QStringList>
-#include <QThreadPool>
 #include <QTimer>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
@@ -40,6 +38,8 @@ namespace vedit::workspace::vcs {
 
 namespace {
 
+constexpr int kSvnInfoIntervalMs = 15000;
+
 // Every user-visible string in this lane uses the "VEdit" translation context,
 // the same one the rest of the workspace lanes use (and the one
 // translations/vedit_zh_CN.ts already carries). Call
@@ -50,6 +50,7 @@ QLabel *makeTitle(const QString &text, QWidget *parent, const char *objectName)
 {
     auto *label = new QLabel(text, parent);
     label->setObjectName(QString::fromLatin1(objectName));
+    label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     QFont font = label->font();
     font.setBold(true);
     label->setFont(font);
@@ -602,28 +603,18 @@ VcsPanel::VcsPanel(QWidget *parent)
     coalesce_->setSingleShot(true);
     connect(coalesce_, &QTimer::timeout, this, [this]() { onRefreshTimer(); });
 
-    watcher_ = new QFileSystemWatcher(this);
-    connect(watcher_, &QFileSystemWatcher::fileChanged, this, [this](const QString &path) {
-        // A save implemented with a rename (QSaveFile and friends) replaces the
-        // file, which silently drops the watch: re-add it so the NEXT save is
-        // still noticed.
-        if (!watcher_->files().contains(path) && QFileInfo::exists(path) && !QFileInfo(path).isSymLink()) {
-            watcher_->addPath(path);
+    svnPoll_ = new QTimer(this);
+    svnPoll_->setSingleShot(true);
+    svnPoll_->setInterval(2500);
+    connect(svnPoll_, &QTimer::timeout, this, [this]() {
+        if (backend_ != Backend::Subversion || statusInFlight_ || coalesce_->isActive()) {
+            return;
         }
-        if (backend_ == Backend::Subversion) {
-            scheduleRefresh(path.endsWith(QStringLiteral("/.svn/wc.db")) ? QStringLiteral("svn-metadata")
-                                                                         : QStringLiteral("watcher"));
-        } else {
-            noteFileSaved(path);
+        if (write_in_flight_) {
+            svnPoll_->start();
+            return;
         }
-    });
-    connect(watcher_, &QFileSystemWatcher::directoryChanged, this, [this](const QString &) {
-        if (backend_ == Backend::Subversion) {
-            needWatchScan_ = true;
-            scheduleRefresh(QStringLiteral("watcher"));
-        } else {
-            scheduleRefresh(QStringLiteral("filesystem"));
-        }
+        refreshWithReason(QStringLiteral("svn-poll"));
     });
 
     // AC-3.5: coming back to the window refreshes the panel. The application
@@ -668,6 +659,7 @@ void VcsPanel::buildUi()
 
     header_ = new QLabel(stateBox);
     header_->setObjectName(QStringLiteral("vcs-header"));
+    header_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     QFont headerFont = header_->font();
     headerFont.setBold(true);
     header_->setFont(headerFont);
@@ -675,17 +667,20 @@ void VcsPanel::buildUi()
 
     loading_ = new QLabel(QCoreApplication::translate("VEdit", "Loading…"), stateBox);
     loading_->setObjectName(QStringLiteral("vcs-loading"));
+    loading_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     loading_->setVisible(false);
     stateLayout->addWidget(loading_);
 
     empty_ = new QLabel(stateBox);
     empty_->setObjectName(QStringLiteral("vcs-empty-state"));
     empty_->setWordWrap(true);
+    empty_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     stateLayout->addWidget(empty_);
 
     error_ = new QLabel(stateBox);
     error_->setObjectName(QStringLiteral("vcs-error"));
     error_->setWordWrap(true);
+    error_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     error_->setStyleSheet(QStringLiteral("color: #b00020;"));
     error_->setVisible(false);
     stateLayout->addWidget(error_);
@@ -697,6 +692,7 @@ void VcsPanel::buildUi()
     conflict_banner_ = new QLabel(this);
     conflict_banner_->setObjectName(QStringLiteral("vcs-conflict-banner"));
     conflict_banner_->setWordWrap(true);
+    conflict_banner_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     conflict_banner_->setStyleSheet(
         QStringLiteral("background: #fff3cd; color: #664d03; padding: 4px; border: 1px solid #ffe69c;"));
     conflict_banner_->setVisible(false);
@@ -717,6 +713,7 @@ void VcsPanel::buildUi()
     refs_->setObjectName(QStringLiteral("vcs-refs"));
     refs_->setHeaderHidden(true);
     refs_->setRootIsDecorated(true);
+    refs_->setMinimumSize(30, 30);
     refsLayout->addWidget(refs_, 1);
     splitter_->addWidget(refsColumn);
 
@@ -730,12 +727,14 @@ void VcsPanel::buildUi()
     changes_ = new QListWidget(changesColumn);
     changes_->setObjectName(QStringLiteral("vcs-changes"));
     changes_->setSelectionMode(QAbstractItemView::SingleSelection);
+    changes_->setMinimumSize(30, 30);
     changesLayout->addWidget(changes_, 3);
     staged_title_ = makeTitle(QCoreApplication::translate("VEdit", "Staged"), changesColumn, "vcs-staged-title");
     changesLayout->addWidget(staged_title_);
     staged_ = new QListWidget(changesColumn);
     staged_->setObjectName(QStringLiteral("vcs-staged"));
     staged_->setSelectionMode(QAbstractItemView::SingleSelection);
+    staged_->setMinimumSize(30, 30);
     changesLayout->addWidget(staged_, 2);
     splitter_->addWidget(changesColumn);
 
@@ -750,6 +749,7 @@ void VcsPanel::buildUi()
     diff_->setObjectName(QStringLiteral("vcs-diff"));
     diff_->setReadOnly(true);
     diff_->setFont(QFont(QStringLiteral("monospace")));
+    diff_->setMinimumSize(30, 30);
     diffLayout->addWidget(diff_, 1);
     splitter_->addWidget(diffColumn);
 
@@ -762,6 +762,7 @@ void VcsPanel::buildUi()
     message_ = new QLabel(this);
     message_->setObjectName(QStringLiteral("vcs-message"));
     message_->setWordWrap(true);
+    message_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     message_->setVisible(false);
     layout->addWidget(message_);
 
@@ -770,11 +771,11 @@ void VcsPanel::buildUi()
     capability_line_ = new QLabel(this);
     capability_line_->setObjectName(QStringLiteral("vcs-capability-line"));
     capability_line_->setWordWrap(true);
+    capability_line_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     capability_line_->setVisible(false);
     layout->addWidget(capability_line_);
 
-    auto *actions = new QHBoxLayout();
-    actions->setContentsMargins(0, 0, 0, 0);
+    auto *actions = new vedit::common::FlowLayout(nullptr, 0, 4, 4);
     refresh_button_ = new QPushButton(QCoreApplication::translate("VEdit", "Refresh"), this);
     refresh_button_->setObjectName(QStringLiteral("vcs-action-refresh"));
     refresh_button_->setToolTip(QCoreApplication::translate("VEdit", "Re-read the working tree now"));
@@ -855,13 +856,11 @@ void VcsPanel::buildUi()
         buildSvnMenu(menu, true);
         menu.exec(changes_->viewport()->mapToGlobal(pos));
     });
-    actions->addStretch(1);
     layout->addLayout(actions);
 
     // Batch 4a: remote synchronisation and ref operations get their own row so
     // the file operations above keep the same shape (and the same probes).
-    auto *remoteActions = new QHBoxLayout();
-    remoteActions->setContentsMargins(0, 0, 0, 0);
+    auto *remoteActions = new vedit::common::FlowLayout(nullptr, 0, 4, 4);
     fetch_button_ = new QPushButton(QCoreApplication::translate("VEdit", "Fetch"), this);
     fetch_button_->setObjectName(QStringLiteral("vcs-action-fetch"));
     fetch_button_->setToolTip(QCoreApplication::translate("VEdit", "Fetch from the configured remote"));
@@ -901,7 +900,6 @@ void VcsPanel::buildUi()
     remoteActions->addWidget(workspace_button_);
     remoteActions->addWidget(continue_button_);
     remoteActions->addWidget(abort_button_);
-    remoteActions->addStretch(1);
     layout->addLayout(remoteActions);
 
     connect(refresh_button_, &QPushButton::clicked, this, [this]() { manualRefresh(); });
@@ -983,8 +981,12 @@ void VcsPanel::setSource(std::unique_ptr<VcsSource> source)
     has_followup_ = false;
     clearCredentials();
     statusInFlight_ = false;
-    watchScanInFlight_ = false;
-    needWatchScan_ = true;
+    ++infoRequestId_;
+    svnInfoInFlight_ = false;
+    svnInfoRefreshPending_ = false;
+    svnInfoAge_.invalidate();
+    svnPoll_->stop();
+    svnMetadataModified_ = {};
     source_ = std::move(source);
     refresh();
 }
@@ -999,13 +1001,15 @@ void VcsPanel::setRoot(const std::string &root)
     ++svnSelectionEpoch_;
     externalSelection_ = {};
     coalesce_->stop();
+    svnPoll_->stop();
+    svnMetadataModified_ = {};
+    svnInfoAge_.invalidate();
+    svnInfoRefreshPending_ = false;
     pending_reason_.clear();
     nextStatusReason_.clear();
     has_followup_ = false;
     svnRemoteRead_ = false;
     svnIncomingCount_ = -1;
-    needWatchScan_ = true;
-    watchScanInFlight_ = false;
     changes_snapshot_.clear();
     changes_->clear();
     staged_->clear();
@@ -1048,6 +1052,7 @@ void VcsPanel::refreshWithReason(const QString &reason)
         }
         return;
     }
+    svnPoll_->stop();
     last_refresh_reason_ = reason;
     ++refresh_count_;
     if (!source_) {
@@ -1057,9 +1062,11 @@ void VcsPanel::refreshWithReason(const QString &reason)
     }
     // T99: returns immediately; the result arrives in applyStatus() (the stub
     // source calls it synchronously, the FFI source from its QTimer poll).
-    loading_->setVisible(true);
-    empty_->setVisible(false);
-    error_->setVisible(false);
+    if (reason != QStringLiteral("svn-poll")) {
+        loading_->setVisible(true);
+        empty_->setVisible(false);
+        error_->setVisible(false);
+    }
     if (backend_ == Backend::None) {
         // Nothing is known about the working copy yet, so claiming "No
         // repository" while the first read runs would be a lie.
@@ -1078,7 +1085,13 @@ void VcsPanel::refreshWithReason(const QString &reason)
         panel->statusInFlight_ = false;
         if (epoch == panel->rootEpoch_) {
             const bool ready = !status.error && status.backend != Backend::None;
+            if (status.error && status.backend == Backend::None && panel->backend_ == Backend::Subversion) {
+                status.backend = Backend::Subversion;
+            }
             panel->applyStatus(std::move(status));
+            if (!panel) {
+                return;
+            }
             if (benchmark) {
                 qInfo("VCS-STATUS phase=%s reason=%s rows=%d", ready ? "ready" : "unavailable",
                       qPrintable(reason), panel->fileCount());
@@ -1087,6 +1100,9 @@ void VcsPanel::refreshWithReason(const QString &reason)
         const QString next = std::exchange(panel->nextStatusReason_, {});
         if (!next.isEmpty()) {
             panel->refreshWithReason(next);
+        } else if (!panel->statusInFlight_ && panel->backend_ == Backend::Subversion) {
+            // Wait a full interval after completion even for slow working copies.
+            panel->svnPoll_->start();
         }
     });
 }
@@ -1094,6 +1110,11 @@ void VcsPanel::refreshWithReason(const QString &reason)
 void VcsPanel::applyStatus(Status status)
 {
     loading_->setVisible(false);
+    const bool svn = status.backend == Backend::Subversion;
+    if (svn) {
+        // SVN status covers the whole working copy without consuming any watches.
+        delete std::exchange(watcher_, nullptr);
+    }
     if (status.error) {
         showErrorState(status);
         return;
@@ -1103,38 +1124,88 @@ void VcsPanel::applyStatus(Status status)
         return;
     }
 
+    const bool unchangedPoll = svn && last_refresh_reason_ == QStringLiteral("svn-poll")
+        && backend_ == Backend::Subversion && splitter_->isVisibleTo(this)
+        && std::ranges::equal(status.changes, changes_snapshot_, [](const Change &left, const Change &right) {
+            return left.path == right.path && left.kind == right.kind && left.changelist == right.changelist;
+        });
     backend_ = status.backend;
     empty_->setVisible(false);
     error_->setVisible(false);
     splitter_->setVisible(true);
 
-    watchPaths(status);
-    changes_snapshot_ = std::move(status.changes);
-    {
+    if (!svn) {
+        watchGitPaths(status);
+    }
+    bool metadataChanged = false;
+    if (svn) {
+        const auto metadata = QFileInfo(QDir(QString::fromStdString(root_)).filePath(QStringLiteral(".svn/wc.db"))).lastModified();
+        metadataChanged = std::exchange(svnMetadataModified_, metadata) != metadata;
+    }
+    if (!unchangedPoll) {
+        changes_snapshot_ = std::move(status.changes);
         QSet<QString> present;
         present.reserve(static_cast<int>(changes_snapshot_.size()));
         for (const Change &change : changes_snapshot_) {
             present.insert(QString::fromStdString(change.path));
         }
         staged_overlay_.intersect(present);
+        renderChanges();
+        renderConflictBanner();
+        if (svn && info_snapshot_.backend == Backend::Subversion) {
+            renderHeader();
+        }
     }
-    renderChanges();
-    renderConflictBanner();
-    if (backend_ == Backend::Subversion && info_snapshot_.backend == Backend::Subversion) {
-        renderHeader();
+    if (source_ && svn) {
+        svnInfoRefreshPending_ = svnInfoRefreshPending_ || metadataChanged
+            || last_refresh_reason_ == QStringLiteral("manual") || last_refresh_reason_.startsWith(QStringLiteral("write"));
+        // The timestamp is a fast path. A periodic read also covers updates that preserve it.
+        const bool infoDue = !svnInfoAge_.isValid() || svnInfoAge_.elapsed() >= kSvnInfoIntervalMs;
+        if (!svnInfoInFlight_ && !write_in_flight_ && (svnInfoRefreshPending_ || infoDue)) {
+            svnInfoRefreshPending_ = false;
+            requestInfo();
+        }
+    } else if (source_) {
+        requestInfo();
     }
-    if (source_ && (backend_ != Backend::Subversion || info_snapshot_.backend == Backend::None ||
-                    last_refresh_reason_ == QStringLiteral("manual") || last_refresh_reason_.startsWith(QStringLiteral("write")) ||
-                    last_refresh_reason_ == QStringLiteral("svn-metadata"))) {
-        const quint64 epoch = rootEpoch_;
-        source_->requestInfo(root_, [panel = QPointer(this), epoch](Info info) {
-            if (panel && epoch == panel->rootEpoch_ && panel->splitter_->isVisibleTo(panel)) {
-                panel->applyInfo(std::move(info));
+    if (!unchangedPoll) {
+        updateActions();
+    }
+    if (svn && (!unchangedPoll || metadataChanged || !changes_snapshot_.empty())) {
+        emit svnStatusReady();
+    }
+}
+
+void VcsPanel::requestInfo()
+{
+    const quint64 epoch = rootEpoch_;
+    const quint64 requestId = ++infoRequestId_;
+    const bool svn = backend_ == Backend::Subversion;
+    svnInfoInFlight_ = svn;
+    source_->requestInfo(root_, [panel = QPointer(this), epoch, requestId, svn](Info info) {
+        if (!panel || requestId != panel->infoRequestId_) {
+            return;
+        }
+        panel->svnInfoInFlight_ = false;
+        if (epoch != panel->rootEpoch_ || (svn && panel->backend_ != Backend::Subversion)) {
+            return;
+        }
+        if (svn) {
+            // Use the same cadence for failures and retain the last successful revision.
+            panel->svnInfoAge_.start();
+        }
+        if (!panel->splitter_->isVisibleTo(panel)) {
+            return;
+        }
+        if (svn && (info.backend != Backend::Subversion || info.revision.empty())) {
+            if (panel->info_snapshot_.backend != Backend::Subversion) {
+                panel->info_snapshot_ = {};
+                panel->renderHeader();
             }
-        });
-    }
-    updateActions();
-    if (backend_ == Backend::Subversion) { emit svnStatusReady(); }
+            return;
+        }
+        panel->applyInfo(std::move(info));
+    });
 }
 
 void VcsPanel::applyInfo(Info info)
@@ -1371,19 +1442,25 @@ RefKind VcsPanel::selectedRefKind() const
     return static_cast<RefKind>(item->data(0, Qt::UserRole + 1).toInt());
 }
 
-void VcsPanel::watchPaths(const Status &status)
+void VcsPanel::watchGitPaths(const Status &status)
 {
-    if (watcher_ == nullptr || root_.empty()) {
+    if (root_.empty()) {
         return;
+    }
+    if (watcher_ == nullptr) {
+        watcher_ = new QFileSystemWatcher(this);
+        connect(watcher_, &QFileSystemWatcher::fileChanged, this, [this](const QString &path) {
+            // Atomic saves can drop the watch. Re-add it for the next save.
+            if (!watcher_->files().contains(path) && QFileInfo::exists(path) && !QFileInfo(path).isSymLink()) {
+                watcher_->addPath(path);
+            }
+            noteFileSaved(path);
+        });
+        connect(watcher_, &QFileSystemWatcher::directoryChanged, this, [this](const QString &) {
+            scheduleRefresh(QStringLiteral("filesystem"));
+        });
     }
     const QDir root(QString::fromStdString(root_));
-    if (status.backend == Backend::Subversion) {
-        if (!watcher_->directories().contains(root.absolutePath())) {
-            watcher_->addPath(root.absolutePath());
-        }
-        scanSvnWatches();
-        return;
-    }
     QSet<QString> wanted{root.absolutePath()};
     int considered = 0;
     for (const Change &change : status.changes) {
@@ -1399,64 +1476,6 @@ void VcsPanel::watchPaths(const Status &status)
         wanted << info.absolutePath();
     }
     installWatchPaths(wanted);
-}
-
-void VcsPanel::scanSvnWatches()
-{
-    if (!needWatchScan_ || watchScanInFlight_) {
-        return;
-    }
-    needWatchScan_ = false;
-    watchScanInFlight_ = true;
-    const auto epoch = rootEpoch_;
-    auto *scan = new QFutureWatcher<QSet<QString>>(this);
-    connect(scan, &QFutureWatcherBase::finished, this, [this, scan, epoch] {
-        scan->deleteLater();
-        if (epoch != rootEpoch_) {
-            return;
-        }
-        watchScanInFlight_ = false;
-        if (backend_ == Backend::Subversion && splitter_->isVisibleTo(this)) {
-            installWatchPaths(scan->result());
-            scanSvnWatches();
-        }
-    });
-    QPromise<QSet<QString>> promise;
-    scan->setFuture(promise.future());
-    const QString root = QDir(QString::fromStdString(root_)).absolutePath();
-    QThreadPool::globalInstance()->start([root, promise = std::move(promise)]() mutable {
-        constexpr qsizetype maxPaths = 8192;
-        QSet<QString> wanted{root};
-        const QString metadata = QDir(root).filePath(QStringLiteral(".svn/wc.db"));
-        if (QFileInfo::exists(metadata)) { wanted.insert(metadata); }
-        QStringList pending{root};
-        promise.start();
-        while (!pending.isEmpty() && wanted.size() < maxPaths) {
-            const auto entries = QDir(pending.takeFirst()).entryInfoList(
-                QDir::Files | QDir::Dirs | QDir::Hidden | QDir::NoDotAndDotDot | QDir::NoSymLinks,
-                QDir::NoSort);
-            for (const auto &entry : entries) {
-                const QString name = entry.fileName();
-                if (name == QStringLiteral(".svn") || name == QStringLiteral(".git")) {
-                    continue;
-                }
-                const QString path = entry.absoluteFilePath();
-                if (entry.isDir() && (QDir(path).exists(QStringLiteral(".svn/wc.db")) ||
-                                      QDir(path).exists(QStringLiteral(".git")))) {
-                    continue;
-                }
-                wanted.insert(path);
-                if (entry.isDir()) {
-                    pending.append(path);
-                }
-                if (wanted.size() == maxPaths) {
-                    break;
-                }
-            }
-        }
-        promise.addResult(std::move(wanted));
-        promise.finish();
-    });
 }
 
 void VcsPanel::installWatchPaths(const QSet<QString> &wanted)
@@ -3435,15 +3454,13 @@ void VcsPanel::scheduleRefresh(const QString &reason)
         // AC-3.5: everything inside one window merges into the ONE refresh that
         // window already has scheduled.
         ++merged_refresh_count_;
-        if (reason.startsWith(QStringLiteral("write")) || (reason == QStringLiteral("svn-metadata")
-            && !pending_reason_.startsWith(QStringLiteral("write")))) {
+        if (reason.startsWith(QStringLiteral("write"))) {
             pending_reason_ = reason;
         }
         return;
     }
     pending_reason_ = reason;
-    const bool svnChange = reason == QStringLiteral("watcher") || reason == QStringLiteral("svn-metadata");
-    coalesce_->start(svnChange ? std::min(coalesce_ms_, 220) : coalesce_ms_);
+    coalesce_->start(coalesce_ms_);
 }
 
 void VcsPanel::noteFileSaved(const QString &path)

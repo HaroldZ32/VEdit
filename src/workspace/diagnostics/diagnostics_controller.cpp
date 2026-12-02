@@ -441,12 +441,16 @@ void DiagnosticsController::reparse()
     bufferAppliedMs_ = 0;
     bufferGenerationAtApply_ = 0;
     bufferDiagnosticsSeen_ = false;
+    buildContextPushed_ = false;
+    publishedDiagnosticsFiles_.clear();
+    serverSilentSinceMs_ = 0;
     report_ = FileSetReport{};
     if (files_.isEmpty() && !analysisFile_.isEmpty()) {
         files_ = QStringList{analysisFile_}; // the session of one file survives
     }
     report_.files = files_;
-    report_.slangAvailable = slang_ && slang_->available();
+    const bool slangLsp = lsp_ && lsp_->backendKind() == LspBackendKind::Slang && !lsPath_.isEmpty();
+    report_.slangAvailable = !slangLsp && slang_ && slang_->available();
 
     if (files_.isEmpty()) {
         state_ = BackendState::Idle;
@@ -460,7 +464,10 @@ void DiagnosticsController::reparse()
     session_.state = BackendState::Reparsing;
     session_.message = QCoreApplication::translate("VEdit", "reparsing %1 file(s)").arg(files_.size());
     startLsp();
-    startLints();
+    if (!slangLsp || !lspStarted_) {
+        report_.slangAvailable = slang_ && slang_->available();
+        startLints();
+    }
     refresh();
 }
 
@@ -1302,9 +1309,11 @@ void DiagnosticsController::finaliseState()
     }
 
     const bool lspReady = !lspFailed && lspStarted_ && report_.lspReceivedWholeSet;
-    const bool slangComplete =
-        report_.slangAvailable && report_.slangRequested > 0
-        && report_.slangCompleted >= report_.slangRequested && report_.slangFailures == 0;
+    const bool slangLspReady = lspReady && lsp_ && lsp_->backendKind() == LspBackendKind::Slang
+        && report_.slangRequested == 0;
+    const bool slangComplete = slangLspReady
+        || (report_.slangAvailable && report_.slangRequested > 0
+            && report_.slangCompleted >= report_.slangRequested && report_.slangFailures == 0);
 
     if (!lspReady && !slangComplete) {
         state_ = BackendState::Failed;
@@ -2486,6 +2495,8 @@ public:
         BorrowedStrings files(request.files);
         BorrowedStrings includeDirs(request.includeDirs);
         BorrowedStrings defines(request.defines);
+        BorrowedStrings libFiles(request.libFiles);
+        BorrowedStrings libDirs(request.libDirs);
         QByteArray slang = request.slangPath.toUtf8();
         QByteArray verible = request.veriblePath.toUtf8();
         VdLintBatchOptions options{};
@@ -2511,7 +2522,10 @@ public:
         QByteArray rules = request.rulesPath.toUtf8();
         options.rules_path = request.rulesPath.isEmpty() ? nullptr : rules.constData();
 #endif
-        const quint64 job = static_cast<quint64>(vd_deeplint_batch_start(service_, &files.list, &options));
+        const quint64 job = static_cast<quint64>(vd_deeplint_batch_start_v2(
+            service_, &files.list, &options,
+            request.libFiles.isEmpty() ? nullptr : &libFiles.list,
+            request.libDirs.isEmpty() ? nullptr : &libDirs.list));
         if (job == 0 && error != nullptr) {
             *error = serviceError();
         }

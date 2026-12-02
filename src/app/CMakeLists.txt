@@ -273,6 +273,23 @@ if(TARGET vedit_workspace_signal_trace AND TARGET vedit_editor_core AND TARGET Q
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;VEDIT_NO_ENV_AUTOCAPTURE=1" SKIP_RETURN_CODE 77 TIMEOUT 40)
 endif()
 
+if(TARGET vedit_workspace_integration AND TARGET vedit_terminal AND TARGET vedit_workspace_project)
+  add_executable(vedit-dock-sizing-selftest dock_sizing_selftest.cpp)
+  target_link_libraries(vedit-dock-sizing-selftest PRIVATE
+    vedit_app_shell vedit_workspace_integration vedit_terminal vedit_workspace_project)
+  target_include_directories(vedit-dock-sizing-selftest PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/../workspace"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../terminal")
+  if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(vedit-dock-sizing-selftest PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  add_test(NAME vedit-dock-sizing-selftest COMMAND vedit-dock-sizing-selftest)
+  set_tests_properties(vedit-dock-sizing-selftest PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;VEDIT_NO_ENV_AUTOCAPTURE=1;XDG_RUNTIME_DIR=${CMAKE_CURRENT_BINARY_DIR}/xdg-runtime-dock-sizing"
+    TIMEOUT 120
+  )
+endif()
+
 
 # --- T20/A-3: the pane's real (clickable) breadcrumb ------------------------
 # EditorPane mounts vedit::breadcrumb::Bar when this lane is present: each

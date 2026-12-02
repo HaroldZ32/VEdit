@@ -59,6 +59,12 @@ pub struct Filelist {
     pub include_dirs: Vec<PathBuf>,
     /// Defines it contributes.
     pub defines: Vec<Define>,
+    /// Library files (`-v` / `--libfile`) it contributes, absolute, first occurrence wins.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub lib_files: Vec<PathBuf>,
+    /// Library directories (`-y` / `--libdir`) it contributes, absolute, first occurrence wins.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub lib_dirs: Vec<PathBuf>,
 }
 
 /// Everything the LSP, deep-lint and FIM lanes need to know about the project.
@@ -78,6 +84,12 @@ pub struct ProjectContext {
     pub include_dirs: Vec<PathBuf>,
     /// Deduplicated union of configured and filelist defines.
     pub defines: Vec<Define>,
+    /// Deduplicated union of filelist library files (`-v`), in order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub lib_files: Vec<PathBuf>,
+    /// Deduplicated union of filelist library directories (`-y`), in order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub lib_dirs: Vec<PathBuf>,
     /// The nearest `.rules.verible_lint`, if any.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rules_path: Option<PathBuf>,
@@ -308,12 +320,22 @@ pub(crate) fn discover_in_root_with(
             )),
         }
     }
+    let mut lib_files: Vec<PathBuf> = Vec::new();
+    let mut lib_file_seen: BTreeSet<PathBuf> = BTreeSet::new();
+    let mut lib_dirs: Vec<PathBuf> = Vec::new();
+    let mut lib_dir_seen: BTreeSet<PathBuf> = BTreeSet::new();
     for filelist in &filelists {
         for dir in &filelist.include_dirs {
             push_unique(&mut include_dirs, &mut include_seen, dir.clone());
         }
         for define in &filelist.defines {
             push_unique_define(&mut defines, &mut define_seen, define.clone());
+        }
+        for lib_file in &filelist.lib_files {
+            push_unique(&mut lib_files, &mut lib_file_seen, lib_file.clone());
+        }
+        for lib_dir in &filelist.lib_dirs {
+            push_unique(&mut lib_dirs, &mut lib_dir_seen, lib_dir.clone());
         }
     }
 
@@ -326,6 +348,8 @@ pub(crate) fn discover_in_root_with(
         filelists,
         include_dirs,
         defines,
+        lib_files,
+        lib_dirs,
         rules_path,
         rules_search_stop,
     }
@@ -367,6 +391,14 @@ pub struct ProjectExpansion {
     /// Defines (`-D`): configuration and `+define+` first, then the extra
     /// (tools-page) defines appended, duplicates removed.
     pub defines: Vec<Define>,
+    /// Library files (`-v` / `--libfile`), deduplicated first-wins and kept
+    /// separate from primary [`Self::files`].
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub lib_files: Vec<PathBuf>,
+    /// Library directories (`-y` / `--libdir`), deduplicated first-wins and
+    /// searched on demand for unresolved module definitions.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub lib_dirs: Vec<PathBuf>,
     /// Non-fatal diagnostics, each naming the `.f` file and 1-based line that
     /// caused it where a line exists.
     pub warnings: Vec<Warning>,
@@ -621,6 +653,25 @@ pub fn expand_with_variables(
         }
     }
 
+    let mut lib_files: Vec<PathBuf> = project.lib_files;
+    let mut lib_file_seen: BTreeSet<PathBuf> =
+        lib_files.iter().map(|file| canonical_path(file)).collect();
+    let mut lib_dirs: Vec<PathBuf> = project.lib_dirs;
+    let mut lib_dir_seen: BTreeSet<PathBuf> =
+        lib_dirs.iter().map(|dir| canonical_path(dir)).collect();
+    for filelist in &all_lists {
+        for lib_file in &filelist.lib_files {
+            if lib_file_seen.insert(canonical_path(lib_file)) {
+                lib_files.push(lib_file.clone());
+            }
+        }
+        for lib_dir in &filelist.lib_dirs {
+            if lib_dir_seen.insert(canonical_path(lib_dir)) {
+                lib_dirs.push(lib_dir.clone());
+            }
+        }
+    }
+
     Ok(ProjectExpansion {
         root,
         root_source: project.root_source,
@@ -628,6 +679,8 @@ pub fn expand_with_variables(
         files,
         include_dirs,
         defines,
+        lib_files,
+        lib_dirs,
         warnings,
         missing_variables: missing.into_iter().collect(),
         // BTreeMap iteration is name order: the collection is deterministic for

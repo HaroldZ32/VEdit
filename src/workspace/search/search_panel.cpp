@@ -1,4 +1,5 @@
 #include "search_panel.h"
+#include "../../common/flow_layout.h"
 #include "../../common/item_context_menu.h"
 
 #include "jump/jump_registry.h"
@@ -103,14 +104,12 @@ void SearchPanel::buildUi()
     query_->setPlaceholderText(tr("Search"));
     query_->setAccessibleName(tr("Search text in the project…"));
     query_->setClearButtonEnabled(true);
-    query_->setMinimumWidth(75);
+    query_->setMinimumWidth(48);
     queryLayout->addWidget(query_, 1);
     queryLayout->addWidget(vedit::search::createHistoryButton(query_, queryInput_));
 
     matchOptions_ = new QWidget(searchControls);
-    auto *matchLayout = new QHBoxLayout(matchOptions_);
-    matchLayout->setContentsMargins(0, 0, 0, 0);
-    matchLayout->setSpacing(4);
+    auto *matchLayout = new vedit::common::FlowLayout(matchOptions_, 0, 4, 2);
 
     caseButton_ = new QToolButton(matchOptions_);
     caseButton_->setObjectName(QStringLiteral("search-case"));
@@ -177,7 +176,7 @@ void SearchPanel::buildUi()
     replaceEdit_ = new QLineEdit(replaceRow_);
     replaceEdit_->setObjectName(QStringLiteral("search-replacement"));
     replaceEdit_->setPlaceholderText(tr("Replace with"));
-    replaceEdit_->setMinimumWidth(75);
+    replaceEdit_->setMinimumWidth(48);
     replaceButton_ = new QPushButton(tr("Replace"), replaceRow_);
     replaceButton_->setObjectName(QStringLiteral("search-replace"));
     replaceButton_->setToolTip(tr("Replace the current match and advance to the next one"));
@@ -211,6 +210,7 @@ void SearchPanel::buildUi()
     tree_->setUniformRowHeights(true);
     tree_->setAlternatingRowColors(true);
     tree_->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
+    tree_->setMinimumSize(60, 32);
     tree_->hide();
     layout->addWidget(tree_, 1);
 
@@ -224,13 +224,16 @@ void SearchPanel::buildUi()
     }
 
     layoutControls(true);
-    compactWidth_ = std::max(searchLayout_->minimumSize().width(),
-                             replaceLayout_->minimumSize().width()) + 12;
+    compactWidth_ = std::min(150, std::max(searchLayout_->minimumSize().width(),
+                                           replaceLayout_->minimumSize().width()) + 12);
+    // Start in the 2-row wide layout matching the default BottomDockWidgetArea
+    // so the dock does not impose a 5-row minimum height before its first resize.
+    layoutControls(false);
 }
 
 QSize SearchPanel::minimumSizeHint() const
 {
-    return QSize(compactWidth_, QWidget::minimumSizeHint().height());
+    return QSize(compactWidth_, std::min(QWidget::minimumSizeHint().height(), 120));
 }
 
 void SearchPanel::layoutControls(bool compact)
@@ -266,7 +269,13 @@ void SearchPanel::layoutControls(bool compact)
 void SearchPanel::resizeEvent(QResizeEvent *event)
 {
     QWidget::resizeEvent(event);
-    const int wideWidth = queryInput_->sizeHint().width() + matchOptions_->sizeHint().width()
+    int matchWidth = 0;
+    for (QToolButton *button : {caseButton_, wholeButton_, regexButton_, verilogButton_}) {
+        if (button != nullptr) {
+            matchWidth += button->sizeHint().width() + 4;
+        }
+    }
+    const int wideWidth = queryInput_->sizeHint().width() + matchWidth
                           + scopeCombo_->sizeHint().width() + runButtons_->sizeHint().width() + 24;
     const bool compact = event->size().width() < wideWidth;
     if (compact != compactControls_) {
@@ -739,7 +748,8 @@ bool SearchPanel::activateHit(int hitIndex)
     emit jumpRequested(request);
     // The ONE jump seam (AC-7.7). With no target registered this is the
     // documented NoTarget no-op; the panel never opens a file itself.
-    vedit::workspace::jump::jumpTo(request.filePath, request.line, request.column);
+    jump::jumpTo(request.filePath, request.line, request.column,
+                 jump::JumpHighlight::searchMatch(hit.line, hit.endColumn));
     return true;
 }
 

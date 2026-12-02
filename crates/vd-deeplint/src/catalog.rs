@@ -110,6 +110,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
+use crate::catalog_instances::{self, BodyPresentation, ElaboratedModuleTree};
 use crate::hierarchy::{
     join_path, node_kind, project_root, run_ast_json_cancellable, scope_instances, symbol_position,
     Bodies,
@@ -221,6 +222,8 @@ pub struct ModuleCatalog {
     pub tool: String,
     /// Modules sorted by name (deterministic).
     pub modules: Vec<CatalogModule>,
+    /// Presentation data from a complete AST, when its instance shape is understood.
+    pub elaborated: Option<ElaboratedModuleTree>,
     /// Wall-clock time of the elaboration run.
     pub elapsed: Duration,
     /// Peak RSS of the child in KiB.
@@ -335,6 +338,10 @@ pub struct CatalogOptions {
     pub include_dirs: Vec<PathBuf>,
     /// Project defines (`-D`).
     pub defines: Vec<String>,
+    /// Project library files (`-v`).
+    pub lib_files: Vec<PathBuf>,
+    /// Project library search directories (`-y`).
+    pub lib_dirs: Vec<PathBuf>,
     /// Wall-clock budget for the `slang` child (the streamed parse runs after
     /// it exits and is not covered). A whole-project elaboration is heavier
     /// than a single-file lint, so the default is 120 s.
@@ -381,6 +388,8 @@ impl Default for CatalogOptions {
             slang_binary: None,
             include_dirs: Vec::new(),
             defines: Vec::new(),
+            lib_files: Vec::new(),
+            lib_dirs: Vec::new(),
             timeout: DEFAULT_CATALOG_TIMEOUT,
             max_json_bytes: crate::hierarchy::DEFAULT_MAX_JSON_BYTES,
             max_retained_nodes: 0,
@@ -429,6 +438,8 @@ pub fn build_catalog_cancellable(
         top: options.top.clone().filter(|top| !top.trim().is_empty()),
         include_dirs: options.include_dirs.clone(),
         defines: options.defines.clone(),
+        lib_files: options.lib_files.clone(),
+        lib_dirs: options.lib_dirs.clone(),
         timeout: options.timeout,
         // The streaming sink owns the size policy; the hierarchy's whole-text
         // cap must not fire before the sink can read the file.
@@ -445,6 +456,7 @@ pub fn build_catalog_cancellable(
     /// itself: the parsed `Value` is dropped inside that thread).
     struct CatalogScan {
         modules: Vec<CatalogModule>,
+        elaborated: Option<ElaboratedModuleTree>,
         /// D2: one warning per duplicate-module collision, module-name order,
         /// plus an "unavailable ports" sentence when the adopted declaration
         /// has no body (review F4). G1-b prepends the summary of the modules
@@ -522,10 +534,19 @@ pub fn build_catalog_cancellable(
             let root = project_root(files);
             let run_top = options.top.clone().filter(|top| !top.trim().is_empty());
             // D2: the file set ORDER is the duplicate-module tie-break, so the walk
-            // owns it (a list of paths, cloned once per run).
-            let include_units = compiler_include_units(trace, files);
+            // owns it (a list of paths, cloned once per run). Library files (`-v`)
+            // and on-demand `-y` files parsed by slang are appended AFTER primary
+            // files so primary definitions always outrank library definitions, while
+            // instantiated library modules stay inside the project boundary.
+            let trace_units =
+                compiler_trace_units(trace, &root, files, &options.lib_files, &options.lib_dirs);
             let mut ordered_files = files.to_vec();
-            ordered_files.extend(include_units.keys().cloned());
+            ordered_files.extend(trace_units.primary_include_units.keys().cloned());
+            ordered_files.extend(options.lib_files.iter().cloned());
+            ordered_files.extend(trace_units.resolved_lib_dir_files.iter().cloned());
+            ordered_files.extend(trace_units.library_include_units.keys().cloned());
+            let include_units = trace_units.all_include_units;
+            let library_only_files = trace_units.library_only_files;
             // B-5: a non-zero exit WITH the JSON is a normal result (see the module
             // docs); the diagnostics that came with it are read before the walk so
             // they cannot be lost when the walk returns.
@@ -543,42 +564,50 @@ pub fn build_catalog_cancellable(
                             .map_err(|message| LintFailure::InvalidAstJson { message })?;
                     absolutize_ast(&mut pruned.document, &root);
                     let reachable_files = reachable_source_files(&pruned.document);
-                    let parsed =
-                        match parse_catalog_value_in(&pruned.document, Some(&ordered_files)) {
-                            Ok(parsed) => parsed,
-                            Err(message) => {
-                                // With an explicit top, an empty elaboration means the
-                                // NAME was not elaboratable in this design.
-                                if let Some(top) = run_top.as_deref() {
-                                    return Err(LintFailure::UnknownTop {
-                                        name: top.to_string(),
-                                    });
-                                }
-                                if pruned.retained_fully {
-                                    return Err(LintFailure::InvalidAstJson { message });
-                                }
-                                // A partial walk can legitimately miss the design root:
-                                // keep the (possibly empty) catalog and let the warning
-                                // explain the result instead of a hard failure.
-                                ParsedCatalog {
-                                    modules: Vec::new(),
-                                    warnings: Vec::new(),
-                                    duplicate_modules: Vec::new(),
-                                    shadowed_files: Vec::new(),
-                                    shadowed_warning: None,
-                                }
+                    let parsed = match parse_catalog_value(
+                        &pruned.document,
+                        Some(&ordered_files),
+                        pruned.retained_fully,
+                    ) {
+                        Ok(parsed) => parsed,
+                        Err(message) => {
+                            // With an explicit top, an empty elaboration means the
+                            // NAME was not elaboratable in this design.
+                            if let Some(top) = run_top.as_deref() {
+                                return Err(LintFailure::UnknownTop {
+                                    name: top.to_string(),
+                                });
                             }
-                        };
+                            if pruned.retained_fully {
+                                return Err(LintFailure::InvalidAstJson { message });
+                            }
+                            // A partial walk can legitimately miss the design root:
+                            // keep the (possibly empty) catalog and let the warning
+                            // explain the result instead of a hard failure.
+                            ParsedCatalog {
+                                modules: Vec::new(),
+                                elaborated: None,
+                                warnings: Vec::new(),
+                                duplicate_modules: Vec::new(),
+                                shadowed_files: Vec::new(),
+                                shadowed_warning: None,
+                            }
+                        }
+                    };
                     let ParsedCatalog {
                         modules,
+                        elaborated,
                         warnings: duplicate_warnings,
                         duplicate_modules,
                         shadowed_files,
                         shadowed_warning,
                     } = parsed;
-                    // RM-17: module definitions the elaboration did not reach.
+                    // RM-17: module definitions the elaboration did not reach
+                    // (excluding uninstantiated definitions from `-v`/`-y`
+                    // libraries, which are meant to be loaded on demand).
                     let outside_modules = if run_top.is_some() {
-                        let declared = declared_module_names(&pruned.document);
+                        let declared =
+                            declared_module_names_excluding(&pruned.document, &library_only_files);
                         let catalogued: std::collections::HashSet<&str> =
                             modules.iter().map(|module| module.name.as_str()).collect();
                         declared
@@ -598,6 +627,7 @@ pub fn build_catalog_cancellable(
                         .collect();
                     let scan = CatalogScan {
                         modules,
+                        elaborated,
                         duplicate_warnings,
                         duplicate_modules,
                         slang_duplicates,
@@ -624,6 +654,7 @@ pub fn build_catalog_cancellable(
     let mut catalog = ModuleCatalog {
         tool: report.tool,
         modules: Vec::new(),
+        elaborated: None,
         elapsed: report.elapsed,
         peak_rss_kb: report.peak_rss_kb,
         warning: None,
@@ -645,6 +676,7 @@ pub fn build_catalog_cancellable(
     };
     let CatalogScan {
         modules,
+        elaborated,
         duplicate_warnings,
         duplicate_modules,
         slang_duplicates,
@@ -656,6 +688,7 @@ pub fn build_catalog_cancellable(
         outside_modules,
     } = scan;
     catalog.modules = modules;
+    catalog.elaborated = elaborated;
     catalog.reachable_files = reachable_files;
     catalog.outside_modules = outside_modules;
     catalog.shadowed_files = shadowed_files;
@@ -708,42 +741,149 @@ pub fn build_catalog_cancellable(
     catalog
 }
 
-/// Every source file of an ELABORATED definition (module or interface), sorted
-/// and deduplicated. RM-17: with an explicit top this is the reachable set.
-fn compiler_include_units(trace: &str, files: &[PathBuf]) -> BTreeMap<PathBuf, PathBuf> {
-    let ranked: HashMap<_, _> = files
+struct TraceUnits {
+    primary_include_units: BTreeMap<PathBuf, PathBuf>,
+    library_include_units: BTreeMap<PathBuf, PathBuf>,
+    all_include_units: BTreeMap<PathBuf, PathBuf>,
+    resolved_lib_dir_files: Vec<PathBuf>,
+    library_only_files: HashSet<PathBuf>,
+}
+
+/// Inspect `slang --show-parsed-files` output to map included files to their
+/// owning compilation unit and identify on-demand `-y` library files that slang
+/// actually loaded.
+fn compiler_trace_units(
+    trace: &str,
+    root: &Path,
+    files: &[PathBuf],
+    lib_files: &[PathBuf],
+    lib_dirs: &[PathBuf],
+) -> TraceUnits {
+    let primary_ranked: HashMap<PathBuf, (usize, PathBuf)> = files
         .iter()
         .enumerate()
         .rev()
-        .map(|(rank, file)| (real_path(file), rank))
+        .map(|(rank, file)| (real_path(file), (rank, lexical(file))))
         .collect();
-    let mut owners = BTreeMap::<PathBuf, PathBuf>::new();
-    let mut unit = None;
+    let lib_file_ranked: HashMap<PathBuf, (usize, PathBuf)> = lib_files
+        .iter()
+        .enumerate()
+        .rev()
+        .map(|(rank, file)| (real_path(file), (files.len() + rank, lexical(file))))
+        .collect();
+    let real_lib_dirs: Vec<PathBuf> = lib_dirs.iter().map(|dir| real_path(dir)).collect();
+
+    let mut primary_owners = BTreeMap::<PathBuf, (usize, PathBuf)>::new();
+    let mut library_owners = BTreeMap::<PathBuf, (usize, PathBuf)>::new();
+    let mut resolved_lib_dir_seen: HashSet<PathBuf> = HashSet::new();
+    let mut resolved_lib_dir_ranked: Vec<(usize, usize, PathBuf)> = Vec::new();
+
+    // Active compilation unit: (is_primary, rank, lexical_owner_path).
+    let mut current_unit: Option<(bool, usize, PathBuf)> = None;
+    let mut trace_order = 0usize;
+
     for line in trace.lines() {
-        let Some((kind, path)) = line
+        let Some((kind, raw_path)) = line
             .strip_prefix("Parsing ")
             .and_then(|line| line.split_once(" file '"))
         else {
             continue;
         };
-        let Some(path) = path.strip_suffix("'.") else {
+        let Some(raw_path) = raw_path.strip_suffix("'.") else {
             continue;
         };
-        let path = real_path(Path::new(path));
+        let raw = Path::new(raw_path);
+        let path = if raw.is_absolute() {
+            real_path(raw)
+        } else {
+            real_path(&root.join(raw))
+        };
         if kind != "include" {
-            unit = ranked.get_key_value(&path).map(|(path, _)| path);
-        } else if let Some(owner) = unit.filter(|_| !ranked.contains_key(&path)) {
-            owners
+            if let Some((rank, owner)) = primary_ranked.get(&path) {
+                current_unit = Some((true, *rank, owner.clone()));
+            } else if let Some((rank, owner)) = lib_file_ranked.get(&path) {
+                current_unit = Some((false, *rank, owner.clone()));
+            } else if let Some(dir_index) = real_lib_dirs
+                .iter()
+                .position(|dir| !dir.as_os_str().is_empty() && path.starts_with(dir))
+            {
+                let rank = files.len() + lib_files.len() + dir_index * 100_000 + trace_order;
+                if resolved_lib_dir_seen.insert(path.clone()) {
+                    resolved_lib_dir_ranked.push((dir_index, trace_order, path.clone()));
+                }
+                current_unit = Some((false, rank, lexical(&path)));
+            } else {
+                current_unit = None;
+            }
+            trace_order += 1;
+        } else if let Some((is_primary, rank, ref owner)) = current_unit {
+            if primary_ranked.contains_key(&path) || lib_file_ranked.contains_key(&path) {
+                continue;
+            }
+            let target = if is_primary {
+                &mut primary_owners
+            } else {
+                &mut library_owners
+            };
+            target
                 .entry(path)
-                .and_modify(|existing| {
-                    if ranked.get(owner) < ranked.get(existing) {
-                        *existing = owner.clone();
+                .and_modify(|(existing_rank, existing_owner)| {
+                    if rank < *existing_rank {
+                        *existing_rank = rank;
+                        *existing_owner = owner.clone();
                     }
                 })
-                .or_insert_with(|| owner.clone());
+                .or_insert_with(|| (rank, owner.clone()));
         }
     }
-    owners
+
+    resolved_lib_dir_ranked.sort_by_key(|(dir_index, order, _)| (*dir_index, *order));
+    let resolved_lib_dir_files: Vec<PathBuf> = resolved_lib_dir_ranked
+        .into_iter()
+        .map(|(_, _, path)| path)
+        .collect();
+
+    let primary_include_units: BTreeMap<PathBuf, PathBuf> = primary_owners
+        .into_iter()
+        .map(|(included, (_rank, owner))| (included, owner))
+        .collect();
+    let library_include_units: BTreeMap<PathBuf, PathBuf> = library_owners
+        .into_iter()
+        .filter(|(included, _)| !primary_include_units.contains_key(included))
+        .map(|(included, (_rank, owner))| (included, owner))
+        .collect();
+    let mut all_include_units = primary_include_units.clone();
+    for (included, owner) in &library_include_units {
+        all_include_units
+            .entry(included.clone())
+            .or_insert_with(|| owner.clone());
+    }
+
+    let mut library_only_files: HashSet<PathBuf> = HashSet::new();
+    for file in lib_files {
+        let key = real_path(file);
+        if !primary_ranked.contains_key(&key) {
+            library_only_files.insert(key);
+        }
+    }
+    for file in &resolved_lib_dir_files {
+        if !primary_ranked.contains_key(file) {
+            library_only_files.insert(file.clone());
+        }
+    }
+    for file in library_include_units.keys() {
+        if !primary_ranked.contains_key(file) {
+            library_only_files.insert(file.clone());
+        }
+    }
+
+    TraceUnits {
+        primary_include_units,
+        library_include_units,
+        all_include_units,
+        resolved_lib_dir_files,
+        library_only_files,
+    }
 }
 
 fn reachable_source_files(document: &Value) -> Vec<PathBuf> {
@@ -774,11 +914,15 @@ fn reachable_source_files(document: &Value) -> Vec<PathBuf> {
     files.into_iter().collect()
 }
 
-/// Names of the MODULE definitions the document declares, from the top-level
-/// `definitions` array (interfaces, packages and programs are excluded by their
-/// `definitionKind`). RM-17: compared with the catalogued modules to report
-/// what an explicit top leaves outside.
-fn declared_module_names(document: &Value) -> Vec<String> {
+/// Names of the MODULE definitions the document declares in primary project
+/// files, from the top-level `definitions` array (interfaces, packages,
+/// programs and definitions coming exclusively from `-v`/`-y` library files are
+/// excluded). RM-17: compared with the catalogued modules to report what an
+/// explicit top leaves outside.
+fn declared_module_names_excluding(
+    document: &Value,
+    library_only_files: &HashSet<PathBuf>,
+) -> Vec<String> {
     let mut names = std::collections::BTreeSet::new();
     if let Some(definitions) = document.get("definitions").and_then(Value::as_array) {
         for entry in definitions {
@@ -787,6 +931,15 @@ fn declared_module_names(document: &Value) -> Vec<String> {
             }
             if entry.get("definitionKind").and_then(Value::as_str) != Some("Module") {
                 continue;
+            }
+            if !library_only_files.is_empty() {
+                if let Some(source_file) = entry.get("source_file").and_then(Value::as_str) {
+                    if !source_file.is_empty()
+                        && library_only_files.contains(&real_path(Path::new(source_file)))
+                    {
+                        continue;
+                    }
+                }
             }
             if let Some(name) = entry.get("name").and_then(Value::as_str) {
                 if !name.is_empty() {
@@ -833,6 +986,7 @@ pub fn parse_catalog_json_in(
 pub struct ParsedCatalog {
     /// Modules sorted by name (deterministic).
     pub modules: Vec<CatalogModule>,
+    elaborated: Option<ElaboratedModuleTree>,
     /// One warning per cross-file duplicate-module collision, in module-name
     /// order, plus the "ports unavailable" note when the adopted declaration has
     /// no body (review F4). A collision confined to ONE file warns nothing
@@ -904,6 +1058,14 @@ pub fn parse_catalog_json_with_files(
 pub(crate) fn parse_catalog_value_in(
     document: &Value,
     files: Option<&[PathBuf]>,
+) -> Result<ParsedCatalog, String> {
+    parse_catalog_value(document, files, false)
+}
+
+fn parse_catalog_value(
+    document: &Value,
+    files: Option<&[PathBuf]>,
+    capture_elaboration: bool,
 ) -> Result<ParsedCatalog, String> {
     let design = document
         .get("design")
@@ -984,10 +1146,7 @@ pub(crate) fn parse_catalog_value_in(
         if name.is_empty() {
             continue;
         }
-        let definition = body
-            .get("definition")
-            .and_then(Value::as_str)
-            .and_then(definition_address);
+        let definition = body_definition_address(body);
         let (file, line, column) = symbol_position(body).unwrap_or_default();
         if file_set_applies && !file_order.contains(&file) {
             outside_body_files.entry(name.to_string()).or_insert(file);
@@ -1027,6 +1186,7 @@ pub(crate) fn parse_catalog_value_in(
 
     let mut parsed = ParsedCatalog {
         modules: Vec::with_capacity(names.len()),
+        elaborated: None,
         warnings: Vec::new(),
         duplicate_modules: Vec::new(),
         shadowed_files: Vec::new(),
@@ -1035,6 +1195,7 @@ pub(crate) fn parse_catalog_value_in(
     // ONE byte->character conversion for the whole catalog (see `Columns`): the
     // tool reports UTF-8 byte columns, the editor counts UTF-16 units.
     let mut columns = Columns::new();
+    let mut display_definitions = HashMap::new();
     for name in &names {
         let declared = declarations.get(name).map_or(&[][..], Vec::as_slice);
         let candidates = body_groups.get(name).map_or(&[][..], Vec::as_slice);
@@ -1087,18 +1248,68 @@ pub(crate) fn parse_catalog_value_in(
             (None, Some(selected)) => catalog_position(selected.body, &mut columns),
             (None, None) => continue,
         };
-        let members: Vec<&Value> = match selected {
+        if capture_elaboration {
+            let adopted = match (winner, selected) {
+                (Some(winner), _) => {
+                    let unique_source = !declared.iter().any(|candidate| {
+                        let other = candidate.info;
+                        other.addr != winner.info.addr
+                            && matches_source(other.source(), winner.info.source())
+                    });
+                    Some(DisplayDefinition::Declared {
+                        definition: winner.info,
+                        unique_source,
+                    })
+                }
+                (None, Some(selected)) => Some(DisplayDefinition::Inferred(selected.body)),
+                (None, None) => None,
+            };
+            if let Some(adopted) = adopted {
+                display_definitions.insert(name.as_str(), adopted);
+            }
+        }
+        let port_members: Vec<&Value> = match selected {
             Some(candidate) => body_members(candidate.body),
             None => Vec::new(),
         };
+        let child_members: Vec<&Value> = match (winner, adopted_body) {
+            (Some(winner), true) => {
+                let mut merged = Vec::new();
+                for candidate in candidates {
+                    if candidate.definition == Some(winner.info.addr) {
+                        merged.extend(body_members(candidate.body));
+                    }
+                }
+                if merged.is_empty() {
+                    port_members.clone()
+                } else {
+                    merged
+                }
+            }
+            (_, true) => port_members.clone(),
+            (_, false) => Vec::new(),
+        };
         let (ports, children) = if adopted_body {
             (
-                ports_of(&members, &mut columns),
-                children_of(name, &members, &bodies, &definitions, &paths, &mut columns),
+                ports_of(&port_members, &mut columns),
+                children_of(
+                    name,
+                    &child_members,
+                    &bodies,
+                    &definitions,
+                    &paths,
+                    &mut columns,
+                ),
             )
         } else {
             (Vec::new(), Vec::new())
         };
+        let single_specialized_definition = winner.is_some_and(|winner| {
+            declared.len() == 1
+                && candidates
+                    .iter()
+                    .all(|candidate| candidate.definition == Some(winner.info.addr))
+        });
         if declared.len() > 1 && winner.is_some() {
             // R1-a: the name is still recorded as a collision the document
             // itself shows (§B-5 then keeps the tool's per-name diagnostic out
@@ -1108,7 +1319,7 @@ pub(crate) fn parse_catalog_value_in(
             {
                 parsed.warnings.push(warning);
             }
-        } else if candidates.len() > 1 {
+        } else if candidates.len() > 1 && !single_specialized_definition {
             // Review F1: the document may carry several bodies of one name with
             // fewer than two `definitions` entries (an older tool, a hand-written
             // document). The order is total now, but the choice must not be
@@ -1189,6 +1400,24 @@ pub(crate) fn parse_catalog_value_in(
         shadowed_file_set(&definitions, &declarations, display_root.as_deref());
     parsed.shadowed_files = shadowed_files;
     parsed.shadowed_warning = shadowed_warning;
+    if capture_elaboration {
+        parsed.elaborated =
+            catalog_instances::build(&roots, &bodies, &mut columns, |body, module| {
+                if !is_module_definition(body, &definitions) {
+                    return BodyPresentation::Ignore;
+                }
+                if display_definitions
+                    .get(module)
+                    .is_some_and(|adopted| adopted.matches(body))
+                {
+                    BodyPresentation::Expand
+                } else {
+                    // The row's source site belongs to the already-approved parent
+                    // body. Only its descendants depend on this body being adopted.
+                    BodyPresentation::Site
+                }
+            });
+    }
     Ok(parsed)
 }
 
@@ -1212,6 +1441,68 @@ struct DefinitionInfo {
     /// A caller with NO file set cannot decide, so every declaration counts as
     /// inside there and the old collect-everything behaviour is preserved.
     in_file_set: bool,
+}
+
+impl DefinitionInfo {
+    fn source(&self) -> (&Path, u32, u32) {
+        (&self.file, self.line, self.column)
+    }
+}
+
+enum DisplayDefinition<'a> {
+    Declared {
+        definition: &'a DefinitionInfo,
+        unique_source: bool,
+    },
+    Inferred(&'a Value),
+}
+
+impl DisplayDefinition<'_> {
+    fn matches(&self, body: &Value) -> bool {
+        let address = body_definition_address(body);
+        match self {
+            Self::Declared {
+                definition,
+                unique_source,
+            } => {
+                // The declaration address distinguishes duplicate bodies even
+                // when the same header was included from two compilation units.
+                address.map_or_else(
+                    || {
+                        *unique_source
+                            && symbol_position(body).is_some_and(|(file, line, column)| {
+                                matches_source((&file, line, column), definition.source())
+                            })
+                    },
+                    |address| address == definition.addr,
+                )
+            }
+            Self::Inferred(adopted) => {
+                if std::ptr::eq(*adopted, body) {
+                    return true;
+                }
+                let adopted_address = body_definition_address(adopted);
+                if address.is_some() && adopted_address.is_some() && address != adopted_address {
+                    return false;
+                }
+                symbol_position(adopted)
+                    .zip(symbol_position(body))
+                    .is_some_and(|(first, second)| {
+                        matches_source(
+                            (&first.0, first.1, first.2),
+                            (&second.0, second.1, second.2),
+                        )
+                    })
+            }
+        }
+    }
+}
+
+fn matches_source(first: (&Path, u32, u32), second: (&Path, u32, u32)) -> bool {
+    !first.0.as_os_str().is_empty()
+        && !second.0.as_os_str().is_empty()
+        && (first.1, first.2) == (second.1, second.2)
+        && (first.0 == second.0 || real_path(first.0) == real_path(second.0))
 }
 
 /// The declaration of every `Definition` node, keyed by AST address.
@@ -1278,13 +1569,16 @@ fn definition_address(reference: &str) -> Option<u64> {
     reference.split_whitespace().next()?.parse::<u64>().ok()
 }
 
+fn body_definition_address(body: &Value) -> Option<u64> {
+    body.get("definition")
+        .and_then(Value::as_str)
+        .and_then(definition_address)
+}
+
 /// Whether one `InstanceBody` declares a module (as opposed to an interface,
 /// package or program).
 fn is_module_definition(body: &Value, definitions: &HashMap<u64, DefinitionInfo>) -> bool {
-    let Some(reference) = body.get("definition").and_then(Value::as_str) else {
-        return true;
-    };
-    let Some(address) = definition_address(reference) else {
+    let Some(address) = body_definition_address(body) else {
         return true;
     };
     match definitions.get(&address) {
@@ -1848,7 +2142,7 @@ fn collect_instance_paths(
 /// One catalog position: the tool's 0-based line and UTF-8 BYTE column, with the
 /// column converted to the editor's 0-based UTF-16 unit (see
 /// [`crate::tool_paths::Columns`]). Empty when the node carries no position.
-fn catalog_position(value: &Value, columns: &mut Columns) -> (PathBuf, u32, u32) {
+pub(crate) fn catalog_position(value: &Value, columns: &mut Columns) -> (PathBuf, u32, u32) {
     let (file, line, column) = symbol_position(value).unwrap_or_default();
     let column = columns.char_column(&file, line, column);
     (file, line, column)

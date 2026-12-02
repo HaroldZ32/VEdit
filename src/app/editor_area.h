@@ -42,7 +42,6 @@ namespace vedit::app {
 class DocumentTabScrollArea;
 }
 class QStackedWidget;
-class QToolButton;
 class QVBoxLayout;
 
 namespace vedit::breadcrumb {
@@ -51,6 +50,7 @@ class Bar;
 
 namespace vedit::app {
 
+class EditorArea;
 class EditorProvider;
 
 // The answer to "this document has unsaved changes and is being closed". The
@@ -113,9 +113,7 @@ public:
     void setActive(bool active);
     bool isActive() const;
     void setOnFocusRequested(std::function<void(EditorPane *)> callback);
-    void setOnCloseRequested(std::function<void(EditorPane *)> callback);
-    // T130: the pane's own close button must not discard an unsaved document.
-    // True when ANY tab of this pane has unsaved changes.
+    // True when any tab of this pane has unsaved changes.
     bool isModified() const;
     // T12: the ACTIVE tab's dirty state — what the window title, the status bar
     // and the active tab's marker are painted from.
@@ -171,9 +169,9 @@ public:
     // the shell's Save/Discard/Cancel prompt so a non-active dirty tab can be
     // saved without activating it.
     bool saveTab(int index, QString *error = nullptr);
-    // Closes one tab. A dirty tab is offered to the close-decision callback
-    // first; without a callback a dirty tab is never discarded. The last tab of
-    // a pane is replaced by a fresh empty tab, so a pane always has one.
+    // Closes one tab, consulting the close-decision callback before discarding
+    // unsaved changes. Closing the last tab removes its split pane or leaves a
+    // fresh untitled tab when this is the only pane.
     bool closeTab(int index);
 
     // UX batch 2 (item 7): File > New — a fresh empty document tab. An
@@ -193,12 +191,8 @@ public:
     bool editorActionEnabled(const QStringList &objectNames) const;
     // Test/inspection seam: the pane's tab bar widget.
     QTabBar *tabBar() const;
-    // Batch 20261110d (T7): the RIGHT-CLICK tab menu, built without a modal
-    // loop so the lane test can trigger the very actions the user clicks. The
-    // pane exec()s the same menu in `showTabContextMenu`. Every close item goes
-    // through closeTab(), i.e. through `onTabCloseRequested_` for a dirty
-    // document. Items are named `tab-menu.close|close-others|close-left|
-    // close-right|close-all|copy-path`; nullptr for an invalid index.
+    // Builds the menu for the clicked tab, or returns nullptr for an invalid index.
+    // The pane displays this same menu in showTabContextMenu().
     QMenu *createTabContextMenu(int index);
     // Drops every provider subscription this pane holds. The AREA calls it
     // before destroying a pane while the provider is still alive; the destructor
@@ -366,15 +360,14 @@ private:
     // has it; `breadcrumb_` is the plain-label fallback for a tree without it.
     vedit::breadcrumb::Bar *breadcrumbBar_ = nullptr;
     QLabel *breadcrumb_ = nullptr;
-    QToolButton *closeButton_ = nullptr;
     // The active tab's editor widget (kept in sync with the stack; every
     // provider consumer — jump targets, diagnostics, search — reads it through
     // editorWidget()).
     QWidget *editor_ = nullptr;
     QVBoxLayout *layout_ = nullptr;
     QList<Document *> documents_;
+    EditorArea *area_ = nullptr;
     std::function<void(EditorPane *)> onFocusRequested_;
-    std::function<void(EditorPane *)> onCloseRequested_;
     std::function<SaveDecision(EditorPane *, int)> onTabCloseRequested_;
     std::function<void()> onStateChanged_;
     std::function<void(const QString &)> onFileOpened_;
@@ -410,6 +403,8 @@ private:
 //   * every structural change rebuilds the QSplitter tree from the layout model
 //     so the model is the single source of truth (and the session JSON).
 class EditorArea final : public QWidget {
+    Q_OBJECT
+
 public:
     explicit EditorArea(QWidget *parent = nullptr);
     ~EditorArea() override;
@@ -443,8 +438,7 @@ public:
     // The new pane starts empty; the caller installs the document it carries.
     EditorPane *splitPane(EditorPane *pane, Qt::Orientation orientation, bool newPaneFirst);
     bool closeActivePane();
-    // T130: close a specific pane (the per-pane X button); returns false when
-    // the close was blocked (unsaved modifications).
+    // Closes a specific pane. Returns false when the close was blocked.
     bool closePane(EditorPane *pane);
     // T5: the one tab-drag transfer. `serial` identifies the dragged document in
     // `source`; `target`/`zone` say where it landed. TabBar/Center on ANOTHER pane
@@ -535,13 +529,25 @@ public:
     // "<sequence>\t<label>". The shell feeds this to the command registry so a
     // default or a user binding is never ambiguous with the editor.
     QStringList editorShortcutOwners() const;
+    void setCompareSourcePath(const QString &path);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
+signals:
+    void copyRelativePathRequested(const QString &path);
+    void selectForCompareRequested(const QString &path, QWidget *editor);
+    void compareWithSelectedRequested(const QString &path, QWidget *editor);
+
 private:
+    friend class EditorPane;
+
     struct Node;
 
+    bool removeSplitPane(EditorPane *pane);
+    bool hasOtherViewOf(QWidget *editor) const;
+    EditorPane *splitDocument(EditorPane *pane, int index, Qt::Orientation orientation,
+                              bool newPaneFirst);
     EditorPane *createPane(const QString &paneId = QString());
     Node *newLeaf(EditorPane *pane);
     Node *findLeaf(Node *node, const EditorPane *pane) const;
@@ -580,6 +586,7 @@ private:
     std::function<void(const QString &, bool)> onDocumentSaved_;
     // FIX 1: applied to every pane at creation and on a root switch.
     QString displayRoot_;
+    QString compareSourcePath_;
     // RM-5b: shell-owned key sequences, applied to every pane.
     QStringList ownedShortcuts_;
     QStringList diagnostics_;

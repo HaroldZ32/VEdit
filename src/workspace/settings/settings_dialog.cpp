@@ -1548,6 +1548,9 @@ void SettingsDialog::accept()
 {
     if (panel_ != nullptr) {
         panel_->commitPending();
+        if (panel_->hasPendingChanges()) {
+            return;
+        }
     }
     if (environmentPage_ != nullptr && environmentPage_->commitPending()) {
         environmentPage_->flush();

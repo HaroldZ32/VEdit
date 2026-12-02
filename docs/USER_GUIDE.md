@@ -26,7 +26,7 @@ VEdit 是面向 Verilog / SystemVerilog 的桌面编辑器。可以直接打开�
 ### 1.1 主窗口布局
 
 - **菜单栏**提供 `File`、`Edit`、`View`、`Project` 和 `Help`。用 `File` 打开或保存文件，用 `View` 切换主题和停靠面板。
-- **编辑区**：同一标签栏中可以切换文件和比对结果。编辑区可以水平或垂直分屏，当前分屏右上角有 `active` 标记。
+- **编辑区**：同一标签栏中可以切换文件和比对结果。编辑区可以水平或垂直分屏，当前分屏右上角有 `active` 标记。关闭分屏的最后一个标签时，空分屏会收起。
 - **左侧停靠区**包含 `Files`（文件树）、`Project`（工程）和 `Source Control`（版本控制）。
 - **右侧停靠区**包含 `Module Tree`（模块树）、`Interface`（接口）和 `Outline`（大纲与诊断）。
 - **底部停靠区**包含 `Search`（搜索）和 `Terminal`（内置终端）。可拖动面板之间的分隔线调整宽度或高度。
@@ -38,7 +38,7 @@ VEdit 是面向 Verilog / SystemVerilog 的桌面编辑器。可以直接打开�
 | 面板 | 默认位置 | 作用 |
 |---|---|---|
 | `Files` | 左侧 | 双击文件可打开。右键文件或空白处可管理文件、刷新、全部展开或全部折叠。展开时可随时用“全部折叠”中止，目录符号链接可手动展开 |
-| `Project` | 左侧（打开工程后出现） | filelist、展开出的文件、`-I` 包含目录、`-D` 宏、工程变量与解析诊断 |
+| `Project` | 左侧（打开工程后出现） | 按标签查看 filelist、源文件、库文件与库目录、编译选项、变量和解析诊断 |
 | `Source Control` | 左侧 | Git / Subversion 的工作区与历史（详见附录 D） |
 | `Search` | 底部 | 当前文件或整个工程的搜索与替换 |
 | `Terminal` | 底部 | 内置终端，运行系统 shell |
@@ -69,7 +69,9 @@ VEdit 是面向 Verilog / SystemVerilog 的桌面编辑器。可以直接打开�
 
 - `File → Open…`（`Ctrl+O`）打开一个文件。文件对话框的过滤器分三组：`Verilog/SystemVerilog (*.v *.sv *.svh *.vh)`、`Filelists (*.f *.F)`、`All Files (*)`。过滤器只列 `*.f` / `*.F`；`.flist` 长拼写不在过滤器里，可通过 `All Files (*)` 当作普通文本文件打开，但**不会**按 filelist 导入。
 - 也可以在启动时把文件路径作为参数：`./VEdit-<版本>-x86_64.AppImage path/to/top.sv`；给多个文件时，每个文件各占一个分屏。
-- 从 `Files` 树双击文件，或从 `Project` 面板双击文件，也会打开它。
+- 从 `Files` 树双击文件，或从 `Project` 面板的 `Files` 标签双击文件，也会打开它。
+- 在 `Files` 树中用右键菜单或 `Ctrl+C` / `Ctrl+V` 复制和粘贴文件。在文件夹上粘贴会复制到该文件夹，在文件上粘贴会复制到它所在的目录，在空白处粘贴会复制到工程根。同名目标会保留原内容。
+- 在 `Files` 树或文件标签的右键菜单中，`Copy Relative Path` 从工程根计算路径。`Select for Compare` 选中第一个文件，再从任一入口对另一个文件使用 `Compare with Selected`。
 
 打开普通源文件**不会**自动切换工程，只是把文件加进当前窗口。
 
@@ -98,24 +100,25 @@ VEdit 是面向 Verilog / SystemVerilog 的桌面编辑器。可以直接打开�
 
 导入的 `.f` 与 `vedit.toml` 的 `[project] filelists` 就是工程文件集的全部来源；根目录下其它 `.f` 与未被声明的源文件默认不进入工程（见 2.8）。
 
-编辑本地 `.f` / `.F` 时，输入路径或按 `Ctrl+Space` 可查看目录中的文件和子目录。相对路径从当前 filelist 所在目录算起，例如输入 `../rtl/` 会列出相邻 `rtl` 目录里的内容。用回车接受文件名或进入子目录，`Esc` 关闭候选。普通路径、`-f`、`-F`、`-I` 和 `+incdir+` 都支持补全。
+编辑本地 `.f` / `.F` 时，输入路径或按 `Ctrl+Space` 可查看目录中的文件和子目录。相对路径从当前 filelist 所在目录算起，例如输入 `../rtl/` 会列出相邻 `rtl` 目录里的内容。用回车接受文件名或进入子目录，`Esc` 关闭候选。普通路径、`-f`、`-F`、`-I`、`+incdir+`、`-v` 和 `-y` 都支持补全。
+
+用 `-v lib/cells.v` 指定库文件，用 `-y lib/ip` 指定按模块名查找的库目录。也支持 `--libfile` 和 `--libdir`。库路径以写有该指令的 filelist 为基准，并使用同样的变量展开规则。Slang 按需解析库中的模块，工程源文件中的同名定义优先。库条目单独显示在 `Project → Libraries`，源文件仍列在 `Files`。
 
 通过 `.f` 导入、但不在工程目录内的文件会出现在 `Files` 树的 `From filelist (N)` 分组里（带诊断状态点），也会出现在 `Project` 面板的 `Files` 列表里（列表左侧有同样的标记）。
 
 ### 2.4 工程面板
 
-`Project` 面板从上到下是：
+`Project` 面板顶部保留工程摘要、`Refresh` 和 `Import Filelist…`。使用标签切换面板内容。
 
-- 摘要行与按钮：`Refresh`、`Import Filelist…`、`Remove Selected Filelist`、`Edit Variables…`；
-- `Filelists`：已导入的 filelist，双击打开；
-- `Files`：展开出的源文件，双击打开；
-- `Include dirs (-I)` 与 `Defines (-D)`：本工程添加的包含目录与宏，以及展开后生效的条目；
-- `Variables`：工程变量表；
-- `Diagnostics`：filelist 解析诊断（缺失的 `+incdir+`、未知指令、嵌套问题等）。这些都显示在面板里，不弹模态框。
+- `Filelists` 列出已导入的清单。双击打开清单，或选择它并使用 `Remove Selected Filelist` 将它移出工程。
+- `Files` 列出展开后的源文件。双击打开文件。
+- `Libraries` 列出 `-v` 库文件与 `-y` 库目录。
+- `Options` 显示工程的包含目录、宏和变量。用 `Edit Variables…` 编辑变量表。
+- `Diagnostics` 显示 filelist 解析诊断，例如缺失的 `+incdir+` 目录、未知指令和嵌套问题。
 
 没有工程时，面板显示一行提示；这不是错误。
 
-在 `Defines (-D)` 下点 `Add Define…`，输入 `NAME` 或 `NAME=VALUE`。用相同名称提交不同值会更新原有条目，改动按工程保存。导入 filelist 后，工程展开同名宏时依次取 `Project` 面板、`vedit.toml` 的 `[project] defines`、filelist、`Preferences → Tools` 中的第一个定义。选中本工程添加的宏并点 `Remove`，就会恢复下一来源的值。比如 filelist 定义了 `WIDTH=2`，在面板添加 `WIDTH=4` 后工程展开值变成 `4`，移除后恢复 `2`。改动会触发 slang 重新分析当前文件，原生 slang 配置的同名宏见第 10 节。
+在 `Options` 标签的 `Defines (-D)` 下点 `Add Define…`，输入 `NAME` 或 `NAME=VALUE`。用相同名称提交不同值会更新原有条目，改动按工程保存。导入 filelist 后，工程展开同名宏时依次取 `Project` 面板、`vedit.toml` 的 `[project] defines`、filelist、`Preferences → Tools` 中的第一个定义。选中本工程添加的宏并点 `Remove`，就会恢复下一来源的值。比如 filelist 定义了 `WIDTH=2`，在面板添加 `WIDTH=4` 后工程展开值变成 `4`，移除后恢复 `2`。改动会触发 slang 重新分析当前文件，原生 slang 配置的同名宏见第 10 节。
 
 ### 2.5 filelist 里的变量与转义
 
@@ -200,8 +203,9 @@ auto_discover = true
 
 - `File → New` 新建一个空白文档，`File → Open…` 打开文件。文件和比对结果都出现在当前分屏的标签栏。
 - 标签宽度固定。标签排不下时，可拖动下方的横向滚动条，或把鼠标停在标签栏上使用滚轮。滚动时仍停留在原标签。打开文件或切换标签时，标签栏会滚到活动项。把鼠标停在长文件名上可查看完整名称和路径。
-- 点标签右侧的 `×` 关闭。出现未保存修改提示时，可以保存、丢弃或取消关闭。比对标签中共享缓冲区的关闭行为见 D.1.1。
-- 分屏：`View → Split Pane Horizontally`（`Ctrl+Alt+H`）左右分，`View → Split Pane Vertically`（`Ctrl+Shift+V`）上下分；`F6` 在分屏间切换焦点；`View → Close Pane`（`Ctrl+W`）关闭当前分屏（其中每个未保存文档都会逐个询问）。
+- 点标签右侧的 `×` 关闭。右键菜单也可关闭当前、其他、左侧、右侧或全部标签。关闭仍有未保存修改的最后一个视图时，可以保存、丢弃或取消。关闭分屏的最后一个标签会收起空分屏，界面至少保留一个可编辑的窗格。比对标签中共享缓冲区的关闭行为见 D.1.1。
+- 在文件标签上右击并选择 `Split Up`、`Split Down`、`Split Left` 或 `Split Right`，可在对应方向打开该文件的另一视图。两处共享同一缓冲区，包括未保存内容。
+- `View → Split Pane Horizontally`（`Ctrl+Alt+H`）左右分，`View → Split Pane Vertically`（`Ctrl+Shift+V`）上下分。`F6` 在分屏间切换焦点，`View → Close Pane`（`Ctrl+W`）关闭当前分屏，关闭前会检查未保存的文档。
 - `View → Reset Layout`（`Ctrl+Alt+R`）回到单分屏；`File → New Empty Layout`（`Ctrl+Alt+N`）重建一个空布局。这两个命令（以及 `View → Mixed Split`）在**有未保存文档时会先询问**：可以保存、丢弃或取消（有多份未保存文档时是「全部保存 / 全部丢弃 / 取消」）；选**取消**则分屏、文档与布局都保持原样。
 - 点哪个分屏就激活哪个分屏：鼠标按在非活动分屏的任意位置，或焦点进入它，之后的命令、跳转与重命名都跟随它。
 - **标签拖拽**：在同一标签栏内拖动标签只改变顺序；把标签拖出标签栏、落在编辑区的左/右/上/下边缘，会按该方向分屏，文档在源分屏与新分屏之间共享同一缓冲区（未保存内容跟着走，不会从磁盘重读）；拖到另一个分屏的标签栏则把文档移动到那个分屏。拖动时显示落区提示，按 `Esc` 或拖回原处取消。
@@ -291,9 +295,10 @@ auto_discover = true
 
 - 打开：`View → Toggle Module Tree Panel`（右侧）。
 - **根节点**：顶部 `Top module` 下拉显式选择一个顶层模块时，树根就是该 top 的子树；`Auto`（空）时根节点 = 从未被任何模块例化的模块（顶层模块），可以有一个或多个。全部模块都被例化过时，面板会明确说「没有顶层模块」。顶层选择按工程根持久化，并影响 lint 的 top scope；无效的 top 会回退 `Auto` 并在汇总行说明。
-- 同一个模块被两个父模块例化时，它在**两个父下各出现一行**（靠缩进区分实例路径）。
-- 列：`Module` / `Instantiations` / `Definition`。`Instantiations` 是该父下这一模块的例化次数，`Definition` 是定义位置（`文件:行:列`）。
-- **双击模块行**打开它的定义文件，并把光标定位到模块声明处。
+- 模块树按展开后的实例逐行显示。参数不同的同类型实例各自展示实际子树，生成块与实例数组的路径保留索引。同名模块声明发生冲突时，定义跳转使用工程采用的声明。工程无法提供完整展开结果时，面板会提示所用的部分层级。
+- `Module` 显示模块定义名，`Instance` 显示实例名，`Instantiation Site` 显示例化位置（`文件:行:列`）。顶层只有定义位置时，第三列标记 `Top-level definition`。
+- 双击实例行跳到例化位置，双击仅有定义的顶层行跳到模块声明。编辑器会突出目标标识符，只有行号时会高亮目标行。
+- 右键菜单可转到例化位置（`Go to Instantiation`）或模块定义（`Go to Definition`），也可复制完整实例路径（`Copy Instance Path`）和例化源文件相对于工程根的路径（`Copy Relative File Path`）。顶层定义行仅启用定义跳转。
 - 工具栏：`Refresh`（对整个工程重新跑一次模块目录；需要已导入 filelist）、`Filter modules…`（不区分大小写，匹配任一列；匹配行的父行始终保留可见）。
 - 底部汇总行给出 `slang`、模块数、顶层数、本次目录耗时与峰值内存；有告警时在同一行末尾追加警告。
 - 空状态只显示一行原因（没有工程、还没跑过目录、`slang` 没报出模块、没有顶层模块等），不会把每个文件渲染成错误。
@@ -323,7 +328,7 @@ auto_discover = true
 
 ### 6.2 自动分析：只有实时 LINT
 
-- **实时 LINT 自动运行**。连续编辑合并为对最新缓冲区的诊断请求。导入 filelist 后，从清单中找当前文件直接例化的定义，包括当前顶层展开中省略的已知子模块。`Outline` 只显示当前文件的诊断，等待清单展开时会说明原因。
+- **实时 LINT 自动运行**。连续编辑合并为对最新缓冲区的诊断请求。导入 filelist 后，从清单中找当前文件直接例化的定义，包括当前顶层展开中省略的已知子模块。端口连接中包含预处理指令时也会收集相关定义。编辑中的语法暂时不完整时会保留已知依赖，减少误报 `unknown module`。`Outline` 只显示当前文件的诊断，等待清单展开时会说明原因。
 - **单文件编辑**。使用默认 slang 后端打开未导入 filelist 的文件时，先从正在编辑的文件和同目录的相关 HDL 文件建立导航范围。新输入的模块例化可在未保存时跳到同目录的定义。嵌套目录中的依赖可通过 filelist 或原生 slang 索引、构建配置加入。
 - **工程 LINT 由用户手动运行**。打开工程、切换工程、导入 filelist、设置顶层模块或保存后，仍需用 `Project → Lint Project` 启动全工程检查。
 - 工程 LINT 结论按文件保留。切换标签页不会清掉其他文件的结论。编辑过的文件需等下一次手动检查更新结论。
@@ -517,7 +522,7 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 | `Ctrl+Shift+K` | 删除当前行 |
 | `Ctrl+Shift+U` / `Ctrl+Shift+L` | 转大写 / 转小写 |
 | `Ctrl+=` / `Ctrl+-` | 放大 / 缩小编辑器 |
-| `Ctrl+Shift+W` | 自动换行开关 |
+| `Ctrl+Shift+W` | 切换自动换行，新配置默认横向滚动 |
 | `Alt+\` | 请求一次 FIM 补全（`Tab` 接受，`Esc` 取消） |
 
 说明：
@@ -687,8 +692,10 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 
 `Appearance` 页：
 
-- **Font size**：界面字号，**立即生效**；选 `Follow the system` 表示不保存任何值。编辑器自身的字体由编辑器组件管理，不在这里改。
-- **Interface scale**：`100 %` / `125 %` / `150 %` / `200 %`。Qt 只在程序启动时读一次缩放，所以**下次启动**才生效，页面会提示重启；选 `100 %` 表示不覆盖系统缩放。
+- **Interface → Font size**：立即调整界面字号。选 `Follow the system` 恢复系统字号。
+- **Interface → Interface scale**：可选 `100 %`、`125 %`、`150 %` 或 `200 %`，下次启动生效。选 `100 %` 保留系统缩放。
+- **Code editor → Font family / Size (pt)**：从可用的等宽字体中选择字体，字号范围为 6–72 磅。两项均可独立选 `Editor default`。已打开的编辑器和比较页会立即预览，之后打开的视图也使用当前设置。点 `Apply` 或 `OK` 保存，重启后继续使用。点 `Cancel` 恢复上次应用的设置。
+- 代码编辑器继续使用 CJK 字体回退。等宽字体保持 ASCII 代码列对齐。混合中英文时，CJK 字符的宽度取决于回退字体，可能与两个 ASCII 字符的宽度不同。比较页两侧使用相同的字体设置。
 
 ### 8.7 Lint
 
@@ -749,8 +756,8 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 ### 9.3 字体与中文宽度
 
 - 发布包提供 `Noto Sans CJK`，用于显示中文注释和界面文字。
-- 编辑器对拉丁字符使用 `DejaVu Sans Mono`，对中文字符回退到 `Noto Sans Mono CJK`。
-- 两种字体的字宽不同，所以**一个中文字符的宽度约为一个拉丁字符的 1.60 倍**，而不是排版上的 2.0 倍。纯中文内容仍然对齐；中英文混排的注释列对齐是近似的，这是有意的取舍（优先保证纯 ASCII 代码的宽度稳定）。
+- 在 `Preferences → Appearance → Code editor` 可以选择代码等宽字体和字号。载入的旧字体为比例字体时，编辑器采用等宽回退字体，保留原字号。
+- 使用 `DejaVu Sans Mono` 与 `Noto Sans Mono CJK` 回退组合时，一个中文字符约占 1.60 个拉丁字符的宽度。混排的实际宽度随选定字体和回退字体而异。
 
 ### 9.4 VHDL 工程（`.vhd` / `.vhdl`）
 
@@ -827,32 +834,32 @@ VHDL 走**独立的一条 lane**，不碰 verible / slang：
 从 [GitHub Releases](https://github.com/HaroldZ32/VEdit/releases) 下载所需的 Linux x86_64 格式及同版本的 `SHA256SUMS`。把文件放在同一目录。以下示例校验 AppImage，下载其他格式时把 `asset` 改成对应文件名。输出应为该文件的 `OK`。下载全部三种格式时，直接运行 `sha256sum --check --strict SHA256SUMS`。
 
 ```sh
-asset=VEdit-0.5.2-x86_64.AppImage
+asset=VEdit-0.6.0-x86_64.AppImage
 awk -v asset="$asset" '$2 == asset' SHA256SUMS | sha256sum --check
 ```
 
 **AppImage**。直接运行需要 FUSE（`libfuse2`）。没有 FUSE 时使用下方的解包运行命令。
 
 ```sh
-chmod +x VEdit-0.5.2-x86_64.AppImage
-./VEdit-0.5.2-x86_64.AppImage path/to/top.sv
-./VEdit-0.5.2-x86_64.AppImage --appimage-extract-and-run path/to/top.sv
+chmod +x VEdit-0.6.0-x86_64.AppImage
+./VEdit-0.6.0-x86_64.AppImage path/to/top.sv
+./VEdit-0.6.0-x86_64.AppImage --appimage-extract-and-run path/to/top.sv
 ```
 
 **`.tar.gz` 目录包**。解开后从目录外运行 `AppRun`，保留整个目录供后续使用。
 
 ```sh
-tar -xzf vedit-0.5.2-linux-x86_64.tar.gz
-./vedit-0.5.2-linux-x86_64/AppRun path/to/top.sv
+tar -xzf vedit-0.6.0-linux-x86_64.tar.gz
+./vedit-0.6.0-linux-x86_64/AppRun path/to/top.sv
 ```
 
 **`.run` 自解压包**。直接运行会临时解包并启动，程序退出后清理临时目录。也可以用 `--extract` 将包解到指定的新目录，保留文件供后续启动。新目录的父目录须已存在。
 
 ```sh
-chmod +x VEdit-0.5.2-x86_64.run
-./VEdit-0.5.2-x86_64.run path/to/top.sv
-./VEdit-0.5.2-x86_64.run --extract ./vedit-install
-./vedit-install/vedit-0.5.2-linux-x86_64/AppRun path/to/top.sv
+chmod +x VEdit-0.6.0-x86_64.run
+./VEdit-0.6.0-x86_64.run path/to/top.sv
+./VEdit-0.6.0-x86_64.run --extract ./vedit-install
+./vedit-install/vedit-0.6.0-linux-x86_64/AppRun path/to/top.sv
 ```
 
 三个包使用同一 Qt6 应用、运行库、字体和 HDL、VHDL、Scala 工具（见[构建指南](BUILD.md) §7.3）。`.tar.gz` 和 `.run` 使用宿主机上的标准解压工具，无需 FUSE。三种格式的启动脚本都需要宿主机的 `/bin/sh`，终端使用设置中选定的系统 shell。要使用版本控制，请在宿主安装所需的 `git` 或 `svn`，详见附录 D。
@@ -933,7 +940,7 @@ vedit-app --no-session-restore    # 忽略上次会话，干净启动
 
 左侧的 `Source Control` 面板按当前工作副本显示页签。
 
-- **Working tree** 显示本地变更。在 SVN 工作副本中单击选中一行，双击在主编辑区打开双栏比较。左侧是只读 `BASE`，右侧是工作缓冲区，包含未保存的修改。新增或未纳入版本控制的文件左侧为空，已删除文件右侧为空。Git 工作树保留 `Branches and tags`、`Changes` / `Staged` 和 `Diff` 三栏，底部可刷新、暂存、提交或管理分支。
+- **Working tree** 显示本地变更。在 SVN 工作副本中单击选中一行，双击在主编辑区打开双栏比较。左侧是只读 `BASE`，右侧是工作缓冲区，包含未保存的修改。新增或未纳入版本控制的文件左侧为空，已删除文件右侧为空。SVN 面板在后台定期刷新本地状态与修订，深层子目录的外部改动会在后续轮询中出现。要立即检查，可手动刷新。Git 工作树保留 `Branches and tags`、`Changes` / `Staged` 和 `Diff` 三栏，底部可刷新、暂存、提交或管理分支。
 - **History** 显示历史列表与详情，支持搜索和翻页（`Previous` / `Next`）。要查看单个 SVN 文件，可从编辑器的 `File` 菜单打开该文件的历史，操作见 D.1.1。
 - **Project History（项目历史）** 是 SVN 工作副本的独立页签，与 `Working tree`、`History` 并列。选择修订可列出本工程在该修订中变更的路径。双击一条打开只读双栏比对。新增项的旧侧为空，删除项的新侧为空，复制项的旧侧使用复制来源。
 
@@ -941,7 +948,7 @@ vedit-app --no-session-restore    # 忽略上次会话，干净启动
 
 ### D.1.1 并排比较文件与 SVN 修订
 
-用 `File → Compare Files…` 选择两份文件，或在 `Files` 树中右键点击文件，选 `Compare With…` 再选择另一份。比对结果首次在当前分屏以标签打开。左右两侧都是编辑器视图，保留 Verilog 和 SystemVerilog 等语言的语法高亮，并以背景色标出差异。两侧对应行中实际改动的文字用更醒目的背景色标出，比对视图获得焦点时可按 `Alt+PageUp` 或 `Alt+PageDown` 跳到上一处或下一处差异。
+用 `File → Compare Files…` 选择两个文件，或在 `Files` 树中右击一个文件并用 `Compare With…` 选择另一份。也可以从文件树或文件标签用 `Select for Compare` 选定第一个文件，再从任一入口对第二个文件用 `Compare with Selected`。比对页在当前分屏打开。左右两侧保留语法高亮，在对应行标出实际改动的文字。两侧行数不同时，斜线底纹标出仅用于对齐的占位行，可据此区分文件中的空行。比对视图获得焦点时，可按 `Alt+PageUp` 或 `Alt+PageDown` 跳到上一处或下一处差异。
 
 - 用 `Previous difference` 和 `Next difference` 跳转差异块。勾选 `Sync scroll` 可同步滚动两侧。
 - 可写的本地文件可以直接编辑。点击 `←` 或 `→` 将选中的差异块从另一侧应用到箭头所指的一侧。`Undo` 撤销最近编辑一侧的操作，包括刚应用的差异块。历史快照只读。

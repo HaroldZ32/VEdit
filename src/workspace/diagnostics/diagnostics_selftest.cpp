@@ -151,6 +151,8 @@ public:
     // every non-Verible kind, which is the honest default for a fake Verible
     // session; this flag opens the accepted branch.
     bool acceptSlang = false;
+    LspBackendKind activeKind = LspBackendKind::Verible;
+    LspBackendKind backendKind() const override { return activeKind; }
     bool selectBackend(LspBackendKind kind,
                        const QString &,
                        const QStringList &,
@@ -158,6 +160,7 @@ public:
                        QString *error) override
     {
         if (kind == LspBackendKind::Verible || acceptSlang) {
+            activeKind = kind;
             return true;
         }
         if (error != nullptr) {
@@ -1631,6 +1634,45 @@ int main(int argc, char **argv)
                       .arg(realFile, viaLink));
         }
 
+        // Leaf-file symlink pointing to a different directory and base name: both
+        // directions (link in .f vs target in .f) must resolve as the same member.
+        const QString leafStoreDir = linkDir.filePath(QStringLiteral("ip_store"));
+        const QString leafRtlDir = linkDir.filePath(QStringLiteral("rtl_links"));
+        QDir().mkpath(leafStoreDir);
+        QDir().mkpath(leafRtlDir);
+        const QString leafTarget = QDir(leafStoreDir).absoluteFilePath(QStringLiteral("impl_real.sv"));
+        const QString leafAlias = QDir(leafRtlDir).absoluteFilePath(QStringLiteral("impl_alias.sv"));
+        const QString leafParent = QDir(leafRtlDir).absoluteFilePath(QStringLiteral("top.sv"));
+        QFile leafHandle(leafTarget);
+        const bool leafWritten =
+            leafHandle.open(QIODevice::WriteOnly | QIODevice::Truncate) && leafHandle.write("x") == 1;
+        leafHandle.close();
+        const bool leafLinked = leafWritten && QFile::link(leafTarget, leafAlias);
+        check("g1a.leaf-symlink-fixture", leafLinked, leafAlias);
+        if (leafLinked) {
+            const realtime_scope::GoldenFileSet aliasGolden =
+                realtime_scope::goldenFileSetFrom(QStringList{leafParent, leafAlias});
+            check("g1a.leaf-symlink-target-is-a-member",
+                  realtime_scope::isGoldenFile(aliasGolden, leafTarget),
+                  QStringLiteral("golden='%1' query='%2'").arg(leafAlias, leafTarget));
+            QVariantMap leafClosure;
+            leafClosure.insert(leafParent, QStringList{leafTarget});
+            check("g1a.leaf-symlink-closure-kept",
+                  realtime_scope::realtimeFileSetFor(aliasGolden, leafClosure, leafParent, 64)
+                      == QStringList{leafParent, leafTarget});
+
+            const realtime_scope::GoldenFileSet targetGolden =
+                realtime_scope::goldenFileSetFrom(QStringList{leafTarget});
+            check("g1a.leaf-symlink-alias-is-a-member",
+                  realtime_scope::isGoldenFile(targetGolden, leafAlias),
+                  QStringLiteral("golden='%1' query='%2'").arg(leafTarget, leafAlias));
+            QVariantMap targetKeyedClosure;
+            targetKeyedClosure.insert(leafTarget, QStringList{leafParent});
+            check("g1a.leaf-symlink-closure-lookup",
+                  realtime_scope::closureFilesFor(targetKeyedClosure, leafAlias)
+                      == QStringList{leafParent});
+        }
+
         // The caps (64 / 128) are untouched: a 70-entry closure still yields 64
         // files and says it truncated, and three such documents fill the session
         // up to exactly 128 and report the cap (the 129th file is dropped).
@@ -1921,6 +1963,34 @@ int main(int argc, char **argv)
               startedReturn && startsAfterReturn == startsBeforeReturn + 1
                   && compileReturn == QStringList{winner},
               QStringLiteral("compile=[%1]").arg(compileReturn.join(QLatin1Char(','))));
+    }
+
+    // ---- Slang LSP manual reparse: single-file CLI lint must not run ---------
+    {
+        auto slangLsp = std::make_unique<FakeLsp>();
+        slangLsp->acceptSlang = true;
+        slangLsp->activeKind = LspBackendKind::Slang;
+        auto cliSlang = std::make_unique<FakeSlang>();
+        auto *cliSlangRaw = cliSlang.get();
+        DiagnosticsController controller(std::move(slangLsp), std::move(cliSlang));
+        controller.setConfiguration(QStringLiteral("/payload/slang-server"),
+                                    QStringLiteral("/fixture"));
+        const QString parent = QStringLiteral("/fixture/rtl/parent.sv");
+        const QString child = QStringLiteral("/fixture/rtl/child.sv");
+        controller.setRealtimeSessionFiles(QStringList{child, parent});
+        controller.setRealtimeRequestFiles(QStringList{child, parent});
+        controller.setRealtimeProjectIndex(QStringList{child, parent});
+        check("reparse.slang-lsp-initial-analyze",
+              controller.analyzeFile(parent, QStringLiteral("module parent; child u(); endmodule\n"), false));
+        controller.reparse();
+        const BackendState terminal = refreshUntilTerminal(controller);
+        check("reparse.slang-lsp-skips-single-file-cli-lint",
+              cliSlangRaw->linted.isEmpty() && controller.fileSetReport().slangRequested == 0,
+              QStringLiteral("linted=%1 requested=%2")
+                  .arg(cliSlangRaw->linted.size())
+                  .arg(controller.fileSetReport().slangRequested));
+        check("reparse.slang-lsp-reaches-ready", terminal == BackendState::Ready,
+              QString::number(static_cast<int>(terminal)));
     }
 
     std::printf("VE-DIAGNOSTICS-SELFTEST checks=%d failures=%d\n", g_checks, g_failures);

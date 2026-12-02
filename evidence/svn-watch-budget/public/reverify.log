@@ -1,0 +1,42 @@
+Independent Qt VCS pane recheck
+Verdict PASS (rec-20261202T024000-5e43c8)
+Qt offscreen with the rebuilt VCS pane, production Rust C ABI, and local SVN 1.14.5 repositories.
+Selected lines from the independent probes and CTest follow.
+
+[Clean update with identical .svn/wc.db mtime]
+CHECK clean-r1-header PASS
+CHECK external-svn-update-clean-r2-with-same-db-mtime PASS
+wc.db mtime before=1796179107.153518355
+wc.db mtime after-update=1796179107.391435682
+wc.db mtime restored=1796179107.153518355
+metadata mode=candidate elapsed-ms=14945 additional-status=6 additional-info=1 clean-rows=0 header-is-r2=1
+wc.db mtime after-poll=1796179107.153518355
+CHECK wc-db-mtime-still-exactly-equal-after-poll PASS
+CHECK panel-updates-metadata-with-equal-mtime PASS
+SVN-WATCH-INDEPENDENT failures=0
+
+[Automatic recovery after the first svn info exited 1]
+CHECK injected-info-command-was-consumed PASS
+CHECK svn-header-revision-initially-missing PASS
+after-idle mode=candidate elapsed-ms=17436 status-requests=8 info-requests=2 has-revision=1
+CHECK svn-info-recovers-on-poll PASS
+CHECK svn-status-failure-visible PASS
+CHECK svn-status-failure-recovers-automatically PASS
+SVN-WATCH-INDEPENDENT failures=0
+
+[Large working copy and kernel watch counts]
+SVN directories>=1152 baseline=0 start=0 peak=0 idle=0 idle_ms=8000 status_requests=3 info_requests_total=1
+CHECK svn-zero-kernel-watch-growth PASS
+external-change-detection-ms=1850 rows=3 kernel-watches=0
+CHECK detect-deep-edit-create-delete-without-focus-or-refresh PASS
+git-positive-control-kernel-watches=1
+CHECK proc-watch-observer-positive-control PASS
+SVN-WATCH-INDEPENDENT failures=0
+
+[Qt VCS CTest]
+1: WORKSPACE-VCS-SELFTEST ok=1 checks=711 failures=0
+1/2 Test #1: vedit-workspace-vcs-selftest .....   Passed   67.69 sec
+2/2 Test #2: vedit-svn-workspaces-selftest ....   Passed    2.27 sec
+100% tests passed, 0 tests failed out of 2
+Total Test time (real) =  69.96 sec
+The standalone build skipped 12 localization checks because it lacked the compiled catalogue.

@@ -303,10 +303,13 @@ private:
     /// ("another project's state is never carried") is applied to the
     /// environment too, so a project still loading can never lend its includes
     /// to the one the user is renaming in.
-    void projectEnvironment(QStringList *includeDirs, QStringList *defines) const
+    void projectEnvironment(QStringList *includeDirs, QStringList *defines,
+                            QStringList *libFiles, QStringList *libDirs) const
     {
         includeDirs->clear();
         defines->clear();
+        libFiles->clear();
+        libDirs->clear();
         const QVariantMap published = shell_.property("vedit.diagnostics.projectEnv").toMap();
         if (published.isEmpty()
             || published.value(QStringLiteral("root")).toString() != projectRoot_) {
@@ -314,6 +317,8 @@ private:
         }
         *includeDirs = published.value(QStringLiteral("includeDirs")).toStringList();
         *defines = published.value(QStringLiteral("defines")).toStringList();
+        *libFiles = published.value(QStringLiteral("libFiles")).toStringList();
+        *libDirs = published.value(QStringLiteral("libDirs")).toStringList();
     }
 
     /// Re-evaluate the AC-T13.1 rule and render it: the QAction's enabled state,
@@ -504,9 +509,13 @@ private:
         // indexed, so the whole rename fails before it starts.
         QStringList includeDirs;
         QStringList defines;
-        projectEnvironment(&includeDirs, &defines);
+        QStringList libFiles;
+        QStringList libDirs;
+        projectEnvironment(&includeDirs, &defines, &libFiles, &libDirs);
         const BorrowedList includeList(includeDirs);
         const BorrowedList defineList(defines);
+        const BorrowedList libFileList(libFiles);
+        const BorrowedList libDirList(libDirs);
         emitLine(QStringLiteral("RENAME-PROJECT include-dirs=%1 defines=%2 root='%3'")
                      .arg(includeDirs.size())
                      .arg(defines.size())
@@ -521,9 +530,10 @@ private:
         options.timeout_ms = static_cast<uint64_t>(kJobBudgetMs);
         options.include_dirs = includeList.list();
         options.defines = defineList.list();
-        const quint64 job = vd_rename_plan_start(service_, root.constData(), &files.list(),
-                                                 fromBytes.constData(), toBytes.constData(),
-                                                 &options);
+        const quint64 job = vd_rename_plan_start_v2(
+            service_, root.constData(), &files.list(), fromBytes.constData(), toBytes.constData(),
+            &options, libFiles.isEmpty() ? nullptr : &libFileList.list(),
+            libDirs.isEmpty() ? nullptr : &libDirList.list());
         if (job == 0) {
             refusePlan(QStringLiteral("engine"),
                        serviceError(QCoreApplication::translate(
@@ -566,9 +576,13 @@ private:
         // been re-expanded since).
         QStringList includeDirs;
         QStringList defines;
-        projectEnvironment(&includeDirs, &defines);
+        QStringList libFiles;
+        QStringList libDirs;
+        projectEnvironment(&includeDirs, &defines, &libFiles, &libDirs);
         const BorrowedList includeList(includeDirs);
         const BorrowedList defineList(defines);
+        const BorrowedList libFileList(libFiles);
+        const BorrowedList libDirList(libDirs);
         emitLine(QStringLiteral("RENAME-PROJECT include-dirs=%1 defines=%2 root='%3'")
                      .arg(includeDirs.size())
                      .arg(defines.size())
@@ -582,7 +596,10 @@ private:
         options.defines = defineList.list();
         // ONE job for ONE confirmation: the plan is READ (not consumed) and the
         // engine applies every file or restores every written byte.
-        const quint64 job = vd_rename_apply_start(service_, &plan_, &options);
+        const quint64 job = vd_rename_apply_start_v2(
+            service_, &plan_, &options,
+            libFiles.isEmpty() ? nullptr : &libFileList.list(),
+            libDirs.isEmpty() ? nullptr : &libDirList.list());
         if (job == 0) {
             refuseApply(QStringLiteral("engine"),
                         serviceError(QCoreApplication::translate(

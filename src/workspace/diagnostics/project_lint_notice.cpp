@@ -215,7 +215,9 @@ void ProjectLintNotice::jumpTo(int index)
     }
     const DiagnosticEntry &entry = rows_.at(index);
     emit jumpRequested(entry.file, entry.line, entry.column);
-    vedit::workspace::jump::jumpTo(entry.file, entry.line + 1, entry.column + 1);
+    const auto highlight = entry.column < 0 ? jump::JumpHighlight::line()
+        : jump::JumpHighlight::range(entry.endLine + 1, entry.endColumn + 1);
+    jump::jumpTo(entry.file, entry.line + 1, qMax(0, entry.column) + 1, highlight);
 }
 
 } // namespace vedit::workspace::diagnostics

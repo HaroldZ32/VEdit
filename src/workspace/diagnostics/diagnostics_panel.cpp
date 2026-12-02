@@ -56,6 +56,8 @@ QColor severityColor(int severity)
 constexpr int kIssueFileRole = Qt::UserRole;
 constexpr int kIssueLineRole = Qt::UserRole + 1;
 constexpr int kIssueColumnRole = Qt::UserRole + 2;
+constexpr int kIssueEndLineRole = Qt::UserRole + 4;
+constexpr int kIssueEndColumnRole = Qt::UserRole + 5;
 
 QString issueRowText(const DiagnosticEntry &entry)
 {
@@ -88,6 +90,7 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     status_ = new QLabel(this);
     status_->setObjectName(QStringLiteral("diagnosticsStatus"));
     status_->setWordWrap(true);
+    status_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     layout->addWidget(status_);
 
     model_ = new OutlineModel(this);
@@ -96,6 +99,7 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     view_->setModel(model_);
     view_->setRootIsDecorated(false);
     view_->setAlternatingRowColors(true);
+    view_->setMinimumSize(60, 28);
     layout->addWidget(view_, 1);
 
     // AC-6.1/6.2: per-severity counts, colored exactly like the editor's gutter
@@ -103,6 +107,8 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     counts_ = new QLabel(this);
     counts_->setObjectName(QStringLiteral("diagnosticsCounts"));
     counts_->setTextFormat(Qt::RichText);
+    counts_->setWordWrap(true);
+    counts_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     counts_->setContentsMargins(6, 2, 6, 0);
     layout->addWidget(counts_);
 
@@ -114,6 +120,7 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     issues_->setRootIsDecorated(true);
     issues_->setExpandsOnDoubleClick(false);
     issues_->setUniformRowHeights(true);
+    issues_->setMinimumSize(60, 40);
     issues_->setMaximumHeight(220);
     issues_->setVisible(false);
     layout->addWidget(issues_);
@@ -125,6 +132,7 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     hint_ = new QLabel(this);
     hint_->setObjectName(QStringLiteral("diagnosticsPreprocessHint"));
     hint_->setWordWrap(true);
+    hint_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     hint_->setContentsMargins(6, 0, 6, 0);
     hint_->setVisible(false);
     layout->addWidget(hint_);
@@ -133,6 +141,7 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     diagnosticsEmpty_ = new QLabel(this);
     diagnosticsEmpty_->setObjectName(QStringLiteral("diagnosticsIssuesEmpty"));
     diagnosticsEmpty_->setWordWrap(true);
+    diagnosticsEmpty_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     diagnosticsEmpty_->setContentsMargins(6, 0, 6, 0);
     layout->addWidget(diagnosticsEmpty_);
 
@@ -141,6 +150,7 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     emptyState_ = new QLabel(this);
     emptyState_->setObjectName(QStringLiteral("diagnosticsEmptyState"));
     emptyState_->setWordWrap(true);
+    emptyState_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     layout->addWidget(emptyState_);
 
     // AC-7.1/7.2: both surfaces jump through the one process-wide registry; the
@@ -555,6 +565,8 @@ void DiagnosticsPanel::rebuildDiagnostics()
             row->setData(0, kIssueFileRole, entry.file);
             row->setData(0, kIssueLineRole, entry.line);
             row->setData(0, kIssueColumnRole, entry.column);
+            row->setData(0, kIssueEndLineRole, entry.endLine);
+            row->setData(0, kIssueEndColumnRole, entry.endColumn);
             row->setData(0, IssueSeverityRole, entry.severity);
             row->setToolTip(0, QCoreApplication::translate("VEdit", "%1:%2:%3 — %4")
                                    .arg(entry.file)
@@ -613,17 +625,19 @@ void DiagnosticsPanel::jumpToIssue(QTreeWidgetItem *item)
         return; // a group header, not a diagnostic row
     }
     jumpTo(file.toString(), item->data(0, kIssueLineRole).toInt(),
-           item->data(0, kIssueColumnRole).toInt());
+           item->data(0, kIssueColumnRole).toInt(), item->data(0, kIssueEndLineRole).toInt(),
+           item->data(0, kIssueEndColumnRole).toInt());
 }
 
-void DiagnosticsPanel::jumpTo(const QString &filePath, int zeroBasedLine, int zeroBasedColumn)
+void DiagnosticsPanel::jumpTo(const QString &filePath, int line, int column,
+                              int endLine, int endColumn)
 {
-    if (filePath.isEmpty() || zeroBasedLine < 0) {
+    if (filePath.isEmpty() || line < 0) {
         return;
     }
-    // The contract is 1-based; with no registered target the registry is an
-    // explicit no-op (a panel standing alone never crashes on a double click).
-    vedit::workspace::jump::jumpTo(filePath, zeroBasedLine + 1, zeroBasedColumn + 1);
+    const auto highlight = column < 0 ? jump::JumpHighlight::line()
+                                      : jump::JumpHighlight::range(endLine + 1, endColumn + 1);
+    jump::jumpTo(filePath, line + 1, qMax(0, column) + 1, highlight);
 }
 
 QWidget *createOutlinePanel(DiagnosticsController *controller)

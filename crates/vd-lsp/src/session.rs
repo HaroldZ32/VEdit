@@ -340,6 +340,8 @@ enum Command {
     BuildContext {
         include_dirs: Vec<PathBuf>,
         defines: Vec<String>,
+        lib_files: Vec<PathBuf>,
+        lib_dirs: Vec<PathBuf>,
     },
     Stop,
 }
@@ -672,11 +674,25 @@ impl SessionHandle {
         include_dirs: Vec<PathBuf>,
         defines: Vec<String>,
     ) -> Result<()> {
+        self.set_build_context_with_libraries(include_dirs, defines, Vec::new(), Vec::new())
+    }
+
+    /// [`Self::set_build_context`] plus Verilog library files (`-v`) and
+    /// library search directories (`-y`).
+    pub fn set_build_context_with_libraries(
+        &self,
+        include_dirs: Vec<PathBuf>,
+        defines: Vec<String>,
+        lib_files: Vec<PathBuf>,
+        lib_dirs: Vec<PathBuf>,
+    ) -> Result<()> {
         self.inner
             .commands
             .send(Command::BuildContext {
                 include_dirs,
                 defines,
+                lib_files,
+                lib_dirs,
             })
             .map_err(|_| anyhow!("the LSP session worker is not running"))
     }
@@ -1003,6 +1019,8 @@ async fn session_loop(
             Command::BuildContext {
                 include_dirs,
                 defines,
+                lib_files,
+                lib_dirs,
             } => {
                 if indexed_slang {
                     inner.lock_status().build_context_ready = false;
@@ -1011,6 +1029,8 @@ async fn session_loop(
                     && !indexed_slang
                     && include_dirs.is_empty()
                     && defines.is_empty()
+                    && lib_files.is_empty()
+                    && lib_dirs.is_empty()
                     && build_context.applied.is_none()
                     && build_context.candidate.is_none()
                 {
@@ -1024,6 +1044,8 @@ async fn session_loop(
                         &include_dirs,
                         &defines,
                         &files,
+                        &lib_files,
+                        &lib_dirs,
                         &mut build_context,
                     )
                     .await
@@ -1152,15 +1174,18 @@ fn write_slang_project_index(
     let root = context
         .parent()
         .ok_or_else(|| std::io::Error::other("missing index directory"))?;
-    let mut patterns = Vec::with_capacity(files.len());
-    for (index, file) in files.iter().enumerate() {
+    let mut patterns =
+        Vec::with_capacity(files.len() + config.lib_files.len() + config.lib_dirs.len() * 2);
+    let mut alias_index = 0usize;
+    let mut push_index_file = |file: &Path| -> std::io::Result<()> {
         let path = file.to_string_lossy();
         // Slang's glob syntax has no literal escape. It canonicalizes matches,
         // so an exact symlink alias keeps metacharacters from adding other files.
         if path.contains(['*', '?']) || path.split('/').any(|part| part.starts_with("...")) {
             #[cfg(unix)]
             {
-                let alias = root.join(format!("source-{index}"));
+                let alias = root.join(format!("source-{alias_index}"));
+                alias_index += 1;
                 std::os::unix::fs::symlink(file, &alias)?;
                 patterns.push(alias.to_string_lossy().into_owned());
             }
@@ -1171,6 +1196,36 @@ fn write_slang_project_index(
         } else {
             patterns.push(path.into_owned());
         }
+        Ok(())
+    };
+    for file in files {
+        push_index_file(file)?;
+    }
+    for lib_file in &config.lib_files {
+        push_index_file(lib_file)?;
+    }
+    for lib_dir in &config.lib_dirs {
+        let dir_path = lib_dir.to_string_lossy();
+        let base = if dir_path.contains(['*', '?'])
+            || dir_path.split('/').any(|part| part.starts_with("..."))
+        {
+            #[cfg(unix)]
+            {
+                let alias = root.join(format!("libdir-{alias_index}"));
+                alias_index += 1;
+                std::os::unix::fs::symlink(lib_dir, &alias)?;
+                alias.to_string_lossy().into_owned()
+            }
+            #[cfg(not(unix))]
+            return Err(std::io::Error::other(format!(
+                "unsupported slang library dir path: {dir_path}"
+            )));
+        } else {
+            dir_path.into_owned()
+        };
+        let trimmed = base.trim_end_matches('/');
+        patterns.push(format!("{trimmed}/*.v"));
+        patterns.push(format!("{trimmed}/*.sv"));
     }
     let override_flags = build_context_text(&[], &config.project_define_overrides, &[])
         .map_err(std::io::Error::other)?;
@@ -1352,6 +1407,20 @@ pub fn build_context_text(
     defines: &[String],
     files: &[PathBuf],
 ) -> Result<String> {
+    build_context_text_with_libraries(include_dirs, defines, files, &[], &[])
+}
+
+/// [`build_context_text`] plus Verilog library files (`-v`) and library search
+/// directories (`-y`), emitted after the primary session files with
+/// `--allow-lib-module-redef` when `-v` library files are present so primary
+/// definitions take precedence cleanly.
+pub fn build_context_text_with_libraries(
+    include_dirs: &[PathBuf],
+    defines: &[String],
+    files: &[PathBuf],
+    lib_files: &[PathBuf],
+    lib_dirs: &[PathBuf],
+) -> Result<String> {
     let mut text = String::new();
     for directory in include_dirs {
         push_quoted_argument(
@@ -1364,8 +1433,27 @@ pub fn build_context_text(
     for define in defines {
         push_quoted_argument(&mut text, "-D", define, "define")?;
     }
+    if !lib_files.is_empty() {
+        text.push_str("--allow-lib-module-redef\n");
+    }
     for file in files {
         push_quoted_argument(&mut text, "", &file.display().to_string(), "session file")?;
+    }
+    for lib_file in lib_files {
+        push_quoted_argument(
+            &mut text,
+            "-v ",
+            &lib_file.display().to_string(),
+            "library file",
+        )?;
+    }
+    for lib_dir in lib_dirs {
+        push_quoted_argument(
+            &mut text,
+            "-y ",
+            &lib_dir.display().to_string(),
+            "library directory",
+        )?;
     }
     Ok(text)
 }
@@ -1398,12 +1486,15 @@ fn write_context_file(text: &str) -> Result<ContextFile> {
 /// (it persists `<workspace>/.slang/local/server.json` in the project, measured
 /// on 0.3.1). `slang.setIncludeContext` is NOT this channel - it selects among
 /// the locations an already-resolved file was included from.
+#[allow(clippy::too_many_arguments)]
 async fn apply_build_context(
     client: &mut LspClient,
     backend: LspBackend,
     include_dirs: &[PathBuf],
     defines: &[String],
     files: &[PathBuf],
+    lib_files: &[PathBuf],
+    lib_dirs: &[PathBuf],
     state: &mut BuildContextState,
 ) -> Result<String> {
     if backend != LspBackend::Slang {
@@ -1411,10 +1502,16 @@ async fn apply_build_context(
         // command line; pushing anything here would change its behaviour.
         return Ok(String::new());
     }
-    if include_dirs.is_empty() && defines.is_empty() && files.is_empty() {
+    if include_dirs.is_empty()
+        && defines.is_empty()
+        && files.is_empty()
+        && lib_files.is_empty()
+        && lib_dirs.is_empty()
+    {
         return Ok(String::new());
     }
-    let text = build_context_text(include_dirs, defines, files)?;
+    let text =
+        build_context_text_with_libraries(include_dirs, defines, files, lib_files, lib_dirs)?;
     let applied = state
         .applied
         .as_ref()
@@ -2342,6 +2439,47 @@ mod tests {
         assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
         assert_eq!(std::fs::read_to_string(&victim)?, "ORIGINAL\n");
         let _ = std::fs::remove_dir_all(&base);
+        Ok(())
+    }
+
+    #[test]
+    fn build_context_text_with_libraries_places_v_and_y_after_primary_files() -> Result<()> {
+        let text = super::build_context_text_with_libraries(
+            &[PathBuf::from("/proj/inc")],
+            &["WIDTH=8".to_string()],
+            &[PathBuf::from("/proj/rtl/top.sv")],
+            &[PathBuf::from("/proj/libs/std cells.v")],
+            &[PathBuf::from("/proj/lib_dir")],
+        )?;
+        let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(
+            lines,
+            vec![
+                "+incdir+\"/proj/inc\"",
+                "-D\"WIDTH=8\"",
+                "--allow-lib-module-redef",
+                "\"/proj/rtl/top.sv\"",
+                "-v \"/proj/libs/std cells.v\"",
+                "-y \"/proj/lib_dir\"",
+            ]
+        );
+        let no_lib_files = super::build_context_text_with_libraries(
+            &[],
+            &[],
+            &[PathBuf::from("/proj/rtl/top.sv")],
+            &[],
+            &[PathBuf::from("/proj/lib_dir")],
+        )?;
+        assert!(!no_lib_files.contains("--allow-lib-module-redef"));
+        assert!(no_lib_files.contains("-y \"/proj/lib_dir\""));
+        assert!(super::build_context_text_with_libraries(
+            &[],
+            &[],
+            &[],
+            &[PathBuf::from("/bad\nlib.v")],
+            &[],
+        )
+        .is_err());
         Ok(())
     }
 }

@@ -6,8 +6,11 @@
 #include "file_tree_model.h"
 #include "file_dialog_filters.h" // src/common: every file picker stays Qt's own dialog
 #include "item_context_menu.h"
+#include "workbench_file_paths.h"
 
 #include <QAction>
+#include <QApplication>
+#include <QClipboard>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFileDialog>
@@ -20,10 +23,12 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
+#include <QMimeData>
 #include <QPointer>
 #include <QStackedWidget>
 #include <QTimer>
 #include <QTreeView>
+#include <QUrl>
 #include <QVBoxLayout>
 #include <QCoreApplication>
 
@@ -31,6 +36,13 @@ namespace vedit::workspace {
 namespace {
 
 constexpr int kMaxDiagnostics = 200;
+
+QString copiedLocalFile()
+{
+    const QMimeData *clipboard = QApplication::clipboard()->mimeData();
+    const QList<QUrl> urls = clipboard != nullptr ? clipboard->urls() : QList<QUrl>();
+    return urls.size() == 1 && urls.constFirst().isLocalFile() ? urls.constFirst().toLocalFile() : QString();
+}
 
 } // namespace
 
@@ -81,6 +93,7 @@ void FileTreeWidget::buildUi()
     view_->setSelectionMode(QAbstractItemView::SingleSelection);
     view_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     view_->setTextElideMode(Qt::ElideMiddle);
+    view_->setMinimumSize(60, 48);
     // item 10: the status dot is painted between the icon and the name.
     statusDelegate_ = new FileStatusDotDelegate(this);
     view_->setItemDelegate(statusDelegate_);
@@ -137,6 +150,7 @@ void FileTreeWidget::buildUi()
     statusLabel_ = new QLabel(this);
     statusLabel_->setObjectName(QStringLiteral("fileTreeStatus"));
     statusLabel_->setContentsMargins(6, 3, 6, 3);
+    statusLabel_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     statusLabel_->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
     layout->addWidget(stack_, 1);
@@ -191,13 +205,21 @@ void FileTreeWidget::buildUi()
 
 bool FileTreeWidget::eventFilter(QObject *watched, QEvent *event)
 {
-    // The main window also owns Ctrl+N. Claim it only while Files has focus.
     if (event->type() == QEvent::ShortcutOverride || event->type() == QEvent::KeyPress) {
         auto *key = static_cast<QKeyEvent *>(event);
-        if (key->key() == Qt::Key_N && key->modifiers() == Qt::ControlModifier) {
+        const bool newFile = key->key() == Qt::Key_N && key->modifiers() == Qt::ControlModifier;
+        const bool copy = key->matches(QKeySequence::Copy);
+        const bool paste = key->matches(QKeySequence::Paste);
+        if (newFile || copy || paste) {
             key->accept();
-            if (event->type() == QEvent::KeyPress) {
-                newFileAction_->trigger();
+            if (event->type() == QEvent::KeyPress && !key->isAutoRepeat()) {
+                if (newFile) {
+                    newFileAction_->trigger();
+                } else if (copy) {
+                    copyFileToClipboard(view_->currentIndex());
+                } else {
+                    pasteFileFromClipboard(targetDirectory());
+                }
             }
             return true;
         }
@@ -445,15 +467,42 @@ void FileTreeWidget::reportFailure(const QString &error, const QString &detail)
 
 QString FileTreeWidget::targetDirectory() const
 {
-    const QModelIndex current = view_->currentIndex();
-    if (current.isValid()) {
-        if (model_->isDirectory(current)) {
-            const QString directory = model_->pathForIndex(current);
-            return directory.isEmpty() ? model_->rootPath() : directory;
-        }
-        return QFileInfo(model_->pathForIndex(current)).dir().path();
+    return directoryForIndex(view_->currentIndex());
+}
+
+QString FileTreeWidget::directoryForIndex(const QModelIndex &index) const
+{
+    const QString path = model_->pathForIndex(index);
+    if (path.isEmpty()) {
+        return model_->rootPath();
     }
-    return model_->rootPath();
+    return model_->isDirectory(index) ? path : QFileInfo(path).absolutePath();
+}
+
+void FileTreeWidget::copyFileToClipboard(const QModelIndex &index)
+{
+    const QString path = model_->pathForIndex(index);
+    if (!QFileInfo(path).isFile()) {
+        return;
+    }
+    auto *mimeData = new QMimeData();
+    mimeData->setUrls({QUrl::fromLocalFile(path)});
+    QApplication::clipboard()->setMimeData(mimeData);
+}
+
+void FileTreeWidget::pasteFileFromClipboard(const QString &directory)
+{
+    const QString source = copiedLocalFile();
+    if (source.isEmpty() || directory.isEmpty()) {
+        return;
+    }
+    const auto result = fileops::copyFile(source, directory);
+    if (!result.ok) {
+        reportFailure(result.error, result.detail);
+        return;
+    }
+    refreshAfterOperation(directory, result.path);
+    setStatus(QCoreApplication::translate("VEdit", "Copied '%1'").arg(QFileInfo(result.path).fileName()));
 }
 
 QString FileTreeWidget::targetEntryPath() const
@@ -721,6 +770,13 @@ void FileTreeWidget::populateContextMenu(QMenu &menu, const QPersistentModelInde
                        this, [this, hit]() { activateIndex(hit); });
         vedit::common::addCopyAction(menu, tr("Copy Path"), path);
         if (!directory) {
+            menu.addAction(QCoreApplication::translate("VEdit", "Copy"), this, [this, hit, path] {
+                if (hit.isValid() && model_->pathForIndex(hit) == path) {
+                    copyFileToClipboard(hit);
+                }
+            })->setEnabled(QFileInfo(path).isFile());
+            vedit::common::addCopyAction(menu, QCoreApplication::translate("VEdit", "Copy Relative Path"),
+                                        workbench::projectRelativePath(model_->rootPath(), path));
             menu.addAction(tr("Compare With…"), this, [this, hit] {
                 if (hit.isValid()) {
                     emit compareFileRequested(model_->pathForIndex(hit));
@@ -738,6 +794,11 @@ void FileTreeWidget::populateContextMenu(QMenu &menu, const QPersistentModelInde
     const QString root = model_->rootPath();
     const bool ready = model_->rootState() == FileTreeModel::RootState::Ready ||
                        model_->rootState() == FileTreeModel::RootState::EmptyFolder;
+    menu.addAction(QCoreApplication::translate("VEdit", "Paste"), this, [this, hit, path, root] {
+        if (model_->rootPath() == root && model_->pathForIndex(hit) == path) {
+            pasteFileFromClipboard(directoryForIndex(hit));
+        }
+    })->setEnabled(ready && !copiedLocalFile().isEmpty());
     const auto addTargetAction = [this, &menu, hit, path, root](QAction *source, bool enabled) {
         QAction *action = menu.addAction(source->text(), this, [this, hit, path, root, source]() {
             if (model_->rootPath() == root && (path.isEmpty() || hit.isValid())) {

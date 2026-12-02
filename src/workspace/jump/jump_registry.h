@@ -81,7 +81,7 @@ public:
 
     // Dispatches one jump. Never throws and never blocks on the target beyond
     // the call itself; NoTarget when nothing is registered.
-    JumpResult jumpTo(const QString &filePath, int line, int column);
+    JumpResult jumpTo(const QString &filePath, int line, int column, JumpHighlight highlight = {});
 
     // Observability for the self-check / evidence and a future status-bar hint.
     quint64 deliveredCount() const;
@@ -119,6 +119,6 @@ void setTarget(IJumpTarget *target);
 void clearTarget();
 void clearTargetIf(IJumpTarget *target);
 bool hasTarget();
-JumpResult jumpTo(const QString &filePath, int line, int column);
+JumpResult jumpTo(const QString &filePath, int line, int column, JumpHighlight highlight = {});
 
 } // namespace vedit::workspace::jump

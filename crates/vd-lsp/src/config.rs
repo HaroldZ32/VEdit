@@ -44,6 +44,10 @@ pub struct LspConfig {
     pub include_dirs: Vec<PathBuf>,
     /// Project defines (`-D` for slang, `+define+` in the file list for verible).
     pub defines: Vec<String>,
+    /// Project library files (`-v` for slang).
+    pub lib_files: Vec<PathBuf>,
+    /// Project library search directories (`-y` for slang).
+    pub lib_dirs: Vec<PathBuf>,
     /// Extra arguments appended verbatim (tests, future flags).
     pub extra_args: Vec<OsString>,
     /// Budget for the `initialize` round trip.
@@ -75,6 +79,8 @@ impl LspConfig {
             file_list_path: None,
             include_dirs: Vec::new(),
             defines: Vec::new(),
+            lib_files: Vec::new(),
+            lib_dirs: Vec::new(),
             extra_args: Vec::new(),
             init_timeout: Duration::from_secs(10),
             request_timeout: Duration::from_secs(15),
@@ -115,6 +121,18 @@ impl LspConfig {
     /// Add one project define (`NAME` or `NAME=VALUE`).
     pub fn with_define(mut self, define: impl Into<String>) -> Self {
         self.defines.push(define.into());
+        self
+    }
+
+    /// Add one project library file (`-v`).
+    pub fn with_lib_file(mut self, file: impl Into<PathBuf>) -> Self {
+        self.lib_files.push(file.into());
+        self
+    }
+
+    /// Add one project library search directory (`-y`).
+    pub fn with_lib_dir(mut self, directory: impl Into<PathBuf>) -> Self {
+        self.lib_dirs.push(directory.into());
         self
     }
 
@@ -181,6 +199,12 @@ impl LspConfig {
                     if !define.is_empty() {
                         args.push(flag("-D", Path::new(define)));
                     }
+                }
+                for lib_file in &self.lib_files {
+                    args.push(flag("-v", lib_file));
+                }
+                for lib_dir in &self.lib_dirs {
+                    args.push(flag("-y", lib_dir));
                 }
             }
         }
@@ -295,13 +319,23 @@ mod tests {
         let slang = LspConfig::new("/bin/slang-server", "/p")
             .with_backend(crate::LspBackend::Slang)
             .with_include_dir("/p/inc")
-            .with_define("WIDTH=8");
+            .with_define("WIDTH=8")
+            .with_lib_file("/p/lib/stdcells.v")
+            .with_lib_dir("/p/lib_dir");
         let args: Vec<String> = slang
             .command_args()
             .iter()
             .map(|arg| arg.to_string_lossy().to_string())
             .collect();
-        assert_eq!(args, vec!["-I/p/inc", "-DWIDTH=8"]);
+        assert_eq!(
+            args,
+            vec![
+                "-I/p/inc",
+                "-DWIDTH=8",
+                "-v/p/lib/stdcells.v",
+                "-y/p/lib_dir"
+            ]
+        );
     }
 
     #[test]

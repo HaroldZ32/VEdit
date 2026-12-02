@@ -18,7 +18,9 @@
 #include "vcs_capabilities.h"
 #include "vcs_source.h"
 
+#include <QDateTime>
 #include <QDialog>
+#include <QElapsedTimer>
 #include <QHash>
 #include <QPointer>
 #include <QSet>
@@ -432,9 +434,9 @@ private:
     void showErrorState(const Status &status);
     void renderChanges();
     void renderRefs(const Info &info);
-    void watchPaths(const Status &status);
-    void scanSvnWatches();
+    void watchGitPaths(const Status &status);
     void installWatchPaths(const QSet<QString> &wanted);
+    void requestInfo();
     void renderHeader();
     void refreshWithReason(const QString &reason);
     void updateActions();
@@ -561,6 +563,12 @@ private:
     int modal_dialogs_ = 0;
 
     QTimer *coalesce_ = nullptr;
+    QTimer *svnPoll_ = nullptr;
+    QDateTime svnMetadataModified_;
+    QElapsedTimer svnInfoAge_;
+    quint64 infoRequestId_ = 0;
+    bool svnInfoInFlight_ = false;
+    bool svnInfoRefreshPending_ = false;
     QFileSystemWatcher *watcher_ = nullptr;
     QPointer<QWidget> filtered_window_;
     int coalesce_ms_ = kDefaultCoalesceMs;
@@ -573,8 +581,6 @@ private:
     quint64 rootEpoch_ = 0;
     quint64 diffEpoch_ = 0;
     bool statusInFlight_ = false;
-    bool needWatchScan_ = true;
-    bool watchScanInFlight_ = false;
 };
 
 } // namespace vedit::workspace::vcs

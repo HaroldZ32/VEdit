@@ -1,0 +1,10 @@
+-- VEdit version matrix (scripts/versions-qt.env):
+--   distro:            Ubuntu 26.04.1 LTS build image, glibc 2.43-2ubuntu2.4 (min kernel 3.2.0)
+--   Qt6:               6.10.2 (floor 6.5)
+--   KF6:               6.24.0 (floor 6.5, upstream needs Qt >= 6.8.0)
+--   KTextEditor:       6.24.0
+--   KSyntaxHighlighting: 6.24.0
+--   tree-sitter:       0.25.9
+--   tree-sitter:       0.25.9 at /usr/lib/x86_64-linux-gnu
+-- Build files have been written to: /vedit-build/target/qt6-build
+[358/358] Linking CXX executable src/app/workspace-lane-vhdl/vedit-vhdl-format-probe

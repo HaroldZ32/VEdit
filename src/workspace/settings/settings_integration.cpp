@@ -1,9 +1,11 @@
 #include "settings_integration.h"
 
 #include "app_shell.h"
+#include "editor_provider.h"
 #include "settings_client.h"
 #include "settings_dialog.h"
 #include "settings_keys.h"
+#include "settings_panel.h"
 
 #if defined(VEDIT_SETTINGS_HAVE_FFI)
 #include "vd_ffi.h"
@@ -48,9 +50,19 @@ QString lastError(VdService *service)
 }
 #endif
 
-void refreshFimPresentation(settings::SettingsClient &client, QWidget &window)
+void applyCodeFont(vedit::app::ApplicationShell &window, const vedit::app::EditorFont &font)
+{
+    if (auto *provider = window.editorProvider()) {
+        provider->applyCodeFont(font);
+    }
+}
+
+void refreshSettingsPresentation(settings::SettingsClient &client, vedit::app::ApplicationShell &window)
 {
     client.load([&window](settings::Snapshot snapshot) {
+        if (snapshot.ok()) {
+            applyCodeFont(window, settings::SettingsPanel::codeFontFromEntries(snapshot.entries));
+        }
         const auto value = [&snapshot](const char *key) {
             return settings::SettingsClient::valueOf(snapshot.entries, QString::fromLatin1(key))
                 .trimmed();
@@ -93,9 +105,9 @@ void installSettings(vedit::app::ApplicationShell &shell, const IntegrationOptio
     // Ctrl+,), not a dock panel. The shell owns the menu command and calls the
     // opener installed here; this lane owns the dialog + the Rust store.
     vedit::app::ApplicationShell *shellPtr = &shell;
-    auto *fimPresentation = new settings::SettingsClient(path, shellPtr);
-    refreshFimPresentation(*fimPresentation, shell);
-    shell.setPreferencesOpener([shellPtr, path, fimPresentation]() {
+    auto *presentation = new settings::SettingsClient(path, shellPtr);
+    refreshSettingsPresentation(*presentation, shell);
+    shell.setPreferencesOpener([shellPtr, path, presentation]() {
         // batch-20261114 E2: the project lane publishes the filelist's referenced
         // variable set (E1 names + the layer each resolved in) through this
         // property. Taking the snapshot when the dialog OPENS is what makes the
@@ -104,9 +116,13 @@ void installSettings(vedit::app::ApplicationShell &shell, const IntegrationOptio
         {
             settings::SettingsDialog dialog(shellPtr->themes(), shellPtr->commands(), path, shellPtr,
                                             shellPtr->property("vedit.project.inputs").toMap());
+            QObject::connect(dialog.panel(), &settings::SettingsPanel::codeFontChanged,
+                             &dialog, [shellPtr](const vedit::app::EditorFont &font) {
+                                 applyCodeFont(*shellPtr, font);
+                             });
             dialog.exec();
         }
-        refreshFimPresentation(*fimPresentation, *shellPtr);
+        refreshSettingsPresentation(*presentation, *shellPtr);
     });
     if (qEnvironmentVariableIsSet("VEDIT_DEBUG")) {
         qInfo("settings: installSettings file='%s'", qPrintable(path));

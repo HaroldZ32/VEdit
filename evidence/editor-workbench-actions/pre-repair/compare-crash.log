@@ -1,0 +1,10 @@
+COMPARE-CRASH-BACKTRACE
+vedit::app::(anonymous namespace)::AlignedRows::geometry() const
+/vedit-build/src/app/file_compare_page.cpp:350
+vedit::app::(anonymous namespace)::AlignedRows::eventFilter(QObject*, QEvent*)
+/vedit-build/src/app/file_compare_page.cpp:284
+vedit::app::(anonymous namespace)::Comparison::~Comparison()
+/vedit-build/src/app/file_compare_page.cpp:598 (discriminator 1)
+vedit::app::EditorPane::closeTab(int)
+/vedit-build/src/app/editor_area.cpp:1581 (discriminator 1)
+/vedit-build/src/app/file_compare_selftest.cpp:104 (discriminator 1)

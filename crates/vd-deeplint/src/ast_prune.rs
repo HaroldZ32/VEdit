@@ -101,7 +101,8 @@ impl<'de> Deserialize<'de> for Key {
                     "design" => Key::Design,
                     "definitions" => Key::Definitions,
                     "addr" | "source_file" | "source_line" | "source_column" | "definitionKind"
-                    | "definition" | "type" | "direction" | "interfaceDef" | "constructIndex" => {
+                    | "definition" | "type" | "direction" | "interfaceDef" | "constructIndex"
+                    | "branchKind" | "isUninstantiated" | "loopVariable" | "range" | "value" => {
                         Key::Keep(match value {
                             "addr" => "addr",
                             "source_file" => "source_file",
@@ -112,7 +113,12 @@ impl<'de> Deserialize<'de> for Key {
                             "type" => "type",
                             "direction" => "direction",
                             "interfaceDef" => "interfaceDef",
-                            _ => "constructIndex",
+                            "constructIndex" => "constructIndex",
+                            "branchKind" => "branchKind",
+                            "isUninstantiated" => "isUninstantiated",
+                            "loopVariable" => "loopVariable",
+                            "range" => "range",
+                            _ => "value",
                         })
                     }
                     _ => Key::Other,
@@ -154,6 +160,7 @@ fn classify(kind: &str) -> NodeClass {
         "GenerateBlock" => NodeClass::Retained("GenerateBlock"),
         "Port" => NodeClass::Retained("Port"),
         "InterfacePort" => NodeClass::Retained("InterfacePort"),
+        "Parameter" => NodeClass::Retained("Parameter"),
         "Definition" => NodeClass::Retained("Definition"),
         // Scopes that only forward their members (the design root and the
         // per-compilation-unit stubs).
@@ -356,10 +363,13 @@ pub(crate) fn prune_json<R: Read>(reader: R, max_retained_nodes: u64) -> Result<
     // the recursion depth here is provably bounded. Without this, serde_json's
     // fixed 128-value guard trips at ~42 nested instances — a normal design.
     deserializer.disable_recursion_limit();
-    let document = PruneSeed { budget: &budget }
-        .deserialize(&mut deserializer)
-        .map_err(|error| error.to_string())?
-        .ok_or_else(|| "the AST JSON root is not an object".to_string())?;
+    let document = PruneSeed {
+        budget: &budget,
+        keep_parameters: false,
+    }
+    .deserialize(&mut deserializer)
+    .map_err(|error| error.to_string())?
+    .ok_or_else(|| "the AST JSON root is not an object".to_string())?;
     if !document.is_object() {
         return Err("the AST JSON root is not an object".to_string());
     }
@@ -372,6 +382,7 @@ pub(crate) fn prune_json<R: Read>(reader: R, max_retained_nodes: u64) -> Result<
 
 struct PruneSeed<'a> {
     budget: &'a Budget,
+    keep_parameters: bool,
 }
 
 impl<'de, 'a> DeserializeSeed<'de> for PruneSeed<'a> {
@@ -383,12 +394,14 @@ impl<'de, 'a> DeserializeSeed<'de> for PruneSeed<'a> {
     {
         deserializer.deserialize_any(PruneVisitor {
             budget: self.budget,
+            keep_parameters: self.keep_parameters,
         })
     }
 }
 
 struct PruneVisitor<'a> {
     budget: &'a Budget,
+    keep_parameters: bool,
 }
 
 impl<'de, 'a> Visitor<'de> for PruneVisitor<'a> {
@@ -420,6 +433,10 @@ impl<'de, 'a> Visitor<'de> for PruneVisitor<'a> {
                     let probe: KindProbe = map.next_value()?;
                     class = Some(probe.class);
                     match probe.class {
+                        NodeClass::Retained("Parameter") if !self.keep_parameters => {
+                            class = Some(NodeClass::Other);
+                            discarded = true;
+                        }
                         NodeClass::Retained(kind) => {
                             if is_budgeted(kind) && !self.budget.keep_node() {
                                 class = Some(NodeClass::Other);
@@ -437,6 +454,7 @@ impl<'de, 'a> Visitor<'de> for PruneVisitor<'a> {
                     // the only place a catalog node may appear.
                     let members = map.next_value_seed(MembersSeed {
                         budget: self.budget,
+                        keep_parameters: class == Some(NodeClass::Retained("GenerateBlock")),
                     })?;
                     out.insert("members".to_string(), Value::Array(members));
                 }
@@ -445,6 +463,7 @@ impl<'de, 'a> Visitor<'de> for PruneVisitor<'a> {
                     // `design` / `definitions` are the document's two containers.
                     let value = map.next_value_seed(PruneSeed {
                         budget: self.budget,
+                        keep_parameters: false,
                     })?;
                     if let Some(value) = value {
                         out.insert(key.name().to_string(), value);
@@ -455,6 +474,9 @@ impl<'de, 'a> Visitor<'de> for PruneVisitor<'a> {
                     // read even before the node is classified.
                     let value: String = map.next_value()?;
                     out.insert("name".to_string(), Value::String(value));
+                }
+                Key::Keep("value") if class != Some(NodeClass::Retained("Parameter")) => {
+                    map.next_value::<IgnoredAny>()?;
                 }
                 Key::Keep(name) => {
                     if class.is_some() {
@@ -510,6 +532,7 @@ impl<'de, 'a> Visitor<'de> for PruneVisitor<'a> {
         let mut out = Vec::new();
         while let Some(item) = seq.next_element_seed(PruneSeed {
             budget: self.budget,
+            keep_parameters: self.keep_parameters,
         })? {
             if let Some(item) = item {
                 out.push(item);
@@ -550,6 +573,7 @@ impl<'de, 'a> Visitor<'de> for PruneVisitor<'a> {
 
 struct MembersSeed<'a> {
     budget: &'a Budget,
+    keep_parameters: bool,
 }
 
 impl<'de, 'a> DeserializeSeed<'de> for MembersSeed<'a> {
@@ -561,12 +585,14 @@ impl<'de, 'a> DeserializeSeed<'de> for MembersSeed<'a> {
     {
         deserializer.deserialize_seq(MembersVisitor {
             budget: self.budget,
+            keep_parameters: self.keep_parameters,
         })
     }
 }
 
 struct MembersVisitor<'a> {
     budget: &'a Budget,
+    keep_parameters: bool,
 }
 
 impl<'de, 'a> Visitor<'de> for MembersVisitor<'a> {
@@ -583,6 +609,7 @@ impl<'de, 'a> Visitor<'de> for MembersVisitor<'a> {
         let mut out = Vec::new();
         while let Some(item) = seq.next_element_seed(PruneSeed {
             budget: self.budget,
+            keep_parameters: self.keep_parameters,
         })? {
             if let Some(item) = item {
                 out.push(item);

@@ -1,0 +1,17 @@
+10b5893e9893b98e4e8689ff66daa861dca3df23efd997201c4fff66a2c2a3a2  packaging/runtime/out/vhdl-payload/python/bin/python3.12
+target/ksh-selfbuild/F2/syntax-highlighting-6.24.0.tar.xz: OK
+packaging/runtime/out/vhdl-cache/Python-3.12.8.tgz: OK
+packaging/runtime/out/vhdl-cache/ghdl.tar.gz: OK
+packaging/runtime/out/vhdl-cache/vhdl_ls.zip: OK
+packaging/runtime/out/vhdl-cache/vsg.whl: OK
+packaging/runtime/out/vhdl-cache/pyyaml.whl: OK
+packaging/runtime/out/scala-cache/jdk.tar.gz: OK
+packaging/runtime/out/scala-cache/scala-cli.gz: OK
+packaging/runtime/out/scala-cache/sbt.tgz: OK
+packaging/runtime/out/scala-cache/cs.gz: OK
+packaging/runtime/out/slang-server-cache/slang-server-0.3.1.tar.gz: OK
+packaging/runtime/out/scala-payload/PREWARM-SCALA.txt: OK
+packaging/runtime/out/scala-payload/SOURCES.txt: OK
+cmp: packaging/runtime/out/scala-payload/scala-cli: Is a directory
+
+gzip: stdout: Broken pipe
