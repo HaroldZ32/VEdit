@@ -412,6 +412,7 @@ fn an_over_budget_document_degrades_to_a_warning_not_a_failure() {
         "an over-budget document must not fail the whole catalog: {:?}",
         catalog.failure
     );
+    assert!(catalog.elaborated.is_none(), "partial AST cannot certify instance paths");
     let warning = catalog
         .warning
         .as_deref()

@@ -286,8 +286,8 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
         };
         addJump(tr("Go to Instantiation"), false, kInstanceLineRole);
         addJump(tr("Go to Definition"), true, kLineRole);
-        const QString instancePath = row.data(kTopRole).toBool() ? QString()
-                                                               : row.data(kPathRole).toString();
+        const QString instancePath = catalog_.elaborated && !row.data(kTopRole).toBool()
+            ? row.data(kPathRole).toString() : QString();
         vedit::common::addCopyAction(menu, tr("Copy Instance Path"), instancePath);
         const QString site = row.data(kInstanceFileRole).toString();
         vedit::common::addCopyAction(menu, tr("Copy Relative File Path"),
@@ -324,7 +324,8 @@ void ModuleTreePanel::setCatalog(const ModuleCatalog &catalog, bool deferRenderi
         notifySelection();
         return;
     }
-    if (catalog_.topModuleNames().isEmpty()) {
+    if (!catalog_.elaborated && catalog_.topModuleNames().isEmpty()
+        && catalog_.find(catalog_.top) == nullptr) {
         tree_->clear();
         roots_.clear();
         setScrollableText(summary_, catalog_.summaryLine());
@@ -342,7 +343,9 @@ void ModuleTreePanel::setCatalog(const ModuleCatalog &catalog, bool deferRenderi
         summary += QCoreApplication::translate("VEdit", "\n%1").arg(topNote_);
     }
     setScrollableText(summary_, summary);
-    if (deferRendering && catalog_.modules.size() > 300) {
+    const auto workSize = catalog_.elaborated ? catalog_.elaborated->rows.size()
+                                              : catalog_.modules.size();
+    if (deferRendering && workSize > 300) {
         prepareTree();
     } else {
         rebuildTree();
@@ -636,8 +639,15 @@ void ModuleTreePanel::finishTree(const QString &previous)
         }
     }
     notifySelection();
-    setStatus(QCoreApplication::translate(
-        "VEdit", "Module tree ready — double-click to open an instantiation or a top-level definition."));
+    if (!catalog_.elaborated) {
+        setStatus(QCoreApplication::translate(
+            "VEdit", "Exact instance data is unavailable. Showing the module definition hierarchy."));
+    } else if (roots_.isEmpty()) {
+        setStatus(QCoreApplication::translate("VEdit", "No elaborated top belongs to the module catalog."));
+    } else {
+        setStatus(QCoreApplication::translate(
+            "VEdit", "Module tree ready — double-click to open an instantiation or a top-level definition."));
+    }
 }
 
 void ModuleTreePanel::applyFilter(const QString &needle)

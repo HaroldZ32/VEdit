@@ -135,6 +135,73 @@ ModuleTreeNode buildNode(const ModuleDefinition &definition, ModuleTreeNode node
     return node;
 }
 
+QVector<ModuleTreeNode> buildElaboratedTree(const ModuleCatalog &catalog,
+                                            int maxRows, int maxDepth)
+{
+    const auto &tree = *catalog.elaborated;
+    QVector<QVector<qsizetype>> children(tree.rows.size() + 1);
+    for (qsizetype index = 0; index < tree.rows.size(); ++index) {
+        children[tree.rows.at(index).parent].append(index + 1);
+    }
+    int availableRows = maxRows;
+    bool truncated = tree.truncated;
+    const auto build = [&](const auto &self, qsizetype index, int depth) -> ModuleTreeNode {
+        --availableRows;
+        const auto &row = tree.rows.at(index - 1);
+        ModuleTreeNode node;
+        node.moduleName = row.source.module;
+        node.instancePath = row.source.path;
+        node.isTop = row.parent == 0;
+        if (!node.isTop) {
+            node.instanceName = row.name;
+            node.instanceFile = row.source.file;
+            node.instanceLine = row.source.line;
+            node.instanceColumn = row.source.column;
+        }
+        if (const auto *definition = catalog.find(node.moduleName)) {
+            setDefinition(node, *definition);
+        } else {
+            node.note = QCoreApplication::translate(
+                "VEdit", "no module definition was catalogued for `%1`").arg(node.moduleName);
+        }
+        const auto &subtree = children.at(index);
+        if (row.depthLimited || (depth >= maxDepth && !subtree.isEmpty())) {
+            node.children.append(markerNode(
+                ModuleRowKind::DepthLimit, node.moduleName, node.instancePath,
+                QCoreApplication::translate("VEdit", "depth limit %1 reached — this module's children are not expanded")
+                    .arg(maxDepth)));
+            return node;
+        }
+        for (qsizetype child : subtree) {
+            if (availableRows == 0) {
+                truncated = true;
+                break;
+            }
+            node.children.append(self(self, child, depth + 1));
+        }
+        return node;
+    };
+    QVector<ModuleTreeNode> roots;
+    const ModuleDefinition *chosen = catalog.find(catalog.top);
+    for (qsizetype root : children.front()) {
+        const auto *definition = catalog.find(tree.rows.at(root - 1).source.module);
+        if (definition == nullptr || (chosen != nullptr && definition != chosen)) {
+            continue;
+        }
+        if (availableRows == 0) {
+            truncated = true;
+            break;
+        }
+        roots.append(build(build, root, 1));
+    }
+    if (truncated) {
+        roots.append(markerNode(ModuleRowKind::Truncated, {}, {},
+                                QCoreApplication::translate("VEdit", "the module tree was truncated at %1 rows")
+                                    .arg(maxRows)));
+    }
+    return roots;
+}
+
 } // namespace
 
 QVector<ModuleTreeNode> buildModuleTree(const ModuleCatalog &catalog,
@@ -145,6 +212,10 @@ QVector<ModuleTreeNode> buildModuleTree(const ModuleCatalog &catalog,
     state.catalog = &catalog;
     state.maxRows = options.maxRows > 0 ? options.maxRows : kModuleTreeMaxRows;
     state.maxDepth = options.maxDepth > 0 ? options.maxDepth : kModuleTreeMaxDepth;
+    if (catalog.elaborated.has_value()) {
+        return buildElaboratedTree(catalog, qMin(state.maxRows, kModuleTreeMaxRows),
+                                   qMin(state.maxDepth, kModuleTreeMaxDepth));
+    }
     for (const ModuleDefinition &module : catalog.modules) {
         for (const ModuleInstance &instance : module.children) {
             if (!instance.module.isEmpty() && !instance.path.isEmpty()) {

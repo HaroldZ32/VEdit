@@ -110,6 +110,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
+use crate::catalog_instances::{self, ElaboratedModuleTree};
 use crate::hierarchy::{
     join_path, node_kind, project_root, run_ast_json_cancellable, scope_instances, symbol_position,
     Bodies,
@@ -221,6 +222,8 @@ pub struct ModuleCatalog {
     pub tool: String,
     /// Modules sorted by name (deterministic).
     pub modules: Vec<CatalogModule>,
+    /// Presentation data from a complete AST, when its instance shape is understood.
+    pub elaborated: Option<ElaboratedModuleTree>,
     /// Wall-clock time of the elaboration run.
     pub elapsed: Duration,
     /// Peak RSS of the child in KiB.
@@ -453,6 +456,7 @@ pub fn build_catalog_cancellable(
     /// itself: the parsed `Value` is dropped inside that thread).
     struct CatalogScan {
         modules: Vec<CatalogModule>,
+        elaborated: Option<ElaboratedModuleTree>,
         /// D2: one warning per duplicate-module collision, module-name order,
         /// plus an "unavailable ports" sentence when the adopted declaration
         /// has no body (review F4). G1-b prepends the summary of the modules
@@ -561,7 +565,7 @@ pub fn build_catalog_cancellable(
                     absolutize_ast(&mut pruned.document, &root);
                     let reachable_files = reachable_source_files(&pruned.document);
                     let parsed =
-                        match parse_catalog_value_in(&pruned.document, Some(&ordered_files)) {
+                        match parse_catalog_value(&pruned.document, Some(&ordered_files), pruned.retained_fully) {
                             Ok(parsed) => parsed,
                             Err(message) => {
                                 // With an explicit top, an empty elaboration means the
@@ -579,6 +583,7 @@ pub fn build_catalog_cancellable(
                                 // explain the result instead of a hard failure.
                                 ParsedCatalog {
                                     modules: Vec::new(),
+                                    elaborated: None,
                                     warnings: Vec::new(),
                                     duplicate_modules: Vec::new(),
                                     shadowed_files: Vec::new(),
@@ -588,6 +593,7 @@ pub fn build_catalog_cancellable(
                         };
                     let ParsedCatalog {
                         modules,
+                        elaborated,
                         warnings: duplicate_warnings,
                         duplicate_modules,
                         shadowed_files,
@@ -618,6 +624,7 @@ pub fn build_catalog_cancellable(
                         .collect();
                     let scan = CatalogScan {
                         modules,
+                        elaborated,
                         duplicate_warnings,
                         duplicate_modules,
                         slang_duplicates,
@@ -644,6 +651,7 @@ pub fn build_catalog_cancellable(
     let mut catalog = ModuleCatalog {
         tool: report.tool,
         modules: Vec::new(),
+        elaborated: None,
         elapsed: report.elapsed,
         peak_rss_kb: report.peak_rss_kb,
         warning: None,
@@ -665,6 +673,7 @@ pub fn build_catalog_cancellable(
     };
     let CatalogScan {
         modules,
+        elaborated,
         duplicate_warnings,
         duplicate_modules,
         slang_duplicates,
@@ -676,6 +685,7 @@ pub fn build_catalog_cancellable(
         outside_modules,
     } = scan;
     catalog.modules = modules;
+    catalog.elaborated = elaborated;
     catalog.reachable_files = reachable_files;
     catalog.outside_modules = outside_modules;
     catalog.shadowed_files = shadowed_files;
@@ -973,6 +983,7 @@ pub fn parse_catalog_json_in(
 pub struct ParsedCatalog {
     /// Modules sorted by name (deterministic).
     pub modules: Vec<CatalogModule>,
+    elaborated: Option<ElaboratedModuleTree>,
     /// One warning per cross-file duplicate-module collision, in module-name
     /// order, plus the "ports unavailable" note when the adopted declaration has
     /// no body (review F4). A collision confined to ONE file warns nothing
@@ -1044,6 +1055,14 @@ pub fn parse_catalog_json_with_files(
 pub(crate) fn parse_catalog_value_in(
     document: &Value,
     files: Option<&[PathBuf]>,
+) -> Result<ParsedCatalog, String> {
+    parse_catalog_value(document, files, false)
+}
+
+fn parse_catalog_value(
+    document: &Value,
+    files: Option<&[PathBuf]>,
+    capture_elaboration: bool,
 ) -> Result<ParsedCatalog, String> {
     let design = document
         .get("design")
@@ -1167,6 +1186,7 @@ pub(crate) fn parse_catalog_value_in(
 
     let mut parsed = ParsedCatalog {
         modules: Vec::with_capacity(names.len()),
+        elaborated: None,
         warnings: Vec::new(),
         duplicate_modules: Vec::new(),
         shadowed_files: Vec::new(),
@@ -1359,6 +1379,11 @@ pub(crate) fn parse_catalog_value_in(
         shadowed_file_set(&definitions, &declarations, display_root.as_deref());
     parsed.shadowed_files = shadowed_files;
     parsed.shadowed_warning = shadowed_warning;
+    if capture_elaboration {
+        parsed.elaborated = catalog_instances::build(&roots, &bodies, &mut columns, |body| {
+            is_module_definition(body, &definitions)
+        });
+    }
     Ok(parsed)
 }
 
@@ -2018,7 +2043,7 @@ fn collect_instance_paths(
 /// One catalog position: the tool's 0-based line and UTF-8 BYTE column, with the
 /// column converted to the editor's 0-based UTF-16 unit (see
 /// [`crate::tool_paths::Columns`]). Empty when the node carries no position.
-fn catalog_position(value: &Value, columns: &mut Columns) -> (PathBuf, u32, u32) {
+pub(crate) fn catalog_position(value: &Value, columns: &mut Columns) -> (PathBuf, u32, u32) {
     let (file, line, column) = symbol_position(value).unwrap_or_default();
     let column = columns.char_column(&file, line, column);
     (file, line, column)

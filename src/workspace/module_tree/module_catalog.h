@@ -22,6 +22,8 @@
 #include <QStringList>
 #include <QVector>
 
+#include <optional>
+
 namespace vedit::workspace::module_tree {
 
 /// One port of one module definition (`VdModulePort`).
@@ -41,6 +43,18 @@ struct ModuleInstance {
     QString file;   ///< file of the instantiation site
     int line = -1;  ///< 0-based
     int column = -1;
+};
+
+struct ElaboratedModule {
+    qsizetype parent = 0; ///< parent's row index plus one, or zero for a root
+    QString name;
+    ModuleInstance source;
+    bool depthLimited = false;
+};
+
+struct ElaboratedModuleTree {
+    QVector<ElaboratedModule> rows;
+    bool truncated = false;
 };
 
 /// One module definition (`VdModule`); the name is the deduplication key.
@@ -83,6 +97,7 @@ struct ModuleCatalog {
     QString shadowedWarning;
     int fileSetSize = 0;
     QVector<ModuleDefinition> modules; ///< sorted by name (the ABI guarantees it)
+    std::optional<ElaboratedModuleTree> elaborated; ///< presentation only
 
     /// True when the service answered (even with zero modules).
     bool valid = false;

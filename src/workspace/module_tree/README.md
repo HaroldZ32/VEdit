@@ -57,9 +57,15 @@ the user asked for.
   and the tooltip still carry the whole text. (R1-c's one elided line was rejected
   on the real machine: the error could not be read.)
 * **`module-tree` dock**
-  * roots are the selected top or the modules with `is_top` in Auto mode;
-  * each source instantiation has its own row, with module, instance name and
-    instantiation site. Each occurrence's children use its full hierarchical path;
+  * roots are the selected top or the catalogued tops that Slang elaborated in Auto mode;
+  * each elaborated occurrence has its own row, with module, instance name and
+    source site. Each parameterized instance expands only its active branches.
+    Generate loops and instance arrays include their actual indices in the paths;
+  * the instance tree is an optional display result from the same catalog job.
+    The definition catalog continues to supply one dependency edge per source
+    site. If the AST is partial or lacks instance data, the panel labels the
+    definition-based fallback. Source-site navigation stays available, and the
+    exact instance-path copy action is disabled in that view;
   * **no net / driver / load / chain row exists** — the old elaborated tree and
     its "nets without a reported instance" group were removed, not hidden;
   * depth is capped at **64** and a cycle is stopped by a visible marker; a row

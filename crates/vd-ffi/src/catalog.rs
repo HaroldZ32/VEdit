@@ -19,11 +19,13 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 use vd_deeplint::{
-    CatalogModule, CatalogOptions, LintFailure, ModuleCatalog, ModuleInstance, ModulePort,
+    CatalogModule, CatalogOptions, ElaboratedModuleTree, LintFailure, ModuleCatalog, ModuleInstance,
+    ModulePort,
 };
 
 use crate::capi::{
-    c_str, c_string, free_string, VdCatalogOptions, VdError, VdModule, VdModuleCatalog,
+    c_str, c_string, free_string, VdCatalogOptions, VdElaboratedModule, VdElaboratedModuleTree,
+    VdError, VdModule, VdModuleCatalog,
     VdModuleInstance, VdModuleInstanceList, VdModuleList, VdModulePort, VdModulePortList,
     VdStringList, VD_ERR_CANCELLED, VD_ERR_INVALID_ARGUMENT, VD_ERR_JOB_UNKNOWN, VD_ERR_SERVICE,
     VD_ERR_TIMEOUT, VD_ERR_UNKNOWN_TOP, VD_STATUS_FAILED, VD_STATUS_PENDING, VD_STATUS_READY,
@@ -76,6 +78,34 @@ fn ports_to_c(ports: &[ModulePort]) -> VdModulePortList {
     }
 }
 
+fn instance_to_c(instance: &ModuleInstance) -> VdModuleInstance {
+    VdModuleInstance {
+        module: c_string(&instance.module),
+        path: c_string(&instance.path),
+        file: c_string(&instance.file.to_string_lossy()),
+        line: instance.line,
+        column: instance.column,
+    }
+}
+
+fn elaborated_tree_to_c(tree: Option<&ElaboratedModuleTree>) -> VdElaboratedModuleTree {
+    let Some(tree) = tree else {
+        return VdElaboratedModuleTree { available: 0, truncated: 0, count: 0, items: ptr::null_mut() };
+    };
+    let items: Box<[_]> = tree.rows.iter().map(|entry| VdElaboratedModule {
+        parent: entry.parent,
+        name: c_string(&entry.name),
+        source: instance_to_c(&entry.source),
+        depth_limited: u8::from(entry.depth_limited),
+    }).collect();
+    VdElaboratedModuleTree {
+        available: 1,
+        truncated: u8::from(tree.truncated),
+        count: items.len(),
+        items: if items.is_empty() { ptr::null_mut() } else { Box::into_raw(items).cast() },
+    }
+}
+
 fn children_to_c(children: &[ModuleInstance]) -> VdModuleInstanceList {
     if children.is_empty() {
         return VdModuleInstanceList {
@@ -85,13 +115,7 @@ fn children_to_c(children: &[ModuleInstance]) -> VdModuleInstanceList {
     }
     let items: Vec<VdModuleInstance> = children
         .iter()
-        .map(|child| VdModuleInstance {
-            module: c_string(&child.module),
-            path: c_string(&child.path),
-            file: c_string(&child.file.to_string_lossy()),
-            line: child.line,
-            column: child.column,
-        })
+        .map(instance_to_c)
         .collect();
     let boxed = items.into_boxed_slice();
     VdModuleInstanceList {
@@ -356,6 +380,7 @@ unsafe fn start_catalog_impl(
             .unwrap_or_else(|_| ModuleCatalog {
                 tool: "slang".to_string(),
                 modules: Vec::new(),
+                elaborated: None,
                 elapsed: std::time::Duration::ZERO,
                 peak_rss_kb: 0,
                 warning: None,
@@ -417,6 +442,24 @@ pub unsafe extern "C" fn vd_catalog_poll_v2(
     out: *mut VdModuleCatalog,
     units: *mut VdStringList,
 ) -> i32 {
+    // SAFETY: forwards the caller's existing outputs without requesting the tree.
+    unsafe { vd_catalog_poll_v3(service, job, out, units, ptr::null_mut()) }
+}
+
+/// Poll a catalog and optionally return the exact elaborated module tree for display.
+/// Existing catalog and compilation-unit outputs keep their layout and meaning.
+///
+/// # Safety
+/// Same as `vd_catalog_poll_v2`. `tree` must be null or writable for one
+/// `VdElaboratedModuleTree` and must be released before reuse.
+#[no_mangle]
+pub unsafe extern "C" fn vd_catalog_poll_v3(
+    service: *mut VdService,
+    job: u64,
+    out: *mut VdModuleCatalog,
+    units: *mut VdStringList,
+    tree: *mut VdElaboratedModuleTree,
+) -> i32 {
     if out.is_null() {
         return POLL_MISUSE;
     }
@@ -467,9 +510,38 @@ pub unsafe extern "C" fn vd_catalog_poll_v2(
         // SAFETY: a non-null `units` is writable and its content is owned by the caller.
         unsafe { *units = strings_to_c(&paths) };
     }
+    if !tree.is_null() {
+        // SAFETY: a non-null tree is writable and assumes ownership of the allocation.
+        unsafe { tree.write(elaborated_tree_to_c(catalog.elaborated.as_ref())) };
+    }
     // SAFETY: `out` is writable for one VdModuleCatalog per the caller contract.
     unsafe { *out = catalog_to_c(&catalog) };
     VD_STATUS_READY
+}
+
+/// Release the presentation data returned by `vd_catalog_poll_v3`.
+///
+/// # Safety
+/// `tree` must be null or a live, unaliased output of `vd_catalog_poll_v3`.
+#[no_mangle]
+pub unsafe extern "C" fn vd_catalog_elaborated_tree_free(tree: *mut VdElaboratedModuleTree) {
+    // SAFETY: the caller provides an exclusive live output or null.
+    let Some(tree) = (unsafe { tree.as_mut() }) else {
+        return;
+    };
+    let previous = std::mem::replace(tree, elaborated_tree_to_c(None));
+    if previous.items.is_null() {
+        return;
+    }
+    // SAFETY: the pointer and count reconstruct the owned Box returned by elaborated_tree_to_c.
+    let mut entries = unsafe { Box::from_raw(ptr::slice_from_raw_parts_mut(previous.items, previous.count)) };
+    for entry in &mut entries {
+        // SAFETY: all of this entry's strings were produced by c_string.
+        unsafe {
+            free_string(entry.name);
+            free_instance_strings(&entry.source);
+        }
+    }
 }
 
 /// Free the compilation unit list returned by `vd_catalog_poll_v2`.
@@ -635,11 +707,7 @@ unsafe fn free_child_list(list: &mut VdModuleInstanceList) {
     let slice = unsafe { &mut *ptr::slice_from_raw_parts_mut(list.items, list.count) };
     for child in slice.iter_mut() {
         // SAFETY: every string was produced by c_string.
-        unsafe {
-            free_string(child.module);
-            free_string(child.path);
-            free_string(child.file);
-        }
+        unsafe { free_instance_strings(child) };
         child.module = ptr::null_mut();
         child.path = ptr::null_mut();
         child.file = ptr::null_mut();
@@ -650,9 +718,51 @@ unsafe fn free_child_list(list: &mut VdModuleInstanceList) {
     list.items = ptr::null_mut();
 }
 
+/// # Safety
+/// The three strings belong to this entry and have not been freed.
+unsafe fn free_instance_strings(instance: &VdModuleInstance) {
+    // SAFETY: instance_to_c allocated each string separately with c_string.
+    unsafe {
+        free_string(instance.module);
+        free_string(instance.path);
+        free_string(instance.file);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn elaborated_tree_releases_owned_rows_and_resets_output() {
+        let tree = ElaboratedModuleTree {
+            rows: vec![vd_deeplint::ElaboratedModule {
+                parent: 0,
+                name: "top".to_owned(),
+                source: ModuleInstance {
+                    module: "top".to_owned(),
+                    path: "top".to_owned(),
+                    file: PathBuf::from("top.sv"),
+                    line: 4,
+                    column: 7,
+                },
+                depth_limited: true,
+            }],
+            truncated: false,
+        };
+        let mut raw = elaborated_tree_to_c(Some(&tree));
+        assert_eq!(raw.available, 1);
+        assert_eq!(raw.count, 1);
+        // SAFETY: the local output owns one initialized row until it is freed below.
+        let item = unsafe { &*raw.items };
+        assert_eq!(item.depth_limited, 1);
+        assert_eq!(item.source.line, 4);
+        // SAFETY: raw is a live, exclusive output, and free resets it.
+        unsafe { vd_catalog_elaborated_tree_free(&raw mut raw) };
+        assert!(raw.items.is_null());
+        assert_eq!(raw.count, 0);
+        assert_eq!(raw.available, 0);
+    }
 
     #[test]
     fn job_ids_live_in_their_own_range() {
@@ -821,6 +931,7 @@ mod tests {
         let catalog = ModuleCatalog {
             tool: "slang".to_string(),
             modules: Vec::new(),
+            elaborated: None,
             elapsed: std::time::Duration::ZERO,
             peak_rss_kb: 0,
             warning: Some(warning.to_string()),
@@ -853,6 +964,7 @@ mod tests {
         let catalog = ModuleCatalog {
             tool: "slang".to_string(),
             modules: Vec::new(),
+            elaborated: None,
             elapsed: std::time::Duration::ZERO,
             peak_rss_kb: 0,
             warning: None,
@@ -889,6 +1001,7 @@ mod tests {
         let catalog = ModuleCatalog {
             tool: "slang".to_string(),
             modules: Vec::new(),
+            elaborated: None,
             elapsed: std::time::Duration::ZERO,
             peak_rss_kb: 0,
             warning: Some(warning.to_string()),
