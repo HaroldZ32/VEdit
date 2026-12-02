@@ -14,6 +14,7 @@
 // to `settings.toml`, owner-read/write only (0600), or the `VEDIT_FIM_API_KEY`
 // environment variable, which wins. The field on the page is write-only — the
 // key is never echoed, never written to the store and never put in a diagnostic.
+#include "editor_font.h"
 #include "format_options.h"
 #include "lint_options.h"
 #include "settings_client.h"
@@ -159,6 +160,7 @@ public:
     // Applies `ui.font_point_size` to the whole application NOW and returns the
     // point size QApplication::font() reports afterwards (-1 without a QApplication).
     int applyFontPointSize(int pointSize);
+    static vedit::app::EditorFont codeFontFromEntries(const QVector<Entry> &entries);
 
     // Format: every knob of the table in `format_options.h`; absent/empty means
     // "verible's own default, send no flag". The panel also publishes the values
@@ -283,6 +285,7 @@ public:
 signals:
     void themeChanged(const QString &name);
     void shortcutsChanged();
+    void codeFontChanged(const vedit::app::EditorFont &font);
 
 private:
     void buildUi();
@@ -306,6 +309,8 @@ private:
     QWidget *buildLintPage();
     QWidget *buildFormatPage();
     void applyAppearanceEntries();
+    void applyCodeFontEntries();
+    void updateCodeFont();
     void applyLintEntries();
     void applyFormatEntries();
     void applyFormatWidgets(const FormatValues &values);
@@ -387,6 +392,8 @@ private:
     QWidget *lintPage_ = nullptr;
     QWidget *formatPage_ = nullptr;
     QSpinBox *fontPointSizeSpin_ = nullptr;
+    QComboBox *codeFontFamilyCombo_ = nullptr;
+    QSpinBox *codeFontPointSizeSpin_ = nullptr;
     QComboBox *scalePercentCombo_ = nullptr;
     QLabel *scaleHint_ = nullptr;
     QGroupBox *lintVeribleGroup_ = nullptr;

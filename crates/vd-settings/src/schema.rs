@@ -107,6 +107,10 @@ pub mod keys {
     pub const UI_FONT_POINT_SIZE: &str = "ui.font_point_size";
     /// Interface scale in percent; 100/125/150/200 (applied on the NEXT start).
     pub const UI_SCALE_PERCENT: &str = "ui.scale_percent";
+    /// Fixed-pitch code font family; absent keeps the editor default.
+    pub const EDITOR_FONT_FAMILY: &str = "editor.font_family";
+    /// Code font size in points (6–72); absent keeps the editor default.
+    pub const EDITOR_FONT_POINT_SIZE: &str = "editor.font_point_size";
 
     // --- UX batch 2 / A4: verible-verilog-format ---------------------------
     /// `--column_limit` (verible default 100; absent sends no flag).

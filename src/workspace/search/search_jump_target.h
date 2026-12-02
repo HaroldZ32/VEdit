@@ -25,6 +25,7 @@
 #include "jump/jump_target.h"
 
 #include <QObject>
+#include <QPointer>
 #include <QString>
 
 namespace vedit::app {
@@ -50,6 +51,8 @@ public:
     EditorJumpTarget &operator=(const EditorJumpTarget &) = delete;
 
     bool jumpTo(const QString &filePath, int line, int column) override;
+    bool jumpTo(const QString &filePath, int line, int column,
+                jump::JumpHighlight highlight) override;
 
     vedit::app::ApplicationShell *shell() const;
     bool lastJumpSucceeded() const;
@@ -70,6 +73,7 @@ private:
     int lastColumn_ = 0;
     bool lastJumpSucceeded_ = false;
     QString lastError_;
+    QPointer<QObject> jumpMarker_;
 };
 
 } // namespace vedit::workspace::search

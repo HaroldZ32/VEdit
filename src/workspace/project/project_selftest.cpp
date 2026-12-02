@@ -60,9 +60,11 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QListWidget>
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QTabWidget>
 #include <QTemporaryDir>
 #include <QThread>
 
@@ -606,6 +608,32 @@ int runSelfCheck(const QString &fixture)
     check("panel.include-dirs", panel.displayedIncludeDirs() == model.includeDirs());
     check("panel.defines", panel.displayedDefines() == model.defines());
     check("panel.diagnostics-match", panel.displayedDiagnostics() == model.diagnostics());
+
+    auto *projectTabs = panel.findChild<QTabWidget *>(QStringLiteral("project-tabs"));
+    check("panel.tabs-scroll-full-labels", projectTabs && projectTabs->usesScrollButtons() &&
+          projectTabs->elideMode() == Qt::ElideNone);
+    const QStringList pageNames{QStringLiteral("project-filelists-page"), QStringLiteral("project-files-page"),
+                                QStringLiteral("project-libraries-page"), QStringLiteral("project-options-page"),
+                                QStringLiteral("project-diagnostics-page")};
+    const QStringList listNames{QStringLiteral("project-filelist-list"), QStringLiteral("project-file-list"),
+                                QStringLiteral("project-lib-files"), QStringLiteral("project-include-dirs"),
+                                QStringLiteral("project-diagnostics")};
+    bool pagesSwitch = projectTabs && projectTabs->count() == pageNames.size();
+    if (pagesSwitch) {
+        for (int index = 0; index < projectTabs->count(); ++index) {
+            projectTabs->setCurrentIndex(index);
+            QWidget *page = projectTabs->currentWidget();
+            auto *list = page->findChild<QListWidget *>(listNames.at(index));
+            pagesSwitch &= page->objectName() == pageNames.at(index) && list && list->isVisibleTo(&panel);
+            if (index == 1 && list) {
+                list->setCurrentRow(2);
+            }
+        }
+        projectTabs->setCurrentIndex(1);
+    }
+    check("panel.tabs-switch-existing-views", pagesSwitch);
+    auto *filesView = panel.findChild<QListWidget *>(QStringLiteral("project-file-list"));
+    check("panel.tabs-preserve-file-selection", filesView && filesView->currentRow() == 2);
 
     // 4. -I/-D from the tools page (AC-2.5): the settings store is read by the
     //    worker, appended to the project's own values, and is exactly what the

@@ -748,7 +748,8 @@ bool SearchPanel::activateHit(int hitIndex)
     emit jumpRequested(request);
     // The ONE jump seam (AC-7.7). With no target registered this is the
     // documented NoTarget no-op; the panel never opens a file itself.
-    vedit::workspace::jump::jumpTo(request.filePath, request.line, request.column);
+    jump::jumpTo(request.filePath, request.line, request.column,
+                 jump::JumpHighlight::searchMatch(hit.line, hit.endColumn));
     return true;
 }
 

@@ -104,7 +104,7 @@ private:
     void jumpToOutline(const QModelIndex &index);
     void jumpToIssue(QTreeWidgetItem *item);
     /// 0-based line/column -> the 1-based position of the jump contract.
-    void jumpTo(const QString &filePath, int zeroBasedLine, int zeroBasedColumn);
+    void jumpTo(const QString &filePath, int line, int column, int endLine = -1, int endColumn = -1);
 
     DiagnosticsController *controller_ = nullptr;
     QTimer *pollTimer_ = nullptr;

@@ -191,7 +191,8 @@ int main(int argc, char **argv)
     const QString outsidePath = QDir(project).absoluteFilePath(QStringLiteral("outside.sv"));
     const QString sourcesPath = QDir(project).absoluteFilePath(QStringLiteral("sources.f"));
     const bool fixture =
-        writeFile(topPath, QStringLiteral("module closure_top;\n  closure_mid u_mid ();\nendmodule\n"))
+        writeFile(topPath, QStringLiteral("module closure_top;\n  closure_mid u_mid ();\n"
+                                          "  closure_mid u_mid_copy ();\nendmodule\n"))
         && writeFile(midPath,
                      QStringLiteral("module closure_mid;\n  closure_leaf u_leaf ();\nendmodule\n"))
         && writeFile(leafPath, QStringLiteral("module closure_leaf;\nendmodule\n"))
@@ -370,6 +371,26 @@ int main(int argc, char **argv)
           QStringLiteral("fileSet=%1 modules=%2")
               .arg(catalog.fileSetSize)
               .arg(catalog.modules.size()));
+    const auto *topDefinition = catalog.find(QStringLiteral("closure_top"));
+    const int siteCount = topDefinition != nullptr ? topDefinition->children.size() : 0;
+    check("import.repeat-same-module-two-sites", siteCount == 2,
+          QStringLiteral("catalog sites=%1").arg(siteCount));
+    const bool treeReady = waitUntil([treePanel]() { return !treePanel->roots().isEmpty(); }, 5000);
+    QStringList occurrencePaths;
+    if (treeReady) {
+        const auto roots = treePanel->roots();
+        for (const auto &instance : roots.front().children) {
+            occurrencePaths.append(instance.instancePath);
+            for (const auto &child : instance.children) {
+                occurrencePaths.append(child.instancePath);
+            }
+        }
+    }
+    const QStringList expectedPaths = {QStringLiteral("closure_top.u_mid"),
+        QStringLiteral("closure_top.u_mid.u_leaf"), QStringLiteral("closure_top.u_mid_copy"),
+        QStringLiteral("closure_top.u_mid_copy.u_leaf")};
+    check("import.repeat-two-distinct-subtrees", occurrencePaths == expectedPaths,
+          occurrencePaths.join(QLatin1Char(',')));
     // One follow-up is OWED only for a model change; a settled model must not
     // start another run. 2.5 s covers the 1 s model watch plus slack.
     QThread::msleep(2500);
@@ -396,7 +417,7 @@ int main(int argc, char **argv)
     const QString leafKey = QDir::cleanPath(leafPath);
     const QStringList topChildren = stringListOf(closure.value(topKey));
     const QStringList midChildren = stringListOf(closure.value(midKey));
-    check("closure.real-direct-child", topChildren.contains(midKey),
+    check("closure.real-direct-child", topChildren == QStringList{midKey},
           QStringLiteral("top -> [%1]").arg(topChildren.join(QLatin1Char(','))));
     check("closure.real-no-grandchild", !topChildren.contains(leafKey),
           QStringLiteral("top -> [%1]").arg(topChildren.join(QLatin1Char(','))));

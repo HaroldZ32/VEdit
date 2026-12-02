@@ -2,11 +2,10 @@
 
 // Pure model behind the module-tree panel (UX batch 2, item 1).
 //
-// One `ModuleCatalog` becomes a tree of MODULES: the roots are the catalog's
-// `is_top` entries (modules no other module instantiates; one or several), and
-// the children of a module are the modules it instantiates. A module
-// instantiated by two parents therefore appears under BOTH parents - the tree is
-// a module hierarchy, not an elaborated instance tree.
+// One `ModuleCatalog` becomes a tree of source instantiations. Each selected
+// top is a definition row, and each child row represents a site from the parent
+// definition. The catalog's definition and dependency indexes stay independent
+// of these display occurrences.
 //
 // There are deliberately NO net/driver/load/chain rows in this model: the user
 // ruling for this batch removed them, not hid them. Only three non-module row
@@ -42,15 +41,15 @@ enum class ModuleRowKind {
 struct ModuleTreeNode {
     ModuleRowKind kind = ModuleRowKind::Module;
     QString moduleName;
-    QString instancePath; ///< elaborated instance path of this occurrence
+    QString instancePath; ///< hierarchical path under this occurrence's root
+    QString instanceName;
+    QString instanceFile;
+    int instanceLine = -1;   ///< 0-based
+    int instanceColumn = -1; ///< 0-based
     QString definitionFile;
     int definitionLine = -1;   ///< 0-based
     int definitionColumn = -1; ///< 0-based
     bool isTop = false;
-    /// How many instantiation sites of this module the parent body contains
-    /// (roots: 0). A generate loop collapses onto one position, so this is the
-    /// honest "examples under this parent" count.
-    int instantiationCount = 0;
     /// Human marker/annotation (cycle, depth cap, not catalogued), or empty.
     QString note;
     QVector<ModuleTreeNode> children;
@@ -61,10 +60,8 @@ struct ModuleTreeOptions {
     int maxRows = kModuleTreeMaxRows;
 };
 
-/// Builds the pure module hierarchy. Roots are exactly the `is_top` modules (in
-/// catalog order); children preserve instantiation order grouped by child module
-/// name (one row per distinct child module, `instantiationCount` per row so two
-/// instances of the same module under one parent do not produce duplicate rows).
+/// Builds the selected top (or the catalog's automatic tops), preserving the
+/// order of each definition's individual source instantiations.
 QVector<ModuleTreeNode> buildModuleTree(const ModuleCatalog &catalog,
                                        const ModuleTreeOptions &options = {});
 

@@ -923,6 +923,8 @@ QList<ReferenceRow> buildReferenceRows(const QList<WorkspaceLocation> &locations
         row.filePath = absolute;
         row.line = location.line;
         row.column = location.column;
+        row.endLine = location.endLine;
+        row.endColumn = location.endColumn;
         QString text = lineText(absolute, location.line, documents).trimmed();
         if (text.size() > kSnippetLength) {
             text = text.left(kSnippetLength) + QStringLiteral("…");

@@ -8,9 +8,14 @@
 #if defined(VEDIT_SEARCH_HAVE_EDITOR_CORE)
 #include "kernel/ktexteditor_provider.h"
 
+#include <KTextEditor/Attribute>
 #include <KTextEditor/Cursor>
 #include <KTextEditor/Document>
+#include <KTextEditor/MovingRange>
 #include <KTextEditor/View>
+#include <KSyntaxHighlighting/Theme>
+
+#include <memory>
 #endif
 
 #include <QDebug>
@@ -19,8 +24,116 @@
 #include <QStatusBar>
 #include <QString>
 #include <QCoreApplication>
+#include <QTimer>
+#include <QVariant>
 
 namespace vedit::workspace::search {
+
+#if defined(VEDIT_SEARCH_HAVE_EDITOR_CORE)
+namespace {
+
+int zeroBasedColumn(KTextEditor::Document *document, int line, int column, bool scalarColumns)
+{
+    if (!scalarColumns) {
+        return qBound(0, column - 1, document->lineLength(line));
+    }
+    const QString text = document->line(line);
+    qsizetype offset = 0;
+    for (int remaining = column - 1; remaining > 0 && offset < text.size(); --remaining) {
+        if (text.at(offset).isHighSurrogate() && offset + 1 < text.size()
+            && text.at(offset + 1).isLowSurrogate()) {
+            ++offset;
+        }
+        ++offset;
+    }
+    return static_cast<int>(offset);
+}
+
+struct HighlightRange {
+    KTextEditor::Range range;
+    bool wholeLine;
+};
+
+HighlightRange highlightRange(KTextEditor::Document *document, KTextEditor::Cursor target,
+                              jump::JumpHighlight highlight)
+{
+    const int line = target.line();
+    if (highlight.kind == jump::JumpHighlight::Kind::Range && highlight.endLine > 0
+        && highlight.endLine <= document->lines() && highlight.endColumn > 0) {
+        const int endLine = highlight.endLine - 1;
+        const KTextEditor::Cursor end(
+            endLine, zeroBasedColumn(document, endLine, highlight.endColumn, highlight.scalarColumns));
+        if (target < end) {
+            return {{target, end}, false};
+        }
+    }
+    if (highlight.kind != jump::JumpHighlight::Kind::Line) {
+        const QString text = document->line(line);
+        const auto isWord = [](QChar character) {
+            return character.isLetterOrNumber() || character.isMark()
+                || character == QLatin1Char('_') || character == QLatin1Char('$');
+        };
+        int start = target.column();
+        int end = start;
+        if (start < text.size() && isWord(text.at(start))) {
+            while (start > 0 && isWord(text.at(start - 1))) {
+                --start;
+            }
+            while (end < text.size() && isWord(text.at(end))) {
+                ++end;
+            }
+            return {{line, start, line, end}, false};
+        }
+    }
+    const KTextEditor::Cursor end = line + 1 < document->lines()
+        ? KTextEditor::Cursor(line + 1, 0)
+        : KTextEditor::Cursor(line, document->lineLength(line));
+    return {{KTextEditor::Cursor(line, 0), end}, true};
+}
+
+class JumpMarker final : public QObject {
+public:
+    JumpMarker(KTextEditor::View *view, const HighlightRange &highlight)
+        : QObject(view)
+        , range_(view->document()->newMovingRange(highlight.range))
+    {
+        setObjectName(QStringLiteral("source-jump-highlight"));
+        const auto &bounds = highlight.range;
+        setProperty("targetRange", QVariantList{bounds.start().line(), bounds.start().column(),
+                                                bounds.end().line(), bounds.end().column()});
+        setProperty("wholeLine", highlight.wholeLine);
+        auto attribute = KTextEditor::Attribute::Ptr(new KTextEditor::Attribute);
+        attribute->setBackground(QColor::fromRgba(
+            view->theme().editorColor(KSyntaxHighlighting::Theme::SearchHighlight)));
+        attribute->setBackgroundFillWhitespace(highlight.wholeLine);
+        range_->setView(view);
+        range_->setAttributeOnlyForViews(true);
+        range_->setRange(bounds, attribute, -10);
+
+        auto *document = view->document();
+        connect(document, &KTextEditor::Document::aboutToInvalidateMovingInterfaceContent,
+                this, [this] { dismiss(); });
+        connect(document, &KTextEditor::Document::textChanged, this, [this] { dismiss(); });
+        connect(document, &QObject::destroyed, this, [this] {
+            static_cast<void>(range_.release());
+            deleteLater();
+        });
+        connect(view, &KTextEditor::View::cursorPositionChanged, this, [this] { dismiss(); });
+        QTimer::singleShot(3500, this, [this] { dismiss(); });
+    }
+
+private:
+    void dismiss()
+    {
+        range_.reset();
+        deleteLater();
+    }
+
+    std::unique_ptr<KTextEditor::MovingRange> range_;
+};
+
+} // namespace
+#endif
 
 EditorJumpTarget::EditorJumpTarget(vedit::app::ApplicationShell *shell)
     : QObject(shell)
@@ -36,6 +149,12 @@ EditorJumpTarget::~EditorJumpTarget()
 }
 
 bool EditorJumpTarget::jumpTo(const QString &filePath, int line, int column)
+{
+    return jumpTo(filePath, line, column, {});
+}
+
+bool EditorJumpTarget::jumpTo(const QString &filePath, int line, int column,
+                              jump::JumpHighlight highlight)
 {
     lastFilePath_ = filePath;
     lastLine_ = line;
@@ -63,6 +182,7 @@ bool EditorJumpTarget::jumpTo(const QString &filePath, int line, int column)
     }
 
 #if !defined(VEDIT_SEARCH_HAVE_EDITOR_CORE)
+    Q_UNUSED(highlight);
     // No edit-core lane in this build means no provider that can place a cursor
     // in the product editor; report it instead of growing a second open/aspect
     // path for the demo widget.
@@ -149,16 +269,8 @@ bool EditorJumpTarget::jumpTo(const QString &filePath, int line, int column)
         return fail(QStringLiteral("the opened document has no lines"));
     }
     const int targetLine = qBound(1, line, lineCount);
-    const int lineChars = document->lineLength(targetLine - 1);
-    // The column is the EDITOR's unit (1-based UTF-16 code unit) - a producer
-    // converts its tool's byte/UTF-16 offset ONCE, where it builds the position
-    // (`crates/vd-deeplint::tool_paths::Columns` for the module catalog). This
-    // seam only clamps: guessing a unit here cannot work for every caller (a
-    // catalog byte column, an LSP UTF-16 column and a search byte offset are
-    // three different conventions), and RM-4 showed what an overflow-only guess
-    // costs - a short CJK prefix on a long line stays inside the line and is
-    // silently wrong.
-    const int targetColumn = qBound(1, column, lineChars + 1);
+    const int targetColumn = zeroBasedColumn(document, targetLine - 1, column,
+                                             highlight.scalarColumns) + 1;
     const KTextEditor::Cursor target(targetLine - 1, targetColumn - 1);
     if (!view->setCursorPosition(target)) {
         return fail(QCoreApplication::translate("VEdit", "setCursorPosition(%1:%2) failed")
@@ -178,6 +290,10 @@ bool EditorJumpTarget::jumpTo(const QString &filePath, int line, int column)
                         .arg(targetColumn));
     }
 
+    view->window()->activateWindow();
+    view->setFocus(Qt::OtherFocusReason);
+    delete jumpMarker_.data();
+    jumpMarker_ = new JumpMarker(view, highlightRange(document, target, highlight));
     shell_->statusBar()->showMessage(
         QCoreApplication::translate("VEdit", "Opened %1 line %2").arg(requested).arg(targetLine),
         5000);

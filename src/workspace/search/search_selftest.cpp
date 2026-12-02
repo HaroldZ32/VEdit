@@ -1193,6 +1193,41 @@ void testProductJump(const Fixture &fixture)
     check("jump.product.second-open-paint-stable",
           documentText() == expectedB && cursorLine() == hitB.line
               && pane->currentFilePath() == hitB.filePath);
+
+#if defined(VEDIT_SEARCH_HAVE_EDITOR_CORE)
+    const QString unicodePath = fixture.path(QStringLiteral("jump-span.sv"));
+    const QString unicodeLine = QStringLiteral("// 🚀 abcJumpMarker123");
+    const QString needle = QStringLiteral("JumpMarker");
+    const QString contents = unicodeLine + QStringLiteral("\nmodule anchor;\nendmodule\n");
+    writeFile(unicodePath, contents.toUtf8());
+    panel->setQuery(needle);
+    panel->startSearch();
+    waitForSearch(*panel);
+    const auto spanHits = panel->hits();
+    check("jump.product.partial-word-hit", spanHits.size() == 1 && spanHits.front().filePath == unicodePath);
+    if (spanHits.size() == 1 && clickHitRow(*panel, spanHits.front())) {
+        refreshTab();
+        const auto marker = view != nullptr
+            ? view->findChild<QObject *>(QStringLiteral("source-jump-highlight")) : nullptr;
+        const auto bounds = marker != nullptr ? marker->property("targetRange").toList() : QVariantList{};
+        const int column = static_cast<int>(unicodeLine.indexOf(needle));
+        check("jump.product.highlight-exact-utf16-range",
+              bounds == QVariantList{0, column, 0, column + static_cast<int>(needle.size())}
+                  && view->cursorPosition() == KTextEditor::Cursor(0, column) && !view->selection());
+    } else {
+        check("jump.product.highlight-exact-utf16-range", false);
+    }
+    using vedit::workspace::jump::JumpHighlight;
+    using vedit::workspace::jump::JumpStatus;
+    const auto lineJump = vedit::workspace::jump::jumpTo(unicodePath, 2, 1, JumpHighlight::line());
+    refreshTab();
+    const auto marker = view != nullptr
+        ? view->findChild<QObject *>(QStringLiteral("source-jump-highlight")) : nullptr;
+    check("jump.product.highlight-line-only", lineJump.status == JumpStatus::Delivered && marker != nullptr
+              && marker->property("wholeLine").toBool()
+              && marker->property("targetRange").toList() == QVariantList{1, 0, 2, 0}
+              && view->cursorPosition() == KTextEditor::Cursor(1, 0));
+#endif
 }
 
 #endif // VEDIT_WORKSPACE_SEARCH_HAVE_SHELL

@@ -83,8 +83,8 @@ bool Bar::activateSegment(int index)
         return false;
     }
     lastSegment_ = index;
-    lastStatus_ =
-        vedit::workspace::jump::jumpTo(filePath_, segmentLine(index), 1).status;
+    lastStatus_ = vedit::workspace::jump::jumpTo(
+        filePath_, segmentLine(index), 1, vedit::workspace::jump::JumpHighlight::line()).status;
     return lastStatus_ == vedit::workspace::jump::JumpStatus::Delivered;
 }
 

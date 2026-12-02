@@ -83,7 +83,7 @@ IJumpTarget *Registry::liveTargetLocked() const
     return target_;
 }
 
-JumpResult Registry::jumpTo(const QString &filePath, int line, int column)
+JumpResult Registry::jumpTo(const QString &filePath, int line, int column, JumpHighlight highlight)
 {
     JumpResult result;
     result.filePath = filePath;
@@ -122,7 +122,7 @@ JumpResult Registry::jumpTo(const QString &filePath, int line, int column)
 
     // Dispatch outside the lock: a target is allowed to call back into the
     // registry (hasTarget(), clearTargetIf(this), ...) without deadlocking.
-    const bool accepted = target->jumpTo(filePath, line, column);
+    const bool accepted = target->jumpTo(filePath, line, column, highlight);
 
     result.status = accepted ? JumpStatus::Delivered : JumpStatus::Rejected;
     if (!accepted) {
@@ -206,9 +206,9 @@ bool hasTarget()
     return Registry::instance().hasTarget();
 }
 
-JumpResult jumpTo(const QString &filePath, int line, int column)
+JumpResult jumpTo(const QString &filePath, int line, int column, JumpHighlight highlight)
 {
-    return Registry::instance().jumpTo(filePath, line, column);
+    return Registry::instance().jumpTo(filePath, line, column, highlight);
 }
 
 } // namespace vedit::workspace::jump

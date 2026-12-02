@@ -5,6 +5,7 @@
 #include "editor_provider.h"
 #include "path_display.h"
 #include "product_theme.h"
+#include "workbench_file_paths.h"
 #include "workbench_interaction.h"
 
 #if defined(VEDIT_APP_HAVE_BREADCRUMB)
@@ -577,19 +578,6 @@ EditorPane::EditorPane(QString paneId, EditorProvider *provider, QWidget *parent
     activeBadge_->setVisible(false);
     tabRowLayout->addWidget(activeBadge_, 0);
 
-    closeButton_ = new QToolButton(tabRow);
-    closeButton_->setObjectName(QStringLiteral("pane-close-button"));
-    closeButton_->setText(QStringLiteral("×"));
-    closeButton_->setToolTip(QCoreApplication::translate("VEdit", "Close Pane"));
-    closeButton_->setAutoRaise(true);
-    closeButton_->setFixedSize(22, 20);
-    closeButton_->setCursor(Qt::PointingHandCursor);
-    tabRowLayout->addWidget(closeButton_, 0);
-    QObject::connect(closeButton_, &QToolButton::clicked, this, [this]() {
-        if (onCloseRequested_ != nullptr) {
-            onCloseRequested_(this);
-        }
-    });
     layout_->addWidget(tabRow);
 
     // T94: the semantic breadcrumb bar under the tab strip. Empty (and hidden)
@@ -1567,7 +1555,9 @@ bool EditorPane::closeTab(int index)
     }
     const quint64 serial = document->serial;
     const auto needsPrompt = document->callbacks.needsClosePrompt;
-    if (needsPrompt ? needsPrompt() : isTabModified(index)) {
+    const bool prompt = needsPrompt ? needsPrompt()
+        : isTabModified(index) && (area_ == nullptr || !area_->hasOtherViewOf(document->editor));
+    if (prompt) {
         // AC-8.3: a dirty document is never discarded by a bare close. Without
         // an installed prompt the close is refused outright.
         if (!onTabCloseRequested_) {
@@ -1588,6 +1578,9 @@ bool EditorPane::closeTab(int index)
     index = tabIndexForSerial(serial);
     if (index >= 0) {
         removeTab(index);
+        if (documents_.isEmpty() && area_ != nullptr && area_->removeSplitPane(this)) {
+            return true;
+        }
         finishTabRemoval(index);
     }
     return true;
@@ -1603,7 +1596,6 @@ QMenu *EditorPane::createTabContextMenu(int index)
     if (index < 0 || index >= documents_.size()) {
         return nullptr;
     }
-    const Document *document = documents_.at(index);
     auto *menu = new QMenu(this);
     menu->setObjectName(QStringLiteral("editor-tab-context-menu"));
     const auto add = [menu](const QString &text, const QString &name, bool enabled = true) {
@@ -1620,8 +1612,19 @@ QMenu *EditorPane::createTabContextMenu(int index)
                               index + 1 < documents_.size());
     QAction *closeAll = add(tr("Close All"), QStringLiteral("close-all"));
     menu->addSeparator();
-    QAction *copyPath = add(tr("Copy Path"), QStringLiteral("copy-path"),
-                            document != nullptr && !document->path.isEmpty());
+    const QString path = tabFilePath(index);
+    QAction *copyPath = add(tr("Copy Path"), QStringLiteral("copy-path"), !path.isEmpty());
+    QAction *copyRelativePath = add(QCoreApplication::translate("VEdit", "Copy Relative Path"),
+        QStringLiteral("copy-relative-path"),
+        area_ != nullptr && !workbench::projectRelativePath(displayRoot_, path).isEmpty());
+    const QString normalizedPath = workbench::normalizedFilePath(path);
+    const bool hasFile = area_ != nullptr && !normalizedPath.isEmpty();
+    QAction *selectForCompare = add(QCoreApplication::translate("VEdit", "Select for Compare"),
+                                    QStringLiteral("select-for-compare"), hasFile);
+    const bool canCompare = hasFile && !area_->compareSourcePath_.isEmpty() &&
+                            area_->compareSourcePath_ != normalizedPath;
+    QAction *compareWithSelected = add(QCoreApplication::translate("VEdit", "Compare with Selected"),
+                                       QStringLiteral("compare-with-selected"), canCompare);
     // Every close runs the SAME helper the per-tab X button uses, so a dirty
     // document reaches `onTabCloseRequested_` (save / discard / cancel) no
     // matter which entry the user picked.
@@ -1641,12 +1644,39 @@ QMenu *EditorPane::createTabContextMenu(int index)
     QObject::connect(closeAll, &QAction::triggered, this, [this]() {
         closeTabsInRange(0, documents_.size() - 1);
     });
-    bindTab(copyPath, [this](int index) {
-        const Document *current = documentAt(index);
-        if (current != nullptr && !current->path.isEmpty()) {
-            QGuiApplication::clipboard()->setText(current->path);
+    bindTab(copyPath, [this](int current) {
+        const QString path = tabFilePath(current);
+        if (!path.isEmpty()) {
+            QGuiApplication::clipboard()->setText(path);
         }
     });
+    if (area_ != nullptr) {
+        bindTab(copyRelativePath, [this](int current) {
+            emit area_->copyRelativePathRequested(tabFilePath(current));
+        });
+        bindTab(selectForCompare, [this](int current) {
+            emit area_->selectForCompareRequested(tabFilePath(current), tabEditorWidget(current));
+        });
+        bindTab(compareWithSelected, [this](int current) {
+            emit area_->compareWithSelectedRequested(tabFilePath(current), tabEditorWidget(current));
+        });
+    }
+
+    menu->addSeparator();
+    const bool canSplit = area_ != nullptr && !isAuxiliaryTab(index);
+    const auto addSplit = [&](const QString &text, const QString &name,
+                              Qt::Orientation orientation, bool newPaneFirst) {
+        QAction *action = add(text, name, canSplit);
+        if (canSplit) {
+            bindTab(action, [this, orientation, newPaneFirst](int current) {
+                area_->splitDocument(this, current, orientation, newPaneFirst);
+            });
+        }
+    };
+    addSplit(tr("Split Up"), QStringLiteral("split-up"), Qt::Vertical, true);
+    addSplit(tr("Split Down"), QStringLiteral("split-down"), Qt::Vertical, false);
+    addSplit(tr("Split Left"), QStringLiteral("split-left"), Qt::Horizontal, true);
+    addSplit(tr("Split Right"), QStringLiteral("split-right"), Qt::Horizontal, false);
     return menu;
 }
 
@@ -1951,11 +1981,6 @@ bool EditorPane::isActive() const
 void EditorPane::setOnFocusRequested(std::function<void(EditorPane *)> callback)
 {
     onFocusRequested_ = std::move(callback);
-}
-
-void EditorPane::setOnCloseRequested(std::function<void(EditorPane *)> callback)
-{
-    onCloseRequested_ = std::move(callback);
 }
 
 bool EditorPane::isModified() const
@@ -2293,6 +2318,23 @@ EditorProvider *EditorArea::provider() const
     return provider_;
 }
 
+bool EditorArea::hasOtherViewOf(QWidget *editor) const
+{
+    const QObject *identity = provider_ != nullptr ? provider_->documentIdentity(editor) : nullptr;
+    if (identity == nullptr) {
+        return false;
+    }
+    for (const EditorPane *pane : panes()) {
+        for (int index = 0; index < pane->tabCount(); ++index) {
+            QWidget *other = pane->tabEditorWidget(index);
+            if (other != nullptr && other != editor && provider_->documentIdentity(other) == identity) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 QWidget *EditorArea::openAuxiliaryTab(const QString &id, const QString &title, QWidget *page,
                                      AuxiliaryTabCallbacks callbacks)
 {
@@ -2369,11 +2411,8 @@ EditorPane *EditorArea::createPane(const QString &paneId)
     // RM-5b: a pane created after the shell registered its commands (a split,
     // a restored layout) must start with the same shortcut authority.
     pane->setOwnedShortcuts(ownedShortcuts_);
+    pane->area_ = this;
     pane->setOnFocusRequested([this](EditorPane *requested) { setActivePane(requested); });
-    pane->setOnCloseRequested([this](EditorPane *requested) {
-        setActivePane(requested);
-        closeActivePane();
-    });
     // T12: the shell's per-tab close prompt and its title/status-bar refresh are
     // installed on every pane, including the panes restored later.
     pane->setOnTabCloseRequested(onTabCloseRequested_);
@@ -2652,28 +2691,26 @@ EditorPane *EditorArea::splitPane(EditorPane *pane, Qt::Orientation orientation,
 
 EditorPane *EditorArea::splitActive(Qt::Orientation orientation)
 {
-    if (active_ == nullptr) {
-        ensurePane();
-    }
-    EditorPane *source = active_;
-    EditorPane *newPane = splitPane(source, orientation, /*newPaneFirst=*/false);
+    EditorPane *source = ensurePane();
+    return source != nullptr
+        ? splitDocument(source, source->activeTabIndex(), orientation, /*newPaneFirst=*/false)
+        : nullptr;
+}
+
+EditorPane *EditorArea::splitDocument(EditorPane *source, int index, Qt::Orientation orientation,
+                                     bool newPaneFirst)
+{
+    EditorPane *newPane = splitPane(source, orientation, newPaneFirst);
     if (newPane == nullptr) {
         return nullptr;
     }
-    // Batch 20261110d (split view): put the CURRENT document into the new pane.
-    // The provider creates a second View over the active pane's document, so the
-    // two panes share ONE buffer (typing in either is visible in both, and
-    // closing one pane cannot discard the other's unsaved changes). A provider
-    // without document sharing returns nullptr and the pane stays empty.
-    if (source != nullptr && provider_ != nullptr) {
-        QWidget *sourceEditor = source->editorWidget();
-        if (sourceEditor != nullptr) {
-            QWidget *shared = provider_->createEditorForExistingDocument(sourceEditor, newPane);
-            if (shared != nullptr) {
-                newPane->showSharedDocument(shared, provider_->currentFilePath(sourceEditor));
-            }
+    QWidget *sourceEditor = source->tabEditorWidget(index);
+    if (provider_ != nullptr && sourceEditor != nullptr) {
+        if (QWidget *shared = provider_->createEditorForExistingDocument(sourceEditor, newPane)) {
+            newPane->showSharedDocument(shared, provider_->currentFilePath(sourceEditor));
         }
     }
+    newPane->requestFocus();
     return newPane;
 }
 
@@ -2801,43 +2838,58 @@ bool EditorArea::closePane(EditorPane *closing)
         (onClosePaneRequested_ != nullptr && !onClosePaneRequested_(closing))) {
         return false;
     }
+    if (removeSplitPane(closing)) {
+        return true;
+    }
     Node *leaf = findLeaf(root_.get(), closing);
     if (leaf == nullptr) {
         return false;
     }
-    if (root_.get() == leaf) {
-        // Last pane: replace its content with a fresh pane, never leave the
-        // area without one (the shell must stay usable, empty state included).
-        EditorPane *replacement = createPane();
-        deletePane(closing);
-        active_ = nullptr;
-        leaf->pane = replacement;
-        setActivePane(replacement);
-        if (replacement->editorWidget() != nullptr) {
-            replacement->editorWidget()->setFocus(Qt::OtherFocusReason);
-        }
-        rebuild();
-        return true;
+    // The explicitly closed last pane is replaced with a fresh untitled pane.
+    EditorPane *replacement = createPane();
+    deletePane(closing);
+    active_ = nullptr;
+    leaf->pane = replacement;
+    setActivePane(replacement);
+    rebuild();
+    replacement->requestFocus();
+    return true;
+}
+
+bool EditorArea::removeSplitPane(EditorPane *closing)
+{
+    Node *leaf = findLeaf(root_.get(), closing);
+    if (leaf == nullptr || leaf == root_.get()) {
+        return false;
     }
     Node *parent = findParent(root_.get(), leaf);
-    if (parent == nullptr) {
-        return false;
-    }
     const bool leafIsFirst = parent->first.get() == leaf;
-    std::unique_ptr<Node> sibling = std::move(leafIsFirst ? parent->second : parent->first);
-    std::unique_ptr<Node> *parentSlot = ownerSlot(parent);
-    if (parentSlot == nullptr) {
-        return false;
+    auto sibling = std::move(leafIsFirst ? parent->second : parent->first);
+    const bool closingActive = closing == active_;
+    const QWidget *focus = QApplication::focusWidget();
+    const bool restoreFocus = closingActive || (focus != nullptr && isAncestorOf(focus));
+    QList<EditorPane *> adjacent;
+    if (closingActive) {
+        collectPanes(sibling.get(), &adjacent);
+        closing->setActive(false);
+        active_ = nullptr;
     }
-    active_ = nullptr;
-    deletePane(closing);
-    *parentSlot = std::move(sibling);
-    const auto remaining = panes();
-    if (!remaining.isEmpty()) {
-        setActivePane(remaining.first());
-        remaining.first()->requestFocus();
+
+    // A close action or a batch of tab closes may still be on this pane's stack.
+    // Detach from the widget tree before rebuild and defer destruction.
+    closing->releaseListeners();
+    closing->setOnFocusRequested({});
+    closing->hide();
+    closing->setParent(this);
+    closing->deleteLater();
+    *ownerSlot(parent) = std::move(sibling);
+    if (closingActive) {
+        setActivePane(leafIsFirst ? adjacent.first() : adjacent.last());
     }
     rebuild();
+    if (restoreFocus && active_ != nullptr) {
+        active_->requestFocus();
+    }
     return true;
 }
 
@@ -3201,6 +3253,11 @@ void EditorArea::setOnDocumentSaved(std::function<void(const QString &, bool)> c
             pane->setOnDocumentSaved(onDocumentSaved_);
         }
     }
+}
+
+void EditorArea::setCompareSourcePath(const QString &path)
+{
+    compareSourcePath_ = workbench::normalizedFilePath(path);
 }
 
 void EditorArea::setDisplayRoot(const QString &root)

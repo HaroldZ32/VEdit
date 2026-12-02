@@ -1,6 +1,7 @@
 #include "module_tree_panel.h"
 #include "../../common/flow_layout.h"
 #include "../../common/item_context_menu.h"
+#include "../../common/workbench_file_paths.h"
 
 #include "jump/jump_registry.h"
 
@@ -37,6 +38,12 @@ constexpr int kKindRole = Qt::UserRole + 3;
 constexpr int kModuleRole = Qt::UserRole + 4;
 constexpr int kPathRole = Qt::UserRole + 5;
 constexpr int kNoteRole = Qt::UserRole + 6;
+constexpr int kInstanceFileRole = Qt::UserRole + 7;
+constexpr int kInstanceLineRole = Qt::UserRole + 8;
+constexpr int kInstanceColumnRole = Qt::UserRole + 9;
+constexpr int kTopRole = Qt::UserRole + 10;
+constexpr int kDefinitionLineOnlyRole = Qt::UserRole + 11;
+constexpr int kInstanceLineOnlyRole = Qt::UserRole + 12;
 
 QString oneLine(QString text)
 {
@@ -205,8 +212,8 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
     tree_->setObjectName(QStringLiteral("module-tree"));
     tree_->setColumnCount(3);
     tree_->setHeaderLabels({QCoreApplication::translate("VEdit", "Module"),
-                            QCoreApplication::translate("VEdit", "Instantiations"),
-                            QCoreApplication::translate("VEdit", "Definition")});
+                            QCoreApplication::translate("VEdit", "Instance"),
+                            QCoreApplication::translate("VEdit", "Instantiation Site")});
     tree_->setUniformRowHeights(true);
     tree_->setAlternatingRowColors(true);
     tree_->setRootIsDecorated(true);
@@ -261,16 +268,30 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
     QObject::connect(tree_, &QTreeWidget::currentItemChanged, this,
                      [this](QTreeWidgetItem *, QTreeWidgetItem *) { notifySelection(); });
     new vedit::common::ItemContextMenu(tree_, [this](QMenu &menu, const QPersistentModelIndex &hit) {
+        if (!hit.isValid()) {
+            return;
+        }
         const QModelIndex row = hit.sibling(hit.row(), 0);
-        const QString file = row.data(kFileRole).toString();
-        QAction *open = menu.addAction(tr("Go to Definition"), this, [this, hit]() {
-            if (hit.isValid()) {
-                activateItem(tree_->itemFromIndex(hit));
-            }
-        });
-        open->setEnabled(!file.isEmpty() && row.data(kLineRole).toInt() > 0 &&
-                         row.data(kKindRole).toInt() == static_cast<int>(ModuleRowKind::Module));
-        vedit::common::addCopyAction(menu, tr("Copy Instance Path"), row.data(kPathRole).toString());
+        const auto kind = static_cast<ModuleRowKind>(row.data(kKindRole).toInt());
+        if (kind == ModuleRowKind::DepthLimit || kind == ModuleRowKind::Truncated) {
+            return;
+        }
+        const auto addJump = [&](const QString &name, bool definition, int lineRole) {
+            QAction *action = menu.addAction(name, this, [this, hit, definition]() {
+                if (hit.isValid()) {
+                    activateLocation(tree_->itemFromIndex(hit), definition);
+                }
+            });
+            action->setEnabled(row.data(lineRole).toInt() > 0);
+        };
+        addJump(tr("Go to Instantiation"), false, kInstanceLineRole);
+        addJump(tr("Go to Definition"), true, kLineRole);
+        const QString instancePath = row.data(kTopRole).toBool() ? QString()
+                                                               : row.data(kPathRole).toString();
+        vedit::common::addCopyAction(menu, tr("Copy Instance Path"), instancePath);
+        const QString site = row.data(kInstanceFileRole).toString();
+        vedit::common::addCopyAction(menu, tr("Copy Relative File Path"),
+                                     vedit::workbench::projectRelativePath(catalog_.projectRoot, site));
     });
 
     setStatus(QCoreApplication::translate(
@@ -470,41 +491,49 @@ QTreeWidgetItem *ModuleTreePanel::addRow(QTreeWidgetItem *parent, const ModuleTr
 {
     auto *item = parent != nullptr ? new QTreeWidgetItem(parent) : new QTreeWidgetItem();
     item->setText(0, rowLabel(node));
-    item->setText(1, node.instantiationCount > 0 ? QString::number(node.instantiationCount)
-                                                 : QString());
-    const QString position = describePosition(node.definitionFile, node.definitionLine,
-                                              node.definitionColumn);
-    item->setText(2, position == QLatin1String("-") ? QString() : position);
-    // ONE conversion path (review Nit 7): the row stores the 1-based jump
-    // position produced by the same helper the interface panel uses, so a later
-    // change to the conversion (clamping, say) cannot be bypassed by this panel.
-    const ModuleJump jump =
+    item->setText(1, node.instanceName);
+    const ModuleJump definition =
         jumpFromPosition(node.definitionFile, node.definitionLine, node.definitionColumn);
-    item->setData(0, kFileRole, jump.file);
-    item->setData(0, kLineRole, jump.line);
-    item->setData(0, kColumnRole, jump.column);
+    const ModuleJump instance =
+        jumpFromPosition(node.instanceFile, node.instanceLine, node.instanceColumn);
+    item->setData(0, kFileRole, definition.file);
+    item->setData(0, kLineRole, definition.line);
+    item->setData(0, kColumnRole, definition.column);
+    item->setData(0, kInstanceFileRole, node.instanceFile);
+    item->setData(0, kInstanceLineRole, instance.line);
+    item->setData(0, kInstanceColumnRole, instance.column);
+    item->setData(0, kDefinitionLineOnlyRole, node.definitionColumn < 0);
+    item->setData(0, kInstanceLineOnlyRole, node.instanceColumn < 0);
+    item->setData(0, kTopRole, node.isTop);
     item->setData(0, kKindRole, static_cast<int>(node.kind));
     item->setData(0, kModuleRole, node.moduleName);
     item->setData(0, kPathRole, node.instancePath);
     item->setData(0, kNoteRole, node.note);
 
-    if (node.kind == ModuleRowKind::Module) {
-        QString tooltip = node.instancePath.isEmpty() ? node.moduleName : node.instancePath;
-        if (!position.isEmpty() && position != QLatin1String("-")) {
-            tooltip += QStringLiteral("\n") + position;
+    if (node.kind == ModuleRowKind::Module || node.kind == ModuleRowKind::Cycle) {
+        const QString position = node.isTop
+            ? QCoreApplication::translate("VEdit", "Top-level definition")
+            : describePosition(node.instanceFile, node.instanceLine, node.instanceColumn);
+        item->setText(2, position);
+        QStringList tooltip;
+        tooltip.append(node.instancePath.isEmpty() ? node.moduleName : node.instancePath);
+        if (!node.isTop && instance.isValid()) {
+            tooltip.append(node.instanceFile + QStringLiteral(":%1:%2")
+                              .arg(instance.line).arg(instance.column));
+            tooltip.append(QCoreApplication::translate("VEdit", "Double-click to go to the instantiation"));
         }
-        if (node.note.isEmpty()) {
-            tooltip += QStringLiteral("\n")
-                       + QCoreApplication::translate(
-                           "VEdit", "Double-click: open this module's declaration");
-        } else {
-            tooltip += QStringLiteral("\n") + node.note;
+        if (node.isTop && definition.isValid()) {
+            tooltip.append(QCoreApplication::translate("VEdit", "Double-click to go to the top-level definition"));
         }
-        item->setToolTip(0, tooltip);
-        item->setToolTip(2, node.note.isEmpty() ? position : node.note);
+        if (!node.note.isEmpty()) {
+            tooltip.append(node.note);
+        }
+        const QString details = tooltip.join(QLatin1Char('\n'));
+        for (int column = 0; column < tree_->columnCount(); ++column) {
+            item->setToolTip(column, details);
+        }
     } else {
         item->setToolTip(0, node.note);
-        item->setToolTip(2, node.note);
     }
 
     if (descendants) {
@@ -608,7 +637,7 @@ void ModuleTreePanel::finishTree(const QString &previous)
     }
     notifySelection();
     setStatus(QCoreApplication::translate(
-        "VEdit", "Module tree ready — double-click a module to open its declaration."));
+        "VEdit", "Module tree ready — double-click to open an instantiation or a top-level definition."));
 }
 
 void ModuleTreePanel::applyFilter(const QString &needle)
@@ -634,7 +663,7 @@ void ModuleTreePanel::applyFilter(const QString &needle)
     }
 }
 
-bool ModuleTreePanel::deliver(const ModuleJump &jump, const QString &description)
+bool ModuleTreePanel::deliver(const ModuleJump &jump, const QString &description, bool lineOnly)
 {
     if (!jump.isValid()) {
         ++jumpsSkipped_;
@@ -642,7 +671,9 @@ bool ModuleTreePanel::deliver(const ModuleJump &jump, const QString &description
         return false;
     }
     ++jumpAttempts_;
-    const jump::JumpResult result = jump::jumpTo(jump.file, jump.line, jump.column);
+    const jump::JumpResult result = jump::jumpTo(
+        jump.file, jump.line, jump.column,
+        lineOnly ? jump::JumpHighlight::line() : jump::JumpHighlight{});
     const QString target = QStringLiteral("%1:%2:%3")
                                .arg(QFileInfo(jump.file).fileName())
                                .arg(jump.line)
@@ -687,12 +718,14 @@ bool ModuleTreePanel::deliver(const ModuleJump &jump, const QString &description
 
 bool ModuleTreePanel::activateItem(QTreeWidgetItem *item)
 {
-    if (item == nullptr) {
-        return false;
-    }
+    return item != nullptr && activateLocation(item, item->data(0, kTopRole).toBool());
+}
+
+bool ModuleTreePanel::activateLocation(QTreeWidgetItem *item, bool definition)
+{
     const ModuleRowKind kind = static_cast<ModuleRowKind>(item->data(0, kKindRole).toInt());
     const QString module = item->data(0, kModuleRole).toString();
-    if (kind != ModuleRowKind::Module) {
+    if (kind == ModuleRowKind::DepthLimit || kind == ModuleRowKind::Truncated) {
         ++jumpsSkipped_;
         const QString note = item->data(0, kNoteRole).toString();
         setActionStatus(note.isEmpty()
@@ -702,19 +735,20 @@ bool ModuleTreePanel::activateItem(QTreeWidgetItem *item)
         return false;
     }
     ModuleJump jump;
-    jump.file = item->data(0, kFileRole).toString();
-    jump.line = item->data(0, kLineRole).toInt();
-    jump.column = item->data(0, kColumnRole).toInt();
+    jump.file = item->data(0, definition ? kFileRole : kInstanceFileRole).toString();
+    jump.line = item->data(0, definition ? kLineRole : kInstanceLineRole).toInt();
+    jump.column = item->data(0, definition ? kColumnRole : kInstanceColumnRole).toInt();
     if (!jump.isValid()) {
-        ++jumpsSkipped_;
-        setActionStatus(QCoreApplication::translate(
-                            "VEdit",
-                            "%1 has no definition position in the module catalog, so nothing "
-                            "was opened")
-                            .arg(module));
-        return false;
+        const QString missingLocation = definition
+            ? QCoreApplication::translate("VEdit", "%1 has no definition position in the module catalog, so nothing was opened")
+            : QCoreApplication::translate("VEdit", "%1 has no instantiation position in the module catalog");
+        return deliver(jump, missingLocation.arg(module), false);
     }
-    return deliver(jump, QCoreApplication::translate("VEdit", "%1 definition").arg(module));
+    const bool lineOnly = item->data(0, definition ? kDefinitionLineOnlyRole
+                                                  : kInstanceLineOnlyRole).toBool();
+    return deliver(jump, definition
+        ? QCoreApplication::translate("VEdit", "%1 definition").arg(module)
+        : QCoreApplication::translate("VEdit", "%1 instantiation").arg(item->text(1)), lineOnly);
 }
 
 void ModuleTreePanel::setActionStatus(const QString &text)

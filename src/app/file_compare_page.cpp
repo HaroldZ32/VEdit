@@ -11,9 +11,15 @@
 #include <KTextEditor/View>
 
 #include <QAction>
+#include <QApplication>
 #include <QCheckBox>
 #include <QCoreApplication>
+#include <QContextMenuEvent>
+#include <QFontMetrics>
+#include <QGraphicsEffect>
 #include <QLabel>
+#include <QMouseEvent>
+#include <QPainter>
 #include <QProcess>
 #include <QPushButton>
 #include <QScopedValueRollback>
@@ -24,9 +30,11 @@
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QWheelEvent>
 
 #include <algorithm>
 #include <array>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -166,9 +174,226 @@ std::optional<QList<Hunk>> parseHunks(int code, const QByteArray &result, const 
     return hunks;
 }
 
+// KTextEditor has no vertical spacer API. Compose the native viewport rows
+// here so selection, syntax, clipboard and editing still use the source view.
+class AlignedRows final : public QGraphicsEffect {
+public:
+    AlignedRows(KTextEditor::View *view, std::function<void(int)> scroll)
+        : QGraphicsEffect(view), view_(view), scroll_(std::move(scroll))
+    {
+        for (auto *child : view->findChildren<QWidget *>(Qt::FindDirectChildrenOnly)) {
+            child->installEventFilter(this);
+        }
+        if (auto *viewport = view->focusProxy()) {
+            viewport->installEventFilter(this);
+        }
+        view->setGraphicsEffect(this);
+        setEnabled(false);
+    }
+
+    void setRows(QList<int> rows)
+    {
+        rowToLine_ = std::move(rows);
+        lineToRow_.clear();
+        for (int row = 0; row < rowToLine_.size(); ++row) {
+            if (rowToLine_.at(row) >= 0) {
+                lineToRow_.append(row);
+            }
+        }
+        top_ = rowForLine(view_->firstDisplayedLine());
+        setEnabled(!lineToRow_.isEmpty());
+        update();
+    }
+
+    int rowForLine(int line) const { return lineToRow_.value(line, line); }
+    int top() const { return top_; }
+
+    void nativeScroll(int line)
+    {
+        top_ = rowForLine(line);
+        update();
+    }
+
+    void scrollTo(int row)
+    {
+        if (!isEnabled()) {
+            view_->setScrollPosition({row, 0});
+            return;
+        }
+        top_ = std::clamp(row, 0, static_cast<int>(rowToLine_.size()) - 1);
+        const auto firstLine = std::lower_bound(lineToRow_.cbegin(), lineToRow_.cend(), top_);
+        const int line = std::min(static_cast<int>(firstLine - lineToRow_.cbegin()), view_->document()->lines() - 1);
+        if (view_->firstDisplayedLine() != line) {
+            view_->setScrollPosition({line, 0});
+        }
+        update();
+    }
+
+    int firstRowToShow(int line) const
+    {
+        const int row = rowForLine(line);
+        const auto g = geometry();
+        const int visible = std::max(1, (g.body.bottom() - g.origin + 1) / g.height);
+        return std::clamp(top_, std::max(0, row - visible + 1), row);
+    }
+
+protected:
+    void draw(QPainter *painter) override
+    {
+        const auto g = geometry();
+        if (g.body.isEmpty()) {
+            drawSource(painter);
+            return;
+        }
+        QPoint offset;
+        const auto pixels = sourcePixmap(Qt::LogicalCoordinates, &offset, NoPad);
+        painter->drawPixmap(offset, pixels);
+        const auto theme = view_->theme();
+        const QColor background = QColor::fromRgba(theme.editorColor(KSyntaxHighlighting::Theme::BackgroundColor));
+        QColor hatch = QColor::fromRgba(theme.editorColor(KSyntaxHighlighting::Theme::LineNumbers));
+        hatch.setAlpha(100);
+        painter->save();
+        painter->setClipRect(g.body, Qt::IntersectClip);
+        painter->fillRect(g.body, background);
+        for (int row = top_, y = g.origin; row < rowToLine_.size() && y <= g.body.bottom();) {
+            const int line = rowToLine_.at(row);
+            int count = 1;
+            while (row + count < rowToLine_.size() && y + count * g.height <= g.body.bottom()
+                   && rowToLine_.at(row + count) == (line < 0 ? -1 : line + count)) {
+                ++count;
+            }
+            const QRect run(g.body.x(), y, g.body.width(), count * g.height);
+            if (line < 0) {
+                painter->fillRect(run, QBrush(hatch, Qt::BDiagPattern));
+            } else if (line >= g.first) {
+                painter->save();
+                painter->setClipRect(run, Qt::IntersectClip);
+                painter->drawPixmap(offset + QPoint(0, (row - top_ - line + g.first) * g.height), pixels);
+                painter->restore();
+            }
+            row += count;
+            y += count * g.height;
+        }
+        painter->restore();
+    }
+
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (!isEnabled() || forwarding_) {
+            return false;
+        }
+        auto *mouse = dynamic_cast<QMouseEvent *>(event);
+        if (!mouse && event->type() != QEvent::ContextMenu && event->type() != QEvent::Wheel) {
+            return false;
+        }
+        auto *widget = static_cast<QWidget *>(watched);
+        const auto g = geometry();
+        if (event->type() == QEvent::Wheel) {
+            auto *wheel = static_cast<QWheelEvent *>(event);
+            if (wheel->modifiers() != Qt::NoModifier || !g.body.contains(widget->mapTo(view_, wheel->position()).toPoint())) {
+                return false;
+            }
+            const int pixels = wheel->pixelDelta().y();
+            const int angle = wheel->angleDelta().y();
+            if (pixels == 0 && angle == 0) {
+                return false;
+            }
+            const int unit = pixels ? g.height : 120;
+            int &remainder = pixels ? wheelPixels_ : wheelAngle_;
+            remainder += pixels ? pixels : angle * QApplication::wheelScrollLines();
+            const int rows = remainder / unit;
+            remainder %= unit;
+            if (rows) {
+                scroll_(top_ - rows);
+            }
+            return true;
+        }
+        if (mouse) {
+            const auto point = widget->mapTo(view_, mouse->position());
+            if (!g.body.contains(point.toPoint())) {
+                return false;
+            }
+            const int row = top_ + (static_cast<int>(point.y()) - g.origin) / g.height;
+            int line = rowToLine_.value(row, -1);
+            if (line < 0) {
+                if (event->type() != QEvent::MouseMove && event->type() != QEvent::MouseButtonRelease) {
+                    return true;
+                }
+                const auto next = std::lower_bound(lineToRow_.cbegin(), lineToRow_.cend(), row);
+                line = std::min(static_cast<int>(next - lineToRow_.cbegin()), view_->document()->lines() - 1);
+            }
+            const int shift = (line - g.first - row + top_) * g.height;
+            if (shift == 0) {
+                return false;
+            }
+            const QPointF delta(0, shift);
+            QMouseEvent mapped(mouse->type(), mouse->position() + delta, mouse->scenePosition() + delta,
+                               mouse->globalPosition() + delta, mouse->button(), mouse->buttons(),
+                               mouse->modifiers(), mouse->pointingDevice());
+            mapped.setTimestamp(mouse->timestamp());
+            const QScopedValueRollback forwarding(forwarding_, true);
+            QCoreApplication::sendEvent(widget, &mapped);
+            return true;
+        }
+        if (event->type() == QEvent::ContextMenu) {
+            auto *menu = static_cast<QContextMenuEvent *>(event);
+            const QPoint point = widget->mapTo(view_, menu->pos());
+            if (menu->reason() != QContextMenuEvent::Mouse || !g.body.contains(point)) {
+                return false;
+            }
+            const int row = top_ + (point.y() - g.origin) / g.height;
+            const int line = rowToLine_.value(row, -1);
+            if (line < 0) {
+                return true;
+            }
+            const QPoint delta(0, (line - g.first - row + top_) * g.height);
+            QContextMenuEvent mapped(menu->reason(), menu->pos() + delta, menu->globalPos(), menu->modifiers());
+            const QScopedValueRollback forwarding(forwarding_, true);
+            QCoreApplication::sendEvent(widget, &mapped);
+            return true;
+        }
+        return false;
+    }
+
+private:
+    struct Geometry {
+        QRect body;
+        int first;
+        int origin;
+        int height;
+    };
+
+    Geometry geometry() const
+    {
+        const auto *viewport = view_->focusProxy();
+        const int first = view_->firstDisplayedLine();
+        const auto font = view_->configValue(QStringLiteral("font")).value<QFont>();
+        const int fallbackHeight = std::max(1, QFontMetrics(font).height());
+        if (!viewport) {
+            return {{}, first, 0, fallbackHeight};
+        }
+        const QPoint viewportStart = viewport->mapTo(view_, QPoint{});
+        const QPoint firstPoint = view_->cursorToCoordinate({first, 0});
+        const QPoint nextPoint = view_->cursorToCoordinate({first + 1, 0});
+        const int height = nextPoint.y() > firstPoint.y() ? nextPoint.y() - firstPoint.y() : fallbackHeight;
+        return {{0, viewportStart.y(), viewportStart.x() + viewport->width(), viewport->height()},
+                first, std::max(viewportStart.y(), firstPoint.y()), height};
+    }
+
+    KTextEditor::View *view_;
+    const std::function<void(int)> scroll_;
+    QList<int> rowToLine_;
+    QList<int> lineToRow_;
+    int top_ = 0;
+    int wheelPixels_ = 0;
+    int wheelAngle_ = 0;
+    bool forwarding_ = false;
+};
+
 struct Side {
     CompareInput input;
     KTextEditor::View *view = nullptr;
+    AlignedRows *rows = nullptr;
     QLabel *label = nullptr;
     QPushButton *save = nullptr;
     QPushButton *apply = nullptr;
@@ -215,12 +440,15 @@ public:
 private:
     QString prepare(int side, QWidget *parent);
     void connectView(int side);
+    void syncFont(int side);
     QWidget *openEditorForPath(const QString &path) const;
     void documentChanged();
     void recalculate();
     void diffFinished(int code);
     void selectHunk(int index, bool moveCursors);
     void syncScroll(int source, int line);
+    void scrollRows(int source, int row, bool both);
+    void alignRows();
     void collectInlineDifferences();
     void paintDifferences();
     void refreshControls();
@@ -252,6 +480,7 @@ private:
     bool computing_ = false;
     bool ready_ = false;
     bool moving_ = false;
+    bool syncingFont_ = false;
     bool initialized_ = false;
 };
 
@@ -303,6 +532,12 @@ Comparison::Comparison(EditorArea &area, QString id, CompareInput left, CompareI
         header->addWidget(state.label, 1);
         const QString saveTitle = side == 0 ? textFor("Save left") : textFor("Save right");
         state.save = button(header, saveTitle, side == 0 ? "compare-save-left" : "compare-save-right");
+        if (state.input.localPath.isEmpty()) {
+            auto savePolicy = state.save->sizePolicy();
+            savePolicy.setRetainSizeWhenHidden(true);
+            state.save->setSizePolicy(savePolicy);
+            state.save->setFixedWidth(0);
+        }
         state.apply->setToolTip(side == 0 ? textFor("Apply selected difference to the left")
                                           : textFor("Apply selected difference to the right"));
         state.apply->setAccessibleName(state.apply->toolTip());
@@ -344,6 +579,7 @@ Comparison::Comparison(EditorArea &area, QString id, CompareInput left, CompareI
         status_->setText(error);
         return;
     }
+    syncFont(0);
     connect(previous_, &QPushButton::clicked, this, [this] { selectHunk(selected_ - 1, true); });
     connect(next_, &QPushButton::clicked, this, [this] { selectHunk(selected_ + 1, true); });
     const auto bindNavigation = [this](QPushButton *control, QKeySequence sequence) {
@@ -360,7 +596,9 @@ Comparison::Comparison(EditorArea &area, QString id, CompareInput left, CompareI
         }
     });
     connect(sync_, &QCheckBox::toggled, this, [this] {
-        syncScroll(activeSide_, sides_[activeSide_].view->firstDisplayedLine());
+        if (sync_->isChecked()) {
+            scrollRows(activeSide_, sides_[activeSide_].rows->top(), true);
+        }
     });
     update_.setSingleShot(true);
     update_.setInterval(120);
@@ -379,13 +617,18 @@ Comparison::Comparison(EditorArea &area, QString id, CompareInput left, CompareI
 Comparison::~Comparison()
 {
     for (auto &side : sides_) {
-        side.decorations.clear();
         if (auto *document = side.document()) {
             disconnect(document, nullptr, this, nullptr);
             disconnect(side.view, nullptr, this, nullptr);
             if (auto *undo = findAction(side.view, undoActions)) {
                 disconnect(undo, nullptr, this, nullptr);
             }
+        }
+        side.decorations.clear();
+        if (side.rows) {
+            // Remove the effect and its input filters while the view is still usable.
+            side.view->setGraphicsEffect(nullptr);
+            side.rows = nullptr;
         }
     }
     disconnect(&diff_, nullptr, this, nullptr);
@@ -398,11 +641,19 @@ Comparison::~Comparison()
 void Comparison::connectView(int side)
 {
     auto &state = sides_[side];
+    state.view->setConfigValue(QStringLiteral("dynamic-word-wrap"), false);
+    state.view->setConfigValue(QStringLiteral("folding-bar"), false);
+    state.view->setConfigValue(QStringLiteral("scroll-past-end"), true);
+    state.rows = new AlignedRows(state.view, [this, side](int row) {
+        scrollRows(side, row, sync_->isChecked());
+    });
     const QStringList editorOnlyActions{QStringLiteral("file_save"), QStringLiteral("file_save_as"),
         QStringLiteral("file_save_as_with_encoding"), QStringLiteral("file_save_copy_as"),
-        QStringLiteral("file_reload"), QStringLiteral("tools_toggle_write_lock")};
-    for (const auto &name : editorOnlyActions) {
-        if (auto *action = state.view->actionCollection()->action(name)) {
+        QStringLiteral("file_reload"), QStringLiteral("tools_toggle_write_lock"),
+        QStringLiteral("view_dynamic_word_wrap"), QStringLiteral("view_folding_markers")};
+    for (auto *action : state.view->actionCollection()->actions()) {
+        const auto name = action->objectName();
+        if (editorOnlyActions.contains(name) || name.startsWith(QLatin1String("folding_"))) {
             action->setShortcuts({});
             action->setVisible(false);
             disconnect(action, nullptr, state.document(), nullptr);
@@ -421,13 +672,24 @@ void Comparison::connectView(int side)
         if (!ready_ || moving_ || side != activeSide_) {
             return;
         }
+        auto *rows = sides_[side].rows;
+        if (rows->isEnabled() && cursor.isValid()) {
+            const int nextTop = rows->firstRowToShow(cursor.line());
+            if (nextTop != rows->top()) {
+                scrollRows(side, nextTop, sync_->isChecked());
+            }
+        }
         const auto it = std::upper_bound(hunks_.cbegin(), hunks_.cend(), cursor.line(),
             [side](int line, const Hunk &hunk) { return line < hunk.first[side]; });
         if (it != hunks_.cbegin() && cursor.line() < (it - 1)->first[side] + (it - 1)->count[side]) {
             selectHunk(static_cast<int>(it - hunks_.cbegin() - 1), false);
         }
     });
-    connect(state.view, &KTextEditor::View::configChanged, this, [this] { paintDifferences(); });
+    connect(state.view, &KTextEditor::View::configChanged, this, [this, side] {
+        syncFont(side);
+        sides_[side].rows->update();
+        paintDifferences();
+    });
     connect(state.document(), &KTextEditor::Document::aboutToInvalidateMovingInterfaceContent,
             this, [this] { documentChanged(); });
     connect(state.document(), &KTextEditor::Document::textChanged, this, [this, side] {
@@ -441,6 +703,20 @@ void Comparison::connectView(int side)
     connect(state.document(), &KTextEditor::Document::modifiedChanged, this, refresh);
     if (auto *undo = findAction(state.view, undoActions)) {
         connect(undo, &QAction::changed, this, refresh);
+    }
+}
+
+void Comparison::syncFont(int side)
+{
+    if (!initialized_ || syncingFont_) {
+        return;
+    }
+    const auto fontKey = QStringLiteral("font");
+    const auto font = sides_[side].view->configValue(fontKey);
+    auto *other = sides_[1 - side].view;
+    if (font.isValid() && other->configValue(fontKey) != font) {
+        const QScopedValueRollback syncing(syncingFont_, true);
+        other->setConfigValue(fontKey, font);
     }
 }
 
@@ -528,6 +804,9 @@ void Comparison::documentChanged()
     ++generation_;
     ready_ = false;
     computing_ = true;
+    for (const auto &side : sides_) {
+        side.rows->setRows({});
+    }
     paintDifferences();
     refreshControls();
     area_.refreshAuxiliaryTab(id_);
@@ -591,6 +870,9 @@ void Comparison::diffFinished(int code)
     auto result = parseHunks(code, out, lines_);
     ready_ = result.has_value();
     hunks_ = std::move(result).value_or(QList<Hunk>{});
+    if (ready_) {
+        alignRows();
+    }
     collectInlineDifferences();
     const bool firstResult = generation_ == 0 && !hunks_.isEmpty();
     selected_ = hunks_.isEmpty() ? -1 : std::clamp(selected_, 0, static_cast<int>(hunks_.size()) - 1);
@@ -622,35 +904,62 @@ void Comparison::selectHunk(int index, bool moveCursors)
             auto *view = sides_[side].view;
             auto *document = view->document();
             view->setCursorPosition(lineStart(document, hunk.first[side]));
-            view->setScrollPosition(lineStart(document, std::max(0, hunk.first[side] - 2)));
         }
+        const int reference = hunk.count[0] ? 0 : 1;
+        const int firstRow = sides_[reference].rows->rowForLine(hunk.first[reference]);
+        scrollRows(reference, std::max(0, firstRow - 2), true);
     }
     refreshControls();
 }
 
 void Comparison::syncScroll(int source, int line)
 {
-    if (!ready_ || moving_ || !sync_->isChecked()) {
+    if (!ready_ || moving_) {
         return;
     }
-    const int target = 1 - source;
-    int offset = 0;
-    for (const auto &hunk : hunks_) {
-        if (line < hunk.first[source]) {
-            break;
-        }
-        if (line < hunk.first[source] + hunk.count[source]) {
-            offset = hunk.first[target] - hunk.first[source];
-            line = hunk.first[source] + std::min(line - hunk.first[source], std::max(0, hunk.count[target] - 1));
-            break;
-        }
-        offset = hunk.first[target] + hunk.count[target] - hunk.first[source] - hunk.count[source];
+    auto *rows = sides_[source].rows;
+    rows->nativeScroll(line);
+    if (sync_->isChecked()) {
+        const QScopedValueRollback moving(moving_, true);
+        sides_[1 - source].rows->scrollTo(rows->top());
     }
+}
+
+void Comparison::scrollRows(int source, int row, bool both)
+{
     const QScopedValueRollback moving(moving_, true);
-    auto *other = sides_[target].view;
-    const int mapped = std::clamp(line + offset, 0, other->document()->lines() - 1);
-    if (other->firstDisplayedLine() != mapped) {
-        other->setScrollPosition(KTextEditor::Cursor(mapped, 0));
+    sides_[source].rows->scrollTo(row);
+    if (both) {
+        sides_[1 - source].rows->scrollTo(row);
+    }
+}
+
+void Comparison::alignRows()
+{
+    std::array<QList<int>, 2> maps;
+    std::array<int, 2> consumed{};
+    const auto append = [&](const std::array<int, 2> &count) {
+        for (int side = 0; side < 2; ++side) {
+            for (int offset = 0; offset < std::max(count[0], count[1]); ++offset) {
+                maps[side].append(offset < count[side] ? consumed[side] + offset : -1);
+            }
+            consumed[side] += count[side];
+        }
+    };
+    for (const auto &hunk : hunks_) {
+        append({hunk.first[0] - consumed[0], hunk.first[1] - consumed[1]});
+        append(hunk.count);
+    }
+    append({sides_[0].document()->lines() - consumed[0], sides_[1].document()->lines() - consumed[1]});
+    const auto hasPadding = [](const QList<int> &rows) { return rows.contains(-1); };
+    if (!hasPadding(maps[0]) && !hasPadding(maps[1])) {
+        return;
+    }
+    for (int side = 0; side < 2; ++side) {
+        sides_[side].rows->setRows(std::move(maps[side]));
+    }
+    if (sync_->isChecked()) {
+        scrollRows(activeSide_, sides_[activeSide_].rows->top(), true);
     }
 }
 

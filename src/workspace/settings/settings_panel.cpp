@@ -13,6 +13,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFont>
+#include <QFontDatabase>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -154,6 +155,15 @@ int keyInt(const QVector<Entry> &entries, const char *key, int fallback)
     bool ok = false;
     const int value = keyText(entries, key).trimmed().toInt(&ok);
     return ok ? value : fallback;
+}
+
+constexpr int kDefaultCodeFontSize = vedit::app::EditorFont::minPointSize - 1;
+
+void writeCodeFontEntries(QVector<Entry> &entries, const vedit::app::EditorFont &font)
+{
+    SettingsClient::setValue(&entries, QString::fromLatin1(keys::kEditorFontFamily), font.family);
+    SettingsClient::setValue(&entries, QString::fromLatin1(keys::kEditorFontPointSize),
+                             font.pointSize > 0 ? QString::number(font.pointSize) : QString());
 }
 
 // Permissions that must not be set on the FIM key file.
@@ -634,6 +644,11 @@ void SettingsPanel::buildUi()
         applyAppearanceEntries();
     });
 
+    connect(codeFontFamilyCombo_, &QComboBox::currentIndexChanged, this,
+            &SettingsPanel::updateCodeFont);
+    connect(codeFontPointSizeSpin_, &QSpinBox::valueChanged, this,
+            &SettingsPanel::updateCodeFont);
+
     // Lint page: every widget writes both sets back (the inactive one verbatim).
     connect(lintRulesetCombo_, &QComboBox::currentIndexChanged, this,
             [this]() { persistFromWidgets(); });
@@ -1001,6 +1016,11 @@ void SettingsPanel::reload()
         applyAppearanceEntries();
         applyLintEntries();
         applyFormatEntries();
+        if (deferred_) {
+            committedEntries_ = entries_;
+            snapshotOriginal();
+            dirty_ = false;
+        }
         refreshWidgets();
         statusLabel_->setText(
             snapshot.warnings.isEmpty()
@@ -1272,7 +1292,8 @@ void SettingsPanel::persist()
     }
     const QString hostShellKey = QString::fromLatin1(keys::kHostShell);
     const QString savedHostShell = SettingsClient::valueOf(entries_, hostShellKey);
-    client_->save(entries_, [this, hostShellKey, savedHostShell](bool ok, const QString &error) {
+    const auto savedCodeFont = codeFontFromEntries(entries_);
+    client_->save(entries_, [this, hostShellKey, savedHostShell, savedCodeFont](bool ok, const QString &error) {
         if (!ok) {
             addDiagnostic(error.isEmpty() ? QCoreApplication::translate("VEdit", "the Rust settings store rejected "
                                                            "the write")
@@ -1283,6 +1304,7 @@ void SettingsPanel::persist()
             return;
         }
         SettingsClient::setValue(&storedEntries_, hostShellKey, savedHostShell);
+        writeCodeFontEntries(storedEntries_, savedCodeFont);
         statusLabel_->setText(QCoreApplication::translate("VEdit", "Stored by the Rust service in %1")
                                   .arg(client_->path()));
         refreshWidgets();
@@ -1343,13 +1365,21 @@ void SettingsPanel::commitPending()
     const QString hostShellKey = QString::fromLatin1(keys::kHostShell);
     const bool changedShell = SettingsClient::valueOf(entries_, hostShellKey)
         != SettingsClient::valueOf(storedEntries_, hostShellKey);
+    const auto codeFont = codeFontFromEntries(entries_);
+    const bool changedCodeFont = codeFont != codeFontFromEntries(storedEntries_);
     const bool wasDeferred = deferred_;
     deferred_ = false;
     persist();
     deferred_ = wasDeferred;
-    if (changedShell && (!client_->flush() || SettingsClient::valueOf(entries_, hostShellKey)
+    const bool flushed = !(changedShell || changedCodeFont) || client_->flush();
+    if (changedShell && (!flushed || SettingsClient::valueOf(entries_, hostShellKey)
             != SettingsClient::valueOf(storedEntries_, hostShellKey))) {
         addDiagnostic(tr("The host shell preference could not be confirmed. Reload settings and try again."));
+        refreshWidgets();
+        return;
+    }
+    if (changedCodeFont && (!flushed || codeFont != codeFontFromEntries(storedEntries_))) {
+        addDiagnostic(tr("The code font preference could not be saved."));
         refreshWidgets();
         return;
     }
@@ -2549,13 +2579,26 @@ QWidget *SettingsPanel::buildAppearancePage()
     form->addRow(scaleHint_);
     layout->addWidget(group);
 
-    auto *fontHint = new QLabel(
-        tr("The font applies to the whole interface immediately. The editor's own font "
-           "is a KTextEditor setting and belongs to the editor lane."),
-        appearancePage_);
-    fontHint->setObjectName(QStringLiteral("settings-appearance-font-hint"));
-    fontHint->setWordWrap(true);
-    layout->addWidget(fontHint);
+    auto *codeGroup = new QGroupBox(tr("Code editor"), appearancePage_);
+    auto *codeForm = new QFormLayout(codeGroup);
+    codeFontFamilyCombo_ = new QComboBox(codeGroup);
+    codeFontFamilyCombo_->setObjectName(QStringLiteral("settings-code-font-family"));
+    codeFontFamilyCombo_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    codeFontFamilyCombo_->setMinimumContentsLength(20);
+    codeFontFamilyCombo_->addItem(tr("Editor default"), QString());
+    for (const QString &family : QFontDatabase::families()) {
+        if (QFontDatabase::isFixedPitch(family)) {
+            codeFontFamilyCombo_->addItem(family, family);
+        }
+    }
+    codeForm->addRow(tr("Font family:"), codeFontFamilyCombo_);
+
+    codeFontPointSizeSpin_ = new QSpinBox(codeGroup);
+    codeFontPointSizeSpin_->setObjectName(QStringLiteral("settings-code-font-size"));
+    codeFontPointSizeSpin_->setRange(kDefaultCodeFontSize, vedit::app::EditorFont::maxPointSize);
+    codeFontPointSizeSpin_->setSpecialValueText(tr("Editor default"));
+    codeForm->addRow(tr("Size (pt):"), codeFontPointSizeSpin_);
+    layout->addWidget(codeGroup);
     layout->addStretch(1);
     return appearancePage_;
 }
@@ -2781,6 +2824,40 @@ void SettingsPanel::applyAppearanceEntries()
                       .arg(factor));
     }
     applyFontPointSize(pointSize);
+    applyCodeFontEntries();
+}
+
+vedit::app::EditorFont SettingsPanel::codeFontFromEntries(const QVector<Entry> &entries)
+{
+    const int pointSize = keyInt(entries, keys::kEditorFontPointSize, 0);
+    return {keyText(entries, keys::kEditorFontFamily).trimmed(),
+            pointSize >= vedit::app::EditorFont::minPointSize
+                    && pointSize <= vedit::app::EditorFont::maxPointSize ? pointSize : 0};
+}
+
+void SettingsPanel::applyCodeFontEntries()
+{
+    const auto font = codeFontFromEntries(entries_);
+    const QSignalBlocker blockFamily(codeFontFamilyCombo_);
+    const QSignalBlocker blockSize(codeFontPointSizeSpin_);
+    int index = font.family.isEmpty() ? 0 : codeFontFamilyCombo_->findData(font.family);
+    if (index < 0) {
+        index = codeFontFamilyCombo_->count();
+        codeFontFamilyCombo_->addItem(tr("%1 (unavailable)").arg(font.family), font.family);
+    }
+    codeFontFamilyCombo_->setCurrentIndex(index);
+    codeFontPointSizeSpin_->setValue(font.pointSize > 0 ? font.pointSize : kDefaultCodeFontSize);
+    emit codeFontChanged(font);
+}
+
+void SettingsPanel::updateCodeFont()
+{
+    const int pointSize = codeFontPointSizeSpin_->value();
+    const vedit::app::EditorFont font{codeFontFamilyCombo_->currentData().toString(),
+                                     pointSize == kDefaultCodeFontSize ? 0 : pointSize};
+    writeCodeFontEntries(entries_, font);
+    emit codeFontChanged(font);
+    persist();
 }
 
 void SettingsPanel::writeAppearanceEntries(const AppearanceValues &values)

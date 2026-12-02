@@ -56,12 +56,10 @@ the user asked for.
   viewport under a multi-thousand-character warning. `summaryText()`/`statusText()`
   and the tooltip still carry the whole text. (R1-c's one elided line was rejected
   on the real machine: the error could not be read.)
-* **`module-tree` dock — a PURE MODULE HIERARCHY** (item 1):
-  * roots are the modules with `is_top` (no module instantiates them; one or
-    several);
-  * children are the modules the parent body instantiates, one row per distinct
-    child module with its instantiation count;
-  * a module instantiated by two parents appears under **both** parents;
+* **`module-tree` dock**
+  * roots are the selected top or the modules with `is_top` in Auto mode;
+  * each source instantiation has its own row, with module, instance name and
+    instantiation site. Each occurrence's children use its full hierarchical path;
   * **no net / driver / load / chain row exists** — the old elaborated tree and
     its "nets without a reported instance" group were removed, not hidden;
   * depth is capped at **64** and a cycle is stopped by a visible marker; a row
@@ -79,7 +77,10 @@ the user asked for.
     change and re-elaboration.
 * **Every jump goes through `vedit::workspace::jump::jumpTo()`** — the panels
   have no file-opening code of their own:
-  * double-click a module row → the module **definition**;
+  * double-click a module row to open the instantiation site or the declaration
+    of a top-level row;
+  * the module row menu separately opens the declaration and copies the full
+    hierarchical path or the source file path relative to the project root;
   * double-click a port row → the port **declaration**;
   * Ctrl+double-click a port row → the module's **instantiation statement**
     (several parents → a chooser). The ABI has no per-connection position, so

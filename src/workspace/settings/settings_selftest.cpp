@@ -1793,6 +1793,62 @@ void checkAppearancePage(const QString &directory)
               && !readText(settingsPath).contains(QStringLiteral("ui.scale_percent")));
 }
 
+void checkCodeFontPage(const QString &directory)
+{
+    const QString settingsPath = directory + QStringLiteral("/code-font.toml");
+    const QByteArray initial = QByteArrayLiteral("\"editor.font_point_size\" = \"12\"\n");
+    check("settings.code-font.seed", writeText(settingsPath, initial));
+
+    Harness harness;
+    vedit::app::EditorFont observed;
+    SettingsDialog dialog(&harness.themes, &harness.commands, settingsPath);
+    auto *panel = dialog.panel();
+    QObject::connect(panel, &SettingsPanel::codeFontChanged, &dialog,
+                     [&observed](const vedit::app::EditorFont &font) { observed = font; });
+    check("settings.code-font.load", panel->flush() && observed.family.isEmpty() && observed.pointSize == 12);
+    const int interfaceSize = QApplication::font().pointSize();
+    auto *families = dialog.findChild<QComboBox *>(QStringLiteral("settings-code-font-family"));
+    auto *size = dialog.findChild<QSpinBox *>(QStringLiteral("settings-code-font-size"));
+    const int familyIndex = families && families->count() > 1 ? 1 : -1;
+    check("settings.code-font.controls", familyIndex > 0 && size && size->value() == 12,
+          QStringLiteral("families=%1 size=%2").arg(families ? families->count() : 0)
+              .arg(size ? size->value() : 0));
+    if (familyIndex <= 0 || !size) {
+        return;
+    }
+
+    const vedit::app::EditorFont preference{families->itemData(familyIndex).toString(), 18};
+    families->setCurrentIndex(familyIndex);
+    size->setValue(preference.pointSize);
+    check("settings.code-font.preview", observed == preference && dialog.hasPendingChanges()
+              && QApplication::font().pointSize() == interfaceSize);
+    check("settings.code-font.preview-only", readText(settingsPath).toUtf8() == initial);
+    dialog.revertPending();
+    check("settings.code-font.cancel-restores-loaded", observed.family.isEmpty() && observed.pointSize == 12
+              && families->currentIndex() == 0 && size->value() == 12);
+
+    families->setCurrentIndex(familyIndex);
+    size->setValue(preference.pointSize);
+    dialog.applyPending();
+    check("settings.code-font.apply", !dialog.hasPendingChanges() && observed == preference);
+    size->setValue(20);
+    dialog.reject();
+    check("settings.code-font.cancel-restores-applied", observed == preference);
+
+    SettingsDialog reopened(&harness.themes, &harness.commands, settingsPath);
+    auto *reopenedPanel = reopened.panel();
+    check("settings.code-font.reopened", reopenedPanel->flush()
+              && SettingsPanel::codeFontFromEntries(reopenedPanel->entries()) == preference);
+    auto *reopenedSize = reopened.findChild<QSpinBox *>(QStringLiteral("settings-code-font-size"));
+    check("settings.code-font.reopened-control", reopenedSize && reopenedSize->value() == preference.pointSize);
+    if (reopenedSize) {
+        reopenedSize->setValue(19);
+        reopened.accept();
+        check("settings.code-font.ok-persists", reopened.result() == QDialog::Accepted
+                  && readText(settingsPath).contains(QStringLiteral("\"editor.font_point_size\" = \"19\"")));
+    }
+}
+
 void checkFormatPage(const QString &directory)
 {
     using a4::SettingsClient;
@@ -3912,6 +3968,7 @@ int main(int argc, char **argv)
     checkFimDetectPromotion(temp.path());
     checkDialogSizeDiscipline(temp.path());
     checkAppearancePage(temp.path());
+    checkCodeFontPage(temp.path());
     checkFormatPage(temp.path());
     checkLintPage(temp.path());
     checkEnvironmentPage(temp.path());
