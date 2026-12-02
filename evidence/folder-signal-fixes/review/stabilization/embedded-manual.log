@@ -1,0 +1,47 @@
+DISPLAY=:0
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:missing verible-format:local verible-lint:local missing=[slang-server] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=measured · reason=tool-missing'
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/tmp.hGYElAFbhN/state/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+kf.sonnet.core: Sonnet: No speller backends available!
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=867,502 100x40
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+RENAME-GATE enabled=0 reason='Rename needs a Verilog/SystemVerilog file (.sv/.svh/.v/.vh); sources.f is not one.' documents=1 project-files=0
+FIXTURE import-confirmed
+PROJECT-ROOT-CHANGED root='/qa/trace-small' files=0 (waiting for the new file set)
+PROJECT-ROOT-ENV root='/qa/trace-small' source=cleared include-dirs=0 defines=0 env=''
+PROJECT-ROOT-FILES root='/qa/trace-small' files=0
+PROJECT-ROOT-ENV root='/qa/trace-small' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=live · reason=tool-missing'
+RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=11
+PROJECT-ROOT-FILES root='/qa/trace-small' files=3
+PROJECT-ROOT-ENV root='/qa/trace-small' source=project pinned=1 include-dirs=0 defines=0 env=''
+HELP_RESOURCE file=:/ktexteditor/script/indentation/cppstyle.README.md bytes=3323 contains_line=0
+HELP_RESOURCE file=:/help/USER_GUIDE.md bytes=107950 contains_line=1
+HELP_VISIBLE_WINDOW class=vedit::app::ApplicationShell title=VEdit — top.sv[*]
+HELP_VISIBLE_WINDOW class=vedit::app::HelpViewer title=VEdit User Manual
+HELP_MANUAL opened=1 contains_updated_line=1 resource_contains_line=1
+HELP_AFTER_EXIT=0

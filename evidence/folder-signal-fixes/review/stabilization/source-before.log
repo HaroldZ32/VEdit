@@ -1,0 +1,16 @@
+HEAD=1943bd7d14d82864cc67ed5bc00370124a030b5b
+SOURCE_TREE_SHA256=4a316c60039c4fa2fa1dd6858950f884fa0cab954d118309622e1f97584e1ac9  -
+ M crates/vd-deeplint/src/hierarchy.rs
+ M crates/vd-deeplint/src/hierarchy/navigation.rs
+ M crates/vd-deeplint/src/hierarchy/navigation/ast.rs
+ M crates/vd-deeplint/src/lib.rs
+ M crates/vd-deeplint/tests/hierarchy.rs
+ M crates/vd-ffi/src/deeplint.rs
+ M crates/vd-ffi/src/deeplint/trace_jobs.rs
+ M docs/USER_GUIDE.md
+ M src/app/CMakeLists.txt
+ M src/app/signal_trace_selftest.cpp
+ M src/workspace/signal_trace/signal_trace_integration.cpp
+ M src/workspace/signal_trace/trace_dialog.cpp
+?? crates/vd-deeplint/src/hierarchy/navigation/dependencies.rs
+?? crates/vd-ffi/src/deeplint/trace_jobs/

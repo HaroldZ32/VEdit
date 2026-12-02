@@ -3,7 +3,7 @@
 use std::cell::Cell;
 use std::fmt;
 use std::fs::File;
-use std::io::{self, BufReader, Read};
+use std::io::{self, BufReader, Read, Seek};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -18,17 +18,69 @@ use crate::LintFailure;
 // must not consume the navigation budget.
 const PROJECTION_BUDGET: usize = 256 * 1024 * 1024;
 const PROJECTION_LIMIT: &str = "signal tracing exceeded its retained AST budget";
+// Slang's default 128-instance limit costs about 400 JSON levels. Leave room
+// for deeper expressions while bounding the recursive projection and graph walk.
+const MAX_TRACE_NESTING: u64 = 1024;
 
 pub(in crate::hierarchy) fn read_ast(
     path: &Path,
     root: &Path,
     cancel: &AtomicBool,
 ) -> Result<Value, LintFailure> {
-    let file = File::open(path).map_err(|error| LintFailure::Io {
+    project(open(path)?, root, cancel, false)
+}
+
+pub(super) fn read_deep_ast(
+    path: &Path,
+    root: &Path,
+    cancel: &AtomicBool,
+) -> Result<Value, LintFailure> {
+    let mut file = open(path)?;
+    let reader = Cancellable {
+        input: &mut file,
+        cancel,
+    };
+    let nesting = crate::ast_prune::measure_nesting(reader, MAX_TRACE_NESTING);
+    if cancel.load(Ordering::Relaxed) {
+        return Err(LintFailure::Cancelled);
+    }
+    let read_error = |error| LintFailure::Io {
+        message: format!("reading {} failed: {error}", path.display()),
+    };
+    if nesting.map_err(read_error)?.is_none() {
+        return Err(LintFailure::InvalidAstJson {
+            message: format!(
+                "signal tracing supports up to {MAX_TRACE_NESTING} AST nesting levels"
+            ),
+        });
+    }
+    file.rewind().map_err(read_error)?;
+    project(file, root, cancel, true)
+}
+
+fn open(path: &Path) -> Result<File, LintFailure> {
+    File::open(path).map_err(|error| LintFailure::Io {
         message: format!("opening {} failed: {error}", path.display()),
-    })?;
-    let reader = BufReader::with_capacity(64 * 1024, Cancellable { file, cancel });
+    })
+}
+
+fn project(
+    file: File,
+    root: &Path,
+    cancel: &AtomicBool,
+    checked_depth: bool,
+) -> Result<Value, LintFailure> {
+    let reader = BufReader::with_capacity(
+        64 * 1024,
+        Cancellable {
+            input: file,
+            cancel,
+        },
+    );
     let mut deserializer = serde_json::Deserializer::from_reader(reader);
+    if checked_depth {
+        deserializer.disable_recursion_limit();
+    }
     let remaining = Cell::new(PROJECTION_BUDGET);
     let document = Project {
         shape: Shape::Document,
@@ -59,17 +111,17 @@ pub(in crate::hierarchy) fn read_ast(
     })
 }
 
-struct Cancellable<'a> {
-    file: File,
+struct Cancellable<'a, R> {
+    input: R,
     cancel: &'a AtomicBool,
 }
 
-impl Read for Cancellable<'_> {
+impl<R: Read> Read for Cancellable<'_, R> {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         if self.cancel.load(Ordering::Relaxed) {
             return Err(io::Error::other("signal trace cancelled"));
         }
-        self.file.read(buffer)
+        self.input.read(buffer)
     }
 }
 
@@ -280,5 +332,39 @@ impl<'de> Visitor<'de> for Project<'_> {
         }
         self.charge(256)?;
         Ok(Some(Value::Object(fields)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn deep_projection_stays_bounded_before_recursive_parsing() -> io::Result<()> {
+        let artifact = tempfile::NamedTempFile::new()?;
+        let root = Path::new(".");
+        let cancel = AtomicBool::new(false);
+        let max_arrays = usize::try_from(MAX_TRACE_NESTING - 3).map_err(io::Error::other)?;
+        for depth in [max_arrays, max_arrays + 1] {
+            let contents = format!(
+                concat!(
+                    r#"{{"design":{{"kind":"Root","members":[{{"kind":"Instance","name":"top","body":{{"kind":"InstanceBody","name":"top"}}}}],"body":"#,
+                    r#"{}{{"kind":"NamedValue"}}{}}}}}"#,
+                ),
+                "[".repeat(depth),
+                "]".repeat(depth)
+            );
+            std::fs::write(artifact.path(), contents)?;
+            let result = super::super::read_design(artifact.path(), root, &cancel);
+            if depth == max_arrays {
+                assert!(result.is_ok(), "{:?}", result.err());
+            } else {
+                assert!(
+                    matches!(result, Err(LintFailure::InvalidAstJson { message })
+                    if message.contains("1024 AST nesting levels"))
+                );
+            }
+        }
+        Ok(())
     }
 }

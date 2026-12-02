@@ -1,0 +1,9 @@
+TRACE_ACTION direction=driver cursor=2:9 enabled=1
+PROJECT-ROOT-FILES root='/qa/trace-wide' files=2053
+TRACE_ACTION direction=load cursor=2:9 enabled=1
+PROJECT-ROOT-FILES root='/qa/trace-wide' files=2053
+EDITOR file=driver.sv line=1 column=43
+EDITOR file=load.sv line=1 column=24
+TRACE_WINDOW first_double_click=1 line7=1 same_visible=1
+TRACE_WINDOW second_double_click=1 line8=1 same_visible=1
+TRACE_WINDOW manual_close=1

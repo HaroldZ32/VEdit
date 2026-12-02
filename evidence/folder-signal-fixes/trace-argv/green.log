@@ -1,0 +1,10 @@
+   Compiling vd-deeplint v0.6.0 (<HOME>/MyProj/DshProj/VEdit/target/folder-signal-tracing/crates/vd-deeplint)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.25s
+     Running tests/hierarchy.rs (target/trace-argv-rust/debug/deps/hierarchy-4d03790c6399f8f6)
+
+running 1 test
+files=2201 argv_path_bytes=2219833 long_define_bytes=143367
+test navigation_elaborates_a_command_line_larger_than_exec_allows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.76s
+

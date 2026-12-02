@@ -30,12 +30,10 @@
 //! retained AST and the expanded graph separately.
 
 use std::collections::{HashMap, HashSet};
-use std::fs::File;
-use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use serde_json::Value;
 
@@ -371,6 +369,7 @@ fn elaborate_impl(
     trace_includes: bool,
 ) -> HierarchyReport {
     let started = Instant::now();
+    let trace_started = navigation.as_ref().map(|_| SystemTime::now());
     let mut report = empty_report(options.top.clone());
     if files.is_empty() {
         report.failure = Some(LintFailure::Io {
@@ -446,6 +445,7 @@ fn elaborate_impl(
         options.timeout,
         cancel,
         trace_includes,
+        navigation.as_ref().map(|_| temp.path()),
     );
     report.tool = run.tool;
     report.peak_rss_kb = run.peak_rss_kb;
@@ -493,9 +493,7 @@ fn elaborate_impl(
         return report;
     }
     let parsed = if let (Some(_), Some(cancel)) = (&navigation, cancel) {
-        navigation::read_ast(&json_path, &root, cancel).and_then(|document| {
-            build_design(&document, Some(&navigation::GraphBudget::new(cancel)))
-        })
+        navigation::read_design(&json_path, &root, cancel)
     } else {
         read_hierarchy(
             &json_path,
@@ -508,20 +506,20 @@ fn elaborate_impl(
     };
     match parsed {
         Ok(design) => {
-            report.instances = design.instances;
-            report.signals = design.signals;
-            if let Some((_, dependencies)) = navigation {
-                if let Ok(input) = File::open(&dep_path) {
-                    *dependencies = BufReader::new(input)
-                        .take(4 * 1024 * 1024)
-                        .lines()
-                        .map_while(Result::ok)
-                        .filter(|path| !path.is_empty())
-                        .take(4001)
-                        .map(|path| root.join(path))
-                        .collect();
+            if let (Some((_, dependencies)), Some(trace_started), Some(cancel)) =
+                (navigation, trace_started, cancel)
+            {
+                match navigation::read_dependencies(&dep_path, &root, trace_started, cancel) {
+                    Ok(paths) => *dependencies = paths,
+                    Err(failure) => {
+                        report.failure = Some(failure);
+                        report.elapsed = started.elapsed();
+                        return report;
+                    }
                 }
             }
+            report.instances = design.instances;
+            report.signals = design.signals;
             if files.len() > options.max_files {
                 report.warning = Some(format!(
                     "the project has {} files (limit {}): elaboration may take longer than usual",
@@ -620,7 +618,54 @@ pub(crate) fn run_tool_once(
         timeout,
         cancel,
         false,
+        None,
     )
+}
+
+fn write_tool_command_file(
+    directory: &Path,
+    argv: &[std::ffi::OsString],
+) -> std::io::Result<tempfile::NamedTempFile> {
+    use std::io::{BufWriter, Write};
+
+    // Slang parses the -f operand itself as a comma-separated list of globs.
+    // Keep AST outputs in the user's temp directory, but use a literal Linux
+    // scratch path for the command file if slang would reinterpret its parent.
+    let pattern = directory.as_os_str().as_encoded_bytes();
+    let directory = if cfg!(target_os = "linux")
+        && pattern
+            .iter()
+            .any(|byte| matches!(byte, b',' | b'*' | b'?' | b'[' | b']'))
+    {
+        Path::new("/tmp")
+    } else {
+        directory
+    };
+    let mut file = tempfile::Builder::new()
+        .prefix("vd-trace-")
+        .suffix(".f")
+        .tempfile_in(directory)?;
+    let mut output = BufWriter::new(file.as_file_mut());
+    for argument in argv {
+        output.write_all(b"'")?;
+        // Slang expands variables in double quotes, so use literal single quotes
+        // and escape apostrophes between quoted parts.
+        for (index, part) in argument
+            .as_encoded_bytes()
+            .split(|byte| *byte == b'\'')
+            .enumerate()
+        {
+            if index != 0 {
+                output.write_all(br"'\''")?;
+            }
+            output.write_all(part)?;
+        }
+        output.write_all(b"'\n")?;
+    }
+    output
+        .into_inner()
+        .map_err(std::io::IntoInnerError::into_error)?;
+    Ok(file)
 }
 
 fn run_tool_at(
@@ -630,6 +675,7 @@ fn run_tool_at(
     timeout: Duration,
     cancel: Option<&AtomicBool>,
     trace_includes: bool,
+    command_file_dir: Option<&Path>,
 ) -> ToolRun {
     let started = Instant::now();
     let resolution = resolve_binary_for_current_process(slang_binary);
@@ -656,15 +702,30 @@ fn run_tool_at(
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_else(|| "slang".to_string());
 
-    let mut command = Command::new(&chosen);
-    sanitize_tool_child_env(&mut command);
-    command
-        .args(argv)
-        .current_dir(root)
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    let mut child = match command.spawn() {
+    let spawn = |arguments: &[std::ffi::OsString]| {
+        let mut command = Command::new(&chosen);
+        sanitize_tool_child_env(&mut command);
+        command
+            .args(arguments)
+            .current_dir(root)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+    };
+    let mut command_file = None;
+    let child = spawn(argv).or_else(|error| {
+        let Some(directory) = command_file_dir else {
+            return Err(error);
+        };
+        if error.kind() != std::io::ErrorKind::ArgumentListTooLong {
+            return Err(error);
+        }
+        let file = command_file.insert(write_tool_command_file(directory, argv)?);
+        // `-f` resolves relative operands against the original project cwd.
+        spawn(&["-f".into(), file.path().as_os_str().to_os_string()])
+    });
+    let mut child = match child {
         Ok(child) => child,
         Err(error) => {
             run.failure = Some(LintFailure::Spawn {
@@ -1512,7 +1573,7 @@ mod tests {
         let cancel = AtomicBool::new(false);
         let projected = navigation::read_ast(&path, &root, &cancel)
             .map_err(|failure| anyhow::anyhow!(failure.user_message()))?;
-        let mut complete: Value = serde_json::from_reader(File::open(path)?)?;
+        let mut complete: Value = serde_json::from_reader(std::fs::File::open(path)?)?;
         crate::tool_paths::absolutize_ast(&mut complete, &root);
         let budget = navigation::GraphBudget::new(&cancel);
         let streamed = build_design(&projected, Some(&budget))

@@ -1,0 +1,75 @@
+3bc922f402f15d1d851023bbef370f7c7010c8ccdc740f8afe62615270978e3c  target/trace-uncached/probe
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:missing verible-format:local verible-lint:local missing=[slang-server] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=measured · reason=tool-missing'
+PROJECT-ROOT-FILES root='/tmp/probe-GLqZkQ' files=0
+PROJECT-ROOT-ENV root='/tmp/probe-GLqZkQ' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/probe-XUxSWD/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+kf.sonnet.core: Sonnet: No speller backends available!
+PASS open editor
+PASS trace actions and project model
+PASS Project menu owns the four live trace actions
+PASS folder alone disables trace
+PASS real filelist import
+PASS expand 4104 source files
+PASS large filelist enables Trace Driver
+PASS large filelist enables Trace Load
+PASS import enables trace
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=live · reason=tool-missing'
+RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+PROJECT-ROOT-FILES root='/tmp/probe-GLqZkQ' files=4104
+PROJECT-ROOT-ENV root='/tmp/probe-GLqZkQ' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=measured · reason=tool-missing'
+RENAME-GATE enabled=1 reason='-' documents=1 project-files=4104
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=9
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=live · reason=tool-missing'
+DIAG-ROWS-DELTA files=1 merged=0 revision=9
+search: jump opened '/tmp/probe-GLqZkQ/leaf.sv' line=1 column=57 (cursor=1:57)
+PASS first cold driver request
+UNCACHED first file=leaf.sv line=1 column=57 status='Opened /tmp/probe-GLqZkQ/leaf.sv line 1'
+PASS edit a non-origin HDL source
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=11
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=measured · reason=tool-missing'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=12
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=live · reason=tool-missing'
+DIAG-ROWS-DELTA files=2 merged=0 revision=12
+search: jump opened '/tmp/probe-GLqZkQ/leaf.sv' line=2 column=57 (cursor=2:57)
+PASS second request uses shifted source at leaf.sv:2:57
+UNCACHED after-first-edit file=leaf.sv line=2 column=57 status='Opened /tmp/probe-GLqZkQ/leaf.sv line 2'
+PASS hold a new AST before poll can present it
+PASS external leaf edit during pending request
+PASS release compiler after second edit
+UNCACHED pending-edit file=leaf.sv line=2 column=39 status='Opened /tmp/probe-GLqZkQ/leaf.sv line 2'
+FAIL pending request avoids jumping to stale coordinates
+search: jump opened '/tmp/probe-GLqZkQ/leaf.sv' line=2 column=39 (cursor=2:39)
+search: jump opened '/tmp/probe-GLqZkQ/leaf.sv' line=3 column=57 (cursor=3:57)
+PASS fourth request uses final source at leaf.sv:3:57
+UNCACHED after-pending-edit file=leaf.sv line=3 column=57 status='Opened /tmp/probe-GLqZkQ/leaf.sv line 3'
+PASS each request runs slang again

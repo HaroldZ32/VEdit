@@ -1,0 +1,18 @@
+HEAD=ed048edb13a53cae37a9a5a2f54287bffb5ab824
+d4b035ae4965af771e0165bd60029e508485a4f6cc5513946d52812add9df628  -
+ M crates/vd-deeplint/src/hierarchy.rs
+ M crates/vd-deeplint/src/hierarchy/navigation.rs
+ M crates/vd-deeplint/src/hierarchy/navigation/ast.rs
+ M crates/vd-deeplint/tests/hierarchy.rs
+ M crates/vd-ffi/src/deeplint.rs
+ M crates/vd-vcs/src/lib.rs
+ M crates/vd-vcs/src/svn_read.rs
+ M src/app/CMakeLists.txt
+ M src/app/signal_trace_selftest.cpp
+ M src/app/svn_workbench_selftest.cpp
+ M src/workspace/signal_trace/signal_trace_integration.cpp
+ M src/workspace/signal_trace/trace_dialog.cpp
+ M src/workspace/vcs/vcs_integration.cpp
+ M src/workspace/vcs/vcs_panel.cpp
+ M src/workspace/vcs/vcs_panel.h
+ M src/workspace/vcs/vcs_selftest.cpp

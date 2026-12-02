@@ -1,0 +1,34 @@
+   Compiling vd-deeplint v0.6.0 (/vedit-build/crates/vd-deeplint)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.41s
+     Running tests/hierarchy.rs (target/debug/deps/hierarchy-986fa3f7cf35f97b)
+
+running 14 tests
+test the_captured_ast_json_yields_the_elaborated_hierarchy ... ok
+test the_driven_and_loaded_signal_carries_exact_positions ... ok
+test ports_inside_a_generate_block_reach_the_parent_signal ... ok
+test generate_constructs_and_instance_arrays_are_walked ... ok
+test every_design_root_is_elaborated_not_only_the_first ... ok
+test a_hanging_elaboration_times_out_and_is_reaped ... ok
+test a_child_that_dies_without_output_reports_its_stderr_line ... ok
+test a_nonzero_exit_with_a_parseable_ast_json_is_a_normal_result ... ok
+test an_oversized_project_sets_the_warning_instead_of_failing_silently ... ok
+files=2201 argv_path_bytes=2219833 long_define_bytes=143367
+test navigation_elaborates_a_command_line_larger_than_exec_allows ... ok
+test navigation_finds_both_directions_in_a_deep_elaborated_design ... ok
+test the_real_tool_elaborates_every_root_and_generate_instantiation ... ok
+test the_elaboration_command_passes_the_files_include_dirs_and_defines ... ok
+VD_HIER_REPORT_JSON={"elapsed_ms":7,"instances":[{"column":7,"file":"/vedit-build/probes/slang-spike/fixture/top.sv","line":2,"module":"top","path":"top"},{"column":6,"file":"/vedit-build/probes/slang-spike/fixture/top.sv","line":10,"module":"mid","path":"top.u0"},{"column":6,"file":"/vedit-build/probes/slang-spike/fixture/top.sv","line":11,"module":"mid","path":"top.u1"}],"peak_rss_kb":18504,"signals":[{"chain":[],"drivers":[],"kind":"Port","loads":[{"column":15,"file":"/vedit-build/probes/slang-spike/fixture/top.sv","kind":"instance-input-port","line":10,"path":"top.u0.clk"},{"column":15,"file":"/vedit-build/probes/slang-spike/fixture/top.sv","kind":"instance-input-port","line":11,"path":"top.u1.clk"}],"path":"top.clk"},{"chain":[],"drivers":[],"kind":"Port","loads":[{"column":24,"file":"/vedit-build/probes/slang-spike/fixture/top.sv","kind":"instance-input-port","line":10,"path":"top.u0.d"}],"path":"top.d"},{"chain":[],"drivers":[],"kind":"Port","loads":[],"path":"top.rst"},{"chain":[{"detail":"port q (out)","kind":"instance-output-port","line":11,"path":"top.u1.q"},{"detail":"assign","kind":"continuous-assign","line":12,"path":"top.u1.q"},{"detail":"AlwaysFF","kind":"procedural","line":9,"path":"top.u1.state"}],"drivers":[{"column":37,"detail":"port q (out)","file":"/vedit-build/probes/slang-spike/fixture/top.sv","kind":"instance-output-port","line":11,"path":"top.u1.q"}],"kind":"Port","loads":[],"path":"top.q"},{"chain":[{"detail":"port q (out)","kind":"instance-output-port","line":10,"path":"top.u0.q"},{"detail":"assign","kind":"continuous-assign","line":12,"path":"top.u0.q"},{"detail":"AlwaysFF","kind":"procedural","line":9,"path":"top.u0.state"}],"drivers":[{"column":37,"detail":"port q (out)","file":"/vedit-build/probes/slang-spike/fixture/top.sv","kind":"instance-output-port","line":10,"path":"top.u0.q"}],"kind":"Variable","loads":[{"column":24,"file":"/vedit-build/probes/slang-spike/fixture/top.sv","kind":"instance-input-port","line":11,"path":"top.u1.d"},{"column":9,"file":"/vedit-build/probes/slang-spike/fixture/top.sv","kind":"continuous-assign","line":15,"path":"top.link"}],"path":"top.link"},{"chain":[{"detail":"assign","kind":"continuous-assign","line":15,"path":"top.observed"},{"detail":"port q (out)","kind":"instance-output-port","line":10,"path":"top.u0.q"},{"detail":"assign","kind":"continuous-assign","line":12,"path":"top.u0.q"},{"detail":"AlwaysFF","kind":"procedural","line":9,"path":"top.u0.state"}],"drivers":[{"column":9,"detail":"assign","file":"/vedit-build/probes/slang-spike/fixture/top.sv","kind":"continuous-assign","line":15,"path":"top.observed"}],"kind":"Variable","loads":[],"path":"top.observed"},{"chain":[],"drivers":[],"kind":"Port","loads":[],"path":"top.u0.clk"},{"chain":[],"drivers":[],"kind":"Port","loads":[],"path":"top.u0.d"},{"chain":[{"detail":"assign","kind":"continuous-assign","line":12,"path":"top.u0.q"},{"detail":"AlwaysFF","kind":"procedural","line":9,"path":"top.u0.state"}],"drivers":[{"column":9,"detail":"assign","file":"/vedit-build/probes/slang-spike/fixture/mid.sv","kind":"continuous-assign","line":12,"path":"top.u0.q"}],"kind":"Port","loads":[],"path":"top.u0.q"},{"chain":[{"detail":"AlwaysFF","kind":"procedural","line":9,"path":"top.u0.state"}],"drivers":[{"column":4,"detail":"AlwaysFF","file":"/vedit-build/probes/slang-spike/fixture/mid.sv","kind":"procedural","line":9,"path":"top.u0.state"}],"kind":"Variable","loads":[{"column":9,"file":"/vedit-build/probes/slang-spike/fixture/mid.sv","kind":"continuous-assign","line":12,"path":"top.u0.state"}],"path":"top.u0.state"},{"chain":[],"drivers":[],"kind":"Port","loads":[],"path":"top.u1.clk"},{"chain":[],"drivers":[],"kind":"Port","loads":[],"path":"top.u1.d"},{"chain":[{"detail":"assign","kind":"continuous-assign","line":12,"path":"top.u1.q"},{"detail":"AlwaysFF","kind":"procedural","line":9,"path":"top.u1.state"}],"drivers":[{"column":9,"detail":"assign","file":"/vedit-build/probes/slang-spike/fixture/mid.sv","kind":"continuous-assign","line":12,"path":"top.u1.q"}],"kind":"Port","loads":[],"path":"top.u1.q"},{"chain":[{"detail":"AlwaysFF","kind":"procedural","line":9,"path":"top.u1.state"}],"drivers":[{"column":4,"detail":"AlwaysFF","file":"/vedit-build/probes/slang-spike/fixture/mid.sv","kind":"procedural","line":9,"path":"top.u1.state"}],"kind":"Variable","loads":[{"column":9,"file":"/vedit-build/probes/slang-spike/fixture/mid.sv","kind":"continuous-assign","line":12,"path":"top.u1.state"}],"path":"top.u1.state"}],"tool":"slang","top":"top","warning":null}
+test the_real_tool_produces_the_same_hierarchy_within_the_bounds ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.06s
+     Running tests/hierarchy.rs (target/debug/deps/hierarchy-986fa3f7cf35f97b)
+
+running 1 test
+files=2201 argv_path_bytes=2219833 long_define_bytes=143367
+test navigation_elaborates_a_command_line_larger_than_exec_allows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.76s
+
+RUST_ARGV_EXIT=0

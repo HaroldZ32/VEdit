@@ -198,7 +198,8 @@ public:
     ~VcsPanel() override;
 
     void setSource(std::unique_ptr<VcsSource> source);
-    void setRoot(const std::string &root);
+    // When supplied, statusRoot scopes the change list within the operation root.
+    void setRoot(const std::string &root, std::string statusRoot = {});
     std::string root() const { return root_; }
 
     // Queries the source and re-renders. Safe with no source (renders the empty
@@ -482,6 +483,7 @@ private:
 
     std::unique_ptr<VcsSource> source_;
     std::string root_;
+    std::string statusRoot_;
     Backend backend_ = Backend::None;
     std::vector<Change> changes_snapshot_;
     // The read ABI reports one change list (no index/worktree split), so the

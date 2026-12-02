@@ -1,0 +1,62 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling rustix v1.1.6
+   Compiling getrandom v0.4.3
+   Compiling cfg-if v1.0.5
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling anyhow v1.0.104
+   Compiling bitflags v2.13.2
+   Compiling linux-raw-sys v0.12.1
+   Compiling itoa v1.0.18
+   Compiling once_cell v1.21.4
+   Compiling memchr v2.8.3
+   Compiling fastrand v2.5.0
+   Compiling syn v3.0.9
+   Compiling tempfile v3.27.0
+   Compiling serde_derive v1.0.229
+   Compiling vd-deeplint v0.6.0 (<HOME>/MyProj/DshProj/VEdit/target/folder-signal-tracing/crates/vd-deeplint)
+warning: unused import: `std::fs::File`
+  --> crates/vd-deeplint/src/hierarchy.rs:33:5
+   |
+33 | use std::fs::File;
+   |     ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `BufReader`
+  --> crates/vd-deeplint/src/hierarchy.rs:34:15
+   |
+34 | use std::io::{BufReader, Read};
+   |               ^^^^^^^^^
+
+warning: unused import: `Read`
+  --> crates/vd-deeplint/src/hierarchy.rs:34:26
+   |
+34 | use std::io::{BufReader, Read};
+   |                          ^^^^
+
+warning: `vd-deeplint` (lib) generated 3 warnings (run `cargo fix --lib -p vd-deeplint` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.14s
+     Running tests/hierarchy.rs (target/trace-argv-rust/debug/deps/hierarchy-4d03790c6399f8f6)
+
+running 1 test
+files=2201 argv_path_bytes=2219833 long_define_bytes=143367
+
+thread 'navigation_elaborates_a_command_line_larger_than_exec_allows' (922) panicked at crates/vd-deeplint/tests/hierarchy.rs:659:5:
+Some(Spawn { message: "/tmp/.tmp1Ec1H4/slang-wrapper: Argument list too long (os error 7)" })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test navigation_elaborates_a_command_line_larger_than_exec_allows ... FAILED
+
+failures:
+
+failures:
+    navigation_elaborates_a_command_line_larger_than_exec_allows
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `-p vd-deeplint --test hierarchy`

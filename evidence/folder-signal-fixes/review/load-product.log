@@ -1,0 +1,168 @@
+_XSERVTransSocketUNIXCreateListener: ...SocketCreateListener() failed
+_XSERVTransMakeAllCOTSServerListeners: server already running
+_XSERVTransmkdir: ERROR: Cannot create /tmp/.X11-unix
+_XSERVTransSocketUNIXCreateListener: mkdir(/tmp/.X11-unix) failed, errno = 17
+_XSERVTransMakeAllCOTSServerListeners: failed to create listener for unix
+DISPLAY=:2
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/tmp.Vpqo7haLTz/state/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+kf.sonnet.core: Sonnet: No speller backends available!
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=867,502 100x40
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+RENAME-GATE enabled=0 reason='Rename needs a Verilog/SystemVerilog file (.sv/.svh/.v/.vh); sources.f is not one.' documents=1 project-files=0
+FIXTURE import-confirmed
+PROJECT-ROOT-CHANGED root='/qa/trace-wide' files=0 (waiting for the new file set)
+PROJECT-ROOT-ENV root='/qa/trace-wide' source=cleared include-dirs=0 defines=0 env=''
+PROJECT-ROOT-FILES root='/qa/trace-wide' files=0
+PROJECT-ROOT-ENV root='/qa/trace-wide' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=9
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+PROJECT-ROOT-FILES root='/qa/trace-wide' files=2053
+PROJECT-ROOT-ENV root='/qa/trace-wide' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=13
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+RENAME-GATE enabled=1 reason='-' documents=1 project-files=2053
+DIAG-ROWS count=0 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=14
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS-DELTA files=2 merged=4 revision=14
+search: jump opened '/qa/trace-wide/load.sv' line=1 column=24 (cursor=1:24)
+TRACE_ACTION direction=load cursor=2:9 enabled=1
+DIAG-ROWS-DELTA files=1 merged=4 revision=14
+DIAG-ROWS count=0 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=15
+DIAG-ROWS-DELTA files=1 merged=4 revision=15
+EDITOR file=load.sv line=1 column=24
+VIEW class=QTreeView name=fileTreeView rows=1 cols=1
+ [trace-wide]
+BUTTON name=project-refresh enabled=1 label=Refresh
+VIEW class=QHeaderView name= rows=4 cols=3
+ [load] [] [1]
+ [d] [input wire] [1]
+ [q] [output wire] [1]
+ [assign] [] [2]
+COMBO module-tree-top n=2052 current=Auto
+COMBO svn-working-copy-selector n=0 current=
+VIEW class=QHeaderView name= rows=2051 cols=3
+ [helper_0001] [] [Top-level definition]
+ [helper_0002] [] [Top-level definition]
+ [helper_0003] [] [Top-level definition]
+ [helper_0004] [] [Top-level definition]
+ [helper_0005] [] [Top-level definition]
+ [helper_0006] [] [Top-level definition]
+ [helper_0007] [] [Top-level definition]
+ [helper_0008] [] [Top-level definition]
+ [helper_0009] [] [Top-level definition]
+ [helper_0010] [] [Top-level definition]
+ [helper_0011] [] [Top-level definition]
+ [helper_0012] [] [Top-level definition]
+ [helper_0013] [] [Top-level definition]
+ [helper_0014] [] [Top-level definition]
+ [helper_0015] [] [Top-level definition]
+ [helper_0016] [] [Top-level definition]
+ [helper_0017] [] [Top-level definition]
+ [helper_0018] [] [Top-level definition]
+ [helper_0019] [] [Top-level definition]
+ [helper_0020] [] [Top-level definition]
+VIEW class=QListWidget name=project-filelist-list rows=1 cols=1
+ [sources.f]
+VIEW class=QHeaderView name= rows=2 cols=5
+ [d] [In] [logic] [1] [load.sv:1:24]
+ [q] [Out] [logic] [1] [load.sv:1:39]
+VIEW class=QTreeWidget name=module-tree rows=2051 cols=3
+ [helper_0001] [] [Top-level definition]
+ [helper_0002] [] [Top-level definition]
+ [helper_0003] [] [Top-level definition]
+ [helper_0004] [] [Top-level definition]
+ [helper_0005] [] [Top-level definition]
+ [helper_0006] [] [Top-level definition]
+ [helper_0007] [] [Top-level definition]
+ [helper_0008] [] [Top-level definition]
+ [helper_0009] [] [Top-level definition]
+ [helper_0010] [] [Top-level definition]
+ [helper_0011] [] [Top-level definition]
+ [helper_0012] [] [Top-level definition]
+ [helper_0013] [] [Top-level definition]
+ [helper_0014] [] [Top-level definition]
+ [helper_0015] [] [Top-level definition]
+ [helper_0016] [] [Top-level definition]
+ [helper_0017] [] [Top-level definition]
+ [helper_0018] [] [Top-level definition]
+ [helper_0019] [] [Top-level definition]
+ [helper_0020] [] [Top-level definition]
+TAB vcs-tabs 0 Working tree
+TAB vcs-tabs 1 History
+TAB vcs-tabs 2 Project History
+VIEW class=QTableWidget name=interface-table rows=2 cols=5
+ [d] [In] [logic] [1] [load.sv:1:24]
+ [q] [Out] [logic] [1] [load.sv:1:39]
+TAB project-tabs 0 Filelists
+TAB project-tabs 1 Files
+TAB project-tabs 2 Libraries
+TAB project-tabs 3 Options
+TAB project-tabs 4 Diagnostics
+BUTTON name=vcs-action-refresh enabled=1 label=Refresh
+VIEW class=QTreeView name=diagnosticsOutline rows=4 cols=3
+ [load] [] [1]
+ [d] [input wire] [1]
+ [q] [output wire] [1]
+ [assign] [] [2]
+BUTTON name=module-tree-refresh enabled=1 label=Refresh
+EDITOR file=sources.f line=1 column=1
+WINDOW class=vedit::app::ApplicationShell name=veditMainWindow title=VEdit — load.sv[*]
+STATUS Opened /qa/trace-wide/load.sv line 1
+ACTION action-file.compare enabled=1 Compare Files…
+ACTION action-file.close-folder enabled=1 Close Folder
+ACTION action-search.focus enabled=1 Search in &Files
+ACTION action-view.panel.file-tree enabled=1 To&ggle Files Panel
+ACTION action-view.panel.vcs enabled=1 To&ggle Source Control Panel
+ACTION  enabled=1 &File
+ACTION  enabled=1 Recent Folders
+ACTION action-restore-last-folder enabled=1 Restore Last Folder on Startup
+ACTION  enabled=1 &File
+ACTION  enabled=1 Recent Folders
+ACTION action-restore-last-folder enabled=1 Restore Last Folder on Startup
+ACTION  enabled=1 &File
+ACTION  enabled=1 Recent Folders
+ACTION action-restore-last-folder enabled=1 Restore Last Folder on Startup
+ACTION action-file.goto-file enabled=1 &Go to File…
+ACTION action-file.svn-history enabled=0 Current File: SVN History
+ACTION action-file.svn-compare-base enabled=0 Current File: Compare With SVN BASE
+ACTION action-signal.trace.driver enabled=1 Trace Driver
+ACTION action-signal.trace.load enabled=1 Trace Load
+ACTION  enabled=1 Files
+ACTION  enabled=1 Open Folder
+ACTION  enabled=1 New File
+ACTION  enabled=1 New Folder
+ACTION  enabled=1 Source Control
+ACTION svn-compare-file-history enabled=1 File History…
+ACTION svn-working-copy-search-wider enabled=1 Search more project folders
+load-product EXIT=0

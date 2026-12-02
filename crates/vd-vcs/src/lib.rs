@@ -186,15 +186,18 @@ pub fn status_with<R: runner::CommandRunner>(root: &Path, command_runner: &R) ->
     };
     match backend {
         Backend::Git => {
-            // `--porcelain` is the git 1.8 spelling and 2.x reports the same v1
-            // format; the repository is passed as the process working directory
-            // (the delivery baseline has no global path option).
-            let args = vec![
+            // Porcelain keeps paths relative to the repository even when the
+            // pathspec selects only the current directory. NUL termination keeps
+            // scoped paths literal for diff and write requests.
+            let mut args = vec![
                 "status".to_string(),
                 "--porcelain".to_string(),
                 "--branch".to_string(),
             ];
-            match command_runner.run("git", &working_tree, &args) {
+            if root != working_tree {
+                args.extend(["-z", "--", "."].map(str::to_owned));
+            }
+            match command_runner.run("git", root, &args) {
                 Ok(output) if output.success => {
                     let (branch, changes) = parse_git_status(&output.stdout);
                     RepoStatus {
@@ -255,13 +258,14 @@ pub fn status_with<R: runner::CommandRunner>(root: &Path, command_runner: &R) ->
     }
 }
 
-/// Parse `git status --porcelain --branch` output (the 1.8-compatible spelling;
-/// 2.x emits the same v1 format).
+/// Parse Git porcelain v1 output, including the NUL-terminated form.
 #[must_use]
 pub fn parse_git_status(text: &str) -> (Option<String>, Vec<Change>) {
+    let literal_paths = text.contains('\0');
+    let mut records = text.split(if literal_paths { '\0' } else { '\n' });
     let mut branch = None;
     let mut changes = Vec::new();
-    for line in text.lines() {
+    while let Some(line) = records.next() {
         if let Some(header) = line.strip_prefix("## ") {
             branch = header
                 .strip_prefix("No commits yet on ")
@@ -271,11 +275,19 @@ pub fn parse_git_status(text: &str) -> (Option<String>, Vec<Change>) {
                 .map(ToOwned::to_owned);
             continue;
         }
-        if line.len() < 4 {
+        let (Some(pair), Some(path)) = (line.get(..2), line.get(3..)) else {
             continue;
-        }
-        let pair = &line[..2];
-        let path = line[3..].trim();
+        };
+        let path = if literal_paths {
+            // In -z format a rename or copy lists the destination first and
+            // the old path is a separate field without a status code.
+            if pair.contains(['R', 'C']) {
+                records.next();
+            }
+            path
+        } else {
+            path.trim()
+        };
         if path.is_empty() {
             continue;
         }
@@ -343,6 +355,26 @@ mod tests {
         );
         assert_eq!(changes[1].path, "src/b.sv");
         assert_eq!(changes[4].path, "old.sv -> new.sv");
+    }
+
+    #[test]
+    fn scoped_git_porcelain_keeps_literal_paths_and_rename_destination() {
+        let (branch, changes) =
+            parse_git_status("## main\0R  rtl/新 file.sv\0M  old.sv\0 M rtl/keep space .sv\0");
+        assert_eq!(branch.as_deref(), Some("main"));
+        assert_eq!(
+            changes,
+            [
+                Change {
+                    path: "rtl/新 file.sv".into(),
+                    kind: ChangeKind::Renamed,
+                },
+                Change {
+                    path: "rtl/keep space .sv".into(),
+                    kind: ChangeKind::Modified,
+                },
+            ]
+        );
     }
 
     #[test]
@@ -738,8 +770,8 @@ pub fn operation_state_with<R: runner::CommandRunner>(
         state.note = Some("operation state is implemented for Git working trees only".to_string());
         return state;
     }
-    // The unmerged files come from the same status read the panel already uses.
-    let status = status_with(root, command_runner);
+    // Git operations affect the whole repository, even in a scoped panel.
+    let status = status_with(&working_tree, command_runner);
     for change in status.changes {
         if change.kind == ChangeKind::Conflict {
             state.conflicts.push(change.path);

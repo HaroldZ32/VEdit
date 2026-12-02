@@ -1,0 +1,4 @@
+HEAD=ed048edb13a53cae37a9a5a2f54287bffb5ab824
+d4b035ae4965af771e0165bd60029e508485a4f6cc5513946d52812add9df628  -
+eae356f23b6a8020c929b9de121c146fe707badcf508b6be5b485b3a76b0d51d  target/qt6-build/src/app/vedit-app
+f22f8cf62c6a68d8b731b6b452d9224a3be9d670c74f29fd017216fbcbbc598d  target/release/libvd_ffi.a

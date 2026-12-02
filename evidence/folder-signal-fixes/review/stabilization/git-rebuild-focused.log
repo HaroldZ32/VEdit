@@ -1,0 +1,2488 @@
+UpdateCTestConfiguration  from :/vedit-build/target/qt6-build/DartConfiguration.tcl
+Test project /vedit-build/target/qt6-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 13
+      Start  13: vedit-app-shell-selftest
+
+13: Test command: /vedit-build/target/qt6-build/src/app/vedit-app "--selfcheck" "--state-dir" "/vedit-build/target/qt6-build/src/app/selftest-state"
+13: Working Directory: /vedit-build/target/qt6-build/src/app
+13: Environment variables: 
+13:  QT_QPA_PLATFORM=offscreen
+13:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/xdg-runtime
+13: Test timeout computed to be: 120
+13: syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+13: UI-SCALE scale_percent=100 qt_scale_factor=<unset> font_point_size=9 settings=/vedit-build/target/qt6-build/src/app/selftest-state/settings.toml
+13: TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin] vhdl source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg] scala source=java:missing scala-cli:missing sbt:missing metals:missing missing=[java, scala-cli, sbt, metals]
+13: CHECK path.display.under-root PASS rtl/top.sv
+13: CHECK path.display.under-root.normalized-root PASS
+13: CHECK path.display.outside-root PASS /tmp/vedit-app-lPXrql/display-outside/top.sv
+13: CHECK path.display.no-root PASS /tmp/vedit-app-lPXrql/display-outside/top.sv
+13: CHECK path.display.sibling-prefix-outside PASS
+13: CHECK path.display.root-itself-absolute PASS
+13: CHECK path.display.root-normalized PASS /tmp/vedit-app-lPXrql/display-root
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: CHECK empty.no-project-label PASS
+13: CHECK empty.one-pane PASS
+13: CHECK empty.window-title PASS
+13: CHECK panels.no-settings-dock PASS
+13: CHECK panels.registry.five PASS
+13: CHECK panels.registered.file-tree PASS
+13: CHECK panels.registered.search PASS
+13: CHECK panels.registered.terminal PASS
+13: CHECK panels.registered.vcs PASS
+13: CHECK panels.registered.outline PASS
+13: CHECK panels.none-inserted-by-default PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.show.file-tree PASS
+13: CHECK panels.toggle-hide.file-tree PASS
+13: CHECK panels.toggle-show.file-tree PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.show.search PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.toggle-hide.search PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.toggle-show.search PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.show.terminal PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.toggle-hide.terminal PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.toggle-show.terminal PASS
+13: CHECK panels.show.vcs PASS
+13: CHECK panels.toggle-hide.vcs PASS
+13: CHECK panels.toggle-show.vcs PASS
+13: CHECK panels.show.outline PASS
+13: CHECK panels.toggle-hide.outline PASS
+13: CHECK panels.toggle-show.outline PASS
+13: CHECK panels.five-docks PASS
+13: CHECK menus.file PASS
+13: CHECK menus.view PASS
+13: CHECK menus.edit PASS
+13: CHECK menus.help PASS
+13: CHECK settings.preferences.exists PASS
+13: CHECK settings.preferences.menu PASS
+13: CHECK settings.preferences.shortcut PASS Ctrl+,
+13: CHECK settings.preferences.unique-shortcut PASS bindings=1
+13: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/qa/modern/svn version=1.14.5 source=path git_source=path svn_source=path
+13: TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+13: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+13: SETTINGS-WARNINGS count=0
+13: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+13: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+13: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+13: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+13: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[]
+13: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+13: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+13: vedit-app: FIM settings store bound: /tmp/vedit-app-lPXrql/lane-state/settings.toml
+13: RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+13: RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+13: RENAME-ENTRY-CHECK name=action-identity ok=1
+13: RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+13: RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+13: RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+13: RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+13: RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+13: RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+13: RENAME-ENTRY-CHECKS passed=7 failed=0
+13: [app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+13: This plugin does not support propagateSizeHints()
+13: VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+13: VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+13: CHECK menus.five.registered PASS all five
+13: CHECK menus.five.order PASS menu-file,menu-edit,menu-view,menu-project,menu-help
+13: CHECK menus.preferences.in-edit-registry PASS edit-actions=5
+13: CHECK menus.preferences.only-edit PASS
+13: CHECK menus.preferences.last-in-edit PASS
+13: COMMAND-BINDINGS count=42
+13: COMMAND-BINDING Alt+Shift+F	diagnostics.format
+13: COMMAND-BINDING Alt+Shift+I	edit.multi-cursor-from-selection
+13: COMMAND-BINDING Ctrl+,	settings.preferences
+13: COMMAND-BINDING Ctrl+Alt+C	view.panel.vcs
+13: COMMAND-BINDING Ctrl+Alt+F	view.panel.file-tree
+13: COMMAND-BINDING Ctrl+Alt+H	view.split.horizontal
+13: COMMAND-BINDING Ctrl+Alt+J	view.panel.terminal
+13: COMMAND-BINDING Ctrl+Alt+M	view.layout.mixed
+13: COMMAND-BINDING Ctrl+Alt+N	file.new-layout
+13: COMMAND-BINDING Ctrl+Alt+O	view.panel.outline
+13: COMMAND-BINDING Ctrl+Alt+R	view.layout.reset
+13: COMMAND-BINDING Ctrl+Alt+S	view.panel.search
+13: COMMAND-BINDING Ctrl+Alt+Shift+F	search.focus
+13: COMMAND-BINDING Ctrl+Alt+Shift+O	file.open-folder
+13: COMMAND-BINDING Ctrl+Alt+Shift+P	file.switch-project
+13: COMMAND-BINDING Ctrl+Alt+Shift+S	file.save-all
+13: COMMAND-BINDING Ctrl+Alt+W	diagnostics.waive
+13: COMMAND-BINDING Ctrl+N	file.new
+13: COMMAND-BINDING Ctrl+O	file.open
+13: COMMAND-BINDING Ctrl+P	file.goto-file
+13: COMMAND-BINDING Ctrl+Q	file.quit
+13: COMMAND-BINDING Ctrl+S	file.save
+13: COMMAND-BINDING Ctrl+Shift+B	edit.block-selection
+13: COMMAND-BINDING Ctrl+Shift+F	diagnostics.format
+13: COMMAND-BINDING Ctrl+Shift+F2	rename.symbol
+13: COMMAND-BINDING Ctrl+Shift+S	file.save-as
+13: COMMAND-BINDING Ctrl+Shift+Tab	view.tab.previous
+13: COMMAND-BINDING Ctrl+Shift+V	view.split.vertical
+13: COMMAND-BINDING Ctrl+Shift+Z	edit.redo
+13: COMMAND-BINDING Ctrl+Tab	view.tab.next
+13: COMMAND-BINDING Ctrl+W	file.close-pane
+13: COMMAND-BINDING Ctrl+Y	edit.redo
+13: COMMAND-BINDING Ctrl+Z	edit.undo
+13: COMMAND-BINDING F1	help.user-manual
+13: COMMAND-BINDING F12	diagnostics.definition
+13: COMMAND-BINDING F2	diagnostics.rename
+13: COMMAND-BINDING F6	view.focus.next
+13: COMMAND-BINDING F7	signal.trace.driver
+13: COMMAND-BINDING F9	signal.trace.load
+13: COMMAND-BINDING Shift+F12	diagnostics.references
+13: COMMAND-BINDING Shift+F7	signal.trace.driver.chain
+13: COMMAND-BINDING Shift+F9	signal.trace.load.chain
+13: CHECK commands.no-duplicate-shortcuts PASS
+13: CHECK commands.no-desktop-global-shortcuts PASS
+13: CHECK shortcut.format.registry-equals-fallback PASS registry=Ctrl+Shift+F fallback=Ctrl+Shift+F
+13: CHECK commands.action.file.new-layout PASS
+13: CHECK commands.action.file.close-pane PASS
+13: CHECK commands.action.file.quit PASS
+13: CHECK commands.action.view.split.horizontal PASS
+13: CHECK commands.action.view.split.vertical PASS
+13: CHECK commands.action.view.focus.next PASS
+13: CHECK commands.action.view.layout.reset PASS
+13: CHECK commands.action.help.about PASS
+13: CHECK commands.action.view.panel.file-tree PASS
+13: CHECK commands.action.view.panel.outline PASS
+13: CHECK commands.file-menu-actions PASS
+13: CHECK commands.view-panel-actions-checkable PASS
+13: CHECK panels.sync.closed.file-tree PASS
+13: CHECK panels.sync.action-show.file-tree PASS
+13: CHECK panels.sync.close-clears-check.file-tree PASS
+13: CHECK panels.sync.one-click-reopen.file-tree PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.sync.closed.search PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.sync.action-show.search PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.sync.close-clears-check.search PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.sync.one-click-reopen.search PASS
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.sync.closed.terminal PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.sync.action-show.terminal PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.sync.close-clears-check.terminal PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.sync.one-click-reopen.terminal PASS
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.sync.closed.vcs PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.sync.action-show.vcs PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.sync.close-clears-check.vcs PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.sync.one-click-reopen.vcs PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panels.sync.closed.outline PASS
+13: CHECK panels.sync.action-show.outline PASS
+13: CHECK panels.sync.close-clears-check.outline PASS
+13: CHECK panels.sync.one-click-reopen.outline PASS
+13: CHECK panels.sync.reverse-precondition PASS
+13: CHECK panels.sync.reverse-control PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK split.horizontal.pane-count PASS
+13: CHECK split.horizontal.root-orientation PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK split.vertical.pane-count PASS
+13: CHECK split.vertical.root-orientation PASS
+13: CHECK panes.three PASS
+13: CHECK focus.set-second PASS
+13: CHECK focus.next-wraps PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK close.pane-count PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK reset.one-pane PASS
+13: CHECK close.last-pane.keeps-one PASS
+13: CHECK close.last-pane.active PASS
+13: CHECK close.command.exists PASS
+13: CHECK close.command.in-view PASS
+13: CHECK close.command.shortcut-ctrl-w PASS
+13: CHECK close.shortcuts.no-conflicts PASS
+13: CHECK close.shortcuts.binding-count PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK close.split.pane-count PASS
+13: CHECK close.split.editor-editable PASS
+13: [app-shell] close refused (headless): untitled has unsaved changes
+13: CHECK close.unsaved.blocked PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK close.reverse-control PASS
+13: CHECK close.unsaved-saved-close PASS
+13: CHECK close.remaining-editable PASS
+13: CHECK close.last-single-view PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK close.tab.split PASS
+13: CHECK close.pane-button.removed PASS
+13: CHECK close.tab.button PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK close.tab.single-view PASS
+13: CHECK open.command.exists PASS
+13: CHECK open.command.in-file-menu PASS
+13: CHECK open.command.shortcut-ctrl-o PASS
+13: CHECK open.fixture-a PASS
+13: CHECK open.fixture-b PASS
+13: CHECK open.missing.rejected PASS
+13: CHECK open.missing.nonzero-readable PASS
+13: CHECK open.multiple.ok PASS
+13: CHECK open.multiple.pane-count PASS
+13: CHECK open.multiple.paths PASS
+13: CHECK open.multiple.active-second PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK open.dialog.action-opens PASS
+13: CHECK path.display.title.absolute-no-root PASS VEdit — /tmp/vedit-app-lPXrql/open-a.sv[*]
+13: CHECK path.display.tab-tooltip.absolute-no-root PASS /tmp/vedit-app-lPXrql/open-a.sv
+13: CHECK open.filter.filelist PASS Verilog/SystemVerilog/filelist (*.f *.F *.v *.sv *.svh *.vh);;Verilog/SystemVerilog (*.v *.sv *.svh *.vh);;Filelists (*.f *.F);;All Files (*)
+13: CHECK open.filter.no-guessed-flist PASS Verilog/SystemVerilog/filelist (*.f *.F *.v *.sv *.svh *.vh);;Verilog/SystemVerilog (*.v *.sv *.svh *.vh);;Filelists (*.f *.F);;All Files (*)
+13: CHECK open.filter.keeps-existing-types PASS Verilog/SystemVerilog/filelist (*.f *.F *.v *.sv *.svh *.vh);;Verilog/SystemVerilog (*.v *.sv *.svh *.vh);;Filelists (*.f *.F);;All Files (*)
+13: CHECK open.signal.opens PASS
+13: CHECK open.signal.one-per-open PASS /tmp/vedit-app-lPXrql/open-a.sv,/tmp/vedit-app-lPXrql/open-b.sv
+13: CHECK open.signal.failed-open-silent PASS
+13: CHECK open.signal.direct-pane-open PASS
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: CHECK theme.catalogue PASS
+13: CHECK theme.apply PASS
+13: CHECK theme.invalid.rejected PASS
+13: CHECK theme.invalid.keeps-palette PASS
+13: CHECK shortcut.override.applied PASS
+13: CHECK session.save PASS
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: CHECK restore.pane-count PASS
+13: CHECK restore.layout-tree PASS
+13: CHECK restore.active-pane PASS
+13: CHECK restore.theme PASS
+13: CHECK restore.panel-visible PASS
+13: CHECK restore.shortcut PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panel-seam.seed-session PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK panel-seam.deferred-nothing-inserted PASS
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: CHECK panel-seam.dock-restored PASS
+13: CHECK panel-seam.terminal-content PASS
+13: CHECK panel-seam.terminal-running PASS
+13: CHECK panel-seam.search-content PASS
+13: CHECK panel-seam.no-placeholder PASS
+13: CHECK panel-seam.editor-layout-restored PASS panes=2
+13: [app-shell] invalid shortcut store /tmp/vedit-app-lPXrql/broken/shortcuts.json: illegal number
+13: [app-shell] invalid session /tmp/vedit-app-lPXrql/broken/session.json: unterminated object
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: CHECK broken.config.survives PASS
+13: CHECK broken.config.diagnostics PASS
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: CHECK stress.one-pane-initial PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK stress.pane-invariant PASS
+13: CHECK stress.non-null-active PASS
+13: CHECK save.command.registered PASS
+13: CHECK save.shortcut.ctrl-s PASS
+13: CHECK save.menu.file-item PASS
+13: CHECK save.demo.open PASS
+13: CHECK save.demo.action.disk-bytes PASS
+13: CHECK save.demo.action.path-unchanged PASS
+13: CHECK save.demo.action.no-temp-file PASS
+13: kf.sonnet.core: Sonnet: No speller backends available!
+13: This plugin does not support propagateSizeHints()
+13: CHECK editor.provider.id PASS
+13: CHECK editor.pane.ktexteditor-widget PASS
+13: CTRL-S-BINDING after-provider-install objectName=action-file.save class=QAction shortcut=Ctrl+S context=1 associated=[QMenu(menu-file) QMenu(menu-file) QMenu(menu-file) ] holders=[QMenu(menu-file) QMenu(menu-file) QMenu(menu-file) ] chain=vedit::app::ApplicationShell<
+13: CHECK save.shortcut.unique PASS bindings=1
+13: CHECK save.shortcut.authority PASS
+13: CHECK save.shortcut.runtime-duplicate-enumerated PASS bindings=2
+13: CHECK save.shortcut.runtime-unguarded-turn-keeps-duplicate PASS bindings=2
+13: This plugin does not support propagateSizeHints()
+13: CHECK save.shortcut.runtime-guard-clears PASS bindings=1
+13: CHECK save.shortcut.runtime-guard-authority PASS
+13: CHECK save.shortcut.runtime-guard-entry-point PASS removed=1 bindings=1
+13: CHECK save.shortcut.runtime-guard-timer PASS
+13: CHECK editor.pane.open PASS
+13: CHECK editor.pane.open-path PASS /tmp/vedit-app-lPXrql/pane-open.v
+13: CHECK editor.pane.save PASS
+13: CHECK save.ktexteditor.document PASS
+13: CHECK save.shortcut.window PASS
+13: CHECK save.shortcut.disk-bytes PASS
+13: CHECK save.shortcut.modified-cleared PASS
+13: CHECK save.shortcut.path-unchanged PASS
+13: CHECK save.menu.disk-bytes PASS
+13: CHECK save.menu.path-unchanged PASS
+13: CHECK save.no-temp-file PASS
+13: [app-shell] Save failed: atomic save: injected write failure
+13: [app-shell] Save failed: atomic save: injected write failure
+13: CHECK save.failure.disk-unchanged PASS
+13: CHECK save.failure.status-bar PASS
+13: CHECK save.failure.diagnostic PASS
+13: CHECK save.failure.still-modified PASS
+13: CHECK save.recovery.disk-bytes PASS
+13: CHECK save.recovery.not-modified PASS
+13: This plugin does not support propagateSizeHints()
+13: CTRL-S-BINDING after-split objectName=action-file.save class=QAction shortcut=Ctrl+S context=1 associated=[QMenu(menu-file) QMenu(menu-file) QMenu(menu-file) ] holders=[QMenu(menu-file) QMenu(menu-file) QMenu(menu-file) ] chain=vedit::app::ApplicationShell<
+13: CHECK save.shortcut.unique.multi-pane PASS bindings=1
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: CHECK fold.native.pane PASS
+13: CHECK fold.native.open PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK fold.native.view PASS
+13: CHECK fold.native.highlight-mode PASS SystemVerilog
+13: CHECK fold.native.binding PASS
+13: CHECK fold.native.no-auto-folds PASS hidden=0
+13: This plugin does not support propagateSizeHints()
+13: FOLD-NATIVE breadcrumb describe='module:m0 > function:inc' bar='m0 > inc'
+13: CHECK fold.native.breadcrumb.describe PASS module:m0 > function:inc
+13: CHECK fold.native.breadcrumb.pane-bar PASS m0 > inc
+13: CHECK fold.native.breadcrumb.no-invention PASS describe='' bar=''
+13: CHECK fold.native.second-open PASS
+13: CHECK fold.native.second-view PASS
+13: CHECK fold.native.second-cursor PASS
+13: This plugin does not support propagateSizeHints()
+13: This plugin does not support propagateSizeHints()
+13: CHECK editcore.scratch PASS
+13: CHECK editcore.ktexteditor.instance PASS
+13: CHECK editcore.document.create PASS
+13: CHECK editcore.undo.metaobject-slot PASS
+13: CHECK editcore.document.setText PASS
+13: CHECK editcore.open.fixture-written PASS
+13: CHECK editcore.open.file PASS
+13: CHECK editcore.open.records-path PASS /tmp/vedit-app-NyVFpA/open.v
+13: CHECK editcore.highlight.verilog.fixture PASS
+13: CHECK editcore.highlight.verilog.open PASS
+13: CHECK editcore.highlight.verilog.mode PASS mode='Verilog' expected='Verilog'
+13: CHECK editcore.highlight.verilog.definition PASS Verilog
+13: CHECK editcore.highlight.verilog.format-ranges PASS 30
+13: CHECK editcore.highlight.verilog.folding-regions PASS begins=2 ends=2
+13: CHECK editcore.highlight.systemverilog.fixture PASS
+13: CHECK editcore.highlight.systemverilog.open PASS
+13: CHECK editcore.highlight.systemverilog.mode PASS mode='SystemVerilog' expected='SystemVerilog'
+13: CHECK editcore.highlight.systemverilog.definition PASS SystemVerilog
+13: CHECK editcore.highlight.systemverilog.format-ranges PASS 23
+13: CHECK editcore.highlight.systemverilog.folding-regions PASS begins=1 ends=1
+13: CHECK editcore.atomic.fresh-file PASS
+13: CHECK editcore.atomic.fresh-content PASS
+13: CHECK editcore.atomic.no-temp-left PASS
+13: CHECK editcore.atomic.replace PASS
+13: CHECK editcore.atomic.replace-no-temp PASS
+13: CHECK editcore.atomic.fault.write-fails PASS
+13: CHECK editcore.atomic.fault.write-keeps-target PASS
+13: CHECK editcore.atomic.fault.write-cleans-temp PASS
+13: CHECK editcore.atomic.fault.rename-fails PASS
+13: CHECK editcore.atomic.fault.rename-keeps-target PASS
+13: CHECK editcore.atomic.fault.rename-cleans-temp PASS
+13: CHECK editcore.atomic.fault.dir-fsync-nonfatal PASS atomic save: injected directory fsync failure;directory fsync skipped by fault injection
+13: CHECK editcore.atomic.fault.dir-fsync-content PASS
+13: CHECK editcore.save.kernel PASS
+13: CHECK editcore.save.bytes PASS
+13: CHECK editcore.save.clears-modified PASS
+13: CHECK editcore.find.count PASS 3
+13: CHECK editcore.find.adjacent PASS
+13: CHECK editcore.replace.count PASS found=3 replaced=3
+13: CHECK editcore.replace.text PASS zz bbb zz ccc zz
+13: 
+13: CHECK editcore.replace.one-undo PASS
+13: CHECK editcore.replace.redo PASS
+13: CHECK editcore.goto.line PASS
+13: CHECK editcore.goto.clamp-low PASS
+13: CHECK editcore.goto.clamp-high PASS line=3
+13: CHECK editcore.goto.column-zero PASS
+13: CHECK editcore.undo.100-operations PASS 100
+13: CHECK editcore.undo.100-back-to-original PASS mismatches=0 error=
+13: CHECK editcore.redo.100-forwards PASS mismatches=0
+13: EDITCORE-UNDO sha-before=c2a908d98f5df987ade41b5fce213067efbcc21ef2240212a41e54b5e7c28ae5 sha-after=991ab4d4e3f17a75c77ed6a7000fe568ae995f0dd92fe827129ee74ae2214f98
+13: CHECK editcore.multicursor.native-api PASS
+13: CHECK editcore.multicursor.native-read-back PASS
+13: CHECK editcore.multicursor.native-insert-call PASS
+13: EDITCORE-MULTICURSOR native-cursors=3 native-inserted-x=1 text="Xaaa
+13: "
+13: CHECK editcore.multicursor.native-insert-primary PASS 1
+13: CHECK editcore.multicursor.batch-insert PASS
+13: CHECK editcore.multicursor.batch-text PASS XaXaXa
+13: 
+13: CHECK editcore.multicursor.batch-one-undo PASS
+13: CHECK editcore.multicursor.batch-redo PASS
+13: CHECK editcore.wsedit.fixture-open PASS
+13: CHECK editcore.wsedit.fixture-disk PASS
+13: CHECK editcore.wsedit.view PASS
+13: CHECK editcore.wsedit.open-visible PASS 5
+13: CHECK editcore.wsedit.applied PASS
+13: CHECK editcore.wsedit.counts PASS edits=3 files=2 editor=1 disk=1
+13: CHECK editcore.wsedit.open-text PASS module top;
+13:   wire new_name;
+13:   new_name = 1;
+13: endmodule
+13: 
+13: CHECK editcore.wsedit.open-dirty PASS
+13: CHECK editcore.wsedit.disk-text PASS // new_name
+13: 
+13: CHECK editcore.wsedit.summary PASS Rename applied: 3 edit(s) in 2 file(s) — 1 document(s) changed in the editor, 1 file(s) written on disk
+13: CHECK editcore.wsedit.one-undo PASS
+13: CHECK editcore.wsedit.one-redo PASS
+13: CHECK editcore.wsedit.out-of-range-refused PASS /tmp/vedit-app-NyVFpA/rename-open.sv: edit line 1000-1000 is outside rename-open.sv (5 line(s))
+13: CHECK editcore.wsedit.refusal-keeps-buffer PASS
+13: CHECK editcore.wsedit.refusal-keeps-file PASS // new_name
+13: 
+13: CHECK editcore.wsedit.missing-file-refused PASS cannot change /tmp/vedit-app-NyVFpA/does-not-exist.sv: No such file or directory
+13: CHECK editcore.wsedit.empty-refused PASS
+13: CHECK editcore.references.empty PASS
+13: CHECK editcore.references.count PASS 2
+13: CHECK editcore.references.ordered PASS
+13: CHECK editcore.references.open-snippet PASS wire new_name;
+13: CHECK editcore.references.location-text PASS /tmp/vedit-app-NyVFpA/rename-open.sv:2:8
+13: CHECK editcore.references.disk-snippet PASS // new_name
+13: CHECK editcore.gates.document PASS
+13: CHECK editcore.gates.view PASS
+13: CHECK editcore.gates.channel PASS
+13: CHECK editcore.gates.rename-disabled PASS verible does not advertise renameProvider for this session
+13: CHECK editcore.gates.rename-real-reason PASS verible does not advertise renameProvider for this session
+13: CHECK editcore.gates.rename-action-greyed PASS
+13: ACTION-REFUSED action=rename enabled=0 known=1 source=backend reason='verible does not advertise renameProvider for this session'
+13: CHECK editcore.gates.rename-refused PASS verible does not advertise renameProvider for this session
+13: CHECK editcore.gates.rename-enabled PASS
+13: CHECK editcore.gates.rename-action-enabled PASS
+13: CHECK editcore.provider.id PASS ktexteditor
+13: CHECK editcore.provider.creates-view PASS
+13: CHECK editcore.provider.fixture PASS
+13: CHECK editcore.provider.open PASS
+13: CHECK editcore.provider.open-records-path PASS /tmp/vedit-app-eUzSmh/provider.v
+13: CHECK editcore.provider.document PASS
+13: CHECK editcore.provider.save PASS
+13: CHECK editcore.provider.save-bytes PASS
+13: CHECK editcore.boundary.zero-calls PASS before=0 after=0
+13: CHECK editcore.boundary.counter-live PASS before=0 after=1
+13: EDIT-CORE-SELFTEST ok=1 checks=99 failures=0
+13: CHECK root.restored-before-install PASS /tmp/vedit-app-lPXrql/project-a
+13: CHECK root.explicit-wins PASS /tmp/vedit-app-lPXrql/project-b
+13: This plugin does not support propagateSizeHints()
+13: CHECK path.display.under-root.open PASS
+13: This plugin does not support propagateSizeHints()
+13: CHECK path.display.window-title.relative PASS VEdit — rtl/foo.sv[*]
+13: CHECK path.display.tab-tooltip.relative PASS rtl/foo.sv
+13: CHECK path.display.open-key-still-absolute PASS /tmp/vedit-app-lPXrql/project-a/rtl/foo.sv
+13: This plugin does not support propagateSizeHints()
+13: CHECK path.display.outside-root.open PASS
+13: CHECK path.display.window-title.outside-absolute PASS VEdit — /tmp/vedit-app-lPXrql/outside/other.sv[*]
+13: CHECK path.display.tab-tooltip.outside-absolute PASS /tmp/vedit-app-lPXrql/outside/other.sv
+13: CHECK root.switch-broadcast PASS /tmp/vedit-app-lPXrql/project-b
+13: CHECK root.switch-value PASS /tmp/vedit-app-lPXrql/project-b
+13: CHECK root.switch-label PASS project-b
+13: CHECK root.switch-idempotent PASS events=1
+13: CHECK root.open-folder-command PASS
+13: CHECK root.open-folder-menu PASS
+13: CHECK root.open-folder-switches PASS /tmp/vedit-app-lPXrql/project-a
+13: CHECK root.open-folder-broadcast PASS events=2
+13: CHECK root.open-folder-cancel PASS events=2
+13: CHECK root.switch.persisted PASS
+13: CHECK root.switch.persisted-value PASS
+13: APP-SHELL-SELFTEST ok=1 checks=323 failures=0 state=/tmp/vedit-app-lPXrql/state
+ 1/11 Test  #13: vedit-app-shell-selftest .................   Passed    3.06 sec
+test 14
+      Start  14: vedit-signal-trace-selftest
+
+14: Test command: /vedit-build/target/qt6-build/src/app/vedit-signal-trace-selftest "/vedit-build/tests/fixtures/signal_trace" "/vedit-build/build/slang/out/slang"
+14: Working Directory: /vedit-build/target/qt6-build/src/app
+14: Environment variables: 
+14:  QT_QPA_PLATFORM=offscreen
+14:  VEDIT_NO_ENV_AUTOCAPTURE=1
+14: Test timeout computed to be: 40
+14: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/qa/modern/svn version=1.14.5 source=path git_source=path svn_source=path
+14: TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+14: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+14: SETTINGS-WARNINGS count=0
+14: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+14: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+14: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+14: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+14: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[]
+14: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+14: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-ZPtWoM' files=0
+14: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-ZPtWoM' source=project pinned=1 include-dirs=0 defines=0 env=''
+14: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+14: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+14: vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-MwovGX/settings.toml
+14: RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+14: RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+14: RENAME-ENTRY-CHECK name=action-identity ok=1
+14: RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+14: RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+14: RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+14: RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+14: RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+14: RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+14: RENAME-ENTRY-CHECKS passed=7 failed=0
+14: [app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+14: kf.sonnet.core: Sonnet: No speller backends available!
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: search: jump opened '/tmp/vedit-signal-trace-selftest-ZPtWoM/leaf.sv' line=1 column=57 (cursor=1:57)
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support raise()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support raise()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support raise()
+14: VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+14: VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+14: PASS open editor
+14: PASS trace actions and project model
+14: PASS Project menu owns the four live trace actions
+14: PASS folder alone disables trace
+14: PASS real filelist import
+14: PASS import enables trace
+14: PASS Preferences loaded
+14: PASS all four trace defaults are unique and conflict-free
+14: PASS editor menu leaves definition and references and adds trace
+14: PASS editor menu displays all four trace shortcuts
+14: PASS F7 single driver opens across files
+14: observed action to jump ms=98
+14: PASS driver jumps to child port declaration
+14: PASS F9 duplicate instances open direct chooser
+14: PASS chooser distinguishes both paths
+14: PASS direct chooser stays one hop
+14: PASS direct chooser reopens
+14: PASS direct column size survives reopening
+14: PASS open top for the direct load chooser
+14: PASS two direct loads open a chooser
+14: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+14: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+14: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+14: RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+14: search: jump opened '/tmp/vedit-signal-trace-selftest-ZPtWoM/top.sv' line=7 column=17 (cursor=7:17)
+14: search: jump opened '/tmp/vedit-signal-trace-selftest-ZPtWoM/top.sv' line=8 column=17 (cursor=8:17)
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support raise()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support raise()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support raise()
+14: search: jump opened '/tmp/vedit-signal-trace-selftest-ZPtWoM/leaf.sv' line=1 column=57 (cursor=1:57)
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support raise()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support raise()
+14: PASS same-project file and focus change keep the chooser
+14: PASS first mouse double-click jumps across files
+14: PASS first jump keeps the original chooser visible
+14: PASS second mouse double-click jumps from the same chooser
+14: PASS same-project model refresh keeps the chooser
+14: PASS the next trace dismisses the old chooser at request time
+14: PASS the next trace opens a new chooser
+14: PASS Close dismisses and destroys the chooser
+14: PASS return to leaf for the load chain
+14: PASS Shift+F9 load chain across module boundary
+14: PASS load chain follows the actual signal and port sequence
+14: PASS load chain branches at the same signal
+14: PASS chain header drag enables horizontal scrolling
+14: PASS open top again
+14: PASS Shift+F7 driver chain opens
+14: PASS driver upstream walk preserves direction and both branches
+14: PASS chain column size survives reopening in the opposite direction
+14: PASS keyboard activates a tree endpoint
+14: PASS one keyboard activation delivers one jump
+14: PASS return to top
+14: PASS cycle result opens
+14: PASS cycle terminates visibly
+14: PASS inout driver tree opens
+14: PASS inout child-to-parent driver and terminal assign are explicit
+14: PASS editing the source buffer keeps the trace window in place
+14: PASS saving the source keeps the trace window in place
+14: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-ZPtWoM' files=3
+14: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-ZPtWoM' source=project pinned=1 include-dirs=0 defines=0 env=''
+14: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=12
+14: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+14: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+14: RENAME-GATE enabled=1 reason='-' documents=1 project-files=3
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support raise()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support raise()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: PASS inout load tree opens
+14: PASS inout parent-to-child load is explicit
+14: PASS external source edit keeps the trace window in place
+14: PASS non-signal cursor has explicit empty feedback
+14: PASS open cap fixture
+14: PASS capped load tree opens
+14: PASS depth cap is visible and omits deep endpoints
+14: PASS removing a filelist keeps the trace window in place
+14: PASS reimporting the filelist keeps the trace window in place
+14: PASS clearing the slang tool keeps the trace window in place
+14: PASS restoring the slang tool keeps the trace window in place
+14: PASS Preferences exposes the trace rebind controls
+14: PASS rebind immediately updates the live QAction
+14: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=15
+14: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+14: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support raise()
+14: This plugin does not support propagateSizeHints()
+14: PASS trace rebind persisted
+14: PASS load chain is ready after Preferences refresh
+14: PASS rebind removes the old key
+14: PASS new shortcut triggers the same chain in the live editor
+14: PROJECT-ROOT-CHANGED root='/tmp/vedit-signal-trace-selftest-dwEhiU' files=0 (waiting for the new file set)
+14: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-dwEhiU' source=cleared include-dirs=0 defines=0 env=''
+14: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-dwEhiU' files=0
+14: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-dwEhiU' source=project pinned=1 include-dirs=0 defines=0 env=''
+14: PASS switching projects dismisses the displayed chooser
+14: PROJECT-ROOT-CHANGED root='/tmp/vedit-signal-trace-selftest-ZPtWoM' files=0 (waiting for the new file set)
+14: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-ZPtWoM' source=cleared include-dirs=0 defines=0 env=''
+14: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+14: SETTINGS-WARNINGS count=0
+14: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=28
+14: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+14: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+14: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=slang program=/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server'
+14: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[]
+14: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+14: PASS original project is ready for a fresh trace
+14: PASS cold trace is pending at the project switch
+14: PROJECT-ROOT-CHANGED root='/tmp/vedit-signal-trace-selftest-dwEhiU' files=0 (waiting for the new file set)
+14: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-dwEhiU' source=cleared include-dirs=0 defines=0 env=''
+14: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-dwEhiU' files=0
+14: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-dwEhiU' source=project pinned=1 include-dirs=0 defines=0 env=''
+14: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=32
+14: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+14: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+14: RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+14: PASS a pending trace cannot reopen a chooser in another project
+14: failures=0
+ 2/11 Test  #14: vedit-signal-trace-selftest ..............   Passed    2.05 sec
+test 15
+      Start  15: vedit-signal-trace-oversize-selftest
+
+15: Test command: /vedit-build/target/qt6-build/src/app/vedit-signal-trace-selftest "/vedit-build/tests/fixtures/signal_trace" "/vedit-build/build/slang/out/slang" "--oversize"
+15: Working Directory: /vedit-build/target/qt6-build/src/app
+15: Environment variables: 
+15:  QT_QPA_PLATFORM=offscreen
+15:  VEDIT_NO_ENV_AUTOCAPTURE=1
+15: Test timeout computed to be: 40
+15: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/qa/modern/svn version=1.14.5 source=path git_source=path svn_source=path
+15: TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+15: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+15: SETTINGS-WARNINGS count=0
+15: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+15: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+15: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+15: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+15: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[]
+15: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+15: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-AuCDOd' files=0
+15: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-AuCDOd' source=project pinned=1 include-dirs=0 defines=0 env=''
+15: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+15: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+15: vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-LjLTgY/settings.toml
+15: RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+15: RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+15: RENAME-ENTRY-CHECK name=action-identity ok=1
+15: RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+15: RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+15: RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+15: RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+15: RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+15: RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+15: RENAME-ENTRY-CHECKS passed=7 failed=0
+15: [app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+15: kf.sonnet.core: Sonnet: No speller backends available!
+15: This plugin does not support propagateSizeHints()
+15: VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+15: VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+15: PASS open editor
+15: PASS trace actions and project model
+15: PASS Project menu owns the four live trace actions
+15: PASS folder alone disables trace
+15: PASS real filelist import
+15: PASS import enables trace
+15: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+15: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+15: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+15: RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+15: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-AuCDOd' files=4
+15: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-AuCDOd' source=project pinned=1 include-dirs=0 defines=0 env=''
+15: DIAG-ROWS count=7 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=7
+15: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-AuCDOd/top.sv' line=2 column=8 severity=2 code='undriven-net' option='' source='slang' origin=0
+15: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-AuCDOd/top.sv' line=2 column=15 severity=2 code='undriven-net' option='' source='slang' origin=0
+15: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-AuCDOd/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+15: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-AuCDOd/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+15: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-AuCDOd/top.sv' line=4 column=3 severity=1 code='' option='' source='slang' origin=0
+15: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-AuCDOd/top.sv' line=5 column=3 severity=1 code='' option='' source='slang' origin=0
+15: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-AuCDOd/top.sv' line=12 column=3 severity=1 code='' option='' source='slang' origin=0
+15: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+15: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+15: RENAME-GATE enabled=1 reason='-' documents=1 project-files=4
+15: This plugin does not support propagateSizeHints()
+15: DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=9
+15: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+15: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+15: DIAG-ROWS-DELTA files=1 merged=7 revision=9
+15: search: jump opened '/tmp/vedit-signal-trace-selftest-AuCDOd/leaf.sv' line=1 column=57 (cursor=1:57)
+15: search: jump opened '/tmp/vedit-signal-trace-selftest-AuCDOd/top.sv' line=6 column=19 (cursor=6:19)
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support raise()
+15: This plugin does not support propagateSizeHints()
+15: oversize cold action elapsed_ms=1955 event_ticks=188 max_gap_ms=19
+15: PASS oversize driver jumps to leaf.sv:1:57
+15: PASS oversize load jumps to top.sv:6:19
+15: oversize warm action elapsed_ms=0
+15: PASS measure the real trace AST
+15: oversize trace ast_bytes=138188283
+15: PASS compiled trace AST exceeds 96 MiB
+15: PASS driver and load reuse one elaboration
+15: PASS cached trace can show its result before invalidation
+15: PASS source edit keeps the large trace window in place
+15: PASS new request dismisses the shown large trace
+15: PASS source edit forces a fresh, controlled pending trace
+15: PASS second edit cancels the active generation
+15: PASS canceled compiler exits without reopening the old result
+15: DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=11
+15: DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=12
+15: DIAG-ROWS-DELTA files=2 merged=3 revision=12
+15: search: jump opened '/tmp/vedit-signal-trace-selftest-AuCDOd/leaf.sv' line=1 column=57 (cursor=1:57)
+15: PASS replacement trace returns the driver
+15: oversize replacement elapsed_ms=1555
+15: PASS stale compiler exited before replacement started
+15: oversize window destruction elapsed_ms=10
+ 3/11 Test  #15: vedit-signal-trace-oversize-selftest .....   Passed    3.98 sec
+test 16
+      Start  16: vedit-signal-trace-deep-selftest
+
+16: Test command: /vedit-build/target/qt6-build/src/app/vedit-signal-trace-selftest "/vedit-build/tests/fixtures/signal_trace" "/vedit-build/build/slang/out/slang" "--deep"
+16: Working Directory: /vedit-build/target/qt6-build/src/app
+16: Environment variables: 
+16:  QT_QPA_PLATFORM=offscreen
+16:  VEDIT_NO_ENV_AUTOCAPTURE=1
+16: Test timeout computed to be: 40
+16: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/qa/modern/svn version=1.14.5 source=path git_source=path svn_source=path
+16: TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+16: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+16: SETTINGS-WARNINGS count=0
+16: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+16: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+16: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+16: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+16: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[]
+16: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+16: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-svkecz' files=0
+16: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-svkecz' source=project pinned=1 include-dirs=0 defines=0 env=''
+16: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+16: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+16: vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-lMpgXi/settings.toml
+16: RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+16: RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+16: RENAME-ENTRY-CHECK name=action-identity ok=1
+16: RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+16: RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+16: RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+16: RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+16: RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+16: RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+16: RENAME-ENTRY-CHECKS passed=7 failed=0
+16: [app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+16: kf.sonnet.core: Sonnet: No speller backends available!
+16: This plugin does not support propagateSizeHints()
+16: VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+16: VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+16: PASS open editor
+16: PASS trace actions and project model
+16: PASS Project menu owns the four live trace actions
+16: PASS folder alone disables trace
+16: PASS real filelist import
+16: PASS import enables trace
+16: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+16: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+16: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+16: RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+16: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-svkecz' files=4
+16: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-svkecz' source=project pinned=1 include-dirs=0 defines=0 env=''
+16: DIAG-ROWS count=7 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=7
+16: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-svkecz/top.sv' line=2 column=8 severity=2 code='undriven-net' option='' source='slang' origin=0
+16: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-svkecz/top.sv' line=2 column=15 severity=2 code='undriven-net' option='' source='slang' origin=0
+16: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-svkecz/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+16: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-svkecz/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+16: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-svkecz/top.sv' line=4 column=3 severity=1 code='' option='' source='slang' origin=0
+16: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-svkecz/top.sv' line=5 column=3 severity=1 code='' option='' source='slang' origin=0
+16: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-svkecz/top.sv' line=12 column=3 severity=1 code='' option='' source='slang' origin=0
+16: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+16: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+16: RENAME-GATE enabled=1 reason='-' documents=1 project-files=4
+16: This plugin does not support propagateSizeHints()
+16: DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=9
+16: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+16: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+16: DIAG-ROWS-DELTA files=1 merged=7 revision=9
+16: search: jump opened '/tmp/vedit-signal-trace-selftest-svkecz/leaf.sv' line=1 column=57 (cursor=1:57)
+16: This plugin does not support propagateSizeHints()
+16: search: jump opened '/tmp/vedit-signal-trace-selftest-svkecz/top.sv' line=6 column=19 (cursor=6:19)
+16: This plugin does not support propagateSizeHints()
+16: This plugin does not support raise()
+16: oversize cold action elapsed_ms=2095 event_ticks=182 max_gap_ms=150
+16: PASS oversize driver jumps to leaf.sv:1:57
+16: PASS oversize load jumps to top.sv:6:19
+16: oversize warm action elapsed_ms=0
+16: PASS measure the real trace AST
+16: oversize trace ast_bytes=138498951
+16: PASS compiled trace AST exceeds 96 MiB
+16: PASS driver and load reuse one elaboration
+16: PASS cached trace can show its result before invalidation
+16: DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=11
+16: PASS source edit keeps the large trace window in place
+16: PASS new request dismisses the shown large trace
+16: PASS source edit forces a fresh, controlled pending trace
+16: PASS second edit cancels the active generation
+16: PASS canceled compiler exits without reopening the old result
+16: DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=12
+16: DIAG-ROWS-DELTA files=2 merged=3 revision=12
+16: search: jump opened '/tmp/vedit-signal-trace-selftest-svkecz/leaf.sv' line=1 column=57 (cursor=1:57)
+16: PASS replacement trace returns the driver
+16: oversize replacement elapsed_ms=1839
+16: PASS stale compiler exited before replacement started
+16: oversize window destruction elapsed_ms=27
+ 4/11 Test  #16: vedit-signal-trace-deep-selftest .........   Passed    4.52 sec
+test 17
+      Start  17: vedit-signal-trace-many-files-selftest
+
+17: Test command: /vedit-build/target/qt6-build/src/app/vedit-signal-trace-selftest "/vedit-build/tests/fixtures/signal_trace" "/vedit-build/build/slang/out/slang" "--many-files"
+17: Working Directory: /vedit-build/target/qt6-build/src/app
+17: Environment variables: 
+17:  QT_QPA_PLATFORM=offscreen
+17:  VEDIT_NO_ENV_AUTOCAPTURE=1
+17: Test timeout computed to be: 40
+17: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/qa/modern/svn version=1.14.5 source=path git_source=path svn_source=path
+17: TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+17: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+17: SETTINGS-WARNINGS count=0
+17: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+17: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+17: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+17: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+17: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[]
+17: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+17: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-vOkvSO' files=0
+17: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-vOkvSO' source=project pinned=1 include-dirs=0 defines=0 env=''
+17: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+17: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+17: vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-tMVvRq/settings.toml
+17: RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+17: RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+17: RENAME-ENTRY-CHECK name=action-identity ok=1
+17: RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+17: RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+17: RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+17: RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+17: RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+17: RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+17: RENAME-ENTRY-CHECKS passed=7 failed=0
+17: [app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+17: kf.sonnet.core: Sonnet: No speller backends available!
+17: This plugin does not support propagateSizeHints()
+17: VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+17: VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+17: PASS open editor
+17: PASS trace actions and project model
+17: PASS Project menu owns the four live trace actions
+17: PASS folder alone disables trace
+17: PASS real filelist import
+17: expecting 2104 source files
+17: PASS expand all source files
+17: PASS large filelist enables Trace Driver
+17: PASS large filelist enables Trace Load
+17: PASS import enables trace
+17: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+17: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+17: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+17: RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+17: DIAG-ROWS-DELTA files=1 merged=7 revision=6
+17: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-vOkvSO' files=2104
+17: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-vOkvSO' source=project pinned=1 include-dirs=0 defines=0 env=''
+17: RENAME-GATE enabled=1 reason='-' documents=1 project-files=2104
+17: This plugin does not support propagateSizeHints()
+17: DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=9
+17: DIAG-ROWS-DELTA files=1 merged=7 revision=9
+17: search: jump opened '/tmp/vedit-signal-trace-selftest-vOkvSO/leaf.sv' line=1 column=57 (cursor=1:57)
+17: search: jump opened '/tmp/vedit-signal-trace-selftest-vOkvSO/top.sv' line=6 column=19 (cursor=6:19)
+17: This plugin does not support propagateSizeHints()
+17: This plugin does not support raise()
+17: This plugin does not support propagateSizeHints()
+17: oversize cold action elapsed_ms=1895 event_ticks=172 max_gap_ms=44
+17: PASS oversize driver jumps to leaf.sv:1:57
+17: PASS oversize load jumps to top.sv:6:19
+17: oversize warm action elapsed_ms=0
+17: PASS measure the real trace AST
+17: oversize trace ast_bytes=138402483
+17: PASS compiled trace AST exceeds 96 MiB
+17: PASS driver and load reuse one elaboration
+17: PASS cached trace can show its result before invalidation
+17: PASS source edit keeps the large trace window in place
+17: PASS new request dismisses the shown large trace
+17: PASS source edit forces a fresh, controlled pending trace
+17: PASS second edit cancels the active generation
+17: PASS canceled compiler exits without reopening the old result
+17: DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=11
+17: DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=12
+17: DIAG-ROWS-DELTA files=2 merged=3 revision=12
+17: search: jump opened '/tmp/vedit-signal-trace-selftest-vOkvSO/leaf.sv' line=1 column=57 (cursor=1:57)
+17: PASS replacement trace returns the driver
+17: oversize replacement elapsed_ms=1808
+17: PASS stale compiler exited before replacement started
+17: oversize window destruction elapsed_ms=28
+ 5/11 Test  #17: vedit-signal-trace-many-files-selftest ...   Passed    4.49 sec
+test 18
+      Start  18: vedit-signal-trace-uncached-selftest
+
+18: Test command: /vedit-build/target/qt6-build/src/app/vedit-signal-trace-selftest "/vedit-build/tests/fixtures/signal_trace" "/vedit-build/build/slang/out/slang" "--uncached"
+18: Working Directory: /vedit-build/target/qt6-build/src/app
+18: Environment variables: 
+18:  QT_QPA_PLATFORM=offscreen
+18:  VEDIT_NO_ENV_AUTOCAPTURE=1
+18: Test timeout computed to be: 40
+18: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/qa/modern/svn version=1.14.5 source=path git_source=path svn_source=path
+18: TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+18: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+18: SETTINGS-WARNINGS count=0
+18: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+18: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+18: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+18: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/slang-server-cache/extract/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+18: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:local verible-lint:local missing=[]
+18: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+18: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-SfTZia' files=0
+18: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-SfTZia' source=project pinned=1 include-dirs=0 defines=0 env=''
+18: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+18: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+18: vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-sdaqEa/settings.toml
+18: RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+18: RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+18: RENAME-ENTRY-CHECK name=action-identity ok=1
+18: RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+18: RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+18: RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+18: RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+18: RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+18: RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+18: RENAME-ENTRY-CHECKS passed=7 failed=0
+18: [app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+18: kf.sonnet.core: Sonnet: No speller backends available!
+18: This plugin does not support propagateSizeHints()
+18: VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+18: VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+18: PASS open editor
+18: PASS trace actions and project model
+18: PASS Project menu owns the four live trace actions
+18: PASS folder alone disables trace
+18: PASS real filelist import
+18: expecting 4104 source files
+18: PASS expand all source files
+18: PASS large filelist enables Trace Driver
+18: PASS large filelist enables Trace Load
+18: PASS import enables trace
+18: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+18: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+18: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+18: RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+18: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-SfTZia' files=4104
+18: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-SfTZia' source=project pinned=1 include-dirs=0 defines=0 env=''
+18: DIAG-ROWS count=7 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=7
+18: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-SfTZia/top.sv' line=2 column=8 severity=2 code='undriven-net' option='' source='slang' origin=0
+18: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-SfTZia/top.sv' line=2 column=15 severity=2 code='undriven-net' option='' source='slang' origin=0
+18: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-SfTZia/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+18: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-SfTZia/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+18: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-SfTZia/top.sv' line=4 column=3 severity=1 code='' option='' source='slang' origin=0
+18: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-SfTZia/top.sv' line=5 column=3 severity=1 code='' option='' source='slang' origin=0
+18: DIAG-ROW file='/tmp/vedit-signal-trace-selftest-SfTZia/top.sv' line=12 column=3 severity=1 code='' option='' source='slang' origin=0
+18: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+18: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+18: RENAME-GATE enabled=1 reason='-' documents=1 project-files=4104
+18: This plugin does not support propagateSizeHints()
+18: DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=9
+18: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+18: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+18: DIAG-ROWS-DELTA files=1 merged=7 revision=9
+18: search: jump opened '/tmp/vedit-signal-trace-selftest-SfTZia/leaf.sv' line=1 column=57 (cursor=1:57)
+18: This plugin does not support propagateSizeHints()
+18: PASS uncached first request reaches leaf.sv:1:57
+18: PASS edit an unwatched source
+18: DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=11
+18: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+18: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+18: DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=12
+18: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+18: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+18: DIAG-ROWS-DELTA files=2 merged=3 revision=12
+18: search: jump opened '/tmp/vedit-signal-trace-selftest-SfTZia/leaf.sv' line=2 column=57 (cursor=2:57)
+18: search: jump opened '/tmp/vedit-signal-trace-selftest-SfTZia/leaf.sv' line=3 column=57 (cursor=3:57)
+18: PASS uncached second request reaches leaf.sv:2:57
+18: PASS hold a fresh AST before the request finishes
+18: PASS edit an unwatched source while the result is pending
+18: PASS release the result after the external edit
+18: PASS discard the stale result before jumping
+18: uncached pending status: Signal tracing failed. Project inputs changed during analysis. Run the trace again.
+18: PASS uncached retry reaches leaf.sv:3:57
+18: PASS four requests elaborate four times
+ 6/11 Test  #18: vedit-signal-trace-uncached-selftest .....   Passed    7.66 sec
+test 23
+      Start  23: vedit-app-i18n-selftest
+
+23: Test command: /vedit-build/target/qt6-build/src/app/vedit-app-i18n-selftest
+23: Working Directory: /vedit-build/target/qt6-build/src/app
+23: Test timeout computed to be: 60
+23: ok   i18n.candidates.count
+23: ok   i18n.candidates.packaged-first
+23: ok   i18n.fixture.bin-translations
+23: ok   i18n.packaged-found
+23: ok   i18n.fixture.translations
+23: ok   i18n.buildtree-found
+23: ok   i18n.fixture.prefix
+23: ok   i18n.prefix-found
+23: ok   restart.fixture.apprun
+23: ok   restart.appdir.program
+23: ok   restart.appdir.arguments
+23: ok   restart.plain.program
+23: ok   restart.plain.arguments
+23: ok   restart.appimage.program
+23: ok   restart.appimage.arguments
+23: ok   restart.packaged-targets
+23: ok   restart.remount.fixture
+23: ok   restart.remount.restores-host-path-and-overrides
+23: ok   restart.remount.preserves-empty-path
+23: ok   restart.remount.preserves-unset-path
+23: ok   restart.fixture.chmod
+23: ok   restart.nonexec.falls-back
+23: 0 failure(s)
+ 7/11 Test  #23: vedit-app-i18n-selftest ..................   Passed    0.03 sec
+test 28
+      Start  28: vedit-svn-workbench-selftest
+
+28: Test command: /vedit-build/target/qt6-build/src/app/vedit-svn-workbench-selftest
+28: Working Directory: /vedit-build/target/qt6-build/src/app
+28: Environment variables: 
+28:  QT_QPA_PLATFORM=offscreen
+28: Test timeout computed to be: 60
+28: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/tmp/vedit-svn-workbench-selftest-OlMLGt/svn-delay-bin/svn version=1.14.5 source=path git_source=path svn_source=path
+28: kf.sonnet.core: Sonnet: No speller backends available!
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: CHECK svn.ui.fixture PASS
+28: CHECK svn.ui.delay-proxy PASS
+28: CHECK svn.ui.ready PASS
+28: CHECK svn.ui.project-history-sibling PASS
+28: CHECK svn.ui.history-deferred PASS
+28: CHECK svn.ui.assign-changelist PASS
+28: CHECK svn.ui.open-file PASS
+28: CHECK svn.ui.editor-gutter PASS
+28: CHECK svn.ui.patch-changelist PASS
+28: CHECK svn.ui.commit-selected PASS
+28: CHECK svn.ui.gutter-clears-on-commit PASS
+28: CHECK svn.ui.previous-message-picker PASS
+28: CHECK svn.ui.history-automatically-follows-open-file PASS
+28: CHECK svn.ui.text-search PASS
+28: CHECK svn.ui.revision-search PASS
+28: CHECK svn.ui.file-log PASS
+28: CHECK svn.ui.revision-to-base PASS
+28: CHECK svn.ui.history-no-manual-svn-target PASS
+28: CHECK svn.ui.saved-repositories-independent PASS
+28: CHECK svn.ui.add-saved-repository PASS
+28: CHECK svn.ui.persist-saved-repository PASS
+28: CHECK svn.ui.remote-detail PASS
+28: CHECK svn.ui.open-remote-revision PASS
+28: CHECK svn.ui.remote-shared-comparison PASS
+28: CHECK svn.ui.remove-saved-repository PASS
+28: CHECK svn.ui.remote-fixture PASS
+28: CHECK svn.ui.remote-refresh PASS
+28: CHECK svn.ui.incoming-shared-comparison PASS
+28: CHECK svn.ui.file-menu-checkout PASS
+28: CHECK svn.ui.unselected-edit-on-disk PASS
+28: CHECK svn.ui.editor-file-menu PASS
+28: CHECK svn.ui.editor-copy-discovered PASS
+28: CHECK svn.ui.editor-different-copy-selected PASS
+28: CHECK svn.ui.editor-fixture PASS
+28: CHECK svn.ui.editor-file-tabs PASS
+28: CHECK svn.ui.editor-unsaved-buffer PASS
+28: CHECK svn.ui.editor-base PASS
+28: CHECK svn.ui.editor-history PASS
+28: CHECK svn.ui.editor-history-controls PASS
+28: CHECK svn.ui.history-layout-controls PASS
+28: SVN-HISTORY width=663 button=208 contents=206 text=194 Compare With Previous Revision
+28: SVN-HISTORY width=663 button=187 contents=185 text=172 Compare With Working Copy
+28: CHECK svn.ui.history-compare-previous-fits PASS
+28: CHECK svn.ui.history-compare-working-fits PASS
+28: SVN-HISTORY width=496 button=208 contents=206 text=194 Compare With Previous Revision
+28: SVN-HISTORY width=496 button=187 contents=185 text=172 Compare With Working Copy
+28: CHECK svn.ui.history-compare-previous-fits PASS
+28: CHECK svn.ui.history-compare-working-fits PASS
+28: CHECK svn.ui.editor-compare-working-enabled PASS
+28: CHECK svn.ui.editor-revision-to-buffer PASS
+28: CHECK svn.ui.editor-restores-file-history PASS
+28: CHECK svn.ui.editor-revision-change PASS
+28: CHECK svn.ui.editor-empty-fixture PASS
+28: CHECK svn.ui.editor-revision-to-empty-buffer PASS
+28: CHECK svn.ui.editor-non-svn-actions PASS
+28: CHECK svn.ui.editor-reject-stale-base PASS
+28: CHECK svn.ui.delay-file-log-new-editor PASS
+28: CHECK svn.ui.delay-file-log-keeps-only-latest-request PASS
+28: CHECK svn.ui.editor-switch-follow PASS
+28: CHECK svn.ui.editor-untitled-clears-history PASS
+28: CHECK svn.ui.editor-close-untitled-follows-file PASS
+28: CHECK svn.ui.editor-untracked-empty-history PASS
+28: CHECK svn.ui.editor-reopening-history-follows-file PASS
+28: CHECK svn.ui.standalone-editor-file-history PASS
+28: CHECK svn.ui.editor-buffer-preserved PASS
+28: CHECK svn.ui.project-history-fixture PASS
+28: CHECK svn.ui.working-snapshot-rows PASS
+28: CHECK svn.ui.working-open-folder-scope PASS
+28: CHECK svn.ui.working-open-folder-refresh PASS
+28: CHECK svn.ui.working-switch-within-copy PASS
+28: CHECK svn.ui.working-switch-back PASS
+28: CHECK svn.ui.working-single-click-selects PASS
+28: CHECK svn.ui.working-tree-history-targets-openable-file PASS
+28: CHECK svn.ui.working-base-double-click PASS
+28: CHECK svn.ui.working-added-double-click PASS
+28: CHECK svn.ui.working-deleted-double-click PASS
+28: CHECK svn.ui.working-unversioned-double-click PASS
+28: CHECK svn.ui.delay-working-new-selection PASS
+28: CHECK svn.ui.delay-working-away-back PASS
+28: CHECK svn.ui.delay-explicit-hidden-dock PASS
+28: CHECK svn.ui.delay-explicit-hidden-dock-compares PASS
+28: CHECK svn.ui.project-history-commit PASS
+28: CHECK svn.ui.project-history-scope PASS
+28: CHECK svn.ui.project-history-revision-selection PASS
+28: CHECK svn.ui.project-history-modified PASS
+28: CHECK svn.ui.project-history-added PASS
+28: CHECK svn.ui.project-history-deleted PASS
+28: CHECK svn.ui.project-history-copied PASS
+28: CHECK svn.ui.project-current-clean-disk PASS
+28: CHECK svn.ui.project-current-dirty-fixture PASS
+28: CHECK svn.ui.project-current-dirty-disk PASS
+28: CHECK svn.ui.project-current-buffer-fixture PASS
+28: CHECK svn.ui.project-current-other-active-editor PASS
+28: CHECK This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support propagateSizeHints()
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: This plugin does not support raise()
+28: This plugin does not support grabbing the keyboard
+28: svn.ui.project-current-nonactive-buffer PASS
+28: CHECK svn.ui.project-current-nontext-disk-fixture PASS
+28: CHECK svn.ui.project-current-buffer-before-disk-validation PASS
+28: CHECK svn.ui.project-current-preserves-save-conflict PASS
+28: CHECK svn.ui.project-current-missing-disk-with-buffer-fixture PASS
+28: CHECK svn.ui.project-current-buffer-when-disk-missing PASS
+28: CHECK svn.ui.project-current-restore-disk-fixture PASS
+28: CHECK svn.ui.project-current-added PASS
+28: CHECK svn.ui.project-current-deleted-fixture PASS
+28: CHECK svn.ui.project-current-deleted PASS
+28: CHECK svn.ui.project-current-missing-fixture PASS
+28: CHECK svn.ui.project-current-missing-working-file PASS
+28: CHECK svn.ui.delay-project-snapshot-new-revision PASS
+28: CHECK svn.ui.delay-project-detail-new-revision PASS
+28: CHECK svn.ui.delay-project-current-new-revision PASS
+28: CHECK svn.ui.file-history-deleted-path-is-untracked PASS
+28: CHECK svn.ui.file-history-untracked-has-no-prior-revisions PASS
+28: CHECK svn.ui.delay-file-history-log PASS
+28: CHECK svn.ui.delay-file-snapshot-away PASS
+28: CHECK svn.ui.delay-project-log-away PASS
+28: CHECK svn.ui.delay-project-log-working-copy-switch PASS
+28: CHECK svn.ui.project-current-subdirectory-checkout-fixture PASS
+28: CHECK svn.ui.project-current-subdirectory-checkout-scope PASS
+28: CHECK svn.ui.project-current-subdirectory-checkout PASS
+28: CHECK svn.ui.project-current-missing-checkout-fixture PASS
+28: CHECK svn.ui.project-current-missing-checkout PASS
+28: CHECK svn.ui.compare-menu-fixture PASS
+28: CHECK svn.ui.compare-menu-panels PASS
+28: CHECK svn.ui.compare-menu-project-revision PASS
+28: CHECK svn.ui.project-popup-opens-and-cancels-without-comparing PASS
+28: CHECK svn.ui.project-popup-no-base-is-disabled PASS
+28: CHECK svn.ui.project-popup-compares-base PASS
+28: CHECK svn.ui.project-popup-compares-before-change PASS
+28: CHECK svn.ui.project-popup-compares-disk PASS
+28: CHECK svn.ui.compare-menu-open-editor PASS
+28: CHECK svn.ui.compare-menu-dirty-editor PASS
+28: CHECK svn.ui.project-popup-compares-nonactive-buffer PASS
+28: CHECK svn.ui.file-popup-opens-and-cancels-without-comparing PASS
+28: CHECK svn.ui.file-popup-compares-base PASS
+28: CHECK svn.ui.file-popup-compares-before-change PASS
+28: CHECK svn.ui.file-popup-compares-buffer PASS
+28: CHECK svn.ui.file-popup-stale-root-cannot-open-comparison PASS
+28: CHECK svn.ui.project-popup-reselect-workspace PASS
+28: CHECK svn.ui.project-popup-stale-row-cannot-open-comparison PASS
+28: SVN-WORKBENCH failures=0
+ 8/11 Test  #28: vedit-svn-workbench-selftest .............   Passed    9.94 sec
+test 31
+      Start  31: vedit-app-ux-selftest
+
+31: Test command: /vedit-build/target/qt6-build/src/app/vedit-app-ux-selftest
+31: Working Directory: /vedit-build/target/qt6-build/src/app
+31: Environment variables: 
+31:  QT_QPA_PLATFORM=offscreen
+31:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/src/app/xdg-runtime-ux
+31: Test timeout computed to be: 240
+31: CHECK a2.action.undo-disabled-without-view PASS
+31: This plugin does not support propagateSizeHints()
+31: This plugin does not support propagateSizeHints()
+31: CHECK a2.menu.order PASS &File,&Edit,&View,&Project,&Help
+31: CHECK a2.menu.no-settings PASS
+31: CHECK a2.menu.preferences-in-edit PASS
+31: CHECK a2.menu.preferences-last-in-edit PASS
+31: CHECK a2.toolbar.absent PASS
+31: CHECK a2.toolbar.no-toggle PASS
+31: CHECK a2.menu.former-toolbar-actions PASS
+31: CHECK a2.action.build-runs-command PASS
+31: CHECK a2.action.format-runs-command PASS
+31: CHECK a2.action.active-pane PASS
+31: CHECK a2.action.demo-editor PASS
+31: CHECK a2.action.new-opens-document PASS tabs 1 -> 2
+31: CHECK a2.action.undo-enabled-with-view PASS
+31: CHECK a2.action.undo-changes-document PASS VEdit application shell — demo editor pane #1
+31: 
+31: This text view is the shell's placeholder editor. The real editor
+31: widget is injected by src/editor (edit-core) through the
+31: EditorProvider seam; nothing in the shell depends on KTextEditor.
+31: 
+31: Layout operations worth trying:
+31:   * Ctrl+Alt+H    split horizontally (side by side)
+31:   * Ctrl+Shift+V  split vertically (stacked)
+31:   * F6            focus the next pane
+31:   * Ctrl+W        close the focused pane
+31:   * View menu     insert / hide the panel docks on demand
+31: 
+31: CHECK a2.action.redo-enabled PASS
+31: CHECK a2.action.redo-restores-document PASS helloVEdit application shell — demo editor pane #1
+31: 
+31: This text view is the shell's placeholder editor. The real editor
+31: widget is injected by src/editor (edit-core) through the
+31: EditorProvider seam; nothing in the shell depends on KTextEditor.
+31: 
+31: Layout operations worth trying:
+31:   * Ctrl+Alt+H    split horizontally (side by side)
+31:   * Ctrl+Shift+V  split vertically (stacked)
+31:   * F6            focus the next pane
+31:   * Ctrl+W        close the focused pane
+31:   * View menu     insert / hide the panel docks on demand
+31: 
+31: This plugin does not support propagateSizeHints()
+31: This plugin does not support propagateSizeHints()
+31: CHECK a2.action.search-shows-panel PASS
+31: CHECK a2.action.search-focuses-query PASS
+31: CHECK a2.shortcuts.legacy-store-loaded PASS Ctrl+Alt+F
+31: CHECK a2.shortcuts.file-tree-registered PASS
+31: CommandRegistry: Ctrl+Alt+F: kept view.panel.file-tree, dropped the stored binding of diagnostics.format
+31: CHECK a2.shortcuts.format-registered PASS
+31: CHECK a2.shortcuts.legacy-store-conflict-free PASS
+31: CHECK a2.shortcuts.file-tree-keeps-default PASS Ctrl+Alt+F
+31: CHECK a2.shortcuts.format-falls-back PASS Ctrl+Shift+F
+31: CHECK a2.shortcuts.override-dropped PASS
+31: CHECK a2.shortcuts.repair-named PASS Ctrl+Alt+F: kept view.panel.file-tree, dropped the stored binding of diagnostics.format
+31: CHECK a2.shortcuts.scan-covers-every-command PASS
+31: CHECK a2.shortcuts.rename-symbol-untouched PASS Ctrl+Shift+F2
+31: CommandRegistry: duplicate shortcut 'Ctrl+Alt+M' for 'test.duplicate.one' and 'test.duplicate.two'
+31: CHECK a2.shortcuts.duplicate-detected PASS Ctrl+Alt+M: test.duplicate.one, test.duplicate.two
+31: CHECK a2.shortcuts.defaults-not-repaired PASS
+31: CHECK a3.about.product-name PASS <h3>VEdit</h3><p>Version 9.9.9-selftest</p><p>A code editor for hardware description languages, with an integrated langu
+31: CHECK a3.about.version PASS <h3>VEdit</h3><p>Version 9.9.9-selftest</p><p>A code editor for hardware description languages, with an integrated language-server and lint toolchain, a project model, source control and offline HDL t
+31: CHECK a3.about.licence PASS <h3>VEdit</h3><p>Version 9.9.9-selftest</p><p>A code editor for hardware description languages, with an integrated language-server and lint toolchain, a project model, source control and offline HDL toolchains.</p><p>License: MIT. Qt and KDE Frameworks are used under their own licenses.</p><p>Homepa
+31: CHECK a3.about.homepage-link PASS <h3>VEdit</h3><p>Version 9.9.9-selftest</p><p>A code editor for hardware description languages, with an integrated language-server and lint toolchain, a project model, source control and offline HDL toolchains.</p><p>License: MIT. Qt and KDE Frameworks are used under their own licenses.</p><p>Homepage: <a href="https://github.com/HaroldZ32/VEdit">https://github.com/HaroldZ32/VEdit</a><br/>Documentation: <a href="https://github.com/HaroldZ32/VEdit/blob/main/docs/USER_GUIDE.md">USER_GUIDE.md</a> (or Help &rarr; User Manual, F1)</p>
+31: CHECK a3.about.docs-link PASS <h3>VEdit</h3><p>Version 9.9.9-selftest</p><p>A code editor for hardware description languages, with an integrated language-server and lint toolchain, a project model, source control and offline HDL toolchains.</p><p>License: MIT. Qt and KDE Frameworks are used under their own licenses.</p><p>Homepage: <a href="https://github.com/HaroldZ32/VEdit">https://github.com/HaroldZ32/VEdit</a><br/>Documentation: <a href="https://github.com/HaroldZ32/VEdit/blob/main/docs/USER_GUIDE.md">USER_GUIDE.md</a> (or Help &rarr; User Manual, F1)</p>
+31: CHECK a3.about.no-lane PASS lane
+31: CHECK a3.about.no-Editor provider: PASS Editor provider:
+31: CHECK a3.about.no-Theme: PASS Theme:
+31: CHECK a3.about.no-Panes: PASS Panes:
+31: CHECK a3.about.no-State: PASS State:
+31: CHECK a3.about.no-Diagnostics: PASS Diagnostics:
+31: CHECK a3.menu.mixed-title PASS &Mixed Split Layout
+31: CHECK a3.menu.mixed-shortcut PASS Ctrl+Alt+M
+31: This plugin does not support propagateSizeHints()
+31: This plugin does not support propagateSizeHints()
+31: CHECK a3.unowned.no-dock PASS
+31: CHECK a3.unowned.not-inserted PASS
+31: CHECK a3.unowned.toggle-refused PASS
+31: CHECK a3.unowned.no-placeholder-widget PASS
+31: This plugin does not support propagateSizeHints()
+31: This plugin does not support propagateSizeHints()
+31: CHECK a2.help.manual-resource-not-empty PASS 55675 bytes
+31: CHECK a2.help.manual-has-title PASS VEdit 用户手册
+31: CHECK a2.help.command-exists PASS
+31: CHECK a2.help.command-shortcut PASS
+31: This plugin does not support propagateSizeHints()
+31: CHECK a2.help.viewer-opens PASS
+31: CHECK a2.help.viewer-renders-title PASS
+31: CHECK a2.i18n.qm-loaded PASS
+31: CHECK a2.i18n.menu-count PASS 文件(&F),编辑(&E),视图(&V),项目(&P),帮助(&H)
+31: CHECK a2.i18n.menu-0 PASS 文件(&F)
+31: CHECK a2.i18n.menu-1 PASS 编辑(&E)
+31: CHECK a2.i18n.menu-2 PASS 视图(&V)
+31: CHECK a2.i18n.menu-3 PASS 项目(&P)
+31: CHECK a2.i18n.menu-4 PASS 帮助(&H)
+31: CHECK a2.i18n.preferences PASS 首选项(&P)…
+31: CHECK a2.i18n.panel-toggle PASS 切换文件面板(&G)
+31: CHECK a2.i18n.context-menu-label PASS 跳转到定义(&D)
+31: This plugin does not support propagateSizeHints()
+31: This plugin does not support propagateSizeHints()
+31: This plugin does not support propagateSizeHints()
+31: This plugin does not support propagateSizeHints()
+31: CHECK a2.f1.terminal-panel PASS
+31: CHECK a2.f1.terminal-running PASS
+31: CHECK a2.f1.terminal-widget PASS
+31: CHECK a2.f1.terminal-focus PASS
+31: CHECK a2.f1.terminal-claims-shortcut-override PASS
+31: CHECK a2.f1.terminal-f1-reaches-pty PASS
+31: This plugin does not support propagateSizeHints()
+31: CHECK a2.f1.terminal-does-not-open-manual PASS
+31: CHECK a2.f1.editor-focus-target PASS
+31: This plugin does not support propagateSizeHints()
+31: CHECK a2.f1.manual-opens-outside-terminal PASS
+31: kf.sonnet.core: Sonnet: No speller backends available!
+31: This plugin does not support propagateSizeHints()
+31: This plugin does not support propagateSizeHints()
+31: CHECK a2.undo.real-ktexteditor-view PASS
+31: CHECK a2.undo.real-enabled-after-edit PASS
+31: CHECK a2.undo.real-changes-document PASS
+31: CHECK a2.redo.real-enabled-after-undo PASS
+31: CHECK a2.redo.real-restores-document PASS hello
+31: A2-UX-SELFTEST failures=0
+ 9/11 Test  #31: vedit-app-ux-selftest ....................   Passed    0.32 sec
+test 101
+      Start 101: vedit-workspace-vcs-selftest
+
+101: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-vcs/vedit-workspace-vcs-selftest "--selfcheck"
+101: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+101: Environment variables: 
+101:  QT_QPA_PLATFORM=offscreen
+101:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/xdg-runtime-vcs
+101: Test timeout computed to be: 120
+101: WORKSPACE-VCS-SELFTEST start
+101: CHECK vcs.panel.empty-state.backend-none PASS No repository
+101: CHECK vcs.panel.empty-state.header PASS No repository
+101: CHECK vcs.panel.empty-state.note-visible PASS not a Git or Subversion working tree
+101: 
+101: Open a directory that is a Git or Subversi
+101: CHECK vcs.panel.empty-state.no-files PASS
+101: CHECK vcs.panel.empty-state.stub-queried PASS calls=1
+101: CHECK vcs.panel.empty-state.no-write-attempt PASS
+101: CHECK vcs.panel.git.backend PASS Git feature/vcs-panel → origin/feature/vcs-panel @ abc1234 · 2 changed file(s)
+101: CHECK vcs.panel.git.branch-and-revision PASS Git feature/vcs-panel → origin/feature/vcs-panel @ abc1234 · 2 changed file(s)
+101: CHECK vcs.panel.git.changed-file-count PASS rows=2
+101: CHECK vcs.panel.git.file-row PASS rtl/top.sv  modified
+101: CHECK vcs.panel.git.added-row PASS rtl/added.sv  added
+101: CHECK vcs.panel.git.empty-state-hidden PASS
+101: CHECK vcs.panel.diff.shown PASS diff --git a/rtl/top.sv b/rtl/top.sv
+101: --- a/rtl/top.sv
+101: +++ b/rtl/top.sv
+101: @@ -1 +1 @@
+101: -module
+101: CHECK vcs.panel.diff.read-only PASS
+101: CHECK vcs.panel.diff.missing-is-a-note PASS rtl/missing.sv: stub has no diff for this path
+101: CHECK vcs.panel.diff.no-write-attempt PASS calls=4
+101: CHECK vcs.panel.svn.backend-and-revision PASS Subversion trunk @ 42 · 1 changed file(s)
+101: CHECK vcs.panel.svn.file-count PASS Subversion trunk @ 42 · 1 changed file(s)
+101: CHECK vcs.panel.no-source.empty-state PASS No repository
+101: CHECK vcs.panel.refresh.empty-stays-empty PASS
+101: CHECK vcs.panel.refresh.populates PASS
+101: CHECK vcs.ffi.service PASS
+101: CHECK vcs.ffi.info.start PASS
+101: CHECK vcs.ffi.info-empty-state PASS not a Git or Subversion working tree
+101: CHECK vcs.ffi.diff.start PASS
+101: CHECK vcs.ffi.diff-empty-state PASS not a repository
+101: CHECK vcs.ffi.invalid-root-rejected PASS
+101: CHECK vcs.ffi.write.unknown-op-refused PASS
+101: CHECK vcs.ffi.write.unknown-op-typed-error PASS
+101: CHECK vcs.ffi.write.null-request-refused PASS
+101: CHECK vcs.ffi.write.temp-dir PASS
+101: CHECK vcs.ffi.write.listed-op-starts-a-job PASS
+101: CHECK vcs.ffi.write.norepo-default-deny PASS
+101: CHECK vcs.ffi.write.norepo-typed-error PASS
+101: CHECK vcs.ffi.write.poll-null-out-misuse PASS
+101: CHECK vcs.ffi.write.free-null-safe PASS
+101: CHECK vcs.read.compat.git-available PASS /usr/bin/git
+101: CHECK vcs.read.compat.fixture PASS
+101: CHECK vcs.read.compat.fixture-committed PASS
+101: CHECK vcs.read.compat.second-repo PASS
+101: CHECK vcs.read.compat.service PASS
+101: CHECK vcs.read.compat.status PASS state=1 branch=master count=1 path=rtl/a.sv
+101: CHECK vcs.read.compat.cwd-isolation PASS state=1 count=1 path=rtl/b.sv
+101: CHECK vcs.read.compat.info PASS 3e494f5
+101: CHECK vcs.read.compat.diff PASS diff --git a/rtl/a.sv b/rtl/a.sv
+101: index 0fb97fc..a0e8734 1006
+101: CHECK vcs.read.compat.no-write-executed PASS head_same=1 porcelain_same=1
+101: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/qa/modern/svn version=1.14.5 source=path git_source=path svn_source=path
+101: CHECK vcs.toolchain.line-shape PASS VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/qa/modern/svn version=1.14.5 source=path git_source=path svn_source=path
+101: CHECK vcs.toolchain.sources-known PASS git_source=path svn_source=path
+101: CHECK vcs.toolchain.appdir PASS /vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+101: CHECK vcs.toolchain.git-version PASS /usr/bin/git -> 2.53.0
+101: CHECK vcs.toolchain.svn-version PASS /qa/modern/svn -> 1.14.5
+101: CHECK vcs.toolchain.panel-properties PASS VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/qa/modern/svn version=1.14.5 source=path git_source=path svn_source=path
+101: CHECK vcs.toolchain.fake-appdir PASS
+101: CHECK vcs.toolchain.ignores-old-appdir PASS
+101: CHECK vcs.nonblocking.temp-dir PASS
+101: CHECK vcs.nonblocking.fake-git PASS
+101: CHECK vcs.nonblocking.start-returns-fast PASS start took 0 ms while the fake git sleeps 400 ms
+101: CHECK vcs.nonblocking.event-loop-ticks PASS ticks=12
+101: CHECK vcs.nonblocking.job-still-pending PASS polls=24
+101: CHECK vcs.nonblocking.result-delivered PASS git repository has no commit yet
+101: CHECK vcs.write.service PASS
+101: CHECK vcs.write.start-returns-fast PASS start took 0 ms while the fake git sleeps 400 ms
+101: CHECK vcs.write.whitelisted-op-runs PASS polls=236 state=0
+101: CHECK vcs.write.event-loop-ticks PASS ticks=12
+101: CHECK vcs.write.result-delivered PASS fatal: not a git repository (or any of the parent directorie
+101: CHECK vcs.nonblocking.metric-detects-block PASS timer fired at 300 ms after scheduling (expected late)
+101: CHECK vcs.layout.splitter PASS
+101: CHECK vcs-column-refs PASS
+101: CHECK vcs-column-changes PASS
+101: CHECK vcs-column-diff PASS
+101: CHECK vcs.layout.refs-column PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+101: CHECK vcs.layout.changes-and-staged-columns PASS changes=2 staged=0
+101: CHECK vcs.layout.changes-list PASS changes=2 staged=0
+101: CHECK vcs.layout.action-bar PASS vcs-action-refresh,vcs-action-stage,vcs-action-unstage,vcs-action-discard,vcs-action-commit,vcs-action-fetch,vcs-action-pull,vcs-action-push,vcs-action-branch,vcs-action-tag,vcs-action-remote,vcs-action-workspace,vcs-action-remove
+101: CHECK vcs.layout.action-bar-gated PASS actions are gated on a selection
+101: CHECK vcs.seam.write-op-codes PASS stage=1 fetch=5 push=7 remote-add=20 set-upstream=23
+101: CHECK vcs.state.ready PASS Git feature/vcs-panel → origin/feature/vcs-panel @ abc1234 · 2 changed file(s)
+101: CHECK vcs.state.empty PASS not a repository
+101: 
+101: Open a directory that is a Git or Subversi
+101: CHECK vcs.state.error PASS The VCS backend failed: git: fatal: not a repository
+101: CHECK vcs.state.loading PASS Loading…
+101: CHECK vcs.state.loading-clears PASS changes=2
+101: CHECK vcs.write.discard-confirm-declines PASS
+101: CHECK vcs.write.discard-confirm-zero-write PASS writes=0
+101: CHECK vcs.write.discard-requested PASS
+101: CHECK vcs.write.discard-op-and-path PASS writes=1 op=3
+101: CHECK vcs.write.discard-reported PASS Discarded the working-tree changes of rtl/top.sv
+101: CHECK vcs.write.stage-requested PASS
+101: CHECK vcs.write.stage-op PASS
+101: CHECK vcs.write.stage-moves-the-row PASS changes=1 staged=1
+101: CHECK vcs.write.unstage-requested PASS
+101: CHECK vcs.write.unstage-op PASS
+101: CHECK vcs.write.unstage-restores-the-row PASS changes=2 staged=0
+101: CHECK vcs.write.commit-requires-a-message PASS
+101: CHECK vcs.write.commit-empty-is-zero-write PASS writes=3
+101: CHECK vcs.write.commit-requested PASS
+101: CHECK vcs.write.commit-carries-message-author PASS
+101: CHECK vcs.write.amend-confirm-declines PASS
+101: CHECK vcs.write.amend-confirm-zero-write PASS writes=4
+101: CHECK vcs.write.amend-requested PASS
+101: CHECK vcs.write.amend-op-and-flag PASS writes=5
+101: CHECK vcs.write.failure-is-reported PASS
+101: CHECK vcs.write.failure-reason-visible PASS The VCS operation failed: fatal: pathspec 'rtl/top.sv' did not match any files
+101: CHECK vcs.refs.sections PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+101: CHECK vcs.refs.current-branch-marked PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+101: CHECK vcs.refs.tag-listed PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+101: CHECK vcs.refs.remote-branch-listed PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+101: CHECK vcs.refs.remote-url-listed PASS Branches | main | * feature/vcs-panel | Tags | v1.0 | Remote branches | origin/main | Remotes | origin  https://example.com/vedit.git
+101: CHECK vcs.refs.upstream-in-header PASS Git feature/vcs-panel → origin/feature/vcs-panel @ abc1234 · 2 changed file(s)
+101: CHECK vcs.refs.row-count PASS rows=5
+101: CHECK vcs.refs.kind-codes PASS branch=1 tag=2 remote=3
+101: CHECK vcs.seam.network-op-set PASS
+101: CHECK vcs.seam.irreversible-branch-tag PASS
+101: CHECK vcs.op.fetch-requested PASS
+101: CHECK vcs.op.fetch-request PASS op=5 target=origin
+101: CHECK vcs.op.pull-requested PASS
+101: CHECK vcs.op.pull-uses-the-configured-upstream PASS op=6 name= target=
+101: CHECK vcs.op.push-requested PASS
+101: CHECK vcs.op.push-request PASS op=7 target=origin name=feature/vcs-panel up=0
+101: CHECK vcs.op.push-first-publishes PASS
+101: CHECK vcs.op.push-first-sets-upstream PASS up=1 target=origin
+101: CHECK vcs.op.push-no-remote-refused PASS
+101: CHECK vcs.op.push-no-remote-zero-write PASS writes=4
+101: CHECK vcs.op.branch-create-requested PASS
+101: CHECK vcs.op.branch-create-request PASS name=feature/new start=main
+101: CHECK vcs.op.branch-create-switch-requested PASS
+101: CHECK vcs.op.branch-create-switch-is-a-chain PASS writes=7 last-op=9
+101: CHECK vcs.op.branch-switch-requested PASS
+101: CHECK vcs.op.branch-switch-request PASS main
+101: CHECK vcs.op.branch-rename-requested PASS
+101: CHECK vcs.op.branch-rename-request PASS old-name -> new-name
+101: CHECK vcs.op.branch-delete-declined PASS
+101: CHECK vcs.op.branch-delete-declined-zero-write PASS writes=9
+101: CHECK vcs.op.branch-delete-requested PASS
+101: CHECK vcs.op.branch-delete-request PASS main
+101: CHECK vcs.op.tag-create-requested PASS
+101: CHECK vcs.op.tag-create-request PASS name=v2.0 target=abc1234
+101: CHECK vcs.op.tag-delete-declined PASS
+101: CHECK vcs.op.tag-delete-declined-zero-write PASS writes=11
+101: CHECK vcs.op.tag-delete-requested PASS
+101: CHECK vcs.op.tag-delete-request PASS v1.0
+101: CHECK vcs.op.checkout-requested PASS
+101: CHECK vcs.op.checkout-request PASS v1.0
+101: CHECK vcs.op.remote-add-requested PASS
+101: CHECK vcs.op.remote-add-request PASS name=upstream url=https://example.com/upstream.git
+101: CHECK vcs.op.remote-set-url-requested PASS
+101: CHECK vcs.op.remote-set-url-request PASS https://example.com/moved.git
+101: CHECK vcs.op.set-upstream-requested PASS
+101: CHECK vcs.op.set-upstream-request PASS name=feature/vcs-panel target=origin/feature/vcs-panel
+101: CHECK vcs.op.remote-remove-declined PASS
+101: CHECK vcs.op.remote-remove-declined-zero-write PASS writes=16
+101: CHECK vcs.op.remote-remove-requested PASS
+101: CHECK vcs.op.remote-remove-request PASS upstream
+101: CHECK vcs.op.branch-create-empty-refused PASS
+101: CHECK vcs.op.tag-create-empty-refused PASS
+101: CHECK vcs.op.remote-add-empty-refused PASS
+101: CHECK vcs.op.invalid-args-zero-write PASS writes=17
+101: CHECK vcs.cred.prompt-is-sanitized PASS The push operation needs credentials for https://example.com/vedit.git. They are kept in memory for this operation only and are never written to disk.
+101: CHECK vcs.cred.push-issued PASS
+101: CHECK vcs.cred.prompted-once PASS prompts=1
+101: CHECK vcs.cred.retried-with-credentials PASS writes=19 user=alice
+101: CHECK vcs.cred.secret-never-rendered PASS The VCS operation failed: fatal: could not read Username for 'https://example.com': terminal prompts disabled
+101: CHECK vcs.cred.retry-only-once PASS writes=19 prompts=1
+101: CHECK vcs.cred.cancel-push-issued PASS
+101: CHECK vcs.cred.cancel-no-retry PASS writes=20
+101: CHECK vcs.cred.cancel-reports-real-reason PASS The VCS operation failed: fatal: could not read Username for 'https://example.com': terminal prompts disabled
+101: CHECK vcs.cred.cancel-says-aborted PASS Authentication cancelled; the operation was aborted and nothing was written.
+101: CHECK vcs.cred.headless-push-issued PASS
+101: CHECK vcs.cred.headless-default-refusal PASS prompts=3
+101: CHECK vcs.cred.headless-no-modal PASS modals=0
+101: CHECK vcs.cred.headless-no-retry PASS writes=21
+101: CHECK vcs.cred.headless-says-aborted PASS Authentication cancelled; the operation was aborted and nothing was written.
+101: CHECK vcs.cred.non-auth-failure-issued PASS
+101: CHECK vcs.cred.non-auth-failure-no-prompt PASS prompts=3
+101: CHECK vcs.cred.classifier PASS
+101: CHECK vcs.write.e2e.git PASS /usr/bin/git
+101: CHECK vcs.write.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-ESfRHM/write-repo
+101: CHECK vcs.write.e2e.not-worktree PASS fixture=/tmp/vedit-workspace-vcs-selftest-ESfRHM/write-repo cwd=/vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+101: CHECK vcs.write.e2e.status-first PASS files=1
+101: CHECK vcs.write.e2e.stage-requested PASS
+101: CHECK vcs.write.e2e.stage-ok PASS Staged rtl/a.sv
+101: CHECK vcs.write.e2e.staged-porcelain PASS M  rtl/a.sv
+101: CHECK vcs.write.e2e.staged-column PASS staged=1
+101: CHECK vcs.write.e2e.unstage-requested PASS
+101: CHECK vcs.write.e2e.unstage-ok PASS
+101: CHECK vcs.write.e2e.unstaged-porcelain PASS M rtl/a.sv
+101: CHECK vcs.write.e2e.discard-cancel PASS
+101: CHECK vcs.write.e2e.discard-cancel-zero-write PASS M rtl/a.sv
+101: CHECK vcs.write.e2e.discard-requested PASS
+101: CHECK vcs.write.e2e.discard-ok PASS Discarded the working-tree changes of rtl/a.sv
+101: CHECK vcs.write.e2e.discarded-porcelain PASS
+101: CHECK vcs.write.e2e.stage-new PASS
+101: CHECK vcs.write.e2e.stage-new-ok PASS Staged rtl/new.sv
+101: CHECK vcs.write.e2e.commit-requested PASS
+101: CHECK vcs.write.e2e.commit-ok PASS Commit written.
+101: CHECK vcs.write.e2e.commit-subject PASS fixture: add new.sv
+101: CHECK vcs.write.e2e.commit-author PASS VEdit Test <test@vedit.local>
+101: CHECK vcs.write.e2e.amend-requested PASS
+101: CHECK vcs.write.e2e.amend-ok PASS Commit written.
+101: CHECK vcs.write.e2e.amend-subject PASS fixture: add new.sv (amended)
+101: CHECK vcs.write.e2e.amend-rewrote-one-commit PASS 2 -> 2
+101: CHECK vcs.remote.e2e.git PASS /usr/bin/git
+101: CHECK vcs.remote.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-aiyFzt
+101: CHECK vcs.remote.e2e.not-worktree PASS fixture=/tmp/vedit-workspace-vcs-selftest-aiyFzt/work cwd=/vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+101: CHECK vcs.remote.e2e.info-ready PASS refs=1
+101: CHECK vcs.remote.e2e.remote-add-requested PASS
+101: CHECK vcs.remote.e2e.remote-add-reported PASS
+101: CHECK vcs.remote.e2e.remote-add-reported PASS
+101: CHECK vcs.remote.e2e.remote-reported PASS origin	/tmp/vedit-workspace-vcs-selftest-aiyFzt/origin.git (fetch)
+101: origin	/tmp/vedit-workspace-vcs-selftest-aiyFzt/origin.git (push)
+101: CHECK vcs.remote.e2e.branch-known PASS master
+101: CHECK vcs.remote.e2e.push-requested PASS
+101: CHECK vcs.remote.e2e.push-ok PASS
+101: CHECK vcs.remote.e2e.push-landed-in-bare PASS fixture base
+101: CHECK vcs.remote.e2e.upstream-established PASS origin/master
+101: CHECK vcs.remote.e2e.push2-ok PASS
+101: CHECK vcs.remote.e2e.push2-landed PASS  | second commit
+101: fixture base
+101: CHECK vcs.remote.e2e.clone PASS /tmp/vedit-workspace-vcs-selftest-aiyFzt/work2
+101: CHECK vcs.remote.e2e.pull-ok PASS
+101: CHECK vcs.remote.e2e.pull-moved-worktree PASS work=9f69ac58e3630897c77a481259c53549dee3f92c work2=9f69ac58e3630897c77a481259c53549dee3f92c
+101: CHECK vcs.remote.e2e.pull-file-content PASS file updated
+101: CHECK vcs.remote.e2e.fetch-ok PASS
+101: CHECK vcs.remote.e2e.fetch-updated-tracking PASS tracking=66d3b90f1897cb954f0bde283711d3f4c8f2b37c work2=66d3b90f1897cb954f0bde283711d3f4c8f2b37c
+101: CHECK vcs.remote.e2e.fetch-left-worktree PASS 9f69ac58e3630897c77a481259c53549dee3f92c
+101: CHECK vcs.remote.e2e.pull-diverged-fails PASS
+101: CHECK vcs.remote.e2e.pull-diverged-reason PASS The VCS operation failed: From /tmp/vedit-workspace-vcs-selftest-aiyFzt/origin
+101: CHECK vcs.remote.e2e.recovery-requested PASS
+101: CHECK vcs.remote.e2e.recovered-after-failure PASS The VCS operation failed: From /tmp/vedit-workspace-vcs-selftest-aiyFzt/origin
+101: CHECK vcs.remote.e2e.branch-create-ok PASS
+101: CHECK vcs.remote.e2e.branch-created PASS feature/e2e,master
+101: CHECK vcs.remote.e2e.branch-switched PASS
+101: CHECK vcs.remote.e2e.branch-switched PASS feature/e2e
+101: CHECK vcs.remote.e2e.branch-rename-ok PASS
+101: CHECK vcs.remote.e2e.branch-renamed PASS feature/renamed,master
+101: CHECK vcs.remote.e2e.branch-switch-back PASS
+101: CHECK vcs.remote.e2e.branch-delete-declined PASS
+101: CHECK vcs.remote.e2e.branch-still-present PASS feature/renamed,master
+101: CHECK vcs.remote.e2e.branch-delete-requested PASS
+101: CHECK vcs.remote.e2e.branch-deleted PASS master
+101: CHECK vcs.remote.e2e.tag-create-ok PASS
+101: CHECK vcs.remote.e2e.tag-created PASS v-e2e
+101: CHECK vcs.remote.e2e.tag-delete-declined PASS
+101: CHECK vcs.remote.e2e.tag-still-present PASS v-e2e
+101: CHECK vcs.remote.e2e.tag-delete-requested PASS
+101: CHECK vcs.remote.e2e.tag-deleted PASS
+101: CHECK vcs.remote.e2e.detached-tag-created PASS
+101: CHECK vcs.remote.e2e.checkout-detached PASS
+101: CHECK vcs.remote.e2e.checkout-detached-head PASS HEAD
+101: CHECK vcs.remote.e2e.checkout-back PASS
+101: CHECK vcs.remote.e2e.refs-match-for-each-ref PASS panel=master|v-detached git=master|v-detached
+101: CHECK vcs.remote.e2e.current-ref-flagged PASS master
+101: CHECK vcs.remote.e2e.remote-set-url-ok PASS
+101: CHECK vcs.remote.e2e.remote-url-changed PASS /tmp/vedit-workspace-vcs-selftest-aiyFzt/other-origin.git
+101: CHECK vcs.remote.e2e.remote-set-url-back PASS
+101: CHECK vcs.remote.e2e.unreachable-set-url PASS
+101: CHECK vcs.remote.e2e.unreachable-fetch-issued PASS
+101: CHECK vcs.remote.e2e.unreachable-fails PASS The VCS operation failed: fatal: '/tmp/vedit-workspace-vcs-selftest-aiyFzt/missing-origin.git' does not appear to be a git repository
+101: CHECK vcs.remote.e2e.unreachable-recovered PASS
+101: CHECK vcs.remote.e2e.unreachable-recovered-fetch PASS The VCS operation failed: fatal: '/tmp/vedit-workspace-vcs-selftest-aiyFzt/missing-origin.git' does not appear to be a git repository
+101: CHECK vcs.remote.e2e.upstream-set-ok PASS
+101: CHECK vcs.remote.e2e.upstream-set PASS origin/master
+101: CHECK vcs.remote.e2e.remote-remove-declined PASS
+101: CHECK vcs.remote.e2e.remote-still-configured PASS origin
+101: CHECK vcs.remote.e2e.remote-remove-requested PASS
+101: CHECK vcs.remote.e2e.remote-removed PASS
+101: CHECK vcs.cred.e2e.server PASS port=45297
+101: CHECK vcs.cred.e2e.remote-add-ok PASS
+101: CHECK vcs.cred.e2e.remote-read PASS remotes=1
+101: CHECK vcs.cred.e2e.push-requested PASS
+101: CHECK vcs.cred.e2e.prompt-content PASS The push operation needs credentials for http://127.0.0.1:45297/repo.git. They are kept in memory for this operation only and are never written to disk.
+101: CHECK vcs.cred.e2e.prompted PASS prompts=1
+101: CHECK vcs.cred.e2e.transport-received-credentials PASS authorized=1 requests=3
+101: CHECK vcs.cred.e2e.op-fails-honestly PASS The VCS operation failed: fatal: Authentication failed for 'http://127.0.0.1:45297/repo.git/'
+101: CHECK vcs.cred.e2e.secret-not-in-ui PASS The VCS operation failed: fatal: Authentication failed for 'http://127.0.0.1:45297/repo.git/'
+101: CHECK vcs.cred.e2e.secret-not-in-argv PASS lines=2
+101: CHECK vcs.cred.e2e.helper-not-in-argv-value PASS the retry configured the helper without carrying the secret
+101: CHECK vcs.cred.e2e.cancel-push-requested PASS
+101: CHECK vcs.cred.e2e.cancel-prompted-once PASS prompts=1
+101: CHECK vcs.cred.e2e.cancel-no-authorization PASS authorized=1 push-lines=1
+101: CHECK vcs.cred.e2e.cancel-real-reason PASS The VCS operation failed: fatal: could not read Username for 'http://127.0.0.1:45297': terminal prompts disabled
+101: CHECK vcs.cred.e2e.cancel-says-aborted PASS Authentication cancelled; the operation was aborted and nothing was written.
+101: CHECK vcs.cred.e2e.modal-fixture PASS /tmp/vedit-workspace-vcs-selftest-aiyFzt/creds2
+101: CHECK vcs.cred.e2e.modal-push-requested PASS
+101: This plugin does not support propagateSizeHints()
+101: CHECK vcs.cred.e2e.modal-dialog-opened PASS driven=1 ticks=3
+101: CHECK vcs.cred.e2e.modal-exactly-one-authorization PASS authorized 1 -> 2
+101: CHECK vcs.cred.e2e.modal-secret-cleared PASS
+101: CHECK vcs.cred.e2e.modal-secret-not-in-ui PASS The VCS operation failed: fatal: Authentication failed for 'http://127.0.0.1:45297/repo.git/'
+101: CHECK vcs.cred.e2e.modal-dialog-destroyed PASS
+101: CHECK vcs.cred.e2e.secret-not-on-disk PASS scanned /tmp/vedit-workspace-vcs-selftest-aiyFzt
+101: This plugin does not support propagateSizeHints()
+101: CHECK vcs.modal.credential-push-issued PASS
+101: CHECK vcs.modal.credential-dialog-opened PASS driven=1 ticks=1
+101: CHECK vcs.modal.credential-prompt-shown PASS
+101: CHECK vcs.modal.credential-password-masked PASS
+101: CHECK vcs.modal.credential-retried PASS writes=2
+101: CHECK vcs.modal.credential-dialog-destroyed PASS
+101: CHECK vcs.modal.credential-secret-cleared PASS
+101: CHECK vcs.modal.credential-counted PASS credential=1 dialogs=1
+101: CHECK vcs.modal.credential-secret-not-in-ui PASS
+101: This plugin does not support propagateSizeHints()
+101: CHECK vcs.modal.credential-cancel-issued PASS
+101: CHECK vcs.modal.credential-cancel-dialog-opened PASS
+101: CHECK vcs.modal.credential-cancel-no-retry PASS writes=1
+101: CHECK vcs.modal.credential-cancel-real-reason PASS The VCS operation failed: fatal: could not read Username for 'https://example.com': terminal prompts disabled
+101: CHECK vcs.modal.credential-cancel-says-aborted PASS Authentication cancelled; the operation was aborted and nothing was written.
+101: CHECK vcs.modal.credential-cancel-no-secret-retained PASS
+101: CHECK vcs.modal.credential-cancel-dialog-destroyed PASS
+101: CHECK vcs.modal.credential-cancel-secret-not-in-ui PASS
+101: CHECK vcs.dialog.select-ref PASS
+101: CHECK vcs.dialog.selected-ref PASS main
+101: This plugin does not support propagateSizeHints()
+101: CHECK vcs.dialog.branch-prefill-from-selection PASS main
+101: CHECK vcs.dialog.branch-cancel-zero-write PASS writes=0
+101: CHECK vcs.dialog.branch-cancel-message PASS Branch creation cancelled; nothing was written.
+101: This plugin does not support propagateSizeHints()
+101: CHECK vcs.dialog.branch-accept-request PASS writes=2
+101: CHECK vcs.dialog.select-tag PASS
+101: This plugin does not support propagateSizeHints()
+101: CHECK vcs.dialog.tag-prefill-from-selection PASS v1.0
+101: CHECK vcs.dialog.tag-cancel-zero-write PASS writes=2
+101: This plugin does not support propagateSizeHints()
+101: CHECK vcs.dialog.tag-accept-request PASS writes=3
+101: This plugin does not support propagateSizeHints()
+101: CHECK vcs.dialog.remote-add-request PASS
+101: This plugin does not support propagateSizeHints()
+101: CHECK vcs.dialog.edit-remote-opened PASS driven=1 returned=false
+101: CHECK vcs.dialog.edit-remote-prefill PASS origin https://example.com/vedit.git
+101: CHECK vcs.dialog.edit-remote-cancel-zero-write PASS writes=4
+101: This plugin does not support propagateSizeHints()
+101: CHECK vcs.dialog.edit-remote-accept PASS
+101: CHECK vcs.dialog.edit-remote-request PASS
+101: CHECK vcs.dialog.modal-count PASS dialogs=7
+101: CHECK vcs.dialog.reject-empty-branch PASS
+101: CHECK vcs.dialog.reject-space-branch PASS
+101: CHECK vcs.dialog.reject-dash-branch PASS
+101: CHECK vcs.dialog.reject-dotdot-tag PASS
+101: CHECK vcs.dialog.reject-slash-branch PASS
+101: CHECK vcs.dialog.reject-lock-branch PASS
+101: CHECK vcs.dialog.reject-bad-rename PASS
+101: CHECK vcs.dialog.reject-bad-upstream PASS
+101: CHECK vcs.dialog.reject-bad-url PASS
+101: CHECK vcs.dialog.reject-dash-url PASS
+101: CHECK vcs.dialog.validation-zero-writes PASS writes=5
+101: CHECK vcs.dialog.validation-reason PASS Invalid URL: it starts with '-'; nothing was written.
+101: CHECK vcs.history.rows PASS rows=3
+101: CHECK vcs.history.row-columns PASS 0123456 | Alice | commit 0
+101: CHECK vcs.history.hashes-in-data PASS 0123456789abcdef0123456789abcdef01234560,0123456789abcdef0123456789abcdef01234561,0123456789abcdef0123456789abcdef01234562
+101: CHECK vcs.history.page-label PASS Commits 1–3
+101: CHECK vcs.history.request-kind PASS commits
+101: CHECK vcs.history.state-ready PASS
+101: CHECK vcs.history.next-page-offset PASS offset=150
+101: CHECK vcs.history.next-page-rows PASS
+101: CHECK vcs.history.last-page-no-more PASS
+101: CHECK vcs.history.next-page-uses-offset PASS offset=100
+101: CHECK vcs.history.previous-page-uses-offset PASS offset=50
+101: CHECK vcs.history.previous-never-negative PASS
+101: CHECK vcs.history.search-request PASS alu carry
+101: CHECK vcs.history.search-box-kept PASS
+101: CHECK vcs.history.search-cleared PASS
+101: CHECK vcs.history.detail-request PASS 0123456789abcdef0123456789abcdef01234560
+101: CHECK vcs.history.detail-text PASS Commit 0123456789abcdef0123456789abcdef01234567
+101: Author Alice <alice@example.com>
+101: Date 2023-11-14 22:13
+101: Subject add the A
+101: CHECK vcs.history.tabs PASS Commit,File history,Blame,Compare
+101: CHECK vcs.history.file-request PASS rtl/top.sv
+101: CHECK vcs.history.file-text PASS History of rtl/top.sv
+101: 
+101: 0123456  2023-11-14 22:13  Alice  commit 0
+101: 0123456  2023-11-14 22:13  Alice  commit 1
+101: 0123456  20
+101: CHECK vcs.history.file-empty-path-ignored PASS
+101: CHECK vcs.history.blame-request PASS
+101: CHECK vcs.history.blame-text PASS Blame of rtl/top.sv
+101: 
+101:     1 aaaaaaa Alice             module top;
+101:     2 bbbbbbb Bob               endmodule
+101: CHECK vcs.history.compare-needs-two PASS Select two commits to compare.
+101: CHECK vcs.history.tree-exists PASS
+101: CHECK vcs.history.compare-request PASS 0123456789abcdef0123456789abcdef01234561 -> 0123456789abcdef0123456789abcdef01234560
+101: CHECK vcs.history.compare-text PASS aaaa → bbbb
+101: +2  -0  rtl/top.sv
+101: 
+101: diff --git a/rtl/top.sv b/rtl/top.sv
+101: +// added
+101: 
+101: CHECK vcs.history.empty-state PASS No commits to show: this repository has no commits yet
+101: CHECK vcs.history.empty-text PASS No commits to show: this repository has no commits yet
+101: CHECK vcs.history.error-state PASS The history read failed: fatal: not a git repository
+101: CHECK vcs.history.error-text PASS The history read failed: fatal: not a git repository
+101: CHECK vcs.history.no-source PASS No commits to show: no VCS backend available
+101: CHECK vcs.history.e2e.p1000 PASS /tmp/vedit-workspace-vcs-selftest-jEzLop/history-1000
+101: CHECK vcs.history.e2e.not-worktree PASS fixture=/tmp/vedit-workspace-vcs-selftest-jEzLop/history-1000 cwd=/vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+101: CHECK vcs.history.abi.raw-page PASS state=1 kind=1 count=2 hash0=0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d
+101: CHECK vcs.history.e2e.page PASS rows=50 more=1
+101: CHECK vcs.history.e2e.page-newest-first PASS commit 0999
+101: CHECK vcs.history.e2e.page-label PASS Commits 1–50
+101: CHECK vcs.history.nonblocking.returns-fast PASS setSource() returned in 0 ms
+101: CHECK vcs.history.nonblocking.ticks PASS 2 ticks of 5 ms while the read was in flight (17 ms, rows=50)
+101: HISTORY-TIMING p1000 rows=50 read_ms=17 ticks=2
+101: CHECK vcs.history.e2e.last-page PASS rows=50 more=0
+101: CHECK vcs.history.e2e.search PASS commit 0777
+101: CHECK vcs.history.e2e.search-empty PASS No commit matches "no such message anywhere".
+101: CHECK vcs.history.e2e.detail PASS Commit 0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d
+101: Author VEdit History <history@example.com>
+101: Date 2020-09-13 12:43
+101: Subject
+101: CHECK vcs.history.e2e.detail-patch PASS Commit 0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d
+101: Author VEdit History <history@example.com>
+101: Date 2020-09-13 12:43
+101: Subject commit 0999
+101: Files
+101: +1  -1  rtl/a.sv
+101: 
+101: diff --git a/rtl/a.sv b/rtl/a.sv
+101: index 2d95
+101: CHECK vcs.history.e2e.file-history PASS History of rtl/a.sv
+101: 
+101: 0b2cd3c  2020-09-13 12:43  VEdit History  commit 0999
+101: 0f0fe42  2020-09-13 12:43  VEdit History  com
+101: CHECK vcs.history.e2e.file-history-rows PASS row present
+101: CHECK vcs.history.e2e.blame PASS Blame of rtl/a.sv
+101: 
+101:     1 22f9e3a VEdit History     module a;
+101:     2 22f9e3a VEdit History     endmodule
+101: CHECK vcs.history.e2e.blame-author PASS author present
+101: CHECK vcs.history.e2e.compare PASS 0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d → 0f0fe42d8a9150583bccb531e5ed1a75d3348195
+101: +1  -1  rtl/a.sv
+101: 
+101: diff --git a/rtl/a.sv b/rtl/a.sv
+101: index bef6c07..2d957d3 10
+101: CHECK vcs.history.e2e.compare-patch PASS 0b2cd3cbe9a5eb911d4568b8ca52c5f3b6f6424d → 0f0fe42d8a9150583bccb531e5ed1a75d3348195
+101: +1  -1  rtl/a.sv
+101: 
+101: diff --git a/rtl/a.sv b/rtl/a.sv
+101: index bef6c07..2d957d3 100644
+101: --- a/rtl/a.sv
+101: +++ b/rtl/a.sv
+101: @@ -1
+101: CHECK vcs.history.nonblocking.sync-control PASS 0 ticks for a synchronous source (the metric detects blocking)
+101: CHECK vcs.history.e2e.empty-repo PASS No commits to show: this repository has no commits yet
+101: CHECK vcs.history.e2e.empty-repo-text PASS No commits to show: this repository has no commits yet
+101: CHECK vcs.ops.merge-requested PASS
+101: CHECK vcs.ops.merge-request PASS feature/x
+101: CHECK vcs.ops.rebase-requested PASS
+101: CHECK vcs.ops.rebase-request PASS
+101: CHECK vcs.ops.rebase-declined PASS
+101: CHECK vcs.ops.rebase-declined-zero-write PASS writes=2
+101: CHECK vcs.ops.rebase-single-confirm PASS confirm calls=1
+101: CHECK vcs.ops.rebase-preview-spells-consequence PASS Rebase feature/vcs-panel onto main?
+101: 
+101: Rebase rewrites the commits of feature/vcs-panel: every commit after main is replayed on top of it and gets a new id. A pub
+101: CHECK vcs.ops.rebase-empty-target-refused PASS
+101: CHECK vcs.ops.rebase-empty-target-zero-write PASS
+101: CHECK vcs.ops.rebase-confirmed-requested PASS
+101: CHECK vcs.ops.rebase-confirmed-request PASS
+101: CHECK vcs.ops.cherry-pick-requested PASS
+101: CHECK vcs.ops.cherry-pick-request PASS
+101: CHECK vcs.ops.revert-requested PASS
+101: CHECK vcs.ops.revert-request PASS
+101: CHECK vcs.ops.reset-invalid-mode-refused PASS
+101: CHECK vcs.ops.reset-invalid-mode-zero-write PASS writes=5
+101: CHECK vcs.ops.reset-hard-declined PASS
+101: CHECK vcs.ops.reset-hard-declined-zero-write PASS writes=5
+101: CHECK vcs.ops.reset-hard-first-confirm PASS
+101: CHECK vcs.ops.reset-preview-mentions-target PASS Reset feature/vcs-panel to abc1234 (hard)?
+101: 
+101: Commits after abc1234 are removed from the branch; hard decides whether the 
+101: CHECK vcs.ops.reset-hard-requested PASS
+101: CHECK vcs.ops.reset-hard-double-confirmed PASS calls=6
+101: CHECK vcs.ops.reset-request PASS hard
+101: CHECK vcs.ops.reset-soft-single-confirm PASS
+101: CHECK vcs.ops.reset-soft-request PASS calls=7
+101: CHECK vcs.ops.clean-declined PASS
+101: CHECK vcs.ops.clean-declined-zero-write PASS
+101: CHECK vcs.ops.clean-requested PASS
+101: CHECK vcs.ops.clean-request PASS
+101: CHECK vcs.ops.clean-empty-refused PASS
+101: CHECK vcs.ops.discard-second-step-declined PASS
+101: CHECK vcs.ops.discard-second-step-zero-write PASS writes=8
+101: CHECK vcs.ops.discard-second-step-two-confirms PASS confirm calls=2
+101: CHECK vcs.ops.discard-second-step-message PASS Discard cancelled; nothing was written.
+101: CHECK vcs.ops.discard-first-step-accepted-after PASS
+101: CHECK vcs.ops.continue-without-operation PASS
+101: CHECK vcs.ops.abort-without-operation PASS
+101: CHECK vcs.ops.continue-without-operation-zero-write PASS
+101: CHECK vcs.conflict.operation-reported PASS merge
+101: CHECK vcs.conflict.banner-visible PASS Merge in progress. 1 conflicted file(s) in this folder. Resolve and stage all repository conflicts, including files outside this folder, before continuing.
+101: CHECK vcs.conflict.banner-names-operation-and-count PASS Merge in progress. 1 conflicted file(s) in this folder. Resolve and stage all repository conflicts, including files outside this folder, before continuing.
+101: CHECK vcs.conflict.continue-available PASS
+101: CHECK vcs.conflict.abort-available PASS
+101: CHECK vcs.conflict.file-row-shows-conflict PASS rtl/top.sv  conflict
+101: CHECK vcs.conflict.continue-requested PASS
+101: CHECK vcs.conflict.continue-request PASS merge
+101: CHECK vcs.conflict.abort-requested PASS
+101: CHECK vcs.conflict.abort-request PASS merge
+101: CHECK vcs.conflict.no-banner-when-idle PASS
+101: CHECK vcs.conflict.no-continue-when-idle PASS
+101: CHECK vcs.conflict.no-abort-when-idle PASS
+101: CHECK vcs.ops.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-iziWwZ/ops-repo
+101: CHECK vcs.ops.e2e.merge-conflict PASS
+101: CHECK vcs.ops.e2e.merge-conflict-failed PASS Nothing was written.
+101: CHECK vcs.ops.e2e.conflict-state PASS op=merge banner='Merge in progress. 1 conflicted file(s) in this folder. Resolve and stage all repository conflicts, including files outside this folder, before continuing.'
+101: CHECK vcs.ops.e2e.conflict-banner PASS Merge in progress. 1 conflicted file(s) in this folder. Resolve and stage all repository conflicts, including files outside this folder, before continuing.
+101: CHECK vcs.ops.e2e.conflict-file-row PASS rtl/a.sv  conflict
+101: CHECK vcs.ops.e2e.scoped-conflict-banner PASS Merge in progress. 0 conflicted file(s) in this folder. Resolve and stage all repository conflicts, including files outside this folder, before continuing.
+101: CHECK vcs.ops.e2e.scoped-continue-refuses-outside-conflict PASS The VCS operation failed.
+101: CHECK vcs.ops.e2e.stage-resolution PASS
+101: CHECK vcs.ops.e2e.scoped-merge-can-continue PASS
+101: CHECK vcs.ops.e2e.continue-requested PASS
+101: CHECK vcs.ops.e2e.continue-ok PASS Continued the merge.
+101: CHECK vcs.ops.e2e.operation-cleared PASS none
+101: CHECK vcs.ops.e2e.merge-commit-created PASS 5e676ef539f1b7d24be8e4ea4ec4a40112fb1b4a 539742198da927ead9600f8929940fa0c3130d10 6d49e07ebfd755418ae1cbe8247c0a5206a56347
+101: CHECK vcs.ops.e2e.reset-hard-declined PASS
+101: CHECK vcs.ops.e2e.reset-hard-declined-zero-write PASS calls=1
+101: CHECK vcs.ops.e2e.reset-hard-declined-head PASS
+101: CHECK vcs.ops.e2e.reset-hard-requested PASS
+101: CHECK vcs.ops.e2e.reset-hard-ok PASS The VCS operation failed: error: Committing is not possible because you have unmerged files.
+101: CHECK vcs.ops.e2e.reset-hard-moved-head PASS
+101: CHECK vcs.ops.e2e.reset-hard-clean-tree PASS
+101: CHECK vcs.ops.e2e.clean-requested PASS
+101: CHECK vcs.ops.e2e.clean-ok PASS The VCS operation failed: error: Committing is not possible because you have unmerged files.
+101: CHECK vcs.ops.e2e.clean-removed PASS
+101: CHECK vcs.workspace.button-present PASS
+101: CHECK vcs.workspace.button-enabled PASS
+101: CHECK vcs.workspace.stub-requests PASS requests=2
+101: CHECK vcs.workspace.stub-stash-request PASS /tmp/repo-git
+101: CHECK vcs.workspace.stub-worktree-request PASS
+101: CHECK vcs.workspace.stashes-visible PASS stash@{0}  On main: first
+101: CHECK vcs.workspace.stash-text PASS stash@{0}  On main: first
+101: CHECK vcs.workspace.worktrees-visible PASS rows=2
+101: CHECK vcs.workspace.worktree-text-with-space PASS /repo/wt with space [feature/x]
+101: CHECK vcs.workspace.status-text PASS 1 stash(es), 2 worktree(s)
+101: CHECK vcs.workspace.out-of-range-row PASS
+101: CHECK vcs.workspace.stash-save-requested PASS
+101: CHECK vcs.workspace.stash-save-request PASS wip message
+101: CHECK vcs.workspace.stash-save-empty-message PASS
+101: CHECK vcs.workspace.stash-save-empty-request PASS
+101: CHECK vcs.workspace.stash-pop-requested PASS
+101: CHECK vcs.workspace.stash-pop-request PASS stash@{0}
+101: CHECK vcs.workspace.stash-apply-requested PASS
+101: CHECK vcs.workspace.stash-apply-request PASS
+101: CHECK vcs.workspace.worktree-add-requested PASS
+101: CHECK vcs.workspace.worktree-add-request PASS ../wt-new
+101: CHECK vcs.workspace.submodule-init-requested PASS
+101: CHECK vcs.workspace.submodule-init-request PASS
+101: CHECK vcs.workspace.submodule-update-requested PASS
+101: CHECK vcs.workspace.submodule-update-request PASS
+101: CHECK vcs.workspace.stash-drop-declined PASS
+101: CHECK vcs.workspace.stash-drop-declined-zero-write PASS writes=7
+101: CHECK vcs.workspace.stash-drop-first-confirm PASS
+101: CHECK vcs.workspace.stash-drop-requested PASS
+101: CHECK vcs.workspace.stash-drop-request PASS
+101: CHECK vcs.workspace.stash-drop-double-confirmed PASS confirm calls=3
+101: CHECK vcs.workspace.worktree-remove-declined PASS
+101: CHECK vcs.workspace.worktree-remove-declined-zero-write PASS
+101: CHECK vcs.workspace.worktree-remove-first-confirm PASS
+101: CHECK vcs.workspace.worktree-remove-requested PASS
+101: CHECK vcs.workspace.worktree-remove-request PASS
+101: CHECK vcs.workspace.worktree-remove-double-confirmed PASS
+101: CHECK vcs.workspace.worktree-remove-second-step-declined PASS
+101: CHECK vcs.workspace.worktree-remove-second-step-zero-write PASS
+101: CHECK vcs.workspace.worktree-remove-second-step-two-confirms PASS
+101: CHECK vcs.workspace.worktree-add-empty-path-refused PASS
+101: CHECK vcs.workspace.worktree-add-empty-path-zero-write PASS
+101: CHECK vcs.workspace.worktree-add-option-path-refused PASS
+101: CHECK vcs.workspace.worktree-add-option-path-zero-write PASS
+101: CHECK vcs.workspace.worktree-remove-empty-refused PASS
+101: CHECK vcs.workspace.error-visible PASS git: 'worktree' is not a git command. See 'git --help'.
+101: CHECK vcs.workspace.error-status-text PASS
+101: CHECK vcs.workspace.dialog.fields PASS
+101: CHECK vcs.workspace.dialog.stash-list PASS rows=2
+101: CHECK vcs.workspace.dialog.worktree-list PASS
+101: CHECK vcs.workspace.dialog.selected-stash PASS stash@{0}
+101: CHECK vcs.workspace.dialog.selected-worktree PASS /repo
+101: CHECK vcs.workspace.dialog.detached-row PASS /wt  (detached)
+101: CHECK vcs.workspace.dialog.no-action-by-default PASS
+101: CHECK vcs.workspace.dialog.save-button PASS
+101: CHECK vcs.workspace.dialog.click-selects-action PASS
+101: CHECK vcs.workspace.dialog.drop-action PASS
+101: CHECK vcs.workspace.e2e.git PASS /usr/bin/git
+101: CHECK vcs.workspace.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-duaxOq/workspace-repo
+101: CHECK vcs.workspace.e2e.not-worktree PASS fixture=/tmp/vedit-workspace-vcs-selftest-duaxOq/workspace-repo cwd=/vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+101: CHECK vcs.workspace.e2e.stash-save-requested PASS
+101: CHECK vcs.workspace.e2e.stash-save PASS The working tree was stashed.
+101: CHECK vcs.workspace.e2e.stash-save-git PASS stash@{0}: On master: e2e stash one
+101: CHECK vcs.workspace.e2e.stash-list PASS stashes=1
+101: CHECK vcs.workspace.e2e.stash-ref PASS stash@{0}
+101: CHECK vcs.workspace.e2e.stash-apply-requested PASS
+101: CHECK vcs.workspace.e2e.stash-apply PASS The stash was applied.
+101: CHECK vcs.workspace.e2e.stash-apply-kept PASS module a;
+101: stashed change
+101: endmodule
+101: CHECK vcs.workspace.e2e.stash-apply-count PASS
+101: CHECK vcs.workspace.e2e.stash-drop-requested PASS
+101: CHECK vcs.workspace.e2e.stash-drop PASS The stash was dropped.
+101: CHECK vcs.workspace.e2e.stash-drop-count PASS
+101: CHECK vcs.workspace.e2e.stash-save-two PASS
+101: CHECK vcs.workspace.e2e.stash-pop-requested PASS
+101: CHECK vcs.workspace.e2e.stash-pop PASS The stash was applied and dropped.
+101: CHECK vcs.workspace.e2e.stash-pop-dropped PASS
+101: CHECK vcs.workspace.e2e.stash-pop-content PASS module a;
+101: popped change
+101: endmodule
+101: CHECK vcs.workspace.e2e.worktree-add-requested PASS
+101: CHECK vcs.workspace.e2e.worktree-add PASS Worktree added at /tmp/vedit-workspace-vcs-selftest-duaxOq/linked worktree.
+101: CHECK vcs.workspace.e2e.worktree-list PASS worktrees=1
+101: CHECK vcs.workspace.e2e.worktree-list-text PASS /tmp/vedit-workspace-vcs-selftest-duaxOq/linked worktree [feature/ws]
+101: CHECK vcs.workspace.e2e.worktree-remove-requested PASS
+101: CHECK vcs.workspace.e2e.worktree-dirty PASS Nothing was written.
+101: CHECK vcs.workspace.e2e.worktree-remove-requested-two PASS
+101: CHECK vcs.workspace.e2e.worktree-remove PASS Worktree /tmp/vedit-workspace-vcs-selftest-duaxOq/linked worktree removed.
+101: CHECK vcs.workspace.e2e.worktree-remove-count PASS
+101: CHECK vcs.workspace.e2e.submodule-init-requested PASS
+101: CHECK vcs.workspace.e2e.submodule-init PASS Submodules initialized.
+101: CHECK vcs.workspace.e2e.submodule-update-requested PASS
+101: CHECK vcs.workspace.e2e.submodule-update PASS Submodules updated.
+101: CHECK vcs.workspace.e2e.submodule-in-sync PASS 4971f95cb0775559f2de8a7cb1bc185783c96fc9 sub (heads/master)
+101: CHECK vcs.capability.svn.table-size PASS rows=17
+101: CHECK vcs.capability.svn.add-supported PASS
+101: CHECK vcs.capability.svn.revert-supported PASS
+101: CHECK vcs.capability.svn.commit-supported PASS
+101: CHECK vcs.capability.svn.remove-supported PASS
+101: CHECK vcs.capability.svn.update-supported PASS
+101: CHECK vcs.capability.svn.refresh-supported PASS
+101: CHECK vcs.capability.svn.branch-supported PASS
+101: CHECK vcs.capability.svn.history-supported PASS
+101: CHECK vcs.capability.svn.unstage-unsupported PASS
+101: CHECK vcs.capability.svn.unstage-reason PASS
+101: CHECK vcs.capability.svn.fetch-unsupported PASS
+101: CHECK vcs.capability.svn.fetch-reason PASS
+101: CHECK vcs.capability.svn.pull-unsupported PASS
+101: CHECK vcs.capability.svn.pull-reason PASS
+101: CHECK vcs.capability.svn.push-unsupported PASS
+101: CHECK vcs.capability.svn.push-reason PASS
+101: CHECK vcs.capability.svn.tag-unsupported PASS
+101: CHECK vcs.capability.svn.tag-reason PASS
+101: CHECK vcs.capability.svn.remote-unsupported PASS
+101: CHECK vcs.capability.svn.remote-reason PASS
+101: CHECK vcs.capability.svn.workspace-unsupported PASS
+101: CHECK vcs.capability.svn.workspace-reason PASS
+101: CHECK vcs.capability.svn.continue-unsupported PASS
+101: CHECK vcs.capability.svn.continue-reason PASS
+101: CHECK vcs.capability.svn.abort-unsupported PASS
+101: CHECK vcs.capability.svn.abort-reason PASS
+101: CHECK vcs.capability.svn.unstage-reason PASS Subversion has no staging area: changed files are committed directly from the working copy.
+101: CHECK vcs.capability.svn.workspace-reason PASS Stashes and linked worktrees are Git concepts; a Subversion working copy is a single directory.
+101: CHECK vcs.capability.svn.remote-reason PASS A Subversion working copy is bound to one URL; there is no remote set to add or remove.
+101: CHECK vcs.capability.svn.disabled-count PASS disabled=9
+101: CHECK vcs.capability.svn.report PASS svn refresh=yes add=yes unstage=no(Subversion has no staging area: changed files are committed directly from the working
+101: CHECK vcs.capability.git.table-size PASS
+101: CHECK vcs.capability.git.unstage-supported PASS
+101: CHECK vcs.capability.git.remove-unsupported PASS Git records a deletion when the deleted file is staged; there is no separate remove operation.
+101: CHECK vcs.capability.git.update-unsupported PASS
+101: CHECK vcs.capability.none.only-refresh PASS
+101: CHECK vcs.svn.panel.backend PASS
+101: CHECK vcs.svn.panel.header PASS Subversion trunk @ 42 · 2 changed file(s)
+101: CHECK vcs.svn.panel.three-columns PASS files=2
+101: CHECK vcs.svn.panel.add-label PASS Add
+101: CHECK vcs.svn.panel.revert-label PASS Revert…
+101: CHECK vcs.svn.panel.update-label PASS
+101: CHECK vcs.svn.panel.remove-label PASS
+101: CHECK vcs.svn.panel.capability-line PASS Subversion: add, commit, revert, remove and update. Use SVN Actions for changelists, branches, conflict resolution and patches.
+101: CHECK vcs.svn.panel.staged-column-hidden PASS
+101: CHECK vcs.svn.panel.enabled.add-before-selection PASS
+101: CHECK vcs.svn.panel.enabled.add PASS
+101: CHECK vcs.svn.panel.enabled.commit PASS
+101: CHECK vcs.svn.panel.enabled.update PASS
+101: CHECK vcs.svn.panel.disabled.unstage PASS
+101: CHECK vcs.svn.panel.unstage-reason PASS Subversion has no staging area: changed files are committed directly from the working copy.
+101: CHECK vcs.svn.panel.disabled.workspace PASS
+101: CHECK vcs.svn.panel.workspace-reason PASS Stashes and linked worktrees are Git concepts; a Subversion working copy is a single directory.
+101: CHECK vcs.svn.panel.disabled.fetch-push-branch-tag-remote PASS
+101: CHECK vcs.svn.panel.disabled.continue-abort PASS
+101: CHECK vcs.svn.panel.no-inline-diff PASS
+101: CHECK vcs.svn.write.add-requested PASS
+101: CHECK vcs.svn.write.add-request PASS rtl/top.sv
+101: CHECK vcs.svn.write.commit-requested PASS
+101: CHECK vcs.svn.write.commit-request PASS svn fixture message
+101: CHECK vcs.svn.write.amend-refused PASS
+101: CHECK vcs.svn.write.amend-zero-write PASS
+101: CHECK vcs.svn.write.amend-reason PASS Subversion has no amend: commit a new revision instead; nothing was written.
+101: CHECK vcs.svn.write.update-requested PASS
+101: CHECK vcs.svn.write.update-request PASS
+101: CHECK vcs.svn.write.revert-declined PASS
+101: CHECK vcs.svn.write.revert-declined-zero-write PASS
+101: CHECK vcs.svn.write.revert-first-confirm PASS
+101: CHECK vcs.svn.write.revert-requested PASS
+101: CHECK vcs.svn.write.revert-request PASS
+101: CHECK vcs.svn.write.revert-double-confirmed PASS
+101: CHECK vcs.svn.write.remove-declined PASS
+101: CHECK vcs.svn.write.remove-declined-zero-write PASS
+101: CHECK vcs.svn.write.remove-requested PASS
+101: CHECK vcs.svn.write.remove-request PASS
+101: CHECK vcs.svn.write.remove-double-confirmed PASS
+101: CHECK vcs.svn.write.unstage-refused PASS
+101: CHECK vcs.svn.write.unstage-zero-write PASS
+101: CHECK vcs.svn.write.unstage-message PASS Subversion has no staging area: changed files are committed directly from the working copy.
+101: CHECK vcs.git.panel.stage-label PASS
+101: CHECK vcs.git.panel.staged-column-visible PASS
+101: CHECK vcs.git.panel.remove-disabled PASS
+101: CHECK vcs.git.panel.remove-reason PASS Git records a deletion when the deleted file is staged; there is no separate remove operation.
+101: CHECK vcs.git.panel.capability-line PASS
+101: CHECK vcs.svn.e2e.tools PASS /qa/modern/svn + /qa/modern/svnadmin
+101: CHECK vcs.svn.e2e.fixture PASS /tmp/vedit-workspace-vcs-selftest-IWnDKj/wc
+101: CHECK vcs.svn.e2e.not-worktree PASS /tmp/vedit-workspace-vcs-selftest-IWnDKj/wc
+101: CHECK vcs.svn.e2e.backend PASS
+101: CHECK vcs.svn.e2e.header PASS Subversion repo @ 0 · 1 changed file(s)
+101: CHECK vcs.svn.e2e.no-cannot-run PASS Subversion repo @ 0 · 1 changed file(s)
+101: CHECK vcs.svn.e2e.changed-row PASS a.sv  unversioned
+101: CHECK vcs.svn.e2e.add-request PASS
+101: CHECK vcs.svn.e2e.add-ok PASS Added a.sv.
+101: CHECK vcs.svn.e2e.commit-request PASS
+101: CHECK vcs.svn.e2e.commit-ok PASS Committed the working copy.
+101: CHECK vcs.svn.e2e.revision-1 PASS ------------------------------------------------------------------------
+101: r1 | root | 2026-12-02 17:54:04 +0000 (Wed, 02 Dec 2026)
+101: ------------------------------------------------------------------------
+101: CHECK vcs.svn.e2e.no-inline-diff PASS
+101: CHECK vcs.svn.e2e.revert-request PASS
+101: CHECK vcs.svn.e2e.revert-ok PASS Reverted a.sv.
+101: CHECK vcs.svn.e2e.revert-restored PASS module a;
+101: endmodule
+101: CHECK vcs.svn.e2e.update-request PASS
+101: CHECK vcs.svn.e2e.update-ok PASS Working copy updated.
+101: CHECK vcs.svn.e2e.update-file PASS /tmp/vedit-workspace-vcs-selftest-IWnDKj/wc/b.sv
+101: CHECK vcs.svn.e2e.update-row PASS Subversion repo @ 0 · 1 changed file(s)
+101: CHECK vcs.svn.e2e.remove-request PASS
+101: CHECK vcs.svn.e2e.remove-ok PASS Removed b.sv.
+101: CHECK vcs.svn.e2e.remove-commit-request PASS
+101: CHECK vcs.svn.e2e.remove-committed PASS Committed the working copy.
+101: CHECK vcs.svn.e2e.revision-3 PASS ------------------------------------------------------------------------
+101: r3 | root | 2026-12-02 17:54:04 +0000 (Wed, 02 Dec 2026)
+101: ------------------------------------------------------------------------
+101: r2 | root | 2026-12-02 17:54:04 +0000 (Wed, 02 Dec 2026)
+101: ------------------------------------------------------------------------
+101: r1 | root | 2026-12-02 17:54:04 +0000 (Wed, 02 Dec 2026)
+101: ------------------------------------------------------------------------
+101: CHECK vcs.svn.watch.fixture PASS subdirectories=384 tracked-files=386
+101: CHECK vcs.svn.watch.initial-clean PASS Subversion repo @ 3 · 0 changed file(s)
+101: CHECK vcs.svn.watch.zero-and-stable PASS paths=0->0
+101: CHECK vcs.svn.watch.idle-cadence PASS status-starts=2 in 5500 ms, rows=0
+101: CHECK vcs.svn.watch.periodic-external-revision PASS Subversion repo @ 3 · 0 changed file(s) -> Subversion repo @ 4 · 0 changed file(s), mtime preserved=1
+101: CHECK vcs.svn.watch.deep-edit PASS svn-poll
+101: CHECK vcs.svn.watch.deep-create-and-delete PASS svn-poll
+101: CHECK vcs.svn.watch.no-paths-after-edits PASS paths=0
+101: CHECK vcs.svn.watch.external-revision PASS Subversion repo @ 4 · 3 changed file(s) -> Subversion repo @ 5 · 2 changed file(s)
+101: CHECK vcs.svn.watch.manual-refresh PASS
+101: CHECK vcs.svn.watch.stops-after-root-switch PASS status-starts=0 after switch
+101: CHECK vcs.svn.watch.slow-poll-started PASS
+101: CHECK vcs.svn.watch.slow-poll-no-overlap PASS status-starts=1 while busy
+101: CHECK vcs.svn.watch.slow-poll-coalesces PASS status-starts=2 after completion
+101: CHECK vcs.svn.watch.info-no-overlap PASS requests=1
+101: CHECK vcs.svn.watch.info-first-failure-retried PASS elapsed=15197 ms, Subversion @ 1 · 0 changed file(s)
+101: CHECK vcs.svn.watch.info-follows-root PASS requests=4, Subversion @ 2 · 0 changed file(s)
+101: CHECK vcs.refresh.fixture PASS /tmp/vedit-workspace-vcs-selftest-wxyWya/refresh-repo
+101: CHECK vcs.refresh.initial PASS backend=1 files=1
+101: CHECK vcs.refresh.diff-before PASS diff --git a/rtl/a.sv b/rtl/a.sv
+101: index 0fb97fc..8873923 1006
+101: CHECK vcs.refresh.save-written PASS
+101: CHECK vcs.refresh.save-detected PASS refreshes 1 -> 2 (file-saved)
+101: CHECK vcs.refresh.save-state-after PASS diff --git a/rtl/a.sv b/rtl/a.sv
+101: index 0fb97fc..259fdcb 1006
+101: CHECK vcs.refresh.new-file-written PASS
+101: CHECK vcs.refresh.new-file-detected PASS files=2 refreshes=3
+101: CHECK vcs.refresh.activation-detected PASS refreshes 3 -> 4
+101: CHECK vcs.refresh.activation-reason PASS activated
+101: CHECK vcs.refresh.write-requested PASS
+101: CHECK vcs.refresh.write-completed PASS ok
+101: CHECK vcs.refresh.write-detected PASS refreshes 4 -> 5
+101: CHECK vcs.refresh.write-reason PASS write
+101: CHECK vcs.refresh.coalesce-requests PASS requests=5
+101: CHECK vcs.refresh.coalesce-merged PASS merged=4
+101: CHECK vcs.refresh.coalesce-single PASS
+101: CHECK vcs.refresh.coalesce-no-storm PASS 5 triggers -> 1 refresh(es) in 1000 ms
+101: CHECK vcs.git.folder.fixture PASS
+101: CHECK vcs.git.folder.rows PASS count=2 first=rtl/a.sv  modified
+101: CHECK vcs.git.folder.diff PASS
+101: CHECK vcs.git.folder.switch PASS
+101: CHECK vcs.git.folder.commit-mixed-index PASS rtl-other/outside.sv
+101: rtl/a.sv
+101: This plugin does not support propagateSizeHints()
+101: CHECK vcs.git.folder.commit-dialog-scope PASS
+101: CHECK vcs.git.folder.commit-cancel-preserves-index PASS
+101: This plugin does not support propagateSizeHints()
+101: CHECK vcs.git.folder.commit-keeps-index-scope PASS Commit written.  rtl-other/outside.sv
+101: rtl/a.sv
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: CHECK vcs.panel.close-reopen.no-crash PASS 3 show/refresh/close/destroy cycles
+101: CHECK vcs.panel.close-reopen.pending-job PASS destroyed with a status job pending
+101: CHECK vcs.i18n.zh-cn-catalogue PASS /vedit-build/target/qt6-build/src/app/workspace-lane-vcs/../translations/vedit_zh_CN.qm
+101: CHECK vcs.i18n.action-bar PASS 暂存 / 获取 / 分支…
+101: CHECK vcs.i18n.confirmations PASS 丢弃改动？
+101: CHECK vcs.i18n.states PASS 加载中…
+101: CHECK vcs.i18n.ops PASS 继续 / 中止
+101: CHECK vcs.i18n.history PASS 追溯 / 历史
+101: CHECK vcs.i18n.source-literals PASS 无仓库 / 修改
+101: CHECK vcs.i18n.change-row-chinese PASS rtl/top.sv  修改
+101: CHECK vcs.i18n.workspace PASS Git 工作区 / 移除工作树
+101: CHECK vcs.i18n.svn PASS 还原更改？ / 移除文件？
+101: CHECK vcs.i18n.svn-button-labels PASS 还原… / 更新
+101: CHECK vcs.i18n.credentials PASS 需要凭据
+101: WORKSPACE-VCS-SELFTEST ok=1 checks=722 failures=0
+10/11 Test #101: vedit-workspace-vcs-selftest .............   Passed   65.61 sec
+test 102
+      Start 102: vedit-svn-workspaces-selftest
+
+102: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-vcs/vedit-svn-workspaces-selftest
+102: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+102: Environment variables: 
+102:  QT_QPA_PLATFORM=offscreen
+102:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/xdg-runtime-vcs
+102: Test timeout computed to be: 45
+102: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/qa/modern/svn version=1.14.5 source=path git_source=path svn_source=path
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: CHECK workspaces.real-external-fixture PASS
+102: CHECK workspaces.controls PASS
+102: CHECK workspaces.primary-before-monitor PASS
+102: CHECK workspaces.external-and-nested PASS
+102: CHECK workspaces.bounded-and-no-symlink PASS
+102: CHECK workspaces.monitor-real-status PASS
+102: CHECK workspaces.explicit-wide-discovery PASS
+102: CHECK workspaces.opt-out-restores-bound PASS
+102: CHECK workspaces.remote-disabled-by-default PASS
+102: CHECK workspaces.delayed-monitor-fixture PASS
+102: CHECK workspaces.switch-external PASS
+102: CHECK workspaces.periodic-remote-opt-in PASS
+102: CHECK workspaces.close-deactivates-root PASS
+102: CHECK workspaces.switch-after-close PASS
+102: CHECK workspaces.closed-fixture-write PASS
+102: CHECK workspaces.closed-discards-late-and-stops-reads PASS
+102: CHECK workspaces.project-switch-refresh PASS
+102: CHECK workspaces.closed-state-restored PASS
+102: CHECK workspaces.select-closed PASS
+102: CHECK workspaces.reopen-refreshes-root PASS
+102: CHECK workspaces.delayed-active-fixture PASS
+102: CHECK workspaces.replace-active-request PASS
+102: CHECK workspaces.stale-active-status-hidden PASS
+102: SVN-WORKSPACES failures=0
+11/11 Test #102: vedit-svn-workspaces-selftest ............   Passed    2.31 sec
+
+The following tests passed:
+	vedit-app-shell-selftest
+	vedit-signal-trace-selftest
+	vedit-signal-trace-oversize-selftest
+	vedit-signal-trace-deep-selftest
+	vedit-signal-trace-many-files-selftest
+	vedit-signal-trace-uncached-selftest
+	vedit-app-i18n-selftest
+	vedit-svn-workbench-selftest
+	vedit-app-ux-selftest
+	vedit-workspace-vcs-selftest
+	vedit-svn-workspaces-selftest
+
+100% tests passed, 0 tests failed out of 11
+
+Total Test time (real) = 104.00 sec
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+FFI-ABI fixture=crates/vd-ffi/tests/fixtures/project
+CHECK ffi.service.create PASS
+CHECK ffi.abi-version PASS
+CHECK ffi.project.start.returns-job PASS
+CHECK ffi.project.start.non-blocking PASS
+FFI-TIMING project-start-ms=0
+CHECK ffi.project.ready PASS
+CHECK ffi.project.file-count PASS actual=3 files=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_a.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_b.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_c.sv] (C ABI fixture expects 3)
+CHECK ffi.project.file-order PASS actual=[rtl_a.sv,rtl_b.sv,rtl_c.sv]
+CHECK ffi.project.include-dir PASS actual=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/inc]
+CHECK ffi.project.defines PASS actual=[WIDTH=8,SIM]
+CHECK ffi.project.unknown-job-rejected PASS
+CHECK ffi.fim.start PASS
+CHECK ffi.fim.disabled-by-default PASS
+CHECK ffi.vcs.start PASS
+CHECK ffi.vcs.backend-detected PASS
+CHECK ffi.settings.temp-dir PASS
+CHECK ffi.settings.save.start PASS
+CHECK ffi.settings.save.ready PASS
+CHECK ffi.settings.load.start PASS
+CHECK ffi.settings.load.ready PASS
+CHECK ffi.settings.round-trip PASS
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+GIT_REBUILD_FOCUSED_EXIT=0

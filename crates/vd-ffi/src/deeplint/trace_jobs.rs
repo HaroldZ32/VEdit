@@ -9,6 +9,9 @@ use std::sync::{Arc, Condvar, Mutex, OnceLock};
 
 use vd_deeplint::{elaborate_navigation, HierarchyOptions, LintFailure, TraceIndex};
 
+mod inputs;
+use inputs::InputSnapshot;
+
 // Bound all accepted slots together: queued work, active work, cached indexes
 // and indexes waiting for retirement. Never enqueue a second disposal object.
 const MAX_JOBS: usize = 4;
@@ -167,19 +170,22 @@ impl TraceRunner {
 
 fn build(slot: &Slot, request: Request) {
     let outcome = std::panic::catch_unwind(|| {
-        let (mut report, dependencies) = elaborate_navigation(
-            &request.files,
-            &request.options,
-            &request.root,
-            &slot.cancel,
-        );
-        if let Some(failure) = report.failure.take() {
-            return Outcome::Failed(failure);
-        }
-        match TraceIndex::from_report_cancellable(report, &slot.cancel) {
-            Ok(index) => Outcome::Ready(index, Some(dependencies)),
-            Err(failure) => Outcome::Failed(failure),
-        }
+        let build = || {
+            let snapshot = InputSnapshot::capture(&request, &slot.cancel)?;
+            let (mut report, dependencies) = elaborate_navigation(
+                &request.files,
+                &request.options,
+                &request.root,
+                &slot.cancel,
+            );
+            if let Some(failure) = report.failure.take() {
+                return Err(failure);
+            }
+            let index = TraceIndex::from_report_cancellable(report, &slot.cancel)?;
+            snapshot.finish(&slot.cancel)?;
+            Ok(Outcome::Ready(index, Some(dependencies)))
+        };
+        build().unwrap_or_else(Outcome::Failed)
     })
     .unwrap_or_else(|_| {
         Outcome::Failed(LintFailure::Io {

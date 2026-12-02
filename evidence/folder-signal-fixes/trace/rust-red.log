@@ -1,0 +1,43 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling rustix v1.1.6
+   Compiling getrandom v0.4.3
+   Compiling zmij v1.0.23
+   Compiling bitflags v2.13.2
+   Compiling cfg-if v1.0.5
+   Compiling anyhow v1.0.104
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling linux-raw-sys v0.12.1
+   Compiling memchr v2.8.3
+   Compiling fastrand v2.5.0
+   Compiling itoa v1.0.18
+   Compiling once_cell v1.21.4
+   Compiling syn v3.0.9
+   Compiling tempfile v3.27.0
+   Compiling serde_derive v1.0.229
+   Compiling vd-deeplint v0.6.0 (<worktree>/crates/vd-deeplint)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.17s
+     Running tests/hierarchy.rs (target/trace-cargo/debug/deps/hierarchy-4d03790c6399f8f6)
+
+running 1 test
+test navigation_finds_both_directions_in_a_deep_elaborated_design ... FAILED
+
+failures:
+
+---- navigation_finds_both_directions_in_a_deep_elaborated_design stdout ----
+
+thread 'navigation_finds_both_directions_in_a_deep_elaborated_design' (909) panicked at crates/vd-deeplint/tests/hierarchy.rs:581:5:
+Some(AstJsonNestedTooDeep { measured: None })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    navigation_finds_both_directions_in_a_deep_elaborated_design
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p vd-deeplint --test hierarchy`

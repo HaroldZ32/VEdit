@@ -1,0 +1,216 @@
+UpdateCTestConfiguration  from :/vedit-build/target/qt6-trace-window/DartConfiguration.tcl
+Test project /vedit-build/target/qt6-trace-window
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 15
+    Start 15: vedit-signal-trace-oversize-selftest
+
+15: Test command: /vedit-build/target/qt6-trace-window/src/app/vedit-signal-trace-selftest "/vedit-build/tests/fixtures/signal_trace" "/vedit-build/build/slang/out/slang" "--oversize"
+15: Working Directory: /vedit-build/target/qt6-trace-window/src/app
+15: Environment variables: 
+15:  QT_QPA_PLATFORM=offscreen
+15:  VEDIT_NO_ENV_AUTOCAPTURE=1
+15: Test timeout computed to be: 40
+15: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+15: [app-shell] Diagnostics unavailable: verible-verilog-ls not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: Verible diagnostics, navigation and the outline are unavailable. Fix: bundle `verible-verilog-ls`/`slang` in the product's bin/ next to vd-app, run `bash scripts/fetch-verible.sh` and `bash build/slang/build.sh` in a source checkout, install them on PATH, or set VEDIT_VERIBLE_LS / VEDIT_SLANG.
+15: TOOLCHAIN source=verible:missing slang:local missing=[verible] aux source=slang-server:missing verible-format:missing verible-lint:missing missing=[slang-server, verible-format, verible-lint] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+15: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+15: SETTINGS-WARNINGS count=0
+15: SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)'
+15: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+15: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+15: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=tool-missing'
+15: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-JoUSkB' files=0
+15: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-JoUSkB' source=project pinned=1 include-dirs=0 defines=0 env=''
+15: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+15: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+15: vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-jmdMbO/settings.toml
+15: RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+15: RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+15: RENAME-ENTRY-CHECK name=action-identity ok=1
+15: RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+15: RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+15: RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+15: RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+15: RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+15: RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+15: RENAME-ENTRY-CHECKS passed=7 failed=0
+15: [app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+15: kf.sonnet.core: Sonnet: No speller backends available!
+15: This plugin does not support propagateSizeHints()
+15: VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+15: VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+15: PASS open editor
+15: PASS trace actions and project model
+15: PASS Project menu owns the four live trace actions
+15: PASS folder alone disables trace
+15: PASS real filelist import
+15: PASS import enables trace
+15: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+15: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+15: RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+15: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-JoUSkB' files=4
+15: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-JoUSkB' source=project pinned=1 include-dirs=0 defines=0 env=''
+15: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+15: RENAME-GATE enabled=1 reason='-' documents=1 project-files=4
+15: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+15: search: jump opened '/tmp/vedit-signal-trace-selftest-JoUSkB/leaf.sv' line=1 column=57 (cursor=1:57)
+15: search: jump opened '/tmp/vedit-signal-trace-selftest-JoUSkB/top.sv' line=6 column=19 (cursor=6:19)
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support propagateSizeHints()
+15: oversize cold action elapsed_ms=1784 event_ticks=169 max_gap_ms=19
+15: PASS oversize driver jumps to leaf.sv:1:57
+15: PASS oversize load jumps to top.sv:6:19
+15: oversize warm action elapsed_ms=0
+15: PASS measure the real trace AST
+15: oversize trace ast_bytes=138188283
+15: PASS compiled trace AST exceeds 96 MiB
+15: PASS driver and load reuse one elaboration
+15: PASS cached trace can show its result before invalidation
+15: PASS source edit invalidates the cached large trace
+15: oversize cached invalidation elapsed_ms=13
+15: PASS trace starts a controlled pending job
+15: PASS second edit cancels the active generation
+15: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=9
+15: search: jump opened '/tmp/vedit-signal-trace-selftest-JoUSkB/leaf.sv' line=1 column=57 (cursor=1:57)
+15: PASS replacement trace returns the driver
+15: oversize replacement elapsed_ms=2204
+15: PASS stale compiler exited before replacement started
+15: oversize window destruction elapsed_ms=15
+1/3 Test #15: vedit-signal-trace-oversize-selftest .....   Passed    4.48 sec
+test 16
+    Start 16: vedit-signal-trace-deep-selftest
+
+16: Test command: /vedit-build/target/qt6-trace-window/src/app/vedit-signal-trace-selftest "/vedit-build/tests/fixtures/signal_trace" "/vedit-build/build/slang/out/slang" "--deep"
+16: Working Directory: /vedit-build/target/qt6-trace-window/src/app
+16: Environment variables: 
+16:  QT_QPA_PLATFORM=offscreen
+16:  VEDIT_NO_ENV_AUTOCAPTURE=1
+16: Test timeout computed to be: 40
+16: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+16: [app-shell] Diagnostics unavailable: verible-verilog-ls not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: Verible diagnostics, navigation and the outline are unavailable. Fix: bundle `verible-verilog-ls`/`slang` in the product's bin/ next to vd-app, run `bash scripts/fetch-verible.sh` and `bash build/slang/build.sh` in a source checkout, install them on PATH, or set VEDIT_VERIBLE_LS / VEDIT_SLANG.
+16: TOOLCHAIN source=verible:missing slang:local missing=[verible] aux source=slang-server:missing verible-format:missing verible-lint:missing missing=[slang-server, verible-format, verible-lint] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+16: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+16: SETTINGS-WARNINGS count=0
+16: SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)'
+16: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+16: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+16: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=tool-missing'
+16: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-hrJJVJ' files=0
+16: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-hrJJVJ' source=project pinned=1 include-dirs=0 defines=0 env=''
+16: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+16: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+16: vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-mWKJfx/settings.toml
+16: RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+16: RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+16: RENAME-ENTRY-CHECK name=action-identity ok=1
+16: RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+16: RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+16: RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+16: RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+16: RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+16: RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+16: RENAME-ENTRY-CHECKS passed=7 failed=0
+16: [app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+16: kf.sonnet.core: Sonnet: No speller backends available!
+16: This plugin does not support propagateSizeHints()
+16: VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+16: VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+16: PASS open editor
+16: PASS trace actions and project model
+16: PASS Project menu owns the four live trace actions
+16: PASS folder alone disables trace
+16: PASS real filelist import
+16: PASS import enables trace
+16: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+16: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+16: RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+16: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-hrJJVJ' files=4
+16: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-hrJJVJ' source=project pinned=1 include-dirs=0 defines=0 env=''
+16: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+16: RENAME-GATE enabled=1 reason='-' documents=1 project-files=4
+16: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+16: This plugin does not support propagateSizeHints()
+16: oversize cold action elapsed_ms=1436 event_ticks=138 max_gap_ms=27
+16: FAIL oversize driver jumps to leaf.sv:1:57
+16: driver status: Signal tracing failed. this design's AST JSON nests deeper than the catalog's 10000-level limit: the module catalog is unavailable for this design
+16: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+16: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=9
+16: FAIL oversize load jumps to top.sv:6:19
+16: load status: Signal tracing failed. this design's AST JSON nests deeper than the catalog's 10000-level limit: the module catalog is unavailable for this design
+16: oversize warm action elapsed_ms=1543
+16: PASS measure the real trace AST
+16: oversize trace ast_bytes=138498951
+16: PASS compiled trace AST exceeds 96 MiB
+16: FAIL driver and load reuse one elaboration
+16: retry trace ast_bytes=138498951
+2/3 Test #16: vedit-signal-trace-deep-selftest .........***Failed    3.30 sec
+test 17
+    Start 17: vedit-signal-trace-many-files-selftest
+
+17: Test command: /vedit-build/target/qt6-trace-window/src/app/vedit-signal-trace-selftest "/vedit-build/tests/fixtures/signal_trace" "/vedit-build/build/slang/out/slang" "--many-files"
+17: Working Directory: /vedit-build/target/qt6-trace-window/src/app
+17: Environment variables: 
+17:  QT_QPA_PLATFORM=offscreen
+17:  VEDIT_NO_ENV_AUTOCAPTURE=1
+17: Test timeout computed to be: 40
+17: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+17: [app-shell] Diagnostics unavailable: verible-verilog-ls not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: Verible diagnostics, navigation and the outline are unavailable. Fix: bundle `verible-verilog-ls`/`slang` in the product's bin/ next to vd-app, run `bash scripts/fetch-verible.sh` and `bash build/slang/build.sh` in a source checkout, install them on PATH, or set VEDIT_VERIBLE_LS / VEDIT_SLANG.
+17: TOOLCHAIN source=verible:missing slang:local missing=[verible] aux source=slang-server:missing verible-format:missing verible-lint:missing missing=[slang-server, verible-format, verible-lint] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+17: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+17: SETTINGS-WARNINGS count=0
+17: SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)'
+17: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+17: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+17: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=tool-missing'
+17: PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-IvINbq' files=0
+17: PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-IvINbq' source=project pinned=1 include-dirs=0 defines=0 env=''
+17: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+17: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+17: vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-Cbvdys/settings.toml
+17: RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+17: RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+17: RENAME-ENTRY-CHECK name=action-identity ok=1
+17: RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+17: RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+17: RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+17: RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+17: RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+17: RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+17: RENAME-ENTRY-CHECKS passed=7 failed=0
+17: [app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+17: kf.sonnet.core: Sonnet: No speller backends available!
+17: This plugin does not support propagateSizeHints()
+17: VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+17: VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+17: PASS open editor
+17: PASS trace actions and project model
+17: PASS Project menu owns the four live trace actions
+17: PASS folder alone disables trace
+17: PASS real filelist import
+17: PASS expand 2104 source files
+17: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+17: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+17: RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+17: FAIL large filelist enables Trace Driver
+17: FAIL large filelist enables Trace Load
+17: disabled action tooltips: driver='Signal tracing supports up to 2000 project files.' load='Signal tracing supports up to 2000 project files.'; trace_started=0
+3/3 Test #17: vedit-signal-trace-many-files-selftest ...***Failed    0.99 sec
+
+The following tests passed:
+	vedit-signal-trace-oversize-selftest
+
+33% tests passed, 2 tests failed out of 3
+
+Total Test time (real) =   8.78 sec
+
+The following tests FAILED:
+	 16 - vedit-signal-trace-deep-selftest (Failed)
+	 17 - vedit-signal-trace-many-files-selftest (Failed)
+Errors while running CTest
+Output from these tests are in: /vedit-build/target/qt6-trace-window/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.
