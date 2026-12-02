@@ -192,9 +192,17 @@ int main(int argc, char **argv)
     const QString sourcesPath = QDir(project).absoluteFilePath(QStringLiteral("sources.f"));
     const bool fixture =
         writeFile(topPath, QStringLiteral("module closure_top;\n  closure_mid u_mid ();\n"
-                                          "  closure_mid u_mid_copy ();\nendmodule\n"))
-        && writeFile(midPath,
-                     QStringLiteral("module closure_mid;\n  closure_leaf u_leaf ();\nendmodule\n"))
+                                          "  closure_mid #(.ENABLED(0)) u_mid_copy ();\nendmodule\n"))
+        && writeFile(midPath, QStringLiteral(
+               "module closure_mid #(parameter int ENABLED = 1);\n"
+               "  if (ENABLED) begin : selected\n"
+               "    for (genvar i = -2; i <= 2; i += 2) begin : bank\n"
+               "      closure_leaf u_leaf ();\n"
+               "    end\n"
+               "  end else begin : alternate\n"
+               "    closure_leaf u_else ();\n"
+               "  end\n"
+               "endmodule\n"))
         && writeFile(leafPath, QStringLiteral("module closure_leaf;\nendmodule\n"))
         && writeFile(outsidePath,
                      QStringLiteral("module closure_mid;\n  logic b1 b2;\nendmodule\n"))
@@ -377,20 +385,32 @@ int main(int argc, char **argv)
           QStringLiteral("catalog sites=%1").arg(siteCount));
     const bool treeReady = waitUntil([treePanel]() { return !treePanel->roots().isEmpty(); }, 5000);
     QStringList occurrencePaths;
+    QStringList childSites;
     if (treeReady) {
         const auto roots = treePanel->roots();
         for (const auto &instance : roots.front().children) {
             occurrencePaths.append(instance.instancePath);
             for (const auto &child : instance.children) {
                 occurrencePaths.append(child.instancePath);
+                childSites.append(QStringLiteral("%1:%2:%3").arg(child.instanceName)
+                                      .arg(QFileInfo(child.instanceFile).fileName())
+                                      .arg(child.instanceLine + 1));
             }
         }
     }
     const QStringList expectedPaths = {QStringLiteral("closure_top.u_mid"),
-        QStringLiteral("closure_top.u_mid.u_leaf"), QStringLiteral("closure_top.u_mid_copy"),
-        QStringLiteral("closure_top.u_mid_copy.u_leaf")};
-    check("import.repeat-two-distinct-subtrees", occurrencePaths == expectedPaths,
-          occurrencePaths.join(QLatin1Char(',')));
+        QStringLiteral("closure_top.u_mid.selected.bank[-2].u_leaf"),
+        QStringLiteral("closure_top.u_mid.selected.bank[0].u_leaf"),
+        QStringLiteral("closure_top.u_mid.selected.bank[2].u_leaf"),
+        QStringLiteral("closure_top.u_mid_copy"),
+        QStringLiteral("closure_top.u_mid_copy.alternate.u_else")};
+    check("import.repeat-two-distinct-subtrees", catalog.elaborated.has_value()
+              && occurrencePaths == expectedPaths, occurrencePaths.join(QLatin1Char(',')));
+    const QStringList expectedSites = {QStringLiteral("selected.bank[-2].u_leaf:mid.sv:4"),
+        QStringLiteral("selected.bank[0].u_leaf:mid.sv:4"),
+        QStringLiteral("selected.bank[2].u_leaf:mid.sv:4"),
+        QStringLiteral("alternate.u_else:mid.sv:7")};
+    check("import.specialized-child-sites", childSites == expectedSites, childSites.join(QLatin1Char(',')));
     // One follow-up is OWED only for a model change; a settled model must not
     // start another run. 2.5 s covers the 1 s model watch plus slack.
     QThread::msleep(2500);
