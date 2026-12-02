@@ -2813,6 +2813,11 @@ Open a directory that is a Git or Subversion working tree to see its branch, cha
         <translation>提交</translation>
     </message>
     <message>
+        <location filename="../src/workspace/vcs/vcs_panel.cpp" line="157"/>
+        <source>Commit includes all staged changes in this repository, including any files outside the open folder.</source>
+        <translation>提交会包含此仓库中所有已暂存的变更，包括打开文件夹之外的文件。</translation>
+    </message>
+    <message>
         <location filename="../src/workspace/vcs/vcs_history.cpp" line="48"/>
         <location filename="../src/workspace/vcs/vcs_history.cpp" line="185"/>
         <source>Date</source>
@@ -3616,14 +3621,9 @@ Open a directory that is a Git or Subversion working tree to see its branch, cha
         <translation>更新</translation>
     </message>
     <message>
-        <location filename="../src/workspace/vcs/vcs_panel.cpp" line="1471"/>
-        <source>%1 in progress: %2 conflicted file(s). Resolve them, stage the result, then Continue (or Abort).</source>
-        <translation>%1 进行中：%2 个冲突文件。请解决冲突并暂存结果，然后继续（或中止）。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/vcs/vcs_panel.cpp" line="1476"/>
-        <source>%1 in progress. Continue when the resolution is staged, or Abort.</source>
-        <translation>%1 进行中。解决结果暂存后继续，或中止。</translation>
+        <location filename="../src/workspace/vcs/vcs_panel.cpp" line="1755"/>
+        <source>%1 in progress. %2 conflicted file(s) in this folder. Resolve and stage all repository conflicts, including files outside this folder, before continuing.</source>
+        <translation>%1 进行中。此文件夹内有 %2 个冲突文件。继续前，请解决仓库中所有冲突并暂存结果，包括此文件夹之外的文件。</translation>
     </message>
     <message>
         <location filename="../src/workspace/vcs/vcs_panel.cpp" line="1539"/>
@@ -4316,9 +4316,9 @@ This cannot be undone.</source>
         <translation>修补上一次提交？</translation>
     </message>
     <message>
-        <location filename="../src/workspace/vcs/vcs_panel.cpp" line="1840"/>
-        <source>Amending rewrites the previous commit with this message and the currently staged changes. Continue?</source>
-        <translation>修补会用此说明和当前已暂存的改动重写上一次提交。是否继续？</translation>
+        <location filename="../src/workspace/vcs/vcs_panel.cpp" line="2120"/>
+        <source>Amending rewrites the previous commit using all staged changes in this repository, including any files outside the open folder. Continue?</source>
+        <translation>修补会用此仓库中所有已暂存的变更重写上一次提交，包括打开文件夹之外的文件。是否继续？</translation>
     </message>
     <message>
         <location filename="../src/workspace/vcs/vcs_panel.cpp" line="1842"/>

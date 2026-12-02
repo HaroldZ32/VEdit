@@ -154,6 +154,11 @@ CommitDialog::CommitDialog(QWidget *parent)
     form->addRow(QCoreApplication::translate("VEdit", "Author"), author_);
     layout->addLayout(form);
     layout->addWidget(amend_);
+    auto *scope = new QLabel(QCoreApplication::translate(
+        "VEdit", "Commit includes all staged changes in this repository, including any files outside the open folder."), this);
+    scope->setObjectName(QStringLiteral("vcs-commit-scope"));
+    scope->setWordWrap(true);
+    layout->addWidget(scope);
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     buttons->button(QDialogButtonBox::Ok)->setText(QCoreApplication::translate("VEdit", "Commit"));
@@ -1745,23 +1750,12 @@ void VcsPanel::renderConflictBanner()
         conflict_banner_->setVisible(false);
         return;
     }
-    int conflicted = 0;
-    for (const Change &change : changes_snapshot_) {
-        if (change.kind == 5) {
-            ++conflicted;
-        }
-    }
-    const QString name = operationDisplayName(operation);
-    conflict_banner_->setText(
-        conflicted > 0
-            ? QCoreApplication::translate(
-                  "VEdit", "%1 in progress: %2 conflicted file(s). Resolve them, stage the result, "
-                           "then Continue (or Abort).")
-                  .arg(name)
-                  .arg(conflicted)
-            : QCoreApplication::translate(
-                  "VEdit", "%1 in progress. Continue when the resolution is staged, or Abort.")
-                  .arg(name));
+    const auto conflicted = std::count_if(changes_snapshot_.cbegin(), changes_snapshot_.cend(),
+                                            [](const Change &change) { return change.kind == 5; });
+    conflict_banner_->setText(QCoreApplication::translate(
+        "VEdit", "%1 in progress. %2 conflicted file(s) in this folder. Resolve and stage all repository conflicts, "
+                 "including files outside this folder, before continuing.")
+        .arg(operationDisplayName(operation)).arg(conflicted));
     conflict_banner_->setVisible(true);
 }
 
@@ -2123,8 +2117,8 @@ bool VcsPanel::commit(const QString &message, const QString &author, bool amend)
         return false;
     }
     if (amend && !askConfirm(QCoreApplication::translate("VEdit", "Amend the last commit?"),
-                             QCoreApplication::translate("VEdit", "Amending rewrites the previous commit with this message "
-                               "and the currently staged changes. Continue?"))) {
+                             QCoreApplication::translate("VEdit", "Amending rewrites the previous commit using all staged "
+                               "changes in this repository, including any files outside the open folder. Continue?"))) {
         message_->setText(QCoreApplication::translate("VEdit", "Amend cancelled; nothing was written."));
         message_->setVisible(true);
         return false;
