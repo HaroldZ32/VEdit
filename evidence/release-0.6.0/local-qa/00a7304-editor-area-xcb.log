@@ -1,0 +1,124 @@
+candidate=00a7304cb6c0910ff976d2ba3b1bb95f70812119
+CHECK fixture.temp PASS
+CHECK scroll.strip PASS
+CHECK scroll.fits-hidden PASS
+CHECK scroll.long-full-tooltip PASS
+CHECK scroll.fixed-width PASS  single=160 first=160 last=160
+CHECK scroll.overflow PASS  maximum=1433
+CHECK scroll.open-reveals PASS
+CHECK scroll.select-reveals PASS
+CHECK scroll.wheel-keeps-file PASS
+CHECK scroll.trackpad-keeps-file PASS
+CHECK scroll.thumb-drag-keeps-file PASS  value=677
+CHECK scroll.reopen-reveals PASS
+CHECK scroll.drop-maps-visible-tab PASS  target=10 actual=10
+CHECK scroll.scrollbar-hides-again PASS
+CHECK aux.open-ordinary PASS
+CHECK aux.hosted-in-tab PASS
+CHECK aux.same-id-activates PASS
+CHECK aux.dirty-label PASS
+CHECK aux.session-ordinary-only PASS
+CHECK aux.save-current PASS
+CHECK aux.save-as-refused-before-dialog PASS
+CHECK aux.shell-undo PASS
+[app-shell] Save As failed: Save As is unavailable for this tab.
+[app-shell] Save As failed: Save As is unavailable for this tab.
+CHECK aux.split-preserves-source PASS
+CHECK aux.move-keeps-identity PASS
+CHECK aux.activate-moved-page PASS
+[app-shell] Save failed: Compare a and b
+CHECK aux.save-all PASS
+CHECK aux.veto-guards-tab-pane-window PASS
+CHECK aux.failed-save-blocks-window PASS
+CHECK aux.window-save-uses-title PASS
+CHECK aux.close-cancel-keeps-page PASS
+CHECK aux.close-save-releases-page PASS
+CHECK aux.empty-split-collapses PASS
+kf.sonnet.core: Sonnet: No speller backends available!
+[edit-core] syntax highlighting: no syntax definition for a.txt
+[edit-core] syntax highlighting: no syntax definition for b.txt
+CHECK directional.open PASS
+CHECK directional.up.menu PASS
+CHECK directional.up.created PASS
+CHECK directional.up.geometry PASS
+CHECK directional.up.clicked-document PASS
+CHECK directional.up.focused PASS
+CHECK directional.up.collapsed PASS
+CHECK directional.up.focus-restored PASS
+CHECK directional.down.menu PASS
+CHECK directional.down.created PASS
+CHECK directional.down.geometry PASS
+CHECK directional.down.clicked-document PASS
+CHECK directional.down.focused PASS
+CHECK directional.down.collapsed PASS
+CHECK directional.down.focus-restored PASS
+CHECK directional.left.menu PASS
+CHECK directional.left.created PASS
+CHECK directional.left.geometry PASS
+CHECK directional.left.clicked-document PASS
+CHECK directional.left.focused PASS
+CHECK directional.left.collapsed PASS
+CHECK directional.left.focus-restored PASS
+CHECK directional.right.menu PASS
+CHECK directional.right.created PASS
+CHECK directional.right.geometry PASS
+CHECK directional.right.clicked-document PASS
+CHECK directional.right.focused PASS
+CHECK directional.right.collapsed PASS
+CHECK directional.right.focus-restored PASS
+[edit-core] syntax highlighting: no syntax definition for a.txt
+CHECK directional.independent-open PASS
+CHECK directional.independent-buffer PASS
+CHECK directional.dirty-cancel-keeps-split PASS
+CHECK directional.inactive-collapse-keeps-focus PASS
+CHECK pane.created PASS
+CHECK tabs.opened PASS  3
+CHECK tabs.paths PASS
+CHECK drag.order PASS  [0]=/tmp/vedit-editor-area-selftest-dctSeo/b.txt [1]=/tmp/vedit-editor-area-selftest-dctSeo/c.txt [2]=/tmp/vedit-editor-area-selftest-dctSeo/a.txt
+CHECK drag.tab-editor-aligned PASS
+CHECK drag.index-for-path PASS
+CHECK menu.created PASS
+CHECK menu.items PASS
+CHECK menu.copy-path PASS  /tmp/vedit-editor-area-selftest-dctSeo/b.txt
+CHECK menu.compare-without-selection-disabled PASS
+CHECK menu.copy-and-select-clicked PASS
+CHECK menu.compare-same-file-disabled PASS
+CHECK menu.copy-without-root-disabled PASS
+CHECK menu.compare-clicked PASS
+CHECK menu.close PASS  count=2
+CHECK menu.close-others PASS  count=1
+CHECK menu.close-left PASS  count=1 path=/tmp/vedit-editor-area-selftest-dctSeo/c.txt
+CHECK menu.close-right PASS  count=1 path=/tmp/vedit-editor-area-selftest-dctSeo/a.txt
+CHECK menu.close-all PASS  count=1 path=
+CHECK dirty.active-tab PASS
+CHECK dirty.cancel-keeps-tab PASS  prompts=1 count=3
+CHECK dirty.discard-closes PASS  prompts=2 count=2
+CHECK split.new-pane PASS  panes=2
+CHECK split.empty-pane PASS
+CHECK split.close-all-open PASS
+CHECK split.close-all-collapses PASS
+CHECK split.close-all-releases-pane PASS
+CHECK shared.pane PASS
+[edit-core] syntax highlighting: no syntax definition for split.txt
+CHECK shared.open PASS
+CHECK shared.left-view PASS
+CHECK shared.split PASS  panes=2
+CHECK shared.one-document PASS  left=104984645105552 right=104984645105552
+CHECK shared.path PASS  /tmp/vedit-editor-area-selftest-dctSeo/split.txt
+CHECK shared.no-empty-tab PASS  tabs=1
+CHECK shared.typing-shared PASS  left='Qfirst line
+second line
+' right='Qfirst line
+second line
+'
+CHECK shared.modified-both PASS
+CHECK shared.close-right PASS
+CHECK shared.document-survives PASS  panes=1 same=1
+CHECK shared.modified-survives PASS  modified=1 text='Qfirst line
+second line
+'
+CHECK shared.last-view-cancel PASS
+CHECK commands.block-selection PASS  Ctrl+Shift+B
+CHECK commands.multi-cursor-from-selection PASS  Alt+Shift+I
+CHECK commands.preferences-still-last PASS
+EDITOR-AREA-SELFTEST ok=1 checks=108 failures=0

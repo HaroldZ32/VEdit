@@ -1,0 +1,960 @@
+candidate=11bfd39693e8b56c12d7114ca0bfaa430cbb8fd9
+1.14.5
+1.14.5
+slang-server version 0.3.1+
+[qt6] container facts
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+glibc: ldd (Ubuntu GLIBC 2.43-2ubuntu2.4) 2.43
+qt6-base-dev: 6.10.2+dfsg-7
+kf6-texteditor: 6.24.0-0ubuntu1
+kf6-syntaxhighlighting: 6.24.0-0ubuntu1
+tree-sitter (pkg-config): 0.25.9
+cmake: cmake version 4.2.3
+g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+## image facts
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+glibc: 2.43-2ubuntu2.4
+Minimum supported kernel: 3.2.0
+qt6-base-dev: 6.10.2+dfsg-7
+kf6-texteditor: 6.24.0-0ubuntu1
+kf6-syntaxhighlighting: 6.24.0-0ubuntu1
+tree-sitter: 0.25.9
+cmake: cmake version 4.2.3
+g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+[qt6] cmake configure (versions are requested EXACT from scripts/versions-qt.env)
+-- VEdit version matrix (scripts/versions-qt.env):
+--   distro:            Ubuntu 26.04.1 LTS build image, glibc 2.43-2ubuntu2.4 (min kernel 3.2.0)
+--   Qt6:               6.10.2 (floor 6.5)
+--   KF6:               6.24.0 (floor 6.5, upstream needs Qt >= 6.8.0)
+--   KTextEditor:       6.24.0
+--   KSyntaxHighlighting: 6.24.0
+--   tree-sitter:       0.25.9
+-- Could NOT find Cups (missing: CUPS_LIBRARIES CUPS_INCLUDE_DIR) 
+--   tree-sitter:       0.25.9 at /usr/lib/x86_64-linux-gnu
+-- VEdit: Rust service layer vd-ffi -> /vedit-build/target/release/libvd_ffi.a
+-- VEdit: Rust C header           -> /vedit-build/crates/vd-ffi/include/vd_ffi.h
+-- VEdit: Qt/ABI compile-only guard enabled (in-tree header: /vedit-build/crates/vd-ffi/include/vd_ffi.h)
+-- VEdit: building lane directory src/syntax/provider
+-- VEdit: building lane directory src/syntax/kde
+-- syn-grammars: compiled grammar id='verilog' verilog=1 systemverilog=1
+-- VEdit: building lane directory src/syntax/grammars
+-- terminal: pty child receives the imported environment (vd_ffi)
+-- VEdit: building lane directory src/terminal
+-- VEdit: building lane directory src/syntax/overlay
+-- VEdit: vendored Qt standard-dialog translation wired: /vedit-build/src/app/../../translations/qtbase_zh_CN.qm
+-- VEdit: translations compiled -> /vedit-build/target/qt6-build/src/app/translations/vedit_zh_CN.qm;/vedit-build/target/qt6-build/src/app/translations/qtbase_zh_CN.qm
+-- VEdit edit-core: breadcrumb lane wired into the live editor (T94; T29 dropped the folding lib)
+-- VEdit FIM: Rust service layer linked (the Qt side never sends HTTP)
+-- VEdit edit-core: FIM inline-completion lane wired into the live editor (T104)
+-- VEdit edit-core: src/app EditorProvider seam found -> provider adapter built
+-- VEdit edit-core: find/replace bar selftest enabled (T13)
+-- VEdit edit-core: multi-cursor/editing selftest enabled (T14)
+-- VEdit edit-core: signatureHelp selftest enabled (T16)
+-- VEdit edit-core: undo/view-lifetime regression enabled (RM-5a)
+-- VEdit edit-core: status-listener lifetime probe enabled (batch-20261113 T3)
+-- VEdit: edit-core lane wired (vedit_editor_core); KTextEditor is the product editor
+-- VEdit: vedit-app links the Rust service layer (vd-ffi); ABI selftest registered
+-- VEdit: workspace lane 'jump' included
+-- VEdit file tree: Qt 6.10.2 (standalone=OFF)
+-- VEdit file tree: vedit_app_shell present -> installFileTree() is active
+-- VEdit: workspace lane 'filetree' included
+-- VEdit palette: edit-core provider assertions enabled in the integration selftest
+-- VEdit: workspace lane 'palette' included
+-- VEdit: workspace lane 'search' included
+-- VEdit project panel: Qt 6.10.2 (standalone=OFF)
+-- VEdit: workspace lane 'project' included
+-- VEdit: workspace lane 'module_tree' included
+-- VEdit: diagnostics lane links the Rust service layer (vd-ffi)
+-- VEdit: workspace lane 'diagnostics' included
+-- workspace-vcs: linking the vd-ffi VCS ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'vcs' included
+-- workspace-settings: linking the vd-ffi settings ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'settings' included
+-- VEdit: workspace lane 'rename' included
+-- VEdit: workspace lane 'vhdl' included
+-- workspace-scala: linking the Rust service layer (vd_ffi)
+-- VEdit: workspace lane 'scala' included
+-- VEdit: workspace lane 'signal_trace' included
+-- VEdit: workspace lane 'jump' wired (vedit_workspace_jump)
+-- VEdit: workspace lane 'filetree' wired (vedit_file_tree)
+-- VEdit: workspace lane 'palette' wired (vedit_workspace_palette)
+-- VEdit: workspace lane 'search' wired (vedit_workspace_search)
+-- VEdit: workspace lane 'project' wired (vedit_workspace_project)
+-- VEdit: workspace lane 'module_tree' wired (vedit_workspace_module_tree)
+-- VEdit: workspace lane 'diagnostics' wired (vedit_workspace_diagnostics)
+-- VEdit: workspace lane 'vcs' wired (vedit_workspace_vcs)
+-- VEdit: workspace lane 'settings' wired (vedit_workspace_settings)
+-- VEdit: workspace lane 'rename' wired (vedit_workspace_rename)
+-- VEdit: workspace lane 'vhdl' wired (vedit_workspace_vhdl)
+-- VEdit: workspace lane 'scala' wired (vedit_workspace_scala)
+-- VEdit: workspace lane 'signal_trace' wired (vedit_workspace_signal_trace)
+-- VEdit: workspace integration enabled (src/workspace/integration.cpp)
+-- VEdit: editor pane mounts the breadcrumb lane's clickable Bar (T20/A-3)
+-- VEdit: split-pane activation test enabled (two panes, real KTextEditor)
+-- VEdit: shortcut key-path regression enabled (RM-5b)
+-- VEdit: disabled-look selftest covers the file-status dot (RM-7b/M2)
+-- VEdit: building src/app (application shell)
+-- syn-provider: baked grammar id='verilog' for /vedit-build/src/syntax/provider (owner: src/syntax/grammars)
+-- syn-product: vedit-app links the syntax stack (provider+kde+grammars, tree-sitter, KTextEditor, KSyntaxHighlighting) and its startup hook is asserted by ctest
+-- Configuring done (0.6s)
+-- Generating done (0.5s)
+-- Build files have been written to: /vedit-build/target/qt6-build
+[qt6] cmake build
+[qt6] cmake --parallel 2
+[1/370] Building CXX object src/syntax/grammars/CMakeFiles/vedit_syntax_grammars.dir/bindings.cpp.o
+[2/370] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/grammar_binding.cpp.o
+[3/370] Linking CXX static library src/syntax/provider/libvedit_syntax_provider.a
+[4/370] Linking CXX static library src/syntax/grammars/libvedit_syntax_grammars.a
+[5/370] Building CXX object src/syntax/grammars/syntax-product/CMakeFiles/vedit_syntax_product.dir/syntax_product.cpp.o
+[6/370] Automatic MOC for target vedit_search_slowio
+[7/370] Linking CXX static library src/syntax/grammars/syntax-product/libvedit_syntax_product.a
+[8/370] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_search_slowio.dir/vedit_search_slowio_autogen/mocs_compilation.cpp.o
+[9/370] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_search_slowio.dir/tools/slowio/slowio.cpp.o
+[10/370] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/syntax_breadcrumb_source.cpp.o
+[11/370] Linking CXX static library src/app/editor-lane/breadcrumb-lane/libvedit_workspace_breadcrumb.a
+[12/370] Linking CXX shared library src/app/workspace-lane-search/libvedit_search_slowio.so
+[13/370] Automatic MOC for target vedit-app-ui-theme-selftest
+[14/370] Automatic MOC for target vedit-app-batch-layout-selftest
+[15/370] Automatic MOC for target vedit-terminal-selftest
+[16/370] Building C object src/syntax/provider/CMakeFiles/vedit_syntax_test_fixture_grammar.dir/tests/fixture/parser.c.o
+[17/370] Building CXX object src/syntax/overlay/CMakeFiles/vedit_syntax_overlay.dir/paint.cpp.o
+[18/370] Automatic MOC for target vedit-signal-trace-selftest
+[19/370] Automatic MOC for target vedit-dock-sizing-selftest
+[20/370] Automatic MOC for target vedit-app-crash-reporter-selftest
+[21/370] Automatic MOC for target vedit-file-dialog-filters-selftest
+[22/370] Automatic MOC for target vedit-app-i18n-selftest
+[23/370] Automatic MOC for target vedit-editor-area-selftest
+[24/370] Automatic MOC for target vedit-file-compare-selftest
+[25/370] Automatic MOC for target vedit-svn-workbench-selftest
+[26/370] Automatic MOC for target vedit-app-ux-selftest
+[27/370] Automatic MOC for target vedit-app-disabled-look-selftest
+[28/370] Automatic MOC for target vedit-app-reset-layout-guard-selftest
+[29/370] Automatic MOC for target vedit-editor-pane-activation-tests
+[30/370] Automatic MOC for target vedit-shortcut-key-path-tests
+[31/370] Automatic MOC for target vedit-editor-open-bench
+[32/370] Automatic MOC for target vedit-editor-tab-drag-tests
+[33/370] Automatic RCC for ../../resources/themes/theme.qss.qrc
+[34/370] Automatic RCC for ../../resources/app_icon.qrc
+[35/370] Automatic RCC for ../../resources/themes/theme.qss.qrc
+[36/370] Automatic RCC for ../../resources/app_icon.qrc
+[37/370] Building CXX object src/syntax/overlay/CMakeFiles/vedit_syntax_overlay.dir/overlay.cpp.o
+[38/370] Automatic MOC for target vedit-edit-core-selftest
+[39/370] Automatic MOC for target vedit-native-fold-tests
+[40/370] Automatic MOC for target fold-gutter-click-probe
+[41/370] Automatic MOC for target find-bar-drag-probe
+[42/370] Automatic MOC for target block-selection-xcb-probe
+[43/370] Automatic MOC for target vedit-editor-column-layout-test
+[44/370] Automatic MOC for target vedit-highlight-mode-selftest
+[45/370] Automatic MOC for target vedit-editor-find-replace-selftest
+[46/370] Automatic MOC for target vedit-editor-multi-cursor-selftest
+[47/370] Automatic MOC for target vedit-signature-help-selftest
+[48/370] Automatic MOC for target vedit-fim-wiring-selftest
+[49/370] Automatic MOC for target vedit-editor-language-tests
+[50/370] Automatic MOC for target vedit-undo-view-lifetime-tests
+[51/370] Automatic MOC for target status-listener-lifetime-probe
+[52/370] Automatic MOC for target vedit-breadcrumb-tests
+[53/370] Automatic MOC for target vedit-breadcrumb-click-tests
+[54/370] Automatic MOC for target vedit-jump-tests
+[55/370] Automatic MOC for target vedit-fim-selftest
+[56/370] Automatic MOC for target vedit-workspace-palette-selftest
+[57/370] Automatic MOC for target vedit-workspace-palette-bench
+[58/370] Automatic MOC for target vedit-workspace-palette-integration-selftest
+[59/370] Automatic MOC for target vedit-workspace-search-selftest
+[60/370] Automatic MOC for target vedit-search-replace-tests
+[61/370] Automatic MOC for target vedit-filelist-open-e2e
+[62/370] Automatic MOC for target vedit-project-variables-e2e
+[63/370] Automatic MOC for target vedit-module-tree-selftest
+[64/370] Automatic MOC for target vedit-module-tree-catalog-test
+[65/370] Automatic MOC for target vedit-module-tree-lane-b-test
+[66/370] Automatic MOC for target vedit-project-lint-dock-test
+[67/370] Automatic MOC for target vedit-workspace-diagnostics-selftest
+[68/370] Automatic MOC for target vedit-lint-orchestration-probe
+[69/370] Automatic MOC for target vedit-edit-jank-bench
+[70/370] Automatic MOC for target vedit-verdict-retention-selftest
+[71/370] Automatic MOC for target vedit-toolchain-selftest
+[72/370] Automatic MOC for target vedit-workspace-project-selftest
+[73/370] Automatic MOC for target vedit-diagnostics-ffi-selftest
+[74/370] Automatic MOC for target vedit-diagnostics-product-seam
+[75/370] Automatic MOC for target vedit-active-watcher-cap-selftest
+[76/370] Automatic MOC for target vedit-lint-experience-selftest
+[77/370] Automatic MOC for target vedit-rename-e2e
+[78/370] Automatic MOC for target vedit-project-lint-e2e
+[79/370] Automatic MOC for target vedit-realtime-depth-switch-e2e
+[80/370] Automatic MOC for target vedit-slang-build-context-e2e
+[81/370] Automatic MOC for target vedit-b3-wiring-e2e
+[82/370] Automatic MOC for target vedit-split-pane-mouse-e2e
+[83/370] Automatic MOC for target vedit-rm2-project-switch-e2e
+[84/370] Automatic MOC for target vedit-rm9-status-dots-e2e
+[85/370] Automatic MOC for target vedit-rm17b-top-scope-e2e
+[86/370] Automatic MOC for target vedit-b3-repair-api-selftest
+[87/370] Automatic MOC for target vedit-toolchain-ux-selftest
+[88/370] Automatic MOC for target vedit-verible-preprocess-hint-selftest
+[89/370] Automatic MOC for target vedit-module-closure-e2e
+[90/370] Automatic MOC for target vedit-realtime-context-e2e
+[91/370] Automatic MOC for target vedit-filelist-authority-e2e
+[92/370] Automatic MOC for target vedit-workspace-vcs-selftest
+[93/370] Automatic MOC for target vedit-svn-workspaces-selftest
+[94/370] Automatic MOC for target vedit-workspace-settings-selftest
+[95/370] Automatic MOC for target vedit-host-shell-selftest
+[96/370] Automatic MOC for target vedit-vhdl-lint-probe
+[97/370] Automatic MOC for target vedit-vhdl-lsp-probe
+[98/370] Automatic MOC for target vedit-vhdl-lane-probe
+[99/370] Automatic MOC for target vedit-vhdl-format-probe
+[100/370] Building CXX object cmake/smoke/CMakeFiles/vedit-m0-smoke.dir/qt6_window_smoke.cpp.o
+[101/370] Linking C static library src/syntax/provider/libvedit_syntax_test_fixture_grammar.a
+[102/370] Building CXX object cmake/smoke/CMakeFiles/vedit-ksh-env-probe.dir/ksh_env_probe.cpp.o
+[103/370] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o
+[104/370] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/test_syntax_provider.cpp.o
+[105/370] Building CXX object src/syntax/kde/CMakeFiles/vedit-syntax-directory-equivalence.dir/tests/syntax_directory_equivalence.cpp.o
+[106/370] Building CXX object src/syntax/kde/CMakeFiles/vedit_syntax_kde_selftest.dir/tests/validate_syntax_data.cpp.o
+[107/370] Building CXX object src/syntax/grammars/CMakeFiles/vedit_syn_grammars_tests.dir/tests/test_syn_grammars.cpp.o
+[108/370] Automatic MOC for target vedit_terminal_seam_check
+[109/370] Building CXX object src/terminal/CMakeFiles/vedit-terminal-selftest.dir/vedit-terminal-selftest_autogen/mocs_compilation.cpp.o
+[110/370] Building CXX object src/syntax/grammars/syntax-product/CMakeFiles/vedit_syntax_product_tests.dir/tests/test_syntax_product.cpp.o
+[111/370] Linking CXX static library src/syntax/overlay/libvedit_syntax_overlay.a
+[112/370] Building CXX object src/syntax/overlay/CMakeFiles/vedit-syntax-overlay-selftest.dir/overlay_selftest.cpp.o
+[113/370] Building CXX object src/app/CMakeFiles/vedit-app-ui-theme-selftest.dir/vedit-app-ui-theme-selftest_autogen/mocs_compilation.cpp.o
+[114/370] Building CXX object src/terminal/CMakeFiles/vedit-terminal-selftest.dir/terminal_selftest.cpp.o
+[115/370] Building CXX object src/app/CMakeFiles/vedit-app-ui-theme-selftest.dir/vedit-app-ui-theme-selftest_autogen/2IJVMW47S4/qrc_theme.qss.cpp.o
+[116/370] Building CXX object src/app/CMakeFiles/vedit-app-ui-theme-selftest.dir/vedit-app-ui-theme-selftest_autogen/7BV4YJK25R/qrc_app_icon.cpp.o
+[117/370] Building CXX object src/app/CMakeFiles/vedit-app-batch-layout-selftest.dir/vedit-app-batch-layout-selftest_autogen/mocs_compilation.cpp.o
+[118/370] Building CXX object src/app/CMakeFiles/vedit-app-ui-theme-selftest.dir/ui_theme_selftest.cpp.o
+[119/370] Building CXX object src/app/CMakeFiles/vedit-app-batch-layout-selftest.dir/vedit-app-batch-layout-selftest_autogen/2IJVMW47S4/qrc_theme.qss.cpp.o
+[120/370] Building CXX object src/app/CMakeFiles/vedit-app-batch-layout-selftest.dir/vedit-app-batch-layout-selftest_autogen/7BV4YJK25R/qrc_app_icon.cpp.o
+[121/370] Building CXX object src/app/CMakeFiles/vedit-signal-trace-selftest.dir/vedit-signal-trace-selftest_autogen/mocs_compilation.cpp.o
+[122/370] Building CXX object src/app/CMakeFiles/vedit-app-batch-layout-selftest.dir/batch_layout_selftest.cpp.o
+[123/370] Building CXX object src/app/CMakeFiles/vedit-dock-sizing-selftest.dir/vedit-dock-sizing-selftest_autogen/mocs_compilation.cpp.o
+[124/370] Building CXX object src/app/CMakeFiles/vedit-signal-trace-selftest.dir/signal_trace_selftest.cpp.o
+[125/370] Building CXX object src/app/CMakeFiles/vedit-app-crash-reporter-selftest.dir/vedit-app-crash-reporter-selftest_autogen/mocs_compilation.cpp.o
+[126/370] Building CXX object src/app/CMakeFiles/vedit-dock-sizing-selftest.dir/dock_sizing_selftest.cpp.o
+[127/370] Building CXX object src/app/CMakeFiles/vedit-file-dialog-filters-selftest.dir/vedit-file-dialog-filters-selftest_autogen/mocs_compilation.cpp.o
+[128/370] Building CXX object src/app/CMakeFiles/vedit-app-crash-reporter-selftest.dir/crash_reporter_selftest.cpp.o
+[129/370] Building CXX object src/app/CMakeFiles/vedit-app-i18n-selftest.dir/vedit-app-i18n-selftest_autogen/mocs_compilation.cpp.o
+[130/370] Building CXX object src/app/CMakeFiles/vedit-file-dialog-filters-selftest.dir/file_dialog_filters_selftest.cpp.o
+[131/370] Building CXX object src/app/CMakeFiles/vedit-editor-area-selftest.dir/vedit-editor-area-selftest_autogen/mocs_compilation.cpp.o
+[132/370] Building CXX object src/app/CMakeFiles/vedit-app-i18n-selftest.dir/i18n_selftest.cpp.o
+[133/370] Building CXX object src/app/CMakeFiles/vedit-file-compare-selftest.dir/vedit-file-compare-selftest_autogen/mocs_compilation.cpp.o
+[134/370] Building CXX object src/app/CMakeFiles/vedit-editor-area-selftest.dir/editor_area_selftest.cpp.o
+[135/370] Building CXX object src/app/CMakeFiles/vedit-svn-workbench-selftest.dir/vedit-svn-workbench-selftest_autogen/mocs_compilation.cpp.o
+[136/370] Building CXX object src/app/CMakeFiles/vedit-file-compare-selftest.dir/file_compare_selftest.cpp.o
+[137/370] Building CXX object src/app/CMakeFiles/vedit-app-ux-selftest.dir/vedit-app-ux-selftest_autogen/mocs_compilation.cpp.o
+[138/370] Building CXX object src/app/CMakeFiles/vedit-svn-workbench-selftest.dir/svn_workbench_selftest.cpp.o
+[139/370] Building CXX object src/app/CMakeFiles/vedit-app-disabled-look-selftest.dir/vedit-app-disabled-look-selftest_autogen/mocs_compilation.cpp.o
+[140/370] Building CXX object src/app/CMakeFiles/vedit-app-ux-selftest.dir/ux_selftest.cpp.o
+[141/370] Building CXX object src/app/CMakeFiles/vedit-app-reset-layout-guard-selftest.dir/vedit-app-reset-layout-guard-selftest_autogen/mocs_compilation.cpp.o
+[142/370] Building CXX object src/app/CMakeFiles/vedit-app-disabled-look-selftest.dir/disabled_look_selftest.cpp.o
+[143/370] Building CXX object src/app/CMakeFiles/vedit-editor-pane-activation-tests.dir/vedit-editor-pane-activation-tests_autogen/mocs_compilation.cpp.o
+[144/370] Building CXX object src/app/CMakeFiles/vedit-app-reset-layout-guard-selftest.dir/reset_layout_guard_selftest.cpp.o
+[145/370] Building CXX object src/app/CMakeFiles/vedit-shortcut-key-path-tests.dir/vedit-shortcut-key-path-tests_autogen/mocs_compilation.cpp.o
+[146/370] Building CXX object src/app/CMakeFiles/vedit-editor-pane-activation-tests.dir/editor_area_activation_test.cpp.o
+[147/370] Building CXX object src/app/CMakeFiles/vedit-editor-open-bench.dir/vedit-editor-open-bench_autogen/mocs_compilation.cpp.o
+[148/370] Building CXX object src/app/CMakeFiles/vedit-shortcut-key-path-tests.dir/shortcut_key_path_test.cpp.o
+[149/370] Building CXX object src/app/CMakeFiles/vedit-editor-tab-drag-tests.dir/vedit-editor-tab-drag-tests_autogen/mocs_compilation.cpp.o
+[150/370] Building CXX object src/app/CMakeFiles/vedit-editor-open-bench.dir/editor_open_bench_test.cpp.o
+[151/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-edit-core-selftest.dir/vedit-edit-core-selftest_autogen/mocs_compilation.cpp.o
+[152/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-edit-core-selftest.dir/kernel/edit_core_selftest_main.cpp.o
+[153/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-native-fold-tests.dir/vedit-native-fold-tests_autogen/mocs_compilation.cpp.o
+[154/370] Building CXX object src/app/CMakeFiles/vedit-editor-tab-drag-tests.dir/tab_drag_test.cpp.o
+[155/370] Building CXX object src/app/editor-lane/CMakeFiles/fold-gutter-click-probe.dir/fold-gutter-click-probe_autogen/mocs_compilation.cpp.o
+[156/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-native-fold-tests.dir/kernel/native_fold_tests.cpp.o
+[157/370] Building CXX object src/app/editor-lane/CMakeFiles/fold-gutter-click-probe.dir/kernel/fold_gutter_click_probe.cpp.o
+[158/370] Building CXX object src/app/editor-lane/CMakeFiles/find-bar-drag-probe.dir/find-bar-drag-probe_autogen/mocs_compilation.cpp.o
+[159/370] Building CXX object src/app/editor-lane/CMakeFiles/block-selection-xcb-probe.dir/block-selection-xcb-probe_autogen/mocs_compilation.cpp.o
+[160/370] Building CXX object src/app/editor-lane/CMakeFiles/find-bar-drag-probe.dir/kernel/find_bar_drag_probe.cpp.o
+[161/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-editor-column-layout-test.dir/vedit-editor-column-layout-test_autogen/mocs_compilation.cpp.o
+[162/370] Building CXX object src/app/editor-lane/CMakeFiles/block-selection-xcb-probe.dir/kernel/block_selection_xcb_probe.cpp.o
+[163/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-highlight-mode-selftest.dir/vedit-highlight-mode-selftest_autogen/mocs_compilation.cpp.o
+[164/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-editor-column-layout-test.dir/kernel/column_layout_selftest.cpp.o
+[165/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-editor-find-replace-selftest.dir/vedit-editor-find-replace-selftest_autogen/mocs_compilation.cpp.o
+[166/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-highlight-mode-selftest.dir/kernel/highlight_mode_selftest.cpp.o
+[167/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-editor-multi-cursor-selftest.dir/vedit-editor-multi-cursor-selftest_autogen/mocs_compilation.cpp.o
+[168/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-editor-find-replace-selftest.dir/kernel/find_replace_selftest.cpp.o
+[169/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-signature-help-selftest.dir/vedit-signature-help-selftest_autogen/mocs_compilation.cpp.o
+[170/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-editor-multi-cursor-selftest.dir/kernel/multi_cursor_selftest.cpp.o
+[171/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-fim-wiring-selftest.dir/vedit-fim-wiring-selftest_autogen/mocs_compilation.cpp.o
+[172/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-signature-help-selftest.dir/kernel/signature_help_selftest.cpp.o
+[173/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-editor-language-tests.dir/vedit-editor-language-tests_autogen/mocs_compilation.cpp.o
+[174/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-fim-wiring-selftest.dir/kernel/fim_wiring_selftest.cpp.o
+[175/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-undo-view-lifetime-tests.dir/vedit-undo-view-lifetime-tests_autogen/mocs_compilation.cpp.o
+[176/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-editor-language-tests.dir/kernel/editor_language_test.cpp.o
+[177/370] Building CXX object src/app/editor-lane/CMakeFiles/status-listener-lifetime-probe.dir/status-listener-lifetime-probe_autogen/mocs_compilation.cpp.o
+[178/370] Building CXX object src/app/editor-lane/CMakeFiles/vedit-undo-view-lifetime-tests.dir/kernel/undo_view_lifetime_test.cpp.o
+[179/370] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit-breadcrumb-tests.dir/vedit-breadcrumb-tests_autogen/mocs_compilation.cpp.o
+[180/370] Building CXX object src/app/editor-lane/CMakeFiles/status-listener-lifetime-probe.dir/kernel/status_listener_lifetime_probe.cpp.o
+[181/370] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit-breadcrumb-click-tests.dir/vedit-breadcrumb-click-tests_autogen/mocs_compilation.cpp.o
+[182/370] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit-breadcrumb-tests.dir/tests/breadcrumb_tests.cpp.o
+[183/370] Building CXX object src/app/editor-lane/breadcrumb-lane/jump-lane/CMakeFiles/vedit-jump-tests.dir/vedit-jump-tests_autogen/mocs_compilation.cpp.o
+[184/370] Building CXX object src/app/editor-lane/breadcrumb-lane/jump-lane/CMakeFiles/vedit-jump-tests.dir/tests/jump_tests.cpp.o
+[185/370] Building CXX object src/app/editor-lane/fim-lane/CMakeFiles/vedit-fim-selftest.dir/vedit-fim-selftest_autogen/mocs_compilation.cpp.o
+[186/370] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit-breadcrumb-click-tests.dir/tests/breadcrumb_click_tests.cpp.o
+[187/370] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit-workspace-palette-selftest.dir/vedit-workspace-palette-selftest_autogen/mocs_compilation.cpp.o
+[188/370] Building CXX object src/app/editor-lane/fim-lane/CMakeFiles/vedit-fim-selftest.dir/fim_selftest.cpp.o
+[189/370] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit-workspace-palette-bench.dir/vedit-workspace-palette-bench_autogen/mocs_compilation.cpp.o
+[190/370] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit-workspace-palette-selftest.dir/palette_selftest.cpp.o
+[191/370] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit-workspace-palette-integration-selftest.dir/vedit-workspace-palette-integration-selftest_autogen/mocs_compilation.cpp.o
+[192/370] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit-workspace-palette-bench.dir/palette_bench.cpp.o
+[193/370] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit-workspace-search-selftest.dir/vedit-workspace-search-selftest_autogen/mocs_compilation.cpp.o
+[194/370] Building CXX object src/app/workspace-lane-palette/CMakeFiles/vedit-workspace-palette-integration-selftest.dir/palette_integration_selftest.cpp.o
+[195/370] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit-search-replace-tests.dir/vedit-search-replace-tests_autogen/mocs_compilation.cpp.o
+[196/370] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit-workspace-search-selftest.dir/search_selftest.cpp.o
+[197/370] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit-workspace-project-selftest.dir/vedit-workspace-project-selftest_autogen/mocs_compilation.cpp.o
+[198/370] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit-search-replace-tests.dir/search_replace_selftest.cpp.o
+[199/370] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit-filelist-open-e2e.dir/vedit-filelist-open-e2e_autogen/mocs_compilation.cpp.o
+[200/370] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit-filelist-open-e2e.dir/filelist_open_e2e.cpp.o
+[201/370] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit-project-variables-e2e.dir/vedit-project-variables-e2e_autogen/mocs_compilation.cpp.o
+[202/370] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit-workspace-project-selftest.dir/project_selftest.cpp.o
+[203/370] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-selftest.dir/vedit-module-tree-selftest_autogen/mocs_compilation.cpp.o
+[204/370] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit-project-variables-e2e.dir/project_variables_e2e.cpp.o
+[205/370] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-catalog-test.dir/vedit-module-tree-catalog-test_autogen/mocs_compilation.cpp.o
+[206/370] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-selftest.dir/module_tree_selftest.cpp.o
+[207/370] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-lane-b-test.dir/vedit-module-tree-lane-b-test_autogen/mocs_compilation.cpp.o
+[208/370] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-catalog-test.dir/module_tree_catalog_test.cpp.o
+[209/370] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-project-lint-dock-test.dir/vedit-project-lint-dock-test_autogen/mocs_compilation.cpp.o
+[210/370] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-project-lint-dock-test.dir/project_lint_dock_test.cpp.o
+[211/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-workspace-diagnostics-selftest.dir/vedit-workspace-diagnostics-selftest_autogen/mocs_compilation.cpp.o
+[212/370] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-lane-b-test.dir/module_tree_lane_b_test.cpp.o
+[213/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-lint-orchestration-probe.dir/vedit-lint-orchestration-probe_autogen/mocs_compilation.cpp.o
+[214/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-lint-orchestration-probe.dir/selftests/lint_orchestration_probe.cpp.o
+[215/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-edit-jank-bench.dir/vedit-edit-jank-bench_autogen/mocs_compilation.cpp.o
+[216/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-edit-jank-bench.dir/selftests/edit_jank_bench.cpp.o
+[217/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-verdict-retention-selftest.dir/vedit-verdict-retention-selftest_autogen/mocs_compilation.cpp.o
+[218/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-verdict-retention-selftest.dir/selftests/verdict_retention_selftest.cpp.o
+[219/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-toolchain-selftest.dir/vedit-toolchain-selftest_autogen/mocs_compilation.cpp.o
+[220/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-workspace-diagnostics-selftest.dir/diagnostics_selftest.cpp.o
+[221/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-diagnostics-ffi-selftest.dir/vedit-diagnostics-ffi-selftest_autogen/mocs_compilation.cpp.o
+[222/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-toolchain-selftest.dir/toolchain_selftest.cpp.o
+[223/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-diagnostics-product-seam.dir/vedit-diagnostics-product-seam_autogen/mocs_compilation.cpp.o
+[224/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-diagnostics-ffi-selftest.dir/diagnostics_ffi_selftest.cpp.o
+[225/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-active-watcher-cap-selftest.dir/vedit-active-watcher-cap-selftest_autogen/mocs_compilation.cpp.o
+[226/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-diagnostics-product-seam.dir/selftests/diagnostics_product_seam.cpp.o
+[227/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-lint-experience-selftest.dir/vedit-lint-experience-selftest_autogen/mocs_compilation.cpp.o
+[228/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-active-watcher-cap-selftest.dir/selftests/active_watcher_cap_selftest.cpp.o
+[229/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rename-e2e.dir/vedit-rename-e2e_autogen/mocs_compilation.cpp.o
+[230/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rename-e2e.dir/selftests/rename_e2e.cpp.o
+[231/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-project-lint-e2e.dir/vedit-project-lint-e2e_autogen/mocs_compilation.cpp.o
+[232/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-lint-experience-selftest.dir/selftests/lint_experience_selftest.cpp.o
+[233/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-depth-switch-e2e.dir/vedit-realtime-depth-switch-e2e_autogen/mocs_compilation.cpp.o
+[234/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-project-lint-e2e.dir/selftests/project_lint_e2e.cpp.o
+[235/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-slang-build-context-e2e.dir/vedit-slang-build-context-e2e_autogen/mocs_compilation.cpp.o
+[236/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-slang-build-context-e2e.dir/selftests/slang_build_context_e2e.cpp.o
+[237/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-b3-wiring-e2e.dir/vedit-b3-wiring-e2e_autogen/mocs_compilation.cpp.o
+[238/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-depth-switch-e2e.dir/selftests/realtime_depth_switch_e2e.cpp.o
+[239/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-split-pane-mouse-e2e.dir/vedit-split-pane-mouse-e2e_autogen/mocs_compilation.cpp.o
+[240/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-split-pane-mouse-e2e.dir/selftests/split_pane_mouse_e2e.cpp.o
+[241/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rm2-project-switch-e2e.dir/vedit-rm2-project-switch-e2e_autogen/mocs_compilation.cpp.o
+[242/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-b3-wiring-e2e.dir/selftests/b3_wiring_e2e.cpp.o
+[243/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rm9-status-dots-e2e.dir/vedit-rm9-status-dots-e2e_autogen/mocs_compilation.cpp.o
+[244/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rm9-status-dots-e2e.dir/selftests/rm9_status_dots_e2e.cpp.o
+[245/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rm17b-top-scope-e2e.dir/vedit-rm17b-top-scope-e2e_autogen/mocs_compilation.cpp.o
+[246/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rm2-project-switch-e2e.dir/selftests/rm2_project_switch_e2e.cpp.o
+[247/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-b3-repair-api-selftest.dir/vedit-b3-repair-api-selftest_autogen/mocs_compilation.cpp.o
+[248/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-b3-repair-api-selftest.dir/selftests/b3_repair_api_selftest.cpp.o
+[249/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-toolchain-ux-selftest.dir/vedit-toolchain-ux-selftest_autogen/mocs_compilation.cpp.o
+[250/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-rm17b-top-scope-e2e.dir/selftests/top_scope_e2e.cpp.o
+[251/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-verible-preprocess-hint-selftest.dir/vedit-verible-preprocess-hint-selftest_autogen/mocs_compilation.cpp.o
+[252/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-toolchain-ux-selftest.dir/toolchain_ux_selftest.cpp.o
+[253/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-module-closure-e2e.dir/vedit-module-closure-e2e_autogen/mocs_compilation.cpp.o
+[254/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-verible-preprocess-hint-selftest.dir/selftests/verible_preprocess_hint_selftest.cpp.o
+[255/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-context-e2e.dir/vedit-realtime-context-e2e_autogen/mocs_compilation.cpp.o
+[256/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-context-e2e.dir/selftests/realtime_context_e2e.cpp.o
+[257/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-filelist-authority-e2e.dir/vedit-filelist-authority-e2e_autogen/mocs_compilation.cpp.o
+[258/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-module-closure-e2e.dir/selftests/module_closure_e2e.cpp.o
+[259/370] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-workspace-vcs-selftest.dir/vedit-workspace-vcs-selftest_autogen/mocs_compilation.cpp.o
+[260/370] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-filelist-authority-e2e.dir/selftests/filelist_authority_e2e.cpp.o
+[261/370] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-svn-workspaces-selftest.dir/vedit-svn-workspaces-selftest_autogen/mocs_compilation.cpp.o
+[262/370] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-svn-workspaces-selftest.dir/svn_workspaces_selftest.cpp.o
+[263/370] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit-workspace-settings-selftest.dir/vedit-workspace-settings-selftest_autogen/mocs_compilation.cpp.o
+[264/370] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit-workspace-settings-selftest.dir/settings_selftest.cpp.o
+[265/370] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit-host-shell-selftest.dir/vedit-host-shell-selftest_autogen/mocs_compilation.cpp.o
+[266/370] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-workspace-vcs-selftest.dir/vcs_selftest.cpp.o
+[267/370] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit-host-shell-selftest.dir/host_shell_selftest.cpp.o
+[268/370] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-lsp-probe.dir/vedit-vhdl-lsp-probe_autogen/mocs_compilation.cpp.o
+[269/370] Building CXX object src/app/workspace-lane-rename/CMakeFiles/vedit-rename-ui-probe.dir/selftests/rename_ui_probe.cpp.o
+[270/370] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-lint-probe.dir/vedit-vhdl-lint-probe_autogen/mocs_compilation.cpp.o
+[271/370] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-lsp-probe.dir/vhdl_lsp.cpp.o
+[272/370] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-lint-probe.dir/vhdl_lint.cpp.o
+[273/370] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-lane-probe.dir/vedit-vhdl-lane-probe_autogen/mocs_compilation.cpp.o
+[274/370] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-format-probe.dir/vedit-vhdl-format-probe_autogen/mocs_compilation.cpp.o
+[275/370] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-lane-probe.dir/vhdl_lint.cpp.o
+[276/370] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-format-probe.dir/vhdl_format.cpp.o
+[277/370] Building CXX object CMakeFiles/vedit_qt_abi_guard.dir/crates/vd-ffi/tests/qt_abi_guard.cpp.o
+[278/370] Linking CXX executable cmake/smoke/vedit-m0-smoke
+[279/370] Building CXX object src/app/workspace-lane-vhdl/CMakeFiles/vedit-vhdl-format-probe.dir/vhdl_lint.cpp.o
+[280/370] Linking CXX executable src/syntax/provider/vedit_syntax_provider_tests
+[281/370] Linking CXX executable cmake/smoke/vedit-ksh-env-probe
+[282/370] Linking CXX executable src/syntax/kde/vedit_syntax_kde_selftest
+[283/370] Linking CXX executable src/syntax/grammars/vedit_syn_grammars_tests
+[284/370] Linking CXX executable src/syntax/kde/vedit-syntax-directory-equivalence
+[285/370] Linking CXX executable src/syntax/grammars/syntax-product/vedit_syntax_product_tests
+[286/370] Building CXX object src/terminal/CMakeFiles/vedit_terminal_seam_check.dir/vedit_terminal_seam_check_autogen/mocs_compilation.cpp.o
+[287/370] Linking CXX executable src/terminal/vedit-terminal-selftest
+[288/370] Linking CXX executable src/syntax/overlay/vedit-syntax-overlay-selftest
+[289/370] Building CXX object src/terminal/CMakeFiles/vedit_terminal_seam_check.dir/seam_check.cpp.o
+[290/370] Linking CXX executable src/app/vedit-app
+[291/370] Linking CXX executable src/app/vedit-signal-trace-selftest
+[292/370] Linking CXX executable src/app/vedit-app-crash-reporter-selftest
+[293/370] Linking CXX executable src/app/vedit-file-dialog-filters-selftest
+[294/370] Linking CXX executable src/app/vedit-app-i18n-selftest
+[295/370] Linking CXX executable src/app/vedit-app-ui-theme-selftest
+[296/370] Linking CXX executable src/app/vedit-dock-sizing-selftest
+[297/370] Linking CXX executable src/app/vedit-editor-area-selftest
+[298/370] Linking CXX executable src/app/vedit-file-compare-selftest
+[299/370] Linking CXX executable src/app/vedit-svn-workbench-selftest
+[300/370] Linking CXX executable src/app/vedit-app-ux-selftest
+[301/370] Linking CXX executable src/app/vedit-app-disabled-look-selftest
+[302/370] Linking CXX executable src/app/vedit-app-reset-layout-guard-selftest
+[303/370] Linking CXX executable src/app/vedit-editor-pane-activation-tests
+[304/370] Linking CXX executable src/app/vedit-editor-open-bench
+[305/370] Linking CXX executable src/app/vedit-shortcut-key-path-tests
+[306/370] Linking CXX executable src/app/vedit-app-batch-layout-selftest
+[307/370] Linking CXX executable src/app/vedit-editor-tab-drag-tests
+[308/370] Linking CXX executable src/app/editor-lane/vedit-native-fold-tests
+[309/370] Linking CXX executable src/app/editor-lane/vedit-edit-core-selftest
+[310/370] Linking CXX executable src/app/editor-lane/fold-gutter-click-probe
+[311/370] Linking CXX executable src/app/editor-lane/find-bar-drag-probe
+[312/370] Linking CXX executable src/app/editor-lane/block-selection-xcb-probe
+[313/370] Linking CXX executable src/app/editor-lane/vedit-highlight-mode-selftest
+[314/370] Linking CXX executable src/app/editor-lane/vedit-editor-column-layout-test
+[315/370] Linking CXX executable src/app/editor-lane/vedit-editor-find-replace-selftest
+[316/370] Linking CXX executable src/app/editor-lane/vedit-editor-multi-cursor-selftest
+[317/370] Linking CXX executable src/app/editor-lane/vedit-signature-help-selftest
+[318/370] Linking CXX executable src/app/editor-lane/vedit-fim-wiring-selftest
+[319/370] Linking CXX executable src/app/editor-lane/vedit-editor-language-tests
+[320/370] Linking CXX executable src/app/editor-lane/vedit-undo-view-lifetime-tests
+[321/370] Linking CXX executable src/app/editor-lane/status-listener-lifetime-probe
+[322/370] Linking CXX executable src/app/editor-lane/breadcrumb-lane/vedit-breadcrumb-tests
+[323/370] Linking CXX executable src/app/editor-lane/breadcrumb-lane/jump-lane/vedit-jump-tests
+[324/370] Linking CXX executable src/app/editor-lane/breadcrumb-lane/vedit-breadcrumb-click-tests
+[325/370] Linking CXX executable src/app/workspace-lane-palette/vedit-workspace-palette-selftest
+[326/370] Linking CXX executable src/app/editor-lane/fim-lane/vedit-fim-selftest
+[327/370] Linking CXX executable src/app/workspace-lane-palette/vedit-workspace-palette-bench
+[328/370] Linking CXX executable src/app/workspace-lane-palette/vedit-workspace-palette-integration-selftest
+[329/370] Linking CXX executable src/app/workspace-lane-search/vedit-workspace-search-selftest
+[330/370] Linking CXX executable src/app/workspace-lane-search/vedit-search-replace-tests
+[331/370] Linking CXX executable src/app/workspace-lane-project/vedit-workspace-project-selftest
+[332/370] Linking CXX executable src/app/workspace-lane-project/vedit-filelist-open-e2e
+[333/370] Linking CXX executable src/app/workspace-lane-project/vedit-project-variables-e2e
+[334/370] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-selftest
+[335/370] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-catalog-test
+[336/370] Linking CXX executable src/app/workspace-lane-module_tree/vedit-project-lint-dock-test
+[337/370] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-lane-b-test
+[338/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-workspace-diagnostics-selftest
+[339/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-lint-orchestration-probe
+[340/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-verdict-retention-selftest
+[341/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-edit-jank-bench
+[342/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-toolchain-selftest
+[343/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-diagnostics-ffi-selftest
+[344/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-diagnostics-product-seam
+[345/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-active-watcher-cap-selftest
+[346/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-lint-experience-selftest
+[347/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-rename-e2e
+[348/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-project-lint-e2e
+[349/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-slang-build-context-e2e
+[350/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-depth-switch-e2e
+[351/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-b3-wiring-e2e
+[352/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-split-pane-mouse-e2e
+[353/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-rm2-project-switch-e2e
+[354/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-rm9-status-dots-e2e
+[355/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-b3-repair-api-selftest
+[356/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-toolchain-ux-selftest
+[357/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-rm17b-top-scope-e2e
+[358/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-verible-preprocess-hint-selftest
+[359/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-module-closure-e2e
+[360/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+[361/370] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-filelist-authority-e2e
+[362/370] Linking CXX executable src/app/workspace-lane-vcs/vedit-workspace-vcs-selftest
+[363/370] Linking CXX executable src/app/workspace-lane-vcs/vedit-svn-workspaces-selftest
+[364/370] Linking CXX executable src/app/workspace-lane-settings/vedit-workspace-settings-selftest
+[365/370] Linking CXX executable src/app/workspace-lane-settings/vedit-host-shell-selftest
+[366/370] Linking CXX executable src/app/workspace-lane-vhdl/vedit-vhdl-lsp-probe
+[367/370] Linking CXX executable src/app/workspace-lane-vhdl/vedit-vhdl-lint-probe
+[368/370] Linking CXX executable src/app/workspace-lane-rename/vedit-rename-ui-probe
+[369/370] Linking CXX executable src/app/workspace-lane-vhdl/vedit-vhdl-lane-probe
+[370/370] Linking CXX executable src/app/workspace-lane-vhdl/vedit-vhdl-format-probe
+[qt6] Rust C ABI symbols in vedit-app
+## file
+/vedit-build/target/qt6-build/src/app/vedit-app: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=4c2a74cd2d2d43bf216b2156d86c50813ccee9c8, for GNU/Linux 3.2.0, with debug_info, not stripped
+## exported vd_* C ABI symbols (nm)
+0000000000472230 T vd_settings_free
+0000000000472390 T vd_settings_load
+00000000004724a0 T vd_settings_poll
+0000000000472860 T vd_settings_save
+0000000000472d70 T vd_vcs_diff_free
+0000000000472e20 T vd_vcs_diff_job
+0000000000473000 T vd_vcs_diff_poll
+00000000004732e0 T vd_vcs_history_blame_job
+00000000004734c0 T vd_vcs_history_commit_job
+00000000004736a0 T vd_vcs_history_commits_job
+00000000004738c0 T vd_vcs_history_compare_job
+0000000000473bb0 T vd_vcs_history_file_job
+0000000000473dc0 T vd_vcs_history_free
+0000000000474330 T vd_vcs_history_poll
+0000000000475270 T vd_vcs_info_free
+00000000004754d0 T vd_vcs_info_job
+00000000004755e0 T vd_vcs_info_poll
+0000000000475d40 T vd_vcs_poll
+0000000000476160 T vd_vcs_status
+0000000000476270 T vd_vcs_status_free
+00000000004763c0 T vd_vcs_svn_previous_job
+00000000004765e0 T vd_vcs_svn_remote_job
+0000000000476ad0 T vd_vcs_svn_snapshot_job
+0000000000476d60 T vd_vcs_svn_working_job
+00000000004770a0 T vd_vcs_workspace_free
+0000000000477250 T vd_vcs_workspace_poll
+00000000004775f0 T vd_vcs_workspace_stashes_job
+0000000000477700 T vd_vcs_workspace_worktrees_job
+0000000000477810 T vd_vcs_write_free
+00000000004778c0 T vd_vcs_write_job
+0000000000478760 T vd_vcs_write_poll
+000000000048da40 T vd_catalog_cancel
+000000000048dc00 T vd_catalog_compilation_units_free
+000000000048dcc0 T vd_catalog_elaborated_tree_free
+000000000048de00 T vd_catalog_poll
+000000000048ebd0 T vd_catalog_release
+000000000048ed20 T vd_catalog_start
+000000000048ed50 T vd_module_catalog_free
+00000000004a0950 T vd_env_apply_selection
+00000000004a0e80 T vd_env_autocapture_start
+00000000004a1340 T vd_env_capture_cancel
+00000000004a13a0 T vd_env_capture_poll
+00000000004a1720 T vd_env_capture_release
+00000000004a1780 T vd_env_capture_result_free
+00000000004a1940 T vd_env_capture_start
+00000000004a22b0 T vd_env_effective_snapshot
+00000000004a2450 T vd_env_selection_free
+00000000004a25e0 T vd_env_selection_load
+00000000004a2700 T vd_env_selection_poll
+00000000004a2a30 T vd_env_selection_release
+00000000004a2a90 T vd_env_selection_save
+00000000004a3a40 T vd_env_snapshot_free
+00000000004b1e70 T vd_abi_version
+00000000004b1e80 T vd_fim_complete
+00000000004b23d0 T vd_fim_poll
+00000000004b25c0 T vd_fim_result_free
+00000000004b2610 T vd_fim_use_settings_store
+00000000004b27a0 T vd_job_cancel
+00000000004b2960 T vd_job_release
+00000000004b2af0 T vd_project_expand
+00000000004b3010 T vd_project_info_free
+00000000004b3610 T vd_project_parse
+00000000004b3a00 T vd_project_poll
+00000000004b3fe0 T vd_service_create
+00000000004b4180 T vd_service_destroy
+00000000004b41d0 T vd_service_error
+00000000004c35c0 T vd_fim_detect
+00000000004c46e0 T vd_fim_detect_free
+00000000004d2da0 T vd_diagnostic_key
+00000000004d2ef0 T vd_host_shell_choices
+00000000004d30a0 T vd_host_terminal_plan
+00000000004d3360 T vd_host_use_settings_store
+00000000004d3520 T vd_host_vcs_probe
+00000000004d3ad0 T vd_scala_run_cancel
+00000000004d3ce0 T vd_scala_run_poll
+00000000004d4470 T vd_scala_run_release
+00000000004d45d0 T vd_scala_run_start
+00000000004d57a0 T vd_scala_run_status_free
+00000000004d5820 T vd_string_free
+00000000004dd170 T vd_waiver_append_start
+00000000004dddb0 T vd_waiver_cancel
+00000000004dde10 T vd_waiver_generate_start
+00000000004de670 T vd_waiver_poll
+00000000004de960 T vd_waiver_register_start
+00000000004deb60 T vd_waiver_release
+00000000004debc0 T vd_waiver_result_free
+00000000004e76e0 T vd_deeplint_batch_cancel
+00000000004e7750 T vd_deeplint_batch_poll
+00000000004e7ac0 T vd_deeplint_batch_progress
+00000000004e7da0 T vd_deeplint_batch_release
+00000000004e7f10 T vd_deeplint_batch_start
+00000000004e7f40 T vd_deeplint_lint
+00000000004e8480 T vd_deeplint_poll
+00000000004e8640 T vd_diagnostics_free
+00000000004e87b0 T vd_hier_poll
+00000000004e90e0 T vd_hier_release
+00000000004e9270 T vd_hier_start
+00000000004e92d0 T vd_hier_trace_poll
+00000000004e97b0 T vd_hier_trace_start
+00000000004e98f0 T vd_hierarchy_free
+00000000004e9eb0 T vd_lint_batch_command_line
+00000000004e9ee0 T vd_lint_command_line
+00000000004ea5a0 T vd_lint_progress_free
+00000000004ea670 T vd_lint_unsupported_knobs
+00000000004f0a50 T vd_rename_apply_poll
+00000000004f0cc0 T vd_rename_apply_result_free
+00000000004f0d10 T vd_rename_apply_start
+00000000004f16e0 T vd_rename_cancel
+00000000004f17b0 T vd_rename_index_free
+00000000004f1860 T vd_rename_index_poll
+00000000004f1b20 T vd_rename_index_start
+00000000004f20b0 T vd_rename_plan_free
+00000000004f2370 T vd_rename_plan_poll
+00000000004f27f0 T vd_rename_plan_start
+00000000004f3330 T vd_rename_release
+0000000000af6660 T vd_lsp_backend_capabilities
+0000000000af66e0 T vd_lsp_capabilities_free
+0000000000af6880 T vd_lsp_command_line
+0000000000af7220 T vd_lsp_file_list_preview
+0000000000af7680 T vd_lsp_info_free
+0000000000af7700 T vd_lsp_poll
+0000000000af7960 T vd_lsp_request_poll
+0000000000af82a0 T vd_lsp_response_free
+0000000000af87d0 T vd_lsp_session_build_ready
+0000000000af8870 T vd_lsp_session_capabilities
+0000000000af8960 T vd_lsp_session_change
+0000000000af8c30 T vd_lsp_session_command_line
+0000000000af8ce0 T vd_lsp_session_free
+0000000000af8e90 T vd_lsp_session_request
+0000000000af9430 T vd_lsp_session_set_build_context
+0000000000af9a80 T vd_lsp_session_start
+0000000000af9c00 T vd_lsp_session_status
+0000000000af9e80 T vd_lsp_session_stop
+0000000000af9f30 T vd_lsp_start
+0000000000afa230 T vd_lsp_status_free
+0000000000afa340 T vd_search_poll
+0000000000afa520 T vd_search_query
+0000000000afa830 T vd_search_results_free
+0000000000afa910 T vd_search_tree_poll
+0000000000afac20 T vd_search_tree_query
+0000000000afb000 T vd_search_tree_query_ex
+0000000000afb390 T vd_search_tree_query_files
+## count
+142
+## highest GLIBC symbol the product binary requires (the private runtime supplies 2.43)
+GLIBC_2.39
+## sha256
+f74985749159c959eb2428f6fc255c518ddfbbb12fdb0f0ca46a7dd82c6876ce  /vedit-build/target/qt6-build/src/app/vedit-app
+[qt6] ELF facts (T11 must bundle a glibc that satisfies this floor)
+## file
+/vedit-build/target/qt6-build/cmake/smoke/vedit-m0-smoke: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=e8d6b41c8030d0a1612bd3c932657cfee75ca2d5, for GNU/Linux 3.2.0, with debug_info, not stripped
+## NEEDED
+ 0x0000000000000001 (NEEDED)             Shared library: [libKF6TextEditor.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libKF6SyntaxHighlighting.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Widgets.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libtree-sitter.so.0.25]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+## highest GLIBC symbol the binary itself requires (informational; the private runtime supplies it)
+GLIBC_2.34
+## libraries resolved at build time
+	libKF6TextEditor.so.6 => /usr/lib/x86_64-linux-gnu/libKF6TextEditor.so.6 (0x000071711448a000)
+	libKF6SyntaxHighlighting.so.6 => /usr/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6 (0x000071711429e000)
+	libQt6Core.so.6 => /usr/lib/x86_64-linux-gnu/libQt6Core.so.6 (0x00007171134f9000)
+	libtree-sitter.so.0.25 => /usr/lib/x86_64-linux-gnu/libtree-sitter.so.0.25 (0x00007171134ca000)
+	libstdc++.so.6 => /usr/lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000717113228000)
+	libc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (0x0000717112fd9000)
+## sha256
+5a724cd0c38f09c24a284882277346180aa15a0ab3ad4047179168b14c7f2374  /vedit-build/target/qt6-build/cmake/smoke/vedit-m0-smoke
+[qt6] ctest (offscreen: QMainWindow + KTextEditor document + KSyntaxHighlighting + tree-sitter)
+Test project /vedit-build/target/qt6-build
+        Start   1: vedit-app-syntax-startup
+  1/104 Test   #1: vedit-app-syntax-startup .........................   Passed    5.03 sec
+        Start   2: vedit-m0-smoke
+  2/104 Test   #2: vedit-m0-smoke ...................................   Passed    0.10 sec
+        Start   3: vedit-syntax-provider-tests
+  3/104 Test   #3: vedit-syntax-provider-tests ......................   Passed    0.00 sec
+        Start   4: vedit-syntax-kde-data
+  4/104 Test   #4: vedit-syntax-kde-data ............................   Passed    0.22 sec
+        Start   5: vedit-syntax-directory-equivalence
+  5/104 Test   #5: vedit-syntax-directory-equivalence ...............   Passed    0.06 sec
+        Start   6: vedit-syn-grammars-tests
+  6/104 Test   #6: vedit-syn-grammars-tests .........................   Passed    0.20 sec
+        Start   7: vedit-syntax-product-tests
+  7/104 Test   #7: vedit-syntax-product-tests .......................   Passed    0.07 sec
+        Start   8: vedit-terminal-selftest
+  8/104 Test   #8: vedit-terminal-selftest ..........................   Passed    1.27 sec
+        Start   9: vedit-terminal-env-inheritance
+  9/104 Test   #9: vedit-terminal-env-inheritance ...................   Passed    0.03 sec
+        Start  10: vedit-terminal-env-imported
+ 10/104 Test  #10: vedit-terminal-env-imported ......................   Passed    0.28 sec
+        Start  11: vedit-syntax-overlay-selftest
+ 11/104 Test  #11: vedit-syntax-overlay-selftest ....................   Passed    2.67 sec
+        Start  12: vedit-app-ffi-abi-selftest
+ 12/104 Test  #12: vedit-app-ffi-abi-selftest .......................   Passed    2.46 sec
+        Start  13: vedit-app-shell-selftest
+ 13/104 Test  #13: vedit-app-shell-selftest .........................   Passed    8.28 sec
+        Start  14: vedit-signal-trace-selftest
+ 14/104 Test  #14: vedit-signal-trace-selftest ......................   Passed    1.12 sec
+        Start  15: vedit-signal-trace-oversize-selftest
+ 15/104 Test  #15: vedit-signal-trace-oversize-selftest .............   Passed    4.51 sec
+        Start  16: vedit-dock-sizing-selftest
+ 16/104 Test  #16: vedit-dock-sizing-selftest .......................   Passed    1.09 sec
+        Start  17: vedit-app-crash-reporter-selftest
+ 17/104 Test  #17: vedit-app-crash-reporter-selftest ................   Passed    0.16 sec
+        Start  18: vedit-app-crash-report-shipped
+ 18/104 Test  #18: vedit-app-crash-report-shipped ...................   Passed    0.22 sec
+        Start  19: vedit-file-dialog-filters-selftest
+ 19/104 Test  #19: vedit-file-dialog-filters-selftest ...............   Passed    0.19 sec
+        Start  20: vedit-app-i18n-selftest
+ 20/104 Test  #20: vedit-app-i18n-selftest ..........................   Passed    0.02 sec
+        Start  21: vedit-file-compare-selftest
+ 21/104 Test  #21: vedit-file-compare-selftest ......................   Passed   16.80 sec
+        Start  22: vedit-file-compare-close-active-diff
+ 22/104 Test  #22: vedit-file-compare-close-active-diff .............   Passed    0.14 sec
+        Start  23: vedit-file-compare-exit-active-diff
+ 23/104 Test  #23: vedit-file-compare-exit-active-diff ..............   Passed    0.13 sec
+        Start  24: vedit-file-compare-stale-diff
+ 24/104 Test  #24: vedit-file-compare-stale-diff ....................   Passed    0.26 sec
+        Start  25: vedit-svn-workbench-selftest
+ 25/104 Test  #25: vedit-svn-workbench-selftest .....................   Passed    9.83 sec
+        Start  26: vedit-editor-area-selftest
+ 26/104 Test  #26: vedit-editor-area-selftest .......................   Passed    0.40 sec
+        Start  27: vedit-app-ui-theme-selftest
+ 27/104 Test  #27: vedit-app-ui-theme-selftest ......................   Passed    0.04 sec
+        Start  28: vedit-app-ux-selftest
+ 28/104 Test  #28: vedit-app-ux-selftest ............................   Passed    0.37 sec
+        Start  29: vedit-app-disabled-look-selftest
+ 29/104 Test  #29: vedit-app-disabled-look-selftest .................   Passed    0.28 sec
+        Start  30: vedit-app-reset-layout-guard-selftest
+ 30/104 Test  #30: vedit-app-reset-layout-guard-selftest ............   Passed    0.16 sec
+        Start  31: vedit-editor-pane-activation-tests
+ 31/104 Test  #31: vedit-editor-pane-activation-tests ...............   Passed    0.40 sec
+        Start  32: vedit-shortcut-key-path-tests
+ 32/104 Test  #32: vedit-shortcut-key-path-tests ....................   Passed    1.20 sec
+        Start  33: vedit-app-ux-screenshots
+ 33/104 Test  #33: vedit-app-ux-screenshots .........................   Passed    0.42 sec
+        Start  34: vedit-editor-open-bench
+ 34/104 Test  #34: vedit-editor-open-bench ..........................   Passed    1.12 sec
+        Start  35: vedit-app-batch-layout-selftest
+ 35/104 Test  #35: vedit-app-batch-layout-selftest ..................   Passed    1.03 sec
+        Start  36: vedit-editor-tab-drag-tests
+ 36/104 Test  #36: vedit-editor-tab-drag-tests ......................   Passed    0.24 sec
+        Start  37: vedit-native-fold-tests
+ 37/104 Test  #37: vedit-native-fold-tests ..........................   Passed    0.23 sec
+        Start  38: vedit-fold-gutter-click
+ 38/104 Test  #38: vedit-fold-gutter-click ..........................   Passed    0.28 sec
+        Start  39: vedit-find-bar-drag
+ 39/104 Test  #39: vedit-find-bar-drag ..............................   Passed    0.16 sec
+        Start  40: vedit-block-selection-drag
+ 40/104 Test  #40: vedit-block-selection-drag .......................   Passed    0.14 sec
+        Start  41: vedit-edit-core-selftest
+ 41/104 Test  #41: vedit-edit-core-selftest .........................   Passed    0.51 sec
+        Start  42: vedit-edit-core-column-layout
+ 42/104 Test  #42: vedit-edit-core-column-layout ....................   Passed    0.27 sec
+        Start  43: vedit-edit-core-stored-proportional-font
+ 43/104 Test  #43: vedit-edit-core-stored-proportional-font .........   Passed    0.24 sec
+        Start  44: vedit-highlight-mode-selftest
+ 44/104 Test  #44: vedit-highlight-mode-selftest ....................   Passed    0.33 sec
+        Start  45: vedit-editor-find-replace-selftest
+ 45/104 Test  #45: vedit-editor-find-replace-selftest ...............   Passed    0.14 sec
+        Start  46: vedit-editor-multi-cursor-selftest
+ 46/104 Test  #46: vedit-editor-multi-cursor-selftest ...............   Passed    0.22 sec
+        Start  47: vedit-signature-help-selftest
+ 47/104 Test  #47: vedit-signature-help-selftest ....................   Passed    0.34 sec
+        Start  48: vedit-fim-wiring-selftest
+ 48/104 Test  #48: vedit-fim-wiring-selftest ........................   Passed    6.54 sec
+        Start  49: vedit-editor-language-tests
+ 49/104 Test  #49: vedit-editor-language-tests ......................***Failed   12.09 sec
+PASS fixtures 
+kf.sonnet.core: Sonnet: No speller backends available!
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+PASS open lists/chip.f 
+PASS typed relative directory active=1 entries=[rtl/]
+PASS replacement line 0   ../rtl/
+PASS accepted directory opens next level active=1 entries=[block space.sv, sub/]
+PASS replacement line 0   ../rtl/block space.sv
+PASS replacement line 0   ../rtl/bl
+PASS second +incdir+ argument only active=1 entries=[include/]
+PASS replacement line 1 +incdir+../keep+../include/+../after # retain
+FAIL manual -F completion in existing token active=0 entries=[]
+FAIL replacement line 2 -F ch
+FAIL attached -I completion active=1 entries=[]
+FAIL replacement line 3 -after.f  // retain
+FAIL lowercase -f completion active=0 entries=[]
+FAIL replacement line 4 -f ./ch
+PASS absolute path completion active=1 entries=[sub/]
+PASS absolute directory descends active=1 entries=[deep.v]
+FAIL replacement line 5 /tmp/vedit-editor-language-tests-yUdcZk/rtl/sub/in-old # retain
+FAIL no path candidates for comment, define and variable lines 6 
+PASS Escape dismisses any native candidates 
+FAIL no path candidates for comment, define and variable lines 7 
+PASS Escape dismisses any native candidates 
+PASS no path candidates for comment, define and variable lines 8 
+PASS Escape dismisses any native candidates 
+PASS Return still inserts a line after dismissal 
+PASS directory replacement before an existing path suffix active=1 entries=[rtl/]
+PASS replacement line 12 ../rtl/sub/deep.v # retain
+PASS literal dollar in a file name active=1 entries=[out$.sv]
+PASS replacement line 13 out$.sv
+PASS completion only edits the live buffer 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.md 
+PASS notes.md Markdown theme spans  Markdown:Header H1 #644a9b bold=1 italic=0 | Markdown:Code #b08000 bold=0 italic=0 | Markdown:Strong Text #1f1c1b bold=1 italic=0 | Markdown:Reference-Link: Link #898887 bold=0 italic=0 | Markdown:Fenced Code #b08000 bold=0 italic=0
+PASS notes.md path model absent 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.markdown 
+PASS notes.markdown Markdown theme spans  Markdown:Header H1 #644a9b bold=1 italic=0 | Markdown:Code #b08000 bold=0 italic=0 | Markdown:Strong Text #1f1c1b bold=1 italic=0 | Markdown:Reference-Link: Link #898887 bold=0 italic=0 | Markdown:Fenced Code #b08000 bold=0 italic=0
+PASS notes.markdown path model absent 
+This plugin does not support propagateSizeHints()
+PASS open board.sv 
+PASS board.sv live native repository SystemVerilog :/org.kde.syntax-highlighting/syntax-addons/vedit-systemverilog.xml
+PASS board.sv light definition and instance  SystemVerilog:Module Definition #644a9b bold=1 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0
+PASS board.sv light if/else vs begin/end  SystemVerilog:Conditional #1f1c1b bold=1 italic=1 | SystemVerilog:Block Delimiter #1f1c1b bold=1 italic=0
+PASS board.sv light square/curly brackets  SystemVerilog:Bracket #006e28 bold=0 italic=0 | SystemVerilog:Bracket #006e28 bold=0 italic=0 | plain #1f1c1b
+PASS board.sv light comment/string intact  SystemVerilog:Comment #898887 bold=0 italic=0 | SystemVerilog:String #bf0303 bold=0 italic=0 | SystemVerilog:Comment #898887 bold=0 italic=0
+PASS board.sv light mixed declarations  SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | <unformatted>
+PASS board.sv render refreshes on typed edit module renamed_board; | SystemVerilog:Module Definition #644a9b bold=1 italic=0
+PASS open board.v 
+PASS board.v live native repository Verilog :/org.kde.syntax-highlighting/syntax-addons/vedit-verilog.xml
+PASS board.v light definition and instance  SystemVerilog:Module Definition #644a9b bold=1 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0
+PASS board.v light if/else vs begin/end  SystemVerilog:Conditional #1f1c1b bold=1 italic=1 | SystemVerilog:Block Delimiter #1f1c1b bold=1 italic=0
+PASS board.v light square/curly brackets  SystemVerilog:Bracket #006e28 bold=0 italic=0 | SystemVerilog:Bracket #006e28 bold=0 italic=0 | plain #1f1c1b
+PASS board.v light comment/string intact  SystemVerilog:Comment #898887 bold=0 italic=0 | SystemVerilog:String #bf0303 bold=0 italic=0 | SystemVerilog:Comment #898887 bold=0 italic=0
+PASS board.v light mixed declarations  SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Module Instance #0057ae bold=0 italic=0 | SystemVerilog:Normal Text #1f1c1b bold=0 italic=0
+PASS board.v render refreshes on typed edit module renamed_board; | SystemVerilog:Module Definition #644a9b bold=1 italic=0
+PASS board.sv dark after tab switch definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.sv dark after tab switch if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.sv dark after tab switch square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.sv dark after tab switch comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.sv dark after tab switch mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | <unformatted>
+PASS board.sv existing view applied dark theme 
+PASS board.v dark after tab switch definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.v dark after tab switch if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.v dark after tab switch square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.v dark after tab switch comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.v dark after tab switch mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Normal Text #cfcfc2 bold=0 italic=0
+PASS board.v existing view applied dark theme 
+This plugin does not support propagateSizeHints()
+PASS notes.markdown dark after tab switch Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+PASS notes.markdown existing view applied dark theme 
+PASS notes.md dark after tab switch Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+PASS notes.md existing view applied dark theme 
+PASS close Markdown tab 
+[edit-core] syntax highlighting: 'Markdown' resolves to author 'Darrin Yeager, Claes Holmerson' (not VEdit); accepted as a repository fallback — the delivered runtime narrows the definition search path to VEdit's own
+PASS open notes.md 
+PASS notes.md reopened Markdown theme spans  Markdown:Header H1 #8e44ad bold=1 italic=0 | Markdown:Code #c45b00 bold=0 italic=0 | Markdown:Strong Text #cfcfc2 bold=1 italic=0 | Markdown:Reference-Link: Link #7a7c7d bold=0 italic=0 | Markdown:Fenced Code #c45b00 bold=0 italic=0
+This plugin does not support propagateSizeHints()
+PASS close SystemVerilog tab 
+PASS open board.sv 
+PASS board.sv reopened definition and instance  SystemVerilog:Module Definition #609ca0 bold=1 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0
+PASS board.sv reopened if/else vs begin/end  SystemVerilog:Conditional #fdbc4b bold=1 italic=1 | SystemVerilog:Block Delimiter #cfcfc2 bold=1 italic=0
+PASS board.sv reopened square/curly brackets  SystemVerilog:Bracket #27ae60 bold=0 italic=0 | SystemVerilog:Bracket #27ae60 bold=0 italic=0 | plain #cfcfc2
+PASS board.sv reopened comment/string intact  SystemVerilog:Comment #7a7c7d bold=0 italic=0 | SystemVerilog:String #f44f4f bold=0 italic=0 | SystemVerilog:Comment #7a7c7d bold=0 italic=0
+PASS board.sv reopened mixed declarations  SystemVerilog:Module Instance #27aeae bold=0 italic=0 | SystemVerilog:Module Instance #27aeae bold=0 italic=0 | <unformatted>
+FAIL filelist tab retained its edits on switch 
+LANGUAGE TEST failures=10
+
+        Start  50: vedit-undo-view-lifetime-tests
+ 50/104 Test  #50: vedit-undo-view-lifetime-tests ...................   Passed    0.53 sec
+        Start  51: after-unsubscribe-the-binding-has-no-listener
+ 51/104 Test  #51: after-unsubscribe-the-binding-has-no-listener ....   Passed    0.08 sec
+        Start  52: destroyed-view-leaves-no-registry-entry
+ 52/104 Test  #52: destroyed-view-leaves-no-registry-entry ..........   Passed    0.07 sec
+        Start  53: relay-outlived-by-a-captured-lambda-is-a-no-op
+ 53/104 Test  #53: relay-outlived-by-a-captured-lambda-is-a-no-op ...   Passed    0.07 sec
+        Start  54: vedit-breadcrumb-tests
+ 54/104 Test  #54: vedit-breadcrumb-tests ...........................   Passed    0.07 sec
+        Start  55: vedit-breadcrumb-click-tests
+ 55/104 Test  #55: vedit-breadcrumb-click-tests .....................   Passed    0.08 sec
+        Start  56: vedit-jump-tests
+ 56/104 Test  #56: vedit-jump-tests .................................   Passed    0.01 sec
+        Start  57: vedit-fim-selftest
+ 57/104 Test  #57: vedit-fim-selftest ...............................   Passed    0.12 sec
+        Start  58: vedit-workspace-palette-selftest
+ 58/104 Test  #58: vedit-workspace-palette-selftest .................   Passed    0.18 sec
+        Start  59: vedit-workspace-palette-integration-selftest
+ 59/104 Test  #59: vedit-workspace-palette-integration-selftest .....   Passed    0.41 sec
+        Start  60: vedit-workspace-search-selftest
+ 60/104 Test  #60: vedit-workspace-search-selftest ..................   Passed   13.07 sec
+        Start  61: vedit-search-replace-tests
+ 61/104 Test  #61: vedit-search-replace-tests .......................   Passed    7.07 sec
+        Start  62: vedit-filelist-open-e2e
+ 62/104 Test  #62: vedit-filelist-open-e2e ..........................   Passed    0.62 sec
+        Start  63: vedit-project-variables-e2e
+ 63/104 Test  #63: vedit-project-variables-e2e ......................   Passed    0.28 sec
+        Start  64: vedit-workspace-project-selftest
+ 64/104 Test  #64: vedit-workspace-project-selftest .................   Passed    1.07 sec
+        Start  65: vedit-module-tree-selftest
+ 65/104 Test  #65: vedit-module-tree-selftest .......................   Passed    0.81 sec
+        Start  66: vedit-module-tree-catalog-test
+ 66/104 Test  #66: vedit-module-tree-catalog-test ...................   Passed    4.03 sec
+        Start  67: vedit-module-tree-lane-b-test
+ 67/104 Test  #67: vedit-module-tree-lane-b-test ....................   Passed    5.09 sec
+        Start  68: vedit-project-lint-dock-test
+ 68/104 Test  #68: vedit-project-lint-dock-test .....................   Passed    2.95 sec
+        Start  69: vedit-lint-orchestration-probe
+ 69/104 Test  #69: vedit-lint-orchestration-probe ...................   Passed    0.02 sec
+        Start  70: vedit-workspace-diagnostics-selftest
+ 70/104 Test  #70: vedit-workspace-diagnostics-selftest .............   Passed    4.52 sec
+        Start  71: vedit-edit-jank-bench-100
+ 71/104 Test  #71: vedit-edit-jank-bench-100 ........................   Passed    0.03 sec
+        Start  72: vedit-edit-jank-bench-1000
+ 72/104 Test  #72: vedit-edit-jank-bench-1000 .......................   Passed    0.05 sec
+        Start  73: vedit-verdict-retention-selftest
+ 73/104 Test  #73: vedit-verdict-retention-selftest .................   Passed    0.01 sec
+        Start  74: vedit-toolchain-missing-selftest
+ 74/104 Test  #74: vedit-toolchain-missing-selftest .................   Passed    0.01 sec
+        Start  75: vedit-diagnostics-ffi-selftest
+ 75/104 Test  #75: vedit-diagnostics-ffi-selftest ...................   Passed    0.29 sec
+        Start  76: vedit-diagnostics-product-seam
+ 76/104 Test  #76: vedit-diagnostics-product-seam ...................   Passed   11.38 sec
+        Start  77: vedit-active-watcher-cap-selftest
+ 77/104 Test  #77: vedit-active-watcher-cap-selftest ................   Passed    7.87 sec
+        Start  78: vedit-lint-experience-selftest
+ 78/104 Test  #78: vedit-lint-experience-selftest ...................   Passed    3.91 sec
+        Start  79: vedit-rename-e2e
+ 79/104 Test  #79: vedit-rename-e2e .................................   Passed    6.29 sec
+        Start  80: vedit-project-lint-e2e
+ 80/104 Test  #80: vedit-project-lint-e2e ...........................   Passed  144.90 sec
+        Start  81: vedit-realtime-depth-switch-e2e
+ 81/104 Test  #81: vedit-realtime-depth-switch-e2e ..................   Passed    6.14 sec
+        Start  82: vedit-slang-build-context-e2e
+ 82/104 Test  #82: vedit-slang-build-context-e2e ....................   Passed    0.01 sec
+        Start  83: vedit-b3-wiring-e2e
+ 83/104 Test  #83: vedit-b3-wiring-e2e ..............................   Passed   24.49 sec
+        Start  84: vedit-split-pane-mouse-e2e
+ 84/104 Test  #84: vedit-split-pane-mouse-e2e .......................   Passed    4.17 sec
+        Start  85: vedit-rm2-project-switch-e2e
+ 85/104 Test  #85: vedit-rm2-project-switch-e2e .....................   Passed    5.89 sec
+        Start  86: vedit-rm9-status-dots-e2e
+ 86/104 Test  #86: vedit-rm9-status-dots-e2e ........................   Passed    1.64 sec
+        Start  87: vedit-rm17b-top-scope-e2e
+ 87/104 Test  #87: vedit-rm17b-top-scope-e2e ........................   Passed    3.80 sec
+        Start  88: vedit-b3-repair-api-selftest
+ 88/104 Test  #88: vedit-b3-repair-api-selftest .....................   Passed    0.06 sec
+        Start  89: vedit-toolchain-ux-selftest
+ 89/104 Test  #89: vedit-toolchain-ux-selftest ......................   Passed    0.21 sec
+        Start  90: vedit-verible-preprocess-hint-selftest
+ 90/104 Test  #90: vedit-verible-preprocess-hint-selftest ...........   Passed    0.02 sec
+        Start  91: vedit-module-closure-e2e
+ 91/104 Test  #91: vedit-module-closure-e2e .........................   Passed   11.05 sec
+        Start  92: vedit-realtime-context-e2e
+ 92/104 Test  #92: vedit-realtime-context-e2e .......................   Passed   22.35 sec
+        Start  93: vedit-filelist-authority-e2e
+ 93/104 Test  #93: vedit-filelist-authority-e2e .....................   Passed    4.69 sec
+        Start  94: vedit-filelist-authority-verible-e2e
+ 94/104 Test  #94: vedit-filelist-authority-verible-e2e .............   Passed    1.70 sec
+        Start  95: vedit-filelist-authority-config-e2e
+ 95/104 Test  #95: vedit-filelist-authority-config-e2e ..............   Passed    4.41 sec
+        Start  96: vedit-filelist-authority-include-e2e
+ 96/104 Test  #96: vedit-filelist-authority-include-e2e .............   Passed    2.88 sec
+        Start  97: vedit-filelist-authority-wrapper-e2e
+ 97/104 Test  #97: vedit-filelist-authority-wrapper-e2e .............   Passed    3.19 sec
+        Start  98: vedit-workspace-vcs-selftest
+ 98/104 Test  #98: vedit-workspace-vcs-selftest .....................   Passed   67.53 sec
+        Start  99: vedit-svn-workspaces-selftest
+ 99/104 Test  #99: vedit-svn-workspaces-selftest ....................   Passed    2.48 sec
+        Start 100: vedit-workspace-settings-selftest
+100/104 Test #100: vedit-workspace-settings-selftest ................   Passed    4.89 sec
+        Start 101: vedit-host-shell-selftest
+101/104 Test #101: vedit-host-shell-selftest ........................   Passed    0.26 sec
+        Start 102: vedit-ui-scale-restart
+102/104 Test #102: vedit-ui-scale-restart ...........................   Passed    0.41 sec
+        Start 103: vedit-env-import-ui
+103/104 Test #103: vedit-env-import-ui ..............................   Passed    0.36 sec
+        Start 104: vedit-rename-ui-probe
+104/104 Test #104: vedit-rename-ui-probe ............................   Passed    0.87 sec
+
+99% tests passed, 1 tests failed out of 104
+
+Total Test time (real) = 471.91 sec
+
+The following tests FAILED:
+	 49 - vedit-editor-language-tests (Failed)
+Errors while running CTest

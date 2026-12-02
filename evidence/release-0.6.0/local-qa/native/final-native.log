@@ -1,0 +1,102 @@
+00a7304cb6c0910ff976d2ba3b1bb95f70812119
+d2c89f82bea68cdf5616b4747fe52247553b20266ac4889517ac26430c8ac870  /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/release-0.6.0/target/release-qa/t3-11bfd39/source/target/qt6-build/src/app/vedit-app
+STARTUP-TRACE t_ms=0 wall_ms=1796204421426 main-entry
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+STARTUP-TRACE t_ms=577 wall_ms=1796204422003 qt-init-done
+STARTUP-TRACE t_ms=635 wall_ms=1796204422061 settings-ready
+STARTUP-TRACE t_ms=635 wall_ms=1796204422061 crash-install-done
+STARTUP-TRACE t_ms=0 wall_ms=1796204422080 main-entry
+STARTUP-TRACE t_ms=1463 wall_ms=1796204422889 shell-constructed
+WELCOME-TRACE frame=1 elapsed_ms=745 phase=0.988 animated=1
+WELCOME-TRACE window=4194311 topmost=1 accepts_focus=0
+WELCOME-TRACE frame=2 elapsed_ms=761 phase=0.994 animated=1
+WELCOME-TRACE frame=3 elapsed_ms=793 phase=1.000 animated=1
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+WELCOME-TRACE frame=4 elapsed_ms=825 phase=0.998 animated=1
+WELCOME-TRACE frame=5 elapsed_ms=857 phase=0.988 animated=1
+WELCOME-TRACE frame=6 elapsed_ms=889 phase=0.970 animated=1
+WELCOME-TRACE frame=7 elapsed_ms=921 phase=0.945 animated=1
+WELCOME-TRACE frame=8 elapsed_ms=953 phase=0.912 animated=1
+WELCOME-TRACE frame=9 elapsed_ms=985 phase=0.874 animated=1
+WELCOME-TRACE frame=10 elapsed_ms=1017 phase=0.829 animated=1
+WELCOME-TRACE frame=11 elapsed_ms=1049 phase=0.779 animated=1
+WELCOME-TRACE frame=12 elapsed_ms=1081 phase=0.725 animated=1
+WELCOME-TRACE frame=13 elapsed_ms=1113 phase=0.668 animated=1
+TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:local verible-format:local verible-lint:local missing=[] local=[/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=0
+VIEW-PANEL id='view.panel.outline' label='大纲(O)' dock-title='大纲' shortcut='Ctrl+Alt+O' title-equals-label=0 duplicate-command=0
+vedit-app: FIM settings store bound: /capture/profile/settings.toml
+RENAME-GATE enabled=0 reason='重命名需要已打开的文档。' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='在工程中重命名符号(&P)…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='在工程中重命名符号(&P)…' shortcut='Ctrl+Shift+F2' enabled=0 reason='重命名需要已打开的文档。'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+VHDL-TOOLCHAIN source=vhdl_ls:env:VEDIT_VHDL_LS ghdl:env:VEDIT_GHDL vsg:env:VEDIT_VSG missing=[]
+VHDL-STATUS (none: every VHDL tool is present)
+STARTUP-TRACE t_ms=1862 wall_ms=1796204423288 panels-installed
+WELCOME-TRACE frame=14 elapsed_ms=1145 phase=0.607 animated=1
+WELCOME-TRACE frame=15 elapsed_ms=1177 phase=0.545 animated=1
+WELCOME-TRACE frame=16 elapsed_ms=1209 phase=0.482 animated=1
+WELCOME-TRACE frame=17 elapsed_ms=1241 phase=0.420 animated=1
+WELCOME-TRACE frame=18 elapsed_ms=1273 phase=0.359 animated=1
+WELCOME-TRACE frame=19 elapsed_ms=1306 phase=0.298 animated=1
+WELCOME-TRACE frame=20 elapsed_ms=1337 phase=0.244 animated=1
+WELCOME-TRACE frame=21 elapsed_ms=1369 phase=0.192 animated=1
+WELCOME-TRACE frame=22 elapsed_ms=1401 phase=0.145 animated=1
+WELCOME-TRACE frame=23 elapsed_ms=1433 phase=0.104 animated=1
+WELCOME-TRACE frame=24 elapsed_ms=1466 phase=0.069 animated=1
+kf.sonnet.core: Sonnet: No speller backends available!
+WELCOME-TRACE frame=25 elapsed_ms=1497 phase=0.040 animated=1
+WELCOME-TRACE frame=26 elapsed_ms=1529 phase=0.019 animated=1
+STARTUP-TRACE t_ms=2274 wall_ms=1796204423700 session-started
+WORKBENCH-TRACE topmost=0
+WELCOME-TRACE frame=27 elapsed_ms=1561 phase=0.006 animated=1
+WELCOME-TRACE frame=28 elapsed_ms=1593 phase=0.000 animated=1
+WELCOME-TRACE frame=29 elapsed_ms=1626 phase=0.003 animated=1
+STARTUP-TRACE t_ms=2372 wall_ms=1796204423798 window-shown
+WELCOME-TRACE frame=30 elapsed_ms=1657 phase=0.012 animated=1
+WELCOME-TRACE frame=31 elapsed_ms=1689 phase=0.030 animated=1
+WELCOME-TRACE frame=32 elapsed_ms=1722 phase=0.056 animated=1
+WELCOME-TRACE frame=33 elapsed_ms=1753 phase=0.088 animated=1
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+WAIVER-UI panel='dock-outline' dock-title='大纲' row-actions=2 tree-global=895,537 100x40
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/build/slang/out/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:local verible-format:local verible-lint:local missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+WELCOME-TRACE frame=34 elapsed_ms=1785 phase=0.126 animated=1
+WELCOME-TRACE frame=35 elapsed_ms=1817 phase=0.171 animated=1
+WELCOME-TRACE frame=36 elapsed_ms=1850 phase=0.221 animated=1
+WELCOME-TRACE frame=37 elapsed_ms=1881 phase=0.275 animated=1
+WELCOME-TRACE frame=38 elapsed_ms=1913 phase=0.332 animated=1
+WELCOME-TRACE frame=39 elapsed_ms=1945 phase=0.393 animated=1
+WELCOME-TRACE frame=40 elapsed_ms=1977 phase=0.455 animated=1
+WELCOME-TRACE frame=41 elapsed_ms=2009 phase=0.518 animated=1
+WELCOME-TRACE frame=42 elapsed_ms=2041 phase=0.580 animated=1
+WELCOME-TRACE frame=43 elapsed_ms=2073 phase=0.641 animated=1
+WELCOME-TRACE frame=44 elapsed_ms=2105 phase=0.700 animated=1
+WELCOME-TRACE frame=45 elapsed_ms=2138 phase=0.756 animated=1
+STARTUP-TRACE t_ms=3446 wall_ms=1796204424872 launch-ready
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+PROJECT-ROOT-FILES root='/signal_trace' files=3
+PROJECT-ROOT-ENV root='/signal_trace' source=project pinned=1 include-dirs=0 defines=0 env=''
+RENAME-GATE enabled=1 reason='-' documents=1 project-files=3
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS-DELTA files=2 merged=3 revision=7
+LINT-PROJECT engine=slang files=3 lsp-backend=slang include-dirs=0 defines=0 skipped-open=0 non-source=0 automatic=0
+LINT-PASS-FINISHED automatic=0 errors=0 files=3 dialogs=0 notice=0 stage='' message='3/3 文件已扫描 — 0 条 CLI 诊断' upper-rows=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8

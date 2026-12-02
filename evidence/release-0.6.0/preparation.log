@@ -1,0 +1,71 @@
+$ pwd -P
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/release-0.6.0
+$ git rev-parse --show-toplevel HEAD 'e6a0f00^{commit}' 'v0.5.2^{commit}'
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/release-0.6.0
+e6a0f00e14ef2233efedbbe158d03146dcdcca5c
+e6a0f00e14ef2233efedbbe158d03146dcdcca5c
+80e268caa8054aa04c1c242225f338ab30d8c8f6
+$ git status --short
+$ git branch --show-current
+release/0.6.0
+$ git log --first-parent --format='%H %s' v0.5.2..e6a0f00
+e6a0f00e14ef2233efedbbe158d03146dcdcca5c Merge pull request #40 from HaroldZ32/feat/editor-workbench-actions
+6a729a5b096b5494f2683db19ecb0a33cd35cc78 Merge pull request #39 from HaroldZ32/fix/editor-column-alignment
+55fb05c55cde95b84cf18dedd47a05f429b153b3 Merge pull request #38 from HaroldZ32/fix/svn-watch-budget
+504798b06b459241214eb4653f5f32915c1ccac4 Merge pull request #37 from HaroldZ32/feat/filelist-vy-and-dock-sizing
+c078c2b89ffe7c8a3c33572ac990e5114564220b Merge pull request #36 from HaroldZ32/fix/outline-unknown-module-closure
+cb30ef2b539677c4dea59a1014c2e06fbf6e0d53 Merge pull request #35 from HaroldZ32/chore/sync-v0.5.2-to-dev
+$ git diff --shortstat v0.5.2 e6a0f00
+ 195 files changed, 11867 insertions(+), 934 deletions(-)
+$ git merge-base --is-ancestor a14ed52 e6a0f00
+[exit 0]
+$ git merge-base --is-ancestor 5e709ff e6a0f00
+[exit 0]
+$ git show -s --format='%H %s' 11bfd39
+11bfd39693e8b56c12d7114ca0bfaa430cbb8fd9 chore(release): prepare VEdit 0.6.0 version metadata
+
+$ bash scripts/ci-qt6.sh version
+0.6.0
+$ python3 (tomllib source audit of the workspace, lockfile, crate inventory, and runtime version constants)
+CMakeLists.txt: project(VEdit VERSION 0.6.0 LANGUAGES C CXX)
+src/terminal/CMakeLists.txt: project(VEditTerminal VERSION 0.6.0 LANGUAGES CXX)
+src/app/main.cpp: setApplicationVersion(QStringLiteral("0.6.0"))
+cmake/smoke/CMakeLists.txt: VEDIT_M0_VERSION="${PROJECT_VERSION}"
+Cargo workspace, 11 inherited crate versions, Cargo.lock, crate inventory, and packaging source version: 0.6.0
+Third-party Cargo.lock entries match e6a0f00
+Private gate orchestrator vedit-verification: 0.0.0
+
+$ bash build/gates/docs.sh
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.6.0
+$ python3 (relative and Markdown heading links in release-facing docs)
+README.md: 10 local links
+docs/BUILD.md: 4 local links
+docs/USER_GUIDE.md: 2 local links
+docs/RELEASING.md: 1 local links
+docs/capability-matrix.md: 9 local links
+docs/releases/0.6.0.md: 0 local links
+packaging/runtime/README.md: 2 local links
+packaging/runtime/verify/STEPS.md: 2 local links
+30 local links and Markdown heading anchors resolved across 8 files
+$ git diff --check
+[exit 0]
+
+Final repeat after adding the workbench capture and its provenance:
+$ bash build/gates/docs.sh
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.6.0
+$ git diff --check
+[exit 0]
+$ python3 (relative and Markdown heading links, including the release evidence)
+61 local link and heading references resolved in 11 files
+docs/images/vedit-workbench.png: 1440x900 RGB PNG sha256=16080eacaffae1ae254d1ae40ad704214dd5b6d28ae2eb22a5ef19f2aa0ab87e
+evidence/release-0.6.0/about.png: 412x287 RGB PNG sha256=061ecc93f52a9d6d178e12c180182dcf2c6d10861ff5e1c5d937aa6956659b82
+
+$ python3 (GitHub API GET requests for the previous public release and covered PRs)
+releases/tags/v0.5.2: HTTP 200, public stable release
+pulls/36: HTTP 200, merged c078c2b89ffe7c8a3c33572ac990e5114564220b
+pulls/37: HTTP 200, merged 504798b06b459241214eb4653f5f32915c1ccac4
+pulls/38: HTTP 200, merged 55fb05c55cde95b84cf18dedd47a05f429b153b3
+pulls/39: HTTP 200, merged 6a729a5b096b5494f2683db19ecb0a33cd35cc78
+pulls/40: HTTP 200, merged e6a0f00e14ef2233efedbbe158d03146dcdcca5c

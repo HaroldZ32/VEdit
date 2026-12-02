@@ -1,0 +1,6 @@
+00a7304cb6c0910ff976d2ba3b1bb95f70812119
+0.6.0
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.6.0
+16080eacaffae1ae254d1ae40ad704214dd5b6d28ae2eb22a5ef19f2aa0ab87e  docs/images/vedit-workbench.png
+061ecc93f52a9d6d178e12c180182dcf2c6d10861ff5e1c5d937aa6956659b82  evidence/release-0.6.0/about.png
