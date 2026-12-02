@@ -19,16 +19,16 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 use vd_deeplint::{
-    CatalogModule, CatalogOptions, ElaboratedModuleTree, LintFailure, ModuleCatalog, ModuleInstance,
-    ModulePort,
+    CatalogModule, CatalogOptions, ElaboratedModuleTree, LintFailure, ModuleCatalog,
+    ModuleInstance, ModulePort,
 };
 
 use crate::capi::{
     c_str, c_string, free_string, VdCatalogOptions, VdElaboratedModule, VdElaboratedModuleTree,
-    VdError, VdModule, VdModuleCatalog,
-    VdModuleInstance, VdModuleInstanceList, VdModuleList, VdModulePort, VdModulePortList,
-    VdStringList, VD_ERR_CANCELLED, VD_ERR_INVALID_ARGUMENT, VD_ERR_JOB_UNKNOWN, VD_ERR_SERVICE,
-    VD_ERR_TIMEOUT, VD_ERR_UNKNOWN_TOP, VD_STATUS_FAILED, VD_STATUS_PENDING, VD_STATUS_READY,
+    VdError, VdModule, VdModuleCatalog, VdModuleInstance, VdModuleInstanceList, VdModuleList,
+    VdModulePort, VdModulePortList, VdStringList, VD_ERR_CANCELLED, VD_ERR_INVALID_ARGUMENT,
+    VD_ERR_JOB_UNKNOWN, VD_ERR_SERVICE, VD_ERR_TIMEOUT, VD_ERR_UNKNOWN_TOP, VD_STATUS_FAILED,
+    VD_STATUS_PENDING, VD_STATUS_READY,
 };
 use crate::deeplint::read_string_list;
 use crate::service::{service_state, VdService, POLL_MISUSE};
@@ -90,19 +90,32 @@ fn instance_to_c(instance: &ModuleInstance) -> VdModuleInstance {
 
 fn elaborated_tree_to_c(tree: Option<&ElaboratedModuleTree>) -> VdElaboratedModuleTree {
     let Some(tree) = tree else {
-        return VdElaboratedModuleTree { available: 0, truncated: 0, count: 0, items: ptr::null_mut() };
+        return VdElaboratedModuleTree {
+            available: 0,
+            truncated: 0,
+            count: 0,
+            items: ptr::null_mut(),
+        };
     };
-    let items: Box<[_]> = tree.rows.iter().map(|entry| VdElaboratedModule {
-        parent: entry.parent,
-        name: c_string(&entry.name),
-        source: instance_to_c(&entry.source),
-        depth_limited: u8::from(entry.depth_limited),
-    }).collect();
+    let items: Box<[_]> = tree
+        .rows
+        .iter()
+        .map(|entry| VdElaboratedModule {
+            parent: entry.parent,
+            name: c_string(&entry.name),
+            source: instance_to_c(&entry.source),
+            depth_limited: u8::from(entry.depth_limited),
+        })
+        .collect();
     VdElaboratedModuleTree {
         available: 1,
         truncated: u8::from(tree.truncated),
         count: items.len(),
-        items: if items.is_empty() { ptr::null_mut() } else { Box::into_raw(items).cast() },
+        items: if items.is_empty() {
+            ptr::null_mut()
+        } else {
+            Box::into_raw(items).cast()
+        },
     }
 }
 
@@ -113,10 +126,7 @@ fn children_to_c(children: &[ModuleInstance]) -> VdModuleInstanceList {
             items: ptr::null_mut(),
         };
     }
-    let items: Vec<VdModuleInstance> = children
-        .iter()
-        .map(instance_to_c)
-        .collect();
+    let items: Vec<VdModuleInstance> = children.iter().map(instance_to_c).collect();
     let boxed = items.into_boxed_slice();
     VdModuleInstanceList {
         count: boxed.len(),
@@ -534,7 +544,12 @@ pub unsafe extern "C" fn vd_catalog_elaborated_tree_free(tree: *mut VdElaborated
         return;
     }
     // SAFETY: the pointer and count reconstruct the owned Box returned by elaborated_tree_to_c.
-    let mut entries = unsafe { Box::from_raw(ptr::slice_from_raw_parts_mut(previous.items, previous.count)) };
+    let mut entries = unsafe {
+        Box::from_raw(ptr::slice_from_raw_parts_mut(
+            previous.items,
+            previous.count,
+        ))
+    };
     for entry in &mut entries {
         // SAFETY: all of this entry's strings were produced by c_string.
         unsafe {

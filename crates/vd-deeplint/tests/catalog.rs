@@ -412,7 +412,10 @@ fn an_over_budget_document_degrades_to_a_warning_not_a_failure() {
         "an over-budget document must not fail the whole catalog: {:?}",
         catalog.failure
     );
-    assert!(catalog.elaborated.is_none(), "partial AST cannot certify instance paths");
+    assert!(
+        catalog.elaborated.is_none(),
+        "partial AST cannot certify instance paths"
+    );
     let warning = catalog
         .warning
         .as_deref()
@@ -1239,9 +1242,17 @@ fn exact_tree_uses_the_adopted_definition_without_losing_the_parent_site() {
         "module leaf; endmodule\nmodule qa_top;\n  uart site();\n  live unrelated();\nendmodule\n",
     );
     write_source(&wrapper, "`include \"live.svh\"\n");
-    write_source(&included, "module live;\n  leaf included_child();\nendmodule\n");
+    write_source(
+        &included,
+        "module live;\n  leaf included_child();\nendmodule\n",
+    );
     let catalog = build_catalog(
-        &[winner.clone(), shadowed.clone(), top.clone(), wrapper.clone()],
+        &[
+            winner.clone(),
+            shadowed.clone(),
+            top.clone(),
+            wrapper.clone(),
+        ],
         &CatalogOptions {
             slang_binary: Some(slang_binary()),
             include_dirs: vec![root.join("inc")],
@@ -1265,10 +1276,19 @@ fn exact_tree_uses_the_adopted_definition_without_losing_the_parent_site() {
     assert_eq!(live.compilation_unit.as_deref(), Some(wrapper.as_path()));
     assert_eq!(live.children.len(), 1);
     let tree = catalog.elaborated.as_ref().expect("supported Slang AST");
-    let paths: Vec<_> = tree.rows.iter().map(|row| row.source.path.as_str()).collect();
+    let paths: Vec<_> = tree
+        .rows
+        .iter()
+        .map(|row| row.source.path.as_str())
+        .collect();
     assert_eq!(
         paths,
-        ["qa_top", "qa_top.site", "qa_top.unrelated", "qa_top.unrelated.included_child"]
+        [
+            "qa_top",
+            "qa_top.site",
+            "qa_top.unrelated",
+            "qa_top.unrelated.included_child"
+        ]
     );
     assert_eq!(tree.rows[1].source.file, top);
     assert_eq!(tree.rows[1].source.line, 2);

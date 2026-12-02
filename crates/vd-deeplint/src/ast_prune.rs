@@ -363,10 +363,13 @@ pub(crate) fn prune_json<R: Read>(reader: R, max_retained_nodes: u64) -> Result<
     // the recursion depth here is provably bounded. Without this, serde_json's
     // fixed 128-value guard trips at ~42 nested instances — a normal design.
     deserializer.disable_recursion_limit();
-    let document = PruneSeed { budget: &budget, keep_parameters: false }
-        .deserialize(&mut deserializer)
-        .map_err(|error| error.to_string())?
-        .ok_or_else(|| "the AST JSON root is not an object".to_string())?;
+    let document = PruneSeed {
+        budget: &budget,
+        keep_parameters: false,
+    }
+    .deserialize(&mut deserializer)
+    .map_err(|error| error.to_string())?
+    .ok_or_else(|| "the AST JSON root is not an object".to_string())?;
     if !document.is_object() {
         return Err("the AST JSON root is not an object".to_string());
     }

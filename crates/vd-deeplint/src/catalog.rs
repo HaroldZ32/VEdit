@@ -564,33 +564,36 @@ pub fn build_catalog_cancellable(
                             .map_err(|message| LintFailure::InvalidAstJson { message })?;
                     absolutize_ast(&mut pruned.document, &root);
                     let reachable_files = reachable_source_files(&pruned.document);
-                    let parsed =
-                        match parse_catalog_value(&pruned.document, Some(&ordered_files), pruned.retained_fully) {
-                            Ok(parsed) => parsed,
-                            Err(message) => {
-                                // With an explicit top, an empty elaboration means the
-                                // NAME was not elaboratable in this design.
-                                if let Some(top) = run_top.as_deref() {
-                                    return Err(LintFailure::UnknownTop {
-                                        name: top.to_string(),
-                                    });
-                                }
-                                if pruned.retained_fully {
-                                    return Err(LintFailure::InvalidAstJson { message });
-                                }
-                                // A partial walk can legitimately miss the design root:
-                                // keep the (possibly empty) catalog and let the warning
-                                // explain the result instead of a hard failure.
-                                ParsedCatalog {
-                                    modules: Vec::new(),
-                                    elaborated: None,
-                                    warnings: Vec::new(),
-                                    duplicate_modules: Vec::new(),
-                                    shadowed_files: Vec::new(),
-                                    shadowed_warning: None,
-                                }
+                    let parsed = match parse_catalog_value(
+                        &pruned.document,
+                        Some(&ordered_files),
+                        pruned.retained_fully,
+                    ) {
+                        Ok(parsed) => parsed,
+                        Err(message) => {
+                            // With an explicit top, an empty elaboration means the
+                            // NAME was not elaboratable in this design.
+                            if let Some(top) = run_top.as_deref() {
+                                return Err(LintFailure::UnknownTop {
+                                    name: top.to_string(),
+                                });
                             }
-                        };
+                            if pruned.retained_fully {
+                                return Err(LintFailure::InvalidAstJson { message });
+                            }
+                            // A partial walk can legitimately miss the design root:
+                            // keep the (possibly empty) catalog and let the warning
+                            // explain the result instead of a hard failure.
+                            ParsedCatalog {
+                                modules: Vec::new(),
+                                elaborated: None,
+                                warnings: Vec::new(),
+                                duplicate_modules: Vec::new(),
+                                shadowed_files: Vec::new(),
+                                shadowed_warning: None,
+                            }
+                        }
+                    };
                     let ParsedCatalog {
                         modules,
                         elaborated,
@@ -1398,21 +1401,22 @@ fn parse_catalog_value(
     parsed.shadowed_files = shadowed_files;
     parsed.shadowed_warning = shadowed_warning;
     if capture_elaboration {
-        parsed.elaborated = catalog_instances::build(&roots, &bodies, &mut columns, |body, module| {
-            if !is_module_definition(body, &definitions) {
-                return BodyPresentation::Ignore;
-            }
-            if display_definitions
-                .get(module)
-                .is_some_and(|adopted| adopted.matches(body))
-            {
-                BodyPresentation::Expand
-            } else {
-                // The row's source site belongs to the already-approved parent
-                // body. Only its descendants depend on this body being adopted.
-                BodyPresentation::Site
-            }
-        });
+        parsed.elaborated =
+            catalog_instances::build(&roots, &bodies, &mut columns, |body, module| {
+                if !is_module_definition(body, &definitions) {
+                    return BodyPresentation::Ignore;
+                }
+                if display_definitions
+                    .get(module)
+                    .is_some_and(|adopted| adopted.matches(body))
+                {
+                    BodyPresentation::Expand
+                } else {
+                    // The row's source site belongs to the already-approved parent
+                    // body. Only its descendants depend on this body being adopted.
+                    BodyPresentation::Site
+                }
+            });
     }
     Ok(parsed)
 }
@@ -1465,9 +1469,10 @@ impl DisplayDefinition<'_> {
                 // when the same header was included from two compilation units.
                 address.map_or_else(
                     || {
-                        *unique_source && symbol_position(body).is_some_and(|(file, line, column)| {
-                            matches_source((&file, line, column), definition.source())
-                        })
+                        *unique_source
+                            && symbol_position(body).is_some_and(|(file, line, column)| {
+                                matches_source((&file, line, column), definition.source())
+                            })
                     },
                     |address| address == definition.addr,
                 )
@@ -1483,7 +1488,10 @@ impl DisplayDefinition<'_> {
                 symbol_position(adopted)
                     .zip(symbol_position(body))
                     .is_some_and(|(first, second)| {
-                        matches_source((&first.0, first.1, first.2), (&second.0, second.1, second.2))
+                        matches_source(
+                            (&first.0, first.1, first.2),
+                            (&second.0, second.1, second.2),
+                        )
                     })
             }
         }
