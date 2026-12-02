@@ -689,8 +689,10 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 
 `Appearance` 页：
 
-- **Font size**：界面字号，**立即生效**；选 `Follow the system` 表示不保存任何值。编辑器自身的字体由编辑器组件管理，不在这里改。
-- **Interface scale**：`100 %` / `125 %` / `150 %` / `200 %`。Qt 只在程序启动时读一次缩放，所以**下次启动**才生效，页面会提示重启；选 `100 %` 表示不覆盖系统缩放。
+- **Interface → Font size**：立即调整界面字号。选 `Follow the system` 恢复系统字号。
+- **Interface → Interface scale**：可选 `100 %`、`125 %`、`150 %` 或 `200 %`，下次启动生效。选 `100 %` 保留系统缩放。
+- **Code editor → Font family / Size (pt)**：从可用的等宽字体中选择字体，字号范围为 6–72 磅。两项均可独立选 `Editor default`。已打开的编辑器和比较页会立即预览，之后打开的视图也使用当前设置。点 `Apply` 或 `OK` 保存，重启后继续使用。点 `Cancel` 恢复上次应用的设置。
+- 代码编辑器继续使用 CJK 字体回退。等宽字体保持 ASCII 代码列对齐。混合中英文时，CJK 字符的宽度取决于回退字体，可能与两个 ASCII 字符的宽度不同。比较页两侧使用相同的字体设置。
 
 ### 8.7 Lint
 

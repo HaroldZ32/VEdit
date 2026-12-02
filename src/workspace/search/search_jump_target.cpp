@@ -11,9 +11,12 @@
 #include <KTextEditor/Attribute>
 #include <KTextEditor/Cursor>
 #include <KTextEditor/Document>
+#include <KTextEditor/InlineNoteProvider>
 #include <KTextEditor/MovingRange>
 #include <KTextEditor/View>
 #include <KSyntaxHighlighting/Theme>
+
+#include <QPainter>
 
 #include <memory>
 #endif
@@ -91,26 +94,36 @@ HighlightRange highlightRange(KTextEditor::Document *document, KTextEditor::Curs
     return {{KTextEditor::Cursor(line, 0), end}, true};
 }
 
-class JumpMarker final : public QObject {
+QColor jumpHighlightColor(const KTextEditor::View *view)
+{
+    return QColor::fromRgba(view->theme().editorColor(KSyntaxHighlighting::Theme::SearchHighlight));
+}
+
+class JumpMarker final : public KTextEditor::InlineNoteProvider {
 public:
     JumpMarker(KTextEditor::View *view, const HighlightRange &highlight)
-        : QObject(view)
-        , range_(view->document()->newMovingRange(highlight.range))
     {
+        setParent(view);
         setObjectName(QStringLiteral("source-jump-highlight"));
         const auto &bounds = highlight.range;
         setProperty("targetRange", QVariantList{bounds.start().line(), bounds.start().column(),
                                                 bounds.end().line(), bounds.end().column()});
         setProperty("wholeLine", highlight.wholeLine);
-        auto attribute = KTextEditor::Attribute::Ptr(new KTextEditor::Attribute);
-        attribute->setBackground(QColor::fromRgba(
-            view->theme().editorColor(KSyntaxHighlighting::Theme::SearchHighlight)));
-        attribute->setBackgroundFillWhitespace(highlight.wholeLine);
-        range_->setView(view);
-        range_->setAttributeOnlyForViews(true);
-        range_->setRange(bounds, attribute, -10);
 
         auto *document = view->document();
+        if (bounds.isEmpty()) {
+            // Empty final lines have no text or newline for a moving range to paint.
+            emptyLine_ = bounds.start().line();
+            view->registerInlineNoteProvider(this);
+        } else {
+            range_.reset(document->newMovingRange(bounds));
+            auto attribute = KTextEditor::Attribute::Ptr(new KTextEditor::Attribute);
+            attribute->setBackground(jumpHighlightColor(view));
+            attribute->setBackgroundFillWhitespace(highlight.wholeLine);
+            range_->setView(view);
+            range_->setAttributeOnlyForViews(true);
+            range_->setRange(bounds, attribute, -10);
+        }
         connect(document, &KTextEditor::Document::aboutToInvalidateMovingInterfaceContent,
                 this, [this] { dismiss(); });
         connect(document, &KTextEditor::Document::textChanged, this, [this] { dismiss(); });
@@ -122,14 +135,46 @@ public:
         QTimer::singleShot(3500, this, [this] { dismiss(); });
     }
 
+    ~JumpMarker() override { clearHighlight(); }
+
+    QList<int> inlineNotes(int line) const override
+    {
+        return emptyLine_ >= 0 && line == emptyLine_ ? QList<int>{1} : QList<int>{};
+    }
+
+    QSize inlineNoteSize(const KTextEditor::InlineNote &note) const override
+    {
+        return {4 * note.lineHeight(), note.lineHeight()};
+    }
+
+    void paintInlineNote(const KTextEditor::InlineNote &note, QPainter &painter,
+                         Qt::LayoutDirection) const override
+    {
+        painter.fillRect(QRect(QPoint(), inlineNoteSize(note)).adjusted(0, 1, 0, -1),
+                         jumpHighlightColor(note.view()));
+    }
+
 private:
-    void dismiss()
+    void clearHighlight()
     {
         range_.reset();
+        if (emptyLine_ >= 0) {
+            emptyLine_ = -1;
+            // When the parent destroys its children, the native view is already gone.
+            if (auto *view = qobject_cast<KTextEditor::View *>(parent())) {
+                view->unregisterInlineNoteProvider(this);
+            }
+        }
+    }
+
+    void dismiss()
+    {
+        clearHighlight();
         deleteLater();
     }
 
     std::unique_ptr<KTextEditor::MovingRange> range_;
+    int emptyLine_ = -1;
 };
 
 } // namespace
