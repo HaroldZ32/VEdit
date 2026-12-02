@@ -89,12 +89,14 @@ wins over the measured one — no recompilation, no hardcoded list.
 
 The engines have independent settings. `Outline` shows the current file's live diagnostics. An imported filelist supplies the direct child definitions and is required for the manual project pass, which reports to the `Project LINT` dock. With the default Slang backend in standalone editing, navigation can discover referenced sibling definitions and refresh that scope for a newly typed instantiation. Filelist and explicit Slang build/index settings continue to define their respective scopes. An idle or failed LSP session reports its status. Once it recovers, analysis resumes with the current unsaved buffer. [User guide](USER_GUIDE.md#6-诊断lint悬浮修复与文件状态点) · [Recovery checks](../evidence/diagnostics-recovery/qt/README.md).
 
+For imported filelists, Slang uses `-v` library files and `-y` library directories in addition to the primary sources. The realtime scope keeps known direct dependencies during incomplete edits and includes definitions referenced from preprocessor-controlled port lists. [Library-resolution checks](../evidence/filelist-vy-and-dock-sizing/README.md) · [Realtime scope checks](../evidence/outline-unknown-module-closure/README.md)
+
 ## Signal tracing and SVN comparisons
 
 | Surface | Shipped behavior | Evidence |
 |---|---|---|
 | Signal tracing | Driver/load navigation streams Slang output from a saved design and reuses the elaboration for subsequent requests. Retained AST data and the expanded graph have separate 256 MiB budgets. The chain display is capped at 32 levels and 512 rows. | [Large and ordinary designs](../evidence/trace-lint-svn/verification/README.md) |
-| SVN working tree | Double-click opens read-only `BASE` beside the live working buffer in the editor. A missing side is empty for an addition or deletion. | [Native working-tree comparison](../evidence/trace-lint-svn/verification/README.md) |
+| SVN working tree | Double-click opens read-only `BASE` beside the live working buffer in the editor. A missing side is empty for an addition or deletion. The SVN pane polls local status and revision without registering filesystem watches. | [Native working-tree comparison](../evidence/trace-lint-svn/verification/README.md) · [SVN refresh checks](../evidence/svn-watch-budget/public/README.md) |
 | SVN File History and Project History | Right-click a file revision or a changed path to compare with that path's pristine `BASE`, its version before the change, or its current editor buffer or disk file. Project History still lists additions, deletions and copy origins. Scoped history and revision snapshots work with the tested SVN 1.7.14 client without `--show-item`. | [Comparison choices and mixed revisions](../evidence/slang-svn-history/qa/menu/README.md) · [Client compatibility](../evidence/trace-lint-svn/verification/README.md) |
 
 ## Parameter echo (AC-2.5)
