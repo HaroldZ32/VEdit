@@ -1,0 +1,5 @@
+VEDIT_SKIP_IMAGE_BUILD=1 VEDIT_CI_LOG_DIR=target/reviewer-stabilized/manual-rebuild VEDIT_QT6_BUILD_JOBS=3 bash scripts/build-qt.sh --no-test
+[13/95] Automatic RCC for ../../resources/help/user_manual.qrc
+[qt6] PASS: Rust service layer + configure + build (warnings-as-errors) inside vedit-qt6-build:local; tests skipped (--no-test)
+BUILD_EXIT=0
+SOURCE_TREE_SHA256=88bb9e3a2929a45958e68c69992d2c2c8edf1343dc8658d232f4b4653edb4416  -

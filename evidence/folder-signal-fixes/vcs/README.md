@@ -40,3 +40,31 @@ VEDIT_NO_ENV_AUTOCAPTURE=1 ctest --test-dir target/vcs-folder-product -j 2 -V \
 ```
 
 CTest 返回 0，3 项通过。Rust 测试报告 88 项通过，Clippy、格式和 `git diff --check` 均返回 0。截图 SHA-256 为 `94aa8d51771520d878b00d468c8705bc4b5e0c6eb54a3c71dd458ef1b88f93ec`。
+
+## Git 提交和合并提示
+
+基于 `9113d26` 的界面复验使用 Git 2.53.0。在受控仓库中同时暂存 `rtl/a.sv` 和 `rtl-other/outside.sv`，打开 `rtl` 后，实际提交对话框说明整个仓库的暂存项都会提交。点击取消后 `HEAD` 和暂存文件列表一致。重新点击提交后，新提交包含上述两条路径。修复前，对话框缺少这一说明。
+
+合并测试打开一个没有冲突行的子目录，并在另一个目录保留未解决的冲突。修复前横幅提示暂存后继续，修复后明确显示当前目录的冲突数是 0，并提示继续前解决整个仓库的冲突。Git 拒绝继续，暂存目录外的解决结果后，从原子目录可继续合并。
+
+在同一 Qt 构建镜像和 SVN 环境中执行：
+
+```sh
+cmake --build target/vcs-folder-product --parallel 4 \
+  --target vedit-workspace-vcs-selftest release_translations
+bash build/gates/lrelease.sh
+QT_QPA_PLATFORM=offscreen VEDIT_NO_ENV_AUTOCAPTURE=1 \
+  target/vcs-folder-product/src/app/workspace-lane-vcs/vedit-workspace-vcs-selftest --selfcheck
+```
+
+```text
+CHECK vcs.ops.e2e.scoped-conflict-banner PASS
+CHECK vcs.ops.e2e.scoped-continue-refuses-outside-conflict PASS
+CHECK vcs.ops.e2e.scoped-merge-can-continue PASS
+CHECK vcs.git.folder.commit-dialog-scope PASS
+CHECK vcs.git.folder.commit-cancel-preserves-index PASS
+CHECK vcs.git.folder.commit-keeps-index-scope PASS
+CHECK vcs.i18n.ops PASS
+WORKSPACE-VCS-SELFTEST ok=1 checks=722 failures=0
+[lrelease] counts: 1947 translation(s) (1947 finished, 0 unfinished, 0 untranslated)
+```
