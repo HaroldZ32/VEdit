@@ -1,0 +1,34 @@
+$ git log --first-parent --oneline v0.6.0..HEAD
+0877190 Merge pull request #43 from HaroldZ32/fix/folder-signal-tracing
+ed048ed Merge pull request #42 from HaroldZ32/chore/sync-v0.6.0-to-dev
+$ git rev-parse v0.6.0^{commit} HEAD
+f1f8e5222ba8671bb74481f6f47e089dac919512
+087719040fcc90ec8af4f2170bd03a04bb774d27
+$ bash scripts/ci-qt6.sh version
+0.6.1
+$ bash build/gates/docs.sh
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.6.1
+$ python3 (release metadata, package examples and local Markdown links)
+CMakeLists.txt: project(VEdit VERSION 0.6.1 LANGUAGES C CXX)
+src/terminal/CMakeLists.txt: project(VEditTerminal VERSION 0.6.1 LANGUAGES CXX)
+src/app/main.cpp: QCoreApplication::setApplicationVersion(QStringLiteral("0.6.1"));
+cmake/smoke/CMakeLists.txt: VEDIT_M0_VERSION="${PROJECT_VERSION}"
+Six version sources agree, including all 11 workspace crates. Third-party lockfile entries match v0.6.0.
+docs/USER_GUIDE.md: three package names and SHA256SUMS
+docs/releases/0.6.1.md: three package names and SHA256SUMS
+packaging/runtime/verify/STEPS.md: three package names and SHA256SUMS
+Public URL paths match the planned tag and user guide; HTTP validation belongs to publication.
+README.md: 10 local links
+docs/BUILD.md: 4 local links
+docs/USER_GUIDE.md: 2 local links
+docs/RELEASING.md: 1 local links
+docs/capability-matrix.md: 9 local links
+docs/releases/0.6.1.md: 0 local links
+packaging/runtime/README.md: 2 local links
+packaging/runtime/verify/STEPS.md: 2 local links
+30 local links and heading anchors resolved across 8 files.
+$ git diff --check
+$ git diff --exit-code v0.6.0 -- THIRD_PARTY_NOTICES.md LICENSE docs/licenses docs/releases/0.6.0.md docs/images docs/capability-matrix.md
+$ sha256sum docs/images/vedit-workbench.png
+16080eacaffae1ae254d1ae40ad704214dd5b6d28ae2eb22a5ef19f2aa0ab87e  docs/images/vedit-workbench.png

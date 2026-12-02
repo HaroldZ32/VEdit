@@ -833,35 +833,35 @@ VHDL 走**独立的一条 lane**，不碰 verible / slang：
 
 ### A.1 下载、校验与启动
 
-从 [GitHub Releases](https://github.com/HaroldZ32/VEdit/releases) 下载所需的 Linux x86_64 格式及同版本的 `SHA256SUMS`。把文件放在同一目录。以下示例校验 AppImage，下载其他格式时把 `asset` 改成对应文件名。输出应为该文件的 `OK`。下载全部三种格式时，直接运行 `sha256sum --check --strict SHA256SUMS`。
+从 [VEdit 0.6.1 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.6.1) 下载所需的 Linux x86_64 格式及同版本的 `SHA256SUMS`。把文件放在同一目录。以下示例校验 AppImage，下载其他格式时把 `asset` 改成对应文件名。输出应为该文件的 `OK`。下载全部三种格式时，直接运行 `sha256sum --check --strict SHA256SUMS`。
 
 ```sh
-asset=VEdit-0.6.0-x86_64.AppImage
+asset=VEdit-0.6.1-x86_64.AppImage
 awk -v asset="$asset" '$2 == asset' SHA256SUMS | sha256sum --check
 ```
 
 **AppImage**。直接运行需要 FUSE（`libfuse2`）。没有 FUSE 时使用下方的解包运行命令。
 
 ```sh
-chmod +x VEdit-0.6.0-x86_64.AppImage
-./VEdit-0.6.0-x86_64.AppImage path/to/top.sv
-./VEdit-0.6.0-x86_64.AppImage --appimage-extract-and-run path/to/top.sv
+chmod +x VEdit-0.6.1-x86_64.AppImage
+./VEdit-0.6.1-x86_64.AppImage path/to/top.sv
+./VEdit-0.6.1-x86_64.AppImage --appimage-extract-and-run path/to/top.sv
 ```
 
 **`.tar.gz` 目录包**。解开后从目录外运行 `AppRun`，保留整个目录供后续使用。
 
 ```sh
-tar -xzf vedit-0.6.0-linux-x86_64.tar.gz
-./vedit-0.6.0-linux-x86_64/AppRun path/to/top.sv
+tar -xzf vedit-0.6.1-linux-x86_64.tar.gz
+./vedit-0.6.1-linux-x86_64/AppRun path/to/top.sv
 ```
 
 **`.run` 自解压包**。直接运行会临时解包并启动，程序退出后清理临时目录。也可以用 `--extract` 将包解到指定的新目录，保留文件供后续启动。新目录的父目录须已存在。
 
 ```sh
-chmod +x VEdit-0.6.0-x86_64.run
-./VEdit-0.6.0-x86_64.run path/to/top.sv
-./VEdit-0.6.0-x86_64.run --extract ./vedit-install
-./vedit-install/vedit-0.6.0-linux-x86_64/AppRun path/to/top.sv
+chmod +x VEdit-0.6.1-x86_64.run
+./VEdit-0.6.1-x86_64.run path/to/top.sv
+./VEdit-0.6.1-x86_64.run --extract ./vedit-install
+./vedit-install/vedit-0.6.1-linux-x86_64/AppRun path/to/top.sv
 ```
 
 三个包使用同一 Qt6 应用、运行库、字体和 HDL、VHDL、Scala 工具（见[构建指南](BUILD.md) §7.3）。`.tar.gz` 和 `.run` 使用宿主机上的标准解压工具，无需 FUSE。三种格式的启动脚本都需要宿主机的 `/bin/sh`，终端使用设置中选定的系统 shell。要使用版本控制，请在宿主安装所需的 `git` 或 `svn`，详见附录 D。
@@ -985,7 +985,7 @@ SVN 文件历史、项目历史和修订快照支持缺少 `svn info --show-item
 ### D.3 能做什么
 
 - 读：状态（后端 / 分支或修订 / 变更文件）、单文件 diff、refs、提交历史、blame、比较；
-- Git 写：stage / unstage / discard、commit（含 amend）、fetch / pull / push（`file://` 或本地裸仓库）、分支与标签的创建/切换/删除/重命名、merge / rebase / cherry-pick / revert / reset、stash、worktree、submodule；
+- Git 写：stage / unstage / discard、commit（含 amend）、fetch / pull / push（`file://` 或本地裸仓库）、分支与标签的创建/切换/删除/重命名、merge / rebase / cherry-pick / revert / reset、stash、worktree、submodule。即使 `Working tree` 只显示打开目录内的文件，提交和 amend 也会使用整个仓库的暂存区。继续合并、变基等 Git 操作前，须解决并暂存仓库内的所有冲突文件，包括打开目录之外的文件。
 - SVN 检出：在 `File` 菜单选择检出命令，输入仓库地址并选择本地目的目录；完成后可直接打开工作副本。
 - SVN 日常操作：在 `Working tree` 查看状态、变更和所属 changelist。选中一项或多项后可添加、移除、重命名、忽略、还原，或只提交所选路径。也可按 changelist 提交、导出选中项／整组／全部变更的补丁。
 - SVN 分支和维护：从 `SVN Actions` 创建或切换分支、合并、解决冲突、清理工作副本，或刷新远端变更并更新选中文件。合并产生的文本冲突可先打开文件核对，再将选中项标记为已解决。
