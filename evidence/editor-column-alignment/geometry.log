@@ -1,0 +1,6 @@
+42: EDITOR-COLUMN-LAYOUT-SELFTEST ok=1 checks=41 failures=0
+1/2 Test #42: vedit-edit-core-column-layout ..............   Passed    0.16 sec
+43: EDITOR-COLUMN-LAYOUT-SELFTEST ok=1 checks=41 failures=0
+2/2 Test #43: vedit-edit-core-stored-proportional-font ...   Passed    0.11 sec
+The following tests passed:
+100% tests passed, 0 tests failed out of 2

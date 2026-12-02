@@ -18,6 +18,8 @@
 #include "fim_wiring.h"
 #endif
 
+#include <KConfigGroup>
+#include <KSharedConfig>
 #include <KTextEditor/Document>
 #include <KTextEditor/Editor>
 #include <KTextEditor/MovingCursor>
@@ -28,6 +30,8 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QFontDatabase>
+#include <QFontInfo>
 #include <QHash>
 #include <QIcon>
 #include <QPainter>
@@ -345,6 +349,26 @@ void applyThemeToView(KTextEditor::View *view, const QString &themeName)
     view->setConfigValue(QStringLiteral("theme"), themeName);
 }
 
+void applyFixedPitchFallback(KTextEditor::View *view)
+{
+    const QString fontKey = QStringLiteral("font");
+    const QFont configured = view->configValue(fontKey).value<QFont>();
+    if (QFontInfo(configured).fixedPitch()) {
+        return;
+    }
+
+    QFont fixed = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    if (!QFontInfo(fixed).fixedPitch()) {
+        fixed = QFont(QStringLiteral("DejaVu Sans Mono"));
+    }
+    if (configured.pixelSize() > 0) {
+        fixed.setPixelSize(configured.pixelSize());
+    } else if (configured.pointSizeF() > 0) {
+        fixed.setPointSizeF(configured.pointSizeF());
+    }
+    view->setConfigValue(fontKey, fixed);
+}
+
 KTextEditor::View *viewFrom(QWidget *widget)
 {
     return qobject_cast<KTextEditor::View *>(widget);
@@ -460,7 +484,14 @@ KTextEditor::View *EditCoreProvider::createDocumentView(QWidget *parent)
 QWidget *EditCoreProvider::createEditorForExistingDocument(QWidget *sourceEditor, QWidget *parent)
 {
     auto *view = createSharedView(sourceEditor, parent);
-    configureView(view);
+    if (view != nullptr) {
+        auto *sourceView = viewFrom(sourceEditor);
+        const QString fontKey = QStringLiteral("font");
+        view->setConfigValue(fontKey, sourceView->configValue(fontKey));
+        configureView(view);
+        const QString wrapKey = QStringLiteral("dynamic-word-wrap");
+        view->setConfigValue(wrapKey, sourceView->configValue(wrapKey));
+    }
     return view;
 }
 
@@ -579,6 +610,13 @@ void EditCoreProvider::configureView(KTextEditor::View *view)
         return;
     }
     view->setObjectName(QStringLiteral("ktexteditor-view"));
+    applyFixedPitchFallback(view);
+    const KConfigGroup viewConfig(KSharedConfig::openConfig(), QStringLiteral("KTextEditor View"));
+    // Kate wraps by default. Use horizontal scrolling for new views unless the
+    // KTextEditor configuration explicitly selects a wrapping preference.
+    if (!viewConfig.hasKey("Dynamic Word Wrap")) {
+        view->setConfigValue(QStringLiteral("dynamic-word-wrap"), false);
+    }
     // UI-Mosaic F2: this view renders the syntax theme the shell selected. The
     // setting is per VIEW (KTextEditor keeps one theme per view, not per
     // document), so every newly created view has to be told; a later switch is
@@ -693,6 +731,7 @@ bool EditCoreProvider::openFile(QWidget *editor, const QString &absolutePath, QS
     if (auto *keeper = keeperFor(view->document())) {
         keeper->recordDisk(disk);
     }
+    applyFixedPitchFallback(view);
     view->document()->setModified(false);
     view->setProperty(kOpenFilePathProperty, info.absoluteFilePath());
 #if defined(VEDIT_EDIT_CORE_HAVE_FOLDING)
