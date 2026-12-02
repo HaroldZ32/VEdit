@@ -1226,7 +1226,8 @@ fn a_duplicate_module_is_adopted_from_the_first_file_of_the_file_set() {
 }
 
 #[test]
-fn exact_tree_uses_the_adopted_definition_without_losing_the_parent_site() {
+fn exact_tree_uses_the_adopted_definition_without_losing_the_parent_site(
+) -> Result<(), &'static str> {
     let _serial = spawn_serial();
     let dir = tempfile::tempdir().unwrap_or_else(|error| panic!("tempdir: {error}"));
     let root = dir.path();
@@ -1275,7 +1276,10 @@ fn exact_tree_uses_the_adopted_definition_without_losing_the_parent_site() {
     let live = module(&catalog.modules, "live");
     assert_eq!(live.compilation_unit.as_deref(), Some(wrapper.as_path()));
     assert_eq!(live.children.len(), 1);
-    let tree = catalog.elaborated.as_ref().expect("supported Slang AST");
+    let tree = catalog
+        .elaborated
+        .as_ref()
+        .ok_or("missing elaborated tree for supported Slang AST")?;
     let paths: Vec<_> = tree
         .rows
         .iter()
@@ -1293,6 +1297,7 @@ fn exact_tree_uses_the_adopted_definition_without_losing_the_parent_site() {
     assert_eq!(tree.rows[1].source.file, top);
     assert_eq!(tree.rows[1].source.line, 2);
     assert_eq!(tree.rows[3].source.file, included);
+    Ok(())
 }
 
 #[test]
