@@ -1,0 +1,8 @@
+$ VEDIT_SKIP_IMAGE_BUILD=1 VEDIT_QT6_BUILD_JOBS=3 VEDIT_CI_LOG_DIR=target/trace-review-build-logs/t9 bash scripts/build-qt.sh --no-test
+[rust-ffi] pinned Rust image: vedit-build:local (toolchain 1.99.0)
+image_id=sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0
+[qt6] pinned matrix: Qt 6.10.2 / KF6 6.24.0 / KTextEditor 6.24.0 / KSyntaxHighlighting 6.24.0 / tree-sitter 0.25.9
+image_id=sha256:675ee2a62f2518aae8a61905e4c28c40dc1f780e75afb007082dca4bc6f9daf5
+[qt6] --no-tests: ctest and the xcb smoke were not run
+[qt6] PASS: Rust service layer + configure + build (warnings-as-errors) inside vedit-qt6-build:local; tests skipped (--no-test)
+exit=0

@@ -1,0 +1,6 @@
+$ TRACE_CATALOG_WAIT_SECONDS=18 TRACE_MIDDLE_WAIT_SECONDS=7 TRACE_TAIL_WAIT_SECONDS=5 bash evidence/trace-retained-budget/review/xcb-probe.sh same-module-wires t6-wires-control
+PROJECT-ROOT-FILES root='<checkout>/target/trace-review-fixtures/same-module-wires' files=1
+During capture window, search jump rows=0; F7 and F9 settled cursor=2:8.
+App-only VmHWM after F7 and F9
+VmHWM:	  374408 kB
+VmHWM:	  384760 kB

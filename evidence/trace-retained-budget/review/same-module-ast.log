@@ -1,0 +1,11 @@
+$ /usr/bin/time build/slang/out/slang --ast-json target/trace-review-fixtures/same-module-large/ast.json --ast-json-source-info --Mall target/trace-review-fixtures/same-module-large/deps.txt target/trace-review-fixtures/same-module-large/design.sv
+Top level design units:
+    top
+
+
+Build succeeded: 0 errors, 0 warnings
+slang_elapsed_seconds=7.24 peak_rss_kib=2447868
+ast_bytes=1279663499
+052bc86d578084745418cbb111a240f5eb44abaac5dbc795ae8c3439d99d0320  target/trace-review-fixtures/same-module-large/design.sv
+43482aff40700edec25b8b227b12692189a0af5fb7b8b520b9e2c12f88778666  target/trace-review-fixtures/same-module-large/noise.svh
+2bd824b8fab1c3ebc159191ce9f58bbaadd30a5ddbea38fa8a4fcfc4b94d1aea  target/trace-review-fixtures/same-module-large/sources.f

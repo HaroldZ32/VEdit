@@ -1273,27 +1273,25 @@ fn walk_instance<'a>(
     let mut local = Vec::new();
     let mut names = HashSet::new();
     for member in &members {
-        let kind = member.get("kind").and_then(Value::as_str).unwrap_or("");
-        if !matches!(kind, "Net" | "Variable" | "Port") {
-            continue;
-        }
-        let Some(name) = member.get("name").and_then(Value::as_str) else {
+        let Some(symbol) = navigation::signal_declaration(member, navigation) else {
             continue;
         };
-        if name.is_empty() || !names.insert(name) {
+        let name = symbol.name;
+        if !names.insert(name) {
             continue;
         }
-        let declaration = symbol_position(member);
         if let Some(budget) = navigation {
-            let file_len = declaration
-                .as_ref()
-                .map_or(0, |site| site.0.as_os_str().len());
+            let file_len = symbol
+                .position
+                .map_or(0, |(file, _, _)| file.as_os_str().len());
             budget.charge(384 + 3 * (path.len() + name.len() + file_len))?;
         }
         local.push(SignalInfo {
             path: format!("{path}.{name}"),
-            kind: kind.to_string(),
-            declaration,
+            kind: symbol.kind.to_string(),
+            declaration: symbol
+                .position
+                .map(|(file, line, column)| (file.to_path_buf(), line, column)),
             drivers: Vec::new(),
             loads: Vec::new(),
             chain: Vec::new(),
@@ -1575,8 +1573,8 @@ mod tests {
             .map_err(|failure| anyhow::anyhow!(failure.user_message()))?;
         let mut complete: Value = serde_json::from_reader(std::fs::File::open(path)?)?;
         crate::tool_paths::absolutize_ast(&mut complete, &root);
-        let budget = navigation::GraphBudget::new(&cancel);
-        let streamed = build_design(&projected, Some(&budget))
+        let streamed = projected
+            .build(&cancel)
             .map_err(|failure| anyhow::anyhow!(failure.user_message()))?;
         let budget = navigation::GraphBudget::new(&cancel);
         let whole = build_design(&complete, Some(&budget))

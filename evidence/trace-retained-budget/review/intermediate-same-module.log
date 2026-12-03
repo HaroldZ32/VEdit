@@ -1,0 +1,9 @@
+$ TRACE_CATALOG_WAIT_SECONDS=22 TRACE_MIDDLE_WAIT_SECONDS=11 TRACE_TAIL_WAIT_SECONDS=7 bash evidence/trace-retained-budget/review/xcb-probe.sh same-module-large intermediate-same-module
+Product SHA-256 e022630d0ae3accd3573d6cd26e8b0e14638fe0877cdeb2542baf5ae5fe9a164 (07fb7cc)
+PROJECT-ROOT-FILES root='<checkout>/target/trace-review-fixtures/same-module-large' files=1
+During capture window, search jump rows=0; F7 and F9 settled cursor=2:8 (same screenshot hash).
+cba9f56db0f4850f0f32dfef43fb65f973784dd35bdf1902a9206b39a976a5f7  target/trace-review-build-logs/intermediate-same-module/driver-settled.png
+cba9f56db0f4850f0f32dfef43fb65f973784dd35bdf1902a9206b39a976a5f7  target/trace-review-build-logs/intermediate-same-module/load-settled.png
+App-only VmHWM after F7 and F9
+VmHWM:	  437132 kB
+VmHWM:	  549984 kB

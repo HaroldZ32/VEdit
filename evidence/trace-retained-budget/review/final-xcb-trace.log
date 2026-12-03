@@ -1,0 +1,29 @@
+verified_code_commit=fa4b365c1886df84d0972034e9e03a7284f1170a
+product_sha256=384d0c92a85d0f71b1718a97936b8abd11bcaf7c38ed1486f8abfc55c7ec734b
+
+t9-wires
+PROJECT-ROOT-FILES root='<checkout>/target/trace-review-fixtures/same-module-wires' files=1
+search: jump opened '<checkout>/target/trace-review-fixtures/same-module-wires/design.sv' line=3 column=10 (cursor=3:10)
+search: jump opened '<checkout>/target/trace-review-fixtures/same-module-wires/design.sv' line=4 column=14 (cursor=4:14)
+expected_jumps driver=1 load=1
+exit=0
+Final editor process high-water RSS
+VmHWM:	  293220 kB
+
+t9-same-module
+PROJECT-ROOT-FILES root='<checkout>/target/trace-review-fixtures/same-module-large' files=1
+search: jump opened '<checkout>/target/trace-review-fixtures/same-module-large/design.sv' line=3 column=10 (cursor=3:10)
+search: jump opened '<checkout>/target/trace-review-fixtures/same-module-large/design.sv' line=4 column=14 (cursor=4:14)
+expected_jumps driver=1 load=1
+exit=0
+Final editor process high-water RSS
+VmHWM:	  154508 kB
+
+t9-original-large
+PROJECT-ROOT-FILES root='<checkout>/target/trace-review-fixtures/baseline-large' files=2
+search: jump opened '<checkout>/target/trace-review-fixtures/baseline-large/design.sv' line=3 column=10 (cursor=3:10)
+search: jump opened '<checkout>/target/trace-review-fixtures/baseline-large/design.sv' line=4 column=14 (cursor=4:14)
+expected_jumps driver=1 load=1
+exit=0
+Final editor process high-water RSS
+VmHWM:	  172352 kB

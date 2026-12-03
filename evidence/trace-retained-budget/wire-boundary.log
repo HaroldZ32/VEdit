@@ -1,0 +1,22 @@
++ rustc +stable --edition=2024 -C opt-level=3 -L dependency=target/retained-budget-baseline/final-cargo/release/deps --extern vd_deeplint=target/retained-budget-baseline/final-cargo/release/libvd_deeplint.rlib target/retained-budget-baseline/trace_probe.rs -o target/retained-budget-baseline/wire_probe
++ for declared in 100000 250000
++ status=0
++ target/retained-budget-baseline/wire_probe target/retained-budget-baseline/wires build/slang/out/slang 100000 0 wires
+same_module=true wires=true noise_blocks=100000 statements_per_block=0 noise_source_bytes=2088890
+elapsed_ms=958 slang_peak_rss_kib=235440 instances=1 signals=100003
+rust_process_peak VmHWM:	  164916 kB
+drivers=true {"elapsedMs":958,"matched":1,"peakRssKb":235440,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.d","location":{"column":9,"file":"target/retained-budget-baseline/wires/design.sv","line":2},"path":"top.signal","to":"top.signal"}],"location":{"column":7,"file":"target/retained-budget-baseline/wires/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}
+drivers=false {"elapsedMs":958,"matched":1,"peakRssKb":235440,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.signal","location":{"column":13,"file":"target/retained-budget-baseline/wires/design.sv","line":3},"path":"top.signal","to":"top.q"}],"location":{"column":7,"file":"target/retained-budget-baseline/wires/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}
++ printf 'declaration_count=%s exit=%s\n' 100000 0
+declaration_count=100000 exit=0
++ for declared in 100000 250000
++ status=0
++ target/retained-budget-baseline/wire_probe target/retained-budget-baseline/wires build/slang/out/slang 250000 0 wires
+same_module=true wires=true noise_blocks=250000 statements_per_block=0 noise_source_bytes=5388890
+elapsed_ms=2032 slang_peak_rss_kib=602572 instances=0 signals=0
+rust_process_peak VmHWM:	  219700 kB
+failure=InvalidAstJson { message: "signal tracing exceeded its retained AST budget" }
+message=the elaborated AST JSON could not be read: signal tracing exceeded its retained AST budget
++ status=1
++ printf 'declaration_count=%s exit=%s\n' 250000 1
+declaration_count=250000 exit=1

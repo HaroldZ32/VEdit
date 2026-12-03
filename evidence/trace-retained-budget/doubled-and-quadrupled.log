@@ -1,0 +1,33 @@
++ cargo +stable build --locked --offline --release -p vd-deeplint
+    Finished `release` profile [optimized] target(s) in 0.06s
++ old_lib=target/retained-budget-baseline/fixed-cargo/release
++ new_lib=target/retained-budget-baseline/final-cargo/release
++ rustc +stable --edition=2024 -C opt-level=3 -L dependency=target/retained-budget-baseline/fixed-cargo/release/deps --extern vd_deeplint=target/retained-budget-baseline/fixed-cargo/release/libvd_deeplint.rlib target/retained-budget-baseline/trace_probe.rs -o target/retained-budget-baseline/intermediate_same_probe
++ rustc +stable --edition=2024 -C opt-level=3 -L dependency=target/retained-budget-baseline/final-cargo/release/deps --extern vd_deeplint=target/retained-budget-baseline/final-cargo/release/libvd_deeplint.rlib target/retained-budget-baseline/trace_probe.rs -o target/retained-budget-baseline/streaming_probe
++ old_status=0
++ target/retained-budget-baseline/intermediate_same_probe target/retained-budget-baseline/same build/slang/out/slang 68 6000 same-module
+same_module=true noise_blocks=68 statements_per_block=6000 noise_source_bytes=8571934
+elapsed_ms=7192 slang_peak_rss_kib=2243300 instances=0 signals=0
+rust_process_peak VmHWM:	  286264 kB
+failure=InvalidAstJson { message: "signal tracing exceeded its retained AST budget" }
+message=the elaborated AST JSON could not be read: signal tracing exceeded its retained AST budget
++ old_status=1
++ test 1 -eq 1
++ target/retained-budget-baseline/streaming_probe target/retained-budget-baseline/doubled build/slang/out/slang 68 6000
+same_module=false noise_blocks=68 statements_per_block=6000 noise_source_bytes=8571962
+elapsed_ms=9147 slang_peak_rss_kib=2247472 instances=2 signals=3
+rust_process_peak VmHWM:	    3268 kB
+drivers=true {"elapsedMs":9147,"matched":1,"peakRssKb":2247472,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.d","location":{"column":9,"file":"target/retained-budget-baseline/doubled/design.sv","line":2},"path":"top.signal","to":"top.signal"}],"location":{"column":7,"file":"target/retained-budget-baseline/doubled/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}
+drivers=false {"elapsedMs":9147,"matched":1,"peakRssKb":2247472,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.signal","location":{"column":13,"file":"target/retained-budget-baseline/doubled/design.sv","line":3},"path":"top.signal","to":"top.q"}],"location":{"column":7,"file":"target/retained-budget-baseline/doubled/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}
++ target/retained-budget-baseline/streaming_probe target/retained-budget-baseline/same build/slang/out/slang 68 6000 same-module
+same_module=true noise_blocks=68 statements_per_block=6000 noise_source_bytes=8571934
+elapsed_ms=9175 slang_peak_rss_kib=2243200 instances=1 signals=3
+rust_process_peak VmHWM:	    3268 kB
+drivers=true {"elapsedMs":9175,"matched":1,"peakRssKb":2243200,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.d","location":{"column":9,"file":"target/retained-budget-baseline/same/design.sv","line":2},"path":"top.signal","to":"top.signal"}],"location":{"column":7,"file":"target/retained-budget-baseline/same/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}
+drivers=false {"elapsedMs":9175,"matched":1,"peakRssKb":2243200,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.signal","location":{"column":13,"file":"target/retained-budget-baseline/same/design.sv","line":3},"path":"top.signal","to":"top.q"}],"location":{"column":7,"file":"target/retained-budget-baseline/same/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}
++ target/retained-budget-baseline/streaming_probe target/retained-budget-baseline/quadrupled build/slang/out/slang 136 6000 same-module
+same_module=true noise_blocks=136 statements_per_block=6000 noise_source_bytes=17143914
+elapsed_ms=18559 slang_peak_rss_kib=3790460 instances=1 signals=3
+rust_process_peak VmHWM:	    3244 kB
+drivers=true {"elapsedMs":18559,"matched":1,"peakRssKb":3790460,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.d","location":{"column":9,"file":"target/retained-budget-baseline/quadrupled/design.sv","line":2},"path":"top.signal","to":"top.signal"}],"location":{"column":7,"file":"target/retained-budget-baseline/quadrupled/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}
+drivers=false {"elapsedMs":18559,"matched":1,"peakRssKb":3790460,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.signal","location":{"column":13,"file":"target/retained-budget-baseline/quadrupled/design.sv","line":3},"path":"top.signal","to":"top.q"}],"location":{"column":7,"file":"target/retained-budget-baseline/quadrupled/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}

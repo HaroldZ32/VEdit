@@ -1,0 +1,15 @@
+$ TRACE_CATALOG_WAIT_SECONDS=22 TRACE_MIDDLE_WAIT_SECONDS=11 TRACE_TAIL_WAIT_SECONDS=7 TRACE_EXPECT_JUMPS=1 bash evidence/trace-retained-budget/review/xcb-probe.sh same-module-large t6-same-module
+PROJECT-ROOT-FILES root='<checkout>/target/trace-review-fixtures/same-module-large' files=1
+search: jump opened '<checkout>/target/trace-review-fixtures/same-module-large/design.sv' line=3 column=10 (cursor=3:10)
+search: jump opened '<checkout>/target/trace-review-fixtures/same-module-large/design.sv' line=4 column=14 (cursor=4:14)
+expected_jumps driver=1 load=1
+exit=0
+App-only VmHWM after F7 and F9
+VmHWM:	  139476 kB
+VmHWM:	  139476 kB
+$ TRACE_EXPECT_JUMPS=1 bash evidence/trace-retained-budget/review/xcb-probe.sh baseline-large t6-original-large
+PROJECT-ROOT-FILES root='<checkout>/target/trace-review-fixtures/baseline-large' files=2
+search: jump opened '<checkout>/target/trace-review-fixtures/baseline-large/design.sv' line=3 column=10 (cursor=3:10)
+search: jump opened '<checkout>/target/trace-review-fixtures/baseline-large/design.sv' line=4 column=14 (cursor=4:14)
+expected_jumps driver=1 load=1
+exit=0

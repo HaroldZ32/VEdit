@@ -1,0 +1,6 @@
+566c23820420f151e7c2e111eb841bd65e5d122763a283b72deffaf551e14c23  crates/vd-deeplint/src/hierarchy.rs
+6b08455962298465d792ed969cab2e398f6d75c8b5b4c2f83c8eda4fed9936ea  crates/vd-deeplint/src/hierarchy/navigation.rs
+2a32a5624eeba017c0423298f77df3a39da0d4df422569734b5425a6c02fac4b  crates/vd-deeplint/src/hierarchy/navigation/ast.rs
+3555f4025c093daf439ee2829fa00caa2e4b81f76110ed991ee9ec9a30ed9512  crates/vd-deeplint/src/hierarchy/navigation/sites.rs
+91d922b1cdb165d90a5fb04f79642ed26469b1a9a89ae54aba35f20ae0ec3368  crates/vd-deeplint/src/hierarchy/navigation/ast/declarations.rs
+051d4ec93ac3b6158e8ff46ba47609d54d4c6e07e14f2fed6b4d1190404243c3  crates/vd-deeplint/tests/hierarchy.rs

@@ -1,0 +1,6 @@
+noise_blocks=34 statements_per_block=6000 noise_source_bytes=4285990
+elapsed_ms=4334 slang_peak_rss_kib=1542704 instances=0 signals=0
+failure=InvalidAstJson { message: "signal tracing exceeded its retained AST budget" }
+message=invalid AST JSON: signal tracing exceeded its retained AST budget
+Command exited with non-zero status 1
+elapsed_seconds=4.42 max_rss_kib=1542704

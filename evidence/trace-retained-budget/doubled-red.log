@@ -1,0 +1,9 @@
++ status=0
++ target/retained-budget-baseline/fixed_peak_probe target/retained-budget-baseline/doubled build/slang/out/slang 68 6000
+noise_blocks=68 statements_per_block=6000 noise_source_bytes=8571962
+elapsed_ms=7513 slang_peak_rss_kib=2246924 instances=0 signals=0
+rust_process_peak VmHWM:	  286260 kB
+failure=InvalidAstJson { message: "signal tracing exceeded its retained AST budget" }
+message=the elaborated AST JSON could not be read: signal tracing exceeded its retained AST budget
++ status=1
++ test 1 -eq 1
