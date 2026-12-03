@@ -1,7 +1,6 @@
-// T7 xcb probe: druck with the pointer a RECTANGLE and prove the native block
-// selection SURVIVES the release — Delete once removes the whole block, Copy
-// yields its rectangular text — with a line OUTSIDE the rectangle as the
-// negative control.
+// Drive a rectangular pointer selection through the native editor. Verify
+// that it survives release for Copy and Delete and that later ordinary input
+// returns to linear selection.
 //
 // Why a second binary next to the lane selftest: the selftest drives the
 // controller's actions directly, which proves the handler but not the ROUTING.
@@ -71,7 +70,8 @@ void sendTo(QWidget *target, const QPoint &global, QEvent::Type type, Qt::MouseB
         return;
     }
     const QPoint local = target->mapFromGlobal(global);
-    QMouseEvent event(type, QPointF(local), QPointF(global), Qt::LeftButton, buttons, modifiers);
+    const auto button = type == QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton;
+    QMouseEvent event(type, QPointF(local), QPointF(global), button, buttons, modifiers);
     QApplication::sendEvent(target, &event);
     pump(2);
 }
@@ -146,11 +146,23 @@ int main(int argc, char **argv)
         std::printf("BLOCK SUMMARY failures=%d\n", failures);
         return 1;
     }
-    const Qt::KeyboardModifiers modifiers = Qt::ShiftModifier | Qt::AltModifier;
-    sendTo(target, startGlobal, QEvent::MouseButtonPress, Qt::LeftButton, modifiers);
-    sendTo(target, endGlobal, QEvent::MouseMove, Qt::LeftButton, modifiers);
-    sendTo(target, endGlobal, QEvent::MouseButtonRelease, Qt::NoButton, modifiers);
-    pump(10);
+    const auto modifiers = Qt::ControlModifier | Qt::ShiftModifier;
+    const auto altModifiers = Qt::ShiftModifier | Qt::AltModifier;
+    const auto press = [&](Qt::KeyboardModifiers keys) {
+        sendTo(target, startGlobal, QEvent::MouseButtonPress, Qt::LeftButton, keys);
+    };
+    const auto move = [&](Qt::KeyboardModifiers keys) {
+        sendTo(target, endGlobal, QEvent::MouseMove, Qt::LeftButton, keys);
+    };
+    const auto release = [&](Qt::KeyboardModifiers keys) {
+        sendTo(target, endGlobal, QEvent::MouseButtonRelease, Qt::NoButton, keys);
+    };
+    const auto dragRectangle = [&]() {
+        press(modifiers);
+        move(Qt::NoModifier);
+        release(Qt::NoModifier);
+    };
+    dragRectangle();
 
     check("selection-kept", view->blockSelection() && view->selection());
     const KTextEditor::Range rectangle = view->selectionRange();
@@ -162,6 +174,7 @@ int main(int argc, char **argv)
               .arg(rectangle.end().line())
               .arg(rectangle.end().column()));
     check("native-mode-on", view->blockSelection());
+    check("ctrl-shift-activates-without-alt", view->blockSelection());
     check("cursor-count-one", multi->cursorCount() == 1,
           QString::number(multi->cursorCount()));
 
@@ -195,6 +208,85 @@ int main(int argc, char **argv)
     check("one-undo",
           vedit::editor::documentUndo(document, &undoError) && document->text() == original,
           undoError);
+
+    dragRectangle();
+    QTest::keyClicks(keyTarget, QStringLiteral("XY"));
+    pump();
+    check("type-across-rectangle", lineText(document, 1) == QStringLiteral("XYo") &&
+          lineText(document, 2) == QStringLiteral("XYree") &&
+          lineText(document, 3) == QStringLiteral("XYur"), document->text());
+    document->setText(original);
+    pump();
+
+    dragRectangle();
+    const QPoint linearStart = view->mapToGlobal(view->cursorToCoordinate({0, 1}));
+    sendTo(target, linearStart, QEvent::MouseButtonPress, Qt::LeftButton, Qt::NoModifier);
+    move(Qt::NoModifier);
+    release(Qt::NoModifier);
+    check("next-plain-drag-is-linear",
+          !view->blockSelection() && view->selectionText() == QStringLiteral("ne\ntwo\nthree\nfo"),
+          view->selectionText());
+
+    dragRectangle();
+    press(Qt::NoModifier);
+    move(Qt::NoModifier);
+    release(Qt::NoModifier);
+    check("plain-drag-from-old-rectangle-is-linear",
+          !view->blockSelection() && view->selectionText() == QStringLiteral("two\nthree\nfo"),
+          view->selectionText());
+
+    dragRectangle();
+    sendTo(target, startGlobal, QEvent::MouseButtonPress, Qt::LeftButton, Qt::NoModifier);
+    sendTo(target, startGlobal, QEvent::MouseButtonRelease, Qt::NoButton, Qt::NoModifier);
+    check("plain-click-exits", !view->blockSelection() && !view->selection());
+
+    press(modifiers);
+    release(Qt::NoModifier);
+    check("release-without-move-forms-rectangle",
+          view->blockSelection() && view->selectionRange() == KTextEditor::Range(anchor, extent));
+    QTest::keyClick(keyTarget, Qt::Key_Escape);
+    pump();
+    check("escape-exits", !view->blockSelection() && !view->selection());
+
+    press(modifiers);
+    sendTo(target, startGlobal, QEvent::MouseButtonRelease, Qt::NoButton, modifiers);
+    check("ctrl-shift-click-does-not-add-cursor",
+          !view->blockSelection() && !view->selection() && multi->cursorCount() == 1);
+
+    press(altModifiers);
+    move(altModifiers);
+    release(altModifiers);
+    check("shift-alt-still-selects-a-rectangle",
+          view->blockSelection() && view->selectionRange() == KTextEditor::Range(anchor, extent));
+
+    press(modifiers);
+    move(Qt::NoModifier);
+    QWidget outside;
+    outside.show();
+    outside.activateWindow();
+    outside.setFocus();
+    pump();
+    check("focus-moved-to-other-window", QApplication::focusWidget() == &outside);
+    check("focus-loss-cancels-drag", !multi->blockDragInProgress() && !view->blockSelection());
+    outside.hide();
+    view->activateWindow();
+    keyTarget->setFocus();
+    pump();
+
+    press(modifiers);
+    move(Qt::NoModifier);
+    QEvent ungrab(QEvent::UngrabMouse);
+    QApplication::sendEvent(target, &ungrab);
+    check("lost-grab-cancels-drag", !multi->blockDragInProgress() && !view->blockSelection());
+
+    multi->setBlockSelectionMode(true);
+    dragRectangle();
+    sendTo(target, linearStart, QEvent::MouseButtonPress, Qt::LeftButton, Qt::NoModifier);
+    move(Qt::NoModifier);
+    release(Qt::NoModifier);
+    check("manual-mode-stays-enabled", view->blockSelection());
+    multi->setBlockSelectionMode(false);
+    check("manual-mode-toggles-off", !view->blockSelection());
 
     std::printf("BLOCK SUMMARY failures=%d\n", failures);
     return failures == 0 ? 0 : 1;
