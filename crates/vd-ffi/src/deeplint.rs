@@ -1570,50 +1570,75 @@ pub unsafe extern "C" fn vd_hier_trace_poll(
     direction: u32,
     out: *mut *mut c_char,
 ) -> i32 {
+    // SAFETY: callers of this entry uphold the same file, service and output
+    // contracts as the scoped entry. A null signal path leaves the query unscoped.
+    unsafe {
+        vd_hier_trace_poll_at_signal(
+            service,
+            job,
+            file,
+            line,
+            column,
+            direction,
+            ptr::null(),
+            out,
+        )
+    }
+}
+
+/// Poll for a trace at a cursor, optionally selecting an exact hierarchical signal.
+/// A signal path only narrows a query when that signal belongs to the cursor location.
+///
+/// # Safety
+/// The contract of [`vd_hier_trace_poll`] applies. A non-null `signal_path` must
+/// also be a readable C string for this call.
+#[no_mangle]
+pub unsafe extern "C" fn vd_hier_trace_poll_at_signal(
+    service: *mut VdService,
+    job: u64,
+    file: *const c_char,
+    line: u32,
+    column: u32,
+    direction: u32,
+    signal_path: *const c_char,
+    out: *mut *mut c_char,
+) -> i32 {
     let Some(state) = service_state(service) else {
         return POLL_MISUSE;
     };
-    // SAFETY: a non-null file must be a readable C string per the caller contract.
-    let Some(file) = (unsafe { c_str(file) }) else {
+    // SAFETY: non-null input pointers hold readable C strings per the caller contract.
+    let (file, signal) = unsafe { (c_str(file), c_str(signal_path)) };
+    let Some(file) = file else {
         return POLL_MISUSE;
     };
-    if out.is_null() || direction > 3 {
+    if out.is_null() || direction > 3 || (!signal_path.is_null() && signal.is_none()) {
         return POLL_MISUSE;
     }
-    let Some(slot) = trace_jobs::existing().and_then(|runner| runner.find(job)) else {
+    let Some(runner) = trace_jobs::existing() else {
         return POLL_MISUSE;
     };
-    let mut guard = slot
-        .result
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
-    if slot.cancel.load(Ordering::SeqCst) {
-        return POLL_MISUSE;
-    }
-    match guard.as_mut() {
-        None => VD_STATUS_PENDING,
-        Some(trace_jobs::Outcome::Ready(index, dependencies)) => {
-            let mut json = index.query(
-                Path::new(file),
-                line,
-                column,
-                direction.is_multiple_of(2),
-                direction >= 2,
-            );
-            if let Some(files) = dependencies.take() {
-                json["dependencies"] = serde_json::json!(files);
-            }
+    let query = trace_jobs::Query {
+        file: PathBuf::from(file),
+        line,
+        column,
+        direction,
+        signal_path: signal.map(str::to_owned),
+    };
+    match runner.poll(job, query) {
+        trace_jobs::QueryPoll::Pending => VD_STATUS_PENDING,
+        trace_jobs::QueryPoll::Done(Ok(json)) => {
             // SAFETY: out is writable for one pointer; the caller owns the string.
             unsafe { *out = c_string(&json.to_string()) };
             VD_STATUS_READY
         }
-        Some(trace_jobs::Outcome::Failed(failure)) => {
+        trace_jobs::QueryPoll::Done(Err(failure)) => {
             state.record_error(VdError::new(
                 crate::capi::VD_ERR_SERVICE,
                 &failure.user_message(),
             ));
             VD_STATUS_FAILED
         }
+        trace_jobs::QueryPoll::Released => POLL_MISUSE,
     }
 }
 

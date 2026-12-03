@@ -30,8 +30,6 @@
 
 use serde_json::Value;
 use std::collections::HashMap;
-use std::fs::File;
-use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -167,20 +165,6 @@ impl Columns {
         self.cached_column(file, line0, byte_column0)
     }
 
-    pub(crate) fn char_column_cancellable(
-        &mut self,
-        file: &Path,
-        line: u32,
-        byte_column: u32,
-        cancel: &AtomicBool,
-    ) -> Result<u32, LintFailure> {
-        check_cancelled(cancel)?;
-        if !self.files.contains_key(file) {
-            self.cache(file, read_trace_lines(file, cancel)?);
-        }
-        Ok(self.cached_column(file, line, byte_column))
-    }
-
     fn cached_column(&self, file: &Path, line0: u32, byte_column0: u32) -> u32 {
         let Some(lines) = self.files.get(file).and_then(Option::as_ref) else {
             return byte_column0;
@@ -220,37 +204,6 @@ pub(crate) fn check_cancelled(cancel: &AtomicBool) -> Result<(), LintFailure> {
     } else {
         Ok(())
     }
-}
-
-fn read_trace_lines(file: &Path, cancel: &AtomicBool) -> Result<Option<Vec<Vec<u8>>>, LintFailure> {
-    // Compiler paths may be invalid or refer to a special file. Keep the
-    // existing byte-column fallback without opening a pipe or a device.
-    if !file.metadata().is_ok_and(|metadata| metadata.is_file()) {
-        return Ok(None);
-    }
-    let Ok(mut input) = File::open(file) else {
-        return Ok(None);
-    };
-    let mut bytes = Vec::new();
-    loop {
-        check_cancelled(cancel)?;
-        match (&mut input).take(64 * 1024).read_to_end(&mut bytes) {
-            Ok(0) => break,
-            Ok(_) => {}
-            Err(_) => return Ok(None),
-        }
-    }
-    check_cancelled(cancel)?;
-    if std::str::from_utf8(&bytes).is_err() {
-        return Ok(None);
-    }
-    let lines = split_lines(&bytes)
-        .map(|line| {
-            check_cancelled(cancel)?;
-            Ok(line.to_vec())
-        })
-        .collect::<Result<_, _>>()?;
-    Ok(Some(lines))
 }
 
 /// Split file bytes into lines without their terminators (a trailing `\r` is
@@ -316,29 +269,6 @@ mod tests {
         let (file, mut columns) = columns_for("/* 中文 */ clk\n");
         assert_eq!(columns.char_column(&file, 0, 13), 9);
         assert_eq!(columns.char_column(&file, 0, 0), 0);
-    }
-
-    #[test]
-    fn trace_column_conversion_preserves_unicode_across_read_chunks() -> std::io::Result<()> {
-        let dir = tempfile::tempdir()?;
-        let file = dir.path().join("unicode.sv");
-        let padding = 64 * 1024 - 1;
-        std::fs::write(&file, format!("{}🧪 clk\r\n", " ".repeat(padding)))?;
-        let mut columns = Columns::new();
-        let cancel = AtomicBool::new(false);
-        let byte_column = u32::try_from(padding + 5).map_err(std::io::Error::other)?;
-        let expected = columns.char_column(&file, 0, byte_column);
-        let mut cancellable = Columns::new();
-        assert!(matches!(
-            cancellable.char_column_cancellable(&file, 0, byte_column, &cancel),
-            Ok(actual) if actual == expected
-        ));
-        cancel.store(true, Ordering::SeqCst);
-        assert!(matches!(
-            cancellable.char_column_cancellable(&file, 0, byte_column, &cancel),
-            Err(LintFailure::Cancelled)
-        ));
-        Ok(())
     }
 
     #[test]

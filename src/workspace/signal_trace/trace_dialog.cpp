@@ -14,12 +14,39 @@
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QStatusBar>
+#include <QStringList>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
 namespace vedit::workspace::signal_trace {
 namespace {
 constexpr int kLocationRole = Qt::UserRole;
+constexpr int kSignalPathRole = Qt::UserRole + 1;
+
+QString stopNotice(const QJsonObject &answer)
+{
+    const auto reason = answer.value(QStringLiteral("stopReason")).toString();
+    const int depth = answer.value(QStringLiteral("stopDepth")).toInt();
+    const int displayed = answer.value(QStringLiteral("layerWidth")).toInt();
+    const bool more = answer.value(QStringLiteral("moreEndpoints")).toBool();
+    if (reason == QLatin1String("width")) {
+        if (more) {
+            return QCoreApplication::translate("VEdit", "Stopped at hop %1. Showing %2 endpoints at this hop. More endpoints exist.")
+                .arg(depth).arg(displayed);
+        }
+        return QCoreApplication::translate("VEdit", "Stopped at hop %1 because it has more than 10 endpoints. All endpoints at this hop are shown.").arg(depth);
+    }
+    if (reason == QLatin1String("depth")) {
+        return QCoreApplication::translate("VEdit", "Stopped at hop %1. Jump to an endpoint and run the chain again to continue.").arg(depth);
+    }
+    if (more) {
+        return QCoreApplication::translate("VEdit", "Showing %1 endpoints. More endpoints exist.").arg(displayed);
+    }
+    if (answer.value(QStringLiteral("truncated")).toBool()) {
+        return QCoreApplication::translate("VEdit", "The trace result is incomplete.");
+    }
+    return {};
+}
 
 QString connectionText(const QString &detail)
 {
@@ -49,8 +76,13 @@ QString connectionText(const QString &detail)
 QTreeWidgetItem *addRow(QTreeWidgetItem *parent, const QJsonObject &node, bool full, bool root)
 {
     auto *row = new QTreeWidgetItem(parent);
-    const auto source = node.value(QStringLiteral("location")).toObject();
+    const auto peer = node.value(QStringLiteral("peerLocation")).toObject();
+    const bool jumpToPeer = full && !locationOf(peer).file.isEmpty();
+    const auto source = jumpToPeer ? peer : node.value(QStringLiteral("location")).toObject();
     const Location location = locationOf(source);
+    if (full && !location.file.isEmpty()) {
+        row->setData(0, kSignalPathRole, node.value(QStringLiteral("signalPath")).toString());
+    }
     QString detail = connectionText(node.value(QStringLiteral("detail")).toString());
     if (node.value(QStringLiteral("cycle")).toBool()) {
         detail += QCoreApplication::translate("VEdit", " · Cycle");
@@ -91,21 +123,23 @@ Location locationOf(const QJsonObject &object)
             object.value(QStringLiteral("line")).toInt(), object.value(QStringLiteral("column")).toInt()};
 }
 
-void jumpTo(QWidget *host, const Location &location)
+bool jumpTo(QWidget *host, const Location &location)
 {
     if (location.file.isEmpty()) {
-        return;
+        return false;
     }
     const auto result = jump::jumpTo(location.file, location.line + 1, location.column + 1);
-    if (result.status != jump::JumpStatus::Delivered) {
-        if (auto *window = qobject_cast<QMainWindow *>(host)) {
-            window->statusBar()->showMessage(result.reason, 6000);
-        }
+    if (result.status == jump::JumpStatus::Delivered) {
+        return true;
     }
+    if (auto *window = qobject_cast<QMainWindow *>(host)) {
+        window->statusBar()->showMessage(result.reason, 6000);
+    }
+    return false;
 }
 
 QDialog *showResults(QWidget *host, const QString &title, const QJsonObject &answer, bool full,
-                     const QByteArray &headerState)
+                     const QByteArray &headerState, const ActivateEndpoint &activateEndpoint)
 {
     auto *dialog = new QDialog(host, Qt::Tool);
     dialog->setObjectName(QStringLiteral("signal-trace-results"));
@@ -113,13 +147,17 @@ QDialog *showResults(QWidget *host, const QString &title, const QJsonObject &ans
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->resize(full ? 880 : 760, 440);
     auto *layout = new QVBoxLayout(dialog);
-    const QString warning = answer.value(QStringLiteral("warning")).toString();
-    if (!warning.isEmpty() || answer.value(QStringLiteral("truncated")).toBool()) {
+    QStringList notices{stopNotice(answer), answer.value(QStringLiteral("warning")).toString()};
+    if (answer.value(QStringLiteral("moreMatches")).toBool()) {
+        notices.append(QCoreApplication::translate("VEdit", "More signal instances match this source position."));
+    }
+    notices.removeAll(QString());
+    if (!notices.isEmpty()) {
         auto *notice = new QLabel(dialog);
+        notice->setObjectName(QStringLiteral("signal-trace-notice"));
+        notice->setTextFormat(Qt::PlainText);
+        notice->setText(notices.join(QLatin1Char('\n')));
         notice->setWordWrap(true);
-        notice->setText(answer.value(QStringLiteral("truncated")).toBool()
-                            ? QCoreApplication::translate("VEdit", "Trace limited to 512 rows and 32 levels.") + QLatin1Char(' ') + warning
-                            : warning);
         layout->addWidget(notice);
     }
     auto *tree = new QTreeWidget(dialog);
@@ -171,8 +209,10 @@ QDialog *showResults(QWidget *host, const QString &title, const QJsonObject &ans
             ? locationOf(QJsonObject::fromVariantMap(item->data(0, kLocationRole).toMap()))
             : Location{};
     };
-    const auto activate = [host, location](QTreeWidgetItem *item) {
-        jumpTo(host, location(item));
+    const auto activate = [activateEndpoint, location](QTreeWidgetItem *item) {
+        if (item != nullptr) {
+            activateEndpoint(location(item), item->data(0, kSignalPathRole).toString());
+        }
     };
     QObject::connect(tree, &QTreeWidget::itemActivated, dialog, activate);
     QObject::connect(tree, &QTreeWidget::currentItemChanged, dialog,

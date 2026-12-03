@@ -294,8 +294,28 @@
         <translation> · 循环</translation>
     </message>
     <message>
-        <source>Trace limited to 512 rows and 32 levels.</source>
-        <translation>追踪最多显示 512 行、32 层。</translation>
+        <source>Stopped at hop %1. Showing %2 endpoints at this hop. More endpoints exist.</source>
+        <translation>追踪在第 %1 跳停止。本跳显示 %2 个端点，还有更多端点。</translation>
+    </message>
+    <message>
+        <source>Stopped at hop %1 because it has more than 10 endpoints. All endpoints at this hop are shown.</source>
+        <translation>第 %1 跳的端点超过 10 个，追踪在此停止。本跳端点已全部显示。</translation>
+    </message>
+    <message>
+        <source>Stopped at hop %1. Jump to an endpoint and run the chain again to continue.</source>
+        <translation>追踪在第 %1 跳停止。跳转到端点后重新运行链追踪，即可继续。</translation>
+    </message>
+    <message>
+        <source>Showing %1 endpoints. More endpoints exist.</source>
+        <translation>已显示 %1 个端点，还有更多端点。</translation>
+    </message>
+    <message>
+        <source>The trace result is incomplete.</source>
+        <translation>追踪结果不完整。</translation>
+    </message>
+    <message>
+        <source>More signal instances match this source position.</source>
+        <translation>还有其他信号实例与此源位置匹配。</translation>
     </message>
     <message>
         <source>Opening the workbench…</source>

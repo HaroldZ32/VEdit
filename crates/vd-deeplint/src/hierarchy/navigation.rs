@@ -2,20 +2,22 @@ use super::{
     build_design, collect_assignments, endpoint, expr_position, node_kind, Design, EndpointKind,
     HierarchyReport, SignalInfo,
 };
-use crate::{tool_paths::Columns, LintFailure};
-use serde_json::{json, Value};
+use crate::LintFailure;
+use serde_json::Value;
 use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 mod ast;
 mod dependencies;
+mod producer;
 mod sites;
 mod trace;
 #[cfg(test)]
 pub(super) use ast::read_ast;
 pub(super) use dependencies::read_dependencies;
+pub(super) use producer::build_trace;
 pub use trace::TraceIndex;
 
 pub(super) fn read_design(
@@ -141,26 +143,32 @@ struct Scope<'a> {
     budget: &'a GraphBudget<'a>,
 }
 
-impl Scope<'_> {
-    fn index(&self, expr: &Value) -> Option<usize> {
+impl Flow for Scope<'_> {
+    type Net = usize;
+
+    fn index(&mut self, expr: &Value) -> Result<Option<usize>, LintFailure> {
         let address = self
             .budget
             .sites
             .and_then(|sites| sites.address(expr))
-            .or_else(|| sites::symbol_address(expr.get("symbol")?.as_str()?))?;
-        self.ids.get(&address).copied()
+            .or_else(|| sites::symbol_address(expr.get("symbol")?.as_str()?));
+        Ok(address.and_then(|address| self.ids.get(&address).copied()))
+    }
+
+    fn path<'a>(&'a self, net: &'a usize) -> &'a str {
+        &self.nets[*net].path
     }
 
     fn edge(
         &mut self,
-        net: usize,
+        net: &usize,
         peer: Option<String>,
         at: &Value,
         kind: EndpointKind,
         label: &str,
         driver: bool,
     ) -> Result<(), LintFailure> {
-        let signal = &mut self.nets[net];
+        let signal = &mut self.nets[*net];
         let location = self
             .budget
             .sites
@@ -189,6 +197,35 @@ impl Scope<'_> {
         .push(edge);
         Ok(())
     }
+}
+
+trait Flow {
+    type Net;
+
+    fn index(&mut self, value: &Value) -> Result<Option<Self::Net>, LintFailure>;
+    fn path<'a>(&'a self, net: &'a Self::Net) -> &'a str;
+    fn edge(
+        &mut self,
+        net: &Self::Net,
+        peer: Option<String>,
+        at: &Value,
+        kind: EndpointKind,
+        label: &str,
+        driver: bool,
+    ) -> Result<(), LintFailure>;
+
+    fn resolve<'a>(
+        &mut self,
+        values: impl IntoIterator<Item = &'a Value>,
+    ) -> Result<Vec<(Self::Net, &'a Value)>, LintFailure> {
+        let mut result = Vec::new();
+        for value in values {
+            if let Some(net) = self.index(value)? {
+                result.push((net, value));
+            }
+        }
+        Ok(result)
+    }
 
     fn assignment(
         &mut self,
@@ -199,10 +236,7 @@ impl Scope<'_> {
     ) -> Result<(), LintFailure> {
         let mut targets = Vec::new();
         writes(left, &mut targets);
-        let destinations: Vec<_> = targets
-            .iter()
-            .filter_map(|&value| Some((self.index(value)?, value)))
-            .collect();
+        let destinations = self.resolve(targets.iter().copied())?;
         let mut reads = Vec::new();
         collect_reads(right, &mut reads, false);
         // A select's index is read, even when its base is written. Compare
@@ -218,18 +252,15 @@ impl Scope<'_> {
                 .into_iter()
                 .filter(|&node| !target_nodes.contains(&std::ptr::from_ref(node))),
         );
-        let sources: Vec<_> = reads
-            .into_iter()
-            .filter_map(|value| Some((self.index(value)?, value)))
-            .collect();
-        for &(destination, site) in &destinations {
+        let sources = self.resolve(reads)?;
+        for (destination, site) in &destinations {
             if sources.is_empty() {
                 self.edge(destination, None, site, kind, label, true)?;
             }
-            for &(source, _) in &sources {
+            for (source, _) in &sources {
                 self.edge(
                     destination,
-                    Some(self.nets[source].path.clone()),
+                    Some(self.path(source).to_owned()),
                     site,
                     kind,
                     label,
@@ -239,12 +270,12 @@ impl Scope<'_> {
         }
         for (source, site) in sources {
             if destinations.is_empty() {
-                self.edge(source, None, site, kind, label, false)?;
+                self.edge(&source, None, site, kind, label, false)?;
             }
-            for &(destination, _) in &destinations {
+            for (destination, _) in &destinations {
                 self.edge(
-                    source,
-                    Some(self.nets[destination].path.clone()),
+                    &source,
+                    Some(self.path(destination).to_owned()),
                     site,
                     kind,
                     label,
@@ -268,9 +299,9 @@ impl Scope<'_> {
             let mut targets = Vec::new();
             writes(expr, &mut targets);
             for site in targets {
-                if let Some(net) = self.index(site) {
+                if let Some(net) = self.index(site)? {
                     self.edge(
-                        net,
+                        &net,
                         Some(peer.clone()),
                         site,
                         EndpointKind::InstanceOutputPort,
@@ -284,9 +315,9 @@ impl Scope<'_> {
             let mut reads = Vec::new();
             collect_reads(expr, &mut reads, false);
             for site in reads {
-                if let Some(net) = self.index(site) {
+                if let Some(net) = self.index(site)? {
                     self.edge(
-                        net,
+                        &net,
                         Some(peer.clone()),
                         site,
                         EndpointKind::InstanceInputPort,
@@ -354,8 +385,8 @@ pub(super) fn record_scope(
                 let mut reads = Vec::new();
                 collect_reads(&member["body"], &mut reads, true);
                 for site in reads {
-                    if let Some(net) = scope.index(site) {
-                        scope.edge(net, None, site, EndpointKind::Procedural, label, false)?;
+                    if let Some(net) = scope.index(site)? {
+                        scope.edge(&net, None, site, EndpointKind::Procedural, label, false)?;
                     }
                 }
             }

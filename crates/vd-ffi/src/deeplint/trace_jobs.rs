@@ -7,7 +7,24 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 
-use vd_deeplint::{elaborate_navigation, HierarchyOptions, LintFailure, TraceIndex};
+use vd_deeplint::{elaborate_trace, HierarchyOptions, LintFailure, TraceIndex};
+
+#[derive(Clone, PartialEq, Eq)]
+pub(super) struct Query {
+    pub(super) file: PathBuf,
+    pub(super) line: u32,
+    pub(super) column: u32,
+    pub(super) direction: u32,
+    pub(super) signal_path: Option<String>,
+}
+
+type Answer = Result<serde_json::Value, LintFailure>;
+
+pub(super) enum QueryPoll {
+    Pending,
+    Done(Answer),
+    Released,
+}
 
 mod inputs;
 use inputs::InputSnapshot;
@@ -34,20 +51,24 @@ pub(super) struct Request {
 pub(super) struct Slot {
     pub(super) result: Mutex<Option<Outcome>>,
     pub(super) cancel: AtomicBool,
+    answer: Mutex<Option<(Query, Answer)>>,
 }
 
 pub(super) enum Outcome {
-    Ready(TraceIndex, Option<Vec<PathBuf>>),
+    Ready(Arc<TraceIndex>, Option<Vec<PathBuf>>),
     Failed(LintFailure),
 }
 
 struct Entry {
     slot: Arc<Slot>,
     pending: Option<Request>,
+    requested: Option<Query>,
+    pending_query: Option<Query>,
 }
 
 enum Work {
     Build(Arc<Slot>, Box<Request>),
+    Query(Arc<Slot>, Query),
     Retire(u64, Arc<Slot>),
 }
 
@@ -84,14 +105,62 @@ impl TraceRunner {
                 slot: Arc::new(Slot {
                     result: Mutex::new(None),
                     cancel: AtomicBool::new(false),
+                    answer: Mutex::new(None),
                 }),
                 pending: Some(request),
+                requested: None,
+                pending_query: None,
             },
         );
         self.changed.notify_one();
         true
     }
 
+    pub(super) fn poll(&self, id: u64, query: Query) -> QueryPoll {
+        let mut jobs = self.jobs.lock().unwrap_or_else(|error| error.into_inner());
+        let Some(entry) = jobs.get_mut(&id) else {
+            return QueryPoll::Released;
+        };
+        if entry.slot.cancel.load(Ordering::SeqCst) {
+            return QueryPoll::Released;
+        }
+        let mut result = entry
+            .slot
+            .result
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        match result.as_mut() {
+            Some(Outcome::Failed(failure)) => return QueryPoll::Done(Err(failure.clone())),
+            Some(Outcome::Ready(_, dependencies)) => {
+                let mut published = entry
+                    .slot
+                    .answer
+                    .lock()
+                    .unwrap_or_else(|error| error.into_inner());
+                if published.as_ref().is_some_and(|(done, _)| *done == query) {
+                    if let Some((_, mut answer)) = published.take() {
+                        entry.requested = None;
+                        entry.pending_query = None;
+                        if let Ok(json) = &mut answer {
+                            if let Some(files) = dependencies.take() {
+                                json["dependencies"] = serde_json::json!(files);
+                            }
+                        }
+                        return QueryPoll::Done(answer);
+                    }
+                }
+            }
+            None => {}
+        }
+        if entry.requested.as_ref() != Some(&query) {
+            entry.requested = Some(query.clone());
+            entry.pending_query = Some(query);
+            self.changed.notify_one();
+        }
+        QueryPoll::Pending
+    }
+
+    #[cfg(test)]
     pub(super) fn find(&self, id: u64) -> Option<Arc<Slot>> {
         let jobs = self.jobs.lock().unwrap_or_else(|error| error.into_inner());
         let entry = jobs.get(&id)?;
@@ -123,6 +192,7 @@ impl TraceRunner {
         loop {
             match self.next() {
                 Work::Build(slot, request) => build(&slot, *request),
+                Work::Query(slot, query) => run_query(&slot, query),
                 Work::Retire(id, slot) => self.retire(id, &slot),
             }
         }
@@ -160,6 +230,14 @@ impl TraceRunner {
             }) {
                 return work;
             }
+            if let Some(work) = jobs.values_mut().find_map(|entry| {
+                Some(Work::Query(
+                    Arc::clone(&entry.slot),
+                    entry.pending_query.take()?,
+                ))
+            }) {
+                return work;
+            }
             jobs = self
                 .changed
                 .wait(jobs)
@@ -172,18 +250,14 @@ fn build(slot: &Slot, request: Request) {
     let outcome = std::panic::catch_unwind(|| {
         let build = || {
             let snapshot = InputSnapshot::capture(&request, &slot.cancel)?;
-            let (mut report, dependencies) = elaborate_navigation(
+            let (index, dependencies) = elaborate_trace(
                 &request.files,
                 &request.options,
                 &request.root,
                 &slot.cancel,
-            );
-            if let Some(failure) = report.failure.take() {
-                return Err(failure);
-            }
-            let index = TraceIndex::from_report_cancellable(report, &slot.cancel)?;
+            )?;
             snapshot.finish(&slot.cancel)?;
-            Ok(Outcome::Ready(index, Some(dependencies)))
+            Ok(Outcome::Ready(Arc::new(index), Some(dependencies)))
         };
         build().unwrap_or_else(Outcome::Failed)
     })
@@ -201,6 +275,42 @@ fn build(slot: &Slot, request: Request) {
     }
 }
 
+fn run_query(slot: &Slot, query: Query) {
+    let index = {
+        let state = slot
+            .result
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        match state.as_ref() {
+            Some(Outcome::Ready(index, _)) => Arc::clone(index),
+            Some(Outcome::Failed(_)) | None => return,
+        }
+    };
+    let answer = std::panic::catch_unwind(|| {
+        index.query_at_signal(
+            &query.file,
+            query.line,
+            query.column,
+            query.direction.is_multiple_of(2),
+            query.direction >= 2,
+            query.signal_path.as_deref(),
+            &slot.cancel,
+        )
+    })
+    .unwrap_or_else(|_| {
+        Err(LintFailure::Io {
+            message: "the signal trace query panicked; its result was discarded".to_owned(),
+        })
+    });
+    if !slot.cancel.load(Ordering::SeqCst) {
+        let mut published = slot
+            .answer
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        *published = Some((query, answer));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -211,6 +321,69 @@ mod tests {
             options: HierarchyOptions::default(),
             root: PathBuf::from("/"),
         }
+    }
+
+    #[test]
+    fn poll_waits_for_the_current_cursor_and_delivers_dependencies_once() {
+        let runner = TraceRunner {
+            jobs: Mutex::new(Jobs::new()),
+            changed: Condvar::new(),
+        };
+        assert!(runner.enqueue(1, request()));
+        let Work::Build(slot, _) = runner.next() else {
+            panic!("first request did not start");
+        };
+        let empty = vd_deeplint::parse_ast_json(include_str!(
+            "../../../vd-deeplint/tests/fixtures/hierarchy/ast.json"
+        ))
+        .unwrap_or_else(|error| panic!("{error}"));
+        *slot
+            .result
+            .lock()
+            .unwrap_or_else(|error| error.into_inner()) = Some(Outcome::Ready(
+            Arc::new(TraceIndex::from_report(empty)),
+            Some(vec![PathBuf::from("/include.svh")]),
+        ));
+        let first = Query {
+            file: PathBuf::from("/untouched.sv"),
+            line: 1,
+            column: 1,
+            direction: 0,
+            signal_path: None,
+        };
+        let second = Query {
+            line: 2,
+            ..first.clone()
+        };
+        assert!(matches!(runner.poll(1, first.clone()), QueryPoll::Pending));
+        let Work::Query(active, query) = runner.next() else {
+            panic!("first query was not queued");
+        };
+        assert!(query == first);
+        assert!(matches!(runner.poll(1, second.clone()), QueryPoll::Pending));
+        run_query(&active, query);
+        assert!(matches!(runner.poll(1, second.clone()), QueryPoll::Pending));
+        let Work::Query(active, query) = runner.next() else {
+            panic!("second query was not queued");
+        };
+        assert!(query == second);
+        run_query(&active, query);
+        let QueryPoll::Done(Ok(answer)) = runner.poll(1, second.clone()) else {
+            panic!("second query was not returned");
+        };
+        assert_eq!(answer["dependencies"], serde_json::json!(["/include.svh"]));
+
+        assert!(matches!(runner.poll(1, second.clone()), QueryPoll::Pending));
+        let Work::Query(active, query) = runner.next() else {
+            panic!("repeat query was not queued");
+        };
+        run_query(&active, query);
+        let QueryPoll::Done(Ok(answer)) = runner.poll(1, second.clone()) else {
+            panic!("repeat query was not returned");
+        };
+        assert!(answer.get("dependencies").is_none());
+        assert!(runner.release(1));
+        assert!(matches!(runner.poll(1, second), QueryPoll::Released));
     }
 
     #[test]
@@ -240,7 +413,10 @@ mod tests {
             .unwrap_or_else(|error| error.into_inner());
         let ast = include_str!("../../../vd-deeplint/tests/fixtures/hierarchy/ast.json");
         let report = vd_deeplint::parse_ast_json(ast).unwrap_or_else(|error| panic!("{error}"));
-        *reader = Some(Outcome::Ready(TraceIndex::from_report(report), None));
+        *reader = Some(Outcome::Ready(
+            Arc::new(TraceIndex::from_report(report)),
+            None,
+        ));
         std::thread::scope(|scope| {
             let (sent, received) = std::sync::mpsc::channel();
             let runner = &runner;

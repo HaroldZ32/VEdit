@@ -9,8 +9,8 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use vd_deeplint::{
-    elaborate, elaborate_navigation, parse_ast_json, EndpointKind, HierarchyOptions, InstanceNode,
-    LintFailure, TraceIndex,
+    elaborate, elaborate_navigation, elaborate_trace, parse_ast_json, EndpointKind,
+    HierarchyOptions, InstanceNode, LintFailure, TraceIndex,
 };
 
 // The process-spawning tests write an executable fake binary (the hang test) and
@@ -735,13 +735,16 @@ fn navigation_keeps_large_procedural_traces_and_aliased_ports() -> std::io::Resu
 }
 
 #[test]
-fn navigation_keeps_late_selectable_wire_in_a_large_design() -> std::io::Result<()> {
+fn editor_trace_keeps_late_selectable_wire_past_the_old_graph_budget() -> std::io::Result<()> {
     use std::io::{BufWriter, Write as _};
     use std::sync::atomic::AtomicBool;
 
-    const WIRES: u32 = 250_000;
+    const WIRES: u32 = 410_000;
     let _serial = serial();
-    let project = tempfile::tempdir()?;
+    // The old graph charged absolute path lengths for every declaration.
+    let project = tempfile::Builder::new()
+        .prefix("vedit-editor-signal-trace-previous-graph-cap-regression-")
+        .tempdir()?;
     let top = project.path().join("design.sv");
     let wires = project.path().join("noise.svh");
     fs::write(
@@ -757,18 +760,21 @@ fn navigation_keeps_late_selectable_wire_in_a_large_design() -> std::io::Result<
         slang_binary: Some(slang_binary()),
         ..HierarchyOptions::default()
     };
-    let (report, _) = elaborate_navigation(
+    let cancel = AtomicBool::new(false);
+    let (trace, dependencies) = elaborate_trace(
         std::slice::from_ref(&top),
         &options,
         project.path(),
-        &AtomicBool::new(false),
-    );
-    assert!(report.failure.is_none(), "{:?}", report.failure);
-    assert_eq!(report.signals.len(), WIRES as usize + 3);
-    let trace = TraceIndex::from_report(report);
+        &cancel,
+    )
+    .map_err(|failure| std::io::Error::other(failure.user_message()))?;
+    assert!(dependencies.contains(&wires), "{dependencies:?}");
     let late = trace.query(&wires, WIRES - 1, 7, true, false);
     assert_eq!(late["matched"], 1, "{late}");
-    assert_eq!(late["roots"][0]["path"], "top.unused_249999");
+    assert_eq!(
+        late["roots"][0]["path"],
+        format!("top.unused_{}", WIRES - 1)
+    );
     assert_eq!(
         late["roots"][0]["location"],
         serde_json::json!({"file": wires, "line": WIRES - 1, "column": 7})

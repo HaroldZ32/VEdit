@@ -156,6 +156,7 @@ private:
     void invalidate()
     {
         ++generation_;
+        continuationView_.clear();
         pollTimer_.stop();
         if (job_ != 0) {
             vd_hier_release(service_, job_);
@@ -204,6 +205,10 @@ private:
     KTextEditor::Cursor caret_;
     QString file_;
     std::uint32_t tokenColumn_ = 0;
+    QByteArray signalPath_;
+    QPointer<KTextEditor::View> continuationView_;
+    KTextEditor::Cursor continuationCaret_;
+    QByteArray continuationSignal_;
     Command command_ = kCommands.front();
     QPointer<QDialog> dialog_;
     std::array<QByteArray, 2> headerStates_;
@@ -222,17 +227,23 @@ void TraceLane::request(Command command)
         status(reason);
         return;
     }
-    caret_ = editor->cursorPosition();
-    const QString line = editor->document()->line(caret_.line());
-    int start = caret_.column();
-    if (start >= line.size() || !identifier(line[start])) {
-        status(QCoreApplication::translate("VEdit", "Place the cursor on a signal identifier."));
-        return;
+    const auto caret = editor->cursorPosition();
+    const bool continuing = continuationView_ == editor && continuationCaret_ == caret;
+    int start = caret.column();
+    if (!continuing) {
+        continuationView_.clear();
+        const QString line = editor->document()->line(caret.line());
+        if (start >= line.size() || !identifier(line[start])) {
+            status(QCoreApplication::translate("VEdit", "Place the cursor on a signal identifier."));
+            return;
+        }
+        while (start > 0 && identifier(line[start - 1])) {
+            --start;
+        }
     }
     dismissResults();
-    while (start > 0 && identifier(line[start - 1])) {
-        --start;
-    }
+    caret_ = caret;
+    signalPath_ = continuing ? continuationSignal_ : QByteArray{};
     const QString path = editor->document()->url().toLocalFile();
     const QString canonical = QFileInfo(path).canonicalFilePath();
     file_ = canonical.isEmpty() ? path : canonical;
@@ -307,8 +318,10 @@ void TraceLane::poll()
     }
     const QByteArray file = file_.toUtf8();
     char *json = nullptr;
-    const int result = vd_hier_trace_poll(service_, job_, file.constData(),
-        static_cast<std::uint32_t>(caret_.line()), tokenColumn_, (command_.driver ? 0u : 1u) + (command_.full ? 2u : 0u), &json);
+    const auto direction = (command_.driver ? 0u : 1u) + (command_.full ? 2u : 0u);
+    const int result = vd_hier_trace_poll_at_signal(service_, job_, file.constData(),
+        static_cast<std::uint32_t>(caret_.line()), tokenColumn_, direction,
+        signalPath_.isEmpty() ? nullptr : signalPath_.constData(), &json);
     if (result == VD_STATUS_PENDING) {
         return;
     }
@@ -356,26 +369,83 @@ void TraceLane::poll()
     present(answer);
 }
 
+QString directLocationOwner(const QJsonObject &row, const QString &rootInstance)
+{
+    const auto owner = row.value(QStringLiteral("locationInstancePath")).toString();
+    if (!owner.isEmpty()) {
+        return owner;
+    }
+    // Local assignments whose peer is in the root instance use that instance's edge site.
+    const auto instance = row.value(QStringLiteral("instancePath")).toString();
+    return row.value(QStringLiteral("detail")).toString() == QLatin1String("assign")
+        && instance == rootInstance ? instance : QString();
+}
+
+signal_trace::Location directDestination(const QJsonObject &root, const QJsonArray &children)
+{
+    const auto first = children.at(0).toObject();
+    const auto source = first.value(QStringLiteral("location")).toObject();
+    const auto location = signal_trace::locationOf(source);
+    if (children.size() == 1 || location.file.isEmpty()) {
+        return location;
+    }
+    const auto rootPath = root.value(QStringLiteral("path")).toString();
+    const auto separator = rootPath.lastIndexOf(QLatin1Char('.'));
+    const auto rootInstance = separator > 0 ? rootPath.left(separator) : QString();
+    const auto owner = directLocationOwner(first, rootInstance);
+    if (owner.isEmpty()) {
+        return {};
+    }
+    for (auto it = children.cbegin() + 1; it != children.cend(); ++it) {
+        const auto row = (*it).toObject();
+        if (row.value(QStringLiteral("location")).toObject() != source
+            || directLocationOwner(row, rootInstance) != owner) {
+            return {};
+        }
+    }
+    return location;
+}
+
 void TraceLane::present(const QJsonObject &answer)
 {
     using namespace signal_trace;
     const auto roots = answer.value(QStringLiteral("roots")).toArray();
-    const auto children = roots.isEmpty() ? QJsonArray{} : roots.at(0).toObject()
-                                           .value(QStringLiteral("children")).toArray();
+    const auto root = roots.isEmpty() ? QJsonObject{} : roots.at(0).toObject();
+    const auto children = root.value(QStringLiteral("children")).toArray();
     if (roots.isEmpty() || (roots.size() == 1 && children.isEmpty())) {
         status(roots.isEmpty() ? QCoreApplication::translate("VEdit", "No elaborated signal at the cursor.")
                               : command_.driver ? QCoreApplication::translate("VEdit", "No drivers found.") : QCoreApplication::translate("VEdit", "No loads found."));
         return;
     }
-    if (!command_.full && roots.size() == 1 && children.size() == 1) {
-        shell_.statusBar()->clearMessage();
-        jumpTo(&shell_, locationOf(children.at(0).toObject()
-                                      .value(QStringLiteral("location")).toObject()));
-        return;
+    const bool omitted = answer.value(QStringLiteral("truncated")).toBool()
+        || answer.value(QStringLiteral("moreEndpoints")).toBool()
+        || answer.value(QStringLiteral("moreMatches")).toBool();
+    if (!command_.full && roots.size() == 1 && !omitted) {
+        const auto target = directDestination(root, children);
+        if (!target.file.isEmpty()) {
+            shell_.statusBar()->clearMessage();
+            jumpTo(&shell_, target);
+            return;
+        }
     }
     const std::size_t mode = command_.full ? 1 : 0;
+    const auto shownGeneration = generation_;
     dialog_ = showResults(&shell_, QCoreApplication::translate("VEdit", command_.label), answer,
-                          command_.full, headerStates_[mode]);
+                          command_.full, headerStates_[mode],
+                          [this, shownGeneration](const Location &location, const QString &signalPath) {
+        const bool jumped = jumpTo(&shell_, location);
+        continuationView_.clear();
+        if (jumped && !signalPath.isEmpty() && generation_ == shownGeneration) {
+            auto *editor = view();
+            const KTextEditor::Cursor destination(location.line, location.column);
+            if (editor != nullptr && editor->cursorPosition() == destination
+                && QFileInfo(editor->document()->url().toLocalFile()) == QFileInfo(location.file)) {
+                continuationView_ = editor;
+                continuationCaret_ = destination;
+                continuationSignal_ = signalPath.toUtf8();
+            }
+        }
+    });
     auto *header = dialog_->findChild<QTreeWidget *>()->header();
     connect(header, &QHeaderView::sectionResized, this, [this, header, mode]() {
         headerStates_[mode] = header->saveState();
