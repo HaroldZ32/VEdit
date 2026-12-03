@@ -454,6 +454,44 @@ void checkNonBlocking()
           QStringLiteral("entries=%1 delivered=%2").arg(entries).arg(delivered ? 1 : 0));
 }
 
+void checkOrderedSettingsRequests(const QString &directory)
+{
+    const QString path = directory + QStringLiteral("/ordered-settings.toml");
+    const QString key = QStringLiteral("format.column_limit");
+    QStringList completed;
+    SettingsClient reader(path);
+    const auto recordRead = [&](vedit::workspace::settings::Snapshot snapshot) {
+        completed.append(snapshot.ok()
+                             ? SettingsClient::valueOf(snapshot.entries, key)
+                             : snapshot.error);
+    };
+    const auto first = QVector<vedit::workspace::settings::Entry>{{key, QStringLiteral("100")}};
+    const auto second = QVector<vedit::workspace::settings::Entry>{{key, QStringLiteral("120")}};
+    {
+        SettingsClient writer(path);
+        writer.save(first, [&](bool ok, const QString &error) {
+            completed.append(ok ? QStringLiteral("first") : error);
+        });
+        writer.load(recordRead);
+        writer.save(second, [&](bool ok, const QString &error) {
+            completed.append(ok ? QStringLiteral("second") : error);
+        });
+        writer.load(recordRead);
+        check("settings.ordered.flush", writer.flush());
+        check("settings.ordered.callbacks-and-snapshots",
+              completed == QStringList{QStringLiteral("first"), QStringLiteral("100"),
+                                       QStringLiteral("second"), QStringLiteral("120")},
+              completed.join(QStringLiteral(" | ")));
+        writer.save(first, {});
+        writer.save(second, {});
+    }
+    completed.clear();
+    reader.load(recordRead);
+    check("settings.ordered.reopen-after-writer-destroyed", reader.flush()
+              && completed == QStringList{QStringLiteral("120")},
+          completed.join(QStringLiteral(" | ")));
+}
+
 // --- item 10.2: the three Preferences pages --------------------------------
 
 const char *const kSecret = "sk-test-DO-NOT-LEAK-123456";
@@ -1906,14 +1944,33 @@ void checkFormatPage(const QString &directory)
               && actual.contains(QStringLiteral("--port_declarations_indentation=indent")));
 
     // --- acceptance ①: round trip and idempotent writes --------------------
+    const QString beforeFlush = readText(settingsPath);
     check("settings.a4.format.flush", panel->flush());
+    const QString afterFlush = readText(settingsPath);
     Harness restarted;
     check("settings.a4.format.restart-load",
           buildHarness(&restarted, settingsPath, shortcutPath + QStringLiteral(".restart")));
-    check("settings.a4.format.restart-values", restarted.panel->formatValues() == chosen);
-    check("settings.a4.format.restart-argv",
-          a4::formatArguments(restarted.panel->formatValues()) == expected);
+    const auto restartedValues = restarted.panel->formatValues();
+    const auto restartedArguments = a4::formatArguments(restartedValues);
     const QString first = readText(settingsPath);
+    if (restartedValues != chosen) {
+        const auto describe = [](const QString &contents) {
+            return contents.split(QLatin1Char('\n')).filter(QStringLiteral("\"format."))
+                .join(QStringLiteral(" | "));
+        };
+        std::printf("FORMAT-RESTART before-flush=[%s]\n", qPrintable(describe(beforeFlush)));
+        std::printf("FORMAT-RESTART after-flush=[%s]\n", qPrintable(describe(afterFlush)));
+        std::printf("FORMAT-RESTART after-reopen=[%s]\n", qPrintable(describe(first)));
+    }
+    check("settings.a4.format.stored-snapshot",
+          afterFlush.count(QStringLiteral("\"format.")) == static_cast<qsizetype>(chosen.size())
+              && afterFlush == first,
+          QStringLiteral("format keys after flush=%1; after reopen=%2")
+              .arg(afterFlush.count(QStringLiteral("\"format.")))
+              .arg(first.count(QStringLiteral("\"format."))));
+    check("settings.a4.format.restart-values", restartedValues == chosen);
+    check("settings.a4.format.restart-argv", restartedArguments == expected,
+          restartedArguments.join(QLatin1Char(' ')));
     check("settings.a4.format.single-key",
           first.count(QStringLiteral("\"format.column_limit\"")) == 1
               && first.count(QStringLiteral("\"format.named_port_alignment\"")) == 1);
@@ -3963,6 +4020,7 @@ int main(int argc, char **argv)
     checkPanelAndPersistence(temp.path() + QStringLiteral("/settings.toml"),
                              temp.path() + QStringLiteral("/shortcuts.json"));
     checkNonBlocking();
+    checkOrderedSettingsRequests(temp.path());
     checkPages(temp.path());
     checkFimStoreOwnership(temp.path());
     checkFimDetectPromotion(temp.path());

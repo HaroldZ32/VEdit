@@ -16,8 +16,9 @@
 #include <QVector>
 
 #include <cstddef>
+#include <deque>
 #include <functional>
-#include <memory>
+#include <variant>
 
 class QTimer;
 struct VdService;
@@ -59,10 +60,11 @@ public:
     // timer. The store never fails a read: problems arrive in `warnings`.
     void load(std::function<void(Snapshot)> done);
 
-    // Starts the write job; the Rust side writes atomically (temp file + rename).
+    // Queues an atomic write. Reads, writes, and their completion callbacks
+    // follow submission order.
     void save(const QVector<Entry> &entries, std::function<void(bool, QString)> done);
 
-    // Processes events until no request is in flight (tests/startup helpers).
+    // Processes events until all submitted callbacks are delivered (tests/startup helpers).
     bool flush(int timeoutMs = 15000);
 
     bool busy() const;
@@ -75,23 +77,18 @@ public:
 private:
     void ensureTimer();
     void pollJobs();
-    void finishLoad(int state);
-    void finishSave(int state);
+
+    using LoadCallback = std::function<void(Snapshot)>;
+    using SaveCallback = std::function<void(bool, QString)>;
+    struct PendingJob {
+        unsigned long long id;
+        std::variant<LoadCallback, SaveCallback> done;
+    };
 
     QString path_;
     VdService *service_ = nullptr;
     QTimer *timer_ = nullptr;
-
-    struct PendingLoad {
-        unsigned long long job = 0;
-        std::function<void(Snapshot)> done;
-    };
-    struct PendingSave {
-        unsigned long long job = 0;
-        std::function<void(bool, QString)> done;
-    };
-    std::unique_ptr<PendingLoad> load_job_;
-    std::unique_ptr<PendingSave> save_job_;
+    std::deque<PendingJob> jobs_;
     std::size_t poll_rounds_ = 0;
 };
 

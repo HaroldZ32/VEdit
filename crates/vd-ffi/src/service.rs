@@ -28,7 +28,33 @@ use crate::capi::{VdError, VD_ERR_CANCELLED, VD_ERR_INTERNAL, VD_ERR_JOB_UNKNOWN
 use std::collections::HashMap;
 use std::panic::{self, AssertUnwindSafe};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{mpsc, Arc, Mutex, MutexGuard};
+
+type SettingsWork = Box<dyn FnOnce() + Send>;
+static SETTINGS_WORKER: Mutex<Option<mpsc::Sender<SettingsWork>>> = Mutex::new(None);
+
+fn enqueue_settings(work: SettingsWork) -> bool {
+    let Ok(mut worker) = SETTINGS_WORKER.lock() else {
+        return false;
+    };
+    if worker.is_none() {
+        let (sender, receiver) = mpsc::channel::<SettingsWork>();
+        let started = std::thread::Builder::new()
+            .name("vd-settings".to_owned())
+            .spawn(move || {
+                for run in receiver {
+                    run();
+                }
+            });
+        if started.is_err() {
+            return false;
+        }
+        *worker = Some(sender);
+    }
+    worker
+        .as_ref()
+        .is_some_and(|sender| sender.send(work).is_ok())
+}
 
 /// Returned by a poll function when the call itself is invalid (null out
 /// parameter, unknown job id, or a job id belonging to another service).
@@ -131,33 +157,55 @@ impl ServiceState {
     where
         F: FnOnce() -> Result<JobValue, VdError> + Send + 'static,
     {
+        let (id, run) = self.prepare_job(job);
+        if std::thread::Builder::new()
+            .name(format!("vd-ffi-job-{id}"))
+            .spawn(run)
+            .is_err()
+        {
+            self.dispatch_failed(id, "cannot start a worker thread for the service job");
+        }
+        id
+    }
+
+    /// Submit a settings operation in order, across service handles. A load
+    /// after a save sees its committed snapshot even if the writer has closed.
+    pub(crate) fn start_settings<F>(&self, job: F) -> u64
+    where
+        F: FnOnce() -> Result<JobValue, VdError> + Send + 'static,
+    {
+        let (id, run) = self.prepare_job(job);
+        if !enqueue_settings(Box::new(run)) {
+            self.dispatch_failed(id, "cannot queue a settings store job");
+        }
+        id
+    }
+
+    fn prepare_job<F>(&self, job: F) -> (u64, impl FnOnce() + Send + 'static)
+    where
+        F: FnOnce() -> Result<JobValue, VdError> + Send + 'static,
+    {
         let id = self.inner.next_job.fetch_add(1, Ordering::Relaxed);
         self.lock_jobs().insert(id, JobState::Pending);
         let inner = Arc::clone(&self.inner);
-        let spawned = std::thread::Builder::new()
-            .name(format!("vd-ffi-job-{id}"))
-            .spawn(move || {
-                let outcome = panic::catch_unwind(AssertUnwindSafe(job));
-                let state = match outcome {
-                    Ok(Ok(value)) => JobState::Done(value),
-                    Ok(Err(error)) => JobState::Failed(error),
-                    Err(_) => JobState::Failed(VdError::new(
-                        VD_ERR_INTERNAL,
-                        "a Rust service job panicked; the result was discarded",
-                    )),
-                };
-                inner.finish(id, state);
-            });
-        if spawned.is_err() {
-            self.inner.finish(
-                id,
-                JobState::Failed(VdError::new(
+        let run = move || {
+            let outcome = panic::catch_unwind(AssertUnwindSafe(job));
+            let state = match outcome {
+                Ok(Ok(value)) => JobState::Done(value),
+                Ok(Err(error)) => JobState::Failed(error),
+                Err(_) => JobState::Failed(VdError::new(
                     VD_ERR_INTERNAL,
-                    "cannot start a worker thread for the service job",
+                    "a Rust service job panicked; the result was discarded",
                 )),
-            );
-        }
-        id
+            };
+            inner.finish(id, state);
+        };
+        (id, run)
+    }
+
+    fn dispatch_failed(&self, id: u64, message: &str) {
+        self.inner
+            .finish(id, JobState::Failed(VdError::new(VD_ERR_INTERNAL, message)));
     }
 
     /// Poll one job. A terminal job is removed, so a result is delivered once.
