@@ -1,0 +1,39 @@
+Repaired product commit 5c9ba41814ef1dd2d77967f62f9742e5d15a8ec3
+Dev base ef53abfbd77126a8daa46da918891bcbf1440971
+Source diff SHA-256 d58019c813d501b5463d79fc335eec6785a90eb2e6c4b692877646099f44dbf8
+The pre-build worktree diff and committed diff match. Repair did not change the Rust source or Cargo lockfile. The freshly built Rust archive from the first run was reused.
+The 51-step incremental Qt build succeeded. The Qt executable matches AppDir/bin/vd-app byte for byte.
+
+Pinned Qt6 CTest with real svn and svnadmin 1.14.5
+  First repaired full run: 106 passed, 1 failed out of 107.
+  Failed assertions in the formatter settings restart test: settings.a4.format.restart-values and settings.a4.format.restart-argv.
+  The focused CTest rerun failed the same assertions. Three direct reruns of the same executable produced 561/563, 563/563, and 560/563 passing checks.
+  Full serial rerun: 106 passed, 1 failed out of 107 in 477.94 seconds. The only failed CTest was the same formatter settings test.
+  ctest --rerun-failed --repeat until-pass:5 passed the formatter test on attempt 3 with the same build. All 107 cases passed across the run and retry.
+  vedit-editor-tab-drag-tests passed, including edge-drop survivor order and dirty editor state.
+  vedit-rm2-project-switch-e2e passed, exercising the launcher and in-place project adoption separately.
+  vedit-realtime-context-e2e passed, including empty inferred-scope invalidation.
+  Both real SVN suites and all five dev signal-trace suites passed.
+
+Native AppRun under Xvfb/xcb
+  Slang returned no errors after top.sv was refocused and edited with the unsaved renaming edit still open in child.sv.
+  Empty top.sv sent a real empty didChange and Slang published no diagnostics. Outline displayed "the editor buffer is empty" with zero errors and warnings.
+  The trace assertions end the parent-refocus check at its action checkpoint and check the empty stage after the actual notification. This keeps a later server's startup publications from counting as the response to the previous edit.
+  An actual absent_module instance produced a diagnostic. Correcting the edit cleared it.
+  Refresh after adding LIST_FEATURE resolved second. Removing LIST_FEATURE reported unknown module 'second'. Removing DEVICE_ENABLE reported unknown module 'child'.
+  Ordinary dirty edits reused the registered server. Changed Refresh issued a new Slang registration.
+  Verible launched with filelist=1, generated define and top=1, dirty top edit=1.
+  Blank window, Open Folder, Switch Project, cancellation, separate archives and native final-tab transfer all passed. The original window retained its dirty file.
+
+AppDir delivery checks
+  verify-not-shipped (delivery mode): 9 passed, 0 failed.
+  Runtime selfcheck: App Shell 325/325, Edit Core 99/99, AppRun environment 14/14, packaged loader and libc present.
+  F2 highlighting isolation: 25 passed, 0 failed.
+  AppRun --selfcheck-ffi: 20/20 on the host and 20/20 offline in CentOS 7 glibc 2.17 with the source repository mounted.
+  Slang server 0.3.1+2ad996f-vedit.9ca1b597c400, Slang CLI 12.1.0+0, Verible v0.0-4298-g085eef05.
+
+Artifact SHA-256
+  afb4c458cef537699c26e7d2f0aab23200a4adc117969212a1ff45cb2305f769  libvd_ffi.a
+  2d047c821764f97baa872482817ea5f902be1aa3ad73ae4d34852c0b5813b3d4  vedit-app and AppDir/bin/vd-app
+  731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  AppDir/usr/lib/lsp/slang-server
+  12a6f91e9804931b6cd585c6054cbea59a78c320d2dca24948b7c3024220edba  exact embedded docs/USER_GUIDE.md
