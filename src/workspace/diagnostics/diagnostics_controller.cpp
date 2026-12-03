@@ -1180,7 +1180,7 @@ void DiagnosticsController::collectLspDiagnostics()
         for (DiagnosticEntry &entry : polled.diagnostics) {
             entry.file = ticket.file;
             if (entry.source.isEmpty()) {
-                entry.source = QStringLiteral("verible");
+                entry.source = lsp_->backendName();
             }
         }
         diagnostics_.append(polled.diagnostics);

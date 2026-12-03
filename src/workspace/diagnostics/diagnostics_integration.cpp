@@ -1043,13 +1043,6 @@ private:
         }
         disabledPath_.clear(); // small again: a future skip is a new state
         const QString text = bufferText(widget);
-        if (text.isEmpty()) {
-            discardBufferClosure(path);
-            controller_->setDocumentAnalysisAvailability(
-                path, false,
-                QCoreApplication::translate("VEdit", "the editor buffer is empty"));
-            return;
-        }
         refreshProjectScope();
         workerRunning_ = true;
         workerPath_ = path;

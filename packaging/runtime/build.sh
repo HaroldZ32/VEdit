@@ -108,6 +108,9 @@ step "preflight"
 grep -q 'FAIL' "$EVID/00-preflight.log" && fail=1
 [ "$fail" -eq 0 ] || { echo "preflight failed"; exit 1; }
 
+step "build pinned slang-server payload"
+VEDIT_QT6_BUILD_IMAGE_REF="$IMAGE" bash build/slang-server/build.sh 2>&1 | tee "$EVID/05-slang-server-build.log" || exit 1
+
 step "1/7 assemble AppDir (F2: self-built library + whitelist)"
 docker run --rm -e HOME=/tmp -v "$ROOT:/vedit-build" -w /vedit-build "$IMAGE" \
   bash packaging/runtime/assemble-appdir.sh --require-toolchain > "$EVID/10-assemble.log" 2>&1
@@ -122,9 +125,12 @@ step "1b/7 delivery invariants (T31: vd-app, Qt plugins, static FFI, toolchain)"
            usr/lib/vedit/file-compare/diff usr/lib/vedit/file-compare/diff.bin \
            usr/share/doc/vedit/diffutils/GPL-3.0.txt \
            "usr/share/doc/vedit/diffutils/$DIFFUTILS_SOURCE_RPM" \
+           bin/slang-server usr/lib/lsp/slang-server usr/share/vedit/slang-server-toolchain.txt \
            usr/share/org.kde.syntax-highlighting/syntax/vedit-verilog.xml; do
     if [ -e "$OUT/AppDir/$f" ]; then echo "OK   $f"; else echo "MISS $f"; fail=1; fi
   done
+  echo "== bundled slang LSP =="
+  "$OUT/AppDir/bin/slang-server" --version || { echo "MISS slang-server version"; fail=1; }
   echo "== FFI linkage (static into vd-app) =="
   readelf -d "$OUT/AppDir/bin/vd-app" | grep -E 'NEEDED' | sed 's/^/  /'
   echo "  libvd_ffi.so NEEDED entries: $(readelf -d "$OUT/AppDir/bin/vd-app" | grep -c 'libvd_ffi' || true)"

@@ -1,0 +1,119 @@
+--- a/include/ServerDriver.h
++++ b/include/ServerDriver.h
+@@ -240,6 +240,11 @@
+ 
+     /// Every source file covered by the build, including secondary single-unit buffers.
+     flat_hash_set<URI> m_buildSourceUris;
++    // Shallow analysis resolves registered inputs using their parsed declaration names.
++    flat_hash_map<std::string, std::vector<URI>> m_buildSymbols;
++    flat_hash_map<URI, std::vector<std::string>> m_buildNamesByDocument;
++
++    void refreshBuildSymbols(const URI& uri, const slang::syntax::SyntaxTree* tree);
+ 
+     /// Explicit include selections by canonical header path, preserved across driver reloads.
+     std::unordered_map<std::filesystem::path, IncludeContextSelection> m_includeSelections;
+--- a/src/ServerDriver.cpp
++++ b/src/ServerDriver.cpp
+@@ -191,12 +191,39 @@
+         }
+ 
+         auto uri = URI::fromFile(sm.getFullPath(tree->getSourceBufferIds()[0]));
++        if (!buildfiles.empty())
++            refreshBuildSymbols(uri, tree.get());
+         auto doc = SlangDoc::fromTree(*this, std::move(tree));
+         docs[uri] = doc;
+     }
+     return ok;
+ }
+ 
++void ServerDriver::refreshBuildSymbols(const URI& uri, const syntax::SyntaxTree* tree) {
++    if (auto previous = m_buildNamesByDocument.find(uri); previous != m_buildNamesByDocument.end()) {
++        for (const auto& name : previous->second) {
++            auto declarations = m_buildSymbols.find(name);
++            if (declarations == m_buildSymbols.end())
++                continue;
++            std::erase(declarations->second, uri);
++            if (declarations->second.empty())
++                m_buildSymbols.erase(declarations);
++        }
++        m_buildNamesByDocument.erase(previous);
++    }
++    if (!tree)
++        return;
++
++    auto& names = m_buildNamesByDocument[uri];
++    tree->getMetadata().visitDeclaredSymbols([&](std::string_view name) {
++        auto& declarations = m_buildSymbols[std::string(name)];
++        if (declarations.empty() || declarations.back() != uri) {
++            declarations.push_back(uri);
++            names.emplace_back(name);
++        }
++    });
++}
++
+ void ServerDriver::analyzeDocument(SlangDoc& doc, const lsp::RequestContext& ctx) {
+     ctx.throwIfCancelled("before diagnostics");
+ 
+@@ -204,7 +231,9 @@
+     diagClient->clear(doc.getURI());
+ 
+     // Pragma mappings are populated from the preprocessor/lexer
+-    doc.getSyntaxTree();
++    const auto tree = doc.getSyntaxTree();
++    if (m_buildSourceUris.contains(doc.getURI()))
++        refreshBuildSymbols(doc.getURI(), tree.get());
+ 
+     // Update pragma mappings for the changed buffer
+     diagEngine.setMappingsFromPragmas(doc.getBuffer());
+@@ -474,6 +503,7 @@
+             }
+             case lsp::FileChangeType::Deleted:
+                 closeDocument(change.uri);
++                refreshBuildSymbols(change.uri, nullptr);
+                 break;
+         }
+     }
+@@ -701,17 +731,12 @@
+             if (name.empty() || knownNames.contains(name))
+                 return;
+ 
+-            const auto& source = sm.getFullPath(sm.getFullyExpandedLoc(token.location()).buffer());
+-            auto symbolLoc = m_indexer.getNearestSymbolLoc(name, source);
+-            if (!symbolLoc)
+-                return;
+-            knownNames.emplace(name);
+-            // An included file may declare this name only under different preprocessor flags.
+-            // Reloading it would discard that context and can re-enter this compilation's analysis.
+-            if (processedFiles.contains(std::filesystem::weakly_canonical(*symbolLoc->uri)))
+-                return;
+-            auto newdoc = getDocument(URI::fromFile(*symbolLoc->uri));
+-            if (newdoc) {
++            const auto addDependency = [&](const URI& uri) {
++                if (processedFiles.contains(std::filesystem::weakly_canonical(uri.getPath())))
++                    return;
++                auto newdoc = getDocument(uri);
++                if (!newdoc)
++                    return;
+                 auto dependencyTree = newdoc->getSyntaxTree();
+                 if (!processedTrees.insert(dependencyTree.get()).second)
+                     return;
+@@ -728,9 +753,17 @@
+                                    entry.first->kind == syntax::SyntaxKind::InterfaceDeclaration;
+                         }))
+                     treesToProcess.push(dependencyTree);
++            };
++            if (auto declarations = m_buildSymbols.find(std::string(name));
++                declarations != m_buildSymbols.end()) {
++                for (const auto& uri : declarations->second)
++                    addDependency(uri);
+             }
+-            else {
+-                ERROR("No doc found for {}", symbolLoc->uri->string());
++            else if (!m_buildSourceUris.contains(URI::fromFile(
++                         sm.getFullPath(sm.getFullyExpandedLoc(token.location()).buffer())))) {
++                const auto& source = sm.getFullPath(sm.getFullyExpandedLoc(token.location()).buffer());
++                if (auto symbolLoc = m_indexer.getNearestSymbolLoc(name, source))
++                    addDependency(URI::fromFile(*symbolLoc->uri));
+             }
+         };
+ 
