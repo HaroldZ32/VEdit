@@ -15,6 +15,7 @@
 #include <KTextEditor/View>
 #include <QAction>
 #include <QApplication>
+#include <QByteArrayList>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDir>
@@ -101,6 +102,12 @@ QTreeWidgetItem *hop(QTreeWidget *tree, const char *from, const char *to, const 
         }
     }
     return nullptr;
+}
+
+QString traceNotice(QTreeWidget *results)
+{
+    auto *label = results->window()->findChild<QLabel *>(QStringLiteral("signal-trace-notice"));
+    return label != nullptr ? label->text() : QString();
 }
 
 bool doubleClickSource(QTreeWidget *tree, const QString &location)
@@ -222,6 +229,279 @@ void verifyDirectLifetime(ApplicationShell &shell, vedit::workspace::project::Pr
     auto *buttons = replacement->findChild<QDialogButtonBox *>();
     buttons->button(QDialogButtonBox::Close)->click();
     check("Close dismisses and destroys the chooser", until([&] { return !replacement; }) && !tree(shell));
+}
+
+bool prepareWidthFixture(const QDir &root)
+{
+    const QByteArray peer = "module width_peer(input wire a);\n"
+                            "  wire forwarded;\n  assign forwarded = a;\nendmodule\n";
+    QFile peerFile(root.filePath(QStringLiteral("width_peer.sv")));
+    if (!peerFile.open(QIODevice::WriteOnly) || peerFile.write(peer) != peer.size()) {
+        return false;
+    }
+    QFile design(root.filePath(QStringLiteral("width.sv")));
+    if (!design.open(QIODevice::WriteOnly)) {
+        return false;
+    }
+    for (const int width : {10, 11, 256, 257}) {
+        QByteArray module = "module width_" + QByteArray::number(width)
+            + "(input wire src, input wire seed, output wire dst);\n";
+        QByteArrayList drivers;
+        for (int i = 0; i < width; ++i) {
+            const auto index = QByteArray::number(i).rightJustified(3, '0');
+            module += "  width_peer u" + index + "(.a(src));\n";
+            const auto driver = "d" + index;
+            module += "  wire " + driver + ";\n  assign " + driver + " = seed;\n";
+            drivers.append(driver);
+        }
+        module += "  assign dst = |{" + drivers.join(", ") + "};\nendmodule\n";
+        if (design.write(module) != module.size()) {
+            return false;
+        }
+    }
+    QByteArray split = "module width_12(input wire src);\n"
+                       "  wire left, right;\n  assign left = src;\n  assign right = src;\n";
+    for (int i = 0; i < 11; ++i) {
+        split += "  width_peer u" + QByteArray::number(i) + "(.a(" + (i < 6 ? "left" : "right") + "));\n";
+    }
+    split += "endmodule\n";
+    if (design.write(split) != split.size()) {
+        return false;
+    }
+    QFile peers(root.filePath(QStringLiteral("jump_peers.sv")));
+    const QByteArray jumpFixture = R"(module jump_direct(input wire a, input wire b, output wire out);
+  assign out = a & b;
+endmodule
+module jump_terminal(output wire q);
+  assign q = '0;
+endmodule
+module jump_top(output wire a, output wire b);
+  jump_terminal u09(.q(a));
+  jump_terminal u17(.q(b));
+endmodule
+)";
+    if (!peers.open(QIODevice::WriteOnly) || peers.write(jumpFixture) != jumpFixture.size()) {
+        return false;
+    }
+    QFile filelist(root.filePath(QStringLiteral("sources.f")));
+    const QByteArray entries = "width.sv\nwidth_peer.sv\njump_peers.sv\n";
+    return filelist.open(QIODevice::Append) && filelist.write(entries) == entries.size();
+}
+
+bool placeOnWidthPort(ApplicationShell &shell, const QString &design, int width, const QString &port)
+{
+    if (!shell.openPaths({design})) {
+        return false;
+    }
+    auto *editor = view(shell);
+    const auto prefix = QStringLiteral("module width_%1(").arg(width);
+    for (int line = 0; line < editor->document()->lines(); ++line) {
+        const auto text = editor->document()->line(line);
+        if (text.startsWith(prefix)) {
+            const auto column = text.indexOf(port, prefix.size());
+            if (column >= 0) {
+                editor->setCursorPosition({line, static_cast<int>(column)});
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void verifyWidthBoundary(ApplicationShell &shell, const QDir &root, const QStringList &args)
+{
+    const auto design = root.filePath(QStringLiteral("width.sv"));
+    const auto peer = root.filePath(QStringLiteral("width_peer.sv"));
+    for (const int width : {10, 11, 256, 257}) {
+        if (!check("place cursor on fan-out source", placeOnWidthPort(shell, design, width, QStringLiteral("src")))) {
+            return;
+        }
+        pressShortcut(shell, Qt::Key_F9, Qt::ShiftModifier);
+        if (!check("load chain opens for fan-out", until([&] { return tree(shell); }))) {
+            return;
+        }
+        auto *results = tree(shell);
+        auto *group = results->topLevelItem(0);
+        const int displayed = std::min(width, 256);
+        if (!check("load chain shows the expected number of endpoints", group != nullptr
+                   && group->childCount() == displayed)) {
+            results->window()->close();
+            return;
+        }
+        const auto notice = traceNotice(results);
+        check("layer width determines whether the load chain expands", group->child(0)->childCount() == (width == 10 ? 1 : 0));
+        if (width == 10) {
+            check("width 10 expands without a stop notice", notice.isEmpty());
+        } else if (width <= 256) {
+            check("complete width stop explicitly shows the whole layer", notice.contains(QStringLiteral("Stopped at hop 1"))
+                  && notice.contains(QStringLiteral("All endpoints at this hop are shown")));
+        } else {
+            check("truncated width stop explicitly reports omitted endpoints", notice.contains(QStringLiteral("Stopped at hop 1"))
+                  && notice.contains(QStringLiteral("Showing 256 endpoints"))
+                  && notice.contains(QStringLiteral("More endpoints exist")));
+        }
+        if (width >= 256) {
+            const auto endpoints = [](const QTreeWidgetItem *parent) {
+                QStringList names;
+                for (int i = 0; i < parent->childCount(); ++i) {
+                    names.append(parent->child(i)->text(1));
+                }
+                return names;
+            };
+            const auto displayedEndpoints = endpoints(group);
+            auto uniqueEndpoints = displayedEndpoints;
+            check("each displayed load endpoint has a distinct instance", uniqueEndpoints.removeDuplicates() == 0);
+            check("every displayed load endpoint has a source position", [&] {
+                for (int i = 0; i < group->childCount(); ++i) {
+                    if (group->child(i)->text(3) != QStringLiteral("width_peer.sv:1:30")) {
+                        return false;
+                    }
+                }
+                return true;
+            }());
+            auto *last = group->child(displayed - 1);
+            const QString lastEndpoint = last->text(1);
+            const auto row = results->visualItemRect(last);
+            check("last displayed endpoint starts outside the viewport", row.isEmpty()
+                  || !results->viewport()->rect().intersects(row));
+            results->scrollToItem(last);
+            QCoreApplication::processEvents();
+            const auto endpointPoint = results->visualItemRect(last).center();
+            check("last displayed endpoint scrolls into view", results->verticalScrollBar()->value() > 0
+                  && results->itemAt(endpointPoint) == last);
+            capture(results, args.value(width == 256 ? 8 : 9));
+            QTest::mouseClick(results->viewport(), Qt::LeftButton, Qt::NoModifier, endpointPoint);
+            QTest::mouseDClick(results->viewport(), Qt::LeftButton, Qt::NoModifier, endpointPoint);
+            check("last displayed load endpoint jumps to the peer declaration in another file",
+                  view(shell)->document()->url().toLocalFile() == peer
+                  && view(shell)->cursorPosition() == KTextEditor::Cursor(0, 29));
+            pressShortcut(shell, Qt::Key_F9, Qt::ShiftModifier);
+            if (!check("restart from a shared declaration selects the exact instance", until([&] { return tree(shell); })
+                       && tree(shell)->topLevelItemCount() == 1
+                       && tree(shell)->topLevelItem(0)->text(0) == lastEndpoint
+                       && tree(shell)->topLevelItem(0)->childCount() == 1
+                       && tree(shell)->topLevelItem(0)->child(0)->text(1)
+                           == lastEndpoint.chopped(1) + QStringLiteral("forwarded"))) {
+                return;
+            }
+            tree(shell)->window()->close();
+            placeOnWidthPort(shell, design, width, QStringLiteral("src"));
+            pressShortcut(shell, Qt::Key_F9, Qt::ShiftModifier);
+            if (!check("replayed width result returns the same endpoint prefix", until([&] { return tree(shell); })
+                       && endpoints(tree(shell)->topLevelItem(0)) == displayedEndpoints)) {
+                return;
+            }
+        }
+        tree(shell)->window()->close();
+    }
+
+    if (!check("place cursor on split fan-out", placeOnWidthPort(shell, design, 12, QStringLiteral("src")))) {
+        return;
+    }
+    pressShortcut(shell, Qt::Key_F9, Qt::ShiftModifier);
+    if (!check("load chain opens for split fan-out", until([&] { return tree(shell); }))) {
+        return;
+    }
+    auto *left = hop(tree(shell), "width_12.src", "width_12.left");
+    auto *right = hop(tree(shell), "width_12.src", "width_12.right");
+    check("two parents show all 11 endpoints and stop at hop 2", left && right
+          && left->childCount() == 6 && right->childCount() == 5
+          && left->child(0)->childCount() == 0 && right->child(0)->childCount() == 0
+          && traceNotice(tree(shell)).contains(QStringLiteral("Stopped at hop 2"))
+          && traceNotice(tree(shell)).contains(QStringLiteral("All endpoints at this hop are shown")));
+    tree(shell)->window()->close();
+
+    if (!check("place cursor on fan-in destination", placeOnWidthPort(shell, design, 257, QStringLiteral("dst")))) {
+        return;
+    }
+    pressShortcut(shell, Qt::Key_F7, Qt::ShiftModifier);
+    if (!check("driver chain reports 256 displayed and more endpoints", until([&] { return tree(shell); })
+               && tree(shell)->topLevelItem(0)->childCount() == 256
+               && traceNotice(tree(shell)).contains(QStringLiteral("Stopped at hop 1"))
+               && traceNotice(tree(shell)).contains(QStringLiteral("More endpoints exist")))) {
+        return;
+    }
+    auto *lastDriver = tree(shell)->topLevelItem(0)->child(255);
+    const auto driverPath = lastDriver->text(0);
+    tree(shell)->scrollToItem(lastDriver);
+    tree(shell)->setCurrentItem(lastDriver);
+    QTest::keyClick(tree(shell), Qt::Key_Return);
+    const auto cursor = view(shell)->cursorPosition();
+    const auto driverToken = driverPath.section(QLatin1Char('.'), -1);
+    check("last displayed driver endpoint jumps to its declaration", view(shell)->document()->url().toLocalFile() == design
+          && view(shell)->document()->line(cursor.line()).mid(cursor.column()) == driverToken + QLatin1Char(';'));
+    pressShortcut(shell, Qt::Key_F7, Qt::ShiftModifier);
+    if (!check("driver chain restarts from the last displayed endpoint", until([&] { return tree(shell); })
+               && tree(shell)->topLevelItem(0)->text(0) == driverPath
+               && tree(shell)->topLevelItem(0)->childCount() == 1
+               && tree(shell)->topLevelItem(0)->child(0)->text(0) == QStringLiteral("width_257.seed"))) {
+        return;
+    }
+    tree(shell)->window()->close();
+    placeOnWidthPort(shell, design, 257, QStringLiteral("dst"));
+    pressShortcut(shell, Qt::Key_F7);
+    if (!check("direct driver trace reports truncation without a chain stop", until([&] { return tree(shell); })
+               && tree(shell)->topLevelItem(0)->childCount() == 256
+               && traceNotice(tree(shell)) == QStringLiteral("Showing 256 endpoints. More endpoints exist."))) {
+        return;
+    }
+    capture(tree(shell), args.value(10));
+    tree(shell)->window()->close();
+}
+
+void verifySameLocationAndTerminalJump(ApplicationShell &shell, const QDir &root)
+{
+    const auto design = root.filePath(QStringLiteral("jump_peers.sv"));
+    if (!check("open same-location trace fixture", shell.openPaths({design}))) {
+        return;
+    }
+    const auto out = view(shell)->document()->line(0).indexOf(QStringLiteral("out)"));
+    view(shell)->setCursorPosition({0, static_cast<int>(out)});
+    auto &jumps = vedit::workspace::jump::Registry::instance();
+    const auto before = jumps.deliveredCount();
+    pressShortcut(shell, Qt::Key_F7);
+    check("two driver peers at the same instance assignment auto-jump once", until([&] {
+        return jumps.deliveredCount() > before || tree(shell) != nullptr;
+    }) && jumps.deliveredCount() == before + 1 && !tree(shell)
+        && view(shell)->cursorPosition() == KTextEditor::Cursor(1, 9));
+    view(shell)->setCursorPosition({0, static_cast<int>(out)});
+    pressShortcut(shell, Qt::Key_F7, Qt::ShiftModifier);
+    if (!check("the driver chain preserves both same-location peers", until([&] { return tree(shell); })
+               && hop(tree(shell), "jump_direct.a", "jump_direct.out")
+               && hop(tree(shell), "jump_direct.b", "jump_direct.out"))) {
+        return;
+    }
+    tree(shell)->window()->close();
+
+    const auto q = view(shell)->document()->line(3).indexOf(QStringLiteral("q)"));
+    view(shell)->setCursorPosition({3, static_cast<int>(q)});
+    pressShortcut(shell, Qt::Key_F7);
+    if (!check("the same direct target position in two instances keeps the chooser", until([&] { return tree(shell); })
+               && tree(shell)->topLevelItemCount() == 2
+               && tree(shell)->topLevelItem(0)->child(0)->text(2) == QStringLiteral("jump_peers.sv:5:10")
+               && tree(shell)->topLevelItem(1)->child(0)->text(2) == QStringLiteral("jump_peers.sv:5:10"))) {
+        return;
+    }
+    tree(shell)->window()->close();
+    pressShortcut(shell, Qt::Key_F7, Qt::ShiftModifier);
+    if (!check("terminal driver chain opens for both instances", until([&] { return tree(shell); }))) {
+        return;
+    }
+    auto *terminal = hop(tree(shell), "No upstream signal identified", "jump_top.u17.q", "assign");
+    if (!check("selected instance has a navigable terminal row", terminal != nullptr)) {
+        return;
+    }
+    tree(shell)->setCurrentItem(terminal);
+    QTest::keyClick(tree(shell), Qt::Key_Return);
+    check("terminal activation goes to the shared assignment", view(shell)->cursorPosition() == KTextEditor::Cursor(4, 9));
+    pressShortcut(shell, Qt::Key_F7, Qt::ShiftModifier);
+    if (!check("restarting on terminal assignment locks to the selected u17 instance", until([&] { return tree(shell); })
+               && tree(shell)->topLevelItemCount() == 1
+               && tree(shell)->topLevelItem(0)->text(0) == QStringLiteral("jump_top.u17.q")
+               && hop(tree(shell), "No upstream signal identified", "jump_top.u17.q", "assign"))) {
+        return;
+    }
+    tree(shell)->window()->close();
 }
 
 QString prepareOversizeFixture(const QDir &root, const QString &slang, bool deep, int stubFiles)
@@ -458,9 +738,12 @@ int verifyOversize(std::unique_ptr<ApplicationShell> &owner, const QDir &root,
     };
     view(shell)->setCursorPosition({1, 7});
     loads->trigger();
-    if (!check("cached trace can show its result before invalidation", tree(shell))) {
+    if (!check("cached trace shows its result before invalidation", until([&] { return tree(shell); }))) {
         return 1;
     }
+    check("cached chain does not elaborate again", sizes.open(QIODevice::ReadOnly)
+          && sizes.readLine().trimmed().toLongLong() == bytes && sizes.atEnd());
+    sizes.close();
     const QPointer<QTreeWidget> shown = tree(shell);
     const QRect originalFrame = shown->window()->frameGeometry();
     const bool sourceEdited = changeSource();
@@ -539,6 +822,9 @@ int main(int argc, char **argv)
         stubFiles = 2100;
     }
     const bool oversize = deep || stubFiles != 0 || mode == QStringLiteral("--oversize");
+    if (!oversize && !check("prepare width-boundary fixture", prepareWidthFixture(root))) {
+        return 1;
+    }
     const auto traceSlang = oversize ? prepareOversizeFixture(root, args[2], deep, stubFiles) : args[2];
     if (traceSlang.isEmpty()) {
         std::printf("could not prepare oversize fixture\n");
@@ -764,13 +1050,23 @@ int main(int argc, char **argv)
     view(shell)->setCursorPosition({1, 7});
     loads->trigger();
     if (!check("capped load tree opens", until([&] { return tree(shell); }))) { return 1; }
-    bool warned = false;
-    for (auto *label : tree(shell)->window()->findChildren<QLabel *>()) {
-        warned |= label->text().contains(QStringLiteral("32 levels"));
+    auto *boundary = hop(tree(shell), "cap.n9", "cap.n10");
+    check("load chain shows hop 10 and stops before hop 11", boundary
+          && !hop(tree(shell), "cap.n10", "cap.n11")
+          && traceNotice(tree(shell)).contains(QStringLiteral("Stopped at hop 10")));
+    if (boundary != nullptr) {
+        const int column = view(shell)->document()->line(1).indexOf(QStringLiteral("n10"));
+        tree(shell)->setCurrentItem(boundary);
+        QTest::keyClick(tree(shell), Qt::Key_Return);
+        check("hop 10 jumps to the load peer", view(shell)->cursorPosition() == KTextEditor::Cursor(1, column));
+        pressShortcut(shell, Qt::Key_F9, Qt::ShiftModifier);
+        if (!check("load chain restarts from the hop 10 peer", until([&] { return tree(shell); })
+                   && hop(tree(shell), "cap.n10", "cap.n11")
+                   && hop(tree(shell), "cap.n19", "cap.n20")
+                   && !hop(tree(shell), "cap.n20", "cap.n21"))) {
+            return 1;
+        }
     }
-    check("depth cap is visible and omits deep endpoints", warned
-          && hop(tree(shell), "cap.n31", "cap.n32")
-          && !hop(tree(shell), "cap.n39", "cap.n40"));
     const QPointer<QTreeWidget> cappedResults = tree(shell);
     const QRect cappedFrame = cappedResults->window()->frameGeometry();
     const auto filelist = root.filePath(QStringLiteral("sources.f"));
@@ -791,6 +1087,41 @@ int main(int argc, char **argv)
     if (cappedResults) {
         cappedResults->window()->close();
     }
+
+    const QString capSignals = view(shell)->document()->line(1);
+    view(shell)->setCursorPosition({1, static_cast<int>(capSignals.indexOf(QStringLiteral("n40")))});
+    pressShortcut(shell, Qt::Key_F7, Qt::ShiftModifier);
+    if (!check("depth-limited driver chain opens", until([&] { return tree(shell); }))) {
+        return 1;
+    }
+    auto *driverBoundary = hop(tree(shell), "cap.n30", "cap.n31");
+    check("driver chain shows hop 10 and stops before hop 11", driverBoundary
+          && !hop(tree(shell), "cap.n29", "cap.n30")
+          && traceNotice(tree(shell)).contains(QStringLiteral("Stopped at hop 10")));
+    if (driverBoundary != nullptr) {
+        tree(shell)->setCurrentItem(driverBoundary);
+        QTest::keyClick(tree(shell), Qt::Key_Return);
+        check("hop 10 jumps to the driver peer", view(shell)->cursorPosition()
+              == KTextEditor::Cursor(1, capSignals.indexOf(QStringLiteral("n30"))));
+        pressShortcut(shell, Qt::Key_F7, Qt::ShiftModifier);
+        check("driver chain restarts from the hop 10 peer", until([&] { return tree(shell); })
+              && hop(tree(shell), "cap.n29", "cap.n30")
+              && hop(tree(shell), "cap.n20", "cap.n21")
+              && !hop(tree(shell), "cap.n19", "cap.n20"));
+    }
+    if (auto *remaining = tree(shell)) {
+        remaining->window()->close();
+    }
+    verifyWidthBoundary(shell, root, args);
+    if (auto *remaining = tree(shell)) {
+        remaining->window()->close();
+    }
+    verifySameLocationAndTerminalJump(shell, root);
+    if (auto *remaining = tree(shell)) {
+        remaining->window()->close();
+    }
+    check("return to the cap fixture for rebinding", shell.openPaths({capped}));
+    view(shell)->setCursorPosition({1, 7});
 
     const QString id = QStringLiteral("signal.trace.load.chain");
     const QKeySequence custom(Qt::CTRL | Qt::SHIFT | Qt::Key_F9);

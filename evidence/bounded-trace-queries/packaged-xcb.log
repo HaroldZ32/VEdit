@@ -1,0 +1,15 @@
+scenario=graph-active flow=direct exit=0
+scenario=graph-remote flow=direct exit=0
+scenario=ast-live flow=direct exit=0
+scenario=chain-large flow=direct exit=0
+scenario=chain-large flow=continuation exit=0
+scenario=compound-location flow=compound exit=0
+scenario=terminal-instance flow=terminal exit=0
+scenario=alias-scoped flow=chooser exit=0
+scenario=direct-256 flow=chooser exit=0
+scenario=direct-257 flow=chooser exit=0
+scenario=direct-530 flow=chooser exit=0
+scenario=width-11 flow=chains exit=0
+scenario=width-256 flow=chains exit=0
+scenario=width-257 flow=chains exit=0
+scenario=width-530 flow=chains exit=0

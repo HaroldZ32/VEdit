@@ -1,201 +1,130 @@
-use super::*;
-use crate::tool_paths::check_cancelled;
-use std::convert::Infallible;
+use super::HierarchyReport;
+use crate::{hierarchy::Endpoint, tool_paths::check_cancelled, LintFailure};
+use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
+use std::time::Duration;
 
-const NODE_LIMIT: usize = 512;
-const DEPTH_LIMIT: usize = 32;
+mod columns;
+mod facts;
+pub(in crate::hierarchy) mod spool;
+#[cfg(test)]
+mod tests;
+mod walk;
 
-type Sites = HashMap<PathBuf, HashMap<(u32, u32), Vec<usize>>>;
+pub(in crate::hierarchy) use facts::TraceBuilder;
+use spool::Spool;
 
-/// Read-only index of one filelist elaboration. Cached by the hierarchy job.
+type Site = (PathBuf, u32, u32);
+
+/// Read-only disk index of one elaboration, owned by the trace job.
 pub struct TraceIndex {
-    nets: Vec<SignalInfo>,
-    sites: Sites,
-    paths: HashMap<String, usize>,
+    store: Result<Spool, LintFailure>,
     elapsed_ms: u64,
     peak_rss_kb: u64,
     warning: Option<String>,
 }
 
 impl TraceIndex {
-    /// Build the cursor and instance indices on the elaboration worker.
+    /// Index an existing hierarchy report for compatibility callers.
     #[must_use]
     pub fn from_report(report: HierarchyReport) -> Self {
-        let mut columns = Columns::new();
-        match Self::build(
-            report,
-            || Ok::<_, Infallible>(()),
-            |file, line, byte| Ok(columns.char_column(file, line, byte)),
-        ) {
-            Ok(index) => index,
-            Err(never) => match never {},
-        }
+        let elapsed_ms = facts::elapsed_ms(report.elapsed);
+        let peak_rss_kb = report.peak_rss_kb;
+        let warning = report.warning.clone();
+        Self::from_report_cancellable(report, &AtomicBool::new(false)).unwrap_or_else(|failure| {
+            Self {
+                store: Err(failure),
+                elapsed_ms,
+                peak_rss_kb,
+                warning,
+            }
+        })
     }
 
-    /// Build a trace index, checking for an invalidated snapshot between nets,
-    /// positions and source-file reads.
+    /// Index a hierarchy report, checking cancellation between facts and disk writes.
     ///
     /// # Errors
-    /// Returns `LintFailure::Cancelled` if the caller releases the job.
+    /// Returns a failure for cancellation, construction errors, or an unsuccessful report.
     pub fn from_report_cancellable(
         report: HierarchyReport,
         cancel: &AtomicBool,
     ) -> Result<Self, LintFailure> {
-        let mut columns = Columns::new();
-        Self::build(
-            report,
-            || check_cancelled(cancel),
-            |file, line, byte| columns.char_column_cancellable(file, line, byte, cancel),
-        )
-    }
-
-    fn build<E>(
-        mut report: HierarchyReport,
-        check: impl Fn() -> Result<(), E>,
-        mut column: impl FnMut(&Path, u32, u32) -> Result<u32, E>,
-    ) -> Result<Self, E> {
-        let mut sites: Sites = HashMap::new();
-        let mut paths = HashMap::new();
-        for (id, net) in report.signals.iter_mut().enumerate() {
-            check()?;
-            paths.insert(net.path.clone(), id);
-            for (file, line, byte) in net.declaration.iter().chain(&net.occurrences) {
-                let column = column(file, *line, *byte)?;
-                let entry = sites
-                    .entry(file.clone())
-                    .or_default()
-                    .entry((*line, column))
-                    .or_default();
-                if entry.last() != Some(&id) {
-                    entry.push(id);
+        check_cancelled(cancel)?;
+        if let Some(failure) = report.failure {
+            return Err(failure);
+        }
+        let mut builder = TraceBuilder::new(cancel)?;
+        for net in report.signals {
+            builder.declare(&net)?;
+            for site in &net.occurrences {
+                builder.occurrence(&net.path, site)?;
+            }
+            for (driver, edges) in [(true, net.drivers), (false, net.loads)] {
+                for edge in edges {
+                    builder.edge(&net.path, driver, &edge)?;
                 }
             }
-            net.occurrences.clear();
-            if let Some((file, line, byte)) = &mut net.declaration {
-                *byte = column(file, *line, *byte)?;
-            }
-            for edge in net.drivers.iter_mut().chain(&mut net.loads) {
-                edge.column = column(&edge.file, edge.line, edge.column)?;
-            }
         }
-        check()?;
-        Ok(Self {
-            nets: report.signals,
-            sites,
-            paths,
-            elapsed_ms: report.elapsed.as_millis().try_into().unwrap_or(u64::MAX),
-            peak_rss_kb: report.peak_rss_kb,
-            warning: report.warning,
-        })
+        builder.finish(report.elapsed, report.peak_rss_kb, report.warning)
     }
 
-    /// Build a bounded directional tree for a UTF-16 token start.
+    pub(in crate::hierarchy) fn set_run_info(
+        &mut self,
+        elapsed: Duration,
+        peak_rss_kb: u64,
+        warning: Option<String>,
+    ) {
+        self.elapsed_ms = facts::elapsed_ms(elapsed);
+        self.peak_rss_kb = peak_rss_kb;
+        self.warning = warning;
+    }
+
+    /// Query the directional trace at a UTF-16 token start for compatibility callers.
     #[must_use]
     pub fn query(&self, file: &Path, line: u32, column: u32, drivers: bool, full: bool) -> Value {
-        let mut walk = Walk {
-            index: self,
-            drivers,
-            full,
-            remaining: NODE_LIMIT,
-            truncated: false,
-            ancestors: HashSet::new(),
-        };
-        let mut roots = Vec::new();
-        let matches = self
-            .sites
-            .get(file)
-            .and_then(|sites| sites.get(&(line, column)));
-        for &id in matches.into_iter().flatten() {
-            if !walk.take() {
-                break;
-            }
-            let net = &self.nets[id];
-            let site = net
-                .declaration
-                .as_ref()
-                .map(|(file, line, column)| json!({"file":file,"line":line,"column":column}));
-            let children = walk.children(id, 0);
-            roots.push(json!({"path":net.path, "location":site, "children":children}));
-        }
-        json!({"roots": roots, "matched": matches.map_or(0, Vec::len), "truncated": walk.truncated,
-               "elapsedMs": self.elapsed_ms, "peakRssKb": self.peak_rss_kb, "warning": self.warning})
-    }
-}
-
-struct Walk<'a> {
-    index: &'a TraceIndex,
-    drivers: bool,
-    full: bool,
-    remaining: usize,
-    truncated: bool,
-    ancestors: HashSet<usize>,
-}
-
-impl Walk<'_> {
-    fn take(&mut self) -> bool {
-        if self.remaining == 0 {
-            self.truncated = true;
-            return false;
-        }
-        self.remaining -= 1;
-        true
+        self.query_cancellable(file, line, column, drivers, full, &AtomicBool::new(false))
+            .unwrap_or_else(|failure| json!({"error": failure.user_message()}))
     }
 
-    fn children(&mut self, id: usize, depth: usize) -> Vec<Value> {
-        let net = &self.index.nets[id];
-        let edges = if self.drivers {
-            &net.drivers
-        } else {
-            &net.loads
-        };
-        if depth == DEPTH_LIMIT {
-            self.truncated |= !edges.is_empty();
-            return Vec::new();
-        }
-        self.ancestors.insert(id);
-        let mut rows = Vec::new();
-        let mut emitted = HashSet::new();
-        for edge in edges {
-            let port = matches!(
-                edge.kind,
-                EndpointKind::InstanceInputPort | EndpointKind::InstanceOutputPort
-            );
-            let path = if self.full || port {
-                &edge.path
-            } else {
-                &net.path
-            };
-            if !emitted.insert((path, &edge.file, edge.line, edge.column, &edge.detail)) {
-                continue;
-            }
-            if !self.take() {
-                break;
-            }
-            let peer = edge
-                .source
-                .as_ref()
-                .and_then(|path| self.index.paths.get(path));
-            let cycle = peer.is_some_and(|next| self.ancestors.contains(next));
-            let children = match peer {
-                Some(&next) if self.full && !cycle => self.children(next, depth + 1),
-                _ => Vec::new(),
-            };
-            // `source` is the peer in the traversal direction. Keep the result's
-            // endpoints in signal-flow order even when walking upstream.
-            let peer_path = edge.source.as_deref();
-            let net_path = Some(net.path.as_str());
-            let (from, to) = if self.drivers {
-                (peer_path, net_path)
-            } else {
-                (net_path, peer_path)
-            };
-            rows.push(json!({
-                "path": path, "from": from, "to": to, "detail": edge.detail,
-                "cycle": cycle, "children": children,
-                "location": {"file": edge.file, "line": edge.line, "column": edge.column}
-            }));
-        }
-        self.ancestors.remove(&id);
-        rows
+    /// Query the directional trace at a UTF-16 token start.
+    ///
+    /// # Errors
+    /// Returns a failure if cancelled or if the index cannot be read.
+    pub fn query_cancellable(
+        &self,
+        file: &Path,
+        line: u32,
+        column: u32,
+        drivers: bool,
+        full: bool,
+        cancel: &AtomicBool,
+    ) -> Result<Value, LintFailure> {
+        self.query_at_signal(file, line, column, drivers, full, None, cancel)
+    }
+
+    /// Query a UTF-16 token start, narrowing to a selected signal when it matches the position.
+    ///
+    /// # Errors
+    /// Returns a failure if cancelled or if the index cannot be read.
+    #[allow(clippy::too_many_arguments)]
+    pub fn query_at_signal(
+        &self,
+        file: &Path,
+        line: u32,
+        column: u32,
+        drivers: bool,
+        full: bool,
+        signal_path: Option<&str>,
+        cancel: &AtomicBool,
+    ) -> Result<Value, LintFailure> {
+        check_cancelled(cancel)?;
+        let store = self.store.as_ref().map_err(Clone::clone)?;
+        let anchor = facts::anchor_key(file, line, column);
+        let mut answer = walk::Walk::new(store, drivers, cancel).run(&anchor, signal_path, full)?;
+        answer["elapsedMs"] = json!(self.elapsed_ms);
+        answer["peakRssKb"] = json!(self.peak_rss_kb);
+        answer["warning"] = json!(self.warning);
+        Ok(answer)
     }
 }

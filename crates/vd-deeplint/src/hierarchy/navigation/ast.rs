@@ -16,12 +16,15 @@ use super::sites::{is_declaration, reference_id, symbol_address, DeclarationKind
 use crate::LintFailure;
 
 mod declarations;
+pub(super) mod stream;
 use declarations::Scan;
+use stream::{Group, Part, Writer};
 
 // Charge the retained structural projection and its compact reference table.
 // Raw bytes such as whitespace, definitions, types and literals do not count.
 const PROJECTION_BUDGET: usize = 256 * 1024 * 1024;
 const PROJECTION_LIMIT: &str = "signal tracing exceeded its retained AST budget";
+const RECORD_LIMIT: &str = "one signal trace AST record exceeded its projection budget";
 // Slang's default 128-instance limit costs about 400 JSON levels. Leave room
 // for deeper expressions while bounding the recursive projection and graph walk.
 const MAX_TRACE_NESTING: u64 = 1024;
@@ -57,8 +60,13 @@ pub(super) fn read_deep_ast(
     cancel: &AtomicBool,
 ) -> Result<Projected, LintFailure> {
     let mut file = open(path)?;
+    check_nesting(&mut file, path, cancel)?;
+    project(file, root, cancel, true)
+}
+
+fn check_nesting(file: &mut File, path: &Path, cancel: &AtomicBool) -> Result<(), LintFailure> {
     let reader = Cancellable {
-        input: &mut file,
+        input: &mut *file,
         cancel,
     };
     let nesting = crate::ast_prune::measure_nesting(reader, MAX_TRACE_NESTING);
@@ -75,8 +83,7 @@ pub(super) fn read_deep_ast(
             ),
         });
     }
-    file.rewind().map_err(read_error)?;
-    project(file, root, cancel, true)
+    file.rewind().map_err(read_error)
 }
 
 fn open(path: &Path) -> Result<File, LintFailure> {
@@ -118,6 +125,9 @@ fn project(
             remaining: &remaining,
             sites: &sites,
             addresses: &addresses,
+            stream: None,
+            sequence: None,
+            procedure: None,
         },
     )?;
     Ok(Projected {
@@ -154,9 +164,12 @@ fn decode<T>(
     }
     parsed.map_err(|error| {
         let message = error.to_string();
-        if message.starts_with(PROJECTION_LIMIT) {
+        if let Some(limit) = [PROJECTION_LIMIT, RECORD_LIMIT]
+            .into_iter()
+            .find(|limit| message.starts_with(limit))
+        {
             LintFailure::InvalidAstJson {
-                message: PROJECTION_LIMIT.to_string(),
+                message: limit.to_owned(),
             }
         } else if error.is_io() {
             LintFailure::Io { message }
@@ -198,6 +211,9 @@ struct Project<'a> {
     remaining: &'a Cell<usize>,
     sites: &'a RefCell<Sites>,
     addresses: &'a HashSet<u64>,
+    stream: Option<&'a Writer<'a>>,
+    sequence: Option<(Group, bool)>,
+    procedure: Option<Group>,
 }
 
 fn charge<E: serde::de::Error>(remaining: &Cell<usize>, bytes: usize) -> Result<(), E> {
@@ -212,7 +228,16 @@ fn charge<E: serde::de::Error>(remaining: &Cell<usize>, bytes: usize) -> Result<
 
 impl Project<'_> {
     fn charge<E: serde::de::Error>(&self, bytes: usize) -> Result<(), E> {
-        charge(self.remaining, bytes)
+        if self.stream.is_none() {
+            return charge(self.remaining, bytes);
+        }
+        let available = self
+            .remaining
+            .get()
+            .checked_sub(bytes)
+            .ok_or_else(|| E::custom(RECORD_LIMIT))?;
+        self.remaining.set(available);
+        Ok(())
     }
 
     fn as_shape(self, shape: Shape) -> Self {
@@ -316,6 +341,34 @@ impl<'de> Visitor<'de> for Project<'_> {
     }
 
     fn visit_seq<A: SeqAccess<'de>>(self, mut sequence: A) -> Result<Self::Value, A::Error> {
+        if let (Some(writer), Some((group, declares_signals))) = (self.stream, self.sequence) {
+            let remaining = Cell::new(PROJECTION_BUDGET);
+            let item_seed = Project {
+                sequence: None,
+                remaining: &remaining,
+                ..self
+            };
+            while let Some(item) = sequence.next_element_seed(item_seed)? {
+                if let Some(item) = item {
+                    writer.member(group, declares_signals, &item)?;
+                }
+                remaining.set(PROJECTION_BUDGET);
+            }
+            return Ok(Some(group.value()));
+        }
+        if self.procedure.is_some() {
+            // Assignments and standalone reads are streamed as each child closes.
+            // Reset the budget for the next child and avoid retaining the list.
+            let remaining = Cell::new(PROJECTION_BUDGET);
+            let seed = Project {
+                remaining: &remaining,
+                ..self
+            };
+            while sequence.next_element_seed(seed)?.is_some() {
+                remaining.set(PROJECTION_BUDGET);
+            }
+            return Ok(None);
+        }
         let mut items = Vec::new();
         while let Some(item) = sequence.next_element_seed(self)? {
             if let Some(item) = item {
@@ -333,6 +386,12 @@ impl<'de> Visitor<'de> for Project<'_> {
                 .get("kind")
                 .and_then(Value::as_str)
                 .unwrap_or_default();
+            let mut child = self;
+            if self.procedure.is_some() && matches!(kind, "Assignment" | "Subroutine") {
+                // Keep a single assignment intact for the existing read/write
+                // matcher. A subroutine is opaque to standalone reads.
+                child.procedure = None;
+            }
             let value = match key.as_str() {
                 "design" if self.shape == Shape::Document => {
                     input.next_value_seed(self.as_shape(Shape::Member))?
@@ -362,12 +421,27 @@ impl<'de> Visitor<'de> for Project<'_> {
                 {
                     input.next_value::<Option<u64>>()?.map(Value::from)
                 }
-                "body" => input.next_value_seed(self.as_shape(Shape::Body))?,
-                "members" if !matches!(self.shape, Shape::Expression | Shape::Connection) => {
-                    input.next_value_seed(self.as_shape(Shape::Member))?
+                "body" if kind == "ProceduralBlock" && self.stream.is_some() => {
+                    let writer = self.stream.ok_or_else(|| {
+                        <A::Error as serde::de::Error>::custom("missing trace stream")
+                    })?;
+                    let group = writer.group()?;
+                    input.next_value_seed(Self {
+                        procedure: Some(group),
+                        ..child.as_shape(Shape::Body)
+                    })?;
+                    Some(group.value())
                 }
-                "connections" => input.next_value_seed(self.as_shape(Shape::Connection))?,
-                "assignment" => input.next_value_seed(self.as_shape(Shape::Expression))?,
+                "body" => input.next_value_seed(child.as_shape(Shape::Body))?,
+                "members" if !matches!(self.shape, Shape::Expression | Shape::Connection) => {
+                    let mut members = child.as_shape(Shape::Member);
+                    if let Some(writer) = self.stream {
+                        members.sequence = Some((writer.group()?, kind == "InstanceBody"));
+                    }
+                    input.next_value_seed(members)?
+                }
+                "connections" => input.next_value_seed(child.as_shape(Shape::Connection))?,
+                "assignment" => input.next_value_seed(child.as_shape(Shape::Expression))?,
                 _ if self.shape == Shape::Member || kind == "InstanceBody" => {
                     input.next_value::<IgnoredAny>()?;
                     None
@@ -390,7 +464,7 @@ impl<'de> Visitor<'de> for Project<'_> {
                 }
                 // Operators and statement wrappers vary. Preserve their structure
                 // whenever a retained child carries an assignment or named reference.
-                _ => input.next_value_seed(self.as_shape(Shape::Expression))?,
+                _ => input.next_value_seed(child.as_shape(Shape::Expression))?,
             };
             if let Some(value) = value {
                 fields.insert(key, value);
@@ -400,8 +474,20 @@ impl<'de> Visitor<'de> for Project<'_> {
             .get("kind")
             .and_then(Value::as_str)
             .unwrap_or_default();
+        if let Some(writer) = self.stream {
+            if self.shape == Shape::Body && kind == "InstanceBody" {
+                let group = match fields.get("members").and_then(Group::from_value) {
+                    Some(group) => group,
+                    None => writer.group()?,
+                };
+                if let Some(address) = fields.get("addr").and_then(Value::as_u64) {
+                    writer.body(address, group)?;
+                }
+                return Ok(Some(group.value()));
+            }
+        }
         if self.shape == Shape::Member {
-            if let Some(kind) = DeclarationKind::parse(kind) {
+            if let Some(kind) = DeclarationKind::parse(kind).filter(|_| self.stream.is_none()) {
                 return self.sites.borrow_mut().insert_declaration(
                     kind,
                     fields,
@@ -413,7 +499,7 @@ impl<'de> Visitor<'de> for Project<'_> {
                 return Ok(None);
             }
         }
-        if kind == "NamedValue" {
+        if kind == "NamedValue" && self.stream.is_none() {
             let Some(address) = fields
                 .get("symbol")
                 .and_then(Value::as_str)
@@ -427,7 +513,9 @@ impl<'de> Visitor<'de> for Project<'_> {
                 .borrow_mut()
                 .insert(address, &fields, self.root, |bytes| self.charge(bytes));
         }
-        let structural = is_member(kind) && !matches!(kind, "ContinuousAssign" | "ProceduralBlock");
+        let structural = (is_member(kind)
+            && !matches!(kind, "ContinuousAssign" | "ProceduralBlock"))
+            || (self.stream.is_some() && matches!(kind, "NamedValue" | "ProceduralBlock"));
         if !structural && !fields.values().any(is_projected_node) {
             return Ok(None);
         }
@@ -436,6 +524,7 @@ impl<'de> Visitor<'de> for Project<'_> {
             && !matches!(
                 kind,
                 "Assignment"
+                    | "NamedValue"
                     | "Concatenation"
                     | "ElementSelect"
                     | "RangeSelect"
@@ -463,7 +552,16 @@ impl<'de> Visitor<'de> for Project<'_> {
             self.charge(128 + key.len() + value.as_str().map_or(0, str::len))?;
         }
         self.charge(256)?;
-        Ok(Some(Value::Object(fields)))
+        let node = Value::Object(fields);
+        if let (Some(writer), Some(group)) = (self.stream, self.procedure) {
+            match super::node_kind(&node) {
+                "Assignment" | "Subroutine" => writer.node(group, Part::Assignments, &node)?,
+                "NamedValue" => writer.node(group, Part::Reads, &node)?,
+                _ => {}
+            }
+            return Ok(None);
+        }
+        Ok(Some(node))
     }
 }
 

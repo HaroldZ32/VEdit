@@ -283,6 +283,48 @@ pub fn elaborate_navigation(
     (report, dependencies)
 }
 
+/// Build the editor's disk-backed trace snapshot using one slang elaboration.
+///
+/// # Errors
+/// Returns a typed compiler, snapshot, cancellation or index failure.
+pub fn elaborate_trace(
+    files: &[PathBuf],
+    options: &HierarchyOptions,
+    root: &Path,
+    cancel: &AtomicBool,
+) -> Result<(TraceIndex, Vec<PathBuf>), LintFailure> {
+    let mut dependencies = Vec::new();
+    let mut index = None;
+    let mut sink = |path: &Path, _: Option<i32>, _: &str, _: &str| {
+        index = Some(navigation::build_trace(path, root, cancel)?);
+        Ok(())
+    };
+    let report = elaborate_impl(
+        files,
+        options,
+        Some(&mut sink),
+        Some(cancel),
+        Some((root, &mut dependencies)),
+        false,
+    );
+    if let Some(failure) = report.failure {
+        return Err(failure);
+    }
+    let Some((mut index, instances)) = index else {
+        return Err(LintFailure::InvalidAstJson {
+            message: "the elaboration did not produce a signal trace snapshot".to_owned(),
+        });
+    };
+    let warning = report.warning.or_else(|| {
+        (instances > options.max_instances).then(|| format!(
+            "the design has {instances} instances (limit {}): signal trace indexing may take longer than usual",
+            options.max_instances
+        ))
+    });
+    index.set_run_info(report.elapsed, report.peak_rss_kb, warning);
+    Ok((index, dependencies))
+}
+
 /// Elaborate `files` and let `parse` interpret the raw `--ast-json` document
 /// instead of parsing it into the hierarchy's instance/net lists.
 ///
@@ -488,6 +530,21 @@ fn elaborate_impl(
             report.failure = Some(failure);
             report.elapsed = started.elapsed();
             return report;
+        }
+        if let (Some((_, dependencies)), Some(trace_started), Some(cancel)) =
+            (navigation, trace_started, cancel)
+        {
+            match navigation::read_dependencies(&dep_path, &root, trace_started, cancel) {
+                Ok(paths) => *dependencies = paths,
+                Err(failure) => report.failure = Some(failure),
+            }
+            if files.len() > options.max_files {
+                report.warning = Some(format!(
+                    "the project has {} files (limit {}): elaboration may take longer than usual",
+                    files.len(),
+                    options.max_files
+                ));
+            }
         }
         report.elapsed = started.elapsed();
         return report;
@@ -1571,7 +1628,7 @@ mod tests {
         let cancel = AtomicBool::new(false);
         let projected = navigation::read_ast(&path, &root, &cancel)
             .map_err(|failure| anyhow::anyhow!(failure.user_message()))?;
-        let mut complete: Value = serde_json::from_reader(std::fs::File::open(path)?)?;
+        let mut complete: Value = serde_json::from_reader(std::fs::File::open(&path)?)?;
         crate::tool_paths::absolutize_ast(&mut complete, &root);
         let streamed = projected
             .build(&cancel)
@@ -1581,6 +1638,28 @@ mod tests {
             .map_err(|failure| anyhow::anyhow!(failure.user_message()))?;
         assert_eq!(streamed.instances, whole.instances);
         assert_eq!(streamed.signals, whole.signals);
+
+        let (external, count) = navigation::build_trace(&path, &root, &cancel)
+            .map_err(|failure| anyhow::anyhow!(failure.user_message()))?;
+        assert_eq!(count, whole.instances.len());
+        let positions = whole
+            .signals
+            .iter()
+            .flat_map(|net| net.declaration.iter().chain(&net.occurrences))
+            .collect::<HashSet<_>>();
+        let mut report = empty_report(None);
+        report.signals.clone_from(&whole.signals);
+        let reference = TraceIndex::from_report(report);
+        let mut columns = crate::tool_paths::Columns::new();
+        for (file, line, byte) in positions {
+            let column = columns.char_column(file, *line, *byte);
+            for driver in [false, true] {
+                let want = reference.query(file, *line, column, driver, false);
+                let got = external.query(file, *line, column, driver, false);
+                assert_eq!(got["roots"], want["roots"], "{file:?}:{line}:{column}");
+                assert_eq!(got["matched"], want["matched"], "{file:?}:{line}:{column}");
+            }
+        }
         Ok(())
     }
 
@@ -1594,9 +1673,17 @@ mod tests {
             navigation::read_ast(artifact.path(), root, &cancel),
             Err(LintFailure::InvalidAstJson { .. })
         ));
+        assert!(matches!(
+            navigation::build_trace(artifact.path(), root, &cancel),
+            Err(LintFailure::InvalidAstJson { .. })
+        ));
         cancel.store(true, Ordering::Relaxed);
         assert!(matches!(
             navigation::read_ast(artifact.path(), root, &cancel),
+            Err(LintFailure::Cancelled)
+        ));
+        assert!(matches!(
+            navigation::build_trace(artifact.path(), root, &cancel),
             Err(LintFailure::Cancelled)
         ));
         Ok(())
