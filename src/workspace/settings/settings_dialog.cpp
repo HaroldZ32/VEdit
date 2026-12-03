@@ -21,6 +21,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMap>
+#include <QPointer>
 #include <QProcessEnvironment>
 #include <QGuiApplication>
 #include <QPushButton>
@@ -1350,14 +1351,18 @@ void EnvImportPage::pollJobs()
 
 bool EnvImportPage::flush(int timeoutMs)
 {
+    const QPointer<EnvImportPage> alive(this);
     QElapsedTimer timer;
     timer.start();
     while (busy() && timer.elapsed() < timeoutMs) {
         QCoreApplication::processEvents(QEventLoop::AllEvents, 5);
+        if (!alive) {
+            return false;
+        }
         QThread::msleep(1);
     }
     QCoreApplication::processEvents(QEventLoop::AllEvents, 5);
-    return !busy();
+    return alive && !alive->busy();
 }
 
 void EnvImportPage::reload()
@@ -1517,8 +1522,12 @@ SettingsDialog::~SettingsDialog() = default;
 
 void SettingsDialog::applyPending()
 {
+    const QPointer<SettingsDialog> alive(this);
     if (panel_ != nullptr) {
         panel_->commitPending();
+        if (!alive) {
+            return;
+        }
     }
     if (environmentPage_ != nullptr && environmentPage_->commitPending()) {
         // The selection file is written by an asynchronous job; the dialog must
@@ -1546,16 +1555,19 @@ bool SettingsDialog::hasPendingChanges() const
 
 void SettingsDialog::accept()
 {
+    const QPointer<SettingsDialog> alive(this);
     if (panel_ != nullptr) {
         panel_->commitPending();
-        if (panel_->hasPendingChanges()) {
+        if (!alive || panel_->hasPendingChanges()) {
             return;
         }
     }
     if (environmentPage_ != nullptr && environmentPage_->commitPending()) {
         environmentPage_->flush();
     }
-    QDialog::accept();
+    if (alive) {
+        QDialog::accept();
+    }
 }
 
 void SettingsDialog::reject()

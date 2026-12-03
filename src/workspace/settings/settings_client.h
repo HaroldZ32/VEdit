@@ -64,7 +64,8 @@ public:
     // follow submission order.
     void save(const QVector<Entry> &entries, std::function<void(bool, QString)> done);
 
-    // Processes events until all submitted callbacks are delivered (tests/startup helpers).
+    // Processes events until the requests drain. Returns false if requests remain
+    // at the timeout or a callback destroys the client.
     bool flush(int timeoutMs = 15000);
 
     bool busy() const;
