@@ -327,6 +327,7 @@ void DiagnosticsController::invalidateRealtimeSession()
         ++lspStops_;
     }
     lspStarted_ = false;
+    slangDirtyOverlay_.clear();
     navigation_ = 0;
     outlineRequest_ = 0;
     session_ = SessionSnapshot{};
@@ -554,8 +555,11 @@ bool DiagnosticsController::analyzeFile(const QString &file, const QString &buff
         }
         return true;
     };
-    const bool unionCovered = lspStarted_ && !files_.isEmpty() && sameSet(files_, desired)
-        && runningProjectIndex_ == realtimeProjectIndex_;
+    // didClose cannot restore a modified Slang source to its saved contents.
+    // A new session is needed only when an applied unsaved overlay loses focus.
+    const bool abandonedOverlay = !slangDirtyOverlay_.isEmpty() && slangDirtyOverlay_ != file;
+    const bool unionCovered = lspStarted_ && !abandonedOverlay && !files_.isEmpty()
+        && sameSet(files_, desired) && runningProjectIndex_ == realtimeProjectIndex_;
     const bool sameFile = unionCovered && files_.contains(file);
     if (!sameFile || !lspStarted_) {
         // A file-scope analysis uses a session over EXACTLY the stable realtime
@@ -606,7 +610,7 @@ bool DiagnosticsController::analyzeFile(const QString &file, const QString &buff
             if (session_.serverPid != 0 && lsp_->backendKind() == LspBackendKind::Slang) {
                 buildContextPushed_ = lsp_->pushBuildContext(nullptr);
             } else {
-                lsp_->changeBuffer(file, bufferText, nullptr);
+                pushAnalysisBuffer(nullptr);
             }
         }
     }
@@ -964,7 +968,7 @@ void DiagnosticsController::refresh()
             if (!analysisFile_.isEmpty() && !bufferApplied_ && files_.contains(analysisFile_)
                 && lspDiagnostics_.isEmpty() && outlineRequest_ == 0) {
                 QString bufferError;
-                if (lsp_->changeBuffer(analysisFile_, analysisText_, &bufferError)) {
+                if (pushAnalysisBuffer(&bufferError)) {
                     bufferApplied_ = true;
                     bufferAppliedMs_ = now;
                     // batch-20261117 (AC-4): the status read at the top of this
@@ -1050,6 +1054,17 @@ void DiagnosticsController::refresh()
     collectLints();
     collectLspDiagnostics();
     finaliseState();
+}
+
+bool DiagnosticsController::pushAnalysisBuffer(QString *error)
+{
+    if (!lsp_->changeBuffer(analysisFile_, analysisText_, error)) {
+        return false;
+    }
+    if (lsp_->backendKind() == LspBackendKind::Slang) {
+        slangDirtyOverlay_ = analysisDirty_ ? analysisFile_ : QString();
+    }
+    return true;
 }
 
 void DiagnosticsController::collectLints()
