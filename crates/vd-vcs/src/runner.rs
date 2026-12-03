@@ -340,7 +340,17 @@ pub(crate) fn read_output(
     args: &[String],
 ) -> Result<std::process::Output, String> {
     ensure_read_only(program, args)?;
-    crate::toolchain::run(program, working_tree, args, &[])
+    if program == "git" {
+        // Background reads such as status must not lock the index to refresh its stat cache.
+        crate::toolchain::run(
+            program,
+            working_tree,
+            args,
+            &[("GIT_OPTIONAL_LOCKS".into(), "0".into())],
+        )
+    } else {
+        crate::toolchain::run(program, working_tree, args, &[])
+    }
 }
 
 /// Stub runner for tests: records every invocation and answers from a fixed

@@ -1,0 +1,24 @@
+Qt image sha256:21b17947963ee00e16e71fcdd20b4bbb051ab9ad28b988035b12262d8263790b
+$ cmake --build target/qt6-build --parallel 2 --target vedit-workspace-vcs-selftest
+[1/1] Linking CXX executable src/app/workspace-lane-vcs/vedit-workspace-vcs-selftest
+$ Xvfb -screen 0 1440x900x24 -nolisten tcp -ac -displayfd 3
+$ env -u GIT_OPTIONAL_LOCKS QT_QPA_PLATFORM=xcb vedit-workspace-vcs-selftest --selfcheck
+outer GIT_OPTIONAL_LOCKS unset
+svn version 1.14.5
+git version 2.53.0
+29342c28304319362fca3621dcce59a513ef32dae10d1cb218f3df24a3a193d9  target/qt6-build/src/app/workspace-lane-vcs/vedit-workspace-vcs-selftest
+Xvfb ready on :0
+WORKSPACE-VCS-SELFTEST start
+CHECK vcs.ops.e2e.scoped-conflict-banner PASS
+CHECK vcs.ops.e2e.scoped-continue-refuses-outside-conflict PASS
+CHECK vcs.ops.e2e.scoped-merge-can-continue PASS
+CHECK vcs.git.folder.fixture PASS
+CHECK vcs.git.folder.rows PASS
+CHECK vcs.git.folder.diff PASS
+CHECK vcs.git.folder.switch PASS
+CHECK vcs.git.folder.commit-mixed-index PASS
+CHECK vcs.git.folder.commit-dialog-scope PASS
+CHECK vcs.git.folder.commit-cancel-preserves-index PASS
+CHECK vcs.git.folder.commit-keeps-index-scope PASS
+WORKSPACE-VCS-SELFTEST ok=1 checks=722 failures=0
+Qt selftest exit 0

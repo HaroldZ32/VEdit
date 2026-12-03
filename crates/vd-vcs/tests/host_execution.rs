@@ -8,6 +8,7 @@ use std::sync::Mutex;
 
 use vd_vcs::host::{bind_shell_preference, set_imported_environment, HostEnvironment};
 use vd_vcs::runner::{CommandRunner, SystemRunner};
+use vd_vcs::service::{ProcessVcsService, VcsService};
 use vd_vcs::write::{write, WriteOp, WriteRequest};
 
 static SELECTED: Mutex<Option<PathBuf>> = Mutex::new(None);
@@ -84,6 +85,7 @@ fn read_and_write_preserve_arguments_and_use_the_selected_shell_environment() {
         ("LD_LIBRARY_PATH".into(), appdir_bin.display().to_string()),
         ("LOCPATH".into(), appdir_bin.display().to_string()),
         ("HOST_TOOLS_REAL_GIT".into(), git.display().to_string()),
+        ("GIT_OPTIONAL_LOCKS".into(), "1".into()),
         (
             "HOST_TOOLS_REAL_SVN".into(),
             svn.as_ref()
@@ -92,10 +94,15 @@ fn read_and_write_preserve_arguments_and_use_the_selected_shell_environment() {
         ),
     ]);
     let wrapper = "#!/bin/sh\nset -eu\n[ \"$HOST_TOOLS_SHELL_RAN\" = 1 ]\n[ \"$HOST_TOOLS_FIXTURE_MARKER\" = from-import ]\n[ \"$PATH\" = \"$HOST_TOOLS_EXPECT_PATH\" ]\n[ -z \"${LD_LIBRARY_PATH+x}${LOCPATH+x}\" ]\n";
-    script(
-        &tools.join("git"),
-        &format!("{wrapper}exec \"$HOST_TOOLS_REAL_GIT\" \"$@\"\n"),
-    );
+    let git_wrapper = r#"expected=0
+case "$1" in add) expected=1;; esac
+if [ "${GIT_OPTIONAL_LOCKS-}" != "$expected" ]; then
+    printf 'git %s expected GIT_OPTIONAL_LOCKS=%s\n' "$1" "$expected" >&2
+    exit 1
+fi
+exec "$HOST_TOOLS_REAL_GIT" "$@"
+"#;
+    script(&tools.join("git"), &format!("{wrapper}{git_wrapper}"));
     script(
         &tools.join("svn"),
         &format!("{wrapper}exec \"$HOST_TOOLS_REAL_SVN\" \"$@\"\n"),
@@ -139,11 +146,35 @@ fn read_and_write_preserve_arguments_and_use_the_selected_shell_environment() {
         let staged = write(&write_request(&repo, name, WriteOp::GitStage))
             .unwrap_or_else(|error| panic!("Git stage job: {error:?}"));
         assert!(staged.success, "{family}: {}", staged.stderr);
+        let vcs = ProcessVcsService::new(SystemRunner);
+        let status = vcs.status(&repo);
+        assert_eq!(status.note.as_deref(), None, "Git status via {family}");
+        assert_eq!(status.changes.len(), 1, "Git status via {family}");
         let read = SystemRunner
             .run("git", &repo, &["ls-files".into(), "-z".into()])
             .unwrap_or_else(|error| panic!("Git read job: {error:?}"));
         assert!(read.success, "{family}: {}", read.stderr);
         assert_eq!(read.stdout, format!("{name}\0"), "Git via {family}");
+        launch(
+            &git,
+            &repo,
+            &[
+                "-c",
+                "user.name=Fixture",
+                "-c",
+                "user.email=fixture@example.invalid",
+                "-c",
+                "commit.gpgSign=false",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "commit",
+                "-qm",
+                "host tools fixture",
+            ],
+        );
+        let info = vcs.info(&repo);
+        assert!(info.branch.is_some(), "Git info branch via {family}");
+        assert!(info.revision.is_some(), "Git info revision via {family}");
         if let Some((svn, admin)) = &svn {
             let repository = root.join(format!("svn-{family}"));
             let wc = root.join(format!("wc {family}"));

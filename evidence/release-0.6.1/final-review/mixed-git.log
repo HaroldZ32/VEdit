@@ -1,0 +1,29 @@
+VEdit 0.6.1 AppImage payload, source 02953759600b9538fd8f5286e7becbbb22b67744
+Synthetic local fixture, product launched with the visible/ directory open.
+Xvfb/xcb and Git 2.53.0. Parent GIT_OPTIONAL_LOCKS unset.
+
+Before opening the commit dialog, Git porcelain status:
+M  outside/staged-outer.sv
+MM visible/staged-inner.sv
+ M visible/unstaged-inner.sv
+
+Dialog: Commit includes all staged changes in this repository, including any files outside the open folder.
+Cancel: HEAD, index SHA-256 and porcelain status all unchanged.
+Confirmed commit subject: mixed staged fixture
+New commit's parent matched the baseline HEAD.
+Git diff-tree --no-commit-id --name-status -r HEAD:
+M	outside/staged-outer.sv
+M	visible/staged-inner.sv
+Git show verified the exact staged contents of both paths.
+
+After commit, Git porcelain status:
+ M visible/staged-inner.sv
+ M visible/unstaged-inner.sv
+Git diff --cached --name-only was empty.
+The fixture had no index.lock after commit.
+
+Git Trace2 counted 6 status children and 1 commit child during the GUI run.
+Syscall trace counted exclusive openat calls for .git/index.lock by Git command:
+status=0 commit=1 other=0
+The packaged Help > About dialog showed Version 0.6.1.
+The packaged application exited 0.

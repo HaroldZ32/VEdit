@@ -1,0 +1,16 @@
+# VEdit 0.6.1 release documentation review
+
+Compared the previous public tag `v0.6.0` at `f1f8e5222ba8671bb74481f6f47e089dac919512` with the release-branch base `087719040fcc90ec8af4f2170bd03a04bb774d27`, the merge of PR #43 into `dev`. The other first-parent change records the 0.6.0 publication. [Baseline publication](../release-0.6.0/publication.md) · [PR #43](https://github.com/HaroldZ32/VEdit/pull/43)
+
+| Area | Observation |
+| --- | --- |
+| Version sources | Cargo workspace, 11 local lockfile entries, 11 crate-inventory rows, root and standalone terminal CMake projects, and Qt application metadata agree on `0.6.1`. The CMake window smoke inherits `PROJECT_VERSION`. `bash scripts/ci-qt6.sh version` printed `0.6.1`. |
+| Installation and links | Updated README, build guide, in-app user guide and CentOS packaging checks. The docs gate passed and 30 relative links and anchors resolved across eight documents. Package commands cover the AppImage, `.tar.gz`, `.run` and shared `SHA256SUMS`. The planned tag in the download and online manual links is `v0.6.1`. Check those URLs and the assets after publication. [Command output](preparation.log) |
+| Product and contribution docs | The notes cover large-project tracing, retained trace results, folder-scoped Git and SVN lists, and the scope of Git commits and conflicts. The user guide describes those behaviors. The existing root README contribution instructions and release guide cover the current branch and PR workflow. The backend capability matrix covers language servers, whose tools and capability declarations stayed the same across this release range. [Release notes](../../docs/releases/0.6.1.md) · [PR #43 product evidence](../folder-signal-fixes/review/stabilization/README.md) |
+| Third-party notices | Compared the notice, license texts, tool and package inputs, syntax resources and third-party Cargo lock records with `v0.6.0`. The release bump affects first-party versions. Comparing the candidate package's license files and installed tool versions remains part of package verification. [Third-party notices](../../THIRD_PARTY_NOTICES.md) · [Command output](preparation.log) |
+
+## Workbench reference and candidate checks
+
+The README embeds one image. The user guide embeds none. The reference image is a 1440 × 900 capture of VEdit 0.6.0 in Simplified Chinese using the public `signal_trace` fixture. The displayed menu bar, Project and Files docks, active `top.sv` editor, Module Tree, Interface and Outline match the README alt text. PR #43 changes the Source Control results and confirmation UI and signal-trace results, which are outside the captured view. The reference retains its `0.6.0` attribution and SHA-256 `16080eacaffae1ae254d1ae40ad704214dd5b6d28ae2eb22a5ef19f2aa0ab87e`. [README image](../../docs/images/vedit-workbench.png) · [Capture recipe and provenance](../release-0.6.0/workbench-image.md)
+
+The 0.6.1 candidate binary was pending during the source audit. Package and review lanes still need to check `vedit-app --version`, Help → About VEdit, and the candidate workbench in the same fixture and display state before promotion. Use the reference capture recipe and record the candidate build identity, fixture, UI state and capture hash. A change in the shown workbench would require a fresh README image and matching alt text.

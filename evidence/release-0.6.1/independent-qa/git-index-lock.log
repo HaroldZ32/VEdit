@@ -1,0 +1,21 @@
+VEdit 0.6.1 candidate 5a4430cd6c2558cf46580763e81cef025861983e
+Native Qt xcb selftest, Git 2.53.0, offline pinned Qt image sha256:21b17947963ee00e16e71fcdd20b4bbb051ab9ad28b988035b12262d8263790b
+
+Command: xvfb-run -a vedit-workspace-vcs-selftest --selfcheck
+GIT_OPTIONAL_LOCKS unset, first run: exit 1, 722 checks, 1 failure
+GIT_OPTIONAL_LOCKS unset, fresh repeat: exit 0, 722 checks, 0 failures
+GIT_OPTIONAL_LOCKS unset, GIT_TRACE2_EVENT enabled: exit 0, 722 checks, 0 failures
+GIT_OPTIONAL_LOCKS=0 gate control: exit 0, 722 checks, 0 failures
+
+Command: xvfb-run -a strace -f -ttt -e trace=execve,openat,rename,unlink,chdir vedit-workspace-vcs-selftest --selfcheck
+GIT_OPTIONAL_LOCKS unset, strace repeat: exit 1, 722 checks, 1 failure
+
+CHECK vcs.git.folder.commit-keeps-index-scope FAIL Nothing was written. The VCS operation failed: fatal: Unable to create '<fixture>/refresh-repo/.git/index.lock': File exists.
+WORKSPACE-VCS-SELFTEST ok=0 checks=722 failures=1
+
+Selected syscall events with the fixture prefix abbreviated. Times are Unix seconds.
+1196 1796239016.915466 execve /usr/bin/git status --porcelain --branch
+1199 1796239016.917692 execve /usr/bin/git commit -m 'mixed scope fixture'
+1196 1796239016.920245 openat <fixture>/refresh-repo/.git/index.lock, O_CREAT|O_EXCL = 3
+1199 1796239016.922807 openat <fixture>/refresh-repo/.git/index.lock, O_CREAT|O_EXCL (syscall started)
+1196 1796239016.923590 rename <fixture>/refresh-repo/.git/index.lock to <fixture>/refresh-repo/.git/index (syscall started)
