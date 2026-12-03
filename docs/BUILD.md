@@ -220,7 +220,7 @@ bash packaging/tarball/build.sh           # 旧 vd-app 的 tar.gz + 自解压 .r
 |---|---|---|---|
 | `verible-verilog-ls` / `verible-verilog-format` / `verible-verilog-lint` | `v0.0-4298-g085eef05` | Verilog LSP / 格式化 / lint | §3 |
 | `slang` | v12.1（CentOS 7 源码构建） | 模块树、deep lint、工程级 rename 的 AST | §6 |
-| `slang-server` | 0.3.1+2ad996f（源码构建） | 第二个 LSP 后端 | §13 |
+| `slang-server` | 0.3.1+2ad996f-vedit（源码与补丁固定） | Verilog / SystemVerilog LSP | §13 |
 | GNU `diff` | 3.3（CentOS 7 `diffutils-3.3-5.el7`） | 双栏文件和 SVN 快照比较 | `evidence/workbench-upgrade/release/preflight/` |
 | `vhdl_ls` | 0.88.0 | VHDL LSP | `evidence/batch-20261110c/vhdl/01-lsp.log` |
 | `ghdl` | 6.0.0（mcode） | VHDL 分析（合并 lint；VSG 格式化的语法门） | `evidence/batch-20261110c/vhdl/03-merged-lint.log` |
@@ -564,8 +564,13 @@ C++ lane 没有独立的 MPD gate id（ledger 的 id 表是固定的），因此
 
 `slang-server` **不随 slang 发布**，是第三方项目
 [`hudson-trading/slang-server`](https://github.com/hudson-trading/slang-server)（基于 slang 库的
-SystemVerilog LSP）。本节记录 AC-1.5 / AC-3.0 spike 的结论：**上游预编译产物不能在 CentOS 7 运行，
-源码构建可以**。原始日志与结论见 `evidence/w2-spike/`。
+SystemVerilog LSP）。交付流程使用 `bash build/slang-server/build.sh`，在固定的 Qt6 构建镜像中编译
+上游 `v0.3.1` 和仓库维护的实时诊断补丁。源码及依赖由 `build/slang-server/sources.lock` 固定，下载后校验
+SHA-256，编译阶段断网。裸构建会优先发现 `target/slang-server/out/slang-server`，AppDir 则安装相同产物，
+通过自己的 glibc 加载器运行。`packaging/runtime/build.sh` 自动准备该产物。直接执行 `assemble-appdir.sh`
+前需先执行服务器构建。包内 `usr/share/vedit/slang-server-toolchain.txt` 记录构建指纹和动态库来源。
+
+以下保留 AC-1.5 / AC-3.0 的原始 CentOS 7 试验。日志见 `evidence/w2-spike/`。
 
 ### 13.1 上游预编译：不可用（实测）
 
