@@ -11,8 +11,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use vd_deeplint::{
-    build_catalog, parse_catalog_json, parse_catalog_json_in, parse_catalog_json_with_files,
-    CatalogModule, CatalogOptions, PortDirection,
+    build_catalog, elaborate, parse_catalog_json, parse_catalog_json_in,
+    parse_catalog_json_with_files, CatalogModule, CatalogOptions, HierarchyOptions, PortDirection,
 };
 
 fn fixture_dir() -> PathBuf {
@@ -235,6 +235,108 @@ fn the_real_slang_binary_matches_the_hand_written_catalog() {
     );
     assert!(catalog.tool.contains("slang"), "tool: {}", catalog.tool);
     assert_catalog_shape(&catalog.modules);
+}
+
+#[test]
+fn project_catalog_and_hierarchy_respect_cross_file_macro_order() -> std::io::Result<()> {
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let source = fixture.path().join("z_macros.v");
+    let design = fixture.path().join("a_design.sv");
+    let include = fixture.path().join("include");
+    fs::create_dir(&include)?;
+    fs::write(
+        &source,
+        "`define CROSS_PORT , output logic [3:0] from_cross\n",
+    )?;
+    fs::write(include.join("feature.vh"), ", input logic from_define\n")?;
+    fs::write(
+        &design,
+        r#"module child(input logic clk
+`CROSS_PORT
+`ifdef PROJECT_PORT
+`include "feature.vh"
+`endif
+);
+endmodule
+module top(input wire clk);
+    child u_child(.clk(clk));
+endmodule
+"#,
+    )?;
+
+    let cases = [
+        ("ordered", vec![source.clone(), design.clone()], true, true),
+        (
+            "reversed",
+            vec![design.clone(), source.clone()],
+            true,
+            false,
+        ),
+        ("missing", vec![design.clone()], true, false),
+        ("without project define", vec![source, design], false, true),
+    ];
+    let binary = slang_binary();
+    for (name, files, project_port, cross_port) in cases {
+        let defines = if project_port {
+            vec!["PROJECT_PORT=1".to_string()]
+        } else {
+            Vec::new()
+        };
+        let catalog = build_catalog(
+            &files,
+            &CatalogOptions {
+                slang_binary: Some(binary.clone()),
+                include_dirs: vec![include.clone()],
+                defines: defines.clone(),
+                top: Some("top".into()),
+                ..CatalogOptions::default()
+            },
+        );
+        assert!(catalog.failure.is_none(), "{name}: {:?}", catalog.failure);
+        let child = module(&catalog.modules, "child");
+        let ports: Vec<_> = child
+            .ports
+            .iter()
+            .map(|port| (port.name.as_str(), port.direction, port.type_name.as_str()))
+            .collect();
+        let mut expected = vec![("clk", PortDirection::In, "logic")];
+        if cross_port {
+            expected.push(("from_cross", PortDirection::Out, "logic[3:0]"));
+        }
+        if project_port {
+            expected.push(("from_define", PortDirection::In, "logic"));
+        }
+        assert_eq!(ports, expected, "{name}: child port table");
+
+        let hierarchy = elaborate(
+            &files,
+            &HierarchyOptions {
+                slang_binary: Some(binary.clone()),
+                include_dirs: vec![include.clone()],
+                defines,
+                top: Some("top".into()),
+                ..HierarchyOptions::default()
+            },
+        );
+        assert!(
+            hierarchy.failure.is_none(),
+            "{name}: {:?}",
+            hierarchy.failure
+        );
+        assert!(hierarchy.instance("top.u_child").is_some(), "{name}");
+        assert_eq!(
+            hierarchy.signal("top.u_child.from_cross").is_some(),
+            cross_port,
+            "{name}"
+        );
+        assert_eq!(
+            hierarchy.signal("top.u_child.from_define").is_some(),
+            project_port,
+            "{name}"
+        );
+    }
+    Ok(())
 }
 
 /// A generate loop and an instance array produce several elaborated instances at

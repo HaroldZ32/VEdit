@@ -3,10 +3,10 @@
 // The user switched to another folder in the SAME window and got a pile of stale
 // files plus a stale environment. This binary drives the real ApplicationShell
 // with the real project lane (installProject), the real file tree
-// (installFileTree) and the real diagnostics lane (installDiagnostics), then
-// switches A -> B -> A -> B -> A through the NEW top-level entry
-// (`file.switch-project`, the same reset path as Open Folder, whose dialog is
-// answered by the provider seam). It asserts, on every switch:
+// (installFileTree) and the real diagnostics lane (installDiagnostics). It
+// verifies that File > Switch Project requests a new window and leaves the
+// current project intact, then exercises live root adoption A -> B -> A -> B
+// -> A through setProjectRoot(). It asserts, on every adoption:
 //
 //   * the project panel's file set and the diagnostics controller's analysis set
 //     are THE SAME set, and contain nothing from the project that was left;
@@ -382,9 +382,13 @@ int main(int argc, char **argv)
     const bool fileMenuHasIt = switchAction->text().contains(QStringLiteral("Project"));
     check("rm2.switch-action-labelled", fileMenuHasIt, switchAction->text());
 
-    // Answer the folder dialog of the ONE reset path from the test.
-    QString nextRoot = rootB;
+    QString nextRoot;
+    QStringList requestedWindows;
     shell->setOpenFolderDialogProvider([&nextRoot]() { return nextRoot; });
+    shell->setWindowLauncher([&requestedWindows](const QString &root, QString *) {
+        requestedWindows.append(root);
+        return true;
+    });
 
     // --- helpers over the observable surfaces ------------------------------
     const auto diagnosticsProject = [&shell]() {
@@ -689,11 +693,18 @@ int main(int argc, char **argv)
             return QStringLiteral("rm2.%1.%2").arg(QLatin1String(step.name), QLatin1String(suffix));
         };
         const quint64 before = project->expansionCount();
+        const QStringList analysisBefore = controller->projectFiles();
+        requestedWindows.clear();
         nextRoot = step.target;
-        switchAction->trigger(); // the REAL top entry -> openProjectFolderDialog -> setProjectRoot
-        // Every live surface reports the same switch; the model must not
-        // schedule a second expansion for it. This is the duplicate the user's
-        // machine produced from more than one widget.
+        switchAction->trigger();
+        check(name("requests-window").toUtf8().constData(), requestedWindows == QStringList{step.target});
+        check(name("source-window-unchanged").toUtf8().constData(),
+              shell->projectRoot() == step.previous && project->projectRoot() == step.previous
+                  && tree->rootPath() == step.previous && project->expansionCount() == before
+                  && controller->projectFiles() == analysisBefore);
+
+        shell->setProjectRoot(step.target);
+        // A duplicate report from another surface must not schedule a second expansion.
         project->openRoot(step.target);
         // A is seeded with an external filelist. B starts with no import, then
         // remembers its own manifest on its next visit.

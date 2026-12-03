@@ -823,7 +823,7 @@ private:
 
     static void completeClosure(AnalysisSnapshot &snapshot, const QString &disk, const ClosureInputs &input)
     {
-        if (input.owners.isEmpty()) {
+        if (snapshot.text.isEmpty() || input.owners.isEmpty()) {
             return;
         }
         const bool catalogSawDisk = input.catalogCutoff > 0 && snapshot.disk.time.isValid()
@@ -1043,13 +1043,6 @@ private:
         }
         disabledPath_.clear(); // small again: a future skip is a new state
         const QString text = bufferText(widget);
-        if (text.isEmpty()) {
-            discardBufferClosure(path);
-            controller_->setDocumentAnalysisAvailability(
-                path, false,
-                QCoreApplication::translate("VEdit", "the editor buffer is empty"));
-            return;
-        }
         refreshProjectScope();
         workerRunning_ = true;
         workerPath_ = path;
@@ -1069,6 +1062,11 @@ private:
             promise.start();
             AnalysisSnapshot snapshot;
             snapshot.text = text;
+            if (text.isEmpty()) {
+                // A known empty buffer has no dependencies. An unset closure
+                // would fall back to the saved file's old catalog children.
+                snapshot.closure = QStringList{};
+            }
             const QFileInfo source(path);
             snapshot.disk.time = source.lastModified();
             snapshot.disk.size = source.size();
@@ -1120,12 +1118,22 @@ private:
             discardBufferClosure(path);
         }
 #endif
+        const bool empty = snapshot.text.isEmpty();
+#if !defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
+        if (empty) {
+            bufferClosures_.insert(path, QStringList{});
+        } else {
+            discardBufferClosure(path);
+        }
+#endif
+        const QString reason = empty
+            ? QCoreApplication::translate("VEdit", "the editor buffer is empty") : QString();
         QVariantMap availability;
         availability.insert(QStringLiteral("path"), path);
-        availability.insert(QStringLiteral("available"), true);
-        availability.insert(QStringLiteral("reason"), QString());
+        availability.insert(QStringLiteral("available"), !empty);
+        availability.insert(QStringLiteral("reason"), reason);
         shell_->setProperty("vedit.diagnostics.analysisAvailability", availability);
-        controller_->setDocumentAnalysisAvailability(path, true, QString());
+        controller_->setDocumentAnalysisAvailability(path, !empty, reason);
         ++analyzeCalls_;
         publishWatchStats();
         // AC-3.1/AC-5.1: publish the analysis closure and hand the stable session

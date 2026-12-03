@@ -79,6 +79,7 @@ public:
 private:
     QString path_;
     QHash<QString, QString> shortcuts_;
+    QHash<QString, QString> savedShortcuts_;
 };
 
 class CommandRegistry {

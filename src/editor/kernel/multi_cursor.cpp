@@ -13,6 +13,7 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QEvent>
+#include <QFocusEvent>
 #include <QFont>
 #include <QKeyEvent>
 #include <QKeySequence>
@@ -363,6 +364,12 @@ MultiCursorController::MultiCursorController(KTextEditor::View *view)
     , view_(view)
 {
     setObjectName(QStringLiteral("vedit-multi-cursor"));
+    // A native edit can emit selectionChanged before it finishes using block mode.
+    connect(view_, &KTextEditor::View::selectionChanged, this, [this]() {
+        if (!blockDragging_ && (!view_->blockSelection() || !view_->selection())) {
+            endTemporaryBlock();
+        }
+    }, Qt::QueuedConnection);
 }
 
 MultiCursorController *MultiCursorController::install(KTextEditor::View *view)
@@ -413,11 +420,8 @@ void MultiCursorController::installCursors(const QList<KTextEditor::Cursor> &pos
     if (view_ == nullptr || positions.isEmpty()) {
         return;
     }
-    // KTextEditor refuses a cursor set while block mode is on ("Multicursors
-    // not allowed because ... blockSelection: true"). A CURSOR gesture is the
-    // user leaving block mode, so end it here instead of failing silently
-    // (batch 20261110d: the block selection itself is never converted to
-    // cursors — that was the defect — but a later cursor gesture may end it).
+    endTemporaryBlock();
+    // KTextEditor requires block mode to be off before setting multiple cursors.
     if (view_->blockSelection()) {
         view_->setBlockSelection(false);
     }
@@ -430,8 +434,9 @@ void MultiCursorController::beginBlock(const KTextEditor::Cursor &anchor)
         return;
     }
     blockAnchor_ = anchor;
-    blockExtent_ = anchor;
     blockDragging_ = true;
+    temporaryBlock_ = temporaryBlock_ || !view_->blockSelection();
+    view_->removeSelection();
     view_->setBlockSelection(true);
     view_->setCursorPosition(anchor);
 }
@@ -441,8 +446,6 @@ void MultiCursorController::extendBlock(const KTextEditor::Cursor &end)
     if (view_ == nullptr || !blockDragging_ || !end.isValid()) {
         return;
     }
-    blockExtent_ = end;
-    // With block selection enabled the kernel renders this range as a rectangle.
     view_->setSelection(KTextEditor::Range(blockAnchor_, end));
 }
 
@@ -452,15 +455,31 @@ void MultiCursorController::finishBlock()
         return;
     }
     blockDragging_ = false;
-    // Batch 20261110d: KEEP the rectangle. The old code turned block mode off,
-    // called removeSelection() and installed one cursor per line, which
-    // destroyed the selection the user had just drawn ("the UI draws it but it
-    // does not stick") and made Delete/Copy act on cursors instead of the
-    // block. The mode stays ON, exactly like KTextEditor's own Ctrl+Shift+B
-    // mode, so the native block selection survives release: one Delete removes
-    // the whole rectangle and Copy yields its rectangular text. The user turns
-    // the mode off with the checkable `edit.block-selection` command.
-    view_->setBlockSelection(true);
+    // Keep the native rectangle available for copying and column edits.
+    if (!view_->selection()) {
+        endTemporaryBlock();
+    }
+}
+
+void MultiCursorController::endTemporaryBlock()
+{
+    if (!temporaryBlock_) {
+        return;
+    }
+    temporaryBlock_ = false;
+    if (view_->blockSelection()) {
+        // Switching modes would otherwise turn the old rectangle into a linear range.
+        view_->removeSelection();
+        view_->setBlockSelection(false);
+    }
+}
+
+void MultiCursorController::cancelPointerGesture()
+{
+    definitionClickActive_ = false;
+    modifiedPress_ = ModifiedPress::None;
+    blockDragging_ = false;
+    endTemporaryBlock();
 }
 
 bool MultiCursorController::addCursorsAtSelectionLineEnds()
@@ -496,12 +515,11 @@ void MultiCursorController::setBlockSelectionMode(bool enabled)
     if (view_ == nullptr) {
         return;
     }
-    view_->setBlockSelection(enabled);
     if (!enabled) {
-        // Leaving the mode ends any in-progress gesture; the selection itself
-        // is the kernel's and is left as the user had it.
-        blockDragging_ = false;
+        cancelPointerGesture();
     }
+    temporaryBlock_ = false;
+    view_->setBlockSelection(enabled);
 }
 
 void MultiCursorController::addCursor(const KTextEditor::Cursor &position)
@@ -611,6 +629,10 @@ QString MultiCursorController::indentationForLine(int line) const
 
 bool MultiCursorController::handleKey(QKeyEvent *event)
 {
+    if (event->key() == Qt::Key_Escape && claimsKey(event)) {
+        cancelPointerGesture();
+        return true;
+    }
     if (view_ == nullptr || view_->document() == nullptr) {
         return false;
     }
@@ -643,8 +665,9 @@ bool MultiCursorController::handleKey(QKeyEvent *event)
 // RM-6 gesture matrix (one place, so the primaries cannot be shadowed by a
 // future branch):
 //
-//   Shift+Alt+DRAG  block/column selection      PRIMARY (WM-safe)
-//   Ctrl+Alt+CLICK  add/remove a cursor         PRIMARY (WM-safe)
+//   Ctrl+Shift+DRAG block/column selection      works without Alt
+//   Shift+Alt+DRAG  block/column selection
+//   Ctrl+Alt+CLICK  add/remove a cursor
 //   Alt+DRAG        block/column selection      secondary: a WM that does not
 //   Alt+CLICK       add/remove a cursor         grab Alt+drag/click still works
 //   Ctrl+CLICK      go to definition            (never a multi-cursor gesture)
@@ -690,37 +713,23 @@ bool MultiCursorController::handleMouse(QWidget *watched, QMouseEvent *event)
         if (event->button() != Qt::LeftButton) {
             return false;
         }
-        // A fresh press supersedes a release that never arrived: Ctrl+click can
-        // navigate to another view synchronously, so the matching release may
-        // be delivered elsewhere.
-        definitionClickActive_ = false;
-        altPressActive_ = false;
-        // Batch 20261110d: a fresh press always ends any previous block gesture.
-        // A release delivered after the press (focus loss, a synchronous
-        // navigation) used to leave blockDragging_ set, which then turned every
-        // later ordinary drag into a block drag.
-        blockDragging_ = false;
-        altPressPoint_ = viewPointFor(watched, event);
-        const bool ctrl = event->modifiers().testFlag(Qt::ControlModifier);
-        const KTextEditor::Cursor clicked =
-            view_->coordinatesToCursor(viewPointFor(watched, event));
-        // RM-6: any Alt form (Shift+Alt primary, Ctrl+Alt primary, plain Alt
-        // secondary) is the multi-cursor gesture; it is checked BEFORE the Ctrl
-        // branch so Ctrl+Alt can never be mistaken for go-to-definition.
-        if (isMultiCursorGesture(event->modifiers())) {
+        // The native handler must see block mode off before it starts a new linear drag.
+        cancelPointerGesture();
+        const QPoint point = viewPointFor(watched, event);
+        const auto modifiers = event->modifiers();
+        const KTextEditor::Cursor clicked = view_->coordinatesToCursor(point);
+        const bool blockOnly = modifiers == (Qt::ControlModifier | Qt::ShiftModifier);
+        if (blockOnly || isMultiCursorGesture(modifiers)) {
             if (!clicked.isValid()) {
                 return false;
             }
-            // UX batch 2 (item 13) + RM-6: CLICK adds/removes a cursor
-            // (Shift+Alt+click behaves like the secondary Alt+click), DRAG is
-            // the block selection, so the block starts lazily on the first move
-            // — a click without a drag must not become a one-line block that
-            // replaces the cursor set.
-            altPressAnchor_ = clicked;
-            altPressActive_ = true;
+            // Alt gestures still toggle a cursor on click. Ctrl+Shift only selects.
+            pressAnchor_ = clicked;
+            pressPoint_ = point;
+            modifiedPress_ = blockOnly ? ModifiedPress::BlockOnly : ModifiedPress::CursorOrBlock;
             return true;
         }
-        if (ctrl) {
+        if (modifiers.testFlag(Qt::ControlModifier)) {
             if (!clicked.isValid()) {
                 return false;
             }
@@ -750,25 +759,26 @@ bool MultiCursorController::handleMouse(QWidget *watched, QMouseEvent *event)
         return false;
     }
     case QEvent::MouseMove: {
+        if (!event->buttons().testFlag(Qt::LeftButton) &&
+            (modifiedPress_ != ModifiedPress::None || blockDragging_)) {
+            cancelPointerGesture();
+            return false;
+        }
         if (definitionClickActive_) {
             // Ctrl+click is a click, not a drag-select: the press was consumed,
             // so the editor must not start a selection from the small moves
             // between the press and its release.
             return true;
         }
-        if (altPressActive_) {
+        if (modifiedPress_ != ModifiedPress::None) {
             const KTextEditor::Cursor extent =
                 view_->coordinatesToCursor(viewPointFor(watched, event));
-            if (!extent.isValid()) {
-                return false;
-            }
-            if (!blockDragging_) {
-                if (extent == altPressAnchor_) {
-                    return false; // still a click, not a drag
+            if (extent.isValid() && (blockDragging_ || extent != pressAnchor_)) {
+                if (!blockDragging_) {
+                    beginBlock(pressAnchor_);
                 }
-                beginBlock(altPressAnchor_);
+                extendBlock(extent);
             }
-            extendBlock(extent);
             return true;
         }
         if (!blockDragging_) {
@@ -793,45 +803,31 @@ bool MultiCursorController::handleMouse(QWidget *watched, QMouseEvent *event)
             definitionClickActive_ = false;
             return true;
         }
-        if (altPressActive_) {
-            altPressActive_ = false;
+        if (modifiedPress_ != ModifiedPress::None) {
+            const bool clickAddsCursor = modifiedPress_ == ModifiedPress::CursorOrBlock;
+            modifiedPress_ = ModifiedPress::None;
             const QPoint releasePoint = viewPointFor(watched, event);
-            const bool moved = (releasePoint - altPressPoint_).manhattanLength() >=
-                               QApplication::startDragDistance();
-            if (blockDragging_) {
-                const KTextEditor::Cursor extent = view_->coordinatesToCursor(releasePoint);
-                if (extent.isValid()) {
-                    extendBlock(extent);
+            const auto extent = view_->coordinatesToCursor(releasePoint);
+            const bool newExtent = extent.isValid() && extent != pressAnchor_;
+            // Press and release can arrive together with no intervening move.
+            if (!blockDragging_) {
+                if (newExtent) {
+                    beginBlock(pressAnchor_);
+                } else if (clickAddsCursor && (releasePoint - pressPoint_).manhattanLength() <
+                                                  QApplication::startDragDistance()) {
+                    addCursor(pressAnchor_);
                 }
-                finishBlock();
-            } else if (moved) {
-                // Batch 20261110d: a SHORT drag whose move events never reached
-                // the filter must still become the block the user drew — not a
-                // stray multi-cursor. The pixel threshold is the platform drag
-                // distance, so a click with jitter is still a click.
-                const KTextEditor::Cursor extent = view_->coordinatesToCursor(releasePoint);
-                if (extent.isValid()) {
-                    beginBlock(altPressAnchor_);
-                    extendBlock(extent);
-                    finishBlock();
-                }
-            } else {
-                // Alt+click (no drag): add the cursor, or remove it when the
-                // click lands exactly on one that is already there.
-                addCursor(altPressAnchor_);
             }
+            extendBlock(extent);
+            finishBlock();
             return true;
         }
-        if (!blockDragging_) {
-            return false;
+        if (blockDragging_) {
+            extendBlock(view_->coordinatesToCursor(viewPointFor(watched, event)));
+            finishBlock();
+            return true;
         }
-        const KTextEditor::Cursor extent =
-            view_->coordinatesToCursor(viewPointFor(watched, event));
-        if (extent.isValid()) {
-            extendBlock(extent);
-        }
-        finishBlock();
-        return true;
+        return false;
     }
     default:
         break;
@@ -911,6 +907,9 @@ bool MultiCursorController::eventFilter(QObject *watched, QEvent *event)
         refreshDefinitionNotice();
         return QObject::eventFilter(watched, event);
     }
+    if (watched == availabilityHost_ && event->type() == QEvent::WindowDeactivate) {
+        cancelPointerGesture();
+    }
     if (!isEditorOwnedWidget(view_, watched)) {
         return QObject::eventFilter(watched, event);
     }
@@ -920,17 +919,24 @@ bool MultiCursorController::eventFilter(QObject *watched, QEvent *event)
         // the document's — the controller neither claims nor edits for it.
         return QObject::eventFilter(watched, event);
     }
-    if (event->type() == QEvent::FocusOut || event->type() == QEvent::Hide) {
-        // Batch 20261110d: a release delivered after the view lost focus never
-        // reaches this filter, so the gesture state must be dropped here —
-        // otherwise one lost release turned every later ordinary drag into a
-        // block drag (the reported leak).
-        blockDragging_ = false;
-        altPressActive_ = false;
-        definitionClickActive_ = false;
-        return QObject::eventFilter(watched, event);
-    }
     switch (event->type()) {
+    case QEvent::FocusOut:
+        // A context menu may use the completed rectangle for Copy or Cut.
+        if (static_cast<QFocusEvent *>(event)->reason() != Qt::PopupFocusReason ||
+            modifiedPress_ != ModifiedPress::None || blockDragging_) {
+            cancelPointerGesture();
+        }
+        break;
+    case QEvent::Hide:
+        if (watched == view_) {
+            cancelPointerGesture();
+        }
+        break;
+    case QEvent::UngrabMouse:
+        if (modifiedPress_ != ModifiedPress::None || blockDragging_) {
+            cancelPointerGesture();
+        }
+        break;
     case QEvent::ShortcutOverride: {
         // KatePart gives Backspace/Delete/Return action shortcuts; without
         // claiming the override they are consumed before any KeyPress handler
@@ -962,6 +968,10 @@ bool MultiCursorController::eventFilter(QObject *watched, QEvent *event)
 
 bool MultiCursorController::claimsKey(const QKeyEvent *event) const
 {
+    if (event->key() == Qt::Key_Escape && event->modifiers() == Qt::NoModifier &&
+        (temporaryBlock_ || modifiedPress_ != ModifiedPress::None)) {
+        return true;
+    }
     if (view_ == nullptr || view_->cursorPositions().size() <= 1) {
         return false;
     }

@@ -35,7 +35,8 @@ namespace vedit::workspace::project {
 class ProjectModel : public QObject {
     Q_OBJECT
 public:
-    explicit ProjectModel(QString stateDirectory, QObject *parent = nullptr);
+    explicit ProjectModel(QString stateDirectory, QObject *parent = nullptr,
+                          QString settingsDirectory = {});
     ~ProjectModel() override;
 
     // Loads the persisted project (root, imported filelists, members). Returns
@@ -44,7 +45,8 @@ public:
     // An explicit active root (including empty for standalone) controls which
     // project's state is published while retaining other folders' authored inputs.
     bool restoreFromDisk(QString *error = nullptr, bool restoreCachedFiles = true,
-                         std::optional<QString> activeRoot = std::nullopt);
+                         std::optional<QString> activeRoot = std::nullopt,
+                         const QString &authoredFallbackDirectory = {});
 
     // Selects the folder's own authored inputs and starts an expansion when it
     // has a filelist. An empty root closes the workspace.
@@ -224,7 +226,7 @@ private:
     QFileSystemWatcher watcher_;
     QTimer settingsDebounce_;
     QTimer settingsPollTimer_;
-    QString stateDirectory_;
+    QString settingsDirectory_;
     QString settingsStamp_;
     ProjectState state_;
     QStringList relativeFiles_;

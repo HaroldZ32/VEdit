@@ -508,6 +508,7 @@ private:
     };
 
     void startLsp();
+    bool pushAnalysisBuffer(QString *error);
     void startLints();
     void collectLints();
     void collectLspDiagnostics();
@@ -539,6 +540,7 @@ private:
     // before it collects the diagnostics.
     QString analysisFile_;
     QString analysisText_;
+    QString slangDirtyOverlay_;
     bool analysisDirty_ = false;
     bool analysisInvalidated_ = false;
     bool bufferApplied_ = false;

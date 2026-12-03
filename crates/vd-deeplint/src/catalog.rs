@@ -113,7 +113,7 @@ use serde_json::Value;
 use crate::catalog_instances::{self, BodyPresentation, ElaboratedModuleTree};
 use crate::hierarchy::{
     join_path, node_kind, project_root, run_ast_json_cancellable, scope_instances, symbol_position,
-    Bodies,
+    AstCompilationUnits, Bodies,
 };
 use crate::tool_paths::{absolutize_ast, lexical, Columns};
 use crate::{HierarchyOptions, LintFailure};
@@ -480,6 +480,7 @@ pub fn build_catalog_cancellable(
     let (report, scanned) = run_ast_json_cancellable(
         files,
         &run_options,
+        AstCompilationUnits::Project,
         |path, exit_code, stderr, trace| {
             // RM-17: slang rejects a name it cannot elaborate with a named error
             // ("'<name>' is not a valid top-level module") and still writes a tiny

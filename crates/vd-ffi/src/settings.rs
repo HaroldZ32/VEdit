@@ -285,7 +285,7 @@ pub unsafe extern "C" fn vd_settings_load(service: *mut VdService, path: *const 
         return 0;
     };
     let path = PathBuf::from(path);
-    state.start(move || Ok(JobValue::Settings(load(&path))))
+    state.start_settings(move || Ok(JobValue::Settings(load(&path))))
 }
 
 /// Start a settings-write job over `count` borrowed key/value pairs.
@@ -336,7 +336,7 @@ pub unsafe extern "C" fn vd_settings_save(
         }
     }
     let path = PathBuf::from(path);
-    state.start(move || {
+    state.start_settings(move || {
         save(&path, pairs)?;
         Ok(JobValue::SettingsSaved)
     })

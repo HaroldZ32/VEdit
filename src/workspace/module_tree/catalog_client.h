@@ -32,7 +32,7 @@ public:
     ~CatalogClient() override;
 
     /// The project-model file that supplies root/files/-I/-D.
-    void setStateDirectory(const QString &stateDirectory);
+    void setStateDirectory(const QString &stateDirectory, const QString &settingsDirectory = {});
     /// Explicit slang binary; empty lets the Rust service resolve it
     /// (bundled > local checkout > PATH > env, T7/T82).
     void setSlangBinary(const QString &binary);
@@ -98,6 +98,7 @@ private:
     QString top_;
     QStringList lastFileSet_;
     QString stateDirectory_;
+    QString settingsDirectory_;
     QString slangBinary_;
     int fileCount_ = 0;
     int timeoutMs_ = 0;

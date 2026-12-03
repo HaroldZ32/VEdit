@@ -1,0 +1,43 @@
+Product commit 37798ea7ec3c65b2f951ba68426b6bea15df6c11
+Dev base ef53abfbd77126a8daa46da918891bcbf1440971
+Committed source diff SHA-256 1f33dcf008f6b6c5a6e393b3a5825c9f314b20b7ac1acf7c627ca4513a087029
+Rust image sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0
+Qt image sha256:675ee2a62f2518aae8a61905e4c28c40dc1f780e75afb007082dca4bc6f9daf5
+
+bash scripts/build-qt.sh
+  Built release crate vd-ffi. Rust service suite total: 285 passed, 0 failed, 0 ignored.
+  Linked the Qt6 executable. The standard CTest command configured 107 tests.
+  vedit-editor-tab-drag-tests: CHECK split.pane-count FAIL 2; CHECK split.order FAIL
+  vedit-rm2-project-switch-e2e: repeated fixture launch, timeout at 301.46 seconds
+  Container disconnected before the full Qt result. Outer exit 125.
+
+cargo test --locked --offline -p vd-deeplint --test catalog --test hierarchy
+  47 catalog passed, 0 failed, 3 ignored. 17 hierarchy passed, 0 failed.
+  project_catalog_and_hierarchy_respect_cross_file_macro_order ... ok
+
+cargo test --locked --offline -p vd-lsp --test slang_build_context --test slang_project_context --test verible_ls
+  10 slang_build_context passed, 1 slang_project_context passed, 8 verible_ls passed.
+
+ctest --test-dir target/qt6-build --parallel 3 --output-on-failure excluding the two failing drag and RM2 cases
+  103 passed, 2 failed out of 105.
+  vedit-realtime-context-e2e: INFERRED-SCOPE-INVALIDATION empty=0 oversized=1 inactive-edit=1 inactive-close=1
+  vedit-svn-workspaces-selftest: SVN discovery was missing. Rerun with VEDIT_SVN set to the genuine 1.14.5 client: SVN-WORKSPACES failures=0.
+  vedit-svn-workbench-selftest passed with svn/svnadmin 1.14.5.
+
+Packaged Xvfb/xcb controls
+  PASS original window stayed dirty with separate blank, Open Folder and Switch Project processes.
+  PASS cancelling the folder picker left the window count unchanged.
+  PASS three secondary session archives remained distinct.
+  PASS native tab-to-tab drag collapsed the empty source pane and kept the dirty document.
+  PASS KTextEditor Ctrl+Shift drag, clipboard and undo, next plain drag, Shift+Alt, and persistent mode in vedit-block-selection-drag. BLOCK SUMMARY failures=0.
+  PASS AppRun --selfcheck-ffi. FFI-ABI-SELFTEST ok=1 checks=20 failures=0.
+  PASS the executable contains the complete user guide once. Guide SHA-256 12a6f91e9804931b6cd585c6054cbea59a78c320d2dca24948b7c3024220edba.
+  PASS Verible launched with filelist=1, generated define and top=1, dirty top edit=1.
+  PASS Slang normally resolved the enabled child and reported absent_module in a real didChange.
+  PASS nested Refresh added and removed second. Removing the Project define reported child.
+  FAIL the active parent's new didChange received unknown module 'child' after an unsaved rename in the background child pane. The application recorded the severity-1 row for top.sv.
+
+Artifact SHA-256
+  afb4c458cef537699c26e7d2f0aab23200a4adc117969212a1ff45cb2305f769  libvd_ffi.a
+  4dc45fd3df08e008cea2c66cd4b3458ea3d1584e3b973be97372a7bd18f6e8ef  vedit-app and AppDir/bin/vd-app
+  731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  AppDir/usr/lib/lsp/slang-server

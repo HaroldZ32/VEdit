@@ -306,6 +306,10 @@ fn the_elaboration_command_passes_the_files_include_dirs_and_defines() {
         "the project file set is passed; argv:\n{argv}"
     );
     assert!(lines.contains(&"top"), "--top is passed; argv:\n{argv}");
+    assert!(
+        !lines.contains(&"--single-unit"),
+        "one-file elaboration uses the one-file lint policy; argv:\n{argv}"
+    );
 }
 
 #[cfg(unix)]

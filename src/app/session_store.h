@@ -126,7 +126,7 @@ struct SessionState {
 
 class SessionStore {
 public:
-    explicit SessionStore(QString filePath);
+    explicit SessionStore(QString filePath, QString sharedWorkspaceSettingsPath = {});
 
     QString path() const;
 
@@ -145,6 +145,7 @@ public:
     QString lastFolder() const;
     QStringList recentFolders() const;
     void rememberFolder(const QString &folder) const;
+    void rememberRecentFolder(const QString &folder) const;
     bool restoresLastFolder() const;
     void setRestoresLastFolder(bool enabled) const;
 
@@ -152,7 +153,9 @@ public:
 
 private:
     QString workspaceSettingsPath() const;
+    QString sharedWorkspaceSettingsPath() const;
     QString path_;
+    QString sharedWorkspaceSettingsPath_;
 };
 
 } // namespace vedit::app

@@ -40,6 +40,9 @@ use serde_json::Value;
 use crate::binary::{
     resolve_binary_for_current_process, sanitize_tool_child_env, BinaryResolution,
 };
+use crate::engine::{
+    push_slang_preprocessor_args, slang_project_uses_single_unit, SLANG_SINGLE_UNIT,
+};
 use crate::process::{
     receive_capped, spawn_reader, spawn_reader_with_limit, terminate, termination_signal,
 };
@@ -257,10 +260,24 @@ fn empty_report(top: Option<String>) -> HierarchyReport {
     }
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum AstCompilationUnits {
+    Project,
+    Independent,
+}
+
 /// Elaborate `files` and return the hierarchy + driver/load report.
 #[must_use]
 pub fn elaborate(files: &[PathBuf], options: &HierarchyOptions) -> HierarchyReport {
-    elaborate_impl(files, options, None, None, None, false)
+    elaborate_impl(
+        files,
+        options,
+        AstCompilationUnits::Project,
+        None,
+        None,
+        None,
+        false,
+    )
 }
 
 /// Elaborate the explicit filelist from its project root for editor navigation.
@@ -275,6 +292,7 @@ pub fn elaborate_navigation(
     let report = elaborate_impl(
         files,
         options,
+        AstCompilationUnits::Independent,
         None,
         Some(cancel),
         Some((root, &mut dependencies)),
@@ -302,6 +320,7 @@ pub fn elaborate_trace(
     let report = elaborate_impl(
         files,
         options,
+        AstCompilationUnits::Independent,
         Some(&mut sink),
         Some(cancel),
         Some((root, &mut dependencies)),
@@ -340,11 +359,13 @@ pub fn elaborate_trace(
 pub(crate) fn run_ast_json<T>(
     files: &[PathBuf],
     options: &HierarchyOptions,
+    units: AstCompilationUnits,
     parse: impl FnOnce(&Path, Option<i32>, &str) -> Result<T, LintFailure>,
 ) -> (HierarchyReport, Option<T>) {
     run_ast_json_cancellable(
         files,
         options,
+        units,
         |path, code, stderr, _| parse(path, code, stderr),
         None,
         false,
@@ -361,6 +382,7 @@ pub(crate) fn run_ast_json<T>(
 pub(crate) fn run_ast_json_cancellable<T>(
     files: &[PathBuf],
     options: &HierarchyOptions,
+    units: AstCompilationUnits,
     parse: impl FnOnce(&Path, Option<i32>, &str, &str) -> Result<T, LintFailure>,
     cancel: Option<&AtomicBool>,
     trace_includes: bool,
@@ -389,6 +411,7 @@ pub(crate) fn run_ast_json_cancellable<T>(
         elaborate_impl(
             files,
             options,
+            units,
             Some(&mut sink),
             cancel,
             None,
@@ -405,6 +428,7 @@ type JsonSink<'a> =
 fn elaborate_impl(
     files: &[PathBuf],
     options: &HierarchyOptions,
+    units: AstCompilationUnits,
     mut on_json: JsonSink<'_>,
     cancel: Option<&AtomicBool>,
     navigation: Option<(&Path, &mut Vec<PathBuf>)>,
@@ -446,19 +470,10 @@ fn elaborate_impl(
         argv.push(std::ffi::OsString::from("--Mall"));
         argv.push(dep_path.as_os_str().to_os_string());
     }
-    for directory in &options.include_dirs {
-        let mut value = std::ffi::OsString::from("-I");
-        value.push(directory.as_os_str());
-        argv.push(value);
+    if matches!(units, AstCompilationUnits::Project) && slang_project_uses_single_unit(files) {
+        argv.push(std::ffi::OsString::from(SLANG_SINGLE_UNIT));
     }
-    for define in &options.defines {
-        let define = define.trim();
-        if !define.is_empty() {
-            let mut value = std::ffi::OsString::from("-D");
-            value.push(define);
-            argv.push(value);
-        }
-    }
+    push_slang_preprocessor_args(&mut argv, &options.include_dirs, &options.defines);
     if !options.lib_files.is_empty() {
         argv.push(std::ffi::OsString::from("--allow-lib-module-redef"));
     }

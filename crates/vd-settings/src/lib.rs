@@ -15,10 +15,10 @@
 //!
 //! # Atomic save
 //!
-//! [`save`] writes `<file>.tmp` next to the target, calls `sync_all`, then
-//! renames it into place, so a crash mid-write leaves either the old file or the
-//! new one — never a half-written file. The temporary file is removed when the
-//! rename fails, so a failed save leaves no debris next to the user's settings.
+//! [`save`] opens a temporary file unique to the writer next to the target,
+//! calls `sync_all`, then renames it into place. Independent writers cannot
+//! truncate or rename each other's temporary files. Failed writes and renames
+//! clean up the temporary file they opened.
 //!
 //! # Typed keys live in [`schema`]
 //!
@@ -37,8 +37,10 @@
 pub mod schema;
 
 use std::fmt;
-use std::io::Write;
+use std::fs::{File, OpenOptions};
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// One stored setting.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -151,12 +153,12 @@ pub fn save(path: &Path, entries: &[Entry]) -> Result<(), SaveError> {
                 .map_err(|error| SaveError::CreateDir(format!("{}: {error}", parent.display())))?;
         }
     }
-    let temporary = temporary_path(path);
-    let write = (|| -> std::io::Result<()> {
-        let mut file = std::fs::File::create(&temporary)?;
-        file.write_all(body.as_bytes())?;
-        file.sync_all()
-    })();
+    let (temporary, mut file) = open_temporary(path)
+        .map_err(|error| SaveError::Write(format!("{}: {error}", path.display())))?;
+    let write = file
+        .write_all(body.as_bytes())
+        .and_then(|()| file.sync_all());
+    drop(file);
     if let Err(error) = write {
         let _ = std::fs::remove_file(&temporary);
         return Err(SaveError::Write(format!(
@@ -171,16 +173,28 @@ pub fn save(path: &Path, entries: &[Entry]) -> Result<(), SaveError> {
     Ok(())
 }
 
-fn temporary_path(path: &Path) -> PathBuf {
-    let mut name = path
-        .file_name()
-        .map(|name| name.to_os_string())
-        .unwrap_or_default();
-    name.push(".tmp");
-    match path.parent() {
-        Some(parent) => parent.join(name),
-        None => PathBuf::from(name),
+fn open_temporary(path: &Path) -> io::Result<(PathBuf, File)> {
+    static NEXT_TEMPORARY: AtomicU64 = AtomicU64::new(0);
+    let process = std::process::id();
+    for _ in 0..8 {
+        let sequence = NEXT_TEMPORARY.fetch_add(1, Ordering::Relaxed);
+        let mut name = path.file_name().unwrap_or_default().to_os_string();
+        name.push(format!(".tmp.{process}.{sequence}"));
+        let candidate = path.with_file_name(name);
+        match OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+        {
+            Ok(file) => return Ok((candidate, file)),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(error),
+        }
     }
+    Err(io::Error::new(
+        io::ErrorKind::AlreadyExists,
+        "cannot allocate a settings temporary file",
+    ))
 }
 
 #[cfg(test)]
@@ -372,10 +386,49 @@ mod tests {
     }
 
     #[test]
-    fn failed_rename_leaves_the_original_file_intact() {
-        let Ok(dir) = tempfile::tempdir() else {
-            return;
-        };
+    fn concurrent_saves_leave_one_complete_snapshot() -> Result<(), Box<dyn std::error::Error>> {
+        const WRITERS: usize = 8;
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("settings.toml");
+        let start = std::sync::Barrier::new(WRITERS);
+        let snapshots: Vec<_> = (0..WRITERS)
+            .map(|index| {
+                [
+                    entry("payload", &"x".repeat(32_768 + index)),
+                    entry("writer", &index.to_string()),
+                ]
+            })
+            .collect();
+        std::thread::scope(|scope| {
+            let jobs: Vec<_> = snapshots
+                .iter()
+                .map(|snapshot| {
+                    let path = &path;
+                    let start = &start;
+                    scope.spawn(move || {
+                        start.wait();
+                        save(path, snapshot)
+                    })
+                })
+                .collect();
+            for job in jobs {
+                job.join()
+                    .map_err(|_| io::Error::other("settings writer panicked"))??;
+            }
+            Ok::<(), Box<dyn std::error::Error>>(())
+        })?;
+        let loaded = load(&path);
+        assert!(loaded.warnings.is_empty());
+        assert!(snapshots
+            .iter()
+            .any(|snapshot| loaded.entries.as_slice() == snapshot));
+        assert_eq!(std::fs::read_dir(dir.path())?.count(), 1);
+        Ok(())
+    }
+
+    #[test]
+    fn failed_rename_leaves_the_original_file_intact() -> io::Result<()> {
+        let dir = tempfile::tempdir()?;
         let path = dir.path().join("settings.toml");
         assert_eq!(save(&path, &[entry("theme", "first")]), Ok(()));
         let directory_target = dir.path().join("settings.toml-dir");
@@ -384,6 +437,7 @@ mod tests {
         let blocked = save(&directory_target, &[entry("theme", "second")]);
         assert!(matches!(blocked, Err(SaveError::Rename(_))));
         assert_eq!(load(&path).entries, vec![entry("theme", "first")]);
-        assert!(!dir.path().join("settings.toml-dir.tmp").exists());
+        assert_eq!(std::fs::read_dir(dir.path())?.count(), 2);
+        Ok(())
     }
 }

@@ -6071,6 +6071,14 @@ root: %1</source>
         <translation>打开(&amp;O)…</translation>
     </message>
     <message>
+        <source>New Window</source>
+        <translation>新建窗口</translation>
+    </message>
+    <message>
+        <source>Could not open a new window: %1</source>
+        <translation>无法打开新窗口：%1</translation>
+    </message>
+    <message>
         <location filename="../src/app/app_shell.cpp" line="600"/>
         <source>Open F&amp;older…</source>
         <translation>打开文件夹(&amp;O)…</translation>

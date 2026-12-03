@@ -117,9 +117,8 @@ public:
     // The live native cursor set (what the view reports).
     QList<KTextEditor::Cursor> cursors() const;
     int cursorCount() const;
+    // Block mode may remain active after the pointer drag ends.
     bool blockSelectionActive() const;
-    // True only while a block DRAG gesture is in progress (the stale-state flag
-    // batch 20261110d resets on press/focus-out; the regression test reads it).
     bool blockDragInProgress() const { return blockDragging_; }
     // The native block/column mode of this view (`View::blockSelection()`), the
     // switch the checkable `edit.block-selection` command drives (Ctrl+Shift+B).
@@ -155,6 +154,8 @@ private:
     explicit MultiCursorController(KTextEditor::View *view);
 
     void installCursors(const QList<KTextEditor::Cursor> &positions);
+    void endTemporaryBlock();
+    void cancelPointerGesture();
     /// The event filter watches the view AND its descendants (a real click is
     /// delivered to KatePart's inner widget in CHILD-local coordinates), while
     /// the KTextEditor coordinate APIs work in VIEW coordinates. Map the point
@@ -174,14 +175,12 @@ private:
 
     KTextEditor::View *view_ = nullptr;
     KTextEditor::Cursor blockAnchor_;
-    KTextEditor::Cursor blockExtent_;
     bool blockDragging_ = false;
-    KTextEditor::Cursor altPressAnchor_;
-    // Where the Alt press landed, in view coordinates: the click/drag decision
-    // uses the platform drag distance, so a short drag can no longer become a
-    // stray multi-cursor (batch 20261110d).
-    QPoint altPressPoint_;
-    bool altPressActive_ = false;
+    bool temporaryBlock_ = false;
+    enum class ModifiedPress { None, BlockOnly, CursorOrBlock };
+    ModifiedPress modifiedPress_ = ModifiedPress::None;
+    KTextEditor::Cursor pressAnchor_;
+    QPoint pressPoint_;
     bool definitionClickActive_ = false;
     bool definitionNoticeShown_ = false;
     QString definitionNoticeReason_;

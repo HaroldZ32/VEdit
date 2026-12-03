@@ -52,20 +52,17 @@ QString resolveStateDirectory(const vedit::app::ApplicationShell &shell,
     if (!options.stateDir.isEmpty()) {
         return options.stateDir;
     }
-    const auto *store = shell.sessionStore();
-    if (store == nullptr) {
-        return QString();
-    }
-    return QFileInfo(store->path()).absolutePath();
+    return shell.stateDirectory();
 }
 
 } // namespace
 
 void installProject(vedit::app::ApplicationShell &shell, const IntegrationOptions &options)
 {
-    const QString stateDirectory = resolveStateDirectory(shell, options);
-
-    auto *model = new project::ProjectModel(stateDirectory, &shell);
+    const QString settingsDirectory = resolveStateDirectory(shell, options);
+    const QString windowDirectory = shell.windowStateDirectory();
+    const QString stateDirectory = windowDirectory.isEmpty() ? settingsDirectory : windowDirectory;
+    auto *model = new project::ProjectModel(stateDirectory, &shell, settingsDirectory);
 
     // RM-2: publish the model's EXPANSION INPUTS through the shell-property
     // seam for the lanes that must expand the SAME file set (diagnostics
@@ -248,7 +245,7 @@ void installProject(vedit::app::ApplicationShell &shell, const IntegrationOption
                      });
     const QString root = shell.projectRoot();
     model->restoreFromDisk(nullptr, !root.isEmpty() && !options.startWithLiveProjectFiles,
-                           root);
+                           root, windowDirectory.isEmpty() ? QString{} : settingsDirectory);
     if (!root.isEmpty()) {
         model->open(root);
     }
