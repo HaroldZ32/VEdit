@@ -1,0 +1,14 @@
+$ bash target/trace-review-build-logs/xcb-probe.sh baseline-large fixed-large
+PROJECT-ROOT-FILES root='<checkout>/target/trace-review-fixtures/baseline-large' files=2
+search: jump opened '<checkout>/target/trace-review-fixtures/baseline-large/design.sv' line=3 column=10 (cursor=3:10)
+search: jump opened '<checkout>/target/trace-review-fixtures/baseline-large/design.sv' line=4 column=14 (cursor=4:14)
+app-only VmHWM after load, baseline then fixed
+VmHWM:	  442756 kB
+VmHWM:	  276372 kB
+$ bash target/trace-review-build-logs/xcb-probe.sh same-file-large fixed-same-file
+PROJECT-ROOT-FILES root='<checkout>/target/trace-review-fixtures/same-file-large' files=1
+search: jump opened '<checkout>/target/trace-review-fixtures/same-file-large/design.sv' line=3 column=10 (cursor=3:10)
+search: jump opened '<checkout>/target/trace-review-fixtures/same-file-large/design.sv' line=4 column=14 (cursor=4:14)
+Small baseline control
+search: jump opened '<checkout>/target/trace-review-fixtures/baseline-small/design.sv' line=3 column=10 (cursor=3:10)
+search: jump opened '<checkout>/target/trace-review-fixtures/baseline-small/design.sv' line=4 column=14 (cursor=4:14)

@@ -1,0 +1,28 @@
+=== First candidate 07fb7cc ===
+$ VEDIT_SKIP_IMAGE_BUILD=1 VEDIT_QT6_BUILD_JOBS=3 VEDIT_CI_LOG_DIR=target/trace-review-build-logs/fixed bash scripts/build-qt.sh --no-test
+image_id=sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0
+image_id=sha256:675ee2a62f2518aae8a61905e4c28c40dc1f780e75afb007082dca4bc6f9daf5
+[qt6] PASS: Rust service layer + configure + build (warnings-as-errors) inside vedit-qt6-build:local; tests skipped (--no-test)
+exit=0
+The following tests passed:
+100% tests passed, 0 tests failed out of 5
+Total Test time (real) =  27.25 sec
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+test result: ok. 127 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 46 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.28s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+=== Same-module assignment follow-up ===
+$ VEDIT_SKIP_IMAGE_BUILD=1 VEDIT_QT6_BUILD_JOBS=3 VEDIT_CI_LOG_DIR=target/trace-review-build-logs/t6 bash scripts/build-qt.sh --no-test
+image_id=sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0
+image_id=sha256:675ee2a62f2518aae8a61905e4c28c40dc1f780e75afb007082dca4bc6f9daf5
+[qt6] PASS: Rust service layer + configure + build (warnings-as-errors) inside vedit-qt6-build:local; tests skipped (--no-test)
+exit=0
+The following tests passed:
+100% tests passed, 0 tests failed out of 5
+Total Test time (real) =  26.21 sec
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+test result: ok. 128 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 46 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.58s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s

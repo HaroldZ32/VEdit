@@ -1,0 +1,3 @@
+e022630d0ae3accd3573d6cd26e8b0e14638fe0877cdeb2542baf5ae5fe9a164  target/qt6-build/src/app/vedit-app
+6b9d2e4e71ffd17f77e37169ea074ea11c4a49365a02d34a587edeac1e50c3f4  target/qt6-build/src/app/vedit-signal-trace-selftest
+213189ab34f3cd99b510ca10dfb7347d1c8236d50d0caf46bcd643fac169d81b  target/release/libvd_ffi.a

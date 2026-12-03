@@ -1,0 +1,43 @@
++ rustc +stable --edition=2024 -C opt-level=3 -L dependency=target/retained-budget-baseline/baseline-cargo/release/deps --extern vd_deeplint=target/retained-budget-baseline/baseline-cargo/release/libvd_deeplint.rlib target/retained-budget-baseline/trace_probe.rs -o target/retained-budget-baseline/baseline_peak_probe
++ baseline_status=0
++ target/retained-budget-baseline/baseline_peak_probe target/retained-budget-baseline/large build/slang/out/slang 34 6000
+noise_blocks=34 statements_per_block=6000 noise_source_bytes=4285990
+elapsed_ms=3845 slang_peak_rss_kib=1542984 instances=0 signals=0
+rust_process_peak VmHWM:	  260664 kB
+failure=InvalidAstJson { message: "signal tracing exceeded its retained AST budget" }
+message=the elaborated AST JSON could not be read: signal tracing exceeded its retained AST budget
++ baseline_status=1
++ test 1 -eq 1
++ CARGO_TARGET_DIR=target/retained-budget-baseline/fixed-cargo
++ cargo +stable build --locked --offline --release -p vd-deeplint
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling zmij v1.0.23
+   Compiling anyhow v1.0.104
+   Compiling cfg-if v1.0.5
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.3
+   Compiling syn v3.0.9
+   Compiling tempfile v3.27.0
+   Compiling serde_derive v1.0.229
+   Compiling vd-deeplint v0.6.1 (crates/vd-deeplint)
+    Finished `release` profile [optimized] target(s) in 5.06s
++ fixed_lib=target/retained-budget-baseline/fixed-cargo/release
++ rustc +stable --edition=2024 -C opt-level=3 -L dependency=target/retained-budget-baseline/fixed-cargo/release/deps --extern vd_deeplint=target/retained-budget-baseline/fixed-cargo/release/libvd_deeplint.rlib target/retained-budget-baseline/trace_probe.rs -o target/retained-budget-baseline/fixed_peak_probe
++ target/retained-budget-baseline/fixed_peak_probe target/retained-budget-baseline/large build/slang/out/slang 34 6000
+noise_blocks=34 statements_per_block=6000 noise_source_bytes=4285990
+elapsed_ms=4977 slang_peak_rss_kib=1547900 instances=2 signals=3
+rust_process_peak VmHWM:	  171744 kB
+drivers=true {"elapsedMs":4977,"matched":1,"peakRssKb":1547900,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.d","location":{"column":9,"file":"target/retained-budget-baseline/large/design.sv","line":2},"path":"top.signal","to":"top.signal"}],"location":{"column":7,"file":"target/retained-budget-baseline/large/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}
+drivers=false {"elapsedMs":4977,"matched":1,"peakRssKb":1547900,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.signal","location":{"column":13,"file":"target/retained-budget-baseline/large/design.sv","line":3},"path":"top.signal","to":"top.q"}],"location":{"column":7,"file":"target/retained-budget-baseline/large/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}

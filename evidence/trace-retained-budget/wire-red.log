@@ -1,0 +1,20 @@
++ cargo +stable test --locked --offline --release -p vd-deeplint --test hierarchy navigation_keeps_late_selectable_wire_in_a_large_design -- --exact --nocapture
+   Compiling vd-deeplint v0.6.1 (crates/vd-deeplint)
+    Finished `release` profile [optimized] target(s) in 1.33s
+     Running tests/hierarchy.rs (target/retained-budget-baseline/final-cargo/release/deps/hierarchy-8c0f688ecefed073)
+
+running 1 test
+
+thread 'navigation_keeps_late_selectable_wire_in_a_large_design' (56) panicked at crates/vd-deeplint/tests/hierarchy.rs:766:5:
+Some(InvalidAstJson { message: "signal tracing exceeded its retained AST budget" })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test navigation_keeps_late_selectable_wire_in_a_large_design ... FAILED
+
+failures:
+
+failures:
+    navigation_keeps_late_selectable_wire_in_a_large_design
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 2.06s
+
+error: test failed, to rerun pass `-p vd-deeplint --test hierarchy`

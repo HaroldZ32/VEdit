@@ -11,6 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 mod ast;
 mod dependencies;
+mod sites;
 mod trace;
 #[cfg(test)]
 pub(super) use ast::read_ast;
@@ -22,9 +23,8 @@ pub(super) fn read_design(
     root: &Path,
     cancel: &AtomicBool,
 ) -> Result<Design, LintFailure> {
-    let budget = || GraphBudget::new(cancel);
     match ast::read_ast(path, root, cancel) {
-        Ok(document) => build_design(&document, Some(&budget())),
+        Ok(document) => document.build(cancel),
         Err(LintFailure::AstJsonNestedTooDeep { .. }) => std::thread::scope(|scope| {
             // The parser, graph walk and drop of the projected JSON all recurse.
             // Keep them together on the larger stack used for deep ASTs.
@@ -32,8 +32,7 @@ pub(super) fn read_design(
                 .name("vd-trace-walk".to_owned())
                 .stack_size(crate::ast_prune::WALK_STACK_BYTES)
                 .spawn_scoped(scope, || {
-                    let document = ast::read_deep_ast(path, root, cancel)?;
-                    build_design(&document, Some(&budget()))
+                    ast::read_deep_ast(path, root, cancel)?.build(cancel)
                 })
                 .map_err(|error| LintFailure::Io {
                     message: format!("starting the signal trace walk failed: {error}"),
@@ -52,6 +51,7 @@ const GRAPH_BUDGET: usize = 256 * 1024 * 1024;
 pub(super) struct GraphBudget<'a> {
     remaining: Cell<usize>,
     cancel: &'a AtomicBool,
+    sites: Option<&'a sites::Sites>,
 }
 
 impl<'a> GraphBudget<'a> {
@@ -59,7 +59,13 @@ impl<'a> GraphBudget<'a> {
         Self {
             remaining: Cell::new(GRAPH_BUDGET),
             cancel,
+            sites: None,
         }
+    }
+
+    fn with_sites(mut self, sites: &'a sites::Sites) -> Self {
+        self.sites = Some(sites);
+        self
     }
 
     // An AST may reference one body from many instances. Bound the expanded
@@ -80,6 +86,16 @@ impl<'a> GraphBudget<'a> {
     }
 }
 
+pub(super) fn signal_declaration<'a>(
+    value: &'a Value,
+    budget: Option<&'a GraphBudget<'_>>,
+) -> Option<sites::SignalDeclaration<'a>> {
+    budget
+        .and_then(|budget| budget.sites)
+        .and_then(|sites| sites.declaration(value))
+        .or_else(|| sites::SignalDeclaration::from_json(value))
+}
+
 fn collect_reads<'a>(value: &'a Value, reads: &mut Vec<&'a Value>, skip_assignments: bool) {
     match value {
         Value::Object(fields) => match node_kind(value) {
@@ -94,11 +110,16 @@ fn collect_reads<'a>(value: &'a Value, reads: &mut Vec<&'a Value>, skip_assignme
         Value::Array(values) => values
             .iter()
             .for_each(|child| collect_reads(child, reads, skip_assignments)),
+        node if sites::reference_id(node).is_some() => reads.push(node),
         _ => {}
     }
 }
 
 fn writes<'a>(expr: &'a Value, out: &mut Vec<&'a Value>) {
+    if sites::reference_id(expr).is_some() {
+        out.push(expr);
+        return;
+    }
     match node_kind(expr) {
         "NamedValue" => out.push(expr),
         "Concatenation" => {
@@ -122,8 +143,12 @@ struct Scope<'a> {
 
 impl Scope<'_> {
     fn index(&self, expr: &Value) -> Option<usize> {
-        let (addr, _) = expr.get("symbol")?.as_str()?.split_once(' ')?;
-        self.ids.get(&addr.parse().ok()?).copied()
+        let address = self
+            .budget
+            .sites
+            .and_then(|sites| sites.address(expr))
+            .or_else(|| sites::symbol_address(expr.get("symbol")?.as_str()?))?;
+        self.ids.get(&address).copied()
     }
 
     fn edge(
@@ -136,7 +161,12 @@ impl Scope<'_> {
         driver: bool,
     ) -> Result<(), LintFailure> {
         let signal = &mut self.nets[net];
-        let Some(site) = expr_position(at) else {
+        let location = self
+            .budget
+            .sites
+            .and_then(|sites| sites.position(at))
+            .or_else(|| expr_position(at));
+        let Some(site) = location else {
             // Still bound the cross-product work when no location can be emitted.
             return self.budget.charge(1);
         };
@@ -283,12 +313,9 @@ pub(super) fn record_scope(
         .collect();
     let ids = members
         .iter()
-        .filter(|value| matches!(node_kind(value), "Net" | "Variable" | "Port"))
         .filter_map(|value| {
-            Some((
-                value["addr"].as_u64()?,
-                *by_name.get(value["name"].as_str()?)?,
-            ))
+            let declaration = signal_declaration(value, Some(budget))?;
+            Some((declaration.address?, *by_name.get(declaration.name)?))
         })
         .collect();
     let mut scope = Scope { ids, nets, budget };
