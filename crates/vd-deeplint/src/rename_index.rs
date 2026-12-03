@@ -63,7 +63,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
-use crate::hierarchy::{run_ast_json, HierarchyOptions};
+use crate::hierarchy::{run_ast_json, AstCompilationUnits, HierarchyOptions};
 use crate::LintFailure;
 
 /// Which family of symbol a rename may touch.
@@ -537,9 +537,12 @@ pub fn index(project: &Project) -> Result<RenameIndex, RenameError> {
         files,
         ..RenameIndex::default()
     };
-    let (report, captured) = run_ast_json(&index.files, &options, |path, _exit, _stderr| {
-        build_index(path, &cwd)
-    });
+    let (report, captured) = run_ast_json(
+        &index.files,
+        &options,
+        AstCompilationUnits::Independent,
+        |path, _exit, _stderr| build_index(path, &cwd),
+    );
     let Some(mut built) = captured else {
         return Err(match report.failure.as_ref() {
             Some(failure) => failure_to_error(failure),
