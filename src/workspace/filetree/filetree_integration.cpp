@@ -78,11 +78,12 @@ void installFileTree(vedit::app::ApplicationShell &shell, const IntegrationOptio
     // factory, never captured from IntegrationOptions. The shell resolves the
     // persisted session root before the lanes install (so an ordinary start has
     // it), and a dock re-inserted after a runtime switch must start at the NEW
-    // root. The folder this panel opens becomes the workspace root through
-    // setProjectRoot(), which is the switch AC-1.2 observes.
+    // root. The interactive folder chooser opens a new window. Programmatic
+    // directory updates still rebind the current window's file tree.
     const auto factory = [&shell, contextMenu = std::move(contextMenu)]() {
         QWidget *panel = makeFileTreePanel(shell.projectRoot());
         if (auto *tree = qobject_cast<FileTreeWidget *>(panel)) {
+            tree->setOpenFolderHandler([&shell]() { shell.openProjectFolderDialog(); });
             tree->setContextMenuExtension([&shell, contextMenu](QMenu &menu, const QString &path,
                                                                 std::function<bool()> stillCurrent) {
                 menu.addAction(QCoreApplication::translate("VEdit", "Select for Compare"), &shell,

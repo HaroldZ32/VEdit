@@ -79,6 +79,7 @@ public:
     // turn them off and call the operations with explicit names.
     void setInteractiveDialogs(bool enabled);
     bool interactiveDialogs() const;
+    void setOpenFolderHandler(std::function<void()> handler);
 
     // Same behaviour as a double click, for callers that have an index instead
     // of a mouse event (the model view still handles the real double click).
@@ -130,6 +131,7 @@ private:
     QTreeView *view_ = nullptr;
     FileStatusDotDelegate *statusDelegate_ = nullptr;
     QTimer *statusTimer_ = nullptr;
+    std::function<void()> openFolderHandler_;
     std::function<QStringList()> projectFilesSource_;
     std::function<quint64()> projectFilesRevisionSource_;
     quint64 projectFilesRevision_ = 0;

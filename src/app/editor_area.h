@@ -18,6 +18,7 @@
 #include <QHash>
 #include <QList>
 #include <QPoint>
+#include <QPointer>
 #include <QRect>
 #include <QString>
 #include <QStringList>
@@ -560,11 +561,8 @@ private:
     void rebuild();
     void clearTree();
     void deletePane(EditorPane *pane);
-    // T5: detach + adopt in one step, with a rollback that re-adopts the widget
-    // into the source pane when the target refuses it (a move must never lose a
-    // buffer).
     bool moveTabIntoPane(EditorPane *source, int sourceIndex, EditorPane *target,
-                         int insertAt = -1);
+                         int insertAt = -1, bool closeEmptySource = true);
     // UX batch 2: picks the pane whose editor subtree contains `widget`.
     void activatePaneContaining(const QWidget *widget);
 
@@ -581,7 +579,7 @@ private:
     std::function<void()> onStateChanged_;
     std::function<void(const QString &)> onFileOpened_;
     // T5: the drag in flight (only one tab drag can run at a time).
-    EditorPane *dragSourcePane_ = nullptr;
+    QPointer<EditorPane> dragSourcePane_;
     quint64 dragSerial_ = 0;
     std::function<void(const QString &, bool)> onDocumentSaved_;
     // FIX 1: applied to every pane at creation and on a root switch.

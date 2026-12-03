@@ -320,6 +320,11 @@ int main(int argc, char **argv)
         auto *restored = vedit::workspace::projectModelForShell(reopened);
         check("workspace.restore-beta", reopened.projectRoot() == rootB
               && restored->filelists() == betaLists && waitForCompletion(*restored, 20000));
+        QString requestedRoot;
+        reopened.setWindowLauncher([&requestedRoot](const QString &root, QString *) {
+            requestedRoot = root;
+            return true;
+        });
         auto *recent = reopened.findChild<QMenu *>(QStringLiteral("menu-recent-folders"));
         check("workspace.recent-menu", recent != nullptr);
         if (recent != nullptr) {
@@ -331,10 +336,27 @@ int main(int argc, char **argv)
             }
             recent->hide();
         }
-        check("workspace.recent-select-restores-alpha", reopened.projectRoot() == rootA
-              && restored->filelists() == QStringList{listA}
-              && restored->projectDefines() == QStringList{QStringLiteral("ALPHA=1")}
-              && waitForCompletion(*restored, 20000));
+        check("workspace.recent-select-launches-alpha", requestedRoot == rootA
+              && reopened.projectRoot() == rootB && restored->filelists() == betaLists
+              && reopened.sessionStore()->lastFolder() == rootB);
+        vedit::app::ShellOptions childOptions = launch;
+        childOptions.projectRoot = requestedRoot;
+        childOptions.windowStateDir = shellOptions.stateDir + QStringLiteral("/second-window");
+        vedit::app::ApplicationShell child(childOptions);
+        vedit::workspace::installProject(child, {});
+        child.startSession();
+        auto *childModel = vedit::workspace::projectModelForShell(child);
+        check("workspace.secondary-restores-alpha-inputs", child.projectRoot() == rootA
+              && childModel->filelists() == QStringList{listA}
+              && childModel->projectDefines() == QStringList{QStringLiteral("ALPHA=1")}
+              && waitForCompletion(*childModel, 20000));
+        check("workspace.secondary-model-writes-are-local",
+              childModel->addDefine(QStringLiteral("LOCAL_ONLY=1"), &error)
+              && waitForCompletion(*childModel, 20000)
+              && QFileInfo(QDir(childOptions.windowStateDir).filePath(QStringLiteral("project-model.json"))).isFile()
+              && !restored->projectDefines().contains(QStringLiteral("LOCAL_ONLY=1"))
+              && child.sessionStore()->lastFolder() == rootA
+              && reopened.sessionStore()->lastFolder() == rootB);
         auto *restore = reopened.findChild<QAction *>(QStringLiteral("action-restore-last-folder"));
         check("workspace.restore-toggle-on", restore != nullptr && restore->isChecked());
         if (restore != nullptr) {
