@@ -336,7 +336,7 @@ auto_discover = true
 
 - **实时 LINT 自动运行**。连续编辑合并为对最新缓冲区的诊断请求。Slang 在编译输入一致时复用会话。等待清单展开或工程模块目录就绪时，界面会说明原因。
 - **单文件编辑**。使用默认 slang 后端打开未导入 filelist 的文件时，先从正在编辑的文件和同目录的相关 HDL 文件建立导航范围。新输入的模块例化可在未保存时跳到同目录的定义。嵌套目录中的依赖可通过 filelist 或原生 slang 索引、构建配置加入。
-- **工程 LINT 由用户手动运行**。打开工程、切换工程、导入 filelist、设置顶层模块或保存后，仍需用 `Project → Lint Project` 启动全工程检查。
+- **工程 LINT 由用户手动运行**。打开工程、切换工程、导入 filelist、设置顶层模块或保存后，仍需用 `Project → Lint Project` 启动工程检查。
 - 工程 LINT 结论按文件保留。切换标签页不会清掉其他文件的结论。编辑过的文件需等下一次手动检查更新结论。
 - **Verible 实时分析**每个文件的范围最多 64 个文件（含该文件），整个实时会话最多 128 个文件。达到上限时优先保留当前文件及其上下文，界面会提示截断。
 
@@ -841,35 +841,35 @@ VHDL 走**独立的一条 lane**，不碰 verible / slang：
 
 ### A.1 下载、校验与启动
 
-从 [VEdit 0.6.2 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.6.2) 下载所需的 Linux x86_64 格式及同版本的 `SHA256SUMS`。把文件放在同一目录。以下示例校验 AppImage，下载其他格式时把 `asset` 改成对应文件名。输出应为该文件的 `OK`。下载全部三种格式时，直接运行 `sha256sum --check --strict SHA256SUMS`。
+从 [VEdit 0.6.3 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.6.3) 下载所需的 Linux x86_64 格式及同版本的 `SHA256SUMS`。把文件放在同一目录。以下示例校验 AppImage，下载其他格式时把 `asset` 改成对应文件名。输出应为该文件的 `OK`。下载全部三种格式时，直接运行 `sha256sum --check --strict SHA256SUMS`。
 
 ```sh
-asset=VEdit-0.6.2-x86_64.AppImage
+asset=VEdit-0.6.3-x86_64.AppImage
 awk -v asset="$asset" '$2 == asset' SHA256SUMS | sha256sum --check
 ```
 
 **AppImage**。直接运行需要 FUSE（`libfuse2`）。没有 FUSE 时使用下方的解包运行命令。
 
 ```sh
-chmod +x VEdit-0.6.2-x86_64.AppImage
-./VEdit-0.6.2-x86_64.AppImage path/to/top.sv
-./VEdit-0.6.2-x86_64.AppImage --appimage-extract-and-run path/to/top.sv
+chmod +x VEdit-0.6.3-x86_64.AppImage
+./VEdit-0.6.3-x86_64.AppImage path/to/top.sv
+./VEdit-0.6.3-x86_64.AppImage --appimage-extract-and-run path/to/top.sv
 ```
 
 **`.tar.gz` 目录包**。解开后从目录外运行 `AppRun`，保留整个目录供后续使用。
 
 ```sh
-tar -xzf vedit-0.6.2-linux-x86_64.tar.gz
-./vedit-0.6.2-linux-x86_64/AppRun path/to/top.sv
+tar -xzf vedit-0.6.3-linux-x86_64.tar.gz
+./vedit-0.6.3-linux-x86_64/AppRun path/to/top.sv
 ```
 
 **`.run` 自解压包**。直接运行会临时解包并启动，程序退出后清理临时目录。也可以用 `--extract` 将包解到指定的新目录，保留文件供后续启动。新目录的父目录须已存在。
 
 ```sh
-chmod +x VEdit-0.6.2-x86_64.run
-./VEdit-0.6.2-x86_64.run path/to/top.sv
-./VEdit-0.6.2-x86_64.run --extract ./vedit-install
-./vedit-install/vedit-0.6.2-linux-x86_64/AppRun path/to/top.sv
+chmod +x VEdit-0.6.3-x86_64.run
+./VEdit-0.6.3-x86_64.run path/to/top.sv
+./VEdit-0.6.3-x86_64.run --extract ./vedit-install
+./vedit-install/vedit-0.6.3-linux-x86_64/AppRun path/to/top.sv
 ```
 
 三个包使用同一 Qt6 应用、运行库、字体和 HDL、VHDL、Scala 工具（见[构建指南](BUILD.md) §7.3）。`.tar.gz` 和 `.run` 使用宿主机上的标准解压工具，无需 FUSE。三种格式的启动脚本都需要宿主机的 `/bin/sh`，终端使用设置中选定的系统 shell。要使用版本控制，请在宿主安装所需的 `git` 或 `svn`，详见附录 D。
