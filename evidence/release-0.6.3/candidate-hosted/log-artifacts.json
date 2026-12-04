@@ -1,0 +1,32 @@
+[
+  {
+    "id": 15829139469,
+    "name": "qt6-build-logs-1",
+    "size_in_bytes": 280528,
+    "digest": "sha256:5c05d3f5c6fe2c87ba734950009511fcf7aa1e6f46c9af6d2f55ec2386a9aef3",
+    "created_at": "2026-12-04T10:06:57Z",
+    "expires_at": "2026-12-11T10:06:57Z",
+    "workflow_run": {
+      "id": 47308847078,
+      "repository_id": 1439176466,
+      "head_repository_id": 1439176466,
+      "head_branch": "release/0.6.3",
+      "head_sha": "2a2118422768fc4a732953926884a479f222d4ae"
+    }
+  },
+  {
+    "id": 15830511722,
+    "name": "qt6-packaging-logs-1",
+    "size_in_bytes": 722245,
+    "digest": "sha256:bc7da6122697b296ccbc3347e248123a35e160b9bec0c6f1bb1c56b923ac73fa",
+    "created_at": "2026-12-04T10:24:29Z",
+    "expires_at": "2026-12-11T10:24:28Z",
+    "workflow_run": {
+      "id": 47308847078,
+      "repository_id": 1439176466,
+      "head_repository_id": 1439176466,
+      "head_branch": "release/0.6.3",
+      "head_sha": "2a2118422768fc4a732953926884a479f222d4ae"
+    }
+  }
+]
