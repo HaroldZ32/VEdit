@@ -1,0 +1,33 @@
+UTC 2026-12-04T09:39:15Z
+worktree /home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.3
+branch release/0.6.3
+candidate b4c996e76c9f24f7c81f9452c50bd6039c9bccf6
+origin/dev and parent 759514006a9e02ca9aa010bafb72ec59f517f812
+previous v0.6.2 53e03bf4a3fb666e8846801823e679e7c27bd698
+b4c996e76c9f24f7c81f9452c50bd6039c9bccf6 chore(release): prepare VEdit 0.6.3
+759514006a9e02ca9aa010bafb72ec59f517f812 Merge pull request #52 from HaroldZ32/fix/hierarchical-lint-trace-index
+d5b7d246d9384297b6cb73a912762558e8377c5f Merge pull request #51 from HaroldZ32/chore/sync-v0.6.2-to-dev
+
+$ bash scripts/ci-qt6.sh version
+0.6.3
+exit 0
+
+$ bash build/gates/docs.sh
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.6.3
+exit 0
+
+$ git diff --check HEAD^ HEAD
+exit 0
+
+$ python3 - [validate release metadata from committed files]
+README.md: 1 linked images, relative files present
+docs/USER_GUIDE.md: 0 linked images, relative files present
+0.6.3: workspace, 11 local lock entries, 11 inventory rows, both CMake projects, Qt version, release links and filenames agree
+External lock entries equal release base
+exit 0
+
+absent target/qt6-build/src/app/vedit-app
+absent target/qt6-host-build/src/app/vedit-app
+absent packaging/runtime/out/release
+candidate and tracked contents stable
