@@ -47,6 +47,7 @@ pub(crate) struct ProjectData {
     pub(crate) skipped: u32,
     /// Absolute path of the `.rules.verible_lint` the loader discovered, if any.
     pub(crate) rules_path: Option<String>,
+    filelist_fingerprints: Vec<(String, Option<u64>)>,
 }
 
 impl ProjectData {
@@ -165,6 +166,7 @@ pub(crate) fn parse(start_dir: &Path) -> Result<ProjectData, VdError> {
         referenced_variables: Vec::new(),
         skipped: 0,
         rules_path: loaded.project.rules_path.as_deref().map(absolute),
+        filelist_fingerprints: filelist_fingerprints(&loaded.project.filelists, &[]),
     })
 }
 
@@ -309,6 +311,10 @@ pub(crate) fn expand_with_entry_inputs(
 
     let mut warnings = format_warnings(&expansion.warnings);
     warnings.append(&mut settings_diagnostics);
+    let authored: Vec<_> = imported_filelists
+        .iter()
+        .map(|path| expansion.root.join(path))
+        .collect();
 
     Ok(ProjectData {
         files: expansion
@@ -352,7 +358,38 @@ pub(crate) fn expand_with_entry_inputs(
         // discovery with the project variable table), so ask the loader once
         // more. It is deterministic, and this runs on the worker thread.
         rules_path: discovered_rules_path(start_dir),
+        filelist_fingerprints: filelist_fingerprints(&expansion.filelists, &authored),
     })
+}
+
+fn filelist_fingerprints(
+    filelists: &[vd_config::project::Filelist],
+    authored: &[PathBuf],
+) -> Vec<(String, Option<u64>)> {
+    let mut facts: Vec<_> = filelists
+        .iter()
+        .flat_map(|list| &list.source_fingerprints)
+        .map(|(path, hash)| (absolute(path), *hash))
+        .collect();
+    let reported: BTreeSet<_> = facts.iter().map(|(path, _)| path.clone()).collect();
+    for path in authored
+        .iter()
+        .map(|path| absolute(path))
+        .filter(|path| !reported.contains(path))
+    {
+        // Discovery may have parsed a different spelling of the same file.
+        let fingerprint = std::fs::canonicalize(&path).ok().and_then(|canonical| {
+            facts
+                .iter()
+                .find_map(|(source, hash)| {
+                    (std::fs::canonicalize(source).ok().as_ref() == Some(&canonical))
+                        .then_some(*hash)
+                })
+                .flatten()
+        });
+        facts.push((path, fingerprint));
+    }
+    facts
 }
 
 /// Read a borrowed [`VdStringList`] into owned strings, with the same defensive
@@ -725,6 +762,24 @@ pub unsafe extern "C" fn vd_project_poll(
     job: u64,
     out: *mut VdProjectInfo,
 ) -> i32 {
+    // SAFETY: the caller provides the same service and output pointer contracts.
+    unsafe { vd_project_poll_v2(service, job, out, ptr::null_mut()) }
+}
+
+/// Like `vd_project_poll`, also return the exact filelist fingerprints as JSON
+/// array pairs `(absolute path, fingerprint or null)`, including nested paths.
+/// Free the optional returned string with `vd_string_free`.
+///
+/// # Safety
+/// The `vd_project_poll` pointer contract applies. `filelists` must be null or
+/// point to writable storage for a single pointer.
+#[no_mangle]
+pub unsafe extern "C" fn vd_project_poll_v2(
+    service: *mut VdService,
+    job: u64,
+    out: *mut VdProjectInfo,
+    filelists: *mut *mut c_char,
+) -> i32 {
     if out.is_null() {
         return POLL_MISUSE;
     }
@@ -736,7 +791,14 @@ pub unsafe extern "C" fn vd_project_poll(
         Polled::Pending => VD_STATUS_PENDING,
         Polled::Failed => VD_STATUS_FAILED,
         Polled::Ready(JobValue::Project(data)) => {
-            *out = data.into_c();
+            if !filelists.is_null() {
+                // Tuples contain only UTF-8 paths and optional integers.
+                let json = serde_json::json!(data.filelist_fingerprints).to_string();
+                // SAFETY: a non-null `filelists` pointer is writable per the ABI contract.
+                unsafe { *filelists = c_string(&json) };
+            }
+            // SAFETY: the output is valid and ownership transfers to the caller.
+            unsafe { *out = data.into_c() };
             VD_STATUS_READY
         }
         Polled::Ready(_) => {

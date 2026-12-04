@@ -7,16 +7,14 @@
 # proves the pinned toolchain can link and run Qt6 Widgets + KTextEditor +
 # KSyntaxHighlighting + tree-sitter.
 #
-# Every dependency version is pinned in scripts/versions-qt.env and requested
-# EXACT via cmake/VEditVersions.cmake; the toolchain itself is the pinned image
-# `scripts/docker/Dockerfile.build` stage `qt6-build` (Ubuntu 26.04.1 LTS digest
-# fixed). Build entry point: `bash scripts/build-qt.sh`.
+# Container builds check the upstream versions in scripts/versions-qt.env.
+# Native development uses system packages via `bash scripts/build-qt.sh --host`.
 cmake_minimum_required(VERSION 3.25)
 # C is enabled because a lane library can legitimately contain generated C
 # (e.g. src/syntax/provider's test fixture grammar parser.c). A CXX-only root
 # project cannot link such a target: CMake fails with "cannot determine linker
 # language for target". T63 found this when the provider lane was first wired in.
-project(VEdit VERSION 0.6.2 LANGUAGES C CXX)
+project(VEdit VERSION 0.6.3 LANGUAGES C CXX)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(VEditVersions)
@@ -25,28 +23,25 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 enable_testing()
 
-# --- Dependencies (exact pins; see the messages VEditVersions prints) --------
-# Qml/TextToSpeech/PrintSupport are not used directly here, but KTextEditor's
-# imported targets reference them, so they must be requested by the consumer.
-find_package(Qt6 ${VEDIT_QT6_VERSION} EXACT REQUIRED
+# --- Dependencies (host minima or exact container upstream versions) ---------
+# KTextEditor's imported targets reference Qml, TextToSpeech and PrintSupport.
+find_package(Qt6 ${VEDIT_QT6_REQUIREMENT} REQUIRED
   COMPONENTS Core Gui Widgets Network PrintSupport Qml TextToSpeech)
-find_package(KF6CoreAddons ${VEDIT_KF6_VERSION} EXACT REQUIRED)
-find_package(KF6Config ${VEDIT_KF6_VERSION} EXACT REQUIRED)
-find_package(KF6SyntaxHighlighting ${VEDIT_KSYNTAXHIGHLIGHTING_VERSION} EXACT REQUIRED)
-find_package(KF6TextEditor ${VEDIT_KTEXTEDITOR_VERSION} EXACT REQUIRED)
-# T18 i18n: Qt6 LinguistTools turns translations/*.ts into the shipped .qm.
-# Optional on purpose: a host without the tools still configures and builds; the
-# pinned image ships them (verified: /usr/lib/qt6/bin/lrelease, 6.10.2).
-find_package(Qt6 ${VEDIT_QT6_VERSION} QUIET COMPONENTS LinguistTools)
+find_package(KF6CoreAddons ${VEDIT_KF6_REQUIREMENT} REQUIRED)
+find_package(KF6Config ${VEDIT_KF6_REQUIREMENT} REQUIRED)
+find_package(KF6SyntaxHighlighting ${VEDIT_KSYNTAXHIGHLIGHTING_REQUIREMENT} REQUIRED)
+find_package(KF6TextEditor ${VEDIT_KTEXTEDITOR_REQUIREMENT} REQUIRED)
+message(STATUS "  Qt6: ${Qt6_VERSION}; KF6: CoreAddons ${KF6CoreAddons_VERSION}, Config ${KF6Config_VERSION}, TextEditor ${KF6TextEditor_VERSION}, SyntaxHighlighting ${KF6SyntaxHighlighting_VERSION}")
+
+# Qt6 LinguistTools generates .qm translations when installed.
+find_package(Qt6 ${Qt6_VERSION} QUIET COMPONENTS LinguistTools)
 if(NOT TARGET Qt6::lrelease)
   message(STATUS "  Qt6 LinguistTools: absent (no .qm generated; UI stays English)")
 endif()
 
-# tree-sitter ships no CMake package, so it is pinned through pkg-config with
-# the exact runtime version (C18: the runtime is part of the private bundle).
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(TREE_SITTER REQUIRED IMPORTED_TARGET "tree-sitter=${VEDIT_TREE_SITTER_VERSION}")
-message(STATUS "  tree-sitter:       ${TREE_SITTER_VERSION} at ${TREE_SITTER_LIBDIR}")
+pkg_check_modules(TREE_SITTER REQUIRED IMPORTED_TARGET "${VEDIT_TREE_SITTER_REQUIREMENT}")
+message(STATUS "  tree-sitter: ${TREE_SITTER_VERSION} at ${TREE_SITTER_LIBDIR}")
 
 # --- Rust service layer (vd-ffi, Slice 0 / task T4) -------------------------
 # Imported target + the hard requirement that the product binary carries the

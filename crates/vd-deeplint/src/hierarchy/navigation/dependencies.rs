@@ -14,6 +14,7 @@ pub(in crate::hierarchy) fn read_dependencies(
     manifest: &Path,
     root: &Path,
     started: SystemTime,
+    retain_all: bool,
     cancel: &AtomicBool,
 ) -> Result<Vec<PathBuf>, LintFailure> {
     let Ok(file) = File::open(manifest) else {
@@ -49,7 +50,7 @@ pub(in crate::hierarchy) fn read_dependencies(
             }
             Err(_) => cacheable = false,
         }
-        if cacheable && paths.len() < MAX_CACHE_PATHS {
+        if cacheable && (retain_all || paths.len() < MAX_CACHE_PATHS) {
             paths.push(path);
         } else {
             cacheable = false;
@@ -75,7 +76,7 @@ mod tests {
         let source = root.join("local source.sv");
         fs::write(&source, "module test; endmodule\n")?;
         let cancel = AtomicBool::new(false);
-        let read = || read_dependencies(&manifest, root, SystemTime::now(), &cancel);
+        let read = || read_dependencies(&manifest, root, SystemTime::now(), false, &cancel);
         assert!(matches!(read(), Ok(paths) if paths.is_empty()));
         fs::write(&manifest, "local source.sv")?;
         assert!(matches!(read(), Ok(paths) if paths.is_empty()));
@@ -113,8 +114,12 @@ mod tests {
             "original.sv\n".repeat(MAX_CACHE_PATHS) + "changed.svh\n",
         )?;
         let cancel = AtomicBool::new(false);
-        let read = |since| read_dependencies(&manifest, root, since, &cancel);
+        let read = |since| read_dependencies(&manifest, root, since, false, &cancel);
         assert!(matches!(read(edited), Ok(paths) if paths.is_empty()));
+        assert!(
+            matches!(read_dependencies(&manifest, root, edited, true, &cancel),
+            Ok(paths) if paths.len() == MAX_CACHE_PATHS + 1 && paths.last() == Some(&include))
+        );
         assert!(matches!(
             read(started),
             Err(LintFailure::TraceInputsChanged)

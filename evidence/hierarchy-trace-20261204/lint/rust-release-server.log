@@ -1,0 +1,109 @@
+
+running 14 tests
+startup failure: cannot open /tmp/vd-lsp-health-startup-8-1796365417235409548/top.sv on the server: initialize failed: service stopped — server stderr: fixture rejected initialization
+test startup_failure_includes_child_stderr ... ok
+test unreadable_indexed_active_document_does_not_open_a_different_buffer ... ok
+indexed healthy: same text sent once to PID 44
+pid: original=39 failed=None replacement=83 public=Some(83)
+idle failure: the language server exited after Ready (0/3 restart(s)) — server stderr: fixture idle exit
+transport closed: old PID 45 reaped, replacement PID 79 answered
+test idle_exit_and_recovery_publish_the_current_pid ... ok
+context: initial=1 replacement_before_caller_push=0 replacement_after_caller_push=1; unsaved didOpen replayed
+test failed_transport_reaps_its_old_child_before_replacement ... ok
+test restart_reopens_the_buffer_and_the_caller_reapplies_build_context_once ... ok
+silent-replacement: generations 1 -> 2 -> 3, silent=(false, []), first new=(true, [])
+sampled PID=82, replacement PID=103, identical recovery pushes=1
+spawn 48
+context 48 "+incdir+\"/tmp/vd-lsp-health-context-interleave-8-1796365417234700430\"\n-D\"WIDTH=8 + 4\"\n\"/tmp/vd-lsp-health-context-interleave-8-1796365417234700430/top.sv\"\n"
+spawn 82
+change 82 unsaved
+spawn 103
+open 103 unsaved
+context 103 "+incdir+\"/tmp/vd-lsp-health-context-interleave-8-1796365417234700430\"\n-D\"WIDTH=8 + 4\"\n\"/tmp/vd-lsp-health-context-interleave-8-1796365417234700430/top.sv\"\n"
+context 103 "+incdir+\"/tmp/vd-lsp-health-context-interleave-8-1796365417234700430\"\n-D\"WIDTH=32\"\n\"/tmp/vd-lsp-health-context-interleave-8-1796365417234700430/top.sv\"\n"
+context rejected 103 "+incdir+\"/tmp/vd-lsp-health-context-interleave-8-1796365417234700430/new-inc\"\n-D\"WIDTH=32\"\n\"/tmp/vd-lsp-health-context-interleave-8-1796365417234700430/top.sv\"\n"
+context 103 "+incdir+\"/tmp/vd-lsp-health-context-interleave-8-1796365417234700430/new-inc\"\n-D\"WIDTH=32\"\n\"/tmp/vd-lsp-health-context-interleave-8-1796365417234700430/top.sv\"\n"
+context 103 "+incdir+\"/tmp/vd-lsp-health-context-interleave-8-1796365417234700430\"\n-D\"WIDTH=8 + 4\"\n\"/tmp/vd-lsp-health-context-interleave-8-1796365417234700430/top.sv\"\n"
+
+test recovery_coalesces_only_successful_identical_build_contexts ... ok
+OBSERVED LSP request textDocument/documentSymbol timed out after 600ms; queued and next outline answered by pid=42 restarts=0
+test a_context_failure_retires_queued_diagnostics_before_buffer_recovery ... ok
+test outline_timeout_does_not_fail_a_live_session_or_its_queued_requests ... ok
+silent-replacement-empty: generations 1 -> 2 -> 3, silent=(false, []), first new=(true, [])
+test recovery_drops_old_publications_and_accepts_the_first_new_one ... ok
+PID 46: recovered WIDTH=8 + 4 after B timed out; files cleaned
+spawn 46
+applied 46 "+incdir+\"/tmp/vd-lsp-health-context-timeout-8-1796365417234480218\"\n-D\"WIDTH=8 + 4\"\n\"/tmp/vd-lsp-health-context-timeout-8-1796365417234480218/top.sv\"\n"
+applied 46 "+incdir+\"/tmp/vd-lsp-health-context-timeout-8-1796365417234480218\"\n-D\"WIDTH=32\"\n\"/tmp/vd-lsp-health-context-timeout-8-1796365417234480218/top.sv\"\n"
+reply withheld 46
+applied 46 "+incdir+\"/tmp/vd-lsp-health-context-timeout-8-1796365417234480218\"\n-D\"WIDTH=8 + 4\"\n\"/tmp/vd-lsp-health-context-timeout-8-1796365417234480218/top.sv\"\n"
+
+restart limit: launches=4 public=3 message=buffer change failed: language server failed after 3 restart attempts; refusing to restart again (3/3 restart(s)) — server stderr: fixture idle exit
+test idle_exit_stops_after_three_restarts ... ok
+PID 47: reused the candidate for different timed-out requests and read it during shutdown
+test consecutive_unknown_contexts_keep_one_candidate_until_shutdown ... ok
+PID 116: recovered WIDTH=32 after B timed out; files cleaned
+spawn 116
+applied 116 "+incdir+\"/tmp/vd-lsp-health-context-timeout-8-1796365417942893900\"\n-D\"WIDTH=8 + 4\"\n\"/tmp/vd-lsp-health-context-timeout-8-1796365417942893900/top.sv\"\n"
+applied 116 "+incdir+\"/tmp/vd-lsp-health-context-timeout-8-1796365417942893900\"\n-D\"WIDTH=32\"\n\"/tmp/vd-lsp-health-context-timeout-8-1796365417942893900/top.sv\"\n"
+reply withheld 116
+applied 116 "+incdir+\"/tmp/vd-lsp-health-context-timeout-8-1796365417942893900\"\n-D\"WIDTH=32\"\n\"/tmp/vd-lsp-health-context-timeout-8-1796365417942893900/top.sv\"\n"
+
+test build_context_timeout_requires_wire_recovery ... ok
+indexed exhausted: launches=4, buffer change failed: language server failed after 3 restart attempts; refusing to restart again (3/3 restart(s)) — server stderr: fixture idle exit
+test same_indexed_buffer_keeps_the_healthy_fast_path_and_cannot_revive_exhaustion ... ok
+OBSERVED slow build accepted separately; timed-out build retried and acknowledged by pid=38
+test indexed_build_uses_its_own_budget_and_only_an_acknowledgment_recovers_it ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.99s
+
+
+running 10 tests
+OBSERVED context text: "\"/tmp/vedit-lint-scope-125-1796365420231127584/rtl/top.v\"\n\"/tmp/vedit-lint-scope-125-1796365420231127584/rtl/uart.v\"\n"
+OBSERVED session ready pid=219
+OBSERVED same-dir rows: unused variable 'data'
+OBSERVED before rows: 'defs.svh': No such file or directory | unknown macro or compiler directive '`WIDTH' | unused variable 'data'
+OBSERVED session-scope rows: net 'y' is driven but its value is never used
+OBSERVED multi-token define rows: unused variable 'data'
+OBSERVED space-path rows: unused variable 'data'
+OBSERVED after rows: unused variable 'data'
+OBSERVED project-unchanged files=3 no-.slang=PASS
+test the_build_context_push_does_not_write_into_the_project ... ok
+OBSERVED multi-token define symbols: top (-), data (logic [8 + 4-1:0])
+test a_define_value_with_spaces_reaches_the_server_untruncated ... ok
+OBSERVED uart definition: /tmp/vedit-lint-scope-125-1796365420231127584/rtl/uart.v
+OBSERVED space-path symbols: top (-), data (logic [8-1:0])
+OBSERVED symbols: top (-), data (logic [8-1:0])
+test the_build_context_compiles_the_session_file_set_not_the_project_filelist ... ok
+test an_include_path_with_a_space_resolves_and_keeps_the_define ... ok
+OBSERVED project ready=129.089463ms files-opened=1/65
+OBSERVED malformed rows: expected ';' | unused variable 'data'
+test include_context_reaches_slang_server_and_a_missing_semicolon_is_reported ... ok
+OBSERVED same-dir missing semicolon: expected ';' | unused variable 'data'
+test a_same_directory_include_still_resolves_and_reports_a_missing_semicolon ... ok
+OBSERVED failed message: the language server exited after Ready (0/3 restart(s)) — server stderr: ---> client/registerCapability | [n2        +.000] INFO: ---- initialized (notification finished) | INFO: Analyzed /tmp/vedit-ac1-child-exit-125-1796365420230814224/design/rtl/top.sv with tops: top | ---> textDocument/publishDiagnostics | [n3        +.001] INFO: ---- textDocument/didOpen (notification finished)
+OBSERVED recovered restarts=1 message=recovered: buffer changed (69 bytes): /tmp/vedit-ac1-child-exit-125-1796365420230814224/design/rtl/top.sv
+OBSERVED standalone ready=50.248276ms unrelated-definition=[]
+test a_child_that_exits_after_ready_marks_the_session_failed_and_restarts ... ok
+OBSERVED standalone edit diagnostics=expected ';' | unknown module 'unrelated_decoy'
+test standalone_index_keeps_adjacent_navigation_without_crawling_unrelated_tree ... ok
+OBSERVED defines-only symbols: top (-), data (logic [8-1:0])
+test defines_alone_reach_the_server_through_the_generated_file ... ok
+OBSERVED project initial outline=top (-), data (logic [8-1:0]), child_module (-), inst (-) elapsed=5.353864818s
+OBSERVED project edit diagnostics=expected ';' | unused variable 'data'
+test indexed_project_opens_only_the_active_document_before_outline ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.51s
+
+
+running 1 test
+known gated child resolved after dirty edit
+scope/missing control: ["unknown module 'outside_list'"]
+scope/missing control: ["unknown module 'absent'"]
+dirty child uses its header from an include path containing a space
+dirty syntax without a disk edit: ["expected ','"]
+removed project macro: ["unknown module 'child'"]
+test registered_module_dependencies_survive_real_live_edits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+

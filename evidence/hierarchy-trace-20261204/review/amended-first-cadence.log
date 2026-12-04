@@ -1,0 +1,29 @@
+files=4194 depth=32 fanout=4160 declarations_per_leaf=4 signal=top.probe_net
+3bf5798efc7e28c1a3cd07cde7f714c4b4f738c38fc93d5f0c22e94696027755  /qa/vedit-app
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  /vedit-build/build/slang/out/slang
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  /vedit-build/target/hierarchy-trace-review/release-slang-server
+steady_state_wire_events=24
+error_1 expected_semicolon=true wire_ms=755 ui_ms=1410 gutter_red=191 key_to_didchange_ms=754 didchange_to_first_payload_ms=1 first_payload_to_ui_ms=655 key_to_latest_payload_at_paint_ms=931
+clear_1 expected_semicolon=false wire_ms=767 ui_ms=780 gutter_red=2 key_to_didchange_ms=767 didchange_to_first_payload_ms=0 first_payload_to_ui_ms=13 key_to_latest_payload_at_paint_ms=767
+error_2 expected_semicolon=true wire_ms=720 ui_ms=1390 gutter_red=191 key_to_didchange_ms=719 didchange_to_first_payload_ms=1 first_payload_to_ui_ms=670 key_to_latest_payload_at_paint_ms=894
+clear_2 expected_semicolon=false wire_ms=767 ui_ms=790 gutter_red=2 key_to_didchange_ms=767 didchange_to_first_payload_ms=0 first_payload_to_ui_ms=23 key_to_latest_payload_at_paint_ms=767
+error_3 expected_semicolon=true wire_ms=721 ui_ms=1390 gutter_red=191 key_to_didchange_ms=721 didchange_to_first_payload_ms=0 first_payload_to_ui_ms=669 key_to_latest_payload_at_paint_ms=899
+clear_3 expected_semicolon=false wire_ms=693 ui_ms=710 gutter_red=2 key_to_didchange_ms=693 didchange_to_first_payload_ms=0 first_payload_to_ui_ms=17 key_to_latest_payload_at_paint_ms=693
+error_4 expected_semicolon=true wire_ms=711 ui_ms=1480 gutter_red=191 key_to_didchange_ms=711 didchange_to_first_payload_ms=0 first_payload_to_ui_ms=769 key_to_latest_payload_at_paint_ms=892
+clear_4 expected_semicolon=false wire_ms=769 ui_ms=790 gutter_red=2 key_to_didchange_ms=768 didchange_to_first_payload_ms=1 first_payload_to_ui_ms=21 key_to_latest_payload_at_paint_ms=769
+error_5 expected_semicolon=true wire_ms=710 ui_ms=1400 gutter_red=191 key_to_didchange_ms=710 didchange_to_first_payload_ms=0 first_payload_to_ui_ms=690 key_to_latest_payload_at_paint_ms=888
+clear_5 expected_semicolon=false wire_ms=764 ui_ms=770 gutter_red=2 key_to_didchange_ms=763 didchange_to_first_payload_ms=1 first_payload_to_ui_ms=6 key_to_latest_payload_at_paint_ms=764
+error_6 expected_semicolon=true wire_ms=723 ui_ms=1400 gutter_red=191 key_to_didchange_ms=723 didchange_to_first_payload_ms=0 first_payload_to_ui_ms=677 key_to_latest_payload_at_paint_ms=898
+clear_6 expected_semicolon=false wire_ms=766 ui_ms=780 gutter_red=2 key_to_didchange_ms=766 didchange_to_first_payload_ms=0 first_payload_to_ui_ms=14 key_to_latest_payload_at_paint_ms=766
+rapid_typing_duration_ms=590
+rapid_final_error expected_semicolon=true wire_ms=730 ui_ms=1420 gutter_red=191 key_to_didchange_ms=729 didchange_to_first_payload_ms=1 first_payload_to_ui_ms=690 key_to_latest_payload_at_paint_ms=905
+rapid_clear expected_semicolon=false wire_ms=761 ui_ms=790 gutter_red=2 key_to_didchange_ms=760 didchange_to_first_payload_ms=1 first_payload_to_ui_ms=29 key_to_latest_payload_at_paint_ms=761
+menu_1 key_to_menu_click_ms=200 click_to_popup_ms=30
+menu_2 key_to_menu_click_ms=210 click_to_popup_ms=0
+menu_3 key_to_menu_click_ms=210 click_to_popup_ms=0
+original_saved_hdl_unchanged=1; no Save commands dispatched
+steady_wire textDocument/didChange=14
+steady_wire textDocument/didSave=14
+steady_wire slang.setBuildFile=0
+steady_wire initialize=0
+probe_exit=0

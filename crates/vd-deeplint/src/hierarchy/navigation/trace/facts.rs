@@ -143,6 +143,7 @@ impl<'a> TraceBuilder<'a> {
             elapsed_ms: elapsed_ms(elapsed),
             peak_rss_kb,
             warning,
+            partial_diagnostic: None,
         })
     }
 }
@@ -179,10 +180,8 @@ pub(super) fn edge_key(path: &str, driver: bool, reverse: bool) -> Vec<u8> {
 }
 
 pub(super) fn declaration(spool: &Spool, path: &str) -> Result<Option<Declaration>, LintFailure> {
-    let mut result = None;
-    spool.visit(&path_key(b'd', path), |record| {
-        result = Some(serde_json::from_slice(record).map_err(data_failure)?);
-        Ok(std::ops::ControlFlow::Continue(()))
-    })?;
-    Ok(result)
+    spool
+        .last_value(&path_key(b'd', path))?
+        .map(|record| serde_json::from_slice(&record).map_err(data_failure))
+        .transpose()
 }

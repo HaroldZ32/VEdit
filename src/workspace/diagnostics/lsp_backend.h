@@ -76,6 +76,8 @@ public:
     /// Project library files (`-v`) and search directories (`-y`) kept separate
     /// from primary compilation files.
     virtual void setLibraryContext(const QStringList &, const QStringList &) {}
+    virtual void setRealtimeLibraryDir(const QString &) {}
+    virtual void setRealtimeMacroContext(const QStringList &, const QStringList &) {}
 
     /// Request a cooperative shutdown (idempotent, non-blocking).
     virtual void stop() = 0;

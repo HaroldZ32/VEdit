@@ -15,7 +15,7 @@ recipe_key() {
     fi
     sha256sum "$recipe/build.sh" "$recipe/build-in-container.sh" "$recipe/sources.lock" \
         "$recipe/boost-license.txt" "${patches[@]}" scripts/versions-qt.env \
-        scripts/docker/Dockerfile.build scripts/docker/qt6-locked-packages.txt |
+        scripts/docker/Dockerfile.build |
         sha256sum | cut -d' ' -f1
 }
 

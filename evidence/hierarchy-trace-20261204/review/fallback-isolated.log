@@ -1,0 +1,55 @@
+base=git archive HEAD with captured T2/T9 lint-only overrides, distinct source and target dirs
+rust=vedit-build:local cargo build --locked --offline -p vd-ffi --release
+qt=vedit-qt6-build:local cmake --build target/qt6-build --parallel 4 --target vedit-realtime-context-e2e
+global_exit=0
+3b339e4fc05c28a94d0046a99fec82cf761919b4c91a51d26e0ebc6bd7a6ef84  target/hierarchy-trace-review/fallback-isolated.QifplD/target/release/libvd_ffi.a
+ba45277312d8f1753670d41cafe434c9ba6d464ba78a87b894f2e87464dcffe4  target/hierarchy-trace-review/fallback-isolated.QifplD/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+Test project /vedit-build/target/qt6-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 97
+    Start 97: vedit-reparse-fallback-e2e
+
+97: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--reparse-fallback"
+97: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+97: Environment variables: 
+97:  QT_QPA_PLATFORM=offscreen
+97:  VEDIT_NO_ENV_AUTOCAPTURE=1
+97: Test timeout computed to be: 90
+97: kf.sonnet.core: Sonnet: No speller backends available!
+97: TOOLCHAIN source=verible:PATH slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+97: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+97: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+97: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-eCIaLa/project' files=0
+97: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-eCIaLa/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+97: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+97: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+97: This plugin does not support propagateSizeHints()
+97: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+97: SETTINGS-WARNINGS count=0
+97: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+97: BADGE requested-lsp=verible effective-lsp=verible lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=verible warnings=0 lsp-message='' lint-message=''
+97: BADGE-TEXT 'verible · lint=slang · basis=measured · reason=ok'
+97: BACKEND-SWITCHED backend=verible lint=slang lsp=/tmp/vedit-realtime-context-e2e-eCIaLa/verible-verilog-ls engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=verible program=/tmp/vedit-realtime-context-e2e-eCIaLa/verible-verilog-ls'
+97: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[]
+97: SWITCH elapsed-ms=1 backend=verible lint=slang basis=measured
+97: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=9
+97: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-eCIaLa/project' files=2
+97: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-eCIaLa/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+97: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+97: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=1 slang-fail=0 slang-msg='' revision=14
+97: REPARSE saved context=1 builds=1 rows=[expected ';']
+97: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=1 slang-fail=0 slang-msg='' revision=18
+97: REPARSE unsaved disk-rows-hidden=1 rows=[]
+1/1 Test #97: vedit-reparse-fallback-e2e .......   Passed    2.12 sec
+
+The following tests passed:
+	vedit-reparse-fallback-e2e
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   2.12 sec

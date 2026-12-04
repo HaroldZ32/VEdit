@@ -1,0 +1,102 @@
+task_worktree=work-hierarchical-lint-trace mounted_as=/vedit-build
+head=d5b7d246d9384297b6cb73a912762558e8377c5f
+incremental=cmake --build target/qt6-build --parallel 4 under flock target/qt6-build.lock
+first_ctest=ctest --test-dir target/qt6-build --output-on-failure -V (6 specified scoped cases)
+second_ctest=ctest --test-dir target/qt6-build --output-on-failure (24 specified core + broader cases)
+direct=vedit-app --version, vedit-slang-build-context-e2e, xvfb-run -a vedit-m0-smoke --selfcheck
+global_exit=0
+8cb2dd06e9925a2a0b8b09373c7bb5b302785d936e62a16c6940f09568a2bbbf  target/qt6-build/src/app/vedit-app
+ef18152a10aa555754fe2d39343491d29d5a0e2a0738f981c9e0470e0e2af3a8  target/release/libvd_ffi.a
+427bcfb80ed2791740fb864e8277f49568d5d5337abdcbf679d81b1972308f44  target/qt6-build/src/app/vedit-signal-trace-selftest
+    Start 74: vedit-workspace-diagnostics-selftest
+74: CHECK PASS a3c.lsp-received-same-set  rtl/alu.sv,rtl/top.sv
+74: CHECK PASS a3c.slang-received-only-clean-file  rtl/alu.sv
+74: CHECK PASS a3c.report-counts-clean-target  lsp=2 slang=1/1 files=2
+74: CHECK PASS ac4.warmup-analyze  module race;
+74: CHECK PASS ac4.warmup-ready  2
+74: CHECK PASS ac4.warmup-skips-dirty-cli
+74: CHECK PASS ac4.edit-starts
+74: CHECK PASS ac4.buffer-pushed  module race;
+74: CHECK PASS ac4.round-stays-open  1
+74: CHECK PASS ac4.stale-row-not-rendered  <no rows>
+74: CHECK PASS ac4.fresh-row-not-rendered-yet  <no rows>
+74: CHECK PASS ac4.terminal-ready  2
+74: CHECK PASS ac4.fresh-row-rendered  fresh post-edit diagnostic
+74: CHECK PASS ac4.stale-row-gone  fresh post-edit diagnostic
+74: CHECK PASS ac4.ready-remains-stable
+74: CHECK PASS ac4.timeout-edit-starts
+74: CHECK PASS ac4.timeout-stays-open-inside-bound  1
+74: CHECK PASS ac4.timeout-settles-terminal  2
+74: CHECK PASS ac4.timeout-renders-current-snapshot  stale pre-edit diagnostic
+1/6 Test #74: vedit-workspace-diagnostics-selftest ...   Passed    4.49 sec
+    Start 85: vedit-realtime-depth-switch-e2e
+2/6 Test #85: vedit-realtime-depth-switch-e2e ........   Passed    5.36 sec
+    Start 95: vedit-module-closure-e2e
+95: CHECK PASS g1c.late-opened-before-the-catalog  opened=1 waiting=1 shadowed=[]
+3/6 Test #95: vedit-module-closure-e2e ...............   Passed   10.95 sec
+    Start 96: vedit-realtime-context-e2e
+4/6 Test #96: vedit-realtime-context-e2e .............   Passed   21.45 sec
+    Start 97: vedit-realtime-hierarchy-e2e
+97: HIERARCHY lower expanded=1 ready=1 files=142 rows=[unknown module 'outside_filelist'|implicit conversion of port connection expands from 4 to 8 bits|input port 'correct' has no connection|port 'deep_bad_port' does not exist in 'branch0'|variable 'uses_inherited' is never assigned a value|unused net 'deeper']
+97: HIERARCHY deep ready=1 files=1 rows=[unknown module 'genuine_deep_error']
+97: HIERARCHY manual ready=1 files=171 rows=1
+97: HIERARCHY edited child=1 context-reused=1 rows=[unknown module 'outside_filelist'|implicit conversion of port connection expands from 4 to 8 bits|variable 'uses_inherited' is never assigned a value|unused net 'deeper']
+5/6 Test #97: vedit-realtime-hierarchy-e2e ...........   Passed    4.30 sec
+    Start 98: vedit-reparse-fallback-e2e
+6/6 Test #98: vedit-reparse-fallback-e2e .............   Passed    2.10 sec
+100% tests passed, 0 tests failed out of 6
+Total Test time (real) =  48.64 sec
+      Start  12: vedit-app-ffi-abi-selftest
+ 1/24 Test  #12: vedit-app-ffi-abi-selftest ...............   Passed    0.07 sec
+      Start  14: vedit-signal-trace-selftest
+ 2/24 Test  #14: vedit-signal-trace-selftest ..............   Passed    6.76 sec
+      Start  15: vedit-signal-trace-oversize-selftest
+ 3/24 Test  #15: vedit-signal-trace-oversize-selftest .....   Passed    8.26 sec
+      Start  16: vedit-signal-trace-deep-selftest
+ 4/24 Test  #16: vedit-signal-trace-deep-selftest .........   Passed    8.69 sec
+      Start  17: vedit-signal-trace-many-files-selftest
+ 5/24 Test  #17: vedit-signal-trace-many-files-selftest ...   Passed    8.57 sec
+      Start  18: vedit-signal-trace-uncached-selftest
+ 6/24 Test  #18: vedit-signal-trace-uncached-selftest .....   Passed   13.16 sec
+      Start  19: vedit-signal-trace-partial-selftest
+ 7/24 Test  #19: vedit-signal-trace-partial-selftest ......   Passed    0.99 sec
+      Start  38: vedit-editor-open-bench
+ 8/24 Test  #38: vedit-editor-open-bench ..................   Passed    1.07 sec
+      Start  39: vedit-app-batch-layout-selftest
+ 9/24 Test  #39: vedit-app-batch-layout-selftest ..........   Passed    1.00 sec
+      Start  67: vedit-project-variables-e2e
+10/24 Test  #67: vedit-project-variables-e2e ..............   Passed    0.24 sec
+      Start  68: vedit-workspace-project-selftest
+11/24 Test  #68: vedit-workspace-project-selftest .........   Passed    0.87 sec
+      Start  72: vedit-project-lint-dock-test
+12/24 Test  #72: vedit-project-lint-dock-test .............   Passed    2.91 sec
+      Start  78: vedit-toolchain-missing-selftest
+13/24 Test  #78: vedit-toolchain-missing-selftest .........   Passed    0.01 sec
+      Start  79: vedit-diagnostics-ffi-selftest
+14/24 Test  #79: vedit-diagnostics-ffi-selftest ...........   Passed    0.01 sec
+      Start  82: vedit-lint-experience-selftest
+15/24 Test  #82: vedit-lint-experience-selftest ...........   Passed    3.26 sec
+      Start  84: vedit-project-lint-e2e
+16/24 Test  #84: vedit-project-lint-e2e ...................   Passed  144.50 sec
+      Start  89: vedit-rm2-project-switch-e2e
+17/24 Test  #89: vedit-rm2-project-switch-e2e .............   Passed    5.66 sec
+      Start  93: vedit-toolchain-ux-selftest
+18/24 Test  #93: vedit-toolchain-ux-selftest ..............   Passed    0.05 sec
+      Start  94: vedit-verible-preprocess-hint-selftest
+19/24 Test  #94: vedit-verible-preprocess-hint-selftest ...   Passed    0.02 sec
+      Start  99: vedit-filelist-authority-e2e
+20/24 Test  #99: vedit-filelist-authority-e2e .............   Passed    4.11 sec
+      Start 100: vedit-filelist-authority-verible-e2e
+21/24 Test #100: vedit-filelist-authority-verible-e2e .....   Passed    1.70 sec
+      Start 101: vedit-filelist-authority-config-e2e
+22/24 Test #101: vedit-filelist-authority-config-e2e ......   Passed    4.10 sec
+      Start 102: vedit-filelist-authority-include-e2e
+23/24 Test #102: vedit-filelist-authority-include-e2e .....   Passed    2.89 sec
+      Start 103: vedit-filelist-authority-wrapper-e2e
+24/24 Test #103: vedit-filelist-authority-wrapper-e2e .....   Passed    2.70 sec
+100% tests passed, 0 tests failed out of 24
+Total Test time (real) = 221.60 sec
+vedit-app 0.6.2
+SUMMARY checks=11 failures=0 skips=0
+M0-SMOKE ok=1 platform=xcb qt=6.10.2 kf6=6.24.0 ktexteditor=1 ksynhl=6.24.0 tree_sitter=0.25.9 window=1 editor=1 document=1 definitions=451 themes=30 verilog=1 systemverilog=loadable(not-asserted,C7-pending) custom_path=1 tree_sitter_parser=1 builtin_valid_defs=450 whitelist_verilog=0 highlight_formats=-1 kshlib=/usr/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6.24.0 libc=/usr/lib/x86_64-linux-gnu/libc.so.6
+M0-SMOKE theme=Atom One Dark

@@ -158,6 +158,7 @@ struct FileSetReport {
     int slangCompleted = 0;  ///< SLANG lint attempts that reached a terminal state
     int slangFailures = 0;   ///< SLANG lint attempts that failed (missing binary, timeout)
     bool slangAvailable = false;
+    bool slangSkippedModified = false; ///< every eligible reparse target was unsaved
     QString lspMessage;
     QString slangMessage;
 };

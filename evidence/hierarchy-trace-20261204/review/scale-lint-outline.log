@@ -1,0 +1,6 @@
+  4194 target/hierarchy-trace-review/scale-lint.mu8mZS/expected-operands
+  4194 target/hierarchy-trace-review/scale-lint.mu8mZS/actual-operands
+  8388 total
+chain31.sv — analyzed 06:39:37 (saved file): 2
+Errors: 1 Warnings: 1 Information: 0
+22 — port 'wrong_port’ does not exist in

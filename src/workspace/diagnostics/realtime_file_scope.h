@@ -20,12 +20,9 @@
 //   * closure children are filtered against the golden set as well (G1-b
 //     defence: a catalog entry can never contribute an outside definition file).
 //
-// The same membership question decides the ACTIVE document's SESSION, which is
-// the real compiler input (see `activeDocumentJoinsProjectSession()` below): a
-// document outside the golden set, or one the catalog shadowed, is analysed over
-// `{path}` ALONE - it never shares a build context with a project file. The
-// analysis-set rule above and this session rule are one decision, not two: the
-// first says what to ASK for, the second what to COMPILE.
+// These helpers compute the bounded editor scope and project membership. An
+// outside or shadowed file runs in an isolated session. Imported Slang members
+// share the ordered compilation list provided by the project expansion.
 //
 // An EMPTY golden set means "this lane has no project file set right now"
 // (single-file mode): membership is undefined, so the historical behaviour is
@@ -242,15 +239,8 @@ inline QStringList dropShadowedFiles(const QStringList &files, const ShadowedFil
 /// G1-a / G1-c, the ACTIVE document's half of the rule: may this document
 /// widen the project session it is analysed in?
 ///
-/// The session the language server is started over is the REAL compiler input
-/// (`vd_lsp_session_start_v2`'s `files`, mirrored by `fileSetReport().files`),
-/// and it is not the same thing as the published analysis properties: the
-/// controller used to PREPEND the active document to the session set, so a
-/// document that is not a golden member - or one the catalog dropped as a
-/// duplicate loser - still shared a build context with the project. That is the
-/// reported defect: opening the losing file put BOTH definitions of the same
-/// module in front of `slang` again (G1-c), and opening a file no `.f` names put
-/// its definitions into the project-wide compile set (G1-a).
+/// Require membership before an editor tab can share the project build. The
+/// filelist and catalog decide which sources the compiler receives.
 ///
 /// The rule, stated once for the active document `path`:
 ///   * `path` is a GOLDEN member and NOT shadowed -> it joins the golden

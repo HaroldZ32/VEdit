@@ -29,8 +29,8 @@ endif()
 if(NOT VEDIT_RUST_FFI_LIB OR NOT EXISTS "${VEDIT_RUST_FFI_LIB}")
   message(FATAL_ERROR
     "VEdit: the Rust service library is missing (VEDIT_RUST_FFI_LIB='${VEDIT_RUST_FFI_LIB}').\n"
-    "       Run `bash scripts/build-qt.sh`: it builds libvd_ffi.a in the pinned Rust image\n"
-    "       and passes -DVEDIT_RUST_FFI_LIB=<path> -DVEDIT_RUST_FFI_INCLUDE=<dir> here.")
+    "       Run `bash scripts/build-qt.sh --host` for a native development build.\n"
+    "       The wrapper builds libvd_ffi.a and passes the library and header paths to CMake.")
 endif()
 if(NOT VEDIT_RUST_FFI_INCLUDE OR NOT EXISTS "${VEDIT_RUST_FFI_INCLUDE}/vd_ffi.h")
   message(FATAL_ERROR

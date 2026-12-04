@@ -1,0 +1,5 @@
+   Compiling vd-lsp v0.6.2 (/vedit-build/crates/vd-lsp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.99s
+  Executable tests/session_health.rs (target/lint-rust/debug/deps/session_health-4dad351b962ef516)
+  Executable tests/slang_build_context.rs (target/lint-rust/debug/deps/slang_build_context-cfef62af4ee684f2)
+  Executable tests/slang_project_context.rs (target/lint-rust/debug/deps/slang_project_context-7dd0cb2db8a8485c)

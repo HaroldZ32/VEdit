@@ -309,6 +309,26 @@ impl BatchHandle {
     /// Only when the worker thread cannot be spawned; a missing binary is
     /// reported through the report (phase [`BatchPhase::Failed`]).
     pub fn start(files: Vec<PathBuf>, options: EngineOptions) -> Result<Self, LintFailure> {
+        Self::start_with_fallback(files, options, true)
+    }
+
+    /// Start a saved-source pass whose diagnostics require one compilation unit.
+    /// Reports a failed project invocation without retrying files in isolation.
+    ///
+    /// # Errors
+    /// Returns an error if the worker thread cannot be spawned.
+    pub fn start_project_unit(
+        files: Vec<PathBuf>,
+        options: EngineOptions,
+    ) -> Result<Self, LintFailure> {
+        Self::start_with_fallback(files, options, false)
+    }
+
+    fn start_with_fallback(
+        files: Vec<PathBuf>,
+        options: EngineOptions,
+        allow_file_fallback: bool,
+    ) -> Result<Self, LintFailure> {
         let total = files.len();
         let options_engine = options.engine;
         let inner = Arc::new(BatchInner {
@@ -327,7 +347,7 @@ impl BatchHandle {
         let worker_inner = Arc::clone(&inner);
         let worker = std::thread::Builder::new()
             .name("vd-deeplint-batch".to_string())
-            .spawn(move || run_batch(&worker_inner, files, options))
+            .spawn(move || run_batch(&worker_inner, files, options, allow_file_fallback))
             .map_err(|error| LintFailure::Io {
                 message: format!("cannot spawn the project lint worker: {error}"),
             })?;
@@ -434,7 +454,12 @@ fn retain_row(
     }
 }
 
-fn run_batch(inner: &Arc<BatchInner>, files: Vec<PathBuf>, options: EngineOptions) {
+fn run_batch(
+    inner: &Arc<BatchInner>,
+    files: Vec<PathBuf>,
+    options: EngineOptions,
+    allow_file_fallback: bool,
+) {
     let started = Instant::now();
     let service = LintService::new();
     let mut diagnostics: Vec<BatchDiagnostic> = Vec::new();
@@ -506,16 +531,16 @@ fn run_batch(inner: &Arc<BatchInner>, files: Vec<PathBuf>, options: EngineOption
                 // The flag stays raised; the per-file loop below stops before
                 // starting any file, so the report is Cancelled with 0 rows.
             }
-            ProjectPass::Unusable(reason) => {
-                // Recorded, never silent: the report names why the single pass
-                // could not be used, and the rows below come from the per-file
-                // verdict instead.
+            ProjectPass::Unusable(reason) if allow_file_fallback => {
                 fallback = Some(reason);
+            }
+            ProjectPass::Unusable(reason) => {
+                unrecoverable = Some(LintFailure::Io { message: reason });
             }
         }
     }
 
-    if !project_covered {
+    if !project_covered && unrecoverable.is_none() {
         for file in &files {
             if inner.cancel.load(Ordering::SeqCst) {
                 break;

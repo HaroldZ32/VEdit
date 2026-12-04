@@ -1,0 +1,12 @@
+f1d7490b6c8c3c76a9195dff5672af588f4cc12099193c6e894bc23a3975f1cb  /qa/vedit-app
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  /vedit-build/build/slang/out/slang
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  /vedit-build/target/hierarchy-trace-review/release-slang-server
+source_files=2 elaborated_leaf_instances=20000 query=Trace_Load active=leaf.sv token=x
+cold_cache_ms=7100 cache_bytes=2678348
+run=first query_visible_ms=50
+run=second query_visible_ms=50
+run=third query_visible_ms=60
+VmHWM:	  267536 kB
+VmRSS:	  267492 kB
+container_peak_bytes=390561792
+probe_exit=0

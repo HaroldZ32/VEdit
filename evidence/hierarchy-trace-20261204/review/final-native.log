@@ -1,0 +1,332 @@
+task_worktree=work-hierarchical-lint-trace mounted_as=/vedit-build
+head=d5b7d246d9384297b6cb73a912762558e8377c5f
+wrapper=VEDIT_SKIP_IMAGE_BUILD=1 VEDIT_CI_LOG_DIR=target/hierarchy-trace-review/logs/final VEDIT_QT6_BUILD_JOBS=4 flock target/qt6-build.lock bash scripts/build-qt.sh --no-test
+ctest=ctest --test-dir target/qt6-build --output-on-failure -V -R ^vedit-(app-ffi-abi-selftest|app-batch-layout-selftest|realtime-(context|hierarchy|depth-switch)-e2e|filelist-authority(-.*)?-e2e|module-closure-e2e|project-lint-e2e|signal-trace(-.*)?-selftest)$
+direct=vedit-slang-build-context-e2e and xvfb-run -a vedit-m0-smoke --selfcheck
+global_exit=0
+[rust-ffi] pinned Rust image: vedit-build:local (toolchain 1.99.0)
+test result: ok. 90 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.06s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test saved_trace_round_trips_refreshes_and_survives_failed_replacement ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[qt6] pinned matrix: Qt 6.10.2 / KF6 6.24.0 / KTextEditor 6.24.0 / KSyntaxHighlighting 6.24.0 / tree-sitter 0.25.9
+e4dfebb1bd9065187fe01de3f405ab05d71068897452cff1002211f89743e145  /vedit-build/target/qt6-build/src/app/vedit-app
+f7d76c00bae1ed331d5a6b6f988799ffa87fdeee6d1f8201e7887763667fcea7  /vedit-build/target/qt6-build/cmake/smoke/vedit-m0-smoke
+[qt6] PASS: Rust service layer + configure + build (warnings-as-errors) inside vedit-qt6-build:local; tests skipped (--no-test)
+e4dfebb1bd9065187fe01de3f405ab05d71068897452cff1002211f89743e145  target/qt6-build/src/app/vedit-app
+97a88361416817e2ffb78c16ee66ba0e1f022f0eb329e9263992d75444eb06ab  target/release/libvd_ffi.a
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  target/hierarchy-trace-review/release-slang-server
+vedit-app 0.6.2
+      Start  12: vedit-app-ffi-abi-selftest
+ 1/17 Test  #12: vedit-app-ffi-abi-selftest ...............   Passed    0.06 sec
+      Start  14: vedit-signal-trace-selftest
+14: PASS prepare width-boundary fixture
+14: PASS open editor
+14: PASS trace actions and project model
+14: PASS Project menu owns the four live trace actions
+14: PASS folder alone disables trace
+14: PASS real filelist import
+14: PASS import enables trace
+14: PASS background import prepares an index without a trace action
+14: saved trace cold import files=6 elapsed_ms=341
+14: PASS Preferences loaded
+14: PASS all four trace defaults are unique and conflict-free
+14: PASS editor menu leaves definition and references and adds trace
+14: PASS editor menu displays all four trace shortcuts
+14: PASS F7 single driver opens across files
+14: PASS driver jumps to child port declaration
+14: PASS F9 duplicate instances open direct chooser
+14: PASS chooser distinguishes both paths
+14: PASS direct chooser stays one hop
+14: PASS direct chooser reopens
+14: PASS direct column size survives reopening
+14: PASS open top for the direct load chooser
+14: PASS two direct loads open a chooser
+14: PASS same-project file and focus change keep the chooser
+14: PASS first mouse double-click jumps across files
+14: PASS first jump keeps the original chooser visible
+14: PASS second mouse double-click jumps from the same chooser
+14: PASS same-project model refresh keeps the chooser
+14: PASS the next trace dismisses the old chooser at request time
+14: PASS the next trace opens a new chooser
+14: PASS Close dismisses and destroys the chooser
+14: PASS return to leaf for the load chain
+14: PASS Shift+F9 load chain across module boundary
+14: PASS load chain follows the actual signal and port sequence
+14: PASS load chain branches at the same signal
+14: PASS chain header drag enables horizontal scrolling
+14: PASS open top again
+14: PASS Shift+F7 driver chain opens
+14: PASS driver upstream walk preserves direction and both branches
+14: PASS chain column size survives reopening in the opposite direction
+14: PASS keyboard activates a tree endpoint
+14: PASS one keyboard activation delivers one jump
+14: PASS return to top
+14: PASS cycle result opens
+14: PASS cycle terminates visibly
+14: PASS inout driver tree opens
+14: PASS inout child-to-parent driver and terminal assign are explicit
+14: PASS editing the source buffer keeps the trace window in place
+14: PASS saving the source keeps the trace window in place
+14: PASS inout load tree opens
+14: PASS inout parent-to-child load is explicit
+14: PASS external source edit keeps the trace window in place
+14: PASS non-signal cursor has explicit empty feedback
+14: PASS open cap fixture
+14: PASS capped load tree opens
+14: PASS load chain shows hop 10 and stops before hop 11
+14: PASS hop 10 jumps to the load peer
+14: PASS load chain restarts from the hop 10 peer
+14: PASS removing a filelist keeps the trace window in place
+14: PASS reimporting the filelist keeps the trace window in place
+14: PASS clearing the slang tool keeps the saved trace and its window available
+14: PASS restoring the slang tool keeps the trace window in place
+14: PASS depth-limited driver chain opens
+14: PASS driver chain shows hop 10 and stops before hop 11
+14: PASS hop 10 jumps to the driver peer
+14: PASS driver chain restarts from the hop 10 peer
+14: PASS place cursor on fan-out source
+14: PASS load chain opens for fan-out
+14: PASS load chain shows the expected number of endpoints
+14: PASS layer width determines whether the load chain expands
+14: PASS width 10 expands without a stop notice
+14: PASS place cursor on fan-out source
+14: PASS load chain opens for fan-out
+14: PASS load chain shows the expected number of endpoints
+14: PASS layer width determines whether the load chain expands
+14: PASS complete width stop explicitly shows the whole layer
+14: PASS place cursor on fan-out source
+14: PASS load chain opens for fan-out
+14: PASS load chain shows the expected number of endpoints
+14: PASS layer width determines whether the load chain expands
+14: PASS complete width stop explicitly shows the whole layer
+14: PASS each displayed load endpoint has a distinct instance
+14: PASS every displayed load endpoint has a source position
+14: PASS last displayed endpoint starts outside the viewport
+14: PASS last displayed endpoint scrolls into view
+14: PASS last displayed load endpoint jumps to the peer declaration in another file
+14: PASS restart from a shared declaration selects the exact instance
+14: PASS replayed width result returns the same endpoint prefix
+14: PASS place cursor on fan-out source
+14: PASS load chain opens for fan-out
+14: PASS load chain shows the expected number of endpoints
+14: PASS layer width determines whether the load chain expands
+14: PASS truncated width stop explicitly reports omitted endpoints
+14: PASS each displayed load endpoint has a distinct instance
+14: PASS every displayed load endpoint has a source position
+14: PASS last displayed endpoint starts outside the viewport
+14: PASS last displayed endpoint scrolls into view
+14: PASS last displayed load endpoint jumps to the peer declaration in another file
+14: PASS restart from a shared declaration selects the exact instance
+14: PASS replayed width result returns the same endpoint prefix
+14: PASS place cursor on split fan-out
+14: PASS load chain opens for split fan-out
+14: PASS two parents show all 11 endpoints and stop at hop 2
+14: PASS place cursor on fan-in destination
+14: PASS driver chain reports 256 displayed and more endpoints
+14: PASS last displayed driver endpoint jumps to its declaration
+14: PASS driver chain restarts from the last displayed endpoint
+14: PASS direct driver trace reports truncation without a chain stop
+14: PASS open same-location trace fixture
+14: PASS two driver peers at the same instance assignment auto-jump once
+14: PASS the driver chain preserves both same-location peers
+14: PASS the same direct target position in two instances keeps the chooser
+14: PASS terminal driver chain opens for both instances
+14: PASS selected instance has a navigable terminal row
+14: PASS terminal activation goes to the shared assignment
+14: PASS restarting on terminal assignment locks to the selected u17 instance
+14: PASS return to the cap fixture for rebinding
+14: PASS Preferences exposes the trace rebind controls
+14: PASS rebind immediately updates the live QAction
+14: PASS trace rebind persisted
+14: PASS load chain is ready after Preferences refresh
+14: PASS rebind removes the old key
+14: PASS new shortcut triggers the same chain in the live editor
+14: PASS switching projects dismisses the displayed chooser
+14: PASS original project is ready for a new query
+14: PASS a pending trace cannot reopen a chooser in another project
+ 2/17 Test  #14: vedit-signal-trace-selftest ..............   Passed    4.76 sec
+      Start  15: vedit-signal-trace-oversize-selftest
+15: PASS open editor
+15: PASS trace actions and project model
+15: PASS Project menu owns the four live trace actions
+15: PASS folder alone disables trace
+15: PASS real filelist import
+15: PASS import enables trace
+15: PASS background import prepares an index without a trace action
+15: saved trace cold import files=4 elapsed_ms=4313
+15: PASS oversize driver jumps to leaf.sv:1:57
+15: PASS oversize load jumps to top.sv:6:19
+15: PASS measure the real trace AST
+15: PASS compiled trace AST exceeds 96 MiB
+15: PASS driver and load reuse one elaboration
+15: PASS cached trace shows its result before invalidation
+15: PASS cached chain does not elaborate again
+15: PASS source edit keeps the large trace window in place
+15: PASS new request dismisses the shown large trace
+15: PASS saved edit keeps queries hot with no compiler restart
+15: PASS explicit Refresh starts the controlled compiler
+15: PASS a second Refresh supersedes the first without replacing its chooser
+15: PASS replacement trace returns the driver
+15: PASS stale compiler exited before replacement started
+ 3/17 Test  #15: vedit-signal-trace-oversize-selftest .....   Passed    9.21 sec
+      Start  16: vedit-signal-trace-deep-selftest
+16: PASS open editor
+16: PASS trace actions and project model
+16: PASS Project menu owns the four live trace actions
+16: PASS folder alone disables trace
+16: PASS real filelist import
+16: PASS import enables trace
+16: PASS background import prepares an index without a trace action
+16: saved trace cold import files=4 elapsed_ms=4046
+16: PASS oversize driver jumps to leaf.sv:1:57
+16: PASS oversize load jumps to top.sv:6:19
+16: PASS measure the real trace AST
+16: PASS compiled trace AST exceeds 96 MiB
+16: PASS driver and load reuse one elaboration
+16: PASS cached trace shows its result before invalidation
+16: PASS cached chain does not elaborate again
+16: PASS source edit keeps the large trace window in place
+16: PASS new request dismisses the shown large trace
+16: PASS saved edit keeps queries hot with no compiler restart
+16: PASS explicit Refresh starts the controlled compiler
+16: PASS a second Refresh supersedes the first without replacing its chooser
+16: PASS replacement trace returns the driver
+16: PASS stale compiler exited before replacement started
+ 4/17 Test  #16: vedit-signal-trace-deep-selftest .........   Passed    8.57 sec
+      Start  17: vedit-signal-trace-many-files-selftest
+17: PASS open editor
+17: PASS trace actions and project model
+17: PASS Project menu owns the four live trace actions
+17: PASS folder alone disables trace
+17: PASS real filelist import
+17: PASS expand all source files
+17: PASS large filelist enables Trace Driver
+17: PASS large filelist enables Trace Load
+17: PASS import enables trace
+17: PASS background import prepares an index without a trace action
+17: saved trace cold import files=2104 elapsed_ms=3813
+17: PASS oversize driver jumps to leaf.sv:1:57
+17: PASS oversize load jumps to top.sv:6:19
+17: PASS measure the real trace AST
+17: PASS compiled trace AST exceeds 96 MiB
+17: PASS driver and load reuse one elaboration
+17: PASS cached trace shows its result before invalidation
+17: PASS cached chain does not elaborate again
+17: PASS source edit keeps the large trace window in place
+17: PASS new request dismisses the shown large trace
+17: PASS saved edit keeps queries hot with no compiler restart
+17: PASS explicit Refresh starts the controlled compiler
+17: PASS a second Refresh supersedes the first without replacing its chooser
+17: PASS replacement trace returns the driver
+17: PASS stale compiler exited before replacement started
+ 5/17 Test  #17: vedit-signal-trace-many-files-selftest ...   Passed    8.39 sec
+      Start  18: vedit-signal-trace-uncached-selftest
+18: PASS open editor
+18: PASS trace actions and project model
+18: PASS Project menu owns the four live trace actions
+18: PASS folder alone disables trace
+18: PASS real filelist import
+18: PASS expand all source files
+18: PASS large filelist enables Trace Driver
+18: PASS large filelist enables Trace Load
+18: PASS import enables trace
+18: PASS background import prepares an index without a trace action
+18: saved trace cold import files=4104 elapsed_ms=4038
+18: PASS import prepares the 4104-file snapshot without a trace action
+18: PASS first request reaches saved leaf.sv:1:57
+18: PASS edit a saved source
+18: PASS second request keeps saved leaf.sv:1:57
+18: PASS hold a fresh AST during explicit Refresh
+18: PASS edit a source while refreshed data is pending
+18: PASS release the result after the external edit
+18: PASS reject the inconsistent rebuild and keep the old generation
+18: PASS explicit refresh after the failed rebuild
+18: saved trace refresh files=4104 elapsed_ms=3876
+18: PASS refreshed request reaches leaf.sv:3:57
+18: PASS only import and the two explicit refreshes elaborate
+ 6/17 Test  #18: vedit-signal-trace-uncached-selftest .....   Passed   12.53 sec
+      Start  38: vedit-app-batch-layout-selftest
+ 7/17 Test  #38: vedit-app-batch-layout-selftest ..........   Passed    0.96 sec
+      Start  83: vedit-project-lint-e2e
+83: CHECK PASS failure.fixture
+83: CHECK PASS failure.project-model
+83: CHECK PASS failure.controller
+83: CHECK PASS failure.lint-panel
+83: CHECK PASS failure.import-empty-filelist
+83: CHECK PASS failure.empty-filelist-published  phase='ready' files=0
+83: CHECK PASS failure.root-removed
+83: CHECK PASS failure.state-published  phase='failed' message='the project root does not exist: /tmp/vedit-project-lint-e2e-FpnIVd/proj' files=0
+83: CHECK PASS failure.project-model-error  the project root does not exist: /tmp/vedit-project-lint-e2e-FpnIVd/proj
+83: CHECK PASS failure.dock-shows-reason-and-retry  Project file set expansion failed: the project root does not exist: /tmp/vedit-project-lint-e2e-FpnIVd/proj — press Run Project Lint to retry the expansion
+83: CHECK PASS failure.root-restored
+83: CHECK PASS failure.run-button
+83: CHECK PASS failure.run-retried-the-expansion  started=0 reason='project-fileset-failed' retry='started'
+83: CHECK PASS failure.run-asked-the-project-lane  before=1 after=2
+83: CHECK PASS failure.retry-reached-ready  phase='ready' files=1 projectFiles=1
+83: SUMMARY checks=31 failures=0 skips=1
+ 8/17 Test  #83: vedit-project-lint-e2e ...................   Passed  144.60 sec
+      Start  84: vedit-realtime-depth-switch-e2e
+84: CHECK switch.real-catalog-closure SKIP (this lane installs only diagnostics, so it has no module-tree holder and cannot produce a catalog closure; the REAL path is asserted by vedit-module-closure-e2e (project + module-tree lanes, real slang) and the synthetic rule by vedit-module-tree-selftest (checkModuleClosure))
+84: SUMMARY checks=62 failures=0 skips=1
+ 9/17 Test  #84: vedit-realtime-depth-switch-e2e ..........   Passed    6.00 sec
+      Start  94: vedit-module-closure-e2e
+94: CHECK g1d.build-context-file SKIP (the generated slang build file is owned by the Rust session worker (no handle here); content locked by crates/vd-ffi/tests/build_context_no_filelist.rs)
+94: SUMMARY checks=84 failures=0 skips=1
+10/17 Test  #94: vedit-module-closure-e2e .................   Passed   10.96 sec
+      Start  95: vedit-realtime-context-e2e
+11/17 Test  #95: vedit-realtime-context-e2e ...............   Passed   22.05 sec
+      Start  96: vedit-realtime-hierarchy-e2e
+96: HIERARCHY lower expanded=1 ready=1 files=167 rows=[unknown module 'outside_filelist'|input port 'correct' has no connection|port 'deep_bad_port' does not exist in 'branch0']
+96: HIERARCHY deep ready=1 reused=1 rows=[unknown module 'genuine_deep_error']
+96: HIERARCHY manual ready=1 files=167 rows=1
+12/17 Test  #96: vedit-realtime-hierarchy-e2e .............   Passed    2.30 sec
+      Start  97: vedit-filelist-authority-e2e
+13/17 Test  #97: vedit-filelist-authority-e2e .............   Passed    3.89 sec
+      Start  98: vedit-filelist-authority-verible-e2e
+14/17 Test  #98: vedit-filelist-authority-verible-e2e .....   Passed    1.71 sec
+      Start  99: vedit-filelist-authority-config-e2e
+15/17 Test  #99: vedit-filelist-authority-config-e2e ......   Passed    3.91 sec
+      Start 100: vedit-filelist-authority-include-e2e
+16/17 Test #100: vedit-filelist-authority-include-e2e .....   Passed    2.97 sec
+      Start 101: vedit-filelist-authority-wrapper-e2e
+17/17 Test #101: vedit-filelist-authority-wrapper-e2e .....   Passed    3.22 sec
+100% tests passed, 0 tests failed out of 17
+Total Test time (real) = 246.11 sec
+SUMMARY checks=11 failures=0 skips=0
+
+window smoke tail
+OBSERVED symbols answered=1 top (), data (logic [8-1:0])
+CHECK ac1.outline-has-symbols PASS  top (), data (logic [8-1:0])
+CHECK ac1.change-buffer PASS
+OBSERVED malformed rows=expected ';' | unused variable 'data'
+CHECK ac1.missing-semicolon-reported PASS  expected ';' | unused variable 'data'
+SUMMARY checks=11 failures=0 skips=0
+M0-SMOKE ok=1 platform=xcb qt=6.10.2 kf6=6.24.0 ktexteditor=1 ksynhl=6.24.0 tree_sitter=0.25.9 window=1 editor=1 document=1 definitions=451 themes=30 verilog=1 systemverilog=loadable(not-asserted,C7-pending) custom_path=1 tree_sitter_parser=1 builtin_valid_defs=450 whitelist_verilog=0 highlight_formats=-1 kshlib=/usr/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6.24.0 libc=/usr/lib/x86_64-linux-gnu/libc.so.6
+M0-SMOKE theme=Atom One Dark

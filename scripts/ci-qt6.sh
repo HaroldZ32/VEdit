@@ -32,9 +32,57 @@ qt_image() {
   build_qt6_image "$QT_EVIDENCE_DIR/image-build.log"
 }
 
-qt_gates() {
+prepare_qt_build() {
+  local image_console="$ROOT/${VEDIT_CI_LOG_DIR:?}/qt/image-console.log"
+  mkdir -p "$(dirname "$image_console")"
+  echo "[ci] Qt6 image preparation starts in parallel with Rust $(date -u +%FT%TZ)"
+  qt_image > "$image_console" 2>&1 &
+  local image_pid=$!
+  (
+    bash scripts/fetch-verible.sh
+    bash scripts/build-qt.sh --rust-only
+    rust_gates
+    sha256sum target/release/libvd_ffi.a crates/vd-ffi/include/vd_ffi.h
+    echo "[ci] Rust services and C ABI finished $(date -u +%FT%TZ)"
+  ) &
+  local rust_pid=$!
+
+  local image_status=0 rust_status=0
+  wait "$image_pid" || image_status=$?
+  cat "$image_console"
+  echo "[ci] Qt6 image preparation exited $image_status $(date -u +%FT%TZ)"
+  wait "$rust_pid" || rust_status=$?
+  printf '[ci] Rust services and C ABI exited %s\n' "$rust_status"
+  (( image_status == 0 && rust_status == 0 ))
+}
+
+qt_test_gates() {
+  # shellcheck source=ci/qt-ctest.sh
+  source scripts/ci/qt-ctest.sh
+  local isolated_log="$QT_EVIDENCE_DIR/33-qt6-ctest-isolated.log"
+  mkdir -p "$QT_EVIDENCE_DIR"
+  run_qt_ctest_isolated > "$isolated_log" 2>&1 &
+  local isolated_pid=$!
+  run_in_qt6_container bash scripts/build-qt-in-container.sh --tests-only "$qt_ctest_isolated_pattern" &
+  local regular_pid=$!
+
+  local regular_status=0 isolated_status=0
+  wait "$regular_pid" || regular_status=$?
+  wait "$isolated_pid" || isolated_status=$?
+  cat "$isolated_log"
+  printf '[ci] Qt6 test process statuses: regular=%s isolated=%s\n' "$regular_status" "$isolated_status"
+  (( regular_status == 0 && isolated_status == 0 ))
+}
+
+qt_build() {
   qt_image
-  run_in_qt6_container bash scripts/build-qt-in-container.sh --tests
+  run_in_qt6_container bash scripts/build-qt-in-container.sh --no-tests
+}
+
+qt_gates() {
+  # shellcheck source=lib-qt.sh
+  source scripts/lib-qt.sh
+  qt_test_gates
   run_in_qt6_container bash build/gates/lrelease.sh
   bash build/gates/docs.sh
   local expected actual
@@ -189,9 +237,12 @@ package() {
 case "${1:-}" in
   version) version ;;
   rust-gates) rust_gates ;;
-  qt) qt_gates ;;
+  prepare-qt) prepare_qt_build ;;
+  qt-build) qt_build ;;
+  qt-tests) qt_gates ;;
+  qt) qt_build; qt_gates ;;
   f2) f2_inputs ;;
   package) package ;;
   release-assets) release_assets "${2:-}" ;;
-  *) echo 'Usage: bash scripts/ci-qt6.sh {version|rust-gates|qt|f2|package|release-assets DIR}' >&2; exit 2 ;;
+  *) echo 'Usage: bash scripts/ci-qt6.sh {version|rust-gates|prepare-qt|qt|qt-build|qt-tests|f2|package|release-assets DIR}' >&2; exit 2 ;;
 esac

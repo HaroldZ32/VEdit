@@ -1,0 +1,26 @@
+9c8d8df8e55e5af0812698c6f28b4b59ad403faa379416b754ec04cfd6b974fc  /vedit-build/target/hierarchy-trace-review/baseline/vedit-app
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  /vedit-build/build/slang/out/slang
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  /vedit-build/target/hierarchy-trace-review/release-slang-server
+import dispatch_ms=1014264640 editor_visible_ms=110
+2097159 0 0 1280 820 VEdit — rtl/top.sv
+cold_load dispatch_ms=1014265840 query_visible_ms=610
+warm_load_1 dispatch_ms=1014267120 query_visible_ms=60
+warm_load_2 dispatch_ms=1014267840 query_visible_ms=60
+warm_load_3 dispatch_ms=1014268570 query_visible_ms=50
+
+compiler after first process
+catalog-start ms=1014264780 pid=97
+trace-start ms=1014265850 pid=263
+trace-exit ms=1014265980 pid=263 rc=0
+reopen dispatch_ms=1014269340 editor_visible_ms=330
+2097159 0 0 1280 820 VEdit — rtl/top.sv
+reopened_load dispatch_ms=1014270760 query_visible_ms=610
+reopened_warm_load dispatch_ms=1014272040 query_visible_ms=60
+
+compiler after reopen
+catalog-start ms=1014264780 pid=97
+trace-start ms=1014265850 pid=263
+trace-exit ms=1014265980 pid=263 rc=0
+catalog-start ms=1014269610 pid=436
+trace-start ms=1014270770 pid=579
+trace-exit ms=1014270890 pid=579 rc=0

@@ -1,0 +1,33 @@
+   Compiling vd-deeplint v0.6.2 (/vedit-build/crates/vd-deeplint)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.99s
+     Running unittests src/lib.rs (target/trace-rust/debug/deps/vd_deeplint-9bb2a2999b59bd6c)
+
+running 6 tests
+test hierarchy::navigation::trace::tests::ports_keep_their_positions_and_a_continued_cycle_uses_the_selected_instance ... ok
+test hierarchy::navigation::trace::tests::chain_hop_ten_is_visible_in_both_directions_and_can_continue ... ok
+test hierarchy::navigation::trace::tests::width_is_global_and_the_257th_distinct_row_is_the_first_omission ... ok
+test hierarchy::navigation::trace::tests::duplicate_edge_rows_are_bounded_before_deserializing_the_rest ... FAILED
+test hierarchy::navigation::trace::tests::direct_and_chain_share_first_layer_order_and_the_257th_sentinel ... ok
+test hierarchy::navigation::trace::tests::a_shared_anchor_with_thousands_of_empty_instance_roots_is_bounded ... FAILED
+
+failures:
+
+---- hierarchy::navigation::trace::tests::duplicate_edge_rows_are_bounded_before_deserializing_the_rest stdout ----
+Error: Io { message: "invalid signal trace index record: expected value at line 1 column 1" }
+
+---- hierarchy::navigation::trace::tests::a_shared_anchor_with_thousands_of_empty_instance_roots_is_bounded stdout ----
+
+thread 'hierarchy::navigation::trace::tests::a_shared_anchor_with_thousands_of_empty_instance_roots_is_bounded' (284) panicked at crates/vd-deeplint/src/hierarchy/navigation/trace/tests.rs:72:5:
+assertion `left == right` failed: the match count is bounded by one sentinel
+  left: Number(20000)
+ right: 257
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    hierarchy::navigation::trace::tests::a_shared_anchor_with_thousands_of_empty_instance_roots_is_bounded
+    hierarchy::navigation::trace::tests::duplicate_edge_rows_are_bounded_before_deserializing_the_rest
+
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 133 filtered out; finished in 2.75s
+
+error: test failed, to rerun pass `-p vd-deeplint --lib`

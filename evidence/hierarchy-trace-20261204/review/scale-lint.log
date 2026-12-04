@@ -1,0 +1,19 @@
+files=4194 depth=32 fanout=4160 declarations_per_leaf=4 signal=top.probe_net
+e3d0e890ac2c4e1f4fc03335918a8bbcbd0d7d39c294f403c5b71847bbeaf73d  /qa/vedit-app
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  /vedit-build/build/slang/out/slang
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  /vedit-build/target/hierarchy-trace-review/release-slang-server
+import_to_editor_ms=120
+import_to_last_leaf_in_context_ms=1940
+generated_contexts=1
+context_input_count=4194
+-D"QA_CONFIG"
+-D"QA_FILELIST"
++incdir+"/qa/fixture/inc"
+max_context_files=4194 matches_ordered_inputs=1 macros_and_include=1 contains_excluded=0
+last_input=/qa/fixture/rtl/leaf4159.sv
+VmHWM:	  358876 kB
+VmRSS:	  341372 kB
+container_peak_bytes=1579503616
+PROJECT-ROOT-FILES root='/qa/fixture' files=0
+PROJECT-ROOT-FILES root='/qa/fixture' files=4194
+DIAG-ROW file='/qa/fixture/rtl/chain31.sv' line=3 column=22 severity=1 code='' option='' source='slang' origin=0

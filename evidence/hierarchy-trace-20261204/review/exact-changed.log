@@ -1,0 +1,58 @@
+files=194 depth=32 fanout=160 declarations_per_leaf=64 signal=top.probe_net
+f1d7490b6c8c3c76a9195dff5672af588f4cc12099193c6e894bc23a3975f1cb  /qa/vedit-app
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  /vedit-build/build/slang/out/slang
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  /vedit-build/target/hierarchy-trace-review/release-slang-server
+import dispatch_ms=1018266030 editor_visible_ms=190
+2097159 0 0 1280 820 VEdit — rtl/top.sv
+cold_cache_visible_ms=2680 cache_size=8760536
+594e8d997dcb33d435f7d5be528619d51473e90457beee13d473ce4284117c1b  /qa/state/signal-trace/fd0ae1055a58855466fae5d11f66b7603117cf2ac03123b28b184c9c9c3d8697.v1
+cold_load dispatch_ms=1018268830 query_visible_ms=60
+warm_load_1 dispatch_ms=1018269740 query_visible_ms=60
+warm_load_2 dispatch_ms=1018270640 query_visible_ms=50
+warm_load_3 dispatch_ms=1018271540 query_visible_ms=50
+VmHWM:	  173192 kB
+VmRSS:	  171380 kB
+container_peak_bytes=651493376
+
+compiler after first process
+trace-start ms=1018266250 pid=116
+catalog-start ms=1018266280 pid=123
+trace-exit ms=1018268110 pid=116 rc=0
+reopen dispatch_ms=1018272470 editor_visible_ms=390
+2097159 0 0 1280 820 VEdit — rtl/top.sv
+reopened_load dispatch_ms=1018273970 query_visible_ms=60
+reopened_warm_load dispatch_ms=1018274870 query_visible_ms=50
+
+compiler after reopen
+trace-start ms=1018266250 pid=116
+catalog-start ms=1018266280 pid=123
+trace-exit ms=1018268110 pid=116 rc=0
+catalog-start ms=1018272760 pid=412
+stale_load dispatch_ms=1018277140 query_visible_ms=60
+saved_edit_reused trace_starts=1 hash=594e8d997dcb33d435f7d5be528619d51473e90457beee13d473ce4284117c1b
+nested_saved_filelist_edit_reused trace_starts=1 hash=594e8d997dcb33d435f7d5be528619d51473e90457beee13d473ce4284117c1b
+trace-exit ms=1018278610 pid=705 rc=61
+failed_refresh_load dispatch_ms=1018279360 query_visible_ms=50
+failed_refresh_retained trace_starts=2 hash=594e8d997dcb33d435f7d5be528619d51473e90457beee13d473ce4284117c1b
+refreshed_load dispatch_ms=1018281870 query_visible_ms=60
+explicit_refresh_replaced trace_starts=3 hash=71f90d43042b745e277a5d5debd749e119949c2da1e66a086eca8fdc0411acfd
+recovered_load dispatch_ms=1018284480 query_visible_ms=60
+invalid_cache_rebuilt trace_starts=4 hash=6791a8aeb54ee689ce6707d564f7925b22f9813283774c4833ec492d0a58b3ae
+
+compiler after integrity cases
+trace-start ms=1018266250 pid=116
+catalog-start ms=1018266280 pid=123
+trace-exit ms=1018268110 pid=116 rc=0
+catalog-start ms=1018272760 pid=412
+catalog-start ms=1018276030 pid=589
+catalog-start ms=1018278460 pid=706
+trace-start ms=1018278460 pid=705
+trace-exit ms=1018278610 pid=705 rc=61
+trace-start ms=1018280290 pid=879
+catalog-start ms=1018280290 pid=878
+trace-exit ms=1018280730 pid=879 rc=0
+trace-start ms=1018283140 pid=1115
+catalog-start ms=1018283220 pid=1145
+trace-exit ms=1018283370 pid=1115 rc=0
+folder_only no_launch=1 no_saved_trace=1 no_trace_dialog=1
+probe_exit=0

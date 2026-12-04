@@ -1,0 +1,44 @@
+kf.sonnet.core: Sonnet: No speller backends available!
+TOOLCHAIN source=verible:missing slang:local missing=[verible] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+[app-shell] Diagnostics unavailable: verible-verilog-ls not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: Verible diagnostics, navigation and the outline are unavailable. Fix: bundle `verible-verilog-ls`/`slang` in the product's bin/ next to vd-app, run `bash scripts/fetch-verible.sh` and `bash build/slang/build.sh` in a source checkout, install them on PATH, or set VEDIT_VERIBLE_LS / VEDIT_SLANG.
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-ajbIcu/project' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-ajbIcu/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[app-shell] Realtime analysis covers at most 64 file(s) per document and 128 files in total; the rest are not analysed until fewer documents are open
+This plugin does not support propagateSizeHints()
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/AppDir/bin/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=slang program=/vedit-build/packaging/runtime/out/AppDir/bin/slang-server'
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-ajbIcu/project' files=167
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-ajbIcu/project' source=project pinned=1 include-dirs=1 defines=2 env='-I/tmp/vedit-realtime-context-e2e-ajbIcu/project/include -DPROJECT_CONFIG_MACRO -DNESTED_FILELIST_MACRO'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=12
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+HIERARCHY lower expanded=1 ready=1 files=167 rows=[unknown module 'outside_filelist'|input port 'correct' has no connection|port 'deep_bad_port' does not exist in 'branch0']
+DIAG-ROWS-DELTA files=1 merged=3 revision=12
+DIAG-ROWS count=4 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=13
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ajbIcu/project/rtl/chain23.sv' line=1 column=17 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ajbIcu/project/rtl/lower.sv' line=7 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ajbIcu/project/rtl/lower.sv' line=147 column=11 severity=2 code='unconnected-input-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ajbIcu/project/rtl/lower.sv' line=147 column=22 severity=1 code='' option='' source='slang' origin=0
+HIERARCHY deep ready=1 reused=1 rows=[unknown module 'genuine_deep_error']
+LINT-PROJECT engine=slang files=167 lsp-backend=slang include-dirs=1 defines=2 skipped-open=0 non-source=0 automatic=0
+This plugin does not support propagateSizeHints()
+LINT-PASS-FINISHED automatic=0 errors=0 files=167 dialogs=0 notice=0 stage='' message='167/167 file(s) scanned — 0 CLI diagnostics' upper-rows=0
+HIERARCHY manual ready=0 files=167 rows=0

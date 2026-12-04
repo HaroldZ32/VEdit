@@ -84,6 +84,30 @@ LIBDIRS=(/usr/lib/x86_64-linux-gnu /lib/x86_64-linux-gnu /usr/lib /lib)
 PLUGROOT=/usr/lib/x86_64-linux-gnu/qt6/plugins
 log() { printf '[assemble] %s\n' "$*"; }
 
+# CI can assemble the release in a fresh image without running product CMake.
+# Check the library versions available for packaging before copying them.
+# shellcheck source=../../scripts/versions-qt.env
+. "$ROOT/scripts/versions-qt.env"
+require_version() {
+  local library=$1 expected=$2 installed=$3
+  if [[ "$installed" != "$expected" ]]; then
+    printf 'ERROR: %s requires upstream version %s for release assembly, found %s\n' \
+      "$library" "$expected" "${installed:-missing}" >&2
+    return 1
+  fi
+}
+require_version Qt "$VEDIT_QT6_VERSION" "$(qmake6 -query QT_VERSION)"
+require_version KF6CoreAddons "$VEDIT_KF6_VERSION" \
+  "$(dpkg-query -W -f='${source:Upstream-Version}' libkf6coreaddons-dev)"
+require_version KF6Config "$VEDIT_KF6_VERSION" \
+  "$(dpkg-query -W -f='${source:Upstream-Version}' libkf6config-dev)"
+require_version KTextEditor "$VEDIT_KTEXTEDITOR_VERSION" \
+  "$(dpkg-query -W -f='${source:Upstream-Version}' libkf6texteditor-dev)"
+require_version KSyntaxHighlighting "$VEDIT_KSYNTAXHIGHLIGHTING_VERSION" \
+  "$(dpkg-query -W -f='${source:Upstream-Version}' libkf6syntaxhighlighting-dev)"
+require_version tree-sitter "$VEDIT_TREE_SITTER_VERSION" "$(pkg-config --modversion tree-sitter)"
+log "release library versions: Qt $VEDIT_QT6_VERSION, KF6 $VEDIT_KF6_VERSION, KTextEditor $VEDIT_KTEXTEDITOR_VERSION, KSyntaxHighlighting $VEDIT_KSYNTAXHIGHLIGHTING_VERSION, tree-sitter $VEDIT_TREE_SITTER_VERSION"
+
 F2LIB=$(ls -1 "$KSH_F2"/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6.* 2>/dev/null | head -1)
 [ -n "$F2LIB" ] || F2LIB=$(ls -1 "$KSH_F2"/lib/libKF6SyntaxHighlighting.so.6.* 2>/dev/null | head -1)
 [ -n "$F2LIB" ] && [ -f "$F2LIB" ] || { echo "ERROR: self-built libKF6SyntaxHighlighting.so not found under $KSH_F2" >&2; exit 1; }

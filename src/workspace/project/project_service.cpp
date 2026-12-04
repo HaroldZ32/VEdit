@@ -111,12 +111,15 @@ ProjectService::Poll ProjectService::poll(quint64 job, ExpansionPayload *payload
         return Poll::Misuse;
     }
     VdProjectInfo info{};
-    const int status = static_cast<int>(vd_project_poll(service_, job, &info));
+    char *filelists = nullptr;
+    const int status = static_cast<int>(vd_project_poll_v2(service_, job, &info, &filelists));
     switch (status) {
     case VD_STATUS_PENDING:
         return Poll::Pending;
     case VD_STATUS_READY: {
         *payload = toPayload(info);
+        payload->filelistManifest = QByteArray(filelists);
+        vd_string_free(filelists);
         vd_project_info_free(&info);
         return Poll::Ready;
     }

@@ -1,0 +1,111 @@
+[0/1] Re-running CMake...
+-- VEdit version matrix (scripts/versions-qt.env):
+--   distro:            Ubuntu 26.04.1 LTS build image, glibc 2.43-2ubuntu2.4 (min kernel 3.2.0)
+--   Qt6:               6.10.2 (floor 6.5)
+--   KF6:               6.24.0 (floor 6.5, upstream needs Qt >= 6.8.0)
+--   KTextEditor:       6.24.0
+--   KSyntaxHighlighting: 6.24.0
+--   tree-sitter:       0.25.9
+-- Could NOT find Cups (missing: CUPS_LIBRARIES CUPS_INCLUDE_DIR) 
+--   tree-sitter:       0.25.9 at /usr/lib/x86_64-linux-gnu
+-- VEdit: Rust service layer vd-ffi -> /vedit-build/target/release/libvd_ffi.a
+-- VEdit: Rust C header           -> /vedit-build/crates/vd-ffi/include/vd_ffi.h
+-- VEdit: Qt/ABI compile-only guard enabled (in-tree header: /vedit-build/crates/vd-ffi/include/vd_ffi.h)
+-- VEdit: building lane directory src/syntax/provider
+-- VEdit: building lane directory src/syntax/kde
+-- syn-grammars: compiled grammar id='verilog' verilog=1 systemverilog=1
+-- VEdit: building lane directory src/syntax/grammars
+-- terminal: pty child receives the imported environment (vd_ffi)
+-- VEdit: building lane directory src/terminal
+-- VEdit: building lane directory src/syntax/overlay
+-- VEdit: vendored Qt standard-dialog translation wired: /vedit-build/src/app/../../translations/qtbase_zh_CN.qm
+-- VEdit: translations compiled -> /vedit-build/target/qt6-build/src/app/translations/vedit_zh_CN.qm;/vedit-build/target/qt6-build/src/app/translations/qtbase_zh_CN.qm
+-- VEdit edit-core: breadcrumb lane wired into the live editor (T94; T29 dropped the folding lib)
+-- VEdit FIM: Rust service layer linked (the Qt side never sends HTTP)
+-- VEdit edit-core: FIM inline-completion lane wired into the live editor (T104)
+-- VEdit edit-core: src/app EditorProvider seam found -> provider adapter built
+-- VEdit edit-core: find/replace bar selftest enabled (T13)
+-- VEdit edit-core: multi-cursor/editing selftest enabled (T14)
+-- VEdit edit-core: signatureHelp selftest enabled (T16)
+-- VEdit edit-core: undo/view-lifetime regression enabled (RM-5a)
+-- VEdit edit-core: status-listener lifetime probe enabled (batch-20261113 T3)
+-- VEdit: edit-core lane wired (vedit_editor_core); KTextEditor is the product editor
+-- VEdit: vedit-app links the Rust service layer (vd-ffi); ABI selftest registered
+-- VEdit: workspace lane 'jump' included
+-- VEdit file tree: Qt 6.10.2 (standalone=OFF)
+-- VEdit file tree: vedit_app_shell present -> installFileTree() is active
+-- VEdit: workspace lane 'filetree' included
+-- VEdit palette: edit-core provider assertions enabled in the integration selftest
+-- VEdit: workspace lane 'palette' included
+-- VEdit: workspace lane 'search' included
+-- VEdit project panel: Qt 6.10.2 (standalone=OFF)
+-- VEdit: workspace lane 'project' included
+-- VEdit: workspace lane 'module_tree' included
+-- VEdit: diagnostics lane links the Rust service layer (vd-ffi)
+-- VEdit: workspace lane 'diagnostics' included
+-- workspace-vcs: linking the vd-ffi VCS ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'vcs' included
+-- workspace-settings: linking the vd-ffi settings ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'settings' included
+-- VEdit: workspace lane 'rename' included
+-- VEdit: workspace lane 'vhdl' included
+-- workspace-scala: linking the Rust service layer (vd_ffi)
+-- VEdit: workspace lane 'scala' included
+-- VEdit: workspace lane 'signal_trace' included
+-- VEdit: workspace lane 'jump' wired (vedit_workspace_jump)
+-- VEdit: workspace lane 'filetree' wired (vedit_file_tree)
+-- VEdit: workspace lane 'palette' wired (vedit_workspace_palette)
+-- VEdit: workspace lane 'search' wired (vedit_workspace_search)
+-- VEdit: workspace lane 'project' wired (vedit_workspace_project)
+-- VEdit: workspace lane 'module_tree' wired (vedit_workspace_module_tree)
+-- VEdit: workspace lane 'diagnostics' wired (vedit_workspace_diagnostics)
+-- VEdit: workspace lane 'vcs' wired (vedit_workspace_vcs)
+-- VEdit: workspace lane 'settings' wired (vedit_workspace_settings)
+-- VEdit: workspace lane 'rename' wired (vedit_workspace_rename)
+-- VEdit: workspace lane 'vhdl' wired (vedit_workspace_vhdl)
+-- VEdit: workspace lane 'scala' wired (vedit_workspace_scala)
+-- VEdit: workspace lane 'signal_trace' wired (vedit_workspace_signal_trace)
+-- VEdit: workspace integration enabled (src/workspace/integration.cpp)
+-- VEdit: editor pane mounts the breadcrumb lane's clickable Bar (T20/A-3)
+-- VEdit: split-pane activation test enabled (two panes, real KTextEditor)
+-- VEdit: shortcut key-path regression enabled (RM-5b)
+-- VEdit: disabled-look selftest covers the file-status dot (RM-7b/M2)
+-- VEdit: building src/app (application shell)
+-- syn-provider: baked grammar id='verilog' for /vedit-build/src/syntax/provider (owner: src/syntax/grammars)
+-- syn-product: vedit-app links the syntax stack (provider+kde+grammars, tree-sitter, KTextEditor, KSyntaxHighlighting) and its startup hook is asserted by ctest
+-- Configuring done (0.5s)
+-- Generating done (0.4s)
+-- Build files have been written to: /vedit-build/target/qt6-build
+[1/29] Building CXX object src/syntax/grammars/CMakeFiles/vedit_syntax_grammars.dir/bindings.cpp.o
+[2/29] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/grammar_binding.cpp.o
+[3/29] Linking CXX static library src/syntax/provider/libvedit_syntax_provider.a
+[4/29] Linking CXX static library src/syntax/grammars/libvedit_syntax_grammars.a
+[5/29] Building CXX object src/syntax/grammars/syntax-product/CMakeFiles/vedit_syntax_product.dir/syntax_product.cpp.o
+[6/29] Linking CXX static library src/syntax/grammars/syntax-product/libvedit_syntax_product.a
+[7/29] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/syntax_breadcrumb_source.cpp.o
+[8/29] Linking CXX static library src/app/editor-lane/breadcrumb-lane/libvedit_workspace_breadcrumb.a
+[9/29] Automatic MOC for target vedit_app_shell
+[10/27] Automatic MOC for target vedit_workspace_signal_trace
+[11/26] Building CXX object src/app/workspace-lane-signal_trace/CMakeFiles/vedit_workspace_signal_trace.dir/trace_dialog.cpp.o
+[12/26] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o
+FAILED: [code=1] src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o 
+/usr/bin/c++ -DKCOREADDONS_LIB -DKGUIADDONS_LIB -DQT_CORE_LIB -DQT_DBUS_LIB -DQT_GUI_LIB -DQT_NETWORK_LIB -DQT_NO_DEBUG -DQT_SVG_LIB -DQT_WIDGETS_LIB -DQT_XML_LIB -DVEDIT_APP_HAVE_BREADCRUMB=1 -DVEDIT_BUILD_HEAD=\"unknown\" -DVEDIT_DIAGNOSTICS_HAVE_ANNOTATIONS=1 -DVEDIT_DIAGNOSTICS_HAVE_APP_SHELL=1 -DVEDIT_DIAGNOSTICS_HAVE_FFI=1 -DVEDIT_DIAGNOSTICS_HAVE_HDL_PARSER=1 -DVEDIT_DIAGNOSTICS_HAVE_KTEXTEDITOR=1 -DVEDIT_EDIT_CORE_HAVE_APP_SEAM=1 -DVEDIT_EDIT_CORE_HAVE_FIM=1 -DVEDIT_EDIT_CORE_HAVE_FOLDING=1 -DVEDIT_FIM_HAVE_FFI=1 -I/vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit_workspace_diagnostics_autogen/include -I/vedit-build/src/workspace/diagnostics -I/vedit-build/src/workspace/diagnostics/../../common -I/vedit-build/src/workspace/diagnostics/../../editor/kernel -I/vedit-build/src/app -I/vedit-build/src/app/../common -I/vedit-build/src/workspace/breadcrumb -I/vedit-build/src/syntax/grammars -I/vedit-build/target/qt6-build/src/syntax/grammars/generated -I/vedit-build/src/syntax/provider -I/vedit-build/target/qt6-build/src/syntax/provider/generated -I/vedit-build/src/syntax/grammars/../../../third_party/tree-sitter/verilog/src -I/vedit-build/src/workspace/jump/.. -I/vedit-build/src/editor -I/vedit-build/src/editor/fim -isystem /usr/include/x86_64-linux-gnu/qt6/QtCore -isystem /usr/include/x86_64-linux-gnu/qt6 -isystem /usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++ -isystem /usr/include/x86_64-linux-gnu/qt6/QtGui -isystem /usr/include/x86_64-linux-gnu/qt6/QtWidgets -isystem /usr/include/x86_64-linux-gnu/qt6/QtSvg -isystem /usr/include/KF6/KSyntaxHighlighting -isystem /usr/include/KF6/KTextEditor -isystem /usr/include/KF6/KParts -isystem /usr/include/KF6/KIOCore -isystem /usr/include/KF6/KIO -isystem /usr/include/KF6/KCoreAddons -isystem /usr/include/x86_64-linux-gnu/qt6/QtNetwork -isystem /usr/include/x86_64-linux-gnu/qt6/QtDBus -isystem /usr/include/KF6/KXmlGui -isystem /usr/include/x86_64-linux-gnu/qt6/QtXml -isystem /usr/include/KF6/KConfig -isystem /usr/include/KF6/KConfigCore -isystem /usr/include/KF6/KConfigWidgets -isystem /usr/include/KF6/KWidgetsAddons -isystem /usr/include/KF6/KConfigGui -isystem /usr/include/KF6/KColorScheme -isystem /usr/include/KF6/KGuiAddons -isystem /usr/include/KF6/KCompletion -isystem /vedit-build/crates/vd-ffi/include -Wall -Wextra -O2 -g -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -MD -MT src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o -MF src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o.d -o src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o -c /vedit-build/src/workspace/diagnostics/diagnostics_integration.cpp
+In file included from /vedit-build/src/workspace/diagnostics/diagnostics_integration.cpp:15:
+/vedit-build/src/workspace/diagnostics/project_realtime_context.h: In static member function ‘static vedit::workspace::diagnostics::ProjectRealtimeContext vedit::workspace::diagnostics::ProjectRealtimeContext::prepare(const QStringList&, const QVariantMap&, const QStringList&)’:
+/vedit-build/src/workspace/diagnostics/project_realtime_context.h:60:34: error: ‘withoutComments’ was not declared in this scope
+   60 |             const QString text = withoutComments(QString::fromUtf8(source.readAll()));
+      |                                  ^~~~~~~~~~~~~~~
+/vedit-build/src/workspace/diagnostics/project_realtime_context.h:61:41: error: ‘sourceWithHeaders’ was not declared in this scope
+   61 |             const QString contextText = sourceWithHeaders(text, path, includeDirs);
+      |                                         ^~~~~~~~~~~~~~~~~
+/vedit-build/src/workspace/diagnostics/diagnostics_integration.cpp: In lambda function:
+/vedit-build/src/workspace/diagnostics/diagnostics_integration.cpp:703:75: error: no matching function for call to ‘vedit::workspace::diagnostics::ProjectRealtimeContext::prepare(QList<QString>&, const QVariantMap&)’
+  703 |             promise.addResult(diagnostics::ProjectRealtimeContext::prepare(files, owners));
+      |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/vedit-build/src/workspace/diagnostics/diagnostics_integration.cpp:703:75: note: there is 1 candidate
+/vedit-build/src/workspace/diagnostics/project_realtime_context.h:35:35: note: candidate 1: ‘static vedit::workspace::diagnostics::ProjectRealtimeContext vedit::workspace::diagnostics::ProjectRealtimeContext::prepare(const QStringList&, const QVariantMap&, const QStringList&)’
+   35 |     static ProjectRealtimeContext prepare(const QStringList &files, const QVariantMap &moduleOwners,
+      |                                   ^~~~~~~
+/vedit-build/src/workspace/diagnostics/project_realtime_context.h:35:35: note: candidate expects 3 arguments, 2 provided
+[13/26] Building CXX object src/app/workspace-lane-signal_trace/CMakeFiles/vedit_workspace_signal_trace.dir/signal_trace_integration.cpp.o
+ninja: build stopped: subcommand failed.

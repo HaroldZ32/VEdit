@@ -64,11 +64,11 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-  rust:
-    name: Rust services and C ABI
+  qt:
+    name: Qt6 build and gates
     needs: slang
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
@@ -81,46 +81,17 @@ jobs:
           artifact-ids: ${{ needs.slang.outputs.artifact-id }}
           path: ${{ runner.temp }}
           merge-multiple: true
-      - name: Build and check Rust services
-        run: |
-          tar -xf "$RUNNER_TEMP/slang.tar"
-          bash scripts/fetch-verible.sh
-          bash scripts/build-qt.sh --rust-only
-          bash scripts/ci-qt6.sh rust-gates
-          tar -cf "$RUNNER_TEMP/ffi.tar" target/release/libvd_ffi.a crates/vd-ffi/include/vd_ffi.h
-      - name: Save inspected C ABI inputs
-        id: upload
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: ffi-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/ffi.tar
-          if-no-files-found: error
-          retention-days: 3
-
-  qt:
-    name: Qt6 build and gates
-    needs: [slang, rust]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 180
-    outputs:
-      artifact-id: ${{ steps.upload.outputs.artifact-id }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          artifact-ids: ${{ needs.slang.outputs.artifact-id }},${{ needs.rust.outputs.artifact-id }}
-          path: ${{ runner.temp }}
-          merge-multiple: true
-      - name: Build product and run CTest, Xvfb and translation gates
+      - name: Build and check Rust services while preparing the Qt6 image
         run: |
           df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
           tar -xf "$RUNNER_TEMP/slang.tar"
-          tar -xf "$RUNNER_TEMP/ffi.tar"
-          bash scripts/fetch-verible.sh
-          bash scripts/ci-qt6.sh qt
+          bash scripts/ci-qt6.sh prepare-qt
+      - name: Build Qt6 product
+        env:
+          VEDIT_SKIP_IMAGE_BUILD: '1'
+        run: bash scripts/ci-qt6.sh qt-build
+      - name: Run CTest, Xvfb and translation gates
+        run: bash scripts/ci-qt6.sh qt-tests
       - name: Build F2 highlighting and collect package inputs
         if: inputs.package
         run: bash scripts/ci-qt6.sh f2

@@ -36,6 +36,8 @@
 #include <limits>
 #include <memory>
 
+class QTemporaryDir;
+
 namespace vedit::workspace::diagnostics {
 
 /// Seam between the controller and the project-wide CLI lint pass (T8). The
@@ -162,7 +164,7 @@ public:
 
     /// Restart the reparse for the current set (manual `project.reparse`): stops
     /// the session, clears the rendered lower rows and re-runs both backends.
-    void reparse();
+    void reparse(const QStringList &dirtyFiles = {});
 
     /// File-scope analysis that follows the EDITOR BUFFER (T118): start (or
     /// reuse) a session over exactly `file`, replace the tracked document text
@@ -177,21 +179,26 @@ public:
     /// "session over exactly the analysed file" behaviour.
     void setRealtimeSessionFiles(const QStringList &files);
     const QStringList &realtimeSessionFiles() const { return realtimeSessionFiles_; }
-    /// G1-a / G1-c: may the NEXT analysed document join the session above?
-    ///
-    /// The language server is started over this controller's session, and that
-    /// file list IS the compiler input (`vd_lsp_session_start_v2` writes one
-    /// build context from it). `analyzeFile()` therefore may not widen it with
-    /// the active document: a document outside the golden project file set, or
-    /// one the catalog shadowed as a duplicate loser, is analysed over `{file}`
-    /// ALONE (G1-a / G1-c). The watcher decides membership (it owns the golden
-    /// and shadowed sets, `realtime_file_scope.h`) and publishes the answer
-    /// here; the default `true` keeps a bare controller - no watcher, no project
-    /// - bit-for-bit at its historical behaviour, where the caller's session set
-    /// is trusted as given.
+    /// The watcher decides whether the active file can join the project session.
+    /// Files outside the imported set and shadowed duplicates get their own session.
     void setActiveDocumentJoinsProjectSession(bool joins);
     bool activeDocumentJoinsProjectSession() const { return activeDocumentInSession_; }
-    void setRealtimeProjectIndex(const QStringList &files) { realtimeProjectIndex_ = files; }
+    void setRealtimeProjectIndex(const QStringList &index,
+                                 const QStringList &compilationFiles = {})
+    {
+        realtimeProjectIndex_ = index;
+        realtimeProjectCompilationFiles_ = compilationFiles;
+    }
+    bool usesSlangBackend() const;
+    bool usesProjectSlangBuild() const;
+    void setRealtimeSlangScope(const QStringList &files, const QStringList &inheritedDefines,
+                               const QStringList &units, std::shared_ptr<QTemporaryDir> library)
+    {
+        realtimeSlangFiles_ = files;
+        realtimeSlangDefines_ = inheritedDefines;
+        realtimeSlangUnits_ = units;
+        realtimeSlangLibrary_ = std::move(library);
+    }
     /// batch-20261118 AC-5: the REQUEST scope - the active document's one-level
     /// closure. The session may still cover the union of the open documents
     /// (reuse); only this set is asked for diagnostics and considered. Empty
@@ -202,9 +209,8 @@ public:
     /// `publishDiagnostics` set NOR outline symbols for the analysed document.
     /// The panel prints the attributable state (never "no problems reported").
     bool serverSilent() const;
-    /// batch-20261116 L1.1: the file set the RUNNING realtime LSP session was
-    /// opened with - the current file plus its one-level closure, never the
-    /// project set. `fileSetReport().files` carries the same list.
+    /// Editor-side session scope, also carried by `fileSetReport().files`.
+    /// Imported Slang compilation inputs are reported by `session().filesExpected`.
     const QStringList &realtimeSessionSet() const { return files_; }
     /// L1.1 probe: the files the LAST diagnostics request was issued for. Every
     /// entry is in the realtime set; the project set can never appear here.
@@ -498,7 +504,8 @@ private:
 
     struct LintTicket {
         int id = 0;
-        QString file;
+        QString singleFile;
+        QHash<QString, quint64> editVersions;
     };
     struct DiagnosticTicket {
         quint64 id = 0;
@@ -508,8 +515,10 @@ private:
     };
 
     void startLsp();
+    QStringList lspDiagnosticScope() const;
     bool pushAnalysisBuffer(QString *error);
-    void startLints();
+    void startLints(const QStringList &dirtyFiles);
+    void cancelLints();
     void collectLints();
     void collectLspDiagnostics();
     void sampleLspSession();
@@ -617,6 +626,15 @@ private:
     QStringList realtimeSessionFiles_;
     QStringList realtimeProjectIndex_;
     QStringList runningProjectIndex_;
+    QStringList realtimeProjectCompilationFiles_;
+    QStringList realtimeSlangFiles_;
+    QStringList realtimeSlangDefines_;
+    QStringList realtimeSlangUnits_;
+    QStringList runningProjectCompilationFiles_;
+    QStringList runningSlangDefines_;
+    QStringList runningSlangUnits_;
+    std::shared_ptr<QTemporaryDir> realtimeSlangLibrary_;
+    std::shared_ptr<QTemporaryDir> runningSlangLibrary_;
     /// G1-a/G1-c: false = the active document is analysed alone; the session
     /// above must not be widened with it. `true` by default (see the setter).
     bool activeDocumentInSession_ = true;

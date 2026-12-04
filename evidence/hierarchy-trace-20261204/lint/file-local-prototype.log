@@ -1,0 +1,48 @@
+=== explicit package and authoritative grandchild library ===
+target/t13-lint-prototype/rtl/layer.sv:1:49: error: unknown module 'genuine_missing'
+module layer; cfg_pkg::word_t data; helper c(); genuine_missing m(); endmodule
+                                                ^~~~~~~~~~~~~~~
+target/t13-lint-prototype/rtl/layer.sv:1:31: warning: unused variable 'data' [-Wunused-variable]
+module layer; cfg_pkg::word_t data; helper c(); genuine_missing m(); endmodule
+                              ^~~~
+target/t13-lint-prototype/deep/odd_name.sv:2:37: warning: unused variable 'probe' [-Wunused-variable]
+module deeper; logic [`LOCAL_W-1:0] probe; endmodule
+                                    ^~~~~
+Top level design units:
+    layer
+
+
+Build failed: 1 error, 2 warnings
+exit=1
+=== both grandchild and package through the library ===
+target/t13-lint-prototype/rtl/layer.sv:1:49: error: unknown module 'genuine_missing'
+module layer; cfg_pkg::word_t data; helper c(); genuine_missing m(); endmodule
+                                                ^~~~~~~~~~~~~~~
+target/t13-lint-prototype/rtl/layer.sv:1:31: warning: unused variable 'data' [-Wunused-variable]
+module layer; cfg_pkg::word_t data; helper c(); genuine_missing m(); endmodule
+                              ^~~~
+target/t13-lint-prototype/deep/odd_name.sv:2:37: warning: unused variable 'probe' [-Wunused-variable]
+module deeper; logic [`LOCAL_W-1:0] probe; endmodule
+                                    ^~~~~
+Top level design units:
+    layer
+
+
+Build failed: 1 error, 2 warnings
+exit=1
+=== same slice with library search removed ===
+target/t13-lint-prototype/rtl/layer.sv:1:49: error: unknown module 'genuine_missing'
+module layer; cfg_pkg::word_t data; helper c(); genuine_missing m(); endmodule
+                                                ^~~~~~~~~~~~~~~
+target/t13-lint-prototype/rtl/helper.sv:1:16: error: unknown module 'deeper'
+module helper; deeper d(); endmodule
+               ^~~~~~
+target/t13-lint-prototype/rtl/layer.sv:1:31: warning: unused variable 'data' [-Wunused-variable]
+module layer; cfg_pkg::word_t data; helper c(); genuine_missing m(); endmodule
+                              ^~~~
+Top level design units:
+    layer
+
+
+Build failed: 2 errors, 1 warning
+exit=1

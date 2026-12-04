@@ -95,6 +95,306 @@ bool removeDefine(QWidget &shell, const QString &define)
     button->click();
     return true;
 }
+int importedReparseFallback()
+{
+    QTemporaryDir temp;
+    const QString root = temp.filePath(u"project"_s);
+    const QString state = temp.filePath(u"state"_s);
+    const QString filelist = root + u"/sources.f"_s;
+    const QString macros = root + u"/rtl/defines.sv"_s;
+    const QString source = root + u"/rtl/lower.sv"_s;
+    const QString server = temp.filePath(u"verible-verilog-ls"_s);
+    const QByteArray saved = "module lower;\n"
+                             "  logic [`ORDERED_WIDTH-1:0] payload;\n"
+                             "  logic broken_syntax\n"
+                             "endmodule\n";
+    if (!temp.isValid() || !writeFile(filelist, "-F rtl/compilation.f\n")
+        || !writeFile(root + u"/rtl/compilation.f"_s, "defines.sv\nlower.sv\n")
+        || !writeFile(macros, "`define ORDERED_WIDTH 8\n") || !writeFile(source, saved)
+        || !writeFile(server, "#!/bin/sh\nexit 1\n")
+        || !QFile::setPermissions(server, QFileDevice::ReadOwner | QFileDevice::WriteOwner
+                                  | QFileDevice::ExeOwner)
+        || !writeFile(state + u"/settings.toml"_s,
+                      "\"tools.lsp_backend\" = \"verible\"\n\"tools.lint_engine\" = \"slang\"\n"
+                      "\"tools.verible_ls\" = \"" + server.toUtf8() + "\"\n")) {
+        std::puts("REPARSE fixture creation failed");
+        return 1;
+    }
+
+    auto editor = vedit::editor::makeEditCoreProvider();
+    vedit::app::ShellOptions options;
+    options.projectRoot = root;
+    options.stateDir = state;
+    options.restoreSession = false;
+    vedit::app::ApplicationShell shell(options);
+    shell.editorArea()->setProvider(editor.get());
+    auto *pane = shell.editorArea()->ensurePane();
+    workspace::IntegrationOptions integration;
+    integration.projectRoot = root;
+    integration.stateDir = state;
+    workspace::installProject(shell, integration);
+    workspace::installDiagnostics(shell, integration);
+    auto *model = workspace::projectModelForShell(shell);
+    auto *controller = workspace::diagnosticsControllerForShell(shell);
+    auto *reparse = shell.commands()->action(u"project.reparse"_s);
+    shell.show();
+    QString error;
+    if (model == nullptr || controller == nullptr || reparse == nullptr
+        || !model->importFilelists({filelist}, &error) || !pane->openFile(macros, &error)
+        || !pane->openFile(source, &error) || !waitFor([&] {
+            return !model->isPending() && model->files() == QStringList{macros, source}
+                && controller->projectFiles() == model->files()
+                && controller->analyzeFileName() == source
+                && controller->session().state == diagnostics::BackendState::Failed;
+        })) {
+        std::printf("REPARSE setup failed %s\n", qPrintable(error));
+        return 1;
+    }
+    const auto fallbackRows = [&] {
+        QStringList rows;
+        for (const auto &row : controller->lowerRowsForFile(source)) {
+            if (row.source == u"slang") {
+                rows.append(row.message);
+            }
+        }
+        return rows.join(u'|');
+    };
+    const auto completed = [&] {
+        const auto report = controller->fileSetReport();
+        return report.slangRequested > 0 && report.slangCompleted == report.slangRequested;
+    };
+    reparse->trigger();
+    const bool settled = waitFor(completed);
+    const QString cleanRows = fallbackRows();
+    const int builds = controller->fileSetReport().slangRequested;
+    const bool context = settled && builds == 1 && cleanRows.contains(u"expected ';'")
+        && !cleanRows.contains(u"unknown macro");
+    std::printf("REPARSE saved context=%d builds=%d rows=[%s]\n", context, builds, qPrintable(cleanRows));
+
+    auto *view = qobject_cast<KTextEditor::View *>(pane->editorWidget());
+    if (view == nullptr) {
+        return 1;
+    }
+    view->document()->setText(u"module lower; endmodule\n"_s);
+    reparse->trigger();
+    const bool dirtySettled = waitFor([&] {
+        const auto report = controller->fileSetReport();
+        return report.slangCompleted == report.slangRequested
+            && controller->session().state == diagnostics::BackendState::Failed;
+    });
+    const bool dirtyClean = dirtySettled && fallbackRows().isEmpty();
+    std::printf("REPARSE unsaved disk-rows-hidden=%d rows=[%s]\n", dirtyClean, qPrintable(fallbackRows()));
+    return context && dirtyClean ? 0 : 1;
+}
+
+int hierarchicalImportedLint()
+{
+    QTemporaryDir temp;
+    const QString root = temp.filePath(u"project"_s);
+    const QString state = temp.filePath(u"state"_s);
+    const auto path = [&root](const QString &name) { return root + u'/' + name; };
+    const QString filelist = path(u"sources.f"_s);
+    const QString lower = path(u"rtl/lower.sv"_s);
+    const QString deep = path(u"rtl/chain23.sv"_s);
+    const QString outside = path(u"rtl/unimported.sv"_s);
+    const QString extra = path(u"rtl/on_edit.sv"_s);
+    const QString macros = path(u"rtl/prior_macros.sv"_s);
+    const QString childMacros = path(u"rtl/child_macros.sv"_s);
+    const QString grandMacros = path(u"rtl/grand_macros.sv"_s);
+    QByteArray broadFiles;
+    QByteArray lowerText = "`define CONTEXT_HEADER \"context.svh\"\n"
+                           "module lower;\n"
+                           "  `include `CONTEXT_HEADER\n"
+                           "  `ifndef PROJECT_CONFIG_MACRO\n"
+                           "    config_macro_missing u_config();\n"
+                           "  `endif\n"
+                           "  logic [`INHERITED_WIDTH-1:0] uses_inherited;\n"
+                           "  chain0 u_chain();\n"
+                           "  wire [3:0] deeper = u_chain.u_child.payload;\n"
+                           "  outside_filelist u_outside();\n";
+    QStringList orderedFiles{macros, path(u"rtl/top.sv"_s), lower, path(u"rtl/z_pkg.sv"_s),
+                             extra, childMacros};
+    QStringList directScope{lower};
+    for (int index = 139; index >= 0; --index) {
+        const QByteArray name = "branch" + QByteArray::number(index);
+        const QByteArray entry = "rtl/" + name + ".sv";
+        broadFiles += "../" + entry + '\n';
+        const QString source = path(QString::fromUtf8(entry));
+        orderedFiles.append(source);
+        directScope.append(source);
+        QByteArray connection = "(.correct(1'b0));\n";
+        QByteArray port = "(input logic correct); endmodule\n";
+        if (index == 0) {
+            connection = "(.deep_bad_port(1'b0));\n";
+        } else if (index == 139) {
+            connection = "(.correct(uses_inherited));\n";
+            port = "(input logic [`INHERITED_WIDTH-1:0] correct); endmodule\n";
+        }
+        lowerText += "  " + name + " u_" + name + connection;
+        if (!writeFile(source, "module " + name + port)) {
+            return 1;
+        }
+    }
+    for (int index = 0; index <= 23; ++index) {
+        if (index == 1) {
+            broadFiles += "../rtl/grand_macros.sv\n";
+            orderedFiles.append(grandMacros);
+        }
+        const QByteArray name = "chain" + QByteArray::number(index);
+        const QByteArray entry = "rtl/" + name + ".sv";
+        const QByteArray child = index == 23 ? "genuine_deep_error" : "chain" + QByteArray::number(index + 1);
+        broadFiles += "../" + entry + '\n';
+        const QString source = path(QString::fromUtf8(entry));
+        orderedFiles.append(source);
+        if (index == 0) {
+            directScope.append(source);
+        }
+        const QByteArray payload = index == 1
+            ? "`ifdef GRAND_PAYLOAD\nwire [3:0] payload = 4'b0;\n`endif\n" : "";
+        if (!writeFile(source, "module " + name + "; " + child + " u_child();\n"
+                               + payload + "endmodule\n")) {
+            return 1;
+        }
+    }
+    if (!temp.isValid()
+        || !writeFile(filelist, "rtl/prior_macros.sv\nrtl/top.sv\nrtl/lower.sv\n-F lists/children.f\n")
+        || !writeFile(path(u"lists/children.f"_s), "../rtl/z_pkg.sv\n../rtl/on_edit.sv\n"
+                      "../rtl/child_macros.sv\n-F broad.f\n")
+        || !writeFile(macros, "`define MACRO_HEADER \"prior.svh\"\n`include `MACRO_HEADER\n")
+        || !writeFile(path(u"include/prior.svh"_s), "`define INHERITED_WIDTH 4\n")
+        || !writeFile(childMacros, "`undef INHERITED_WIDTH\n`define INHERITED_WIDTH 8\n")
+        || !writeFile(grandMacros, "`define GRAND_PAYLOAD\n")
+        || !writeFile(extra, "module on_edit(input logic correct); endmodule\n")
+        || !writeFile(path(u"lists/broad.f"_s), "+define+NESTED_FILELIST_MACRO\n+incdir+../include\n" + broadFiles)
+        || !writeFile(path(u"vedit.toml"_s), "[project]\ndefines = [\"PROJECT_CONFIG_MACRO\"]\n")
+        || !writeFile(path(u"rtl/top.sv"_s), "module top; lower u_lower(); endmodule\n")
+        || !writeFile(path(u"rtl/z_pkg.sv"_s), "package build_pkg; typedef logic bit_t; endpackage\n")
+        || !writeFile(path(u"include/context.svh"_s), "`ifdef NESTED_FILELIST_MACRO\n"
+                      "  build_pkg::bit_t compiled_with_project;\n"
+                      "`else\n"
+                      "  filelist_macro_missing u_macro();\n"
+                      "`endif\n")
+        || !writeFile(outside, "module outside_filelist; endmodule\n")
+        || !writeFile(lower, lowerText + "endmodule\n")
+        || !writeFile(state + u"/settings.toml"_s,
+                      "\"tools.lsp_backend\" = \"slang\"\n\"tools.lint_engine\" = \"slang\"\n")) {
+        std::puts("HIERARCHY fixture creation failed");
+        return 1;
+    }
+
+    auto editor = vedit::editor::makeEditCoreProvider();
+    vedit::app::ShellOptions options;
+    options.projectRoot = root;
+    options.stateDir = state;
+    options.restoreSession = false;
+    vedit::app::ApplicationShell shell(options);
+    shell.editorArea()->setProvider(editor.get());
+    auto *pane = shell.editorArea()->ensurePane();
+    workspace::IntegrationOptions integration;
+    integration.projectRoot = root;
+    integration.stateDir = state;
+    workspace::installProject(shell, integration);
+    auto *model = workspace::projectModelForShell(shell);
+    workspace::installModuleTree(shell, integration);
+    workspace::installDiagnostics(shell, integration);
+    auto *controller = workspace::diagnosticsControllerForShell(shell);
+    shell.resize(1050, 700);
+    shell.show();
+    QString error;
+    if (model == nullptr || controller == nullptr || !model->importFilelists({filelist}, &error)
+        || !waitFor([&] { return !model->isPending() && model->files().size() == orderedFiles.size(); })
+        || !pane->openFile(outside, &error) || !pane->openFile(lower, &error)) {
+        std::printf("HIERARCHY setup failed files=%lld expected=%lld error=%s\n",
+                    static_cast<long long>(model == nullptr ? 0 : model->files().size()),
+                    static_cast<long long>(orderedFiles.size()), qPrintable(error));
+        return 1;
+    }
+    const bool expanded = model->files() == orderedFiles
+        && model->defines().contains(u"NESTED_FILELIST_MACRO"_s)
+        && model->defines().contains(u"PROJECT_CONFIG_MACRO"_s);
+    const auto messages = [&](const QString &source) {
+        QStringList rows;
+        for (const auto &row : controller->lowerRowsForFile(source)) {
+            rows.append(row.message);
+        }
+        return rows.join(u'|');
+    };
+    const auto operands = [&] {
+        return shell.property("vedit.diagnostics.slangCompilationFiles").toStringList();
+    };
+    const bool lowerReady = waitFor([&] {
+        const QString rows = messages(lower);
+        return rows.contains(u"deep_bad_port") && rows.contains(u"unknown module 'outside_filelist'")
+            && !rows.contains(u"unknown module 'branch") && !rows.contains(u"unknown module 'chain")
+            && !rows.contains(u"genuine_deep_error") && !rows.contains(u"config_macro_missing")
+            && !rows.contains(u"filelist_macro_missing") && !rows.contains(u"build_pkg")
+            && !rows.contains(u"context.svh") && !rows.contains(u"unknown macro")
+            && !rows.contains(u"could not resolve hierarchical path name 'payload'")
+            && rows.contains(u"expands from 4 to 8 bits")
+            && operands() == directScope && controller->session().filesExpected == directScope.size();
+    });
+    std::printf("HIERARCHY lower expanded=%d ready=%d files=%d rows=[%s]\n", expanded, lowerReady,
+                controller->session().filesExpected, qPrintable(messages(lower)));
+    const bool deepReady = pane->openFile(deep, &error) && waitFor([&] {
+        return controller->analyzeFileName() == deep && messages(deep).contains(u"genuine_deep_error")
+            && !messages(deep).contains(u"deep_bad_port") && operands() == QStringList{deep};
+    });
+    std::printf("HIERARCHY deep ready=%d files=%lld rows=[%s]\n", deepReady,
+                static_cast<long long>(operands().size()), qPrintable(messages(deep)));
+    pane->setActiveTab(pane->tabIndexForPath(lower));
+    const bool returned = waitFor([&] {
+        return controller->analyzeFileName() == lower && messages(lower).contains(u"deep_bad_port")
+            && operands() == directScope;
+    });
+
+    // Manual Slang lint uses --lint-only. Exercise a syntax diagnostic after
+    // the realtime hierarchy checks, which need a syntactically intact build.
+    auto *manual = shell.commands()->action(u"project.lint"_s);
+    if (manual == nullptr || controller->projectPassSerial() != 0
+        || !writeFile(deep, "module chain23; logic manual_deep_syntax\nendmodule\n")) {
+        return 1;
+    }
+    manual->trigger();
+    const bool linted = waitFor([&] {
+        return controller->projectPassSerial() > 0 && !controller->projectPassRunning();
+    });
+    const auto projectRows = controller->upperLayerDiagnostics();
+    const auto hasProjectRow = [&](const QString &source, QStringView message) {
+        return std::any_of(projectRows.cbegin(), projectRows.cend(), [&](const auto &row) {
+            return row.file == source && row.message.contains(message);
+        });
+    };
+    const bool manualReady = linted && controller->projectPassFileCount() == orderedFiles.size()
+        && hasProjectRow(deep, u"expected ';'") && !hasProjectRow(outside, u"expected ';'");
+    std::printf("HIERARCHY manual ready=%d files=%d rows=%lld\n", manualReady,
+                controller->projectPassFileCount(), static_cast<long long>(projectRows.size()));
+
+    auto *view = qobject_cast<KTextEditor::View *>(pane->editorWidget());
+    if (!returned || view == nullptr) {
+        return 1;
+    }
+    QByteArray edited = lowerText + "endmodule\n";
+    edited.replace("branch0 u_branch0(.deep_bad_port(1'b0))", "on_edit u_edit(.edited_bad_port(1'b0))");
+    view->document()->setText(QString::fromUtf8(edited));
+    QStringList editedScope = directScope;
+    editedScope.removeOne(path(u"rtl/branch0.sv"_s));
+    editedScope.insert(1, extra);
+    const bool switchedChild = waitFor([&] {
+        return controller->analyzeWasDirty() && operands() == editedScope
+            && messages(lower).contains(u"edited_bad_port") && !messages(lower).contains(u"deep_bad_port");
+    });
+    const quint64 starts = controller->lspStartCount();
+    edited.replace("edited_bad_port", "correct");
+    view->document()->setText(QString::fromUtf8(edited));
+    const bool reused = switchedChild && waitFor([&] {
+        return operands() == editedScope && messages(lower).contains(u"unknown module 'outside_filelist'")
+            && !messages(lower).contains(u"edited_bad_port") && !messages(lower).contains(u"unknown macro");
+    }) && controller->lspStartCount() == starts;
+    std::printf("HIERARCHY edited child=%d context-reused=%d rows=[%s]\n", switchedChild, reused,
+                qPrintable(messages(lower)));
+    return expanded && lowerReady && deepReady && manualReady && reused ? 0 : 1;
+}
+
 int stressRealtimeEdits()
 {
     QTemporaryDir temp;
@@ -214,9 +514,19 @@ int main(int argc, char **argv)
     vedit_runtime_init();
     QApplication qt(argc, argv);
     const auto tools = diagnostics::resolveToolchain(diagnostics::applicationToolchainContext());
+    if (qt.arguments().contains(u"--reparse-fallback"_s)) {
+        if (!tools.slang.found()) {
+            std::puts("SKIP: requires slang");
+            return 77;
+        }
+        return importedReparseFallback();
+    }
     if (!tools.slang.found() || !tools.slangServer.found()) {
         std::puts("SKIP: requires slang and slang-server");
         return 77;
+    }
+    if (qt.arguments().contains(u"--hierarchical"_s)) {
+        return hierarchicalImportedLint();
     }
     if (qt.arguments().contains(u"--stress"_s)) {
         return stressRealtimeEdits();

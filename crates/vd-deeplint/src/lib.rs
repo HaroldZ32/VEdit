@@ -363,7 +363,7 @@ impl LintFailure {
                 )
             }
             Self::Cancelled => "lint cancelled".to_string(),
-            Self::TraceInputsChanged => "Project inputs changed during analysis. Run the trace again.".to_string(),
+            Self::TraceInputsChanged => "Project inputs changed during analysis.".to_string(),
             Self::MissingOutput {
                 exit_code,
                 signal,

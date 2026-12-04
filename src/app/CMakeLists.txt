@@ -275,9 +275,11 @@ if(TARGET vedit_workspace_signal_trace AND TARGET vedit_editor_core AND TARGET Q
     "${trace_fixture}" "${CMAKE_SOURCE_DIR}/build/slang/out/slang" --many-files)
   add_test(NAME vedit-signal-trace-uncached-selftest COMMAND vedit-signal-trace-selftest
     "${trace_fixture}" "${CMAKE_SOURCE_DIR}/build/slang/out/slang" --uncached)
+  add_test(NAME vedit-signal-trace-partial-selftest COMMAND vedit-signal-trace-selftest
+    "${trace_fixture}" "${CMAKE_SOURCE_DIR}/build/slang/out/slang" --partial)
   set_tests_properties(vedit-signal-trace-selftest vedit-signal-trace-oversize-selftest
     vedit-signal-trace-deep-selftest vedit-signal-trace-many-files-selftest
-    vedit-signal-trace-uncached-selftest PROPERTIES
+    vedit-signal-trace-uncached-selftest vedit-signal-trace-partial-selftest PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;VEDIT_NO_ENV_AUTOCAPTURE=1" SKIP_RETURN_CODE 77 TIMEOUT 40)
 endif()
 

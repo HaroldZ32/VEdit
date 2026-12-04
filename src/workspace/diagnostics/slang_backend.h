@@ -36,6 +36,14 @@ public:
     /// Start one lint run. Returns a ticket id, or 0 with `error` filled when
     /// the run could not even be queued (e.g. the binary is missing).
     virtual int startLint(const QString &file, QString *error) = 0;
+    virtual int startProjectLint(const QStringList &, QString *error)
+    {
+        if (error != nullptr) {
+            *error = QStringLiteral("this lint backend cannot compile a project unit");
+        }
+        return 0;
+    }
+    virtual void cancelLint(int) {}
 
     /// Poll one lint ticket; `pending` means "poll again later".
     virtual LspPolled pollLint(int ticket) = 0;

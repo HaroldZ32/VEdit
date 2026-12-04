@@ -1,0 +1,36 @@
+   Compiling vd-deeplint v0.6.2 (/vedit-build/crates/vd-deeplint)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.99s
+     Running unittests src/lib.rs (target/trace-rust/debug/deps/vd_deeplint-9bb2a2999b59bd6c)
+
+running 16 tests
+test hierarchy::navigation::trace::spool::tests::budget_and_cancel_are_explicit_errors_and_discard_temporary_runs ... ok
+test hierarchy::navigation::trace::spool::tests::an_unreadable_record_is_a_query_error ... ok
+test hierarchy::navigation::trace::tests::ports_keep_their_positions_and_a_continued_cycle_uses_the_selected_instance ... ok
+test hierarchy::navigation::trace::spool::tests::ordered_merge_supports_parallel_and_nested_exact_visits ... ok
+test hierarchy::navigation::trace::tests::chain_hop_ten_is_visible_in_both_directions_and_can_continue ... ok
+test hierarchy::navigation::ast::tests::deep_projection_stays_bounded_before_recursive_parsing ... ok
+test hierarchy::navigation::dependencies::tests::missing_or_truncated_manifest_cannot_authorize_reuse ... ok
+test hierarchy::navigation::trace::columns::tests::long_unicode_positions_match_existing_boundary_semantics ... ok
+test hierarchy::navigation::trace::columns::tests::missing_and_invalid_sources_keep_the_compiler_byte_column ... ok
+test hierarchy::navigation::dependencies::tests::a_listed_include_edited_past_the_cache_budget_invalidates_the_trace ... ok
+test hierarchy::navigation::trace::tests::duplicate_edge_rows_are_bounded_before_deserializing_the_rest ... ok
+test hierarchy::navigation::trace::tests::width_is_global_and_the_257th_distinct_row_is_the_first_omission ... ok
+test hierarchy::navigation::trace::tests::direct_and_chain_share_first_layer_order_and_the_257th_sentinel ... ok
+test hierarchy::navigation::trace::tests::a_shared_anchor_with_thousands_of_empty_instance_roots_is_bounded ... ok
+test hierarchy::navigation::ast::tests::irrelevant_statements_in_the_traced_scope_do_not_use_retained_budget ... ok
+test hierarchy::navigation::trace::columns::tests::ten_million_blank_lines_keep_exact_utf16_tail ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 123 filtered out; finished in 1.15s
+
+   Compiling vd-deeplint v0.6.2 (/vedit-build/crates/vd-deeplint)
+   Compiling vd-ffi v0.6.2 (/vedit-build/crates/vd-ffi)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.02s
+     Running tests/trace_saved.rs (target/trace-rust/debug/deps/trace_saved-be6a488a95199a86)
+
+running 2 tests
+test failed_compiler_with_a_usable_ast_leaves_a_good_cache_unchanged ... ok
+saved trace 2 files, 40 hot queries: cold=20.579174ms reopen=1.111509ms hot_total=79.678015ms refresh=21.345122ms
+test saved_trace_round_trips_refreshes_and_survives_failed_replacement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+

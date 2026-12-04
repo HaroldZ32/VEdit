@@ -1,0 +1,53 @@
+=== macro-named include with effective project -D ===
+target/t16-slang-edges/rtl/include_active.sv:2:49: error: unknown module 'missing_active'
+module include_active; wire [`PORT_W-1:0] data; missing_active m(); endmodule
+                                                ^~~~~~~~~~~~~~
+Top level design units:
+    include_active
+
+
+Build failed: 1 error, 0 warnings
+exit=1
+=== same macro-named include reached through an earlier source ===
+target/t16-slang-edges/rtl/provider_consumer.sv:1:52: error: unknown module 'missing_active'
+module provider_consumer; wire [`PORT_W-1:0] data; missing_active m(); endmodule
+                                                   ^~~~~~~~~~~~~~
+Top level design units:
+    provider_consumer
+
+
+Build failed: 1 error, 0 warnings
+exit=1
+=== source-local grandchild macro in the full saved unit ===
+target/t16-slang-edges/rtl/active.sv:1:76: error: unknown module 'missing_active'
+module active(output wire [3:0] out); child c(); assign out = c.d.payload; missing_active m(); endmodule
+                                                                           ^~~~~~~~~~~~~~
+Top level design units:
+    active
+
+
+Build failed: 1 error, 0 warnings
+exit=1
+=== lazy grandchild with earlier macro supplied only as saved source ===
+target/t16-slang-edges/rtl/active.sv:1:66: error: could not resolve hierarchical path name 'payload'
+module active(output wire [3:0] out); child c(); assign out = c.d.payload; missing_active m(); endmodule
+                                                                 ^~~~~~~~
+target/t16-slang-edges/rtl/active.sv:1:76: error: unknown module 'missing_active'
+module active(output wire [3:0] out); child c(); assign out = c.d.payload; missing_active m(); endmodule
+                                                                           ^~~~~~~~~~~~~~
+Top level design units:
+    active
+
+
+Build failed: 2 errors, 0 warnings
+exit=1
+=== lazy grandchild with the same effective project -D ===
+target/t16-slang-edges/rtl/active.sv:1:76: error: unknown module 'missing_active'
+module active(output wire [3:0] out); child c(); assign out = c.d.payload; missing_active m(); endmodule
+                                                                           ^~~~~~~~~~~~~~
+Top level design units:
+    active
+
+
+Build failed: 1 error, 0 warnings
+exit=1

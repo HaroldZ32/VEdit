@@ -27,7 +27,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use crate::project::{parse_define, Define, Filelist, VariableLayer, Variables};
+use crate::project::{
+    filelist_fingerprint, parse_define, Define, Filelist, VariableLayer, Variables,
+};
 use crate::warnings::{Warning, WarningCode};
 
 /// Maximum nesting depth for `-f` recursion.
@@ -95,6 +97,7 @@ struct Parser<'a> {
     lib_file_seen: BTreeSet<PathBuf>,
     lib_dirs: Vec<PathBuf>,
     lib_dir_seen: BTreeSet<PathBuf>,
+    source_fingerprints: Vec<(PathBuf, Option<u64>)>,
     /// Active nesting stack: (canonical path, path as it was named).
     visiting: Vec<(PathBuf, PathBuf)>,
     variables: &'a Variables,
@@ -124,6 +127,7 @@ impl<'a> Parser<'a> {
             lib_file_seen: BTreeSet::new(),
             lib_dirs: Vec::new(),
             lib_dir_seen: BTreeSet::new(),
+            source_fingerprints: Vec::new(),
             visiting: Vec::new(),
             variables,
             missing,
@@ -141,6 +145,7 @@ impl<'a> Parser<'a> {
             defines: self.defines,
             lib_files: self.lib_files,
             lib_dirs: self.lib_dirs,
+            source_fingerprints: self.source_fingerprints,
         }
     }
 
@@ -173,6 +178,7 @@ impl<'a> Parser<'a> {
         let text = match std::fs::read_to_string(path) {
             Ok(text) => text,
             Err(_) => {
+                self.source_fingerprints.push((path.to_path_buf(), None));
                 self.warnings.push(
                     Warning::new(
                         WarningCode::FilelistUnreadable,
@@ -185,6 +191,8 @@ impl<'a> Parser<'a> {
             }
         };
 
+        self.source_fingerprints
+            .push((path.to_path_buf(), Some(filelist_fingerprint(&text))));
         let base = path.parent().unwrap_or_else(|| Path::new("."));
         self.visiting.push((canonical, path.to_path_buf()));
         let file = path.to_path_buf();
@@ -445,6 +453,7 @@ impl<'a> Parser<'a> {
     fn consume_nested(&mut self, base: &Path, file: &Path, nested: &str, line: u32, depth: u32) {
         let nested_path = resolve(base, nested);
         if !nested_path.is_file() {
+            self.source_fingerprints.push((nested_path, None));
             self.warnings.push(
                 Warning::new(
                     WarningCode::FilelistMissing,

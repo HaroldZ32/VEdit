@@ -66,6 +66,54 @@ fn layer_counts(answer: &Value) -> Vec<usize> {
 }
 
 #[test]
+fn a_shared_anchor_with_thousands_of_empty_instance_roots_is_bounded() {
+    let index = index(
+        (0..20_000)
+            .map(|id| signal(&format!("top.g[{id}].u.x"), 0))
+            .collect(),
+    );
+    let result = index.query(Path::new(FILE), 0, 0, false, false);
+    assert_eq!(
+        result["matched"], 257,
+        "the match count is bounded by one sentinel"
+    );
+    assert_eq!(result["roots"].as_array().map(Vec::len), Some(256));
+    assert_eq!(result["moreMatches"], true);
+}
+
+#[test]
+fn duplicate_edge_rows_are_bounded_before_deserializing_the_rest() -> Result<(), LintFailure> {
+    let cancel = AtomicBool::new(false);
+    let mut spool = spool::SpoolBuilder::new().map_err(spool::io_failure)?;
+    let mut anchor = facts::anchor_key(Path::new(FILE), 0, 0);
+    anchor.extend_from_slice(b"top.x");
+    spool.push(&anchor, &[], &cancel)?;
+    let key = facts::edge_key("top.x", false, false);
+    let edge = serde_json::to_vec(&facts::Edge {
+        path: "top.y".into(),
+        source: None,
+        location: (FILE.into(), 0, 0),
+        detail: "assign".into(),
+        location_kind: facts::LocationKind::Edge,
+    })
+    .map_err(facts::data_failure)?;
+    for _ in 0..20_000 {
+        spool.push(&key, &edge, &cancel)?;
+    }
+    spool.push(&key, b"outside the raw row scan limit", &cancel)?;
+    let store = spool.finish(&cancel)?;
+    let result = walk::Walk::new(&store, false, &cancel).run(
+        &facts::anchor_key(Path::new(FILE), 0, 0),
+        None,
+        false,
+    )?;
+    assert_eq!(result["layerWidth"], 1);
+    assert_eq!(result["truncated"], true);
+    assert_eq!(result["stopReason"], "scan");
+    Ok(())
+}
+
+#[test]
 fn ports_keep_their_positions_and_a_continued_cycle_uses_the_selected_instance(
 ) -> Result<(), String> {
     let cancel = AtomicBool::new(false);

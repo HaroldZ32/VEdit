@@ -1,0 +1,12 @@
+
+running 1 test
+known gated child resolved after dirty edit
+scope/missing control: ["unknown module 'outside_list'"]
+scope/missing control: ["unknown module 'absent'"]
+dirty child uses its header from an include path containing a space
+dirty syntax without a disk edit: ["expected ','"]
+removed project macro: ["unknown module 'child'"]
+test registered_module_dependencies_survive_real_live_edits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+

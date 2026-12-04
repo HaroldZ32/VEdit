@@ -3,6 +3,10 @@ set -euo pipefail
 export LC_ALL=C.UTF-8 TZ=UTC SOURCE_DATE_EPOCH=1792439739
 
 inputs=/vedit-source/build/slang-server
+if ! cmp /opt/vedit/qt6-build.recipe /vedit-source/scripts/docker/Dockerfile.build; then
+    echo 'ERROR: the slang-server builder image does not match the Qt6 build recipe. Rebuild the Qt6 builder image.' >&2
+    exit 1
+fi
 cd /vedit-output
 checkout=$PWD/source
 mkdir -p "$checkout" dependencies
@@ -24,7 +28,6 @@ for correction in "$inputs"/patches/*.patch; do
     patch --directory="$checkout" --strip=1 --batch --forward --fuzz=0 < "$correction"
 done
 patch_hash=$(sha256sum "$inputs"/patches/*.patch | sha256sum | cut -c1-12)
-cmp /opt/vedit/qt6-locked-packages.txt /vedit-source/scripts/docker/qt6-locked-packages.txt
 cmake -S "$checkout" -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG' \
     -DCMAKE_DISABLE_FIND_PACKAGE_Git=TRUE \

@@ -108,8 +108,8 @@ bash packaging/runtime/build.sh
 一致后，工作流才公开发布。发布说明来自 `docs/releases/<ver>.md`，缺少该文件时由 GitHub 生成。
 同一 tag 若已有发布或草稿，工作流会停下。重试前应先查看该草稿和失败日志。
 
-Qt6 镜像使用固定 Ubuntu 镜像摘要、签名 APT 快照和锁定的包。Slang、Rust、Qt6、Scala 和打包使用独立
-的 Ubuntu 24.04 runner。预热的 Scala 缓存会增加包体积和暂存需求。单个 GitHub Release 附件须小于
+Qt6 镜像使用固定的 Ubuntu 镜像摘要和签名的发行版 APT 仓库，检查上游库版本并记录安装的软件包修订号。
+Slang、Qt6、Scala 和打包各使用独立的 Ubuntu 24.04 runner。Qt6 作业并行准备构建镜像及验证 Rust 服务和 C ABI。预热的 Scala 缓存会增加包体积和暂存需求。单个 GitHub Release 附件须小于
 2 GiB，工作流在 Actions 上传前检查这一上限。上传的三个包已压缩，按独立 Actions artifacts 传输。用打包与
 发布 runner 的磁盘记录检查剩余空间，保留 `target/ci-logs/` 的日志和 Actions artifacts。
 CentOS 7 容器检查 glibc 2.17 用户空间，使用的是 runner 的内核。

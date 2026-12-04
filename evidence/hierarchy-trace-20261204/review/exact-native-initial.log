@@ -1,0 +1,111 @@
+task_worktree=work-hierarchical-lint-trace mounted_as=/vedit-build
+head=d5b7d246d9384297b6cb73a912762558e8377c5f
+wrapper=VEDIT_SKIP_IMAGE_BUILD=1 VEDIT_CI_LOG_DIR=target/hierarchy-trace-review/logs/exact-final VEDIT_QT6_BUILD_JOBS=4 flock target/qt6-build.lock bash scripts/build-qt.sh --no-test
+ctest=ctest --test-dir target/qt6-build --output-on-failure -V with 19 explicit focused Qt cases
+global_exit=8
+[rust-ffi] pinned Rust image: vedit-build:local (toolchain 1.99.0)
+test result: ok. 90 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.06s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test saved_trace_round_trips_refreshes_and_survives_failed_replacement ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[qt6] pinned matrix: Qt 6.10.2 / KF6 6.24.0 / KTextEditor 6.24.0 / KSyntaxHighlighting 6.24.0 / tree-sitter 0.25.9
+f1d7490b6c8c3c76a9195dff5672af588f4cc12099193c6e894bc23a3975f1cb  /vedit-build/target/qt6-build/src/app/vedit-app
+f7d76c00bae1ed331d5a6b6f988799ffa87fdeee6d1f8201e7887763667fcea7  /vedit-build/target/qt6-build/cmake/smoke/vedit-m0-smoke
+[qt6] PASS: Rust service layer + configure + build (warnings-as-errors) inside vedit-qt6-build:local; tests skipped (--no-test)
+f1d7490b6c8c3c76a9195dff5672af588f4cc12099193c6e894bc23a3975f1cb  target/qt6-build/src/app/vedit-app
+ef18152a10aa555754fe2d39343491d29d5a0e2a0738f981c9e0470e0e2af3a8  target/release/libvd_ffi.a
+      Start  12: vedit-app-ffi-abi-selftest
+ 1/19 Test  #12: vedit-app-ffi-abi-selftest ...............   Passed    0.10 sec
+      Start  14: vedit-signal-trace-selftest
+14: PASS prepare width-boundary fixture
+14: PASS same-project file and focus change keep the chooser
+14: PASS same-project model refresh keeps the chooser
+14: PASS layer width determines whether the load chain expands
+14: PASS width 10 expands without a stop notice
+14: PASS layer width determines whether the load chain expands
+14: PASS complete width stop explicitly shows the whole layer
+14: PASS layer width determines whether the load chain expands
+14: PASS complete width stop explicitly shows the whole layer
+14: PASS replayed width result returns the same endpoint prefix
+14: PASS layer width determines whether the load chain expands
+14: PASS truncated width stop explicitly reports omitted endpoints
+14: PASS replayed width result returns the same endpoint prefix
+14: PASS width notice qualifies the sample when signal instances were omitted
+14: PASS filelist watcher test starts with a fresh snapshot
+14: PASS nested filelist marks the saved snapshot stale without re-expanding the project
+14: FAIL compiler reaches the held AST using the expanded nested filelist
+ 2/19 Test  #14: vedit-signal-trace-selftest ..............***Failed   15.38 sec
+      Start  15: vedit-signal-trace-oversize-selftest
+ 3/19 Test  #15: vedit-signal-trace-oversize-selftest .....   Passed    9.60 sec
+      Start  16: vedit-signal-trace-deep-selftest
+ 4/19 Test  #16: vedit-signal-trace-deep-selftest .........   Passed    9.51 sec
+      Start  17: vedit-signal-trace-many-files-selftest
+ 5/19 Test  #17: vedit-signal-trace-many-files-selftest ...   Passed    8.53 sec
+      Start  18: vedit-signal-trace-uncached-selftest
+18: PASS import prepares the 4104-file snapshot without a trace action
+ 6/19 Test  #18: vedit-signal-trace-uncached-selftest .....   Passed   14.00 sec
+      Start  19: vedit-signal-trace-partial-selftest
+19: PASS prepare width-boundary fixture
+19: PASS partial trace displays actual connectivity and compiler caveat
+19: PASS partial trace does not publish a cache
+ 7/19 Test  #19: vedit-signal-trace-partial-selftest ......   Passed    1.00 sec
+      Start  39: vedit-app-batch-layout-selftest
+ 8/19 Test  #39: vedit-app-batch-layout-selftest ..........   Passed    1.80 sec
+      Start  84: vedit-project-lint-e2e
+84: SUMMARY checks=31 failures=0 skips=1
+ 9/19 Test  #84: vedit-project-lint-e2e ...................   Passed  144.63 sec
+      Start  85: vedit-realtime-depth-switch-e2e
+85: SUMMARY checks=62 failures=0 skips=1
+10/19 Test  #85: vedit-realtime-depth-switch-e2e ..........   Passed    6.12 sec
+      Start  95: vedit-module-closure-e2e
+95: CHECK PASS g1c.late-opened-before-the-catalog  opened=1 waiting=1 shadowed=[]
+95: SUMMARY checks=84 failures=0 skips=1
+11/19 Test  #95: vedit-module-closure-e2e .................   Passed   11.01 sec
+      Start  96: vedit-realtime-context-e2e
+12/19 Test  #96: vedit-realtime-context-e2e ...............   Passed   21.39 sec
+      Start  97: vedit-realtime-hierarchy-e2e
+97: HIERARCHY lower expanded=1 ready=1 files=142 rows=[unknown module 'outside_filelist'|implicit conversion of port connection expands from 4 to 8 bits|input port 'correct' has no connection|port 'deep_bad_port' does not exist in 'branch0'|variable 'uses_inherited' is never assigned a value]
+97: HIERARCHY deep ready=1 files=1 rows=[unknown module 'genuine_deep_error']
+97: HIERARCHY manual ready=1 files=170 rows=1
+97: HIERARCHY edited child=1 context-reused=1 rows=[unknown module 'outside_filelist'|implicit conversion of port connection expands from 4 to 8 bits|variable 'uses_inherited' is never assigned a value]
+13/19 Test  #97: vedit-realtime-hierarchy-e2e .............   Passed    4.30 sec
+      Start  98: vedit-reparse-fallback-e2e
+14/19 Test  #98: vedit-reparse-fallback-e2e ...............   Passed    2.10 sec
+      Start  99: vedit-filelist-authority-e2e
+15/19 Test  #99: vedit-filelist-authority-e2e .............   Passed    4.09 sec
+      Start 100: vedit-filelist-authority-verible-e2e
+16/19 Test #100: vedit-filelist-authority-verible-e2e .....   Passed    1.70 sec
+      Start 101: vedit-filelist-authority-config-e2e
+17/19 Test #101: vedit-filelist-authority-config-e2e ......   Passed    4.11 sec
+      Start 102: vedit-filelist-authority-include-e2e
+18/19 Test #102: vedit-filelist-authority-include-e2e .....   Passed    2.70 sec
+      Start 103: vedit-filelist-authority-wrapper-e2e
+19/19 Test #103: vedit-filelist-authority-wrapper-e2e .....   Passed    2.40 sec
+95% tests passed, 1 tests failed out of 19
+Total Test time (real) = 264.50 sec

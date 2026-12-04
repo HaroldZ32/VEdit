@@ -27,7 +27,9 @@ pub(super) enum QueryPoll {
 }
 
 mod inputs;
+mod saved;
 use inputs::InputSnapshot;
+pub(super) use saved::Preparation;
 
 // Bound all accepted slots together: queued work, active work, cached indexes
 // and indexes waiting for retirement. Never enqueue a second disposal object.
@@ -42,10 +44,16 @@ pub(super) struct TraceRunner {
     changed: Condvar,
 }
 
+pub(super) struct Project {
+    pub(super) root: PathBuf,
+    pub(super) preparation: Option<Preparation>,
+}
+
 pub(super) struct Request {
     pub(super) files: Vec<PathBuf>,
     pub(super) options: HierarchyOptions,
     pub(super) root: PathBuf,
+    pub(super) preparation: Option<Preparation>,
 }
 
 pub(super) struct Slot {
@@ -55,8 +63,20 @@ pub(super) struct Slot {
 }
 
 pub(super) enum Outcome {
-    Ready(Arc<TraceIndex>, Option<Vec<PathBuf>>),
+    Ready(Arc<TraceIndex>, ReadyDetails),
     Failed(LintFailure),
+}
+
+pub(super) enum ReadyDetails {
+    QueryDependencies(Option<Vec<PathBuf>>),
+    Preparation(String),
+}
+
+pub(super) enum PreparationPoll {
+    Pending,
+    Ready(String),
+    Failed(LintFailure),
+    Released,
 }
 
 struct Entry {
@@ -131,7 +151,7 @@ impl TraceRunner {
             .unwrap_or_else(|error| error.into_inner());
         match result.as_mut() {
             Some(Outcome::Failed(failure)) => return QueryPoll::Done(Err(failure.clone())),
-            Some(Outcome::Ready(_, dependencies)) => {
+            Some(Outcome::Ready(_, details)) => {
                 let mut published = entry
                     .slot
                     .answer
@@ -141,7 +161,9 @@ impl TraceRunner {
                     if let Some((_, mut answer)) = published.take() {
                         entry.requested = None;
                         entry.pending_query = None;
-                        if let Ok(json) = &mut answer {
+                        if let (ReadyDetails::QueryDependencies(dependencies), Ok(json)) =
+                            (details, &mut answer)
+                        {
                             if let Some(files) = dependencies.take() {
                                 json["dependencies"] = serde_json::json!(files);
                             }
@@ -160,8 +182,27 @@ impl TraceRunner {
         QueryPoll::Pending
     }
 
-    #[cfg(test)]
-    pub(super) fn find(&self, id: u64) -> Option<Arc<Slot>> {
+    pub(super) fn preparation(&self, id: u64) -> PreparationPoll {
+        let Some(slot) = self.find(id) else {
+            return PreparationPoll::Released;
+        };
+        let result = slot
+            .result
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        match result.as_ref() {
+            None => PreparationPoll::Pending,
+            Some(Outcome::Ready(_, ReadyDetails::Preparation(status))) => {
+                PreparationPoll::Ready(status.clone())
+            }
+            Some(Outcome::Ready(_, ReadyDetails::QueryDependencies(_))) => {
+                PreparationPoll::Released
+            }
+            Some(Outcome::Failed(failure)) => PreparationPoll::Failed(failure.clone()),
+        }
+    }
+
+    fn find(&self, id: u64) -> Option<Arc<Slot>> {
         let jobs = self.jobs.lock().unwrap_or_else(|error| error.into_inner());
         let entry = jobs.get(&id)?;
         (!entry.slot.cancel.load(Ordering::SeqCst)).then(|| Arc::clone(&entry.slot))
@@ -249,6 +290,9 @@ impl TraceRunner {
 fn build(slot: &Slot, request: Request) {
     let outcome = std::panic::catch_unwind(|| {
         let build = || {
+            if let Some(preparation) = &request.preparation {
+                return saved::prepare(&request, preparation, &slot.cancel);
+            }
             let snapshot = InputSnapshot::capture(&request, &slot.cancel)?;
             let (index, dependencies) = elaborate_trace(
                 &request.files,
@@ -257,7 +301,10 @@ fn build(slot: &Slot, request: Request) {
                 &slot.cancel,
             )?;
             snapshot.finish(&slot.cancel)?;
-            Ok(Outcome::Ready(Arc::new(index), Some(dependencies)))
+            Ok(Outcome::Ready(
+                Arc::new(index),
+                ReadyDetails::QueryDependencies(Some(dependencies)),
+            ))
         };
         build().unwrap_or_else(Outcome::Failed)
     })
@@ -320,6 +367,7 @@ mod tests {
             files: Vec::new(),
             options: HierarchyOptions::default(),
             root: PathBuf::from("/"),
+            preparation: None,
         }
     }
 
@@ -342,7 +390,7 @@ mod tests {
             .lock()
             .unwrap_or_else(|error| error.into_inner()) = Some(Outcome::Ready(
             Arc::new(TraceIndex::from_report(empty)),
-            Some(vec![PathBuf::from("/include.svh")]),
+            ReadyDetails::QueryDependencies(Some(vec![PathBuf::from("/include.svh")])),
         ));
         let first = Query {
             file: PathBuf::from("/untouched.sv"),
@@ -415,7 +463,7 @@ mod tests {
         let report = vd_deeplint::parse_ast_json(ast).unwrap_or_else(|error| panic!("{error}"));
         *reader = Some(Outcome::Ready(
             Arc::new(TraceIndex::from_report(report)),
-            None,
+            ReadyDetails::QueryDependencies(None),
         ));
         std::thread::scope(|scope| {
             let (sent, received) = std::sync::mpsc::channel();

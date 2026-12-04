@@ -342,6 +342,7 @@ enum Command {
         defines: Vec<String>,
         lib_files: Vec<PathBuf>,
         lib_dirs: Vec<PathBuf>,
+        units: HashMap<PathBuf, PathBuf>,
     },
     Stop,
 }
@@ -686,6 +687,25 @@ impl SessionHandle {
         lib_files: Vec<PathBuf>,
         lib_dirs: Vec<PathBuf>,
     ) -> Result<()> {
+        self.set_build_context_with_units(
+            include_dirs,
+            defines,
+            lib_files,
+            lib_dirs,
+            HashMap::new(),
+        )
+    }
+
+    /// Replace selected source operands with private Slang compilation units.
+    /// Each supplied unit contains its source and a source-local macro prelude.
+    pub fn set_build_context_with_units(
+        &self,
+        include_dirs: Vec<PathBuf>,
+        defines: Vec<String>,
+        lib_files: Vec<PathBuf>,
+        lib_dirs: Vec<PathBuf>,
+        units: HashMap<PathBuf, PathBuf>,
+    ) -> Result<()> {
         self.inner
             .commands
             .send(Command::BuildContext {
@@ -693,6 +713,7 @@ impl SessionHandle {
                 defines,
                 lib_files,
                 lib_dirs,
+                units,
             })
             .map_err(|_| anyhow!("the LSP session worker is not running"))
     }
@@ -993,6 +1014,7 @@ async fn session_loop(
                     &path,
                     text,
                     refresh_slang && !awaiting_context,
+                    indexed_slang,
                 )
                 .await;
                 match outcome {
@@ -1021,6 +1043,7 @@ async fn session_loop(
                 defines,
                 lib_files,
                 lib_dirs,
+                units,
             } => {
                 if indexed_slang {
                     inner.lock_status().build_context_ready = false;
@@ -1046,6 +1069,7 @@ async fn session_loop(
                         &files,
                         &lib_files,
                         &lib_dirs,
+                        &units,
                         &mut build_context,
                     )
                     .await
@@ -1421,6 +1445,24 @@ pub fn build_context_text_with_libraries(
     lib_files: &[PathBuf],
     lib_dirs: &[PathBuf],
 ) -> Result<String> {
+    build_context_text_with_units(
+        include_dirs,
+        defines,
+        files,
+        lib_files,
+        lib_dirs,
+        &HashMap::new(),
+    )
+}
+
+fn build_context_text_with_units(
+    include_dirs: &[PathBuf],
+    defines: &[String],
+    files: &[PathBuf],
+    lib_files: &[PathBuf],
+    lib_dirs: &[PathBuf],
+    units: &HashMap<PathBuf, PathBuf>,
+) -> Result<String> {
     let mut text = String::new();
     for directory in include_dirs {
         push_quoted_argument(
@@ -1437,7 +1479,16 @@ pub fn build_context_text_with_libraries(
         text.push_str("--allow-lib-module-redef\n");
     }
     for file in files {
-        push_quoted_argument(&mut text, "", &file.display().to_string(), "session file")?;
+        if let Some(unit) = units.get(file) {
+            push_quoted_argument(
+                &mut text,
+                "-C ",
+                &unit.display().to_string(),
+                "compilation unit",
+            )?;
+        } else {
+            push_quoted_argument(&mut text, "", &file.display().to_string(), "session file")?;
+        }
     }
     for lib_file in lib_files {
         push_quoted_argument(
@@ -1495,6 +1546,7 @@ async fn apply_build_context(
     files: &[PathBuf],
     lib_files: &[PathBuf],
     lib_dirs: &[PathBuf],
+    units: &HashMap<PathBuf, PathBuf>,
     state: &mut BuildContextState,
 ) -> Result<String> {
     if backend != LspBackend::Slang {
@@ -1511,7 +1563,7 @@ async fn apply_build_context(
         return Ok(String::new());
     }
     let text =
-        build_context_text_with_libraries(include_dirs, defines, files, lib_files, lib_dirs)?;
+        build_context_text_with_units(include_dirs, defines, files, lib_files, lib_dirs, units)?;
     let applied = state
         .applied
         .as_ref()
@@ -1572,19 +1624,26 @@ async fn apply_buffer_change(
     path: &Path,
     text: String,
     refresh_slang: bool,
+    indexed_slang: bool,
 ) -> Result<usize> {
     let uri = document_uri(path)?;
     let bytes = text.len();
     const BARRIER: &str = "slang.getModulesInFile";
-    let recheck_build = refresh_slang
+    let synchronized = refresh_slang
         && client
             .server_capabilities()
             .and_then(|caps| caps.execute_command_provider.as_ref())
             .is_some_and(|provider| provider.commands.iter().any(|command| command == BARRIER));
+    let project_live = synchronized
+        && indexed_slang
+        && client
+            .server_version()
+            .is_some_and(|version| version.contains("-vedit."));
     if refresh_slang
+        && !project_live
         && client.is_running()
         && client.document_matches(&uri, &text)?
-        && (!recheck_build || client.current_diagnostics(&uri)?.is_some())
+        && (!synchronized || client.current_diagnostics(&uri)?.is_some())
     {
         return Ok(bytes);
     }
@@ -1594,32 +1653,44 @@ async fn apply_buffer_change(
             .open_document(uri.clone(), language_id(path), text.as_str())
             .await?;
     }
-    if was_open || recheck_build {
+    let focused_text = project_live.then(|| text.clone());
+    if was_open || synchronized {
         // A lazy didOpen for a disk-identical build source can publish no rows.
-        // A full change asks Slang to publish a real verdict for the editor text.
-        client
-            .change_document(
-                &uri,
-                vec![TextDocumentContentChangeEvent {
-                    range: None,
-                    range_length: None,
-                    text,
-                }],
-            )
-            .await?;
+        apply_full_document_change(client, &uri, text).await?;
     }
-    if recheck_build {
-        // slang-server 0.3.1 uses its loose index for didChange diagnostics,
-        // which misses definitions in guarded includes. didSave rechecks its
-        // bounded build from the in-memory document. No file is written.
+    if synchronized {
+        // Prefer fully elaborated diagnostics for the in-memory buffer. Slang's
+        // focused analysis can report both sides of a macro-dependent generate.
         client.save_document(&uri).await?;
-        // Requests queue behind notifications in this server. Wait for the
-        // build diagnostics before answering the UI's next snapshot request.
-        client
-            .execute_build_command(BARRIER, vec![Value::String(path.display().to_string())])
-            .await?;
+        let args = vec![Value::String(path.display().to_string())];
+        client.execute_build_command(BARRIER, args.clone()).await?;
+        if let Some(text) = focused_text {
+            if client
+                .current_diagnostics(&uri)?
+                .is_some_and(|published| published.diagnostics.is_empty())
+            {
+                // If the instantiated variant is clean, keep checking the
+                // edited definition at its defaults. The bundled server can
+                // resolve this check from the already registered project files.
+                apply_full_document_change(client, &uri, text).await?;
+                client.execute_build_command(BARRIER, args).await?;
+            }
+        }
     }
     Ok(bytes)
+}
+
+async fn apply_full_document_change(client: &mut LspClient, uri: &Url, text: String) -> Result<()> {
+    client
+        .change_document(
+            uri,
+            vec![TextDocumentContentChangeEvent {
+                range: None,
+                range_length: None,
+                text,
+            }],
+        )
+        .await
 }
 
 struct LooseLookup {
