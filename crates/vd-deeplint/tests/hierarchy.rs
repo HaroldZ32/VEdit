@@ -9,8 +9,8 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use vd_deeplint::{
-    elaborate, elaborate_navigation, parse_ast_json, EndpointKind, HierarchyOptions, InstanceNode,
-    LintFailure, TraceIndex,
+    elaborate, elaborate_navigation, elaborate_trace, parse_ast_json, EndpointKind,
+    HierarchyOptions, InstanceNode, LintFailure, TraceIndex,
 };
 
 // The process-spawning tests write an executable fake binary (the hang test) and
@@ -306,6 +306,10 @@ fn the_elaboration_command_passes_the_files_include_dirs_and_defines() {
         "the project file set is passed; argv:\n{argv}"
     );
     assert!(lines.contains(&"top"), "--top is passed; argv:\n{argv}");
+    assert!(
+        !lines.contains(&"--single-unit"),
+        "one-file elaboration uses the one-file lint policy; argv:\n{argv}"
+    );
 }
 
 #[cfg(unix)]
@@ -588,6 +592,210 @@ fn navigation_finds_both_directions_in_a_deep_elaborated_design() -> std::io::Re
             response["roots"][0]["children"][0]["location"],
             serde_json::json!({"file": file, "line": line, "column": column}),
             "{response}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn navigation_traces_through_a_large_elaborated_project() -> std::io::Result<()> {
+    use std::io::{BufWriter, Write as _};
+    use std::sync::atomic::AtomicBool;
+
+    let _serial = serial();
+    let project = tempfile::tempdir()?;
+    let file = project.path().join("design.sv");
+    fs::write(
+        &file,
+        "module top(input logic d, output logic q);\n  wire signal;\n  assign signal = d;\n  assign q = signal;\nendmodule\n",
+    )?;
+    let noise = project.path().join("noise.sv");
+    let mut source = BufWriter::new(fs::File::create(&noise)?);
+    writeln!(source, "module unrelated;")?;
+    for block in 0..34 {
+        writeln!(
+            source,
+            "  initial begin : noise_{block}\n    integer local_value;"
+        )?;
+        for _ in 0..6_000 {
+            writeln!(source, "    local_value = 1;")?;
+        }
+        writeln!(source, "  end")?;
+    }
+    writeln!(source, "endmodule")?;
+    source.flush()?;
+
+    let options = HierarchyOptions {
+        slang_binary: Some(slang_binary()),
+        ..HierarchyOptions::default()
+    };
+    let (report, _) = elaborate_navigation(
+        &[file.clone(), noise],
+        &options,
+        project.path(),
+        &AtomicBool::new(false),
+    );
+    assert!(report.failure.is_none(), "{:?}", report.failure);
+    assert_eq!(report.instances.len(), 2);
+    assert_eq!(report.signals.len(), 3);
+    let trace = TraceIndex::from_report(report);
+    for (driver, line, column, from, to) in [
+        (true, 2, 9, "top.d", "top.signal"),
+        (false, 3, 13, "top.signal", "top.q"),
+    ] {
+        let response = trace.query(&file, 1, 7, driver, false);
+        assert_eq!(response["matched"], 1, "{response}");
+        let endpoint = &response["roots"][0]["children"][0];
+        assert_eq!(endpoint["from"], from, "{response}");
+        assert_eq!(endpoint["to"], to, "{response}");
+        assert_eq!(
+            endpoint["location"],
+            serde_json::json!({"file": file, "line": line, "column": column}),
+            "{response}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn navigation_keeps_large_procedural_traces_and_aliased_ports() -> std::io::Result<()> {
+    use std::io::{BufWriter, Write as _};
+    use std::sync::atomic::AtomicBool;
+
+    const ASSIGNMENTS: usize = 80_000;
+    let _serial = serial();
+    let project = tempfile::tempdir()?;
+    let leaf = project.path().join("leaf.sv");
+    let mut source = BufWriter::new(fs::File::create(&leaf)?);
+    writeln!(
+        source,
+        "module leaf(input logic d, output logic q);\n  logic signal;\n  always_comb begin"
+    )?;
+    for _ in 0..ASSIGNMENTS {
+        writeln!(source, "    signal = d;")?;
+    }
+    writeln!(source, "  end\n  assign q = signal;\nendmodule")?;
+    source.flush()?;
+    let top = project.path().join("top.sv");
+    fs::write(
+        &top,
+        "module mid(input logic d, output logic q);\n  leaf child(d,q);\nendmodule\nmodule top(input logic d, output logic [1:0] q);\n  mid first(d,q[0]);\n  mid second(d,q[1]);\nendmodule\n",
+    )?;
+    let options = HierarchyOptions {
+        slang_binary: Some(slang_binary()),
+        top: Some("top".to_owned()),
+        ..HierarchyOptions::default()
+    };
+    let (report, _) = elaborate_navigation(
+        &[top, leaf.clone()],
+        &options,
+        project.path(),
+        &AtomicBool::new(false),
+    );
+    assert!(report.failure.is_none(), "{:?}", report.failure);
+    assert_eq!(
+        paths(&report.instances),
+        [
+            "top",
+            "top.first",
+            "top.first.child",
+            "top.second",
+            "top.second.child"
+        ]
+    );
+    let top_output = report
+        .signal("top.q")
+        .ok_or_else(|| std::io::Error::other("missing top output"))?;
+    assert!(top_output
+        .drivers
+        .iter()
+        .map(|driver| driver.path.as_str())
+        .eq(["top.first.q", "top.second.q"]));
+    for instance in ["top.first", "top.second"] {
+        let output = report
+            .signal(&format!("{instance}.q"))
+            .ok_or_else(|| std::io::Error::other(format!("missing output in {instance}")))?;
+        assert_eq!(output.drivers[0].path, format!("{instance}.child.q"));
+        assert_eq!(output.drivers[0].kind, EndpointKind::InstanceOutputPort);
+        let signal = report
+            .signal(&format!("{instance}.child.signal"))
+            .ok_or_else(|| std::io::Error::other(format!("missing signal in {instance}")))?;
+        assert_eq!(signal.drivers.len(), ASSIGNMENTS);
+        let driver = &signal.drivers[0];
+        assert_eq!(driver.kind, EndpointKind::Procedural);
+        assert_eq!(
+            driver.source.as_deref(),
+            Some(format!("{instance}.child.d").as_str())
+        );
+        assert_eq!((&driver.file, driver.line, driver.column), (&leaf, 3, 4));
+        assert_eq!(signal.drivers[ASSIGNMENTS - 1].line, 80_002);
+    }
+    let trace = TraceIndex::from_report(report);
+    let loads = trace.query(&leaf, 1, 8, false, false);
+    assert_eq!(loads["matched"], 2, "{loads}");
+    assert_eq!(loads["roots"][0]["children"][0]["to"], "top.first.child.q");
+    assert_eq!(loads["roots"][1]["children"][0]["to"], "top.second.child.q");
+    Ok(())
+}
+
+#[test]
+fn editor_trace_keeps_late_selectable_wire_past_the_old_graph_budget() -> std::io::Result<()> {
+    use std::io::{BufWriter, Write as _};
+    use std::sync::atomic::AtomicBool;
+
+    const WIRES: u32 = 410_000;
+    let _serial = serial();
+    // The old graph charged absolute path lengths for every declaration.
+    let project = tempfile::Builder::new()
+        .prefix("vedit-editor-signal-trace-previous-graph-cap-regression-")
+        .tempdir()?;
+    let top = project.path().join("design.sv");
+    let wires = project.path().join("noise.svh");
+    fs::write(
+        &top,
+        "module top(input logic d, output logic q);\n  wire signal;\n  assign signal = d;\n  assign q = signal;\n  `include \"noise.svh\"\nendmodule\n",
+    )?;
+    let mut source = BufWriter::new(fs::File::create(&wires)?);
+    for wire in 0..WIRES {
+        writeln!(source, "  wire unused_{wire};")?;
+    }
+    source.flush()?;
+    let options = HierarchyOptions {
+        slang_binary: Some(slang_binary()),
+        ..HierarchyOptions::default()
+    };
+    let cancel = AtomicBool::new(false);
+    let (trace, dependencies) = elaborate_trace(
+        std::slice::from_ref(&top),
+        &options,
+        project.path(),
+        &cancel,
+    )
+    .map_err(|failure| std::io::Error::other(failure.user_message()))?;
+    assert!(dependencies.contains(&wires), "{dependencies:?}");
+    let late = trace.query(&wires, WIRES - 1, 7, true, false);
+    assert_eq!(late["matched"], 1, "{late}");
+    assert_eq!(
+        late["roots"][0]["path"],
+        format!("top.unused_{}", WIRES - 1)
+    );
+    assert_eq!(
+        late["roots"][0]["location"],
+        serde_json::json!({"file": wires, "line": WIRES - 1, "column": 7})
+    );
+    assert_eq!(late["roots"][0]["children"], serde_json::json!([]));
+    for (drivers, line, column, from, to) in [
+        (true, 2, 9, "top.d", "top.signal"),
+        (false, 3, 13, "top.signal", "top.q"),
+    ] {
+        let response = trace.query(&top, 1, 7, drivers, false);
+        assert_eq!(response["matched"], 1, "{response}");
+        let endpoint = &response["roots"][0]["children"][0];
+        assert_eq!(endpoint["from"], from, "{response}");
+        assert_eq!(endpoint["to"], to, "{response}");
+        assert_eq!(
+            endpoint["location"],
+            serde_json::json!({"file": top, "line": line, "column": column})
         );
     }
     Ok(())

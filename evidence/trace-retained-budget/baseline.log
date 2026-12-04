@@ -1,0 +1,18 @@
+421dfbf8aa3e7f141b14aced11bfdf3cf14d8438
+slang version 12.1.0+0
++ target/retained-budget-baseline/trace_probe target/retained-budget-baseline/small build/slang/out/slang 1 1
+noise_blocks=1 statements_per_block=1 noise_source_bytes=106
+elapsed_ms=59 slang_peak_rss_kib=10208 instances=2 signals=3
+drivers=true {"elapsedMs":59,"matched":1,"peakRssKb":10208,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.d","location":{"column":9,"file":"target/retained-budget-baseline/small/design.sv","line":2},"path":"top.signal","to":"top.signal"}],"location":{"column":7,"file":"target/retained-budget-baseline/small/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}
+drivers=false {"elapsedMs":59,"matched":1,"peakRssKb":10208,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.signal","location":{"column":13,"file":"target/retained-budget-baseline/small/design.sv","line":3},"path":"top.signal","to":"top.q"}],"location":{"column":7,"file":"target/retained-budget-baseline/small/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}
++ set +e
++ /usr/bin/time -f 'proc_elapsed_seconds=%e proc_peak_rss_kib=%M' target/retained-budget-baseline/trace_probe target/retained-budget-baseline/large build/slang/out/slang 34 6000
+noise_blocks=34 statements_per_block=6000 noise_source_bytes=4285990
+elapsed_ms=4288 slang_peak_rss_kib=1542296 instances=0 signals=0
+failure=InvalidAstJson { message: "signal tracing exceeded its retained AST budget" }
+message=the elaborated AST JSON could not be read: signal tracing exceeded its retained AST budget
+Command exited with non-zero status 1
+proc_elapsed_seconds=4.36 proc_peak_rss_kib=1542296
++ status=1
++ set +x
+large_exit=1

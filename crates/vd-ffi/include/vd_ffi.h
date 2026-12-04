@@ -3444,6 +3444,23 @@ int32_t vd_hier_trace_poll(struct VdService *service,
                            char **out);
 
 /*
+ Poll for a trace at a cursor, optionally selecting an exact hierarchical signal.
+ A signal path only narrows a query when that signal belongs to the cursor location.
+
+ # Safety
+ The contract of [`vd_hier_trace_poll`] applies. A non-null `signal_path` must
+ also be a readable C string for this call.
+ */
+int32_t vd_hier_trace_poll_at_signal(struct VdService *service,
+                                     uint64_t job,
+                                     const char *file,
+                                     uint32_t line,
+                                     uint32_t column,
+                                     uint32_t direction,
+                                     const char *signal_path,
+                                     char **out);
+
+/*
  Release an elaboration job without delivering its result (null-safe for an
  unknown id). A running trace releases its child on the next cancellation check.
 

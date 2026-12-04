@@ -1,0 +1,180 @@
+2026-12-04T09:10:32+08:00
+candidate=3121abd8b85205c7b422f2390a079178b26b20a3
+dev_fuse=absent
+AppRun: locale 'zh_CN.UTF-8' (UTF-8) -> 'C.UTF-8' (bundled UTF-8 fallback)
+STARTUP-TRACE t_ms=0 wall_ms=1796346633150 main-entry
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/release-0.6.2-review.mW5L76/appimage/squashfs-root/usr/share/org.kde.syntax-highlighting' definitions=7 own-xml=[vedit-scala.xml,vedit-vhdl.xml,vedit-tcl.xml,vedit-systemverilog.xml,vedit-markdown.xml,vedit-verilog.xml] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[Markdown,Scala,SystemVerilog,Tcl,VHDL,Verilog]
+STARTUP-TRACE t_ms=27 wall_ms=1796346633177 qt-init-done
+STARTUP-TRACE t_ms=30 wall_ms=1796346633180 settings-ready
+UI-SCALE scale_percent=100 qt_scale_factor=<unset> font_point_size=9 settings=/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/release-0.6.2-review.mW5L76/xcb/config/VEdit/vedit-app/settings.toml
+STARTUP-TRACE t_ms=30 wall_ms=1796346633181 crash-install-done
+TOOLCHAIN source=verible:bundled slang:bundled missing=[] aux source=slang-server:bundled verible-format:bundled verible-lint:bundled missing=[] local=[/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/slang-server/out,/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/build/slang/out,/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/.mpd/recon/verible/bin,/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/verible-pin/extract/verible-v0.0-4298-g085eef05/bin] vhdl source=vhdl_ls:bundled ghdl:bundled vsg:bundled missing=[] scala source=java:bundled scala-cli:bundled sbt:bundled metals:bundled missing=[]
+CHECK path.display.under-root PASS rtl/top.sv
+CHECK path.display.under-root.normalized-root PASS
+CHECK path.display.outside-root PASS /tmp/vedit-app-OhhqOp/display-outside/top.sv
+CHECK path.display.no-root PASS /tmp/vedit-app-OhhqOp/display-outside/top.sv
+CHECK path.display.sibling-prefix-outside PASS
+CHECK path.display.root-itself-absolute PASS
+CHECK path.display.root-normalized PASS /tmp/vedit-app-OhhqOp/display-root
+CHECK empty.no-project-label PASS
+CHECK empty.one-pane PASS
+CHECK empty.window-title PASS
+CHECK panels.no-settings-dock PASS
+CHECK panels.registry.five PASS
+CHECK panels.registered.file-tree PASS
+CHECK panels.registered.search PASS
+CHECK panels.registered.terminal PASS
+CHECK panels.registered.vcs PASS
+CHECK panels.registered.outline PASS
+CHECK panels.none-inserted-by-default PASS
+CHECK panels.show.file-tree PASS
+CHECK panels.toggle-hide.file-tree PASS
+CHECK panels.toggle-show.file-tree PASS
+CHECK panels.show.search PASS
+CHECK panels.toggle-hide.search PASS
+CHECK panels.toggle-show.search PASS
+CHECK panels.show.terminal PASS
+CHECK panels.toggle-hide.terminal PASS
+CHECK panels.toggle-show.terminal PASS
+CHECK panels.show.vcs PASS
+CHECK panels.toggle-hide.vcs PASS
+CHECK panels.toggle-show.vcs PASS
+CHECK panels.show.outline PASS
+CHECK panels.toggle-hide.outline PASS
+CHECK panels.toggle-show.outline PASS
+CHECK panels.five-docks PASS
+CHECK menus.file PASS
+CHECK menus.view PASS
+CHECK menus.edit PASS
+CHECK menus.help PASS
+CHECK settings.preferences.exists PASS
+CHECK settings.preferences.menu PASS
+CHECK settings.preferences.shortcut PASS Ctrl+,
+CHECK settings.preferences.unique-shortcut PASS bindings=1
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:bundled slang:bundled missing=[] aux source=slang-server:bundled verible-format:bundled verible-lint:bundled missing=[] local=[/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/slang-server/out,/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/build/slang/out,/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/.mpd/recon/verible/bin,/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/verible-pin/extract/verible-v0.0-4298-g085eef05/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/release-0.6.2-review.mW5L76/appimage/squashfs-root/bin/slang-server engine=/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/release-0.6.2-review.mW5L76/appimage/squashfs-root/bin/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:bundled verible-format:bundled verible-lint:bundled missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/vedit-app-OhhqOp/lane-state/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+VHDL-TOOLCHAIN source=vhdl_ls:bundled ghdl:bundled vsg:bundled missing=[]
+VHDL-STATUS (none: every VHDL tool is present)
+CHECK menus.five.registered PASS all five
+CHECK menus.five.order PASS menu-file,menu-edit,menu-view,menu-project,menu-help
+CHECK menus.preferences.in-edit-registry PASS edit-actions=5
+CHECK menus.preferences.only-edit PASS
+CHECK menus.preferences.last-in-edit PASS
+COMMAND-BINDINGS count=42
+COMMAND-BINDING Alt+Shift+F	diagnostics.format
+COMMAND-BINDING Alt+Shift+I	edit.multi-cursor-from-selection
+COMMAND-BINDING Ctrl+,	settings.preferences
+COMMAND-BINDING Ctrl+Alt+C	view.panel.vcs
+COMMAND-BINDING Ctrl+Alt+F	view.panel.file-tree
+COMMAND-BINDING Ctrl+Alt+H	view.split.horizontal
+COMMAND-BINDING Ctrl+Alt+J	view.panel.terminal
+COMMAND-BINDING Ctrl+Alt+M	view.layout.mixed
+COMMAND-BINDING Ctrl+Alt+N	file.new-layout
+COMMAND-BINDING Ctrl+Alt+O	view.panel.outline
+COMMAND-BINDING Ctrl+Alt+R	view.layout.reset
+COMMAND-BINDING Ctrl+Alt+S	view.panel.search
+COMMAND-BINDING Ctrl+Alt+Shift+F	search.focus
+COMMAND-BINDING Ctrl+Alt+Shift+O	file.open-folder
+COMMAND-BINDING Ctrl+Alt+Shift+P	file.switch-project
+COMMAND-BINDING Ctrl+Alt+Shift+S	file.save-all
+COMMAND-BINDING Ctrl+Alt+W	diagnostics.waive
+COMMAND-BINDING Ctrl+N	file.new
+COMMAND-BINDING Ctrl+O	file.open
+COMMAND-BINDING Ctrl+P	file.goto-file
+COMMAND-BINDING Ctrl+Q	file.quit
+COMMAND-BINDING Ctrl+S	file.save
+COMMAND-BINDING Ctrl+Shift+B	edit.block-selection
+COMMAND-BINDING Ctrl+Shift+F	diagnostics.format
+COMMAND-BINDING Ctrl+Shift+F2	rename.symbol
+COMMAND-BINDING Ctrl+Shift+S	file.save-as
+COMMAND-BINDING Ctrl+Shift+Tab	view.tab.previous
+COMMAND-BINDING Ctrl+Shift+V	view.split.vertical
+COMMAND-BINDING Ctrl+Shift+Z	edit.redo
+COMMAND-BINDING Ctrl+Tab	view.tab.next
+COMMAND-BINDING Ctrl+W	file.close-pane
+COMMAND-BINDING Ctrl+Y	edit.redo
+COMMAND-BINDING Ctrl+Z	edit.undo
+COMMAND-BINDING F1	help.user-manual
+COMMAND-BINDING F12	diagnostics.definition
+COMMAND-BINDING F2	diagnostics.rename
+COMMAND-BINDING F6	view.focus.next
+COMMAND-BINDING F7	signal.trace.driver
+COMMAND-BINDING F9	signal.trace.load
+COMMAND-BINDING Shift+F12	diagnostics.references
+COMMAND-BINDING Shift+F7	signal.trace.driver.chain
+COMMAND-BINDING Shift+F9	signal.trace.load.chain
+CHECK commands.no-duplicate-shortcuts PASS
+CHECK commands.no-desktop-global-shortcuts PASS
+CHECK shortcut.format.registry-equals-fallback PASS registry=Ctrl+Shift+F fallback=Ctrl+Shift+F
+CHECK commands.action.file.new-layout PASS
+CHECK commands.action.file.close-pane PASS
+CHECK commands.action.file.quit PASS
+CHECK commands.action.view.split.horizontal PASS
+CHECK commands.action.view.split.vertical PASS
+CHECK commands.action.view.focus.next PASS
+CHECK commands.action.view.layout.reset PASS
+CHECK commands.action.help.about PASS
+CHECK commands.action.view.panel.file-tree PASS
+CHECK commands.action.view.panel.outline PASS
+CHECK commands.file-menu-actions PASS
+CHECK commands.view-panel-actions-checkable PASS
+CHECK panels.sync.closed.file-tree PASS
+CHECK panels.sync.action-show.file-tree PASS
+CHECK panels.sync.close-clears-check.file-tree PASS
+CHECK panels.sync.one-click-reopen.file-tree PASS
+CHECK panels.sync.closed.search PASS
+CHECK panels.sync.action-show.search PASS
+CHECK panels.sync.close-clears-check.search PASS
+CHECK panels.sync.one-click-reopen.search PASS
+CHECK panels.sync.closed.terminal PASS
+CHECK panels.sync.action-show.terminal PASS
+CHECK panels.sync.close-clears-check.terminal PASS
+CHECK panels.sync.one-click-reopen.terminal PASS
+CHECK panels.sync.closed.vcs PASS
+CHECK panels.sync.action-show.vcs PASS
+CHECK panels.sync.close-clears-check.vcs PASS
+CHECK panels.sync.one-click-reopen.vcs PASS
+CHECK panels.sync.closed.outline PASS
+CHECK panels.sync.action-show.outline PASS
+CHECK panels.sync.close-clears-check.outline PASS
+CHECK panels.sync.one-click-reopen.outline PASS
+CHECK panels.sync.reverse-precondition PASS
+CHECK panels.sync.reverse-control PASS
+CHECK split.horizontal.pane-count PASS
+CHECK split.horizontal.root-orientation PASS
+CHECK split.vertical.pane-count PASS
+CHECK split.vertical.root-orientation PASS
+CHECK panes.three PASS
+CHECK focus.set-second PASS
+CHECK focus.next-wraps PASS
+CHECK close.pane-count PASS
+CHECK reset.one-pane PASS
+CHECK close.last-pane.keeps-one PASS
+CHECK close.last-pane.active PASS
+CHECK close.command.exists PASS
+CHECK close.command.in-view PASS
+CHECK close.command.shortcut-ctrl-w PASS
+CHECK close.shortcuts.no-conflicts PASS
+CHECK close.shortcuts.binding-count PASS
+CHECK close.split.pane-count PASS
+CHECK close.split.editor-editable PASS

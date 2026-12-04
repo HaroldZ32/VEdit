@@ -32,7 +32,7 @@ use std::time::Instant;
 
 use crate::binary::BinaryResolution;
 use crate::diagnostic::{Diagnostic, Severity};
-use crate::engine::LintEngine;
+use crate::engine::{slang_project_uses_single_unit, LintEngine};
 use crate::service::{LintService, ProjectPass};
 use crate::{EngineOptions, LintFailure};
 
@@ -472,7 +472,7 @@ fn run_batch(inner: &Arc<BatchInner>, files: Vec<PathBuf>, options: EngineOption
     // impossible there). Verible stays per file: its findings are textual and
     // it has no cross-file unit. A single file needs no project pass - the two
     // invocations are the same process shape.
-    if options.engine == LintEngine::Slang && files.len() > 1 {
+    if options.engine == LintEngine::Slang && slang_project_uses_single_unit(&files) {
         inner.set(
             BatchPhase::Running,
             0,

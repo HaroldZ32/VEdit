@@ -4,6 +4,8 @@
 #include <QJsonObject>
 #include <QString>
 
+#include <functional>
+
 class QWidget;
 class QDialog;
 
@@ -14,8 +16,10 @@ struct Location {
     int column = 0;
 };
 
+using ActivateEndpoint = std::function<void(const Location &, const QString &signalPath)>;
+
 Location locationOf(const QJsonObject &object);
-void jumpTo(QWidget *host, const Location &location);
+bool jumpTo(QWidget *host, const Location &location);
 QDialog *showResults(QWidget *host, const QString &title, const QJsonObject &answer, bool full,
-                     const QByteArray &headerState);
+                     const QByteArray &headerState, const ActivateEndpoint &activateEndpoint);
 }

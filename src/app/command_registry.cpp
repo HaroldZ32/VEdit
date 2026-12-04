@@ -9,6 +9,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
+#include <QLockFile>
 #include <QSaveFile>
 #include <QStringLiteral>
 
@@ -53,6 +54,7 @@ void JsonShortcutStore::load(QString *error)
             shortcuts_.insert(it.key(), sequence.toString());
         }
     }
+    savedShortcuts_ = shortcuts_;
 }
 
 QKeySequence JsonShortcutStore::shortcut(const QString &commandId, const QKeySequence &fallback) const
@@ -81,6 +83,9 @@ void JsonShortcutStore::clearShortcut(const QString &commandId)
 
 bool JsonShortcutStore::save(QString *error)
 {
+    if (shortcuts_ == savedShortcuts_) {
+        return true;
+    }
     const QString directory = QFileInfo(path_).absolutePath();
     if (!directory.isEmpty() && !QDir().mkpath(directory)) {
         if (error != nullptr) {
@@ -88,8 +93,34 @@ bool JsonShortcutStore::save(QString *error)
         }
         return false;
     }
+    QLockFile lock(path_ + QStringLiteral(".lock"));
+    if (!lock.tryLock(500)) {
+        if (error != nullptr) {
+            *error = QCoreApplication::translate("VEdit", "cannot lock shortcut store %1").arg(path_);
+        }
+        return false;
+    }
+    JsonShortcutStore latest(path_);
+    QString loadError;
+    latest.load(&loadError);
+    if (!loadError.isEmpty()) {
+        if (error != nullptr) {
+            *error = loadError;
+        }
+        return false;
+    }
+    for (auto it = savedShortcuts_.cbegin(); it != savedShortcuts_.cend(); ++it) {
+        if (!shortcuts_.contains(it.key())) {
+            latest.shortcuts_.remove(it.key());
+        }
+    }
+    for (auto it = shortcuts_.cbegin(); it != shortcuts_.cend(); ++it) {
+        if (savedShortcuts_.value(it.key()) != it.value()) {
+            latest.shortcuts_.insert(it.key(), it.value());
+        }
+    }
     QJsonObject shortcuts;
-    for (auto it = shortcuts_.constBegin(); it != shortcuts_.constEnd(); ++it) {
+    for (auto it = latest.shortcuts_.cbegin(); it != latest.shortcuts_.cend(); ++it) {
         shortcuts.insert(it.key(), it.value());
     }
     QJsonObject root;
@@ -110,6 +141,7 @@ bool JsonShortcutStore::save(QString *error)
         }
         return false;
     }
+    savedShortcuts_ = shortcuts_;
     return true;
 }
 

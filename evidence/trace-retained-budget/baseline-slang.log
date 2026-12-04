@@ -1,0 +1,10 @@
++ /usr/bin/time -f 'slang_elapsed_seconds=%e slang_peak_rss_kib=%M' build/slang/out/slang --ast-json target/retained-budget-baseline/large/ast.json --ast-json-source-info --Mall target/retained-budget-baseline/large/deps.txt target/retained-budget-baseline/large/design.sv target/retained-budget-baseline/large/noise.sv
+Top level design units:
+    top
+    unrelated
+
+
+Build succeeded: 0 errors, 0 warnings
+slang_elapsed_seconds=6.80 slang_peak_rss_kib=1542856
++ wc -c target/retained-budget-baseline/large/ast.json
+600581206 target/retained-budget-baseline/large/ast.json

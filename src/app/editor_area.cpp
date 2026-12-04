@@ -2727,12 +2727,16 @@ void EditorArea::beginTabDrag(EditorPane *source, quint64 serial)
 
 void EditorArea::endTabDrag()
 {
-    dragSourcePane_ = nullptr;
+    const QPointer<EditorPane> source = dragSourcePane_;
+    dragSourcePane_.clear();
     dragSerial_ = 0;
     for (EditorPane *pane : panes()) {
         if (pane != nullptr) {
             pane->showDropOverlay(false);
         }
+    }
+    if (source != nullptr && source->tabCount() == 0) {
+        removeSplitPane(source);
     }
 }
 
@@ -2742,7 +2746,7 @@ bool EditorArea::isTabDragActive() const
 }
 
 bool EditorArea::moveTabIntoPane(EditorPane *source, int sourceIndex, EditorPane *target,
-                                 int insertAt)
+                                 int insertAt, bool closeEmptySource)
 {
     if (source == nullptr || target == nullptr) {
         return false;
@@ -2751,15 +2755,26 @@ bool EditorArea::moveTabIntoPane(EditorPane *source, int sourceIndex, EditorPane
     if (record == nullptr || record->editor == nullptr) {
         return false;
     }
+    const auto pending = source->pendingPositions_.constFind(record->editor);
+    if (pending != source->pendingPositions_.constEnd()) {
+        target->pendingPositions_.insert(record->editor, *pending);
+    }
     // Transfer the page, its tab identity and any auxiliary callbacks together.
     auto document = source->detachDocument(sourceIndex);
-    source->finishTabRemoval(sourceIndex);
     target->adoptDocument(std::move(document), insertAt, true);
     setActivePane(target);
-    target->requestFocus();
-    if (onLayoutChanged_ != nullptr) {
-        onLayoutChanged_();
+    if (closeEmptySource && source->tabCount() == 0) {
+        // The source tab bar owns the running QDrag. Collapse it after exec() returns.
+        if (source != dragSourcePane_.data()) {
+            removeSplitPane(source);
+        }
+    } else {
+        source->finishTabRemoval(sourceIndex);
+        if (onLayoutChanged_ != nullptr) {
+            onLayoutChanged_();
+        }
     }
+    target->requestFocus();
     return true;
 }
 
@@ -2809,7 +2824,7 @@ bool EditorArea::dropTab(EditorPane *source, quint64 serial, EditorPane *target,
         if (created == nullptr) {
             return false;
         }
-        return moveTabIntoPane(source, sourceIndex, created);
+        return moveTabIntoPane(source, sourceIndex, created, -1, false);
     }
 
     if (zone == TabDropZone::TabBar || zone == TabDropZone::Center) {

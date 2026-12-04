@@ -129,7 +129,12 @@ package() {
   extracted="$out/centos7-appdir"
 
   # The production packer extracted these bytes directly from the AppImage.
-  # Require the two product binaries to be the ones compiled in this run.
+  # Compare the packaged binaries to their verified build inputs.
+  local slang_server slang_server_version
+  slang_server=$(bash build/slang-server/build.sh --check)
+  cmp "$slang_server" "$extracted/usr/lib/lsp/slang-server"
+  slang_server_version=$("$extracted/bin/slang-server" --version)
+  [[ "$slang_server_version" == "slang-server version ${SLANG_SERVER_VERSION}+"*-vedit.* ]]
   cmp target/qt6-build/src/app/vedit-app "$extracted/bin/vd-app"
   cmp target/qt6-build/cmake/smoke/vedit-ksh-env-probe "$extracted/bin/vedit-ksh-env-probe"
   cmp target/ksh-selfbuild/F2/install/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6 \
@@ -160,7 +165,8 @@ package() {
       test "$(/app/AppRun --version)" = "vedit-app $1"
       /app/AppRun --selfcheck-ffi /source/crates/vd-ffi/tests/fixtures/project
       run_version "slang version $2" /app/bin/slang --version
-      run_version "slang-server version $3" /app/bin/slang-server --version
+      test "$(/app/bin/slang-server --version)" = "$3"
+      printf "%s\n" "$3"
       run_version "built at $4" /app/bin/verible-verilog-ls --version
       run_version "diff (GNU diffutils) $5" /app/usr/lib/vedit/file-compare/diff --version
       run_version "vhdl_ls $6" /app/bin/vhdl_ls --version
@@ -170,7 +176,7 @@ package() {
       run_version "${10}" /app/bin/java -version
       timeout 300 /app/bin/scala-example spinalhdl
       timeout 300 /app/bin/scala-example chisel
-    ' _ "$release_version" "$SLANG_VERSION" "$SLANG_SERVER_VERSION" "$VERIBLE_VERSION" \
+    ' _ "$release_version" "$SLANG_VERSION" "$slang_server_version" "$VERIBLE_VERSION" \
       "$DIFFUTILS_VERSION" \
       "$VHDL_LS_VERSION" "$GHDL_VERSION" "$VSG_VERSION" "$SCALA_CLI_VERSION" "${SCALA_JDK_VERSION%_*}" \
       2>&1 | tee "$VEDIT_PACK_EVIDENCE/80-delivered-tools.log"

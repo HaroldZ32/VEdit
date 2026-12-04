@@ -549,9 +549,18 @@ void FileTreeWidget::activateIndex(const QModelIndex &index)
 // actions
 // ---------------------------------------------------------------------------
 
+void FileTreeWidget::setOpenFolderHandler(std::function<void()> handler)
+{
+    openFolderHandler_ = std::move(handler);
+}
+
 void FileTreeWidget::onOpenFolder()
 {
     if (!interactive_) {
+        return;
+    }
+    if (openFolderHandler_) {
+        openFolderHandler_();
         return;
     }
     const QString start = model_->rootPath().isEmpty() ? QDir::homePath() : model_->rootPath();

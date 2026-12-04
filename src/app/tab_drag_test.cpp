@@ -37,6 +37,7 @@
 #include <QMimeData>
 #include <QPlainTextEdit>
 #include <QPoint>
+#include <QPointer>
 #include <QRect>
 #include <QTabBar>
 #include <QTemporaryDir>
@@ -224,8 +225,9 @@ void checkCrossPaneMove(const QString &directory)
 }
 
 // --- AC-6.2: an edge drop splits the target and moves the same buffer ------
-void checkEdgeSplit(const QString &directory)
+void checkEdgeSplit(const QString &directory, bool keepSource)
 {
+    const QString name = keepSource ? QStringLiteral("split.nonempty.") : QStringLiteral("split.last.");
     const QString a = writeFile(directory, QStringLiteral("split-a.sv"), QStringLiteral("a\n"));
     const QString b = writeFile(directory, QStringLiteral("split-b.sv"), QStringLiteral("b\n"));
     vedit::app::DemoEditorProvider provider;
@@ -236,45 +238,53 @@ void checkEdgeSplit(const QString &directory)
     pump();
     vedit::app::EditorPane *paneA = area.ensurePane();
     vedit::app::EditorPane *paneB = area.splitActive(Qt::Horizontal);
-    check(QStringLiteral("split.panes"), paneA != nullptr && paneB != nullptr && area.paneCount() == 2);
+    check(name + QStringLiteral("panes"), paneA != nullptr && paneB != nullptr && area.paneCount() == 2);
     if (paneA == nullptr || paneB == nullptr) {
         return;
     }
-    paneA->openFile(a);
-    paneB->openFile(b);
+    const QString stays = writeFile(directory, QStringLiteral("split-stays.sv"), QStringLiteral("stays\n"));
+    check(name + QStringLiteral("open"), paneA->openFile(a) && paneB->openFile(b)
+          && (!keepSource || paneA->openFile(stays)));
     pump();
     const QString dirtyText = QStringLiteral("module split; // unsaved\n");
-    check(QStringLiteral("split.dirty-setup"), makeDemoTabDirty(paneA, 0, dirtyText));
+    check(name + QStringLiteral("dirty-setup"), makeDemoTabDirty(paneA, 0, dirtyText));
+    const QPointer<vedit::app::EditorPane> source(paneA);
     QWidget *editorA = paneA->tabEditorWidget(0);
+    QWidget *editorB = paneB->tabEditorWidget(0);
     const quint64 serial = paneA->tabSerial(0);
-    check(QStringLiteral("split.drop"),
+    check(name + QStringLiteral("drop"),
           area.dropTab(paneA, serial, paneB, vedit::app::TabDropZone::Left));
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     pump();
-    check(QStringLiteral("split.pane-count"), area.paneCount() == 3,
+    check(name + QStringLiteral("pane-count"), area.paneCount() == (keepSource ? 3 : 2),
           QString::number(area.paneCount()));
-    const QList<vedit::app::EditorPane *> panes = area.panes();
-    // Left of paneB = new pane FIRST in the target's split, i.e. tree order
-    // [paneA, created, paneB].
-    check(QStringLiteral("split.order"),
-          panes.size() == 3 && panes.at(0) == paneA && panes.at(1) != paneA
-              && panes.at(1) != paneB && panes.at(2) == paneB);
-    if (panes.size() != 3) {
+    vedit::app::EditorPane *created = paneHolding(area, a);
+    QList<vedit::app::EditorPane *> expected{created, paneB};
+    if (keepSource) {
+        expected.prepend(source.data());
+    }
+    check(name + QStringLiteral("order"), created != nullptr && created != paneB
+          && created != source.data() && area.panes() == expected
+          && created->mapTo(&area, QPoint()).x() < paneB->mapTo(&area, QPoint()).x());
+    check(name + QStringLiteral("target-intact"), paneB->tabCount() == 1
+          && paneB->currentFilePath() == b && paneB->editorWidget() == editorB);
+    if (keepSource) {
+        check(name + QStringLiteral("source-keeps-other-tab"), source != nullptr
+              && source->tabCount() == 1 && source->currentFilePath() == stays);
+    } else {
+        check(name + QStringLiteral("source-released"), source.isNull());
+    }
+    if (created == nullptr) {
         return;
     }
-    vedit::app::EditorPane *created = panes.at(1);
-    check(QStringLiteral("split.holds-doc"), created->tabIndexForPath(a) == 0);
-    check(QStringLiteral("split.source-empty"),
-          paneA->tabCount() == 1 && paneA->currentFilePath().isEmpty(),
-          QStringLiteral("count=%1 path=%2")
-              .arg(paneA->tabCount())
-              .arg(paneA->currentFilePath()));
-    check(QStringLiteral("split.same-editor"), created->tabEditorWidget(0) == editorA);
-    check(QStringLiteral("split.dirty-preserved"), created->isTabModified(0));
+    check(name + QStringLiteral("holds-doc"), created->tabIndexForPath(a) == 0);
+    check(name + QStringLiteral("same-editor"), created->tabEditorWidget(0) == editorA);
+    check(name + QStringLiteral("dirty-preserved"), created->isTabModified(0));
     auto *moved = qobject_cast<QPlainTextEdit *>(created->tabEditorWidget(0));
-    check(QStringLiteral("split.text-preserved"),
+    check(name + QStringLiteral("text-preserved"),
           moved != nullptr && moved->toPlainText() == dirtyText,
           moved != nullptr ? moved->toPlainText() : QStringLiteral("<no editor>"));
-    check(QStringLiteral("split.active"), area.activePane() == created);
+    check(name + QStringLiteral("active"), area.activePane() == created);
 }
 
 // --- AC-6.2 "empty pane keeps the usual fresh tab": the only tab splits away
@@ -390,27 +400,30 @@ void checkDropInteraction(const QString &directory)
               .arg(highlighted.top())
               .arg(paneB->width()));
 
+    const QPointer<vedit::app::EditorPane> source(paneA);
     QDropEvent drop(QPointF(leftDrop), Qt::MoveAction, &ours, Qt::LeftButton, Qt::NoModifier);
     QCoreApplication::sendEvent(overlay, &drop);
     pump();
     check(QStringLiteral("drag.drop-accepted"), drop.isAccepted());
+    check(QStringLiteral("drag.source-until-drag-ends"), source != nullptr
+          && area.panes().contains(source.data()) && source->tabCount() == 0);
     area.endTabDrag();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     pump();
-    check(QStringLiteral("drag.drop-split"), area.paneCount() == 3,
+    check(QStringLiteral("drag.drop-split"), area.paneCount() == 2,
           QString::number(area.paneCount()));
     vedit::app::EditorPane *created = paneHolding(area, a);
-    check(QStringLiteral("drag.drop-created"), created != nullptr && created != paneA
-                                                   && created != paneB);
-    check(QStringLiteral("drag.drop-source-empty"),
-          paneA->tabIndexForPath(a) < 0 && paneA->tabCount() == 1);
+    check(QStringLiteral("drag.drop-order"), created != nullptr && created != paneB
+          && area.panes() == QList<vedit::app::EditorPane *>{created, paneB});
+    check(QStringLiteral("drag.drop-source-released"), source.isNull());
     if (created != nullptr) {
         check(QStringLiteral("drag.drop-dirty"), created->isTabModified(0));
         auto *moved = qobject_cast<QPlainTextEdit *>(created->tabEditorWidget(0));
         check(QStringLiteral("drag.drop-text"),
               moved != nullptr && moved->toPlainText() == dirtyText);
     }
-    check(QStringLiteral("drag.overlays-hidden"),
-          !paneA->dropOverlayVisible() && !paneB->dropOverlayVisible());
+    check(QStringLiteral("drag.overlays-hidden"), created != nullptr
+          && !created->dropOverlayVisible() && !paneB->dropOverlayVisible());
     check(QStringLiteral("drag.highlight-hidden"), !highlight->isVisible());
 
     // A drop on ANOTHER pane's tab strip moves the document (AC-6.3) without
@@ -461,15 +474,17 @@ void checkDropInteraction(const QString &directory)
           highlight2 != nullptr ? highlight2->property("dropZone").toString() : QString());
     QDropEvent barDropEvent(QPointF(barDrop), Qt::MoveAction, &ours2, Qt::LeftButton,
                             Qt::NoModifier);
+    const QPointer<vedit::app::EditorPane> leftSource(left);
     QCoreApplication::sendEvent(overlay2, &barDropEvent);
     area2.endTabDrag();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     pump();
-    check(QStringLiteral("drag.tabbar-panes"), area2.paneCount() == 2,
+    check(QStringLiteral("drag.tabbar-panes"), area2.panes() == QList<vedit::app::EditorPane *>{right},
           QString::number(area2.paneCount()));
     check(QStringLiteral("drag.tabbar-moved"),
           right->tabCount() == 2 && right->tabIndexForPath(a) >= 0,
           QString::number(right->tabIndexForPath(a)));
-    check(QStringLiteral("drag.tabbar-source"), left->tabIndexForPath(a) < 0);
+    check(QStringLiteral("drag.tabbar-source-released"), leftSource.isNull());
     check(QStringLiteral("drag.tabbar-dirty"),
           right->tabIndexForPath(a) >= 0 && right->isTabModified(right->tabIndexForPath(a)));
 }
@@ -601,9 +616,15 @@ void checkRealProvider(const QString &directory)
     view->document()->setModified(true);
     pump();
     check(QStringLiteral("real.dirty"), paneA->isTabModified(0));
+    const QPointer<vedit::app::EditorPane> source(paneA);
+    QList<QWidget *> destinationEditors;
+    for (int index = 0; index < paneB->tabCount(); ++index) {
+        destinationEditors.append(paneB->tabEditorWidget(index));
+    }
     const quint64 serial = paneA->tabSerial(0);
     check(QStringLiteral("real.move"),
           area.dropTab(paneA, serial, paneB, vedit::app::TabDropZone::TabBar, 1));
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     pump();
     check(QStringLiteral("real.moved-count"), paneB->tabIndexForPath(a) == 1,
           QString::number(paneB->tabIndexForPath(a)));
@@ -612,24 +633,30 @@ void checkRealProvider(const QString &directory)
     check(QStringLiteral("real.moved-text"),
           movedView != nullptr && movedView->document()->text().contains(dirtyText),
           movedView != nullptr ? movedView->document()->text().left(40) : QString());
-    check(QStringLiteral("real.source-empty"),
-          paneA->tabCount() == 1 && paneA->currentFilePath().isEmpty());
+    check(QStringLiteral("real.source-released"), source.isNull()
+          && area.panes() == QList<vedit::app::EditorPane *>{paneB});
 
     // Edge split with the same real document: it stays dirty and complete.
     const quint64 serial2 = paneB->tabSerial(1);
     check(QStringLiteral("real.split"),
           area.dropTab(paneB, serial2, paneB, vedit::app::TabDropZone::Bottom));
     pump();
-    check(QStringLiteral("real.split-panes"), area.paneCount() == 3,
-          QString::number(area.paneCount()));
     vedit::app::EditorPane *created = paneHolding(area, a);
-    check(QStringLiteral("real.split-created"), created != nullptr && created != paneA
-                                                   && created != paneB);
+    check(QStringLiteral("real.split-order"), created != nullptr && created != paneB
+          && area.panes() == QList<vedit::app::EditorPane *>{paneB, created}
+          && paneB->mapTo(&area, QPoint()).y() < created->mapTo(&area, QPoint()).y());
+    QList<QWidget *> survivingEditors;
+    for (int index = 0; index < paneB->tabCount(); ++index) {
+        survivingEditors.append(paneB->tabEditorWidget(index));
+    }
+    check(QStringLiteral("real.split-keeps-original-target-tabs"), survivingEditors == destinationEditors
+          && paneB->tabIndexForPath(b) >= 0,
+          QStringLiteral("before=%1 after=%2").arg(destinationEditors.size()).arg(survivingEditors.size()));
     if (created != nullptr) {
         check(QStringLiteral("real.split-dirty"), created->isTabModified(0));
         KTextEditor::View *splitView = vedit::editor::viewFor(created->tabEditorWidget(0));
         check(QStringLiteral("real.split-text"),
-              splitView != nullptr && splitView->document()->text().contains(dirtyText));
+              splitView == view && splitView->document()->text().contains(dirtyText));
     }
 }
 #endif
@@ -651,7 +678,8 @@ int main(int argc, char **argv)
     checkZoneMapping();
     checkSameBarReorder(files.path());
     checkCrossPaneMove(files.path());
-    checkEdgeSplit(files.path());
+    checkEdgeSplit(files.path(), false);
+    checkEdgeSplit(files.path(), true);
     checkSelfEdgeSplit(files.path());
     checkDropInteraction(files.path());
     checkPersistence(files.path());

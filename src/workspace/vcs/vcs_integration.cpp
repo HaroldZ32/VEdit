@@ -594,7 +594,7 @@ void installVcs(vedit::app::ApplicationShell &shell, const IntegrationOptions &o
                              comparison->compareProjectFile(QString::fromStdString(projectHistory->root()), url, file, revision,
                                                             workingPath, target, tabs->selectionGuard(projectHistory));
                          });
-        history->setSavedRepositoriesFile(QFileInfo(shell.sessionStore()->path()).dir().filePath(QStringLiteral("svn-repositories.json")));
+        history->setSavedRepositoriesFile(QDir(shell.stateDirectory()).filePath(QStringLiteral("svn-repositories.json")));
         const auto updateFileHistory = [&shell, panel, history] {
             const auto file = activeSvnFile(shell);
             const bool follow = file.view || !svnWorkingCopyRoot(QString::fromStdString(panel->root())).isEmpty()

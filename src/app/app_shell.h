@@ -71,6 +71,7 @@ struct ShellOptions {
     // Explicit startup files suppress the old folder and editor tabs unless
     // the caller also supplies a folder, which still anchors those files.
     bool openStartupFiles = false;
+    QString windowStateDir; // empty => the ordinary startup session and project state
 };
 
 class ApplicationShell final : public QMainWindow {
@@ -142,6 +143,10 @@ public:
 
     QString projectRoot() const;
     void setProjectRoot(const QString &root);
+    QString stateDirectory() const;
+    QString windowStateDirectory() const;
+    void openProjectFolderDialog();
+    void setWindowLauncher(std::function<bool(const QString &, QString *)> launcher);
 
     void selectFileForCompare(const QString &path, QWidget *editor = nullptr);
     bool canCompareWithSelected(const QString &path) const;
@@ -314,10 +319,8 @@ private:
     // untitled dirty document is skipped (it needs Save As), never silently
     // dropped.
     bool saveAllDocuments();
-    // AC-1.2: the File -> Open Folder command body. Asks the (injectable) folder
-    // dialog, validates the answer and calls setProjectRoot().
-    void openProjectFolderDialog();
     void openProjectFolder(const QString &directory);
+    void launchWindow(const QString &root);
     QString dialogDirectory() const;
     // AC-1.3 (batch 1b): make sure every dock the shell owns has a View-menu
     // toggle. Two cases the constructor's fixed command list cannot cover: a panel
@@ -379,6 +382,7 @@ private:
     std::unique_ptr<CommandRegistry> commands_;
     std::function<QString()> openFileDialogProvider_;
     std::function<QString()> openFolderDialogProvider_;
+    std::function<bool(const QString &, QString *)> windowLauncher_;
     std::function<QString(const QString &)> saveAsDialogProvider_;
     std::function<bool(const QString &)> overwriteConfirmProvider_;
     // AC-1.3: the dock->action sync connections of the ADOPTED docks (the ones

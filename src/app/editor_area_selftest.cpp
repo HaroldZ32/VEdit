@@ -36,6 +36,7 @@
 #include <QContextMenuEvent>
 #include <QDir>
 #include <QDragEnterEvent>
+#include <QDragLeaveEvent>
 #include <QDropEvent>
 #include <QFile>
 #include <QFileInfo>
@@ -111,6 +112,33 @@ void resetPane(vedit::app::EditorPane *pane, const QStringList &files)
         pane->openFile(file);
     }
     QApplication::processEvents();
+}
+
+bool dragTab(vedit::app::EditorArea &area, vedit::app::EditorPane *source, int index,
+             vedit::app::EditorPane *target, bool cancel = false)
+{
+    auto *overlay = target->findChild<QWidget *>(QStringLiteral("editor-drop-overlay"));
+    const quint64 serial = source->tabSerial(index);
+    if (overlay == nullptr || serial == 0) {
+        return false;
+    }
+    area.beginTabDrag(source, serial);
+    QMimeData mime;
+    mime.setData(QString::fromLatin1(vedit::app::kEditorTabMimeType), QByteArrayLiteral("drag"));
+    const QPoint pos = target->rect().center();
+    QDragEnterEvent enter(pos, Qt::MoveAction, &mime, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(overlay, &enter);
+    if (cancel) {
+        QDragLeaveEvent leave;
+        QApplication::sendEvent(overlay, &leave);
+    } else {
+        QDropEvent drop(pos, Qt::MoveAction, &mime, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(overlay, &drop);
+    }
+    area.endTabDrag();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QApplication::processEvents();
+    return enter.isAccepted();
 }
 
 QString activeEditorText(vedit::app::EditorPane *pane)
@@ -721,6 +749,50 @@ int main(int argc, char **argv)
               area.panes() == QList<vedit::app::EditorPane *>{pane} && area.activePane() == pane);
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
         check(QStringLiteral("split.close-all-releases-pane"), closed.isNull());
+    }
+
+    resetPane(pane, {a, b});
+    split = area.splitActive(Qt::Horizontal);
+    QApplication::processEvents();
+    check(QStringLiteral("move.split-fixture"), split != nullptr);
+    if (split != nullptr) {
+        QWidget *firstEditor = pane->tabEditorWidget(0);
+        check(QStringLiteral("move.cancel"), dragTab(area, pane, 0, split, true)
+              && area.paneCount() == 2 && pane->tabCount() == 2 && split->currentFilePath().isEmpty());
+        check(QStringLiteral("move.same-pane"), dragTab(area, pane, 0, pane)
+              && area.paneCount() == 2 && pane->tabCount() == 2);
+
+        const bool moved = dragTab(area, pane, pane->tabIndexForPath(a), split);
+        check(QStringLiteral("move.nonempty-source"), moved
+              && area.paneCount() == 2 && pane->tabCount() == 1 && split->tabCount() == 1
+              && split->editorWidget() == firstEditor && area.activePane() == split);
+        if (area.paneCount() != 2 || pane->currentFilePath() != b || split->currentFilePath() != a) {
+            return 1;
+        }
+        auto *dirtyEditor = qobject_cast<QPlainTextEdit *>(pane->editorWidget());
+        if (dirtyEditor == nullptr) {
+            return 1;
+        }
+        dirtyEditor->insertPlainText(QStringLiteral("unsaved "));
+        const auto dirtyText = dirtyEditor->toPlainText();
+        const QPointer<vedit::app::EditorPane> removed(pane);
+        const bool movedLast = dragTab(area, pane, 0, split);
+        check(QStringLiteral("move.last-dirty-tab"), movedLast && removed.isNull() && area.paneCount() == 1
+              && split->tabCount() == 2 && split->editorWidget() == dirtyEditor
+              && split->isActiveTabModified() && activeEditorText(split) == dirtyText
+              && area.findChildren<QSplitter *>().isEmpty());
+
+        auto *middle = area.splitActive(Qt::Horizontal);
+        auto *bottom = area.splitActive(Qt::Vertical);
+        if (middle == nullptr || bottom == nullptr || !bottom->openFile(c)) {
+            return 1;
+        }
+        QApplication::processEvents();
+        const QPointer<vedit::app::EditorPane> removedNested(bottom);
+        const bool movedNested = dragTab(area, bottom, 0, split);
+        check(QStringLiteral("move.last-nested-reverse"), movedNested && removedNested.isNull()
+              && area.paneCount() == 2 && area.activePane() == split && split->currentFilePath() == c
+              && area.panes().contains(middle) && area.findChildren<QSplitter *>().size() == 1);
     }
 
 #if defined(VEDIT_EDIT_AREA_HAVE_EDIT_CORE)

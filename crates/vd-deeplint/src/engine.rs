@@ -649,7 +649,7 @@ pub(crate) fn project_command_args_for(
         "the whole-project invocation exists for slang only"
     );
     let mut args: Vec<OsString> = Vec::new();
-    push_slang_front(&mut args, true);
+    push_slang_front(&mut args, slang_project_uses_single_unit(files));
     push_json_path(&mut args, json_path);
     push_slang_knobs(&mut args, options);
     for file in files {
@@ -659,8 +659,14 @@ pub(crate) fn project_command_args_for(
     args
 }
 
-/// The slang flags before the report path. `single_unit` adds `--single-unit`,
-/// which is what shares preprocessor state across the files of one invocation.
+/// Slang shares preprocessor state across ordered project files with this flag.
+pub(crate) const SLANG_SINGLE_UNIT: &str = "--single-unit";
+
+pub(crate) const fn slang_project_uses_single_unit(files: &[PathBuf]) -> bool {
+    files.len() > 1
+}
+
+/// The slang flags before the report path.
 fn push_slang_front(args: &mut Vec<OsString>, single_unit: bool) {
     args.extend(
         ["--lint-only", "-Weverything", "--diag-column-unit", "byte"]
@@ -668,7 +674,7 @@ fn push_slang_front(args: &mut Vec<OsString>, single_unit: bool) {
             .map(OsString::from),
     );
     if single_unit {
-        args.push(OsString::from("--single-unit"));
+        args.push(OsString::from(SLANG_SINGLE_UNIT));
     }
     args.push(OsString::from("--diag-json"));
 }
@@ -682,16 +688,17 @@ fn push_json_path(args: &mut Vec<OsString>, json_path: Option<&Path>) {
     }
 }
 
-/// Every slang knob `options` carries, in the order the tool has always seen.
-/// Shared by the per-file and the whole-project argv so a knob cannot reach one
-/// pass and silently miss the other.
-fn push_slang_knobs(args: &mut Vec<OsString>, options: &EngineOptions) {
-    for directory in &options.include_dirs {
+pub(crate) fn push_slang_preprocessor_args(
+    args: &mut Vec<OsString>,
+    include_dirs: &[PathBuf],
+    defines: &[String],
+) {
+    for directory in include_dirs {
         let mut value = OsString::from("-I");
         value.push(directory.as_os_str());
         args.push(value);
     }
-    for define in &options.defines {
+    for define in defines {
         let define = define.trim();
         if !define.is_empty() {
             let mut value = OsString::from("-D");
@@ -699,6 +706,10 @@ fn push_slang_knobs(args: &mut Vec<OsString>, options: &EngineOptions) {
             args.push(value);
         }
     }
+}
+
+fn push_slang_knobs(args: &mut Vec<OsString>, options: &EngineOptions) {
+    push_slang_preprocessor_args(args, &options.include_dirs, &options.defines);
     for suppression in &options.slang_suppressions {
         args.push(OsString::from(suppression));
     }

@@ -97,18 +97,19 @@ bool hasUnsafeEntryCharacters(const QString &entry)
 
 } // namespace
 
-ProjectModel::ProjectModel(QString stateDirectory, QObject *parent)
+ProjectModel::ProjectModel(QString stateDirectory, QObject *parent, QString settingsDirectory)
     : QObject(parent)
     , store_(stateDirectory)
-    , stateDirectory_(std::move(stateDirectory))
+    , settingsDirectory_(settingsDirectory.isEmpty() ? std::move(stateDirectory)
+                                                     : std::move(settingsDirectory))
 {
     pollTimer_.setInterval(kPollIntervalMs);
     connect(&pollTimer_, &QTimer::timeout, this, &ProjectModel::pollOnce);
 
-    if (stateDirectory_.isEmpty()) {
+    if (settingsDirectory_.isEmpty()) {
         // Same fallback as ProjectStateStore: the platform config directory, so
         // `settings.toml` beside `project-model.json` is still found.
-        stateDirectory_ = QFileInfo(store_.path()).absolutePath();
+        settingsDirectory_ = QFileInfo(store_.path()).absolutePath();
     }
     settingsStamp_ = settingsStamp();
 
@@ -135,11 +136,19 @@ ProjectModel::~ProjectModel()
 }
 
 bool ProjectModel::restoreFromDisk(QString *error, bool restoreCachedFiles,
-                                   std::optional<QString> activeRoot)
+                                   std::optional<QString> activeRoot,
+                                   const QString &authoredFallbackDirectory)
 {
     bool ok = false;
     QString loadError;
     ProjectState state = store_.load(&ok, &loadError, restoreCachedFiles);
+    if (!ok && loadError.isEmpty() && activeRoot && !activeRoot->isEmpty()
+        && !authoredFallbackDirectory.isEmpty()) {
+        // Seed a new window from the previous authored inputs, then expand and
+        // persist independently using this model's own store.
+        const ProjectStateStore fallback(authoredFallbackDirectory);
+        state = fallback.load(&ok, &loadError, false);
+    }
     if (!ok) {
         if (error != nullptr) {
             *error = loadError;
@@ -896,10 +905,10 @@ QString ProjectModel::backendArguments() const
 
 QString ProjectModel::settingsPath() const
 {
-    if (stateDirectory_.isEmpty()) {
+    if (settingsDirectory_.isEmpty()) {
         return QString();
     }
-    return QDir(stateDirectory_).filePath(QStringLiteral("settings.toml"));
+    return QDir(settingsDirectory_).filePath(QStringLiteral("settings.toml"));
 }
 
 QString ProjectModel::statePath() const
@@ -923,14 +932,14 @@ QString ProjectModel::settingsStamp() const
 
 void ProjectModel::watchSettings()
 {
-    if (stateDirectory_.isEmpty()) {
+    if (settingsDirectory_.isEmpty()) {
         return;
     }
     // The directory is watched, not the file: the store saves atomically (rename
     // over the old file), which drops a file watch.
-    QDir().mkpath(stateDirectory_);
-    if (!watcher_.directories().contains(stateDirectory_)) {
-        watcher_.addPath(stateDirectory_);
+    QDir().mkpath(settingsDirectory_);
+    if (!watcher_.directories().contains(settingsDirectory_)) {
+        watcher_.addPath(settingsDirectory_);
     }
 }
 

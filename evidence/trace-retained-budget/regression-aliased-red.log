@@ -1,0 +1,20 @@
++ cargo +stable test --locked --offline --release -p vd-deeplint --test hierarchy navigation_keeps_large_procedural_traces_and_aliased_ports -- --exact --nocapture
+   Compiling vd-deeplint v0.6.1 (crates/vd-deeplint)
+    Finished `release` profile [optimized] target(s) in 1.36s
+     Running tests/hierarchy.rs (target/retained-budget-baseline/baseline-cargo/release/deps/hierarchy-8c0f688ecefed073)
+
+running 1 test
+
+thread 'navigation_keeps_large_procedural_traces_and_aliased_ports' (56) panicked at crates/vd-deeplint/tests/hierarchy.rs:685:5:
+Some(InvalidAstJson { message: "signal tracing exceeded its retained AST budget" })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test navigation_keeps_large_procedural_traces_and_aliased_ports ... FAILED
+
+failures:
+
+failures:
+    navigation_keeps_large_procedural_traces_and_aliased_ports
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 1.83s
+
+error: test failed, to rerun pass `-p vd-deeplint --test hierarchy`

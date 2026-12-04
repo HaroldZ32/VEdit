@@ -240,9 +240,10 @@ QStringList CatalogClient::lastFileSet() const
     return lastFileSet_;
 }
 
-void CatalogClient::setStateDirectory(const QString &stateDirectory)
+void CatalogClient::setStateDirectory(const QString &stateDirectory, const QString &settingsDirectory)
 {
     stateDirectory_ = stateDirectory;
+    settingsDirectory_ = settingsDirectory;
 }
 
 void CatalogClient::setSlangBinary(const QString &binary)
@@ -391,8 +392,7 @@ void CatalogClient::beginProjectFallback()
     // tools page's `-I`/`-D` never reached the elaboration.
     //
     // The inputs come from the SAME persisted model this run is reading:
-    //   * the settings store beside `project-model.json` (the path the project
-    //     panel itself passes), always;
+    //   * the shared settings store used by the project panel, always;
     //   * the imported `.f` lists and the variables table ONLY when the
     //     persisted model belongs to THIS root - a previous project's lists
     //     must never be expanded into this one.
@@ -403,11 +403,9 @@ void CatalogClient::beginProjectFallback()
     project::ProjectStateStore store(stateDirectory_);
     // Same rule as ProjectModel::settingsPath(): `<state dir>/settings.toml`,
     // where an empty directory resolves to the platform app-config location.
-    const QString storePath = store.path();
-    if (!storePath.isEmpty()) {
-        settingsPath = QFileInfo(storePath).absolutePath()
-            + QStringLiteral("/settings.toml");
-    }
+    const QString settingsDir = settingsDirectory_.isEmpty()
+        ? QFileInfo(store.path()).absolutePath() : settingsDirectory_;
+    settingsPath = QDir(settingsDir).filePath(QStringLiteral("settings.toml"));
     bool stateOk = false;
     const project::ProjectState state = store.load(&stateOk, nullptr);
     if (stateOk && state.root == projectRoot_) {

@@ -191,8 +191,9 @@ SessionState SessionState::fromJson(const QJsonObject &object)
     return state;
 }
 
-SessionStore::SessionStore(QString filePath)
+SessionStore::SessionStore(QString filePath, QString sharedWorkspaceSettingsPath)
     : path_(std::move(filePath))
+    , sharedWorkspaceSettingsPath_(std::move(sharedWorkspaceSettingsPath))
 {
 }
 
@@ -273,6 +274,11 @@ QString SessionStore::workspaceSettingsPath() const
     return QFileInfo(path_).absoluteDir().filePath(QStringLiteral("workspace.ini"));
 }
 
+QString SessionStore::sharedWorkspaceSettingsPath() const
+{
+    return sharedWorkspaceSettingsPath_.isEmpty() ? workspaceSettingsPath() : sharedWorkspaceSettingsPath_;
+}
+
 QString SessionStore::lastFolder() const
 {
     const QSettings settings(workspaceSettingsPath(), QSettings::IniFormat);
@@ -285,7 +291,7 @@ QString SessionStore::lastFolder() const
 
 QStringList SessionStore::recentFolders() const
 {
-    const QSettings settings(workspaceSettingsPath(), QSettings::IniFormat);
+    const QSettings settings(sharedWorkspaceSettingsPath(), QSettings::IniFormat);
     return settings.value(QStringLiteral("recentFolders")).toStringList();
 }
 
@@ -293,9 +299,15 @@ void SessionStore::rememberFolder(const QString &folder) const
 {
     QSettings settings(workspaceSettingsPath(), QSettings::IniFormat);
     settings.setValue(QStringLiteral("lastFolder"), folder);
+    rememberRecentFolder(folder);
+}
+
+void SessionStore::rememberRecentFolder(const QString &folder) const
+{
     if (folder.isEmpty()) {
         return;
     }
+    QSettings settings(sharedWorkspaceSettingsPath(), QSettings::IniFormat);
     // Keep the chosen spelling for display and project identity, while treating
     // an alias of the same directory as the same entry in the menu.
     const auto identity = [](const QString &path) {
@@ -312,13 +324,13 @@ void SessionStore::rememberFolder(const QString &folder) const
 
 bool SessionStore::restoresLastFolder() const
 {
-    const QSettings settings(workspaceSettingsPath(), QSettings::IniFormat);
+    const QSettings settings(sharedWorkspaceSettingsPath(), QSettings::IniFormat);
     return settings.value(QStringLiteral("restoreLastFolder"), true).toBool();
 }
 
 void SessionStore::setRestoresLastFolder(bool enabled) const
 {
-    QSettings settings(workspaceSettingsPath(), QSettings::IniFormat);
+    QSettings settings(sharedWorkspaceSettingsPath(), QSettings::IniFormat);
     settings.setValue(QStringLiteral("restoreLastFolder"), enabled);
 }
 

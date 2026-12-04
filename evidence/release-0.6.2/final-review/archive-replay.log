@@ -1,0 +1,10 @@
+2026-12-04T09:05:39+08:00
+Retry installer --extract with a fresh destination; the first target existed.
+
+Payload appimage/squashfs-root
+9c8d8df8e55e5af0812698c6f28b4b59ad403faa379416b754ec04cfd6b974fc  /home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/release-0.6.2-review.mW5L76/appimage/squashfs-root/bin/vd-app
+3121abd8b85205c7b422f2390a079178b26b20a3
+Inventory type=f count=13673
+Inventory type=d count=2380
+Inventory type=l count=207
+Expected tool absent from bin: diff

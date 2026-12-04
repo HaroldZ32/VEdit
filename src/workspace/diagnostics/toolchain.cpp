@@ -174,8 +174,7 @@ QString findSourceCheckoutRoot(const QString &startDir)
     return {};
 }
 
-/// The toolchain artifacts a bare build can produce with one command each:
-/// `bash build/slang/build.sh` and `bash scripts/fetch-verible.sh`.
+/// Toolchain artifacts produced by the checkout's pinned build and fetch scripts.
 QStringList sourceCheckoutToolchainDirs(const QString &applicationDir)
 {
     QStringList dirs;
@@ -183,6 +182,7 @@ QStringList sourceCheckoutToolchainDirs(const QString &applicationDir)
     if (root.isEmpty()) {
         return dirs;
     }
+    dirs.append(root + QStringLiteral("/target/slang-server/out"));
     dirs.append(root + QStringLiteral("/build/slang/out"));
     dirs.append(root + QStringLiteral("/.mpd/recon/verible/bin"));
     const QDir extract(root + QStringLiteral("/target/verible-pin/extract"));

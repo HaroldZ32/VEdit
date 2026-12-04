@@ -1,0 +1,12 @@
++ target/retained-budget-baseline/compact_wire_probe target/retained-budget-baseline/same build/slang/out/slang 68 6000 same-module
+same_module=true wires=false noise_blocks=68 statements_per_block=6000 noise_source_bytes=8571934
+elapsed_ms=9956 slang_peak_rss_kib=2239544 instances=1 signals=3
+rust_process_peak VmHWM:	    3264 kB
+drivers=true {"elapsedMs":9956,"matched":1,"peakRssKb":2239544,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.d","location":{"column":9,"file":"target/retained-budget-baseline/same/design.sv","line":2},"path":"top.signal","to":"top.signal"}],"location":{"column":7,"file":"target/retained-budget-baseline/same/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}
+drivers=false {"elapsedMs":9956,"matched":1,"peakRssKb":2239544,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.signal","location":{"column":13,"file":"target/retained-budget-baseline/same/design.sv","line":3},"path":"top.signal","to":"top.q"}],"location":{"column":7,"file":"target/retained-budget-baseline/same/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}
++ target/retained-budget-baseline/compact_wire_probe target/retained-budget-baseline/quadrupled build/slang/out/slang 136 6000 same-module
+same_module=true wires=false noise_blocks=136 statements_per_block=6000 noise_source_bytes=17143914
+elapsed_ms=19802 slang_peak_rss_kib=3789648 instances=1 signals=3
+rust_process_peak VmHWM:	    3100 kB
+drivers=true {"elapsedMs":19802,"matched":1,"peakRssKb":3789648,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.d","location":{"column":9,"file":"target/retained-budget-baseline/quadrupled/design.sv","line":2},"path":"top.signal","to":"top.signal"}],"location":{"column":7,"file":"target/retained-budget-baseline/quadrupled/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}
+drivers=false {"elapsedMs":19802,"matched":1,"peakRssKb":3789648,"roots":[{"children":[{"children":[],"cycle":false,"detail":"assign","from":"top.signal","location":{"column":13,"file":"target/retained-budget-baseline/quadrupled/design.sv","line":3},"path":"top.signal","to":"top.q"}],"location":{"column":7,"file":"target/retained-budget-baseline/quadrupled/design.sv","line":1},"path":"top.signal"}],"truncated":false,"warning":null}

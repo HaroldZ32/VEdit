@@ -1,0 +1,12 @@
+wire_declarations=250000
+$ /usr/bin/time build/slang/out/slang --ast-json target/trace-review-fixtures/same-module-wires/ast.json --ast-json-source-info --Mall target/trace-review-fixtures/same-module-wires/deps.txt target/trace-review-fixtures/same-module-wires/design.sv
+Top level design units:
+    top
+
+
+Build succeeded: 0 errors, 0 warnings
+slang_elapsed_seconds=1.14 peak_rss_kib=618240
+ast_bytes=126284892
+052bc86d578084745418cbb111a240f5eb44abaac5dbc795ae8c3439d99d0320  target/trace-review-fixtures/same-module-wires/design.sv
+a8c34e2aa32cf742eb127a98e5860a6063b6f0d92f8e2460674b26c76659791d  target/trace-review-fixtures/same-module-wires/noise.svh
+2bd824b8fab1c3ebc159191ce9f58bbaadd30a5ddbea38fa8a4fcfc4b94d1aea  target/trace-review-fixtures/same-module-wires/sources.f

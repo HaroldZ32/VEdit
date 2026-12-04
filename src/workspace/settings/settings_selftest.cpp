@@ -33,6 +33,7 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QEvent>
 #include <QEventLoop>
 #include <QHash>
 #include <QHostAddress>
@@ -50,6 +51,7 @@
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -69,6 +71,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <thread>
 
 #if defined(Q_OS_UNIX)
@@ -452,6 +455,125 @@ void checkNonBlocking()
     check("settings.nonblocking.flush", client.flush());
     check("settings.nonblocking.result", delivered && entries == kEntries,
           QStringLiteral("entries=%1 delivered=%2").arg(entries).arg(delivered ? 1 : 0));
+}
+
+void checkOrderedSettingsRequests(const QString &directory)
+{
+    const QString path = directory + QStringLiteral("/ordered-settings.toml");
+    const QString key = QStringLiteral("format.column_limit");
+    QStringList completed;
+    SettingsClient reader(path);
+    const auto recordRead = [&](vedit::workspace::settings::Snapshot snapshot) {
+        completed.append(snapshot.ok()
+                             ? SettingsClient::valueOf(snapshot.entries, key)
+                             : snapshot.error);
+    };
+    const auto first = QVector<vedit::workspace::settings::Entry>{{key, QStringLiteral("100")}};
+    const auto second = QVector<vedit::workspace::settings::Entry>{{key, QStringLiteral("120")}};
+    {
+        SettingsClient writer(path);
+        writer.save(first, [&](bool ok, const QString &error) {
+            completed.append(ok ? QStringLiteral("first") : error);
+        });
+        writer.load(recordRead);
+        writer.save(second, [&](bool ok, const QString &error) {
+            completed.append(ok ? QStringLiteral("second") : error);
+        });
+        writer.load(recordRead);
+        check("settings.ordered.flush", writer.flush());
+        check("settings.ordered.callbacks-and-snapshots",
+              completed == QStringList{QStringLiteral("first"), QStringLiteral("100"),
+                                       QStringLiteral("second"), QStringLiteral("120")},
+              completed.join(QStringLiteral(" | ")));
+        writer.save(first, {});
+        writer.save(second, {});
+    }
+    completed.clear();
+    reader.load(recordRead);
+    check("settings.ordered.reopen-after-writer-destroyed", reader.flush()
+              && completed == QStringList{QStringLiteral("120")},
+          completed.join(QStringLiteral(" | ")));
+}
+
+void checkSettingsFlushLifetime(const QString &directory)
+{
+    const QString path = directory + QStringLiteral("/flush-lifetime.toml");
+    SettingsClient reader(path);
+    check("settings.flush.idle", reader.flush(0));
+
+    class IgnoreTimerEvents final : public QObject {
+        bool eventFilter(QObject *, QEvent *event) override
+        {
+            return event->type() == QEvent::Timer;
+        }
+    } ignoreTimers;
+    reader.load({});
+    qApp->installEventFilter(&ignoreTimers);
+    const bool timedOut = !reader.flush(0) && reader.busy();
+    qApp->removeEventFilter(&ignoreTimers);
+    check("settings.flush.timeout-leaves-job-pending", timedOut);
+    check("settings.flush.drains-after-timeout", reader.flush());
+
+    auto owner = std::make_unique<QWidget>();
+    auto *client = new SettingsClient(path, owner.get());
+    const QPointer<SettingsClient> alive(client);
+    bool firstCompleted = false;
+    bool queuedCompleted = false;
+    client->load([&](vedit::workspace::settings::Snapshot snapshot) {
+        firstCompleted = snapshot.ok();
+        owner.reset();
+    });
+    client->load([&](vedit::workspace::settings::Snapshot) { queuedCompleted = true; });
+    const bool flushed = client->flush();
+    check("settings.flush.destroyed-in-callback", !flushed && firstCompleted && !alive);
+    reader.load({});
+    check("settings.flush.no-callback-after-destruction", reader.flush() && !queuedCompleted);
+
+    QObject dispatch;
+    owner = std::make_unique<QWidget>();
+    client = new SettingsClient(path, owner.get());
+    const QPointer<SettingsClient> idleClient(client);
+    QMetaObject::invokeMethod(&dispatch, [&owner]() { owner.reset(); }, Qt::QueuedConnection);
+    const bool idleFlushed = client->flush(0);
+    check("settings.flush.destroyed-in-final-pump", !idleFlushed && !idleClient);
+}
+
+void checkPreferencesFlushLifetime(const QString &directory)
+{
+    const QString path = directory + QStringLiteral("/preferences-flush-lifetime.toml");
+    for (const bool accept : {false, true}) {
+        auto dialog = std::make_unique<SettingsDialog>(nullptr, nullptr, path);
+        auto *panel = dialog->panel();
+        auto *settings = panel->findChild<SettingsClient *>();
+        auto *size = panel->findChild<QSpinBox *>(QStringLiteral("settings-code-font-size"));
+        if (settings == nullptr || size == nullptr || !panel->flush()) {
+            check("settings.flush.preferences-ready", false);
+            return;
+        }
+        size->setValue(size->value() + 1);
+        settings->load([&dialog](vedit::workspace::settings::Snapshot) { dialog.reset(); });
+        if (accept) {
+            dialog->accept();
+        } else {
+            dialog->applyPending();
+        }
+        check(accept ? "settings.flush.preferences-ok-owner-closed"
+                     : "settings.flush.preferences-apply-owner-closed", !dialog);
+    }
+
+    auto dialog = std::make_unique<SettingsDialog>(nullptr, nullptr, path);
+    auto *panel = dialog->panel();
+    QObject dispatch;
+    QMetaObject::invokeMethod(&dispatch, [&dialog]() { dialog.reset(); }, Qt::QueuedConnection);
+    QString error;
+    const bool stored = panel->storeLanguage(QStringLiteral("en"), &error);
+    check("settings.flush.language-owner-closed", !stored && !dialog);
+
+    dialog = std::make_unique<SettingsDialog>(nullptr, nullptr, path);
+    auto *environment = dialog->environmentPage();
+    QMetaObject::invokeMethod(&dispatch, [&dialog]() { dialog.reset(); }, Qt::QueuedConnection);
+    const bool environmentFlushed = environment->flush(0);
+    check("settings.flush.environment-owner-closed", !environmentFlushed && !dialog);
 }
 
 // --- item 10.2: the three Preferences pages --------------------------------
@@ -1906,14 +2028,33 @@ void checkFormatPage(const QString &directory)
               && actual.contains(QStringLiteral("--port_declarations_indentation=indent")));
 
     // --- acceptance ①: round trip and idempotent writes --------------------
+    const QString beforeFlush = readText(settingsPath);
     check("settings.a4.format.flush", panel->flush());
+    const QString afterFlush = readText(settingsPath);
     Harness restarted;
     check("settings.a4.format.restart-load",
           buildHarness(&restarted, settingsPath, shortcutPath + QStringLiteral(".restart")));
-    check("settings.a4.format.restart-values", restarted.panel->formatValues() == chosen);
-    check("settings.a4.format.restart-argv",
-          a4::formatArguments(restarted.panel->formatValues()) == expected);
+    const auto restartedValues = restarted.panel->formatValues();
+    const auto restartedArguments = a4::formatArguments(restartedValues);
     const QString first = readText(settingsPath);
+    if (restartedValues != chosen) {
+        const auto describe = [](const QString &contents) {
+            return contents.split(QLatin1Char('\n')).filter(QStringLiteral("\"format."))
+                .join(QStringLiteral(" | "));
+        };
+        std::printf("FORMAT-RESTART before-flush=[%s]\n", qPrintable(describe(beforeFlush)));
+        std::printf("FORMAT-RESTART after-flush=[%s]\n", qPrintable(describe(afterFlush)));
+        std::printf("FORMAT-RESTART after-reopen=[%s]\n", qPrintable(describe(first)));
+    }
+    check("settings.a4.format.stored-snapshot",
+          afterFlush.count(QStringLiteral("\"format.")) == static_cast<qsizetype>(chosen.size())
+              && afterFlush == first,
+          QStringLiteral("format keys after flush=%1; after reopen=%2")
+              .arg(afterFlush.count(QStringLiteral("\"format.")))
+              .arg(first.count(QStringLiteral("\"format."))));
+    check("settings.a4.format.restart-values", restartedValues == chosen);
+    check("settings.a4.format.restart-argv", restartedArguments == expected,
+          restartedArguments.join(QLatin1Char(' ')));
     check("settings.a4.format.single-key",
           first.count(QStringLiteral("\"format.column_limit\"")) == 1
               && first.count(QStringLiteral("\"format.named_port_alignment\"")) == 1);
@@ -3963,6 +4104,9 @@ int main(int argc, char **argv)
     checkPanelAndPersistence(temp.path() + QStringLiteral("/settings.toml"),
                              temp.path() + QStringLiteral("/shortcuts.json"));
     checkNonBlocking();
+    checkOrderedSettingsRequests(temp.path());
+    checkSettingsFlushLifetime(temp.path());
+    checkPreferencesFlushLifetime(temp.path());
     checkPages(temp.path());
     checkFimStoreOwnership(temp.path());
     checkFimDetectPromotion(temp.path());

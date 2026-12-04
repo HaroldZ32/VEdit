@@ -251,15 +251,16 @@ GPL/BSD、`vhdl.xml` = MIT——见下条），不能沿用本节结论。
 | 分发形态 | 静态编入 `libvedit_syntax_grammars`（`verilog/src/parser.c`）；无运行期下载 / `.so` 加载 / 动态链接；`-DVEDIT_GRAMMAR_*` 可整体关闭 |
 | MIT 义务 | 保留版权行 + 许可全文 + 锁定 commit（已满足）；上游无 NOTICE 段落需转发 |
 
-### 9.3 随包外部工具链：Verible（Apache-2.0）与 slang（MIT）
+### 9.3 随包外部工具链：Verible、slang 与 slang-server
 
-CentOS 7 的软件仓库里没有这两个工具，所以交付物**随包分发**它们（由
+交付物随包分发下表中的 HDL 工具（由
 `packaging/runtime/assemble-appdir.sh` 安装并逐字节校验）：
 
 | 组件 | 版本 / 身份 | 许可 | 随包路径（AppDir） | 许可全文 |
 |---|---|---|---|---|
 | **Verible**（`verible-verilog-ls`、`-lint`、`-format`） | `v0.0-4298-g085eef05`，三个二进制的 sha256 由 `scripts/versions.env` 的 `VERIBLE_{LS,LINT,FORMAT}_SHA256` 钉死 | **Apache-2.0** | `bin/verible-verilog-ls`、`bin/verible-verilog-lint`、`bin/verible-verilog-format` | `usr/share/doc/vedit/licenses/Apache-2.0.txt` |
 | **slang**（深度 lint） | 12.1，sha256 由 `SLANG_BIN_SHA256` 钉死（本仓库从源码构建） | **MIT** | `bin/slang` | `usr/share/doc/vedit/licenses/slang-LICENSE.txt` |
+| **slang-server**（语言服务器） | 0.3.1，提交 `2ad996ffb7388e4f231736609e9d91f87d9efedb`，带 VEdit 实时诊断补丁 | **MIT**，依赖许可见随包文件 | 启动器 `bin/slang-server`，程序 `usr/lib/lsp/slang-server` | `usr/share/doc/vedit/licenses/slang-server-*.txt` |
 
 **显式上游来源（URL）**：
 
@@ -267,9 +268,9 @@ CentOS 7 的软件仓库里没有这两个工具，所以交付物**随包分发
 |---|---|---|
 | **Verible** | `https://github.com/chipsalliance/verible` | release `v0.0-4298-g085eef05`；下载 URL 与 sha256 钉在 `scripts/versions.env` 的 `VERIBLE_URL`、`VERIBLE_TARBALL_SHA256`、`VERIBLE_{LS,LINT,FORMAT}_SHA256` |
 | **slang** | `https://github.com/MikePopoloski/slang` | 本仓库从该上游源码构建（`build/slang/build.sh`，源码身份见 `build/slang/evidence/03-source.txt` 的 `repository=` 行与 commit），产物 sha256 由 `scripts/versions.env:SLANG_BIN_SHA256` 钉死 |
+| **slang-server** | `https://github.com/hudson-trading/slang-server` | [`build/slang-server/sources.lock`](build/slang-server/sources.lock) 固定源码与依赖的提交和 SHA-256。构建补丁见 `build/slang-server/patches/` |
 
-- **sha256 校验**：安装器逐个比对 pin，任何不一致立即失败；实际安装身份写入
-  `usr/share/vedit/toolchain.txt`，并进入 `runtime-manifest.txt`。
+- **sha256 校验**：安装器检查各工具的固定哈希或构建清单。Verible 和 slang 的安装记录在 `usr/share/vedit/toolchain.txt`。slang-server 的构建指纹、程序 SHA-256 和运行库记录在 `usr/share/vedit/slang-server-toolchain.txt`。
 - **发现顺序**：产品内固定为 **bundled > local checkout > PATH > env**（四级：AppDir 内 `bin/`
   随包副本 > 源码树里由 `scripts/fetch-verible.sh` / `build/slang/build.sh` 产出的本地 artifact >
   `PATH` > `VEDIT_VERIBLE_LS(_DIR)` / `VEDIT_SLANG(_DIR)` 环境变量）；选中的来源

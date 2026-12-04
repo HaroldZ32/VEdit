@@ -47,6 +47,8 @@
 #include <QMessageBox>
 #include <QPalette>
 #include <QPointer>
+#include <QProcess>
+#include <QProcessEnvironment>
 #include <QPushButton>
 #include <QScreen>
 #include <QSizePolicy>
@@ -56,6 +58,7 @@
 #include <QStringLiteral>
 #include <QStyle>
 #include <QTimer>
+#include <QUuid>
 #include <QVBoxLayout>
 #include <QVector>
 #include <QWidget>
@@ -99,7 +102,10 @@ ApplicationShell::ApplicationShell(ShellOptions options, QWidget *parent)
         const QString base = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
         options_.stateDir = base.isEmpty() ? QDir::homePath() + QStringLiteral("/.config/vedit") : base;
     }
-    session_ = std::make_unique<SessionStore>(options_.stateDir + QStringLiteral("/session.json"));
+    const QString sessionDir = options_.windowStateDir.isEmpty() ? options_.stateDir
+                                                               : options_.windowStateDir;
+    session_ = std::make_unique<SessionStore>(QDir(sessionDir).filePath(QStringLiteral("session.json")),
+                                              QDir(options_.stateDir).filePath(QStringLiteral("workspace.ini")));
     // V12: every QMenu that is shown (application menu, editor context menu AND
     // the file dialog's own context menu) leaves one line in
     // <stateDir>/ui-menu-diag.log. An application-level filter is required
@@ -477,11 +483,18 @@ QString ApplicationShell::projectRoot() const
     return options_.projectRoot;
 }
 
+QString ApplicationShell::stateDirectory() const
+{
+    return options_.stateDir;
+}
+
+QString ApplicationShell::windowStateDirectory() const
+{
+    return options_.windowStateDir;
+}
+
 void ApplicationShell::setProjectRoot(const QString &root)
 {
-    // FIX 1: the same normalisation the constructor applies, so a root selected
-    // at runtime (File > Open Folder, the file tree, a `.f` import) is the same
-    // stable spelling the display rule compares against.
     const QString normalized = vedit::paths::normalizedRoot(root);
     if (normalized == options_.projectRoot) {
         return;
@@ -570,7 +583,48 @@ void ApplicationShell::openProjectFolder(const QString &directory)
         statusBar()->showMessage(message, 8000);
         return;
     }
-    setProjectRoot(info.absoluteFilePath());
+    launchWindow(vedit::paths::normalizedRoot(info.absoluteFilePath()));
+}
+
+void ApplicationShell::setWindowLauncher(std::function<bool(const QString &, QString *)> launcher)
+{
+    windowLauncher_ = std::move(launcher);
+}
+
+void ApplicationShell::launchWindow(const QString &root)
+{
+    QString error;
+    if (windowLauncher_) {
+        if (windowLauncher_(root, &error)) {
+            session_->rememberRecentFolder(root);
+            return;
+        }
+    } else {
+        const auto launch = i18n::restartCommand(qEnvironmentVariable("APPIMAGE"),
+                                                  QCoreApplication::applicationDirPath(),
+                                                  QCoreApplication::applicationFilePath(), {});
+        QStringList args{QStringLiteral("--new-window"), QStringLiteral("--state-dir"),
+                         QFileInfo(options_.stateDir).absoluteFilePath()};
+        if (!root.isEmpty()) {
+            args.append({QStringLiteral("--project"), root});
+        }
+        auto environment = QProcessEnvironment::systemEnvironment();
+        environment.insert(QStringLiteral("VEDIT_WINDOW_ID"),
+                           QUuid::createUuid().toString(QUuid::WithoutBraces));
+        QProcess process;
+        process.setProgram(launch.program);
+        process.setArguments(args);
+        process.setWorkingDirectory(root.isEmpty() ? QDir::homePath() : root);
+        process.setProcessEnvironment(environment);
+        if (process.startDetached()) {
+            session_->rememberRecentFolder(root);
+            return;
+        }
+        error = process.errorString();
+    }
+    const QString message = tr("Could not open a new window: %1").arg(error);
+    addDiagnostic(message);
+    statusBar()->showMessage(message, 8000);
 }
 
 QString ApplicationShell::dialogDirectory() const
@@ -870,6 +924,8 @@ void ApplicationShell::registerCommands()
     // Layout", which keeps its own command).
     addCommand(QStringLiteral("file.new"), tr("&New"), QStringLiteral("file"),
                QKeySequence(QStringLiteral("Ctrl+N")), 1);
+    addCommand(QStringLiteral("file.new-window"), tr("New Window"), QStringLiteral("file"),
+               QKeySequence(), 2);
     addCommand(QStringLiteral("file.open"), tr("&Open…"), QStringLiteral("file"),
                QKeySequence(QStringLiteral("Ctrl+O")), 5);
     addCommand(QStringLiteral("file.compare"), tr("Compare Files…"), QStringLiteral("file"),
@@ -1017,10 +1073,10 @@ void ApplicationShell::registerCommands()
     });
     commands_->setHandler(QStringLiteral("file.compare"), [this]() { chooseFilesToCompare(*this); });
     commands_->setHandler(QStringLiteral("file.close-folder"), [this]() { setProjectRoot({}); });
+    commands_->setHandler(QStringLiteral("file.new-window"), [this]() { launchWindow({}); });
     commands_->setHandler(QStringLiteral("file.open-folder"), [this]() {
         openProjectFolderDialog();
     });
-    // RM-2: the same reset path, never a second implementation.
     commands_->setHandler(QStringLiteral("file.switch-project"), [this]() {
         openProjectFolderDialog();
     });

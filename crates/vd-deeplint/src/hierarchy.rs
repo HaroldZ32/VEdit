@@ -40,6 +40,9 @@ use serde_json::Value;
 use crate::binary::{
     resolve_binary_for_current_process, sanitize_tool_child_env, BinaryResolution,
 };
+use crate::engine::{
+    push_slang_preprocessor_args, slang_project_uses_single_unit, SLANG_SINGLE_UNIT,
+};
 use crate::process::{
     receive_capped, spawn_reader, spawn_reader_with_limit, terminate, termination_signal,
 };
@@ -257,10 +260,24 @@ fn empty_report(top: Option<String>) -> HierarchyReport {
     }
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum AstCompilationUnits {
+    Project,
+    Independent,
+}
+
 /// Elaborate `files` and return the hierarchy + driver/load report.
 #[must_use]
 pub fn elaborate(files: &[PathBuf], options: &HierarchyOptions) -> HierarchyReport {
-    elaborate_impl(files, options, None, None, None, false)
+    elaborate_impl(
+        files,
+        options,
+        AstCompilationUnits::Project,
+        None,
+        None,
+        None,
+        false,
+    )
 }
 
 /// Elaborate the explicit filelist from its project root for editor navigation.
@@ -275,12 +292,56 @@ pub fn elaborate_navigation(
     let report = elaborate_impl(
         files,
         options,
+        AstCompilationUnits::Independent,
         None,
         Some(cancel),
         Some((root, &mut dependencies)),
         false,
     );
     (report, dependencies)
+}
+
+/// Build the editor's disk-backed trace snapshot using one slang elaboration.
+///
+/// # Errors
+/// Returns a typed compiler, snapshot, cancellation or index failure.
+pub fn elaborate_trace(
+    files: &[PathBuf],
+    options: &HierarchyOptions,
+    root: &Path,
+    cancel: &AtomicBool,
+) -> Result<(TraceIndex, Vec<PathBuf>), LintFailure> {
+    let mut dependencies = Vec::new();
+    let mut index = None;
+    let mut sink = |path: &Path, _: Option<i32>, _: &str, _: &str| {
+        index = Some(navigation::build_trace(path, root, cancel)?);
+        Ok(())
+    };
+    let report = elaborate_impl(
+        files,
+        options,
+        AstCompilationUnits::Independent,
+        Some(&mut sink),
+        Some(cancel),
+        Some((root, &mut dependencies)),
+        false,
+    );
+    if let Some(failure) = report.failure {
+        return Err(failure);
+    }
+    let Some((mut index, instances)) = index else {
+        return Err(LintFailure::InvalidAstJson {
+            message: "the elaboration did not produce a signal trace snapshot".to_owned(),
+        });
+    };
+    let warning = report.warning.or_else(|| {
+        (instances > options.max_instances).then(|| format!(
+            "the design has {instances} instances (limit {}): signal trace indexing may take longer than usual",
+            options.max_instances
+        ))
+    });
+    index.set_run_info(report.elapsed, report.peak_rss_kb, warning);
+    Ok((index, dependencies))
 }
 
 /// Elaborate `files` and let `parse` interpret the raw `--ast-json` document
@@ -298,11 +359,13 @@ pub fn elaborate_navigation(
 pub(crate) fn run_ast_json<T>(
     files: &[PathBuf],
     options: &HierarchyOptions,
+    units: AstCompilationUnits,
     parse: impl FnOnce(&Path, Option<i32>, &str) -> Result<T, LintFailure>,
 ) -> (HierarchyReport, Option<T>) {
     run_ast_json_cancellable(
         files,
         options,
+        units,
         |path, code, stderr, _| parse(path, code, stderr),
         None,
         false,
@@ -319,6 +382,7 @@ pub(crate) fn run_ast_json<T>(
 pub(crate) fn run_ast_json_cancellable<T>(
     files: &[PathBuf],
     options: &HierarchyOptions,
+    units: AstCompilationUnits,
     parse: impl FnOnce(&Path, Option<i32>, &str, &str) -> Result<T, LintFailure>,
     cancel: Option<&AtomicBool>,
     trace_includes: bool,
@@ -347,6 +411,7 @@ pub(crate) fn run_ast_json_cancellable<T>(
         elaborate_impl(
             files,
             options,
+            units,
             Some(&mut sink),
             cancel,
             None,
@@ -363,6 +428,7 @@ type JsonSink<'a> =
 fn elaborate_impl(
     files: &[PathBuf],
     options: &HierarchyOptions,
+    units: AstCompilationUnits,
     mut on_json: JsonSink<'_>,
     cancel: Option<&AtomicBool>,
     navigation: Option<(&Path, &mut Vec<PathBuf>)>,
@@ -404,19 +470,10 @@ fn elaborate_impl(
         argv.push(std::ffi::OsString::from("--Mall"));
         argv.push(dep_path.as_os_str().to_os_string());
     }
-    for directory in &options.include_dirs {
-        let mut value = std::ffi::OsString::from("-I");
-        value.push(directory.as_os_str());
-        argv.push(value);
+    if matches!(units, AstCompilationUnits::Project) && slang_project_uses_single_unit(files) {
+        argv.push(std::ffi::OsString::from(SLANG_SINGLE_UNIT));
     }
-    for define in &options.defines {
-        let define = define.trim();
-        if !define.is_empty() {
-            let mut value = std::ffi::OsString::from("-D");
-            value.push(define);
-            argv.push(value);
-        }
-    }
+    push_slang_preprocessor_args(&mut argv, &options.include_dirs, &options.defines);
     if !options.lib_files.is_empty() {
         argv.push(std::ffi::OsString::from("--allow-lib-module-redef"));
     }
@@ -488,6 +545,21 @@ fn elaborate_impl(
             report.failure = Some(failure);
             report.elapsed = started.elapsed();
             return report;
+        }
+        if let (Some((_, dependencies)), Some(trace_started), Some(cancel)) =
+            (navigation, trace_started, cancel)
+        {
+            match navigation::read_dependencies(&dep_path, &root, trace_started, cancel) {
+                Ok(paths) => *dependencies = paths,
+                Err(failure) => report.failure = Some(failure),
+            }
+            if files.len() > options.max_files {
+                report.warning = Some(format!(
+                    "the project has {} files (limit {}): elaboration may take longer than usual",
+                    files.len(),
+                    options.max_files
+                ));
+            }
         }
         report.elapsed = started.elapsed();
         return report;
@@ -1273,27 +1345,25 @@ fn walk_instance<'a>(
     let mut local = Vec::new();
     let mut names = HashSet::new();
     for member in &members {
-        let kind = member.get("kind").and_then(Value::as_str).unwrap_or("");
-        if !matches!(kind, "Net" | "Variable" | "Port") {
-            continue;
-        }
-        let Some(name) = member.get("name").and_then(Value::as_str) else {
+        let Some(symbol) = navigation::signal_declaration(member, navigation) else {
             continue;
         };
-        if name.is_empty() || !names.insert(name) {
+        let name = symbol.name;
+        if !names.insert(name) {
             continue;
         }
-        let declaration = symbol_position(member);
         if let Some(budget) = navigation {
-            let file_len = declaration
-                .as_ref()
-                .map_or(0, |site| site.0.as_os_str().len());
+            let file_len = symbol
+                .position
+                .map_or(0, |(file, _, _)| file.as_os_str().len());
             budget.charge(384 + 3 * (path.len() + name.len() + file_len))?;
         }
         local.push(SignalInfo {
             path: format!("{path}.{name}"),
-            kind: kind.to_string(),
-            declaration,
+            kind: symbol.kind.to_string(),
+            declaration: symbol
+                .position
+                .map(|(file, line, column)| (file.to_path_buf(), line, column)),
             drivers: Vec::new(),
             loads: Vec::new(),
             chain: Vec::new(),
@@ -1573,16 +1643,38 @@ mod tests {
         let cancel = AtomicBool::new(false);
         let projected = navigation::read_ast(&path, &root, &cancel)
             .map_err(|failure| anyhow::anyhow!(failure.user_message()))?;
-        let mut complete: Value = serde_json::from_reader(std::fs::File::open(path)?)?;
+        let mut complete: Value = serde_json::from_reader(std::fs::File::open(&path)?)?;
         crate::tool_paths::absolutize_ast(&mut complete, &root);
-        let budget = navigation::GraphBudget::new(&cancel);
-        let streamed = build_design(&projected, Some(&budget))
+        let streamed = projected
+            .build(&cancel)
             .map_err(|failure| anyhow::anyhow!(failure.user_message()))?;
         let budget = navigation::GraphBudget::new(&cancel);
         let whole = build_design(&complete, Some(&budget))
             .map_err(|failure| anyhow::anyhow!(failure.user_message()))?;
         assert_eq!(streamed.instances, whole.instances);
         assert_eq!(streamed.signals, whole.signals);
+
+        let (external, count) = navigation::build_trace(&path, &root, &cancel)
+            .map_err(|failure| anyhow::anyhow!(failure.user_message()))?;
+        assert_eq!(count, whole.instances.len());
+        let positions = whole
+            .signals
+            .iter()
+            .flat_map(|net| net.declaration.iter().chain(&net.occurrences))
+            .collect::<HashSet<_>>();
+        let mut report = empty_report(None);
+        report.signals.clone_from(&whole.signals);
+        let reference = TraceIndex::from_report(report);
+        let mut columns = crate::tool_paths::Columns::new();
+        for (file, line, byte) in positions {
+            let column = columns.char_column(file, *line, *byte);
+            for driver in [false, true] {
+                let want = reference.query(file, *line, column, driver, false);
+                let got = external.query(file, *line, column, driver, false);
+                assert_eq!(got["roots"], want["roots"], "{file:?}:{line}:{column}");
+                assert_eq!(got["matched"], want["matched"], "{file:?}:{line}:{column}");
+            }
+        }
         Ok(())
     }
 
@@ -1596,9 +1688,17 @@ mod tests {
             navigation::read_ast(artifact.path(), root, &cancel),
             Err(LintFailure::InvalidAstJson { .. })
         ));
+        assert!(matches!(
+            navigation::build_trace(artifact.path(), root, &cancel),
+            Err(LintFailure::InvalidAstJson { .. })
+        ));
         cancel.store(true, Ordering::Relaxed);
         assert!(matches!(
             navigation::read_ast(artifact.path(), root, &cancel),
+            Err(LintFailure::Cancelled)
+        ));
+        assert!(matches!(
+            navigation::build_trace(artifact.path(), root, &cancel),
             Err(LintFailure::Cancelled)
         ));
         Ok(())

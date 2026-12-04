@@ -78,6 +78,7 @@
 #include <QStatusBar>
 #include <QStringList>
 #include <QTemporaryDir>
+#include <QUuid>
 #include <QTextStream>
 #include <QThread>
 #include <QTimer>
@@ -1489,40 +1490,65 @@ int runSelfCheck()
         check("root.switch-idempotent", broadcast.size() == 1,
               QStringLiteral("events=%1").arg(broadcast.size()));
 
-        // 3) File > Open Folder is the user entry point and goes through the SAME
-        //    path. Only the modal dialog is replaced by the probe seam.
         QAction *openFolder = rootShell->commands()->action(QStringLiteral("file.open-folder"));
-        check("root.open-folder-command", openFolder != nullptr);
-        bool openFolderInFileMenu = false;
-        for (QAction *topLevel : rootShell->menuBar()->actions()) {
-            QMenu *menu = topLevel != nullptr ? topLevel->menu() : nullptr;
-            if (menu != nullptr && menu->actions().contains(openFolder)) {
-                openFolderInFileMenu = true;
-            }
+        QAction *switchProject = rootShell->commands()->action(QStringLiteral("file.switch-project"));
+        QAction *newWindow = rootShell->commands()->action(QStringLiteral("file.new-window"));
+        QMenu *fileMenu = rootShell->menuBar()->findChild<QMenu *>(QStringLiteral("menu-file"));
+        check("window.file-menu", fileMenu != nullptr && openFolder != nullptr && switchProject != nullptr
+              && newWindow != nullptr && fileMenu->actions().contains(openFolder)
+              && fileMenu->actions().contains(switchProject) && fileMenu->actions().contains(newWindow));
+        QStringList launches;
+        rootShell->setWindowLauncher([&launches](const QString &directory, QString *) {
+            launches.append(directory);
+            return true;
+        });
+        auto *dirtyText = displayPane != nullptr
+            ? qobject_cast<QPlainTextEdit *>(displayPane->editorWidget()) : nullptr;
+        if (dirtyText != nullptr) {
+            dirtyText->insertPlainText(QStringLiteral("unsaved-marker"));
         }
-        check("root.open-folder-menu", openFolderInFileMenu);
+        const int originalTabs = displayPane != nullptr ? displayPane->tabCount() : 0;
         rootShell->setOpenFolderDialogProvider([projectA]() { return projectA; });
-        if (openFolder != nullptr) {
+        if (openFolder != nullptr && switchProject != nullptr && newWindow != nullptr) {
+            openFolder->trigger();
+            switchProject->trigger();
+            newWindow->trigger();
+            rootShell->setOpenFolderDialogProvider([]() { return QString(); });
+            openFolder->trigger();
+            rootShell->setOpenFolderDialogProvider([outsideRoot]() { return outsideRoot; });
             openFolder->trigger();
         }
         pump();
-        check("root.open-folder-switches", rootShell->projectRoot() == projectA,
-              rootShell->projectRoot());
-        check("root.open-folder-broadcast",
-              broadcast.size() == 2 && broadcast.last() == projectA,
-              QStringLiteral("events=%1").arg(broadcast.size()));
-        // A cancelled dialog changes nothing at all (no write, no broadcast).
-        rootShell->setOpenFolderDialogProvider([]() { return QString(); });
-        if (openFolder != nullptr) {
-            openFolder->trigger();
-        }
-        pump();
-        check("root.open-folder-cancel",
-              rootShell->projectRoot() == projectA && broadcast.size() == 2,
-              QStringLiteral("events=%1").arg(broadcast.size()));
+        check("window.launches-folder-switch-and-blank", launches == QStringList{projectA, projectA, QString()},
+              launches.join(QLatin1Char(',')));
+        check("window.source-keeps-root-and-dirty-tabs", rootShell->projectRoot() == projectB
+              && broadcast == QStringList{projectB} && displayPane != nullptr
+              && displayPane->tabCount() == originalTabs && displayPane->editorWidget() == dirtyText
+              && dirtyText != nullptr && dirtyText->toPlainText().contains(QStringLiteral("unsaved-marker"))
+              && displayPane->isActiveTabModified());
 
-        // 4) The switched root is what the next session archive persists, so the
-        //    next ordinary start comes back to it.
+        ShellOptions secondaryOptions = rootOptions;
+        secondaryOptions.windowStateDir = rootStateDir + QStringLiteral("/windows/independent");
+        secondaryOptions.projectRoot.clear();
+        ApplicationShell secondary(secondaryOptions);
+        secondary.startSession();
+        check("window.blank-session", secondary.projectRoot().isEmpty()
+              && secondary.editorArea()->paneCount() == 1
+              && secondary.editorArea()->activePane()->openFilePaths().isEmpty());
+        const QString sharedCommand = QStringLiteral("file.open");
+        const QKeySequence newerShortcut(QStringLiteral("Ctrl+Alt+Y"));
+        rootShell->shortcutStore()->setShortcut(sharedCommand, newerShortcut);
+        check("window.shared-shortcut-save", rootShell->commands()->saveShortcuts(nullptr));
+        const QString otherCommand = QStringLiteral("file.save");
+        const QKeySequence secondaryShortcut(QStringLiteral("Ctrl+Alt+U"));
+        secondary.shortcutStore()->setShortcut(otherCommand, secondaryShortcut);
+        check("window.secondary-close", secondary.close());
+        vedit::app::JsonShortcutStore shortcutMirror(rootStateDir + QStringLiteral("/shortcuts.json"));
+        shortcutMirror.load(nullptr);
+        check("window.stale-close-merges-shortcuts", shortcutMirror.shortcut(sharedCommand, {}) == newerShortcut
+              && shortcutMirror.shortcut(otherCommand, {}) == secondaryShortcut);
+
+        // The original shell still owns the ordinary startup archive.
         QString rootSaveError;
         check("root.switch.persisted", rootShell->saveSession(&rootSaveError), rootSaveError);
         QFile rootArchiveFile(rootStateDir + QStringLiteral("/session.json"));
@@ -1531,7 +1557,7 @@ int runSelfCheck()
             rootArchiveJson = QJsonDocument::fromJson(rootArchiveFile.readAll()).object();
         }
         check("root.switch.persisted-value",
-              rootArchiveJson.value(QStringLiteral("project")).toString() == projectA);
+              rootArchiveJson.value(QStringLiteral("project")).toString() == projectB);
     }
 
     std::printf("APP-SHELL-SELFTEST ok=%d checks=%d failures=%d state=%s\n",
@@ -2084,7 +2110,7 @@ int main(int argc, char **argv)
     // only in themed_icons.cpp. The dark/light switch itself is ThemeManager::applyUiTheme.
     QApplication::setWindowIcon(vedit::app::themed_icons::appIcon(false));
     QCoreApplication::setApplicationName(QStringLiteral("vedit-app"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("0.6.1"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("0.6.2"));
     QCoreApplication::setOrganizationName(QStringLiteral("VEdit"));
 
     QCommandLineParser parser;
@@ -2128,6 +2154,8 @@ int main(int argc, char **argv)
                       QStringLiteral("present|absent")});
     parser.addOption({QStringLiteral("no-session-restore"),
                       QCoreApplication::translate("VEdit", "Ignore an existing session file at startup.")});
+    parser.addOption({QStringLiteral("new-window"),
+                      QStringLiteral("Open an independent window with a separate session.")});
     parser.addOption({QStringLiteral("hold"), QCoreApplication::translate("VEdit", "Keep the window for this many ms."),
                       QStringLiteral("ms"), QStringLiteral("0")});
     // T117: proves the crash reporter works on the SHIPPED binary (the ctest
@@ -2253,6 +2281,17 @@ int main(int argc, char **argv)
     options.openStartupFiles = !requestedFiles.isEmpty();
     options.themeName = parser.value(QStringLiteral("theme"));
     options.restoreSession = !parser.isSet(QStringLiteral("no-session-restore"));
+    if (parser.isSet(QStringLiteral("new-window"))) {
+        QUuid windowId = QUuid::fromString(qEnvironmentVariable("VEDIT_WINDOW_ID"));
+        if (windowId.isNull()) {
+            windowId = QUuid::createUuid();
+        }
+        const QString id = windowId.toString(QUuid::WithoutBraces);
+        // The language restart inherits this id, while each File-menu launch sets a fresh id.
+        qputenv("VEDIT_WINDOW_ID", id.toUtf8());
+        const QDir config = QFileInfo(vedit::app::i18n::settingsFilePath(options.stateDir)).absoluteDir();
+        options.windowStateDir = config.filePath(QStringLiteral("windows/") + id);
+    }
 
     if (parser.isSet(QStringLiteral("selfcheck"))) {
         return runSelfCheck();

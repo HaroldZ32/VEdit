@@ -1891,6 +1891,38 @@ int main(int argc, char **argv)
                   .arg(truncated).arg(activeSession.size()).arg(starts).arg(backend->startCount));
     }
 
+    {
+        const QString parent = QStringLiteral("/proj/parent.sv");
+        const QString child = QStringLiteral("/proj/child.sv");
+        const QStringList scope{parent, child};
+        const QString parentText = QStringLiteral("module parent; child u(); endmodule\n");
+        const QString childText = QStringLiteral("module child; endmodule\n");
+        auto lsp = std::make_unique<FakeLsp>();
+        auto *backend = lsp.get();
+        backend->activeKind = LspBackendKind::Slang;
+        DiagnosticsController controller(std::move(lsp), std::make_unique<FakeSlang>());
+        controller.setConfiguration(QStringLiteral("/payload/slang-server"), QStringLiteral("/proj"));
+        controller.setRealtimeSessionFiles(scope);
+        controller.setRealtimeProjectIndex(scope);
+        controller.analyzeFile(parent, parentText, false);
+        controller.analyzeFile(child, childText, false);
+        check("scope.slang-clean-focus-reuses-session", backend->startCount == 1);
+
+        controller.analyzeFile(child, QStringLiteral("module other; endmodule\n"), true);
+        for (int i = 0; i < 8; ++i) {
+            controller.refresh();
+        }
+        check("scope.slang-dirty-overlay-was-applied",
+              backend->changedFile == child && backend->changedText.contains(QStringLiteral("other"))
+                  && backend->startCount == 1);
+        controller.analyzeFile(parent, parentText, false);
+        check("scope.slang-dirty-focus-change-restarts-with-same-inputs",
+              backend->startCount == 2 && backend->startedFiles.contains(child)
+                  && backend->startedFiles.contains(parent));
+        controller.analyzeFile(child, childText, false);
+        check("scope.slang-clean-focus-resumes-reuse", backend->startCount == 2);
+    }
+
     // ---- G1-a/G1-c (batch-20261120): the COMPILE set is `{active}` alone ----
     // The predicate above is only half the fix; this drives the controller and
     // reads the exact list the language server is started over

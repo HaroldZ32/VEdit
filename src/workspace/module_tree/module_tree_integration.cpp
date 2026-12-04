@@ -160,12 +160,13 @@ bool projectHasFilelist(const QString &projectRoot,
 class ModuleTreeHolder final : public QObject {
     Q_OBJECT
 public:
-    ModuleTreeHolder(vedit::app::ApplicationShell *shell, QString stateDirectory,
+    ModuleTreeHolder(vedit::app::ApplicationShell *shell, const QString &settingsDirectory,
                      QString projectRoot)
         : QObject(shell)
         , shell_(shell)
         , projectRoot_(std::move(projectRoot))
-        , stateDirectory_(std::move(stateDirectory))
+        , stateDirectory_(shell->windowStateDirectory().isEmpty() ? settingsDirectory
+                                                                 : shell->windowStateDirectory())
         , client_(new module_tree::CatalogClient(this))
     {
         // Probe surface: the root this holder catalogues and the project-model
@@ -173,7 +174,7 @@ public:
         // linking this lane's internal class.
         setObjectName(QStringLiteral("module-tree-holder"));
         setProperty("projectRoot", projectRoot_);
-        client_->setStateDirectory(stateDirectory_);
+        client_->setStateDirectory(stateDirectory_, settingsDirectory);
         client_->setOnReady([this](const module_tree::ModuleCatalog &catalog) {
             catalog_ = catalog;
             catalogSourceCutoffMs_ = catalogRunStartedMs_;
@@ -988,7 +989,9 @@ void installModuleTree(vedit::app::ApplicationShell &shell, const IntegrationOpt
     if (holder == nullptr) {
         // The shell already resolved the persisted session root before the lanes
         // install, so an ordinary start catalogues the restored project.
-        holder = new ModuleTreeHolder(&shell, options.stateDir, shell.projectRoot());
+        const QString settingsDirectory = options.stateDir.isEmpty() ? shell.stateDirectory()
+                                                                     : options.stateDir;
+        holder = new ModuleTreeHolder(&shell, settingsDirectory, shell.projectRoot());
         // The file-set polling root follows a runtime switch.
         QObject::connect(&shell, &vedit::app::ApplicationShell::projectRootChanged, &shell,
                          [holder](const QString &root) { holder->setProjectRoot(root); });

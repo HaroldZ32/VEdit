@@ -57,7 +57,7 @@ VEdit 是面向 Verilog / SystemVerilog 的桌面编辑器。可以直接打开�
 ### 1.4 常用操作从哪里开始
 
 - 打开文件：`File → Open…`（`Ctrl+O`），或在 `Files` 树里双击。
-- 用 `File → Open Folder…` 打开工程，用 `File → Recent Folders` 回到最近打开过的文件夹。
+- 在新窗口打开工程：`File → Open Folder…`，或用 `File → Recent Folders` 重开最近使用的文件夹。
 - 找东西：`Ctrl+F` 当前文件查找；`Ctrl+Alt+S` 打开 `Search` 面板搜整个工程。
 - 用 `View → Outline`（`Ctrl+Alt+O`）看当前文件的实时诊断，用 `Project → Lint Project` 手动检查整个工程。
 - 改设置：`Edit → Preferences…`（`Ctrl+,`）。
@@ -77,14 +77,14 @@ VEdit 是面向 Verilog / SystemVerilog 的桌面编辑器。可以直接打开�
 
 ### 2.2 打开工程与切换工程
 
-- `File → Open Folder…`：选一个目录作为工程打开。
-- `File → Switch Project…` 可切换到另一个文件夹，`File → Recent Folders` 可重开最近使用的文件夹。
+- `File → Open Folder…`、`File → Switch Project…` 和 `Files` 面板的打开按钮会在新窗口中打开所选文件夹。各窗口共享 `File → Recent Folders` 列表，从列表选择目录也会在新窗口中打开。
+- `File → New Window` 打开一个没有工程和文件的窗口。
 - 启动时可直接传入目录，或用 `--project <目录>` 指定工程根。只传文件路径时，VEdit 以独立文件模式打开；同时指定文件夹和文件时，文件夹决定工程根。
-- `File → Close Folder` 退出当前工程。切换或关闭文件夹都会保留已打开的标签页及未保存内容。
+- `File → Close Folder` 退出当前窗口的工程，保留已打开的标签页和未保存内容。
 
-文件树和工程搜索以所选文件夹为根。每个文件夹分别记忆已导入的 filelist、包含目录、宏、工程变量和顶层模块。第一次只打开文件夹时可以浏览和编辑文件。需要 HDL 模块目录时导入 filelist，需要全工程检查时手动运行 `Project → Lint Project`。
+原窗口保留其工程、标签页和未保存的修改。文件树和工程搜索以各窗口选定的文件夹为根。每个文件夹分别记忆已导入的 filelist、包含目录、宏、工程变量和顶层模块。第一次只打开文件夹时可以浏览和编辑文件。需要 HDL 模块目录时导入 filelist，需要全工程检查时手动运行 `Project → Lint Project`。
 
-`File → Restore Last Folder on Startup` 默认勾选。不带路径启动时会恢复上次文件夹；取消勾选即可空启动，仍然可以从最近文件夹列表重开工程。
+`File → Restore Last Folder on Startup` 默认勾选。不带路径启动时会恢复上次文件夹；取消勾选即可空启动，仍可从最近文件夹列表重开工程。
 
 ### 2.3 打开 filelist（`.f`）会发生什么
 
@@ -113,7 +113,7 @@ VEdit 是面向 Verilog / SystemVerilog 的桌面编辑器。可以直接打开�
 - `Filelists` 列出已导入的清单。双击打开清单，或选择它并使用 `Remove Selected Filelist` 将它移出工程。
 - `Files` 列出展开后的源文件。双击打开文件。
 - `Libraries` 列出 `-v` 库文件与 `-y` 库目录。
-- `Options` 显示工程的包含目录、宏和变量。用 `Edit Variables…` 编辑变量表。
+- `Options` 显示工程的包含目录、宏和变量。用 `Add Include Dir…`、`Add Define…` 添加工程条目，用 `Edit Variables…` 编辑变量表。
 - `Diagnostics` 显示 filelist 解析诊断，例如缺失的 `+incdir+` 目录、未知指令和嵌套问题。
 
 没有工程时，面板显示一行提示；这不是错误。
@@ -143,11 +143,15 @@ VEdit 是面向 Verilog / SystemVerilog 的桌面编辑器。可以直接打开�
 - 嵌套 `-f` 的路径按包含它的那个 `.f` 所在目录解析；环形引用会点名整条链；嵌套深度上限 16 层。
 - 不认识的 `+…` / `-…` 指令报一条诊断后跳过，不会让工程打不开。
 
-`Variables` 对话框（标题 `Filelist variables`）可以**增删改**工程变量表：`Add variable` 新增一行，名字与值都可编辑；每行右侧的 `Delete` 删除该行。打开时会列出已有变量和当前仍缺失的变量——即使工程还一个变量都没有，`Edit Variables…` 也能打开它（新增就是用途之一）。名字按 `[A-Za-z_][A-Za-z0-9_]*` 校验：**空名字、含空格或 `=` / `$` 等字符、以数字开头、或重名**都会在该行下面给出原因，`OK` 不会关闭对话框。删除一个仍被 filelist 引用的变量只会去掉它的值：工程会把它重新列为缺失，并在下次展开时再问（不会静默消失）。保存是**整表替换**，并按**工程根分别记忆**：A→B→A 切换回来时恢复 A 自己的表，切到 B 看不到 A 的变量（存在 `project-model.json`，重启仍在）。
+`Variables` 对话框（标题 `Filelist variables`）可以**增删改**工程变量表：`Add variable` 新增一行，名字与值都可编辑；每行右侧的 `Delete` 删除该行。打开时会列出已有变量和当前仍缺失的变量——即使工程还一个变量都没有，`Edit Variables…` 也能打开它（新增就是用途之一）。名字按 `[A-Za-z_][A-Za-z0-9_]*` 校验：**空名字、含空格或 `=` / `$` 等字符、以数字开头、或重名**都会在该行下面给出原因，`OK` 不会关闭对话框。删除一个仍被 filelist 引用的变量只会去掉它的值：工程会把它重新列为缺失，并在下次展开时再问（不会静默消失）。保存是**整表替换**。变量按工程根保存在当前窗口的 `project-model.json` 中。
+
+`Project` 面板接受绝对包含路径和相对于工程根的路径。宏填写 `NAME` 或 `NAME=VALUE`，例如 `SIM` 或 `WIDTH=8`。添加或删除工程条目后，程序会保存设置并自动重新展开，更新模块树和诊断，无需再点 `Refresh`。
+
+面板的 `Remove` 只删除在该面板添加的条目。要改 filelist 提供的 `+incdir+` / `+define+`，请编辑原 `.f` 后点 `Refresh`。来自 `vedit.toml` 的条目在工程配置中修改。各工程共用的附加条目在 `Edit → Preferences… → Tools` 中设置（见 8.4）。
 
 ### 2.6 恢复上次会话
 
-正常退出时会保存会话。不带文件参数启动时，可恢复以下内容：
+关闭窗口时，程序分别保存各窗口的会话。普通启动读取普通启动窗口的会话，其他窗口会话单独保存。会话包括以下内容：
 
 - 上次打开的工程根，取决于 `File → Restore Last Folder on Startup`；
 - 分屏布局、活动分屏、每个分屏里打开的文件、光标位置与滚动位置；
@@ -208,7 +212,7 @@ auto_discover = true
 - `View → Split Pane Horizontally`（`Ctrl+Alt+H`）左右分，`View → Split Pane Vertically`（`Ctrl+Shift+V`）上下分。`F6` 在分屏间切换焦点，`View → Close Pane`（`Ctrl+W`）关闭当前分屏，关闭前会检查未保存的文档。
 - `View → Reset Layout`（`Ctrl+Alt+R`）回到单分屏；`File → New Empty Layout`（`Ctrl+Alt+N`）重建一个空布局。这两个命令（以及 `View → Mixed Split`）在**有未保存文档时会先询问**：可以保存、丢弃或取消（有多份未保存文档时是「全部保存 / 全部丢弃 / 取消」）；选**取消**则分屏、文档与布局都保持原样。
 - 点哪个分屏就激活哪个分屏：鼠标按在非活动分屏的任意位置，或焦点进入它，之后的命令、跳转与重命名都跟随它。
-- **标签拖拽**：在同一标签栏内拖动标签只改变顺序；把标签拖出标签栏、落在编辑区的左/右/上/下边缘，会按该方向分屏，文档在源分屏与新分屏之间共享同一缓冲区（未保存内容跟着走，不会从磁盘重读）；拖到另一个分屏的标签栏则把文档移动到那个分屏。拖动时显示落区提示，按 `Esc` 或拖回原处取消。
+- **标签拖拽**：在同一标签栏内拖动标签只改变顺序；把标签拖出标签栏、落在编辑区的左/右/上/下边缘，会按该方向分屏，文档在源分屏与新分屏之间共享同一缓冲区（未保存内容跟着走，不会从磁盘重读）；拖到另一个分屏的标签栏则把文档和未保存修改一起移动，移走最后一个标签时原分屏会收起。拖动时显示落区提示，按 `Esc` 或拖回原处取消。
 
 ### 3.2 撤销与重做
 
@@ -289,7 +293,7 @@ auto_discover = true
 
 `Show Driver Chain` 和 `Show Load Chain` 展开多级分支。按 Enter、双击或点 `Jump to Source` 可打开选中节点的源码位置。结果窗口会保留，便于在同一工程里切换文件后继续选其他节点。关闭窗口、开始下一次追踪或切换工程时会清除旧结果。结果对应当时已保存的文件，修改文件后可重新追踪。
 
-追踪在后台读取已保存的 HDL，覆盖普通赋值、过程赋值与模块端口连接。位选和片选可能归到基础信号，环路会在结果中标出。结果树最多 32 层、512 行。Slang 展开的默认超时是 30 秒。AST 按流式读取，保留的 AST 数据和连接图各有 256 MiB 的预算。缓存最多监视 4,000 个路径，无法完整监视工程依赖时，每次追踪会重新展开工程。如果分析期间检测到输入文件发生变化，状态栏会提示重新追踪。
+追踪在后台读取已保存的 HDL，覆盖普通赋值、过程赋值与模块端口连接。位选和片选可能归到基础信号，环路会在结果中标出。直接查询最多显示 256 个端点。连接链最多展开 10 跳，某一跳超过 10 个端点时会显示该跳最多 256 个端点并停止展开。Slang 展开的默认超时是 30 秒。AST 按流式读取，追踪索引暂存在磁盘。缓存最多监视 4,000 个路径，无法完整监视工程依赖时，每次追踪会重新展开工程。如果分析期间检测到输入文件发生变化，状态栏会提示重新追踪。
 
 新配置的 Verilog/SystemVerilog 语义后端默认为 `slang-server`。已有的显式后端选择会保留；缺少首选服务时，在状态栏可查看实际启用的后端及原因。信号追踪另调用 slang CLI。
 
@@ -461,7 +465,7 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 | 查看驱动链 | `Shift+F7` |
 | 查看负载链 | `Shift+F9` |
 
-在 `Edit → Preferences → Shortcuts` 中可分别改这四个键位。`Show Driver Chain` 和 `Show Load Chain` 按分支展开连接。每一跳列出信号从哪里来、流向哪里，可跳到对应源码。拖动表头分界线可看清较长的实例路径；接口表和模块树也支持拖动列宽。循环有明确标记，树最多显示 512 行、32 层。追踪使用 slang 编译器和保存后的工程文件，支持常见端口与赋值，按信号而非位级精度追踪。
+在 `Edit → Preferences → Shortcuts` 中可分别改这四个键位。`Show Driver Chain` 和 `Show Load Chain` 按分支展开连接。每一跳列出信号从哪里来、流向哪里，可跳到对应源码。拖动表头分界线可看清较长的实例路径；接口表和模块树也支持拖动列宽。每条链最多展开 10 跳。某一跳有超过 10 个端点时，该跳显示最多 256 个端点，并提示停止原因。跳到端点后可从该处继续追踪。循环有明确标记。追踪使用 slang 编译器和保存后的工程文件，覆盖常见端口与赋值，精度为信号级。
 
 #### 工程级重命名（`Rename Symbol in Project…`）
 
@@ -498,18 +502,21 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 
 | 手势 | 作用 |
 |---|---|
-| `Shift+Alt+拖拽` | 块选择（矩形选区，每行一个光标）——**主手势** |
+| `Ctrl+Shift+鼠标左键拖拽` | 临时块选择，松开后可复制或编辑矩形选区 |
+| `Shift+Alt+鼠标左键拖拽` | 同样可临时块选择 |
 | `Ctrl+Alt+点击` | 加一个光标；点到已有光标上则移除该光标——**主手势** |
 | `Alt+拖拽` / `Alt+点击` | 同样的块选择 / 加光标；窗口管理器不占用 `Alt` 时可用（次选手势） |
-| 普通点击 / 拖拽 | 编辑器的普通光标与普通选区 |
+| 普通点击 / 拖拽 | 回到普通光标与普通线性选区 |
+| `Esc` | 取消临时块选择 |
+| `Ctrl+Shift+B` | 手动切换持续块选择模式（编辑菜单） |
 
-匹配规则对 `Shift+Alt`、`Ctrl+Alt` 与纯 `Alt` 一致：**带这些修饰键的点击 = 加/减光标，拖拽 = 块选**。所以 `Shift+Alt+点击`、`Ctrl+Alt+拖拽` 也成立；推荐用上面两个主手势，因为窗口管理器不会占用它们。（`Meta+Alt` 是例外：Linux 上它是窗口管理器的缩放手势，程序刻意不处理。）
+按住 `Shift+Alt`、`Ctrl+Alt` 或单独的 `Alt` 时，点击可加减光标，拖拽可进行临时块选择。
 
-`Ctrl+点击`（不带 `Alt`）仍然是跳转到定义；`Ctrl+Alt+点击` 先按多光标处理，不会误触跳转。
+只按 `Ctrl` 后点击可跳转到定义。`Ctrl+Shift` 用于拖拽选区，单击不加光标。
 
 多光标下输入、删除、回车都会作用到每个光标，**一次撤销**整体回退。
 
-为什么主手势是 `Shift+Alt` / `Ctrl+Alt`：KDE、GNOME 等桌面默认把 `Alt+拖拽`（以及 `Alt+点击`）当作窗口管理器的“移动窗口”手势，事件根本到不了应用；`Shift+Alt` / `Ctrl+Alt` 不会被它占用。VS Code 在 Linux 上把列选择改成 `Shift+Alt+拖拽` 也是同一个原因。
+窗口管理器可能占用包含 `Alt` 的鼠标手势。遇到这种情况，可用 `Ctrl+Shift+鼠标左键拖拽` 进行块选择。
 
 ### 7.3 编辑器里的手势与快捷键
 
@@ -583,9 +590,10 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 | 菜单 | 命令 | 默认键位 | 说明 |
 |---|---|---|---|
 | `File` | `New` | `Ctrl+N` | 新建空白文档 |
+| `File` | `New Window` | 无默认键位 | 打开独立的空窗口 |
 | `File` | `Open…` | `Ctrl+O` | 打开文件 |
-| `File` | `Open Folder…` | `Ctrl+Alt+Shift+O` | 打开工程文件夹 |
-| `File` | `Switch Project…` | `Ctrl+Alt+Shift+P` | 运行中切换工程 |
+| `File` | `Open Folder…` | `Ctrl+Alt+Shift+O` | 在新窗口打开工程文件夹 |
+| `File` | `Switch Project…` | `Ctrl+Alt+Shift+P` | 在新窗口打开所选工程 |
 | `File` | `Go to File…` | `Ctrl+P` | 按文件名快速跳转 |
 | `File` | `New Empty Layout` | `Ctrl+Alt+N` | 重建空布局（有未保存文档时会先询问） |
 | `File` | `Save` | `Ctrl+S` | 保存当前文件 |
@@ -647,7 +655,7 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 - **工具路径**：`verible-verilog-ls`、`slang`、`slang-server`、`verible-verilog-format`、verible 规则文件。留空表示用随包或自动发现的版本。
 - **Host shell**：选择启动新终端和后续 Git/SVN 任务使用的宿主机 shell。详见附录 D。
 - **Include dirs (-I)**、**Defines (-D)**：一行一个。导入 filelist 后，这些设置补充工程展开的包含目录与宏，供 slang 实时分析及工程级 lint 使用。同名宏优先采用工程中的值（见 2.4）。
-- 页底说明：这些值存在设置文件里；保存后的改动**立即生效**（运行中的程序约 300 ms 内读入设置文件）。实时 LSP 会话用新选择的后端重启并重新分析当前文件，lint 引擎在下一次 `Lint Project` 时生效。
+- 页底说明：这些值存在设置文件里。运行中的程序约 300 ms 内读入已保存的设置。实时 LSP 会话用新选择的后端重启并重新分析当前文件，lint 引擎在下一次 `Lint Project` 时生效。
 
 ### 8.5 FIM（可选的补全服务）
 
@@ -814,9 +822,9 @@ VHDL 走**独立的一条 lane**，不碰 verible / slang：
 3. **替换的残留边界**：写每个文件前都会校验冻结扫描快照、文件戳与命中行身份。命中行超过 400 字符时，搜索只保存了截断预览；对**未保存的缓冲区**，替换前会把缓冲区里的**整行**与磁盘上的整行做完整比对（去 BOM + trim，与写入端同一个解码/切分），不一致或拿不到缓冲区文本就**拒绝**（不保存、不写入）。无法完全排除的残留只有一种：文件被外部程序改写，且**大小与修改时间都不变**——文件戳校验看不出变化。
 4. **版本控制只验证了本地仓库**：真实的网络传输（HTTPS / SSH 远端）没有做端到端验证，目前只覆盖本地裸仓库（`file://`）与一个本地 401 认证传输。历史列表有上限（一次一页 ≤ 200 条、blame ≤ 20000 行、文本 ≤ 2 MiB、refs ≤ 2000）。
 5. **模块树与接口的规模上限**：层级深度上限 64 层、最多 20000 行；超限或环形例化显示一行标记。本版工程模式需要**显式导入 filelist**：没有 filelist 时模块树/顶层选择禁用，显示空态原因；没有工程或 `slang` 没报出模块时，也只显示一行原因。工程超过 5000 个文件时模块树不会自动跑全量目录，需要输入顶层或显式 `Refresh`；全量目录默认 120 秒业务超时，可 `Cancel`。
-6. **`Alt` 手势可能被窗口管理器截获**：KDE / GNOME 默认用 `Alt+拖拽`（以及 `Alt+点击`）移动窗口，事件到不了应用。因此块选择与加光标的**主手势**是 `Shift+Alt+拖拽` 与 `Ctrl+Alt+点击`（窗口管理器不占用它们）；`Alt+...` 只作为次选手势保留。见 7.2。
+6. **窗口管理器可能截获 `Alt` 手势**。此时可用 `Ctrl+Shift+鼠标左键拖拽` 进行临时块选择。见 7.2。
 7. **中文宽度 1.60 倍**：中英文混排的注释列对齐是近似的（见 9.3）。
-8. **工程面板与原生 slang 配置**。`Project` 面板的 `Remove` 只移除本工程在面板中添加的包含目录或宏。要修改 filelist 中的原始定义，请编辑 filelist 后点 `Refresh`。导入 filelist 后，slang 实时分析优先使用面板中的宏定义，覆盖原生 slang 配置中的同名 `-D`。移除面板条目后，原生配置和 filelist 恢复原有优先级。原生 `-U` 仍会取消对应宏的定义。
+8. **工程面板与原生 slang 配置**。导入 filelist 后，slang 实时分析优先使用面板中的宏定义，覆盖原生 slang 配置中的同名 `-D`。移除面板条目后，原生配置和 filelist 恢复原有优先级。原生 `-U` 仍会取消对应宏的定义。随包 Slang LSP 读取活动文件的未保存内容，其他输入使用磁盘内容。Slang LSP 按文件建立独立的编译单元。实时检查中需要跨文件共享宏时，可在使用处显式包含宏头文件，或给工程添加 `-D` 宏（见 2.4–2.5）。
 9. **发布包的 `Auto` 界面语言通常为英文**。包内只有 `C.UTF-8`，需要中文请显式选择（见 9.1）。
 10. **打包产物的语法定义范围**。发布包只加载随包白名单里的语法定义。
 11. **桌面验证范围**。合并到本版的交互改动在 X11/Xvfb 下验证。原生 Wayland、各桌面环境的 DPI、字体和输入法组合仍需单独验证。
@@ -833,35 +841,35 @@ VHDL 走**独立的一条 lane**，不碰 verible / slang：
 
 ### A.1 下载、校验与启动
 
-从 [VEdit 0.6.1 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.6.1) 下载所需的 Linux x86_64 格式及同版本的 `SHA256SUMS`。把文件放在同一目录。以下示例校验 AppImage，下载其他格式时把 `asset` 改成对应文件名。输出应为该文件的 `OK`。下载全部三种格式时，直接运行 `sha256sum --check --strict SHA256SUMS`。
+从 [VEdit 0.6.2 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.6.2) 下载所需的 Linux x86_64 格式及同版本的 `SHA256SUMS`。把文件放在同一目录。以下示例校验 AppImage，下载其他格式时把 `asset` 改成对应文件名。输出应为该文件的 `OK`。下载全部三种格式时，直接运行 `sha256sum --check --strict SHA256SUMS`。
 
 ```sh
-asset=VEdit-0.6.1-x86_64.AppImage
+asset=VEdit-0.6.2-x86_64.AppImage
 awk -v asset="$asset" '$2 == asset' SHA256SUMS | sha256sum --check
 ```
 
 **AppImage**。直接运行需要 FUSE（`libfuse2`）。没有 FUSE 时使用下方的解包运行命令。
 
 ```sh
-chmod +x VEdit-0.6.1-x86_64.AppImage
-./VEdit-0.6.1-x86_64.AppImage path/to/top.sv
-./VEdit-0.6.1-x86_64.AppImage --appimage-extract-and-run path/to/top.sv
+chmod +x VEdit-0.6.2-x86_64.AppImage
+./VEdit-0.6.2-x86_64.AppImage path/to/top.sv
+./VEdit-0.6.2-x86_64.AppImage --appimage-extract-and-run path/to/top.sv
 ```
 
 **`.tar.gz` 目录包**。解开后从目录外运行 `AppRun`，保留整个目录供后续使用。
 
 ```sh
-tar -xzf vedit-0.6.1-linux-x86_64.tar.gz
-./vedit-0.6.1-linux-x86_64/AppRun path/to/top.sv
+tar -xzf vedit-0.6.2-linux-x86_64.tar.gz
+./vedit-0.6.2-linux-x86_64/AppRun path/to/top.sv
 ```
 
 **`.run` 自解压包**。直接运行会临时解包并启动，程序退出后清理临时目录。也可以用 `--extract` 将包解到指定的新目录，保留文件供后续启动。新目录的父目录须已存在。
 
 ```sh
-chmod +x VEdit-0.6.1-x86_64.run
-./VEdit-0.6.1-x86_64.run path/to/top.sv
-./VEdit-0.6.1-x86_64.run --extract ./vedit-install
-./vedit-install/vedit-0.6.1-linux-x86_64/AppRun path/to/top.sv
+chmod +x VEdit-0.6.2-x86_64.run
+./VEdit-0.6.2-x86_64.run path/to/top.sv
+./VEdit-0.6.2-x86_64.run --extract ./vedit-install
+./vedit-install/vedit-0.6.2-linux-x86_64/AppRun path/to/top.sv
 ```
 
 三个包使用同一 Qt6 应用、运行库、字体和 HDL、VHDL、Scala 工具（见[构建指南](BUILD.md) §7.3）。`.tar.gz` 和 `.run` 使用宿主机上的标准解压工具，无需 FUSE。三种格式的启动脚本都需要宿主机的 `/bin/sh`，终端使用设置中选定的系统 shell。要使用版本控制，请在宿主安装所需的 `git` 或 `svn`，详见附录 D。

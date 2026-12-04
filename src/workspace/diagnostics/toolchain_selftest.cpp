@@ -333,6 +333,32 @@ int main(int argc, char **argv)
         check("application.env.VEDIT_JAVA-resolves",
               applicationReport.scalaJava.sourceLabel() == QStringLiteral("env:VEDIT_JAVA"),
               applicationReport.scalaJava.describe());
+
+        if (!application.localDirs.isEmpty()) {
+            const QStringList localServers = application.localDirs.filter(
+                QStringLiteral("/target/slang-server/out"));
+            check("application.slang-server-pinned-checkout-candidate", localServers.size() == 1,
+                  application.localDirs.join(QLatin1Char(',')));
+            if (!localServers.isEmpty()) {
+                const QString pinnedServer = QDir(localServers.first()).filePath(QStringLiteral("slang-server"));
+                if (QFileInfo(pinnedServer).isExecutable()) {
+                    const QString other = tiers.filePath(QStringLiteral("slang-server"));
+                    check("application.slang-server-other-written", writeFake(other));
+                    ToolchainSearchContext candidate;
+                    candidate.localDirs = application.localDirs;
+                    candidate.pathDirs = QStringList{tiers.path()};
+                    const auto localServer = resolveToolchain(candidate).slangServer;
+                    check("application.slang-server-local-wins-over-path",
+                          localServer.source == ToolSource::Local && localServer.path == pinnedServer,
+                          localServer.describe());
+                    candidate.bundledDirs = QStringList{tiers.path()};
+                    const auto bundledServer = resolveToolchain(candidate).slangServer;
+                    check("application.slang-server-bundled-wins-over-local",
+                          bundledServer.source == ToolSource::Bundled && bundledServer.path == other,
+                          bundledServer.describe());
+                }
+            }
+        }
     }
 
     std::printf("VER-TOOLCHAIN-SELFTEST expect=%s checks=%d failures=%d\n",

@@ -26,6 +26,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSpinBox>
@@ -44,6 +45,7 @@
 #include <cerrno>
 #include <cstring>
 #include <limits>
+#include <memory>
 
 #if defined(Q_OS_UNIX)
 #include <fcntl.h>
@@ -1367,11 +1369,18 @@ void SettingsPanel::commitPending()
         != SettingsClient::valueOf(storedEntries_, hostShellKey);
     const auto codeFont = codeFontFromEntries(entries_);
     const bool changedCodeFont = codeFont != codeFontFromEntries(storedEntries_);
+    const QPointer<SettingsPanel> alive(this);
     const bool wasDeferred = deferred_;
     deferred_ = false;
     persist();
+    if (!alive) {
+        return;
+    }
     deferred_ = wasDeferred;
     const bool flushed = !(changedShell || changedCodeFont) || client_->flush();
+    if (!alive) {
+        return;
+    }
     if (changedShell && (!flushed || SettingsClient::valueOf(entries_, hostShellKey)
             != SettingsClient::valueOf(storedEntries_, hostShellKey))) {
         addDiagnostic(tr("The host shell preference could not be confirmed. Reload settings and try again."));
@@ -1648,23 +1657,31 @@ bool SettingsPanel::storeLanguage(const QString &setting, QString *error)
     // the language must not smuggle the dialog's other previews into the file.
     QVector<Entry> base = storedEntries_;
     SettingsClient::setValue(&base, i18n::languageKey(), normalized);
-    bool answered = false;
-    bool stored = false;
-    QString failure;
-    client_->save(base, [&answered, &stored, &failure](bool ok, const QString &message) {
-        answered = true;
-        stored = ok;
-        failure = message;
+    struct SaveResult {
+        bool stored = false;
+        QString failure;
+    };
+    // A timed-out write can still finish after this call has returned.
+    const auto result = std::make_shared<SaveResult>();
+    client_->save(base, [result](bool ok, const QString &message) {
+        result->stored = ok;
+        result->failure = message;
     });
-    if (!client_->flush()) {
+    const QPointer<SettingsPanel> alive(this);
+    const bool flushed = client_->flush();
+    if (!alive) {
+        return false;
+    }
+    if (!flushed) {
         if (error != nullptr) {
             *error = tr("The settings store did not answer.");
         }
         return false;
     }
-    if (!answered || !stored) {
+    if (!result->stored) {
         if (error != nullptr) {
-            *error = failure.isEmpty() ? tr("The settings store refused the write.") : failure;
+            *error = result->failure.isEmpty() ? tr("The settings store refused the write.")
+                                              : result->failure;
         }
         return false;
     }
@@ -1685,11 +1702,15 @@ void SettingsPanel::requestLanguageRestart()
         }
         return;
     }
-    const i18n::PersistLanguage persist = [this, selected](QString *error) {
-        return storeLanguage(selected, error);
+    const QPointer<SettingsPanel> alive(this);
+    const i18n::PersistLanguage persist = [alive, selected](QString *error) {
+        return alive && alive->storeLanguage(selected, error);
     };
     QString error;
     const i18n::RestartOutcome outcome = i18n::requestRestart(selected, persist, &error);
+    if (!alive) {
+        return;
+    }
     switch (outcome) {
     case i18n::RestartOutcome::Restarted:
         languageStatus_ = tr("Restarting to apply the interface language…");
