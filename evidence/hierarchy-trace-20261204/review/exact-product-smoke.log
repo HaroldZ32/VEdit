@@ -1,0 +1,47 @@
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+QThreadStorage: entry 1 destroyed before end of thread 0x5f565a7d0a40
+QThreadStorage: entry 0 destroyed before end of thread 0x5f565a7d0a40
+vedit-app 0.6.2
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+FFI-ABI fixture=crates/vd-ffi/tests/fixtures/project
+CHECK ffi.service.create PASS
+CHECK ffi.abi-version PASS
+CHECK ffi.project.start.returns-job PASS
+CHECK ffi.project.start.non-blocking PASS
+FFI-TIMING project-start-ms=0
+CHECK ffi.project.ready PASS
+CHECK ffi.project.file-count PASS actual=3 files=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_a.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_b.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_c.sv] (C ABI fixture expects 3)
+CHECK ffi.project.file-order PASS actual=[rtl_a.sv,rtl_b.sv,rtl_c.sv]
+CHECK ffi.project.include-dir PASS actual=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/inc]
+CHECK ffi.project.defines PASS actual=[WIDTH=8,SIM]
+CHECK ffi.project.unknown-job-rejected PASS
+CHECK ffi.fim.start PASS
+CHECK ffi.fim.disabled-by-default PASS
+CHECK ffi.vcs.start PASS
+CHECK ffi.vcs.backend-detected PASS
+CHECK ffi.settings.temp-dir PASS
+CHECK ffi.settings.save.start PASS
+CHECK ffi.settings.save.ready PASS
+CHECK ffi.settings.load.start PASS
+CHECK ffi.settings.load.ready PASS
+CHECK ffi.settings.round-trip PASS
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+OBSERVED slang-server='/vedit-build/target/hierarchy-trace-review/release-slang-server'
+CHECK ac1.tempdir PASS
+CHECK ac1.fixture PASS
+CHECK ac1.select PASS
+CHECK ac1.start PASS
+CHECK ac1.ready PASS
+OBSERVED before published=1 rows='defs.svh': No such file or directory | unknown macro or compiler directive '`WIDTH' | unused variable 'data'
+CHECK ac1.before-include-unresolved PASS  'defs.svh': No such file or directory | unknown macro or compiler directive '`WIDTH' | unused variable 'data'
+CHECK ac1.push-build-context PASS
+OBSERVED after rows=unused variable 'data'
+CHECK ac1.after-include-resolved PASS  unused variable 'data'
+OBSERVED symbols answered=1 top (), data (logic [8-1:0])
+CHECK ac1.outline-has-symbols PASS  top (), data (logic [8-1:0])
+CHECK ac1.change-buffer PASS
+OBSERVED malformed rows=expected ';' | unused variable 'data'
+CHECK ac1.missing-semicolon-reported PASS  expected ';' | unused variable 'data'
+SUMMARY checks=11 failures=0 skips=0
+M0-SMOKE ok=1 platform=xcb qt=6.10.2 kf6=6.24.0 ktexteditor=1 ksynhl=6.24.0 tree_sitter=0.25.9 window=1 editor=1 document=1 definitions=451 themes=30 verilog=1 systemverilog=loadable(not-asserted,C7-pending) custom_path=1 tree_sitter_parser=1 builtin_valid_defs=450 whitelist_verilog=0 highlight_formats=-1 kshlib=/usr/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6.24.0 libc=/usr/lib/x86_64-linux-gnu/libc.so.6
+M0-SMOKE theme=Atom One Dark

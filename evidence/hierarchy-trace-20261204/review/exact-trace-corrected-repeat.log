@@ -1,0 +1,24 @@
+ctest=ctest --test-dir target/qt6-build --output-on-failure -V --repeat until-fail:3 -R ^vedit-signal-trace-selftest$
+global_exit=0
+f1d7490b6c8c3c76a9195dff5672af588f4cc12099193c6e894bc23a3975f1cb  target/qt6-build/src/app/vedit-app
+2982ff5f86bb0c95e52e7cc3149128f0d8fbbdfcd21a3470b8527fbb9213f7b4  target/qt6-build/src/app/vedit-signal-trace-selftest
+    Start 14: vedit-signal-trace-selftest
+14: PASS compiler reaches the held AST using the expanded nested filelist
+14: PASS reject the raced tree and retain the old active snapshot and cache
+14: PASS explicit Refresh adopts the saved nested entries and rebuilds the index
+14: failures=0
+    Test #14: vedit-signal-trace-selftest ......   Passed    6.63 sec
+    Start 14: vedit-signal-trace-selftest
+14: PASS compiler reaches the held AST using the expanded nested filelist
+14: PASS reject the raced tree and retain the old active snapshot and cache
+14: PASS explicit Refresh adopts the saved nested entries and rebuilds the index
+14: failures=0
+    Test #14: vedit-signal-trace-selftest ......   Passed    6.61 sec
+    Start 14: vedit-signal-trace-selftest
+14: PASS compiler reaches the held AST using the expanded nested filelist
+14: PASS reject the raced tree and retain the old active snapshot and cache
+14: PASS explicit Refresh adopts the saved nested entries and rebuilds the index
+14: failures=0
+1/1 Test #14: vedit-signal-trace-selftest ......   Passed    6.57 sec
+100% tests passed, 0 tests failed out of 1
+Total Test time (real) =  19.81 sec

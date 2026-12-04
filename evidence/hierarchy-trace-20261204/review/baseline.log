@@ -1,0 +1,887 @@
+release_source=4d90991650a14e9ae51db15b77cb4f53da3bb6cc tag_commit=53e03bf4a3fb666e8846801823e679e7c27bd698 source_tree=378f4105f5964cffc209987d211bf3c17ea0008a
+9c8d8df8e55e5af0812698c6f28b4b59ad403faa379416b754ec04cfd6b974fc  target/hierarchy-trace-review/baseline/vedit-app
+f7d76c00bae1ed331d5a6b6f988799ffa87fdeee6d1f8201e7887763667fcea7  target/hierarchy-trace-review/baseline/vedit-m0-smoke
+bf188ed3b6ba823afe4569a2fd225561b003a505df46fb1a9d6f0231aa15b3b6  target/hierarchy-trace-review/baseline/vedit-realtime-depth-switch-e2e
+6e7a9eb78431a85814925da2a5c6792b95cc8e9a7eae27e789df52b649876a6e  target/hierarchy-trace-review/baseline/vedit-signal-trace-selftest
+0ea3725e84689d0175f7793fd8d55f6b3b73024a366dc18f225e52e4b2b2a0c7  target/hierarchy-trace-review/baseline/vedit-slang-build-context-e2e
+
+command=target/hierarchy-trace-review/baseline/vedit-app --version 
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+QThreadStorage: entry 1 destroyed before end of thread 0x62d94e45ca40
+QThreadStorage: entry 0 destroyed before end of thread 0x62d94e45ca40
+vedit-app 0.6.2
+exit=0 wall_ms=92
+
+command=target/hierarchy-trace-review/baseline/vedit-app --selfcheck-ffi crates/vd-ffi/tests/fixtures/project 
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+FFI-ABI fixture=crates/vd-ffi/tests/fixtures/project
+CHECK ffi.service.create PASS
+CHECK ffi.abi-version PASS
+CHECK ffi.project.start.returns-job PASS
+CHECK ffi.project.start.non-blocking PASS
+FFI-TIMING project-start-ms=0
+CHECK ffi.project.ready PASS
+CHECK ffi.project.file-count PASS actual=3 files=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_a.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_b.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_c.sv] (C ABI fixture expects 3)
+CHECK ffi.project.file-order PASS actual=[rtl_a.sv,rtl_b.sv,rtl_c.sv]
+CHECK ffi.project.include-dir PASS actual=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/inc]
+CHECK ffi.project.defines PASS actual=[WIDTH=8,SIM]
+CHECK ffi.project.unknown-job-rejected PASS
+CHECK ffi.fim.start PASS
+CHECK ffi.fim.disabled-by-default PASS
+CHECK ffi.vcs.start PASS
+CHECK ffi.vcs.backend-detected PASS
+CHECK ffi.settings.temp-dir PASS
+CHECK ffi.settings.save.start PASS
+CHECK ffi.settings.save.ready PASS
+CHECK ffi.settings.load.start PASS
+CHECK ffi.settings.load.ready PASS
+CHECK ffi.settings.round-trip PASS
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+exit=0 wall_ms=76
+
+command=env QT_QPA_PLATFORM=xcb QT_OPENGL=software LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a target/hierarchy-trace-review/baseline/vedit-m0-smoke --selfcheck 
+M0-SMOKE ok=1 platform=xcb qt=6.10.2 kf6=6.24.0 ktexteditor=1 ksynhl=6.24.0 tree_sitter=0.25.9 window=1 editor=1 document=1 definitions=451 themes=30 verilog=1 systemverilog=loadable(not-asserted,C7-pending) custom_path=1 tree_sitter_parser=1 builtin_valid_defs=450 whitelist_verilog=0 highlight_formats=-1 kshlib=/usr/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6.24.0 libc=/usr/lib/x86_64-linux-gnu/libc.so.6
+M0-SMOKE theme=Atom One Dark
+exit=0 wall_ms=135
+
+command=target/hierarchy-trace-review/baseline/vedit-slang-build-context-e2e 
+OBSERVED slang-server='/vedit-build/packaging/runtime/out/AppDir/bin/slang-server'
+CHECK ac1.tempdir PASS
+CHECK ac1.fixture PASS
+CHECK ac1.select PASS
+CHECK ac1.start PASS
+CHECK ac1.ready PASS
+OBSERVED before published=1 rows='defs.svh': No such file or directory | unknown macro or compiler directive '`WIDTH' | unused variable 'data'
+CHECK ac1.before-include-unresolved PASS  'defs.svh': No such file or directory | unknown macro or compiler directive '`WIDTH' | unused variable 'data'
+CHECK ac1.push-build-context PASS
+OBSERVED after rows=unused variable 'data'
+CHECK ac1.after-include-resolved PASS  unused variable 'data'
+OBSERVED symbols answered=1 top (), data (logic [8-1:0])
+CHECK ac1.outline-has-symbols PASS  top (), data (logic [8-1:0])
+CHECK ac1.change-buffer PASS
+OBSERVED malformed rows=expected ';' | unused variable 'data'
+CHECK ac1.missing-semicolon-reported PASS  expected ';' | unused variable 'data'
+SUMMARY checks=11 failures=0 skips=0
+exit=0 wall_ms=152
+
+command=target/hierarchy-trace-review/baseline/vedit-realtime-depth-switch-e2e 
+kf.sonnet.core: Sonnet: No speller backends available!
+CHECK switch.fixture PASS
+TOOLCHAIN source=verible:PATH slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/AppDir/bin/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+CHECK switch.controller PASS
+CHECK switch.pane PASS
+CHECK switch.project-set-recorded PASS  403
+CHECK switch.project-set-starts-no-session PASS  before=0 after=0
+CHECK switch.project-set-issues-no-request PASS  0
+CHECK switch.open-top PASS
+CHECK switch.open-other PASS
+CHECK switch.open-sub PASS
+CHECK switch.tabs PASS  3
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=928,37 100x40
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=4
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+CHECK switch.realtime-set-has-submodule PASS  set=/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv
+CHECK switch.realtime-set-has-current PASS  /tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv
+CHECK switch.realtime-set-is-one-level PASS  /tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv
+CHECK switch.session-set-is-union PASS  session=/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/other.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv
+CHECK switch.session-set-matches-controller PASS  controller=/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/other.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv
+CHECK switch.diagnostics-request-set-bounded PASS  requested=2 session=3
+CHECK switch.diagnostics-request-set-not-the-project-set PASS  requested=2 project=403
+CHECK switch.first-session-single PASS  starts=1
+OBSERVED switch.p95 ms=16 samples=10
+CHECK switch.p95-under-50ms PASS  p95=16ms
+CHECK switch.no-new-session PASS  before=1 after=1
+CHECK switch.no-session-stop PASS  before=0 after=0
+CHECK switch.display-panel PASS
+CHECK switch.display-issues-widget PASS
+DIAG-ROWS count=6 option-names=0 upper=0 lower=6 slang-req=0 slang-fail=0 slang-msg='' revision=7
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK switch.realtime-rows-current-file-only PASS  rows=3 display=/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv
+CHECK switch.editor-annotation-source PASS  merged=3
+OBSERVED switch.display-probe file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' for-file=3 merged=6 panel-rows=3 rebuilds=5 pre-settle-rows=3 active-tab='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv'
+CHECK switch.display-panel-settles PASS  panel=3 realtime=3
+CHECK switch.display-widget-rows-current-file PASS  rows=3 realtime=3 display=/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv
+CHECK switch.closure-cap-published PASS  64
+CHECK switch.session-cap-published PASS  128
+CHECK switch.real-catalog-closure SKIP (this lane installs only diagnostics, so it has no module-tree holder and cannot produce a catalog closure; the REAL path is asserted by vedit-module-closure-e2e (project + module-tree lanes, real slang) and the synthetic rule by vedit-module-tree-selftest (checkModuleClosure))
+CHECK restart.baseline-ready PASS  ready: lsp 3/3 file(s), diagnostics 3
+CHECK restart.clean-edit PASS
+DIAG-ROWS-DELTA files=2 merged=3 revision=7
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK restart.clean-reaches-backend PASS  analyses=11 state=2 errors=0
+CHECK restart.sources-written PASS
+DIAG-ROWS count=3 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=8
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+PROJECT-EXPAND-INPUTS root='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg' filelists=1 variables=0 project-include=0 project-defines=0 settings='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/state/settings.toml'
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg' files=7
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg' source=project pinned=1 include-dirs=0 defines=0 env=''
+This plugin does not support propagateSizeHints()
+CHECK restart.adoption-arrived PASS  projectFiles=7
+CHECK restart.adoption-started-session PASS  starts=1 -> 2 state=2
+CHECK restart.adoption-request-set-realtime PASS  requested=2 realtime=3
+CHECK restart.adoption-edit PASS
+DIAG-ROWS count=0 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=11
+DIAG-ROWS count=0 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=12
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK restart.adoption-new-diagnostic PASS  errors=2
+CHECK restart.settings-written PASS
+CHECK restart.settings-applied PASS
+DIAG-ROWS-DELTA files=2 merged=6 revision=12
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=6 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=16
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+BADGE requested-lsp=verible effective-lsp=verible lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=verible warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'verible · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=verible lint=slang lsp=/vedit-build/target/hierarchy-trace-tools/bin/verible-verilog-ls engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=verible program=/vedit-build/target/hierarchy-trace-tools/bin/verible-verilog-ls'
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[]
+SWITCH elapsed-ms=0 backend=verible lint=slang basis=measured
+This plugin does not support propagateSizeHints()
+DIAG-ROWS count=6 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=17
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+BADGE requested-lsp=verible effective-lsp=verible lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=verible warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'verible · lint=slang · basis=live · reason=ok'
+CHECK restart.settings-started-session PASS  starts=2 -> 3 state=2
+CHECK restart.settings-edit PASS
+DIAG-ROWS count=6 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=18
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK restart.settings-new-diagnostic PASS  syntax error at "d"
+CHECK midlevel.fixture PASS
+CHECK midlevel.open-leaf PASS
+DIAG-ROWS count=2 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=19
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv' line=2 column=11 severity=1 code='' option='' source='verible' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv' line=2 column=11 severity=1 code='' option='' source='verible' origin=0
+CHECK midlevel.realtime-set-has-leaf PASS  set=/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/leaf.sv
+CHECK midlevel.realtime-set-has-active PASS  /tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/leaf.sv
+CHECK midlevel.realtime-set-exact PASS  /tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/leaf.sv
+CHECK midlevel.realtime-set-excludes-top PASS  /tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/leaf.sv
+CHECK midlevel.realtime-set-excludes-unrelated PASS  /tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/leaf.sv
+CHECK midlevel.realtime-set-excludes-sibling PASS  /tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/leaf.sv
+CHECK midlevel.session-covers-tops-other-child PASS  session=/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/other.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sibling.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv
+CHECK midlevel.request-set-exact PASS  /tmp/vedit-realtime-depth-switch-e2e-uyWUlg/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv
+CHECK midlevel.request-set-has-leaf PASS  requested=/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv
+CHECK midlevel.request-set-scoped-to-the-active-closure PASS  requested=/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv
+CHECK midlevel.request-set-excludes-sibling PASS  requested=/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv
+CHECK midlevel.session-keeps-the-open-documents PASS  session=/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/other.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sibling.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/top.sv
+CHECK pathspelling.fixture PASS
+CHECK pathspelling.symlink PASS
+CHECK pathspelling.open PASS
+DIAG-ROWS count=0 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=21
+CHECK pathspelling.canonical-fallback PASS  set=/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/linked/parent.sv,/tmp/vedit-realtime-depth-switch-e2e-uyWUlg/canonical/child.sv
+SUMMARY checks=62 failures=0 skips=1
+exit=0 wall_ms=6115
+
+command=target/hierarchy-trace-review/baseline/vedit-signal-trace-selftest tests/fixtures/signal_trace /vedit-build/build/slang/out/slang 
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+PASS prepare width-boundary fixture
+TOOLCHAIN source=verible:PATH slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/AppDir/bin/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-IUgDNI' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-IUgDNI' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-CzasHb/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+kf.sonnet.core: Sonnet: No speller backends available!
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+PASS open editor
+PASS trace actions and project model
+PASS Project menu owns the four live trace actions
+PASS folder alone disables trace
+PASS real filelist import
+PASS import enables trace
+PASS Preferences loaded
+PASS all four trace defaults are unique and conflict-free
+PASS editor menu leaves definition and references and adds trace
+PASS editor menu displays all four trace shortcuts
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+search: jump opened '/tmp/vedit-signal-trace-selftest-IUgDNI/leaf.sv' line=1 column=57 (cursor=1:57)
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+PASS F7 single driver opens across files
+observed action to jump ms=520
+PASS driver jumps to child port declaration
+PASS F9 duplicate instances open direct chooser
+PASS chooser distinguishes both paths
+PASS direct chooser stays one hop
+PASS direct chooser reopens
+PASS direct column size survives reopening
+PASS open top for the direct load chooser
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-IUgDNI' files=6
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-IUgDNI' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+RENAME-GATE enabled=1 reason='-' documents=1 project-files=6
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+search: jump opened '/tmp/vedit-signal-trace-selftest-IUgDNI/top.sv' line=7 column=17 (cursor=7:17)
+search: jump opened '/tmp/vedit-signal-trace-selftest-IUgDNI/top.sv' line=8 column=17 (cursor=8:17)
+PASS two direct loads open a chooser
+PASS same-project file and focus change keep the chooser
+PASS first mouse double-click jumps across files
+PASS first jump keeps the original chooser visible
+PASS second mouse double-click jumps from the same chooser
+PASS same-project model refresh keeps the chooser
+PASS the next trace dismisses the old chooser at request time
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=13
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+search: jump opened '/tmp/vedit-signal-trace-selftest-IUgDNI/leaf.sv' line=1 column=57 (cursor=1:57)
+PASS the next trace opens a new chooser
+PASS Close dismisses and destroys the chooser
+PASS return to leaf for the load chain
+PASS Shift+F9 load chain across module boundary
+PASS load chain follows the actual signal and port sequence
+PASS load chain branches at the same signal
+PASS chain header drag enables horizontal scrolling
+PASS open top again
+PASS Shift+F7 driver chain opens
+PASS driver upstream walk preserves direction and both branches
+PASS chain column size survives reopening in the opposite direction
+PASS keyboard activates a tree endpoint
+PASS one keyboard activation delivers one jump
+PASS return to top
+DIAG-ROWS count=3 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=14
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-IUgDNI/leaf.sv' line=8 column=8 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-IUgDNI/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-IUgDNI/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+PASS cycle result opens
+PASS cycle terminates visibly
+PASS inout driver tree opens
+PASS inout child-to-parent driver and terminal assign are explicit
+PASS editing the source buffer keeps the trace window in place
+PASS saving the source keeps the trace window in place
+DIAG-ROWS-DELTA files=1 merged=1 revision=14
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+search: jump opened '/tmp/vedit-signal-trace-selftest-IUgDNI/cap.sv' line=2 column=48 (cursor=2:48)
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+PASS inout load tree opens
+PASS inout parent-to-child load is explicit
+PASS external source edit keeps the trace window in place
+PASS non-signal cursor has explicit empty feedback
+PASS open cap fixture
+PASS capped load tree opens
+PASS load chain shows hop 10 and stops before hop 11
+PASS hop 10 jumps to the load peer
+PASS load chain restarts from the hop 10 peer
+PASS removing a filelist keeps the trace window in place
+DIAG-ROWS count=3 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=17
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-IUgDNI/leaf.sv' line=8 column=8 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-IUgDNI/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-IUgDNI/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+search: jump opened '/tmp/vedit-signal-trace-selftest-IUgDNI/cap.sv' line=2 column=148 (cursor=2:148)
+PASS reimporting the filelist keeps the trace window in place
+PASS clearing the slang tool keeps the trace window in place
+PASS restoring the slang tool keeps the trace window in place
+PASS depth-limited driver chain opens
+PASS driver chain shows hop 10 and stops before hop 11
+PASS hop 10 jumps to the driver peer
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-IUgDNI' files=6
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-IUgDNI' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=2 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=22
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-IUgDNI/cap.sv' line=2 column=8 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-IUgDNI/cap.sv' line=2 column=198 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+search: jump opened '/tmp/vedit-signal-trace-selftest-IUgDNI/width_peer.sv' line=1 column=30 (cursor=1:30)
+PASS driver chain restarts from the hop 10 peer
+PASS place cursor on fan-out source
+PASS load chain opens for fan-out
+PASS load chain shows the expected number of endpoints
+PASS layer width determines whether the load chain expands
+PASS width 10 expands without a stop notice
+PASS place cursor on fan-out source
+PASS load chain opens for fan-out
+PASS load chain shows the expected number of endpoints
+PASS layer width determines whether the load chain expands
+PASS complete width stop explicitly shows the whole layer
+PASS place cursor on fan-out source
+PASS load chain opens for fan-out
+PASS load chain shows the expected number of endpoints
+PASS layer width determines whether the load chain expands
+PASS complete width stop explicitly shows the whole layer
+PASS each displayed load endpoint has a distinct instance
+PASS every displayed load endpoint has a source position
+PASS last displayed endpoint starts outside the viewport
+PASS last displayed endpoint scrolls into view
+PASS last displayed load endpoint jumps to the peer declaration in another file
+DIAG-ROWS count=0 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=23
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+search: jump opened '/tmp/vedit-signal-trace-selftest-IUgDNI/width_peer.sv' line=1 column=30 (cursor=1:30)
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+PASS restart from a shared declaration selects the exact instance
+PASS replayed width result returns the same endpoint prefix
+PASS place cursor on fan-out source
+PASS load chain opens for fan-out
+PASS load chain shows the expected number of endpoints
+PASS layer width determines whether the load chain expands
+PASS truncated width stop explicitly reports omitted endpoints
+PASS each displayed load endpoint has a distinct instance
+PASS every displayed load endpoint has a source position
+PASS last displayed endpoint starts outside the viewport
+PASS last displayed endpoint scrolls into view
+PASS last displayed load endpoint jumps to the peer declaration in another file
+PASS restart from a shared declaration selects the exact instance
+DIAG-ROWS count=1 option-names=0 upper=0 lower=6 slang-req=0 slang-fail=0 slang-msg='' revision=25
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-IUgDNI/width_peer.sv' line=2 column=8 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+search: jump opened '/tmp/vedit-signal-trace-selftest-IUgDNI/width.sv' line=1608 column=8 (cursor=1608:8)
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+PASS replayed width result returns the same endpoint prefix
+PASS place cursor on split fan-out
+PASS load chain opens for split fan-out
+PASS two parents show all 11 endpoints and stop at hop 2
+PASS place cursor on fan-in destination
+PASS driver chain reports 256 displayed and more endpoints
+PASS last displayed driver endpoint jumps to its declaration
+PASS driver chain restarts from the last displayed endpoint
+DIAG-ROWS count=1 option-names=0 upper=0 lower=6 slang-req=0 slang-fail=0 slang-msg='' revision=26
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-IUgDNI/width_peer.sv' line=2 column=8 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+search: jump opened '/tmp/vedit-signal-trace-selftest-IUgDNI/jump_peers.sv' line=2 column=10 (cursor=2:10)
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+PASS direct driver trace reports truncation without a chain stop
+PASS open same-location trace fixture
+PASS two driver peers at the same instance assignment auto-jump once
+PASS the driver chain preserves both same-location peers
+PASS the same direct target position in two instances keeps the chooser
+DIAG-ROWS-DELTA files=1 merged=6 revision=26
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+search: jump opened '/tmp/vedit-signal-trace-selftest-IUgDNI/jump_peers.sv' line=5 column=10 (cursor=5:10)
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+PASS terminal driver chain opens for both instances
+PASS selected instance has a navigable terminal row
+PASS terminal activation goes to the shared assignment
+PASS restarting on terminal assignment locks to the selected u17 instance
+PASS return to the cap fixture for rebinding
+PASS Preferences exposes the trace rebind controls
+PASS rebind immediately updates the live QAction
+PASS trace rebind persisted
+PASS load chain is ready after Preferences refresh
+DIAG-ROWS count=0 option-names=0 upper=0 lower=6 slang-req=0 slang-fail=0 slang-msg='' revision=28
+PASS rebind removes the old key
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=33
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/AppDir/bin/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=slang program=/vedit-build/packaging/runtime/out/AppDir/bin/slang-server'
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=35
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+PASS new shortcut triggers the same chain in the live editor
+PROJECT-ROOT-CHANGED root='/tmp/vedit-signal-trace-selftest-NQyYcZ' files=0 (waiting for the new file set)
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-NQyYcZ' source=cleared include-dirs=0 defines=0 env=''
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-NQyYcZ' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-NQyYcZ' source=project pinned=1 include-dirs=0 defines=0 env=''
+PASS switching projects dismisses the displayed chooser
+PROJECT-ROOT-CHANGED root='/tmp/vedit-signal-trace-selftest-IUgDNI' files=0 (waiting for the new file set)
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-IUgDNI' source=cleared include-dirs=0 defines=0 env=''
+PASS original project is ready for a fresh trace
+PASS cold trace is pending at the project switch
+PROJECT-ROOT-CHANGED root='/tmp/vedit-signal-trace-selftest-NQyYcZ' files=0 (waiting for the new file set)
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-NQyYcZ' source=cleared include-dirs=0 defines=0 env=''
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-NQyYcZ' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-NQyYcZ' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=46
+RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+PASS a pending trace cannot reopen a chooser in another project
+failures=0
+exit=0 wall_ms=6376
+
+command=target/hierarchy-trace-review/baseline/vedit-signal-trace-selftest tests/fixtures/signal_trace /vedit-build/build/slang/out/slang --oversize 
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:PATH slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/AppDir/bin/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-vDZvxI' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-vDZvxI' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-JbMWCo/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+kf.sonnet.core: Sonnet: No speller backends available!
+This plugin does not support propagateSizeHints()
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+PASS open editor
+PASS trace actions and project model
+PASS Project menu owns the four live trace actions
+PASS folder alone disables trace
+PASS real filelist import
+PASS import enables trace
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-vDZvxI' files=4
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-vDZvxI' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=7 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=7
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-vDZvxI/top.sv' line=2 column=8 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-vDZvxI/top.sv' line=2 column=15 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-vDZvxI/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-vDZvxI/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-vDZvxI/top.sv' line=4 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-vDZvxI/top.sv' line=5 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-vDZvxI/top.sv' line=12 column=3 severity=1 code='' option='' source='slang' origin=0
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+RENAME-GATE enabled=1 reason='-' documents=1 project-files=4
+This plugin does not support propagateSizeHints()
+DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=9
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS-DELTA files=1 merged=7 revision=9
+This plugin does not support propagateSizeHints()
+DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=11
+DIAG-ROWS count=3 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=12
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-vDZvxI/leaf.sv' line=8 column=8 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-vDZvxI/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-vDZvxI/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+search: jump opened '/tmp/vedit-signal-trace-selftest-vDZvxI/leaf.sv' line=1 column=57 (cursor=1:57)
+search: jump opened '/tmp/vedit-signal-trace-selftest-vDZvxI/top.sv' line=6 column=19 (cursor=6:19)
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+search: jump opened '/tmp/vedit-signal-trace-selftest-vDZvxI/leaf.sv' line=1 column=57 (cursor=1:57)
+oversize cold action elapsed_ms=5052 event_ticks=494 max_gap_ms=31
+PASS oversize driver jumps to leaf.sv:1:57
+PASS oversize load jumps to top.sv:6:19
+oversize warm action elapsed_ms=46
+PASS measure the real trace AST
+oversize trace ast_bytes=138188283
+PASS compiled trace AST exceeds 96 MiB
+PASS driver and load reuse one elaboration
+PASS cached trace shows its result before invalidation
+PASS cached chain does not elaborate again
+PASS source edit keeps the large trace window in place
+PASS new request dismisses the shown large trace
+PASS source edit forces a fresh, controlled pending trace
+PASS second edit cancels the active generation
+PASS canceled compiler exits without reopening the old result
+PASS replacement trace returns the driver
+oversize replacement elapsed_ms=4819
+PASS stale compiler exited before replacement started
+oversize window destruction elapsed_ms=12
+exit=0 wall_ms=10642
+
+command=target/hierarchy-trace-review/baseline/vedit-signal-trace-selftest tests/fixtures/signal_trace /vedit-build/build/slang/out/slang --deep 
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:PATH slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/AppDir/bin/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-RUjrAJ' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-RUjrAJ' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-pWoZUd/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+kf.sonnet.core: Sonnet: No speller backends available!
+This plugin does not support propagateSizeHints()
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+PASS open editor
+PASS trace actions and project model
+PASS Project menu owns the four live trace actions
+PASS folder alone disables trace
+PASS real filelist import
+PASS import enables trace
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-RUjrAJ' files=4
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-RUjrAJ' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=7 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=7
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=2 column=8 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=2 column=15 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=4 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=5 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=12 column=3 severity=1 code='' option='' source='slang' origin=0
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+RENAME-GATE enabled=1 reason='-' documents=1 project-files=4
+This plugin does not support propagateSizeHints()
+DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=8
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS count=7 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=9
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=2 column=8 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=2 column=15 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=4 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=5 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=12 column=3 severity=1 code='' option='' source='slang' origin=0
+This plugin does not support propagateSizeHints()
+DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=12
+DIAG-ROWS-DELTA files=2 merged=3 revision=12
+search: jump opened '/tmp/vedit-signal-trace-selftest-RUjrAJ/leaf.sv' line=1 column=57 (cursor=1:57)
+search: jump opened '/tmp/vedit-signal-trace-selftest-RUjrAJ/top.sv' line=6 column=19 (cursor=6:19)
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+search: jump opened '/tmp/vedit-signal-trace-selftest-RUjrAJ/leaf.sv' line=1 column=57 (cursor=1:57)
+oversize cold action elapsed_ms=4739 event_ticks=462 max_gap_ms=45
+PASS oversize driver jumps to leaf.sv:1:57
+PASS oversize load jumps to top.sv:6:19
+oversize warm action elapsed_ms=55
+PASS measure the real trace AST
+oversize trace ast_bytes=138498951
+PASS compiled trace AST exceeds 96 MiB
+PASS driver and load reuse one elaboration
+PASS cached trace shows its result before invalidation
+PASS cached chain does not elaborate again
+PASS source edit keeps the large trace window in place
+PASS new request dismisses the shown large trace
+PASS source edit forces a fresh, controlled pending trace
+PASS second edit cancels the active generation
+PASS canceled compiler exits without reopening the old result
+PASS replacement trace returns the driver
+oversize replacement elapsed_ms=4091
+PASS stale compiler exited before replacement started
+oversize window destruction elapsed_ms=11
+exit=0 wall_ms=9113
+
+command=target/hierarchy-trace-review/baseline/vedit-signal-trace-selftest tests/fixtures/signal_trace /vedit-build/build/slang/out/slang --many-files 
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:PATH slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/AppDir/bin/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-oIZcxK' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-oIZcxK' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-aMnHdi/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+kf.sonnet.core: Sonnet: No speller backends available!
+This plugin does not support propagateSizeHints()
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+PASS open editor
+PASS trace actions and project model
+PASS Project menu owns the four live trace actions
+PASS folder alone disables trace
+PASS real filelist import
+expecting 2104 source files
+PASS expand all source files
+PASS large filelist enables Trace Driver
+PASS large filelist enables Trace Load
+PASS import enables trace
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-oIZcxK' files=2104
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-oIZcxK' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=7 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=7
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=2 column=8 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=2 column=15 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=4 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=5 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=12 column=3 severity=1 code='' option='' source='slang' origin=0
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+RENAME-GATE enabled=1 reason='-' documents=1 project-files=2104
+This plugin does not support propagateSizeHints()
+DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=8
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS count=7 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=9
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=2 column=8 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=2 column=15 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=4 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=5 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=12 column=3 severity=1 code='' option='' source='slang' origin=0
+This plugin does not support propagateSizeHints()
+DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=12
+DIAG-ROWS-DELTA files=2 merged=3 revision=12
+search: jump opened '/tmp/vedit-signal-trace-selftest-oIZcxK/leaf.sv' line=1 column=57 (cursor=1:57)
+search: jump opened '/tmp/vedit-signal-trace-selftest-oIZcxK/top.sv' line=6 column=19 (cursor=6:19)
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+search: jump opened '/tmp/vedit-signal-trace-selftest-oIZcxK/leaf.sv' line=1 column=57 (cursor=1:57)
+oversize cold action elapsed_ms=4892 event_ticks=475 max_gap_ms=49
+PASS oversize driver jumps to leaf.sv:1:57
+PASS oversize load jumps to top.sv:6:19
+oversize warm action elapsed_ms=62
+PASS measure the real trace AST
+oversize trace ast_bytes=138402483
+PASS compiled trace AST exceeds 96 MiB
+PASS driver and load reuse one elaboration
+PASS cached trace shows its result before invalidation
+PASS cached chain does not elaborate again
+PASS source edit keeps the large trace window in place
+PASS new request dismisses the shown large trace
+PASS source edit forces a fresh, controlled pending trace
+PASS second edit cancels the active generation
+PASS canceled compiler exits without reopening the old result
+PASS replacement trace returns the driver
+oversize replacement elapsed_ms=4172
+PASS stale compiler exited before replacement started
+oversize window destruction elapsed_ms=11
+exit=0 wall_ms=9758
+
+command=target/hierarchy-trace-review/baseline/vedit-signal-trace-selftest tests/fixtures/signal_trace /vedit-build/build/slang/out/slang --uncached 
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:PATH slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/AppDir/bin/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-mJbQmB' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-mJbQmB' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-MKiQDZ/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+kf.sonnet.core: Sonnet: No speller backends available!
+This plugin does not support propagateSizeHints()
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+PASS open editor
+PASS trace actions and project model
+PASS Project menu owns the four live trace actions
+PASS folder alone disables trace
+PASS real filelist import
+expecting 4104 source files
+PASS expand all source files
+PASS large filelist enables Trace Driver
+PASS large filelist enables Trace Load
+PASS import enables trace
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+RENAME-GATE enabled=0 reason='Rename is waiting for the project file set (the scan has not finished yet).' documents=1 project-files=0
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-mJbQmB' files=4104
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-mJbQmB' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=7 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=7
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=2 column=8 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=2 column=15 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=4 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=5 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=12 column=3 severity=1 code='' option='' source='slang' origin=0
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+RENAME-GATE enabled=1 reason='-' documents=1 project-files=4104
+This plugin does not support propagateSizeHints()
+DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=8
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS count=7 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=9
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=2 column=8 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=2 column=15 severity=2 code='undriven-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=4 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=5 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=12 column=3 severity=1 code='' option='' source='slang' origin=0
+This plugin does not support propagateSizeHints()
+DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=11
+DIAG-ROWS count=3 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=12
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/leaf.sv' line=8 column=8 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-signal-trace-selftest-mJbQmB/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+search: jump opened '/tmp/vedit-signal-trace-selftest-mJbQmB/leaf.sv' line=1 column=57 (cursor=1:57)
+search: jump opened '/tmp/vedit-signal-trace-selftest-mJbQmB/leaf.sv' line=2 column=57 (cursor=2:57)
+search: jump opened '/tmp/vedit-signal-trace-selftest-mJbQmB/leaf.sv' line=3 column=57 (cursor=3:57)
+PASS uncached first request reaches leaf.sv:1:57
+PASS edit an unwatched source
+PASS uncached second request reaches leaf.sv:2:57
+PASS hold a fresh AST before the request finishes
+PASS edit an unwatched source while the result is pending
+PASS release the result after the external edit
+PASS discard the stale result before jumping
+uncached pending status: Signal tracing failed. Project inputs changed during analysis. Run the trace again.
+PASS uncached retry reaches leaf.sv:3:57
+PASS four requests elaborate four times
+exit=0 wall_ms=16634

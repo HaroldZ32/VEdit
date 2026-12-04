@@ -1,0 +1,3 @@
+frame=partial_load
+top.probe_net
+top.probe_net top.sink

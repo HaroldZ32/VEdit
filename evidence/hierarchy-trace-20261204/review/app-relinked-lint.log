@@ -1,0 +1,22 @@
+files=194 depth=32 fanout=160 declarations_per_leaf=64 signal=top.probe_net
+e3d0e890ac2c4e1f4fc03335918a8bbcbd0d7d39c294f403c5b71847bbeaf73d  /qa/vedit-app
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  /vedit-build/build/slang/out/slang
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  /vedit-build/target/hierarchy-trace-review/release-slang-server
+generated_contexts=1
+context_input_count=194
+-D"QA_CONFIG"
+-D"QA_FILELIST"
++incdir+"/qa/fixture/inc"
+max_context_files=194 matches_194_ordered_inputs=1 macros_and_include=1 contains_excluded=0
+DIAG-ROW file='/qa/fixture/rtl/chain31.sv' line=151 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/qa/fixture/rtl/chain31.sv' line=152 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/qa/fixture/rtl/chain31.sv' line=153 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/qa/fixture/rtl/chain31.sv' line=154 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/qa/fixture/rtl/chain31.sv' line=155 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/qa/fixture/rtl/chain31.sv' line=156 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/qa/fixture/rtl/chain31.sv' line=157 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/qa/fixture/rtl/chain31.sv' line=158 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/qa/fixture/rtl/chain31.sv' line=159 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/qa/fixture/rtl/chain31.sv' line=160 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/qa/fixture/rtl/chain31.sv' line=161 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/qa/fixture/rtl/chain31.sv' line=162 column=3 severity=1 code='' option='' source='slang' origin=0

@@ -1,0 +1,12 @@
+files=4194 depth=32 fanout=4160 declarations_per_leaf=4 signal=top.probe_net
+amended_sources=4197 active=active.sv active_modules=2 explicit_children=chain00,leaf002 expected_prerequisites=types.sv,qa_iface.sv,inc/settings.svh excluded_example=leaf003,leaf4159,unimported_decoy.sv dirty_child=new_child.sv
+primary_operands=5 lookup_aliases=4192
+direct_only_exit=1
+rtl/chain00.sv:2:3: error: unknown module 'chain01'
+rtl/active.sv:8:3: error: unknown module 'true_missing_active_d394'
+Build failed: 2 errors, 0 warnings
+lazy_lookup_exit=1
+Parsing design file '/qa/fixture/rtl/leaf2598.rtl/active.sv:8:3: error: unknown module 'true_missing_active_d394'
+Build failed: 1 error, 0 warnings
+Parsing design file '/qa/fixture/rtl/leaf2598.rtl/active.sv:8:3: error: unknown module 'true_missing_active_d394'
+last_descendant_loaded=1

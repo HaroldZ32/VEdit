@@ -1,0 +1,30 @@
+global_exit=8; cold gate changed legacy provisional-context behavior
+      Start  85: vedit-realtime-depth-switch-e2e
+ 1/10 Test  #85: vedit-realtime-depth-switch-e2e ........   Passed    6.19 sec
+      Start  95: vedit-module-closure-e2e
+95: CHECK FAIL g1c.late-opened-before-the-catalog  opened=1 compile=[/tmp/vedit-module-closure-e2e-MirLHW/project/late_b_loser.sv] shadowed=[/tmp/vedit-module-closure-e2e-MirLHW/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-MirLHW/project/late_b_loser.sv]
+ 2/10 Test  #95: vedit-module-closure-e2e ...............***Failed   20.80 sec
+CHECK FAIL g1c.late-opened-before-the-catalog  opened=1 compile=[/tmp/vedit-module-closure-e2e-MirLHW/project/late_b_loser.sv] shadowed=[/tmp/vedit-module-closure-e2e-MirLHW/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-MirLHW/project/late_b_loser.sv]
+      Start  96: vedit-realtime-context-e2e
+ 3/10 Test  #96: vedit-realtime-context-e2e .............   Passed   20.51 sec
+      Start  97: vedit-realtime-hierarchy-e2e
+97: HIERARCHY lower expanded=1 ready=1 files=142 rows=[unknown module 'outside_filelist'|input port 'correct' has no connection|port 'deep_bad_port' does not exist in 'branch0'|unused variable 'uses_inherited']
+97: HIERARCHY deep ready=1 files=1 rows=[unknown module 'genuine_deep_error']
+97: HIERARCHY manual ready=1 files=169 rows=1
+97: HIERARCHY edited child=1 context-reused=1 rows=[unknown module 'outside_filelist'|unused variable 'uses_inherited']
+ 4/10 Test  #97: vedit-realtime-hierarchy-e2e ...........   Passed    4.30 sec
+      Start  98: vedit-reparse-fallback-e2e
+ 5/10 Test  #98: vedit-reparse-fallback-e2e .............   Passed    2.00 sec
+      Start  99: vedit-filelist-authority-e2e
+ 6/10 Test  #99: vedit-filelist-authority-e2e ...........   Passed    4.09 sec
+      Start 100: vedit-filelist-authority-verible-e2e
+ 7/10 Test #100: vedit-filelist-authority-verible-e2e ...   Passed    1.70 sec
+      Start 101: vedit-filelist-authority-config-e2e
+ 8/10 Test #101: vedit-filelist-authority-config-e2e ....   Passed    4.12 sec
+      Start 102: vedit-filelist-authority-include-e2e
+ 9/10 Test #102: vedit-filelist-authority-include-e2e ...   Passed    2.37 sec
+      Start 103: vedit-filelist-authority-wrapper-e2e
+10/10 Test #103: vedit-filelist-authority-wrapper-e2e ...   Passed    2.90 sec
+The following tests passed:
+90% tests passed, 1 tests failed out of 10
+Total Test time (real) =  68.99 sec

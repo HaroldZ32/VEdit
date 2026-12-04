@@ -1,0 +1,11 @@
+frame=failed_refresh_load
+top.probe_net
+top.probe_net top.sink
+frame=refreshed_load
+top.probe_net
+top.probe_net top.resink
+frame=failed-query-status
++ lists wens — analyzed ior = 7 (sve file): 0 diagnostic(s)
+No diagnostics — no problems reported for top.sv — edit or
+No whole-project diagnostics — press Run Project Lint
+lint=slang - basis=measured - reason=ok VHDL tools missing: vhdl_Is, ghdl, vsg — VHDL diagnostics, hover and go-to-definit

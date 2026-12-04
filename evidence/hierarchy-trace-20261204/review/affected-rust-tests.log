@@ -1,0 +1,105 @@
+image=vedit-build:local Rust 1.99.0
+command=cargo test --locked --offline --no-fail-fast -j 4 -p vd-config -p vd-deeplint -p vd-lsp -p vd-ffi
+global_exit=0
+Verible pinned binaries provided through PATH, VEDIT_VERIBLE_BIN_DIR and exact tool variables. Patched packaged slang-server uses its released AppDir wrapper and private loader because the Rust image has glibc 2.17.
+ec25712dcb8eb5db1135036673e771f3a92e6774fc80654668e3f205424e0c0b  target/hierarchy-trace-review/release-server-runtime/bin/slang-server
+bda779ea9e9ad234f60315477d7cfd0bdde861cd8ddd9df8cdaf62f18c4cec14  target/hierarchy-trace-review/release-server-runtime/ld-linux-x86-64.so.2
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  target/hierarchy-trace-review/release-server-runtime/usr/lib/lsp/slang-server
+     Running unittests src/lib.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/vd_config-7750eb97374bd9ca)
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/config_behaviour.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/config_behaviour-eae4e891bd2d37e6)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/env_autocapture.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/env_autocapture-c0f4b2e85143e1d8)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/env_import.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/env_import-874fbc9cbda79d0b)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+     Running tests/env_seam.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/env_seam-764a362519920870)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/file_set_contract.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/file_set_contract-c5138e50c0e04e7f)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/project_define_precedence.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/project_define_precedence-6edd1895e01d145e)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/project_model_fixture.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/project_model_fixture-4cde03dc349f22f0)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/secret_discipline.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/secret_discipline-e309c0b8e71b7b49)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tool_resolution.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/tool_resolution-b57d755779b0c4e9)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/vd_deeplint-4bf62565482cc1e2)
+test result: ok. 139 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+     Running tests/catalog.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/catalog-0a7a94c8f58cd1d0)
+test result: ok. 47 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 1.39s
+     Running tests/engine_batch.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/engine_batch-7a489e7c970fb4da)
+test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.92s
+     Running tests/fake_binary.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/fake_binary-96776a44a2789c16)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+     Running tests/hierarchy.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/hierarchy-2ca8beb6b5c1d2d9)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 94.56s
+     Running tests/library_semantics.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/library_semantics-4b687ea69d5c83aa)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/real_slang.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/real_slang-2583668dcf85c167)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/real_tools.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/real_tools-f4063292ef910886)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/real_transport.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/real_transport-88a4e85d42259221)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/scale_gate.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/scale_gate-8adfa7feb052ae18)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.89s
+     Running tests/stream_memory.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/stream_memory-d652a8d0c5eefead)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.18s
+     Running tests/tool_order.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/tool_order-90e1e8e8c8828df5)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/vd_ffi-01cd949561e03303)
+test result: ok. 90 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+     Running tests/abi.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/abi-70eaa0058732ba6c)
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/abi_batch.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/abi_batch-637d2beaa0fecd43)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+     Running tests/build_context_no_filelist.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/build_context_no_filelist-8e5f0251e90dc4db)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.06s
+     Running tests/env_effective.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/env_effective-635af25bb713bead)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/env_seam.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/env_seam-e1ca981933070adb)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/library_vy.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/library_vy-8c7c52c9b70d0964)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/qt_abi_guard.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/qt_abi_guard-32a6f1ce1813f397)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/rename_include.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/rename_include-a8311791af9e131e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/trace_saved.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/trace_saved-be6a488a95199a86)
+test saved_trace_round_trips_refreshes_and_survives_failed_replacement ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/ux_batch_2.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/ux_batch_2-70a60e7cf5be19f3)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src/lib.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/vd_lsp-98d9f74943aef9c8)
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/backend_capabilities.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/backend_capabilities-f789c2892e03f1de)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/buffer_change.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/buffer_change-7f67b437764da373)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/pipe_lifecycle.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/pipe_lifecycle-8fd589d57fa1a9a5)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/session_degradation.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/session_degradation-6e5a6df8d650d192)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/session_file_set.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/session_file_set-1e83b9a1186f03fd)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/session_health.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/session_health-1a7f90609e262ca0)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.00s
+     Running tests/slang_build_context.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/slang_build_context-9a8ba4091efd3a44)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.16s
+     Running tests/slang_project_context.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/slang_project_context-c995f34a2a8bd1d2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/slang_standalone.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/slang_standalone-5c0a0a1b20823b4b)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.12s
+     Running tests/verible_ls.rs (target/hierarchy-trace-review/rust-quality-target/debug/deps/verible_ls-c2681d4109e896ae)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+   Doc-tests vd_config
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+   Doc-tests vd_deeplint
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests vd_ffi
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests vd_lsp
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tests_passed=630 tests_ignored=4

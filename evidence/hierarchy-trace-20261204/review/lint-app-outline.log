@@ -1,0 +1,12 @@
+run=baseline sampled=settled-window
+Errors: 98 Warnings: 1 Information: 0
+— port 'wrong_port! does not exist i...
+— unknown module ‘leaf063' [slang]
+— unknown module ‘leafo6a' [slang]
+— unknown module ‘leaf06s' [slang]
+— unknown module ‘leaf066' fslanal
+chain31.sv — analyzed 06:32:32 (saved file): 4131 diagnostic(s)
+run=candidate sampled=settled-window
+chain31.sv — analyzed 06:32:37 (saved file): 2
+Errors: 1 Warnings: 1 Information: 0
+:22 — port 'wrong_port' does not exist in
