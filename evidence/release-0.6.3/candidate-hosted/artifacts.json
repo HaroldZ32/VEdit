@@ -1,0 +1,62 @@
+[
+  {
+    "id": 15830312274,
+    "name": "qt6-appimage-62a05af9e9fd0288717b429a48bd962aa8936da5-1",
+    "size_in_bytes": 1078373024,
+    "digest": "sha256:16976ea81675f038ce8de11ffc4977317fd9d13ab4638108df077eb6f4c74136",
+    "created_at": "2026-12-04T10:24:01Z",
+    "expires_at": "2026-12-11T10:23:53Z",
+    "workflow_run": {
+      "id": 47308847078,
+      "repository_id": 1439176466,
+      "head_repository_id": 1439176466,
+      "head_branch": "release/0.6.3",
+      "head_sha": "2a2118422768fc4a732953926884a479f222d4ae"
+    }
+  },
+  {
+    "id": 15830287390,
+    "name": "qt6-installer-62a05af9e9fd0288717b429a48bd962aa8936da5-1",
+    "size_in_bytes": 1618776599,
+    "digest": "sha256:79d5b597d359543652362dc22300d852400efa70efa15da0190f02d00d6eb04b",
+    "created_at": "2026-12-04T10:24:26Z",
+    "expires_at": "2026-12-11T10:24:14Z",
+    "workflow_run": {
+      "id": 47308847078,
+      "repository_id": 1439176466,
+      "head_repository_id": 1439176466,
+      "head_branch": "release/0.6.3",
+      "head_sha": "2a2118422768fc4a732953926884a479f222d4ae"
+    }
+  },
+  {
+    "id": 15830118011,
+    "name": "qt6-manifest-62a05af9e9fd0288717b429a48bd962aa8936da5-1",
+    "size_in_bytes": 323,
+    "digest": "sha256:b6c51529c380205d2b3941a6d55e374e894ca7ac1abbe14c6ff2dfc389343324",
+    "created_at": "2026-12-04T10:24:27Z",
+    "expires_at": "2026-12-11T10:24:27Z",
+    "workflow_run": {
+      "id": 47308847078,
+      "repository_id": 1439176466,
+      "head_repository_id": 1439176466,
+      "head_branch": "release/0.6.3",
+      "head_sha": "2a2118422768fc4a732953926884a479f222d4ae"
+    }
+  },
+  {
+    "id": 15830172669,
+    "name": "qt6-tarball-62a05af9e9fd0288717b429a48bd962aa8936da5-1",
+    "size_in_bytes": 1618775318,
+    "digest": "sha256:6afce0d92abf4d6458fb37358995cf93e462302b2abc8e17eb8795e6470b2670",
+    "created_at": "2026-12-04T10:24:14Z",
+    "expires_at": "2026-12-11T10:24:02Z",
+    "workflow_run": {
+      "id": 47308847078,
+      "repository_id": 1439176466,
+      "head_repository_id": 1439176466,
+      "head_branch": "release/0.6.3",
+      "head_sha": "2a2118422768fc4a732953926884a479f222d4ae"
+    }
+  }
+]

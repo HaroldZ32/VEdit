@@ -1,0 +1,30 @@
+{
+  "pr": {
+    "baseRefName": "main",
+    "baseRefOid": "53e03bf4a3fb666e8846801823e679e7c27bd698",
+    "headRefName": "release/0.6.3",
+    "headRefOid": "2a2118422768fc4a732953926884a479f222d4ae",
+    "number": 53,
+    "potentialMergeCommit": {
+      "oid": "62a05af9e9fd0288717b429a48bd962aa8936da5"
+    },
+    "state": "OPEN",
+    "url": "https://github.com/HaroldZ32/VEdit/pull/53"
+  },
+  "head": {
+    "parents": [
+      "b4c996e76c9f24f7c81f9452c50bd6039c9bccf6"
+    ],
+    "sha": "2a2118422768fc4a732953926884a479f222d4ae",
+    "tree": "7dce8b8ec5b627fd5543eb62eef4f241bde82252"
+  },
+  "test_merge": {
+    "parents": [
+      "53e03bf4a3fb666e8846801823e679e7c27bd698",
+      "2a2118422768fc4a732953926884a479f222d4ae"
+    ],
+    "sha": "62a05af9e9fd0288717b429a48bd962aa8936da5",
+    "tree": "7dce8b8ec5b627fd5543eb62eef4f241bde82252"
+  },
+  "same_tree": true
+}

@@ -1,0 +1,331 @@
+$ gh api repos/HaroldZ32/VEdit/actions/runs/47308847078/attempts/1/jobs
+144958689731	Qt6 validation / Offline Scala dependencies	completed	success	2026-12-04T09:41:21Z	2026-12-04T09:43:05Z
+144958690325	Qt6 validation / Pinned slang dependency	completed	success	2026-12-04T09:41:21Z	2026-12-04T09:49:39Z
+144963121490	Qt6 validation / Qt6 build and gates	completed	success	2026-12-04T09:49:41Z	2026-12-04T10:07:00Z
+144972338678	Qt6 validation / Qt6 release packages and CentOS 7 verification	completed	success	2026-12-04T10:07:02Z	2026-12-04T10:24:31Z
+
+$ gh api repos/HaroldZ32/VEdit/actions/jobs/144963121490/logs
+Full job log: 798c635c97caf4aca860db5341008c8534907b7fce78639a87af6feed596e77d
+2026-12-04T09:49:43.6887271Z Uses: HaroldZ32/VEdit/.github/workflows/image.yml@refs/pull/53/merge (62a05af9e9fd0288717b429a48bd962aa8936da5)
+2026-12-04T09:49:43.7621330Z   ref: 62a05af9e9fd0288717b429a48bd962aa8936da5
+2026-12-04T09:49:47.1588873Z [command]/usr/bin/git checkout --progress --force 62a05af9e9fd0288717b429a48bd962aa8936da5
+2026-12-04T09:49:48.0601714Z 62a05af9e9fd0288717b429a48bd962aa8936da5
+
+$ gh api repos/HaroldZ32/VEdit/actions/jobs/144972338678/logs
+Full job log: a8700416bd7cb09abaedd6f5d1eb77a3442d8521d94e250a4ca634b3243d25a7
+2026-12-04T10:07:04.3053430Z Uses: HaroldZ32/VEdit/.github/workflows/image.yml@refs/pull/53/merge (62a05af9e9fd0288717b429a48bd962aa8936da5)
+2026-12-04T10:07:04.3978013Z   ref: 62a05af9e9fd0288717b429a48bd962aa8936da5
+2026-12-04T10:07:07.5912458Z [command]/usr/bin/git checkout --progress --force 62a05af9e9fd0288717b429a48bd962aa8936da5
+2026-12-04T10:07:08.7006374Z 62a05af9e9fd0288717b429a48bd962aa8936da5
+
+Qt build and gates excerpts
+2026-12-04T09:58:10.5260857Z     Generated 1954 translation(s) (1954 finished and 0 unfinished)
+2026-12-04T10:06:04.3993744Z 100% tests passed, 0 tests failed out of 108
+2026-12-04T10:06:06.7130748Z 100% tests passed, 0 tests failed out of 2
+2026-12-04T10:06:06.7131859Z [ci] Qt6 test process statuses: regular=0 isolated=0
+2026-12-04T10:06:06.8997622Z     Generated 1954 translation(s) (1954 finished and 0 unfinished)
+2026-12-04T10:06:06.9130087Z [lrelease] counts: 1954 translation(s) (1954 finished, 0 unfinished, 0 untranslated)
+2026-12-04T10:06:06.9186513Z [lrelease] PASS: 0 unfinished and 0 untranslated in /vedit-build/translations/vedit_zh_CN.ts
+2026-12-04T10:06:07.3802956Z Compiled CLI version vedit-app 0.6.3
+
+Package and CentOS 7 excerpts
+2026-12-04T10:07:04.3060616Z Complete job name: Qt6 validation / Qt6 release packages and CentOS 7 verification
+2026-12-04T10:09:46.8293586Z #7 [qt6-build 3/4] RUN set -eux;     glibc=$(getconf GNU_LIBC_VERSION);     kernel_abi=$(readelf -n /usr/lib/x86_64-linux-gnu/libc.so.6 | awk '/OS: Linux, ABI:/ {print $NF}');     dpkg --compare-versions "${glibc#glibc }" ge "2.43" ||       { echo "FATAL: expected glibc >= 2.43; found $glibc" >&2; exit 1; };     if [ -z "$kernel_abi" ] || ! dpkg --compare-versions "$kernel_abi" le 3.10.0; then       echo "FATAL: libc must support the CentOS 7 kernel (3.10); Linux ABI note: ${kernel_abi:-missing}" >&2; exit 1;     fi;     mkdir -p /opt/vedit;     { echo "## image facts"; head -3 /etc/os-release;       echo "glibc: $(dpkg-query -W -f='${Version}' libc6)";       echo "Minimum supported kernel: $kernel_abi";       echo "qt6-base-dev: $(dpkg-query -W -f='${Version}' qt6-base-dev)";       echo "kf6-texteditor: $(dpkg-query -W -f='${Version}' libkf6texteditor-dev)";       echo "kf6-syntaxhighlighting: $(dpkg-query -W -f='${Version}' libkf6syntaxhighlighting-dev)";       echo "tree-sitter: $(pkg-config --modversion tree-sitter)";       echo "cmake: $(cmake --version | head -1)";       echo "g++: $(g++ --version | head -1)";     } | tee /opt/vedit/build-image.txt;     dpkg-query -W -f='${Package} ${Version} ${Architecture}\n' | sort > /opt/vedit/package-snapshot.txt
+2026-12-04T10:09:56.2480593Z [vhdl-payload] GHDL GHDL 6.0.0 (6.0.0.r0.ge589c698c) [Dunoon edition]
+2026-12-04T10:09:56.8255075Z [vhdl-payload] vhdl_ls vhdl_ls 0.88.0 (libraries 2.3M)
+2026-12-04T10:11:38.1792746Z -- slang-server version: 0.3.1
+2026-12-04T10:11:38.3586706Z -- slang version: 11.0.0+0
+2026-12-04T10:18:15.1133817Z slang-server version 0.3.1+2ad996f-vedit.9ca1b597c400
+2026-12-04T10:19:13.9875475Z CHECK PASS  no KDE systemverilog.xml / verilog.xml by sha256
+2026-12-04T10:19:13.9876344Z CHECK PASS  no file named systemverilog.xml / verilog.xml
+2026-12-04T10:19:13.9877224Z CHECK PASS  no syntax-bundled/ directory (F2 C5)
+2026-12-04T10:19:13.9877947Z CHECK PASS  active definitions == whitelist [Markdown,Scala,SystemVerilog,Tcl,VHDL,Verilog]
+2026-12-04T10:19:13.9879655Z CHECK PASS  library embeds no strict-GPL syntax definition
+2026-12-04T10:19:13.9880513Z CHECK PASS  no probe stamp
+2026-12-04T10:19:13.9881194Z CHECK PASS  packaged loader present
+2026-12-04T10:19:13.9881733Z CHECK PASS  packaged libc present
+2026-12-04T10:19:13.9882271Z CHECK PASS  no packaged Git, Subversion or shell executables
+2026-12-04T10:19:19.8916858Z VCS-TOOLCHAIN git=/usr/bin/git version=2.56.1 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+2026-12-04T10:19:19.9044721Z CHECK PASS  apprun.syntax
+2026-12-04T10:19:19.9044986Z CHECK PASS  default.slang-bundled
+2026-12-04T10:19:19.9045269Z CHECK PASS  default.verible-bundled
+2026-12-04T10:19:19.9045588Z CHECK PASS  override.slang-preserved
+2026-12-04T10:19:19.9045884Z CHECK PASS  override.verible-preserved
+2026-12-04T10:19:19.9046190Z CHECK PASS  absent.slang-not-exported
+2026-12-04T10:19:19.9046490Z CHECK PASS  absent.verible-not-exported
+2026-12-04T10:19:19.9046805Z CHECK PASS  absent.slang-caller-preserved
+2026-12-04T10:19:19.9047136Z CHECK PASS  non-executable.slang-not-exported
+2026-12-04T10:19:19.9047633Z CHECK PASS  host-path.preserved-before-appdir-path
+2026-12-04T10:19:19.9048002Z CHECK PASS  host-path.empty-preserved
+2026-12-04T10:19:19.9048309Z CHECK PASS  host-path.unset-preserved
+2026-12-04T10:19:19.9048910Z CHECK PASS  appimage.normal-launch-does-not-force-extraction
+2026-12-04T10:19:19.9049409Z CHECK PASS  appimage.extracted-run-preserves-extraction-for-restart
+2026-12-04T10:19:19.9049857Z CHECK PASS  AppRun preserves caller tool overrides
+2026-12-04T10:19:19.9050213Z CHECK PASS  ksh_guard under LC_ALL=C (C locale)
+2026-12-04T10:19:19.9050629Z CHECK PASS  ksh_guard under LC_ALL=en_US.UTF-8 (non-C locale; A3 blocker 1)
+2026-12-04T10:19:19.9051046Z CHECK PASS  APP-SHELL-SELFTEST ok=1
+2026-12-04T10:19:19.9051370Z CHECK PASS  toolchain source=bundled, missing=[]
+2026-12-04T10:19:19.9051799Z CHECK PASS  our syntax definitions loaded (all five XMLs, order-insensitive)
+2026-12-04T10:19:19.9052221Z CHECK PASS  KTextEditor kernel
+2026-12-04T10:19:19.9052535Z CHECK PASS  native folding available and no auto-folds
+2026-12-04T10:19:19.9052920Z CHECK PASS  packaged CJK font present (19484784 bytes)
+2026-12-04T10:19:19.9053328Z CHECK PASS  packaged OFL text present and carries the copyright
+2026-12-04T10:19:19.9053720Z CHECK PASS  packaged loader in process maps
+2026-12-04T10:19:19.9054040Z CHECK PASS  no system loader in process maps
+2026-12-04T10:19:19.9054364Z CHECK PASS  packaged libc in process maps
+2026-12-04T10:19:19.9054649Z SELFCHECK PASS
+2026-12-04T10:19:21.0870688Z CHECK PASS  appdir: defs=6 (whitelist entries)
+2026-12-04T10:19:21.0871373Z CHECK PASS  appdir: names == whitelist [Markdown,Scala,SystemVerilog,Tcl,VHDL,Verilog]
+2026-12-04T10:19:21.0872578Z CHECK PASS  appdir: every whitelist name wins from /app/usr/share/org.kde.syntax-highlighting/syntax
+2026-12-04T10:19:21.0873722Z CHECK PASS  appdir: all 6 loaded definitions win from the AppDir
+2026-12-04T10:19:21.0874665Z CHECK PASS  appdir: HostLeakProbe invisible
+2026-12-04T10:19:21.0875449Z CHECK PASS  appdir: UserLeakProbe invisible
+2026-12-04T10:19:21.0875942Z CHECK PASS  appdir: vedit.desktop carries Icon=io.github.vedit.VEdit
+2026-12-04T10:19:21.0876571Z CHECK PASS  appdir: vedit.desktop carries StartupWMClass=io.github.vedit.VEdit
+2026-12-04T10:19:21.0877267Z CHECK PASS  appdir: icon artifact present: io.github.vedit.VEdit.png (34447 bytes)
+2026-12-04T10:19:21.0877893Z CHECK PASS  appdir: icon artifact present: .DirIcon (34447 bytes)
+2026-12-04T10:19:21.0878908Z CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/16x16/apps/io.github.vedit.VEdit.png (629 bytes)
+2026-12-04T10:19:21.0879950Z CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/24x24/apps/io.github.vedit.VEdit.png (1129 bytes)
+2026-12-04T10:19:21.0880930Z CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/32x32/apps/io.github.vedit.VEdit.png (1946 bytes)
+2026-12-04T10:19:21.0882173Z CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/48x48/apps/io.github.vedit.VEdit.png (3331 bytes)
+2026-12-04T10:19:21.0883143Z CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/64x64/apps/io.github.vedit.VEdit.png (5073 bytes)
+2026-12-04T10:19:21.0884059Z CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/128x128/apps/io.github.vedit.VEdit.png (12061 bytes)
+2026-12-04T10:19:21.0884880Z CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/256x256/apps/io.github.vedit.VEdit.png (34447 bytes)
+2026-12-04T10:19:21.0885687Z CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/512x512/apps/io.github.vedit.VEdit.png (122932 bytes)
+2026-12-04T10:19:21.0886327Z CHECK PASS  appdir: io.github.vedit.VEdit.png is a PNG (magic ok)
+2026-12-04T10:19:21.0886938Z CHECK PASS  appdir: .DirIcon is a PNG (magic ok)
+2026-12-04T10:24:02.0673905Z Artifact qt6-appimage-62a05af9e9fd0288717b429a48bd962aa8936da5-1.zip successfully finalized. Artifact ID 15830312274
+2026-12-04T10:24:02.0675780Z Artifact qt6-appimage-62a05af9e9fd0288717b429a48bd962aa8936da5-1 has been successfully uploaded! Final size is 1078373024 bytes. Artifact ID is 15830312274
+2026-12-04T10:24:14.2048958Z Artifact qt6-tarball-62a05af9e9fd0288717b429a48bd962aa8936da5-1.zip successfully finalized. Artifact ID 15830172669
+2026-12-04T10:24:14.2051307Z Artifact qt6-tarball-62a05af9e9fd0288717b429a48bd962aa8936da5-1 has been successfully uploaded! Final size is 1618775318 bytes. Artifact ID is 15830172669
+2026-12-04T10:24:27.0321118Z Artifact qt6-installer-62a05af9e9fd0288717b429a48bd962aa8936da5-1.zip successfully finalized. Artifact ID 15830287390
+2026-12-04T10:24:27.0322552Z Artifact qt6-installer-62a05af9e9fd0288717b429a48bd962aa8936da5-1 has been successfully uploaded! Final size is 1618776599 bytes. Artifact ID is 15830287390
+2026-12-04T10:24:28.0744276Z Artifact qt6-manifest-62a05af9e9fd0288717b429a48bd962aa8936da5-1.zip successfully finalized. Artifact ID 15830118011
+2026-12-04T10:24:28.0746581Z Artifact qt6-manifest-62a05af9e9fd0288717b429a48bd962aa8936da5-1 has been successfully uploaded! Final size is 323 bytes. Artifact ID is 15830118011
+2026-12-04T10:24:29.3615954Z Artifact qt6-packaging-logs-1.zip successfully finalized. Artifact ID 15830511722
+2026-12-04T10:24:29.3617434Z Artifact qt6-packaging-logs-1 has been successfully uploaded! Final size is 722245 bytes. Artifact ID is 15830511722
+
+Hosted Qt and packaging log artifacts
+15829139469	qt6-build-logs-1	280528	sha256:5c05d3f5c6fe2c87ba734950009511fcf7aa1e6f46c9af6d2f55ec2386a9aef3
+15830511722	qt6-packaging-logs-1	722245	sha256:bc7da6122697b296ccbc3347e248123a35e160b9bec0c6f1bb1c56b923ac73fa
+
+61-f2-isolation-appimage.log (package/61-f2-isolation-appimage.log)
+CHECK PASS  appdir: defs=6 (whitelist entries)
+CHECK PASS  appdir: names == whitelist [Markdown,Scala,SystemVerilog,Tcl,VHDL,Verilog]
+CHECK PASS  appdir: every whitelist name wins from /app/usr/share/org.kde.syntax-highlighting/syntax
+CHECK PASS  appdir: all 6 loaded definitions win from the AppDir
+CHECK PASS  appdir: HostLeakProbe invisible
+CHECK PASS  appdir: UserLeakProbe invisible
+CHECK PASS  appdir: vedit.desktop carries Icon=io.github.vedit.VEdit
+CHECK PASS  appdir: vedit.desktop carries StartupWMClass=io.github.vedit.VEdit
+CHECK PASS  appdir: icon artifact present: io.github.vedit.VEdit.png (34447 bytes)
+CHECK PASS  appdir: icon artifact present: .DirIcon (34447 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/16x16/apps/io.github.vedit.VEdit.png (629 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/24x24/apps/io.github.vedit.VEdit.png (1129 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/32x32/apps/io.github.vedit.VEdit.png (1946 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/48x48/apps/io.github.vedit.VEdit.png (3331 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/64x64/apps/io.github.vedit.VEdit.png (5073 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/128x128/apps/io.github.vedit.VEdit.png (12061 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/256x256/apps/io.github.vedit.VEdit.png (34447 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/512x512/apps/io.github.vedit.VEdit.png (122932 bytes)
+CHECK PASS  appdir: io.github.vedit.VEdit.png is a PNG (magic ok)
+CHECK PASS  appdir: .DirIcon is a PNG (magic ok)
+CHECK PASS  appdir-reverse: reverse control reproduces the host leak (defs=407 > whitelist 6)
+CHECK PASS  appdir-reverse-user: XDG_DATA_HOME=$HOME/.local/share makes the user definition visible (defs=7 > 6; UserLeakProbe=/root/.local/share/org.kde.syntax-highlighting/syntax/UserLeakProbe.xml)
+CHECK PASS  appdir-shadow: higher-version same-name host Tcl.xml wins when visible (/shadow/org.kde.syntax-highlighting/syntax/Tcl.xml)
+CHECK PASS  appdir-shadow: the winner-path assertion REPORTS the shadowed Tcl (offenders: Tcl=/shadow/org.kde.syntax-highlighting/syntax/Tcl.xml)
+CHECK PASS  appdir-shadow: shadow leaves the name set unchanged (defs=6) - why names alone are insufficient
+F2-ISOLATION PASS
+
+62-verify-release-packages.log (package/62-verify-release-packages.log)
+CHECK PASS  tar.gz matches AppDir contents and links
+vedit-app 0.6.3
+STARTUP-TRACE t_ms=197 wall_ms=1796379702435 launch-ready
+VCS-TOOLCHAIN git=/usr/bin/git version=2.56.1 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+CHECK PASS  tar.gz starts VEdit without FUSE
+CHECK PASS  .run matches AppDir contents and links
+vedit-app 0.6.3
+STARTUP-TRACE t_ms=224 wall_ms=1796379758667 launch-ready
+VCS-TOOLCHAIN git=<missing> version=<missing> svn=<missing> version=<missing> source=missing git_source=missing svn_source=missing
+CHECK PASS  .run starts VEdit without FUSE
+FFI-ABI-SELFTEST ok=0 reason=wrong-fixture
+CHECK PASS  .run forwards arguments, preserves exit 2 and cleans up temporary extracts
+CHECK PASS  AppImage matches AppDir contents and links
+vedit-app 0.6.3
+STARTUP-TRACE t_ms=194 wall_ms=1796379785248 launch-ready
+VCS-TOOLCHAIN git=/usr/bin/git version=2.56.1 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+CHECK PASS  AppImage starts VEdit without FUSE
+
+70-centos7-probe.log (package/70-centos7-probe.log)
+host: CentOS Linux release 7.9.2009 (Core)
+glibc: ldd (GNU libc) 2.17
+CHECK path.display.under-root PASS rtl/top.sv
+CHECK path.display.under-root.normalized-root PASS
+CHECK path.display.outside-root PASS /tmp/vedit-app-paYBsE/display-outside/top.sv
+CHECK path.display.no-root PASS /tmp/vedit-app-paYBsE/display-outside/top.sv
+CHECK path.display.sibling-prefix-outside PASS
+CHECK path.display.root-itself-absolute PASS
+CHECK path.display.root-normalized PASS /tmp/vedit-app-paYBsE/display-root
+CHECK empty.no-project-label PASS
+CHECK empty.one-pane PASS
+CHECK empty.window-title PASS
+CHECK panels.no-settings-dock PASS
+CHECK panels.registry.five PASS
+CHECK panels.registered.file-tree PASS
+CHECK panels.registered.search PASS
+CHECK panels.registered.terminal PASS
+CHECK panels.registered.vcs PASS
+CHECK panels.registered.outline PASS
+CHECK panels.none-inserted-by-default PASS
+CHECK panels.show.file-tree PASS
+CHECK panels.toggle-hide.file-tree PASS
+CHECK panels.toggle-show.file-tree PASS
+CHECK panels.show.search PASS
+CHECK panels.toggle-hide.search PASS
+CHECK panels.toggle-show.search PASS
+CHECK panels.show.terminal PASS
+CHECK panels.toggle-hide.terminal PASS
+CHECK panels.toggle-show.terminal PASS
+CHECK panels.show.vcs PASS
+CHECK panels.toggle-hide.vcs PASS
+CHECK panels.toggle-show.vcs PASS
+CHECK panels.show.outline PASS
+CHECK panels.toggle-hide.outline PASS
+CHECK panels.toggle-show.outline PASS
+CHECK panels.five-docks PASS
+CHECK menus.file PASS
+CHECK menus.view PASS
+CHECK menus.edit PASS
+CHECK menus.help PASS
+CHECK settings.preferences.exists PASS
+CHECK settings.preferences.menu PASS
+CHECK settings.preferences.shortcut PASS Ctrl+,
+CHECK settings.preferences.unique-shortcut PASS bindings=1
+VCS-TOOLCHAIN git=<missing> version=<missing> svn=<missing> version=<missing> source=missing git_source=missing svn_source=missing
+CHECK menus.five.registered PASS all five
+CHECK menus.five.order PASS menu-file,menu-edit,menu-view,menu-project,menu-help
+CHECK menus.preferences.in-edit-registry PASS edit-actions=5
+CHECK menus.preferences.only-edit PASS
+CHECK menus.preferences.last-in-edit PASS
+CHECK commands.no-duplicate-shortcuts PASS
+CHECK commands.no-desktop-global-shortcuts PASS
+CHECK shortcut.format.registry-equals-fallback PASS registry=Ctrl+Shift+F fallback=Ctrl+Shift+F
+CHECK commands.action.file.new-layout PASS
+CHECK commands.action.file.close-pane PASS
+
+80-delivered-tools.log (package/80-delivered-tools.log)
+CHECK ffi.service.create PASS
+CHECK ffi.abi-version PASS
+CHECK ffi.project.start.returns-job PASS
+CHECK ffi.project.start.non-blocking PASS
+CHECK ffi.project.ready PASS
+CHECK ffi.project.file-count PASS actual=3 files=[/source/crates/vd-ffi/tests/fixtures/project/rtl/rtl_a.sv,/source/crates/vd-ffi/tests/fixtures/project/rtl/rtl_b.sv,/source/crates/vd-ffi/tests/fixtures/project/rtl/rtl_c.sv] (C ABI fixture expects 3)
+CHECK ffi.project.file-order PASS actual=[rtl_a.sv,rtl_b.sv,rtl_c.sv]
+CHECK ffi.project.include-dir PASS actual=[/source/crates/vd-ffi/tests/fixtures/project/rtl/inc]
+CHECK ffi.project.defines PASS actual=[WIDTH=8,SIM]
+CHECK ffi.project.unknown-job-rejected PASS
+CHECK ffi.fim.start PASS
+CHECK ffi.fim.disabled-by-default PASS
+CHECK ffi.vcs.start PASS
+CHECK ffi.vcs.backend-detected PASS
+CHECK ffi.settings.temp-dir PASS
+CHECK ffi.settings.save.start PASS
+CHECK ffi.settings.save.ready PASS
+CHECK ffi.settings.load.start PASS
+CHECK ffi.settings.load.ready PASS
+CHECK ffi.settings.round-trip PASS
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+slang version 12.1.0+0
+slang-server version 0.3.1+2ad996f-vedit.9ca1b597c400
+Verible Verilog Language Server built at v0.0-4298-g085eef05
+diff (GNU diffutils) 3.3
+vhdl_ls 0.88.0
+GHDL 6.0.0 (6.0.0.r0.ge589c698c) [Dunoon edition]
+Scala CLI version: 1.18.0
+openjdk version "21.0.13" 2026-10-20 LTS
+[Runtime] SpinalHDL v1.15.1    git head : 29acb00d94a438b959655fc7db981ac734c2d27c
+
+81-release-assets.tsv (package/81-release-assets.tsv)
+VEdit-0.6.3-x86_64.AppImage	1078372856	sha256:f4c4fe27817c8101f53712983a23ed254f94f9c6cf40e5d6079e7b2bafdb2f54
+VEdit-0.6.3-x86_64.run	1618776441	sha256:caec63f0a8d904ade7f3fd0969ccecd272e8632a818d9e6173029da71bb7f6a6
+vedit-0.6.3-linux-x86_64.tar.gz	1618775142	sha256:d45f875dab6a400e404b2cb2354eb38d60e369b019092540a5aeeba106bc5adf
+SHA256SUMS	281	sha256:895b139d00f14e405c54278a1a9613415bd296b7856a7728c23cdd5345cf13e7
+
+Hosted evidence collection exit=0 (extract filter retry)
+
+Additional selected probe evidence from packaging log artifact 15830511722
+$ unzip -p ARTIFACT.zip package/70-centos7-probe.log
+host: CentOS Linux release 7.9.2009 (Core)
+glibc: ldd (GNU libc) 2.17
+VCS-TOOLCHAIN git=<missing> version=<missing> svn=<missing> version=<missing> source=missing git_source=missing svn_source=missing
+APP-SHELL-SELFTEST ok=1 checks=325 failures=0 state=/tmp/vedit-app-paYBsE/state
+centos7_smoke_exit=0
+VCS-TOOLCHAIN git=<missing> version=<missing> svn=<missing> version=<missing> source=missing git_source=missing svn_source=missing
+
+$ unzip -p ARTIFACT.zip package/80-delivered-tools.log
+CHECK ffi.settings.temp-dir PASS
+CHECK ffi.settings.save.start PASS
+CHECK ffi.settings.save.ready PASS
+CHECK ffi.settings.load.start PASS
+CHECK ffi.settings.load.ready PASS
+CHECK ffi.settings.round-trip PASS
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+slang version 12.1.0+0
+slang-server version 0.3.1+2ad996f-vedit.9ca1b597c400
+Verible Verilog Language Server built at v0.0-4298-g085eef05
+commandline: /app/bin/verible-verilog-ls --version 
+Version	v0.0-4298-g085eef05
+Commit-Timestamp	2026-10-29T12:47:31Z
+Built	2026-10-29T12:52:33Z
+diff (GNU diffutils) 3.3
+Copyright (C) 2013 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>.
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+
+Written by Paul Eggert, Mike Haertel, David Hayes,
+Richard Stallman, and Len Tower.
+vhdl_ls 0.88.0
+GHDL 6.0.0 (6.0.0.r0.ge589c698c) [Dunoon edition]
+ Compiled with GNAT Version: 13.3.0
+ static elaboration, mcode JIT code generator
+Written by Tristan Gingold.
+
+Copyright (C) 2003 - 2026 Tristan Gingold.
+GHDL is free software, covered by the GNU General Public License.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+VHDL Style Guide (VSG) version: 3.36.0
+Scala CLI version: 1.18.0
+Scala version (default): 3.9.0
+openjdk version "21.0.13" 2026-10-20 LTS
+OpenJDK Runtime Environment Temurin-21.0.13+9 (build 21.0.13+9-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13+9 (build 21.0.13+9-LTS, mixed mode, sharing)
+SCALA-EXAMPLE name=spinalhdl appdir=/app home=/app/usr/lib/scala/prewarm-homes/spinalhdl work=/tmp/.cache/vedit/scala-examples/spinalhdl
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/.cache/vedit/scala-examples/spinalhdl/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to spinalhdl-counter (in build file:/tmp/.cache/vedit/scala-examples/spinalhdl/)
+[info] compiling 1 Scala source to /tmp/.cache/vedit/scala-examples/spinalhdl/target/scala-2.13/classes ...
+[warn] 1 deprecation (since 2.13.3); re-run with -deprecation for details
+[warn] one warning found
+[info] done compiling
+[info] running CounterMain 
+[Runtime] SpinalHDL v1.15.1    git head : 29acb00d94a438b959655fc7db981ac734c2d27c
+[Runtime] JVM max memory : 1024.0MiB
+[Runtime] Current date : 2026.12.04 10:23:37
+[Progress] at 0.000 : Elaborate components
+[Progress] at 0.184 : Checks and transforms
+[Progress] at 0.262 : Generate Verilog to rtl
+[Done] at 0.328
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+[success] Total time: 6 s, completed Dec 4, 2026, 10:23:38 AM
+SCALA-EXAMPLE name=chisel appdir=/app home=/app/usr/lib/scala/prewarm-homes/chisel work=/tmp/.cache/vedit/scala-examples/chisel
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/.cache/vedit/scala-examples/chisel/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to chisel-counter (in build file:/tmp/.cache/vedit/scala-examples/chisel/)
+[info] compiling 1 Scala source to /tmp/.cache/vedit/scala-examples/chisel/target/scala-2.13/classes ...
+[info] done compiling
+[info] running CounterMain 
+CHISEL-OK width=8 rtl=rtl/Counter.sv
+[success] Total time: 5 s, completed Dec 4, 2026, 10:23:49 AM
