@@ -1,0 +1,45 @@
+CTest status audit for VEdit 0.6.3
+Counts come from the per-test result rows. Each run has 108 regular and 2 isolated ordinals.
+Selected result and summary rows below are taken from each GitHub Actions job log.
+
+PR #53 candidate — workflow run 47308847078, attempt 1, Qt job 144963121490
+Raw API log SHA-256 798c635c97caf4aca860db5341008c8534907b7fce78639a87af6feed596e77d
+2026-12-04T09:49:43.6887271Z Uses: HaroldZ32/VEdit/.github/workflows/image.yml@refs/pull/53/merge (62a05af9e9fd0288717b429a48bd962aa8936da5)
+2026-12-04T09:49:47.1588873Z [command]/usr/bin/git checkout --progress --force 62a05af9e9fd0288717b429a48bd962aa8936da5
+2026-12-04T10:03:44.5275509Z  29/108 Test  #29: vedit-svn-workbench-selftest .....................***Skipped   0.04 sec
+2026-12-04T10:05:55.8526598Z  95/108 Test  #95: vedit-realtime-context-e2e .......................***Skipped   0.04 sec
+2026-12-04T10:05:55.8914858Z  96/108 Test  #96: vedit-realtime-hierarchy-e2e .....................***Skipped   0.04 sec
+2026-12-04T10:05:57.9533531Z  98/108 Test  #98: vedit-filelist-authority-e2e .....................***Skipped   0.04 sec
+2026-12-04T10:05:59.7628519Z 100/108 Test #100: vedit-filelist-authority-config-e2e ..............***Skipped   0.04 sec
+2026-12-04T10:05:59.8006467Z 101/108 Test #101: vedit-filelist-authority-include-e2e .............***Skipped   0.04 sec
+2026-12-04T10:05:59.8382238Z 102/108 Test #102: vedit-filelist-authority-wrapper-e2e .............***Skipped   0.04 sec
+2026-12-04T10:05:59.8511837Z 103/108 Test #103: vedit-svn-workspaces-selftest ....................***Skipped   0.01 sec
+2026-12-04T10:06:04.3993744Z 100% tests passed, 0 tests failed out of 108
+2026-12-04T10:06:06.7129375Z 1/2 Test  #84: vedit-project-lint-e2e ...........   Passed  144.54 sec
+2026-12-04T10:06:06.7130322Z 2/2 Test #104: vedit-workspace-vcs-selftest .....   Passed   38.25 sec
+2026-12-04T10:06:06.7130748Z 100% tests passed, 0 tests failed out of 2
+2026-12-04T10:06:06.7131859Z [ci] Qt6 test process statuses: regular=0 isolated=0
+Regular:  108 listed | 100 passed | 8 skipped | 0 failed
+Isolated:   2 listed |   2 passed | 0 skipped | 0 failed
+Total:    110 listed | 102 passed | 8 skipped | 0 failed
+
+v0.6.3 tag build — workflow run 47316441212, attempt 1, Qt job 144987747358
+Raw API log SHA-256 aace86da3bdc275bbd676899e8353819e5d5dd9676adfeb78d96ef6942ac9fb0
+2026-12-04T10:35:42.2962897Z Uses: HaroldZ32/VEdit/.github/workflows/image.yml@refs/tags/v0.6.3 (042525727b9367690cfca29d21ce858520ec1a3d)
+2026-12-04T10:35:48.6472780Z [command]/usr/bin/git checkout --progress --force 042525727b9367690cfca29d21ce858520ec1a3d
+2026-12-04T10:47:46.7664940Z  29/108 Test  #29: vedit-svn-workbench-selftest .....................***Skipped   0.04 sec
+2026-12-04T10:49:57.7069214Z  95/108 Test  #95: vedit-realtime-context-e2e .......................***Skipped   0.03 sec
+2026-12-04T10:49:57.7384738Z  96/108 Test  #96: vedit-realtime-hierarchy-e2e .....................***Skipped   0.03 sec
+2026-12-04T10:49:59.7459672Z  98/108 Test  #98: vedit-filelist-authority-e2e .....................***Skipped   0.03 sec
+2026-12-04T10:50:01.4554087Z 100/108 Test #100: vedit-filelist-authority-config-e2e ..............***Skipped   0.03 sec
+2026-12-04T10:50:01.4868093Z 101/108 Test #101: vedit-filelist-authority-include-e2e .............***Skipped   0.03 sec
+2026-12-04T10:50:01.5165827Z 102/108 Test #102: vedit-filelist-authority-wrapper-e2e .............***Skipped   0.03 sec
+2026-12-04T10:50:01.5261865Z 103/108 Test #103: vedit-svn-workspaces-selftest ....................***Skipped   0.01 sec
+2026-12-04T10:50:05.8667237Z 100% tests passed, 0 tests failed out of 108
+2026-12-04T10:50:08.1178714Z 1/2 Test  #84: vedit-project-lint-e2e ...........   Passed  144.56 sec
+2026-12-04T10:50:08.1179480Z 2/2 Test #104: vedit-workspace-vcs-selftest .....   Passed   38.11 sec
+2026-12-04T10:50:08.1179773Z 100% tests passed, 0 tests failed out of 2
+2026-12-04T10:50:08.1180243Z [ci] Qt6 test process statuses: regular=0 isolated=0
+Regular:  108 listed | 100 passed | 8 skipped | 0 failed
+Isolated:   2 listed |   2 passed | 0 skipped | 0 failed
+Total:    110 listed | 102 passed | 8 skipped | 0 failed

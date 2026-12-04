@@ -4,9 +4,29 @@
 
 ## Hosted results
 
-- The Qt6 job passed 108 regular and 2 isolated CTests, including the Xvfb gate. The compiled binary printed `vedit-app 0.6.3`. The translation gate reported 1,954 finished, zero unfinished and zero untranslated. [Qt6 job](https://github.com/HaroldZ32/VEdit/actions/runs/47308847078/job/144963121490) · [Selected output](hosted.log)
+- The candidate’s Qt6 job succeeded. Its compiled binary printed `vedit-app 0.6.3`. The translation gate reported 1,954 finished, zero unfinished and zero untranslated. The CTest counts below come from the individual result rows in each build’s Qt6 job log. [Candidate Qt6 job](https://github.com/HaroldZ32/VEdit/actions/runs/47308847078/job/144963121490) · [Selected output](hosted.log)
 - The package job matched all three formats to the AppDir and started all three without FUSE. The `.run` also started with Git and SVN absent, forwarded arguments, preserved the application’s exit status 2, and removed its temporary extraction. F2 passed positive, host and user reverse, and same-name shadowing controls. [Packaging job](https://github.com/HaroldZ32/VEdit/actions/runs/47308847078/job/144972338678) · [Selected output](hosted.log)
 - The CentOS 7.9 container reported glibc 2.17 and 325 application smoke checks with zero failures. The C ABI self-check reported 20 checks with zero failures. The delivered-tool probe checked Slang, `slang-server`, Verible, `diff`, `vhdl_ls`, GHDL, VSG, Scala CLI and Java, then generated RTL from the SpinalHDL and Chisel examples with networking disabled. The container uses the GitHub runner kernel. [CentOS and delivered-tool output](hosted.log)
+
+### CTest results by build
+
+| Build | Regular (passed / skipped / failed) | Isolated (passed / skipped / failed) | Total (passed / skipped / failed) |
+| --- | ---: | ---: | ---: |
+| PR #53 candidate, run `47308847078` attempt 1 | 100 / 8 / 0 | 2 / 0 / 0 | 102 / 8 / 0 |
+| `v0.6.3` tag, run `47316441212` attempt 1 | 100 / 8 / 0 | 2 / 0 / 0 | 102 / 8 / 0 |
+
+Both builds skipped the same eight regular tests.
+
+- `vedit-svn-workbench-selftest`
+- `vedit-realtime-context-e2e`
+- `vedit-realtime-hierarchy-e2e`
+- `vedit-filelist-authority-e2e`
+- `vedit-filelist-authority-config-e2e`
+- `vedit-filelist-authority-include-e2e`
+- `vedit-filelist-authority-wrapper-e2e`
+- `vedit-svn-workspaces-selftest`
+
+[Log excerpts and per-build counts](ctest-summary.log) · [Tag Qt6 job](https://github.com/HaroldZ32/VEdit/actions/runs/47316441212/job/144987747358)
 
 ## Artifacts
 
