@@ -12,6 +12,7 @@
 #include "project_lint_panel.h"
 #include "lsp_backend.h"
 #include "project_lint_notice.h"
+#include "project_realtime_context.h"
 #include "realtime_file_scope.h"
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
 #include "realtime_module_references.h"
@@ -231,10 +232,11 @@ public:
         // rather than something a test has to infer from memory use.
         publishWatchStats();
         debounce_->setSingleShot(true);
-        debounce_->setInterval(700);
         connect(debounce_, &QTimer::timeout, this, [this]() { analyze(); });
         connect(tick_, &QTimer::timeout, this, [this]() { poll(); });
         connect(&analysisWorker_, &QFutureWatcherBase::finished, this, [this]() { finishAnalysis(); });
+        connect(&projectContextWorker_, &QFutureWatcherBase::finished, this,
+                [this]() { finishProjectContext(); });
         tick_->start(400);
         // N2-r: subscribe on the ONE open seam (ApplicationShell::fileOpened), so
         // the document is already tracked when the user's FIRST keystroke lands.
@@ -252,8 +254,10 @@ public:
         if (watched == shell_ && event != nullptr && event->type() == QEvent::DynamicPropertyChange) {
             const QByteArray name = static_cast<QDynamicPropertyChangeEvent *>(event)->propertyName();
             if ((name == "vedit.moduleTree.scopeRevision"
+                 || name == "vedit.moduleTree.catalogFilesRevision"
                  || name == "vedit.moduleTree.shadowedFiles"
                  || name == "vedit.diagnostics.projectFilesRevision"
+                 || name == "vedit.project.filesPending"
                  || name == "vedit.project.hasFilelist")
                 && !scopePollScheduled_) {
                 scopePollScheduled_ = true;
@@ -283,6 +287,14 @@ private:
     /// status line - an oversized closure never blocks or crashes the watcher.
     static constexpr int kRealtimeClosureMaxFiles = 64;
     static constexpr int kRealtimeSessionMaxFiles = 128;
+
+    void debounceAnalysis()
+    {
+        constexpr int projectSlangDelayMs = 350;
+        constexpr int defaultDelayMs = 700;
+        debounce_->start(hasFilelist_ && controller_->usesSlangBackend()
+                             ? projectSlangDelayMs : defaultDelayMs);
+    }
 
     /// Copy the buffer's text. The ONLY caller is `analyze()`, after the cap
     /// check passed, so this allocation is bounded by the cap for every document
@@ -503,7 +515,7 @@ private:
         if (tracked != documents_.end()) {
             if (*tracked != path) {
                 if (discardBufferClosure(*tracked)) {
-                    debounce_->start();
+                    debounceAnalysis();
                 }
                 *tracked = path; // save-as / rename
             }
@@ -526,7 +538,7 @@ private:
             const QString closed = documents_.take(document);
             controller_->invalidateBufferAnalysis(closed);
             if (discardBufferClosure(closed)) {
-                debounce_->start();
+                debounceAnalysis();
             }
         });
         // N2-r: an edit made in the same event-loop turn as opening a tab may
@@ -557,7 +569,7 @@ private:
         }
         if (active || closureRemoved) {
             debouncedDocument_ = active ? document : bufferDocument(pane ? pane->editorWidget() : nullptr);
-            debounce_->start();
+            debounceAnalysis();
         }
     }
 
@@ -630,7 +642,7 @@ private:
                 discardBufferClosure(path);
                 controller_->markFileEdited(path);
                 debouncedDocument_ = document;
-                debounce_->start();
+                debounceAnalysis();
             }
         }
     }
@@ -653,13 +665,19 @@ private:
         const qint64 catalogCutoff = shell_->property("vedit.moduleTree.sourceCutoffMs").toLongLong();
         const QStringList shadowed = shell_->property("vedit.moduleTree.shadowedFiles").toStringList();
         const bool project = shell_->property("vedit.project.hasFilelist").toBool();
+        const QVariant inputRevision = shell_->property("vedit.project.filesRevision");
+        const QVariant catalogInputs = shell_->property("vedit.moduleTree.catalogFilesRevision");
+        const bool catalogReady = !inputRevision.isValid()
+            || (catalogInputs == inputRevision && catalogCutoff > 0);
         if (revision == goldenRevision_ && catalogRevision == catalogRevision_
-            && catalogCutoff == catalogCutoff_ && shadowed == shadowedFiles_ && project == hasFilelist_) {
+            && catalogCutoff == catalogCutoff_ && shadowed == shadowedFiles_ && project == hasFilelist_
+            && catalogReady == catalogReady_) {
             return false;
         }
         goldenRevision_ = revision;
         catalogRevision_ = catalogRevision;
         catalogCutoff_ = catalogCutoff;
+        catalogReady_ = catalogReady;
         hasFilelist_ = project;
         bufferClosures_.clear();
         ++analysisScopeVersion_;
@@ -670,14 +688,53 @@ private:
         shadowedFileSet_ = diagnostics::realtime_scope::shadowedFileSetFrom(shadowed);
         const QStringList members = shell_->property("vedit.diagnostics.projectFiles").toStringList();
         goldenFiles_ = diagnostics::realtime_scope::goldenFileSetFrom(members);
-        QStringList indexCandidates = members;
+        projectCompilationFiles_ = diagnostics::realtime_scope::dropShadowedFiles(members, shadowedFileSet_);
+        projectIndex_ = projectCompilationFiles_;
         if (!members.isEmpty()) {
-            indexCandidates.append(shell_->property("vedit.moduleTree.includedDefinitions").toStringList());
+            projectIndex_.append(diagnostics::realtime_scope::dropShadowedFiles(
+                shell_->property("vedit.moduleTree.includedDefinitions").toStringList(), shadowedFileSet_));
         }
-        projectIndex_ = diagnostics::realtime_scope::dropShadowedFiles(indexCandidates, shadowedFileSet_);
         projectIndex_.removeDuplicates();
         projectIndex_.sort();
+        ++projectContextVersion_;
+        projectContext_.reset();
+        prepareProjectContext();
         return true;
+    }
+
+    void prepareProjectContext()
+    {
+        if (!hasFilelist_ || !catalogReady_ || !controller_->usesSlangBackend()
+            || projectCompilationFiles_.isEmpty() || projectContext_ || projectContextRunning_) {
+            return;
+        }
+        projectContextRunning_ = true;
+        workerProjectContextVersion_ = projectContextVersion_;
+        const QVariantMap owners = shell_->property("vedit.moduleTree.owners").toMap();
+        const QStringList includeDirs = shell_->property("vedit.project.includeDirs").toStringList();
+        const QStringList defines = shell_->property("vedit.project.defines").toStringList();
+        const QString compiler = controller_->toolchainReport().slang.path;
+        const QString root = shell_->projectRoot();
+        QPromise<diagnostics::ProjectRealtimeContext> promise;
+        projectContextWorker_.setFuture(promise.future());
+        QThreadPool::globalInstance()->start([files = projectCompilationFiles_, owners, includeDirs,
+                                              defines, compiler, root, promise = std::move(promise)]() mutable {
+            promise.start();
+            promise.addResult(diagnostics::ProjectRealtimeContext::prepare(
+                files, owners, includeDirs, defines, compiler, root));
+            promise.finish();
+        });
+    }
+
+    void finishProjectContext()
+    {
+        projectContextRunning_ = false;
+        if (workerProjectContextVersion_ != projectContextVersion_) {
+            prepareProjectContext();
+            return;
+        }
+        projectContext_ = projectContextWorker_.result();
+        reanalyzeNow();
     }
 
     bool discardBufferClosure(const QString &path)
@@ -700,6 +757,7 @@ private:
         QString text;
         DiskStamp disk;
         std::optional<QStringList> closure;
+        diagnostics::ProjectRealtimeScope slangScope;
     };
 
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
@@ -892,20 +950,15 @@ private:
     }
 
     /// The AC-3/AC-5 probe surface: what the realtime analysis covers right now.
-    void publishRealtimeSets(const QString &path)
+    void publishRealtimeSets(const QString &path, const diagnostics::ProjectRealtimeScope &slangScope)
     {
         // G1-a: membership is decided against the CURRENT golden set - a file set
         // that arrives (or changes) after a document was opened applies on this
         // tick.
         refreshProjectScope();
         const auto &shadowed = shadowedFileSet_;
-        // G1-a/G1-c: ONE decision about the ACTIVE document, and it decides the
-        // SESSION (the compiler input), not just the published analysis set:
-        //   * a golden member the catalog did not shadow -> it joins the golden
-        //     session and gets `{path} ∪ closure[path]` requested;
-        //   * anything else (outside the file list, or a shadowed loser) -> NO:
-        //     it is analysed ALONE, so no project definition and no winning twin
-        //     of its own module can share its build context.
+        // Project members share the ordered Slang compilation. A file outside
+        // the filelist or shadowed by the catalog keeps its own session.
         const bool activeJoins = diagnostics::realtime_scope::activeDocumentJoinsProjectSession(
             goldenFiles_, shadowed, path);
         bool closureTruncated = false;
@@ -925,8 +978,12 @@ private:
         // published BEFORE the properties below (analyse() calls this method
         // before analyzeFile()).
         controller_->setActiveDocumentJoinsProjectSession(activeJoins);
-        controller_->setRealtimeProjectIndex(hasFilelist_ && activeJoins
-            ? (projectIndex_.isEmpty() ? QStringList{path} : projectIndex_) : QStringList{});
+        const bool projectMember = hasFilelist_ && activeJoins && !projectCompilationFiles_.isEmpty();
+        controller_->setRealtimeProjectIndex(projectMember ? projectIndex_ : QStringList{},
+                                             projectMember ? projectCompilationFiles_ : QStringList{});
+        controller_->setRealtimeSlangScope(slangScope.files, slangScope.inheritedDefines,
+            slangScope.unitFiles, !slangScope.files.isEmpty() && projectContext_ ? projectContext_->library : nullptr);
+        shell_->setProperty("vedit.diagnostics.slangCompilationFiles", slangScope.files);
         shell_->setProperty("vedit.diagnostics.realtimeFileSet", analysisSet);
         shell_->setProperty("vedit.diagnostics.sessionFileSet", sessionSet);
         QVariantMap sets;
@@ -950,7 +1007,9 @@ private:
         sets.insert(QStringLiteral("shadowedDropped"),
                     sessionUnion.size() - sessionSet.size());
         shell_->setProperty("vedit.diagnostics.realtimeSets", sets);
-        if ((closureTruncated || sessionTruncated) && !truncationNoted_) {
+        const bool analysisTruncated = (closureTruncated || sessionTruncated)
+            && (!hasFilelist_ || projectMember) && !controller_->usesProjectSlangBuild();
+        if (analysisTruncated && !truncationNoted_) {
             truncationNoted_ = true;
             shell_->addShellDiagnostic(
                 QCoreApplication::translate(
@@ -959,7 +1018,7 @@ private:
                     "total; the rest are not analysed until fewer documents are open")
                     .arg(kRealtimeClosureMaxFiles)
                     .arg(kRealtimeSessionMaxFiles));
-        } else if (!closureTruncated && !sessionTruncated) {
+        } else if (!analysisTruncated) {
             truncationNoted_ = false;
         }
         controller_->setRealtimeSessionFiles(sessionSet);
@@ -1044,6 +1103,7 @@ private:
         disabledPath_.clear(); // small again: a future skip is a new state
         const QString text = bufferText(widget);
         refreshProjectScope();
+        prepareProjectContext();
         workerRunning_ = true;
         workerPath_ = path;
         workerDocument_ = document;
@@ -1052,9 +1112,21 @@ private:
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
         const ClosureInputs inputs = closureInputs(path, document, workerRevision_);
 #endif
+        const auto projectContext = controller_->usesSlangBackend()
+            && diagnostics::realtime_scope::isGoldenFile(goldenFiles_, path)
+            && !diagnostics::realtime_scope::isShadowedFile(shadowedFileSet_, path)
+            ? projectContext_ : std::nullopt;
+        const auto savedChildren = diagnostics::realtime_scope::closureFilesFor(moduleClosure(), path);
+        const auto members = goldenFiles_;
+        const auto shadowed = shadowedFileSet_;
+        const QStringList includeDirs = shell_->property("vedit.project.includeDirs").toStringList();
+        const QStringList defines = shell_->property("vedit.project.defines").toStringList();
+        const QString compiler = controller_->toolchainReport().slang.path;
+        const QString root = shell_->projectRoot();
         QPromise<AnalysisSnapshot> promise;
         analysisWorker_.setFuture(promise.future());
-        QThreadPool::globalInstance()->start([path, text,
+        QThreadPool::globalInstance()->start([path, text, projectContext, savedChildren, members,
+                                             shadowed, includeDirs, defines, compiler, root,
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
                                              inputs,
 #endif
@@ -1082,6 +1154,19 @@ private:
                     completeClosure(snapshot, disk, inputs);
 #endif
                 }
+            }
+            if (projectContext && projectContext->library && !snapshot.text.isEmpty()
+                && snapshot.disk.size <= kCapBytes) {
+                namespace scope = diagnostics::realtime_scope;
+                QStringList direct{path};
+                for (const QString &child : snapshot.closure.value_or(savedChildren)) {
+                    if (scope::isGoldenFile(members, child) && !scope::isShadowedFile(shadowed, child)
+                        && !direct.contains(child)) {
+                        direct.append(child);
+                    }
+                }
+                snapshot.slangScope = projectContext->scope(
+                    direct, path, snapshot.text, includeDirs, defines, compiler, root);
             }
             promise.addResult(std::move(snapshot));
             promise.finish();
@@ -1139,9 +1224,31 @@ private:
         // AC-3.1/AC-5.1: publish the analysis closure and hand the stable session
         // set to the controller BEFORE the analysis, so the switch that triggered
         // this call finds the session it needs already covered.
-        publishRealtimeSets(path);
+        publishRealtimeSets(path, snapshot.slangScope);
+        const bool waitingForFiles = hasFilelist_ && controller_->usesSlangBackend() && goldenFiles_.isEmpty()
+            && (shell_->property("vedit.project.filesPending").toBool()
+                || !shell_->property("vedit.project.files").toStringList().isEmpty());
+        const bool missingSlangScope = controller_->usesProjectSlangBuild()
+            && (snapshot.slangScope.files.isEmpty() || !snapshot.slangScope.error.isEmpty());
+        if (!empty && (waitingForFiles || missingSlangScope)) {
+            QString unavailable = waitingForFiles
+                ? QCoreApplication::translate("VEdit", "Waiting for the imported project files")
+                : snapshot.slangScope.error;
+            if (unavailable.isEmpty()) {
+                if (!catalogReady_) {
+                    unavailable = QCoreApplication::translate("VEdit", "Waiting for the project module catalog");
+                } else if (projectContext_) {
+                    unavailable = QCoreApplication::translate("VEdit", "The Slang project library could not be prepared");
+                } else {
+                    unavailable = QCoreApplication::translate("VEdit", "Preparing the Slang project library");
+                }
+            }
+            controller_->invalidateBufferAnalysis(path);
+            controller_->setDocumentAnalysisAvailability(path, false, unavailable);
+            return;
+        }
         controller_->analyzeFile(path, snapshot.text, snapshot.disk.modified);
-        publishRealtimeSets(path);
+        publishRealtimeSets(path, snapshot.slangScope);
     }
 
     vedit::app::ApplicationShell *shell_ = nullptr;
@@ -1171,8 +1278,15 @@ private:
     QVariant goldenRevision_;
     qulonglong catalogRevision_ = 0;
     qint64 catalogCutoff_ = 0;
+    bool catalogReady_ = false;
     bool hasFilelist_ = false;
     QStringList projectIndex_;
+    QStringList projectCompilationFiles_;
+    QFutureWatcher<diagnostics::ProjectRealtimeContext> projectContextWorker_;
+    std::optional<diagnostics::ProjectRealtimeContext> projectContext_;
+    quint64 projectContextVersion_ = 0;
+    quint64 workerProjectContextVersion_ = 0;
+    bool projectContextRunning_ = false;
     QStringList shadowedFiles_;
     diagnostics::realtime_scope::ShadowedFileSet shadowedFileSet_;
     QHash<QString, QStringList> bufferClosures_;
@@ -2077,6 +2191,11 @@ public:
         // launch with no settings file included), so `BADGE-TEXT` is emit at
         // startup instead of waiting for the first settings change.
         publishBadge();
+    }
+
+    void reparseProject()
+    {
+        controller_->reparse(modifiedOpenFiles());
     }
 
     void setProjectFiles(const QStringList &files, const QStringList &includeDirs,
@@ -4111,9 +4230,8 @@ public:
         setProjectFiles(files, includeDirs, defines, libFiles, libDirs);
         const bool envPinned =
             state_.setProjectEnvironment(includeDirs, defines, defineOverrides, libFiles, libDirs);
-        // Recompute both scopes from the new revision before starting a server.
-        // The watcher starts it over open documents and their direct children;
-        // the expanded project list supplies its separate symbol index.
+        // Recompute the request and compilation scopes from the new revision
+        // before starting a server.
         controller_->invalidateRealtimeSession();
         controller_->setConfiguration(configuredLspPath(), workspaceRoot_, state_.rulesPath());
         controller_->setFileSet(files);
@@ -4136,10 +4254,9 @@ public:
                     qPrintable(argv.join(QLatin1Char(' '))));
         std::fflush(stdout);
         // RM-9: publish the EXPANDED project set (directory scan + every
-        // imported `.f` list). It is the set the project PASS lints and the
-        // per-file status marks describe; the realtime LSP session is a separate,
-        // bounded set (current file + level-1 closure, L1.1). The file tree
-        // renders the members that live outside its directory scan in a "From
+        // imported `.f` list). It feeds the manual lint pass and the realtime
+        // Slang compilation. The file tree renders the members that live
+        // outside its directory scan in a "From
         // filelist" group. One publisher, one revision, so no consumer can read a
         // half-updated set.
         shell_->setProperty("vedit.diagnostics.projectFiles", files);
@@ -5100,7 +5217,7 @@ void installDiagnostics(vedit::app::ApplicationShell &shell, const IntegrationOp
         reparseSpec.menu = QStringLiteral("project");
         reparseSpec.order = 50;
         shell.commands()->add(reparseSpec);
-        shell.commands()->setHandler(reparseSpec.id, [controller]() { controller->reparse(); });
+        shell.commands()->setHandler(reparseSpec.id, [wiring]() { wiring->reparseProject(); });
     }
 }
 

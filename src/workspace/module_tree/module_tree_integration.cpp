@@ -178,6 +178,7 @@ public:
         client_->setOnReady([this](const module_tree::ModuleCatalog &catalog) {
             catalog_ = catalog;
             catalogSourceCutoffMs_ = catalogRunStartedMs_;
+            catalogFilesRevision_ = catalogRunFilesRevision_;
             status_ = catalog.summaryLine();
             if (qEnvironmentVariableIsSet("VEDIT_DEBUG")) {
                 std::fprintf(stderr,
@@ -409,6 +410,7 @@ public:
         userRequestQueued_ = false;
         client_->setAllowLargeCatalog(allowLarge);
         catalogRunStartedMs_ = QDateTime::currentMSecsSinceEpoch();
+        catalogRunFilesRevision_ = shell_->property("vedit.project.filesRevision");
         ++catalogRuns_;
         setProperty("catalogRuns", catalogRuns_);
         panelCancellable(true);
@@ -647,6 +649,7 @@ private:
         shell_->setProperty("vedit.moduleTree.owners", owners);
         shell_->setProperty("vedit.moduleTree.closureSites", QVariant::fromValue(sites));
         shell_->setProperty("vedit.moduleTree.sourceCutoffMs", catalog_.valid ? catalogSourceCutoffMs_ : 0);
+        shell_->setProperty("vedit.moduleTree.catalogFilesRevision", catalog_.valid ? catalogFilesRevision_ : QVariant{});
         shell_->setProperty("vedit.moduleTree.includedDefinitions", includedDefinitions);
         if (closureChanged) {
             const auto revision = shell_->property("vedit.moduleTree.scopeRevision").toULongLong();
@@ -945,6 +948,8 @@ private:
     int catalogRuns_ = 0;
     qint64 catalogRunStartedMs_ = 0;
     qint64 catalogSourceCutoffMs_ = 0;
+    QVariant catalogRunFilesRevision_;
+    QVariant catalogFilesRevision_;
     /// AC-7.3: the last invalid-top fallback, shown instead of the raw failure.
     QString topNote_;
     /// One fallback per user choice; never a loop.

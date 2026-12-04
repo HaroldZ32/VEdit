@@ -1,5 +1,6 @@
 use super::HierarchyReport;
 use crate::{hierarchy::Endpoint, tool_paths::check_cancelled, LintFailure};
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
@@ -23,9 +24,78 @@ pub struct TraceIndex {
     elapsed_ms: u64,
     peak_rss_kb: u64,
     warning: Option<String>,
+    partial_diagnostic: Option<String>,
+}
+
+#[derive(Deserialize, Serialize)]
+struct SavedTrace {
+    elapsed_ms: u64,
+    peak_rss_kb: u64,
+    warning: Option<String>,
+    metadata: Value,
 }
 
 impl TraceIndex {
+    /// Open a persisted index and return its caller-owned snapshot metadata.
+    ///
+    /// # Errors
+    /// Returns a failure for a missing, corrupt, unsupported, or canceled read.
+    pub fn open_saved(path: &Path, cancel: &AtomicBool) -> Result<(Self, Value), LintFailure> {
+        let (store, json) = Spool::open_saved(path, cancel)?;
+        let saved: SavedTrace =
+            serde_json::from_slice(&json).map_err(|error| spool::io_failure(error.into()))?;
+        Ok((
+            Self {
+                store: Ok(store),
+                elapsed_ms: saved.elapsed_ms,
+                peak_rss_kb: saved.peak_rss_kb,
+                warning: saved.warning,
+                partial_diagnostic: None,
+            },
+            saved.metadata,
+        ))
+    }
+
+    /// Atomically replace the persisted index after checking the source snapshot.
+    ///
+    /// # Errors
+    /// Returns a failure for cancellation, I/O, or a failed input check.
+    pub fn save(
+        &mut self,
+        path: &Path,
+        metadata: Value,
+        cancel: &AtomicBool,
+        validate: impl FnOnce() -> Result<(), LintFailure>,
+    ) -> Result<(), LintFailure> {
+        if let Some(diagnostic) = &self.partial_diagnostic {
+            return Err(LintFailure::Io {
+                message: diagnostic.clone(),
+            });
+        }
+        let json = serde_json::to_vec(&SavedTrace {
+            elapsed_ms: self.elapsed_ms,
+            peak_rss_kb: self.peak_rss_kb,
+            warning: self.warning.clone(),
+            metadata,
+        })
+        .map_err(|error| spool::io_failure(error.into()))?;
+        let store = self.store.as_ref().map_err(Clone::clone)?;
+        self.store = Ok(store.save(path, &json, cancel, validate)?);
+        Ok(())
+    }
+
+    /// The elaboration's advisory warning, recorded with the snapshot.
+    #[must_use]
+    pub fn warning(&self) -> Option<&str> {
+        self.warning.as_deref()
+    }
+
+    /// Compiler failure accompanying a usable, incomplete elaboration.
+    #[must_use]
+    pub fn partial_diagnostic(&self) -> Option<&str> {
+        self.partial_diagnostic.as_deref()
+    }
+
     /// Index an existing hierarchy report for compatibility callers.
     #[must_use]
     pub fn from_report(report: HierarchyReport) -> Self {
@@ -38,6 +108,7 @@ impl TraceIndex {
                 elapsed_ms,
                 peak_rss_kb,
                 warning,
+                partial_diagnostic: None,
             }
         })
     }
@@ -74,10 +145,12 @@ impl TraceIndex {
         elapsed: Duration,
         peak_rss_kb: u64,
         warning: Option<String>,
+        partial_diagnostic: Option<String>,
     ) {
         self.elapsed_ms = facts::elapsed_ms(elapsed);
         self.peak_rss_kb = peak_rss_kb;
         self.warning = warning;
+        self.partial_diagnostic = partial_diagnostic;
     }
 
     /// Query the directional trace at a UTF-16 token start for compatibility callers.
@@ -125,6 +198,7 @@ impl TraceIndex {
         answer["elapsedMs"] = json!(self.elapsed_ms);
         answer["peakRssKb"] = json!(self.peak_rss_kb);
         answer["warning"] = json!(self.warning);
+        answer["partial"] = json!(self.partial_diagnostic);
         Ok(answer)
     }
 }

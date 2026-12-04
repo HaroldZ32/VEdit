@@ -1597,17 +1597,43 @@ pub unsafe extern "C" fn vd_lsp_session_set_build_context_v2(
     session: u64,
     include_dirs: *const VdStringList,
     defines: *const VdStringList,
-    build_files: *const VdStringList,
+    _build_files: *const VdStringList,
     lib_files: *const VdStringList,
     lib_dirs: *const VdStringList,
+) -> i32 {
+    // SAFETY: the existing context lists satisfy the same pointer contract.
+    unsafe {
+        vd_lsp_session_set_scoped_build_context(
+            service,
+            session,
+            include_dirs,
+            defines,
+            lib_files,
+            lib_dirs,
+            ptr::null(),
+        )
+    }
+}
+
+/// Set the session compiler context with optional private source-local units.
+/// `units` is a flat list of alternating primary source and Slang unit paths.
+///
+/// # Safety
+/// The service and all lists satisfy the contracts of
+/// [`vd_lsp_session_set_build_context_v2`]. `units` may also be null.
+#[no_mangle]
+pub unsafe extern "C" fn vd_lsp_session_set_scoped_build_context(
+    service: *mut VdService,
+    session: u64,
+    include_dirs: *const VdStringList,
+    defines: *const VdStringList,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+    units: *const VdStringList,
 ) -> i32 {
     let Some(state) = service_state(service) else {
         return POLL_MISUSE;
     };
-    // The project's imported `.f` list stays in the C ABI for compatibility but
-    // is IGNORED: the build context compiles the session's own file set, which
-    // travels with `vd_lsp_session_start_v2`'s `files` (see the doc comment).
-    let _ = build_files;
     let Some(slot) = session_for(session) else {
         state.record_error(VdError::new(VD_ERR_NOT_FOUND, "unknown LSP session id"));
         return POLL_MISUSE;
@@ -1656,10 +1682,34 @@ pub unsafe extern "C" fn vd_lsp_session_set_build_context_v2(
             return POLL_MISUSE;
         }
     };
-    match slot
-        .handle
-        .set_build_context_with_libraries(include_dirs, defines, lib_files, lib_dirs)
-    {
+    let units = match read_paths(units) {
+        Ok(paths) if paths.len() % 2 == 0 => {
+            let mut pairs = paths.into_iter();
+            let mut result = HashMap::new();
+            while let (Some(source), Some(unit)) = (pairs.next(), pairs.next()) {
+                result.insert(source, unit);
+            }
+            result
+        }
+        Ok(_) => {
+            state.record_error(VdError::new(
+                VD_ERR_INVALID_ARGUMENT,
+                "expected source-unit pairs",
+            ));
+            return POLL_MISUSE;
+        }
+        Err(message) => {
+            state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
+            return POLL_MISUSE;
+        }
+    };
+    match slot.handle.set_build_context_with_units(
+        include_dirs,
+        defines,
+        lib_files,
+        lib_dirs,
+        units,
+    ) {
         Ok(()) => VD_STATUS_READY,
         Err(error) => {
             state.record_error(VdError::new(

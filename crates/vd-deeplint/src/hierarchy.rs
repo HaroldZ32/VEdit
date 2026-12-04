@@ -313,8 +313,24 @@ pub fn elaborate_trace(
 ) -> Result<(TraceIndex, Vec<PathBuf>), LintFailure> {
     let mut dependencies = Vec::new();
     let mut index = None;
-    let mut sink = |path: &Path, _: Option<i32>, _: &str, _: &str| {
-        index = Some(navigation::build_trace(path, root, cancel)?);
+    let mut sink = |path: &Path, exit: Option<i32>, stderr: &str, _: &str| {
+        let (index_result, instances) = navigation::build_trace(path, root, cancel)?;
+        let partial = match exit {
+            Some(0) => None,
+            Some(code) => {
+                let line = stderr.lines().map(str::trim).find(|line| !line.is_empty());
+                let detail: String = line.into_iter().flat_map(str::chars).take(200).collect();
+                let message =
+                    format!("Slang exited with code {code}. Signal connections may be incomplete.");
+                Some(if detail.is_empty() {
+                    message
+                } else {
+                    format!("{message} {detail}")
+                })
+            }
+            None => return Err(missing_output(exit, stderr)),
+        };
+        index = Some((index_result, instances, partial));
         Ok(())
     };
     let report = elaborate_impl(
@@ -329,7 +345,7 @@ pub fn elaborate_trace(
     if let Some(failure) = report.failure {
         return Err(failure);
     }
-    let Some((mut index, instances)) = index else {
+    let Some((mut index, instances, partial)) = index else {
         return Err(LintFailure::InvalidAstJson {
             message: "the elaboration did not produce a signal trace snapshot".to_owned(),
         });
@@ -340,7 +356,7 @@ pub fn elaborate_trace(
             options.max_instances
         ))
     });
-    index.set_run_info(report.elapsed, report.peak_rss_kb, warning);
+    index.set_run_info(report.elapsed, report.peak_rss_kb, warning, partial);
     Ok((index, dependencies))
 }
 
@@ -549,7 +565,7 @@ fn elaborate_impl(
         if let (Some((_, dependencies)), Some(trace_started), Some(cancel)) =
             (navigation, trace_started, cancel)
         {
-            match navigation::read_dependencies(&dep_path, &root, trace_started, cancel) {
+            match navigation::read_dependencies(&dep_path, &root, trace_started, true, cancel) {
                 Ok(paths) => *dependencies = paths,
                 Err(failure) => report.failure = Some(failure),
             }
@@ -581,7 +597,8 @@ fn elaborate_impl(
             if let (Some((_, dependencies)), Some(trace_started), Some(cancel)) =
                 (navigation, trace_started, cancel)
             {
-                match navigation::read_dependencies(&dep_path, &root, trace_started, cancel) {
+                match navigation::read_dependencies(&dep_path, &root, trace_started, false, cancel)
+                {
                     Ok(paths) => *dependencies = paths,
                     Err(failure) => {
                         report.failure = Some(failure);

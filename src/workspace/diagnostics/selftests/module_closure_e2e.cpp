@@ -1120,27 +1120,20 @@ int main(int argc, char **argv)
             if (pane != nullptr) {
                 pane->setActiveTab(pane->tabIndexForPath(lateLoserPath));
             }
-            const bool bothInCompileSet = waitUntil(
-                [controller, &lateWinnerKey, &lateLoserKey]() {
-                    QStringList files;
-                    for (const QString &file : controller->fileSetReport().files) {
-                        files.append(QDir::cleanPath(file));
-                    }
-                    files.sort();
-                    QStringList expected{lateWinnerKey, lateLoserKey};
-                    expected.sort();
-                    return files == expected;
+            const bool waitingForCatalog = waitUntil(
+                [controller, &shell, &lateLoserPath]() {
+                    return controller->realtimeReason().contains(QStringLiteral("project module catalog"))
+                        && shell->property("vedit.diagnostics.slangCompilationFiles").toStringList().isEmpty()
+                        && controller->lowerRowsForFile(lateLoserPath).isEmpty();
                 },
                 15000);
-            const QStringList lateCompileBefore =
-                normalizedList(controller->fileSetReport().files);
             const QStringList shadowedBefore =
                 normalizedList(shell->property("vedit.moduleTree.shadowedFiles").toStringList());
             check("g1c.late-opened-before-the-catalog",
-                  opened && bothInCompileSet && !shadowedBefore.contains(lateLoserKey),
-                  QStringLiteral("opened=%1 compile=[%2] shadowed=[%3]")
+                  opened && waitingForCatalog && !shadowedBefore.contains(lateLoserKey),
+                  QStringLiteral("opened=%1 waiting=%2 shadowed=[%3]")
                       .arg(opened ? 1 : 0)
-                      .arg(lateCompileBefore.join(QLatin1Char(',')))
+                      .arg(waitingForCatalog ? 1 : 0)
                       .arg(shadowedBefore.join(QLatin1Char(','))));
             // The delayed catalog finishes and publishes the loser as shadowed.
             const bool lateShadowed = waitUntil(

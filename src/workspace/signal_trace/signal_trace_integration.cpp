@@ -12,7 +12,9 @@
 #include <KTextEditor/View>
 #include <QAction>
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDialog>
+#include <QDir>
 #include <QDynamicPropertyChangeEvent>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
@@ -20,19 +22,38 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QPointer>
-#include <QSet>
 #include <QStatusBar>
 #include <QTimer>
 #include <QTreeWidget>
+#include <QUrl>
 #include <vd_ffi.h>
 
 #include <array>
 #include <cstdint>
+#include <tuple>
+#include <utility>
 
 namespace vedit::workspace {
 namespace {
 constexpr qsizetype kWatchLimit = 4000;
 constexpr auto kSlangProperty = "vedit.diagnostics.toolchainSlang";
+
+struct Inputs {
+    QStringList filelists;
+    QStringList files;
+    QStringList includes;
+    QStringList defines;
+    QStringList libFiles;
+    QStringList libDirs;
+    QString top;
+
+    bool operator!=(const Inputs &other) const
+    {
+        return std::tie(filelists, files, includes, defines, libFiles, libDirs, top)
+            != std::tie(other.filelists, other.files, other.includes, other.defines,
+                        other.libFiles, other.libDirs, other.top);
+    }
+};
 
 struct Command {
     const char *id;
@@ -90,18 +111,22 @@ public:
         gateTimer_.start();
         pollTimer_.setInterval(35);
         connect(&pollTimer_, &QTimer::timeout, this, [this]() { poll(); });
-        connect(&model_, &project::ProjectModel::stateChanged, this, [this]() { invalidate(); updateGate(); });
+        connect(&model_, &project::ProjectModel::stateChanged, this, &TraceLane::syncProject);
+        connect(&model_, &project::ProjectModel::signalIndexRebuildRequested, this, [this]() {
+            refreshRequested_ = true;
+            resetRequest();
+            release(preparing_);
+        });
         connect(&shell_, &vedit::app::ApplicationShell::projectRootChanged, this, &TraceLane::dismissResults);
-        connect(&watcher_, &QFileSystemWatcher::fileChanged, this, &TraceLane::invalidate);
-        connect(&watcher_, &QFileSystemWatcher::directoryChanged, this, &TraceLane::invalidate);
-        updateGate();
+        connect(&watcher_, &QFileSystemWatcher::fileChanged, this, &TraceLane::markStale);
+        connect(&watcher_, &QFileSystemWatcher::directoryChanged, this, &TraceLane::markStale);
+        syncProject();
     }
 
     ~TraceLane() override
     {
-        if (job_ != 0) {
-            vd_hier_release(service_, job_);
-        }
+        release(preparing_);
+        release(job_);
         vd_service_destroy(service_);
     }
 
@@ -111,8 +136,10 @@ protected:
         if (event->type() == QEvent::DynamicPropertyChange) {
             const auto *change = static_cast<QDynamicPropertyChangeEvent *>(event);
             if (change->propertyName() == kSlangProperty) {
-                invalidate();
-                updateGate();
+                if (job_ == 0 && preparing_ == 0 && !shell_.property(kSlangProperty).toString().isEmpty()) {
+                    preparationError_.clear();
+                    syncProject();
+                }
             }
         }
         return QObject::eventFilter(watched, event);
@@ -130,11 +157,14 @@ private:
         if (!model_.hasFilelist()) {
             return QCoreApplication::translate("VEdit", "Import a project file list to trace signals.");
         }
-        if (model_.isPending() || model_.files().isEmpty()) {
+        if (model_.isPending()) {
+            return QCoreApplication::translate("VEdit", "Signal tracing is waiting for the project file list to expand.");
+        }
+        if (job_ == 0 && model_.files().isEmpty()) {
             return QCoreApplication::translate("VEdit", "Signal tracing needs an expanded project file list.");
         }
-        if (shell_.property(kSlangProperty).toString().isEmpty()) {
-            return QCoreApplication::translate("VEdit", "Signal tracing requires the slang compiler. Check Preferences → Tools.");
+        if (preparing_ == 0 && job_ == 0 && !preparationError_.isEmpty()) {
+            return preparationError_;
         }
         const QString path = editor != nullptr ? editor->document()->url().toLocalFile() : QString();
         const auto *language = project::LanguageRegistry::instance().languageFor(path);
@@ -147,33 +177,48 @@ private:
     void updateGate()
     {
         const QString reason = unavailable(view());
+        QString detail = reason.isEmpty() ? snapshotStatus() : reason;
+        if (detail.isEmpty()) {
+            detail = QCoreApplication::translate("VEdit", "Trace the saved signal snapshot. Refresh the project to update it.");
+        }
         for (auto *action : actions_) {
             action->setEnabled(reason.isEmpty());
-            action->setToolTip(reason);
+            action->setToolTip(detail);
         }
     }
 
-    void invalidate()
+    QString snapshotStatus() const;
+    void syncProject();
+    void startPreparation(bool force);
+    void pollPreparation();
+    void preparationFailed(const QString &reason);
+    void markStale();
+    void watchInputs(const QJsonArray &dependencies, const QJsonArray &filelists = {});
+
+    void release(std::uint64_t &job)
+    {
+        if (job != 0) {
+            vd_hier_release(service_, job);
+            job = 0;
+        }
+    }
+
+    void resetRequest()
     {
         ++generation_;
+        pending_ = false;
         continuationView_.clear();
-        pollTimer_.stop();
-        if (job_ != 0) {
-            vd_hier_release(service_, job_);
-            job_ = 0;
-        }
-        const auto files = watcher_.files();
-        if (!files.isEmpty()) {
-            watcher_.removePaths(files);
-        }
-        const auto directories = watcher_.directories();
-        if (!directories.isEmpty()) {
-            watcher_.removePaths(directories);
-        }
-        if (pending_) {
-            pending_ = false;
-            status(QCoreApplication::translate("VEdit", "Project inputs changed. Run the trace again."));
-        }
+    }
+
+    void clearIndex()
+    {
+        resetRequest();
+        release(preparing_);
+        release(job_);
+        watchInputs({});
+        stale_ = false;
+        preparationError_.clear();
+        partialDiagnostic_.clear();
     }
 
     void dismissResults()
@@ -186,6 +231,8 @@ private:
 
     void request(Command command);
     void poll();
+    void pollQuery();
+    bool requestIsCurrent() const;
     void present(const QJsonObject &answer);
     void status(const QString &message, int timeout = 6000) { shell_.statusBar()->showMessage(message, timeout); }
 
@@ -197,15 +244,25 @@ private:
     QFileSystemWatcher watcher_;
     VdService *service_ = nullptr;
     std::uint64_t job_ = 0;
+    std::uint64_t preparing_ = 0;
     quint64 generation_ = 0;
     quint64 requestedGeneration_ = 0;
     bool pending_ = false;
-    bool cacheable_ = true;
+    bool refreshRequested_ = false;
+    bool stale_ = false;
+    QString root_;
+    Inputs inputs_;
+    QString preparationError_;
+    QString partialDiagnostic_;
     QPointer<KTextEditor::View> origin_;
+    QPointer<KTextEditor::Document> originDocument_;
+    QUrl originUrl_;
+    QString originLine_;
     KTextEditor::Cursor caret_;
     QString file_;
     std::uint32_t tokenColumn_ = 0;
     QByteArray signalPath_;
+    QString token_;
     QPointer<KTextEditor::View> continuationView_;
     KTextEditor::Cursor continuationCaret_;
     QByteArray continuationSignal_;
@@ -213,6 +270,208 @@ private:
     QPointer<QDialog> dialog_;
     std::array<QByteArray, 2> headerStates_;
 };
+
+QString TraceLane::snapshotStatus() const
+{
+    if (preparing_ != 0 || refreshRequested_) {
+        return job_ == 0 ? QCoreApplication::translate("VEdit", "Preparing the project signal index…")
+                         : QCoreApplication::translate("VEdit", "Updating the project signal index. New traces wait for the update.");
+    }
+    if (!preparationError_.isEmpty()) {
+        return preparationError_;
+    }
+    QStringList notices;
+    if (stale_) {
+        notices.append(QCoreApplication::translate("VEdit", "Signal traces use the previous saved snapshot. Refresh the project to update it."));
+    }
+    if (!partialDiagnostic_.isEmpty()) {
+        notices.append(QCoreApplication::translate("VEdit", "Showing a partial signal index. %1").arg(partialDiagnostic_));
+    }
+    return notices.join(QLatin1Char(' '));
+}
+
+void TraceLane::syncProject()
+{
+    if (root_ != model_.projectRoot()) {
+        clearIndex();
+        root_ = model_.projectRoot();
+        inputs_ = {};
+        refreshRequested_ = false;
+    }
+    if (root_.isEmpty() || !model_.hasFilelist()) {
+        clearIndex();
+        inputs_ = {};
+        refreshRequested_ = false;
+    } else if (model_.isPending()) {
+        if (pending_) {
+            resetRequest();
+            status(QCoreApplication::translate("VEdit", "Project inputs changed. Run the trace again."));
+        }
+    } else {
+        const bool refresh = std::exchange(refreshRequested_, false);
+        if (!model_.lastError().isEmpty()) {
+            if (refresh) {
+                preparationFailed(model_.lastError());
+            }
+        } else {
+            Inputs next{model_.filelists(), {}, model_.includeDirs(), model_.defines(),
+                        model_.libFiles(), model_.libDirs(), model_.top()};
+            for (const auto &path : model_.files()) {
+                const auto *language = project::LanguageRegistry::instance().languageFor(path);
+                if (language != nullptr && language->id == QStringLiteral("systemverilog")) {
+                    next.files.append(path);
+                }
+            }
+            const bool changed = next != inputs_;
+            if (changed) {
+                resetRequest();
+                release(preparing_);
+                stale_ = job_ != 0;
+                preparationError_.clear();
+                inputs_ = std::move(next);
+            }
+            if (inputs_.files.isEmpty() && (changed || refresh)) {
+                preparationFailed(QCoreApplication::translate("VEdit", "There are no Verilog or SystemVerilog sources to trace."));
+            } else if (!inputs_.files.isEmpty() && (changed || refresh
+                || (preparing_ == 0 && job_ == 0 && preparationError_.isEmpty()))) {
+                startPreparation(refresh || (changed && job_ != 0));
+            }
+        }
+    }
+    updateGate();
+}
+
+void TraceLane::watchInputs(const QJsonArray &dependencies, const QJsonArray &filelists)
+{
+    const auto watched = watcher_.files() + watcher_.directories();
+    if (!watched.isEmpty()) {
+        watcher_.removePaths(watched);
+    }
+    if (dependencies.isEmpty()) {
+        return;
+    }
+    QStringList paths;
+    for (const auto &filelist : filelists) {
+        const QFileInfo info(filelist.toString());
+        const auto path = info.exists() ? info.absoluteFilePath() : info.absolutePath();
+        if (!paths.contains(path)) {
+            paths.append(path);
+        }
+        if (paths.size() >= kWatchLimit) {
+            break;
+        }
+    }
+    for (const auto &dependency : dependencies) {
+        if (paths.size() >= kWatchLimit) {
+            break;
+        }
+        paths.append(dependency.toString());
+    }
+    paths.removeDuplicates();
+    watcher_.addPaths(paths);
+}
+
+void TraceLane::markStale()
+{
+    if (job_ != 0 && !stale_) {
+        stale_ = true;
+        if (preparing_ == 0 && !pending_) {
+            status(snapshotStatus());
+        }
+        updateGate();
+    }
+}
+
+void TraceLane::startPreparation(bool force)
+{
+    release(preparing_);
+    if (service_ == nullptr) {
+        service_ = vd_service_create();
+    }
+    const QByteArray tool = shell_.property(kSlangProperty).toString().toUtf8();
+    const QByteArray top = inputs_.top.toUtf8();
+    const QByteArray root = root_.toUtf8();
+    const auto key = QCryptographicHash::hash(root, QCryptographicHash::Sha256).toHex();
+    const auto cache = QDir(shell_.stateDirectory())
+        .absoluteFilePath(QStringLiteral("signal-trace/%1.v1").arg(QString::fromLatin1(key))).toUtf8();
+    Strings source(inputs_.files);
+    Strings includes(inputs_.includes);
+    Strings defines(inputs_.defines);
+    Strings libFiles(inputs_.libFiles);
+    Strings libDirs(inputs_.libDirs);
+    VdHierOptions options{};
+    options.slang_binary = tool.isEmpty() ? nullptr : tool.constData();
+    options.top = top.isEmpty() ? nullptr : top.constData();
+    options.include_dirs = includes.list();
+    options.defines = defines.list();
+    const auto files = source.list();
+    const auto libraryFiles = libFiles.list();
+    const auto libraryDirectories = libDirs.list();
+    const auto &filelists = model_.filelistManifest();
+    preparing_ = vd_hier_trace_prepare_v2(service_, &files, &options, root.constData(),
+                                         &libraryFiles, &libraryDirectories, cache.constData(), force ? 1u : 0u,
+                                         filelists.isEmpty() ? nullptr : filelists.constData());
+    preparationError_.clear();
+    if (preparing_ == 0) {
+        VdError error{};
+        vd_service_error(service_, &error);
+        preparationFailed(QString::fromUtf8(error.message));
+        return;
+    }
+    status(snapshotStatus(), 0);
+    pollTimer_.start();
+}
+
+void TraceLane::pollPreparation()
+{
+    char *json = nullptr;
+    const int result = vd_hier_trace_prepare_poll(service_, preparing_, &json);
+    if (result == VD_STATUS_PENDING) {
+        return;
+    }
+    if (result == VD_STATUS_READY) {
+        const auto answer = QJsonDocument::fromJson(QByteArray(json)).object();
+        vd_string_free(json);
+        const auto partial = answer.value(QStringLiteral("partial")).toString();
+        if (job_ != 0 && partialDiagnostic_.isEmpty() && !partial.isEmpty()) {
+            release(preparing_);
+            preparationFailed(partial);
+        } else {
+            release(job_);
+            job_ = std::exchange(preparing_, 0);
+            stale_ = answer.value(QStringLiteral("stale")).toBool();
+            partialDiagnostic_ = partial;
+            watchInputs(answer.value(QStringLiteral("dependencies")).toArray(),
+                        answer.value(QStringLiteral("filelists")).toArray());
+            const auto replacementError = answer.value(QStringLiteral("replacementError")).toString();
+            if (!replacementError.isEmpty()) {
+                preparationFailed(replacementError);
+            } else {
+                const auto notice = snapshotStatus();
+                status(notice.isEmpty() ? QCoreApplication::translate("VEdit", "Project signal index is ready.") : notice);
+            }
+        }
+    } else {
+        VdError error{};
+        vd_service_error(service_, &error);
+        release(preparing_);
+        preparationFailed(QString::fromUtf8(error.message));
+    }
+    updateGate();
+}
+
+void TraceLane::preparationFailed(const QString &reason)
+{
+    preparationError_ = QCoreApplication::translate("VEdit", "Signal tracing failed. %1").arg(reason);
+    if (job_ != 0) {
+        stale_ = true;
+        preparationError_ += QLatin1Char(' ') + QCoreApplication::translate("VEdit", "Using the previous signal snapshot. Refresh the project to retry.");
+    } else {
+        pending_ = false;
+        preparationError_ += QLatin1Char(' ') + QCoreApplication::translate("VEdit", "Refresh the project to retry.");
+    }
+    status(preparationError_);
+}
 
 bool identifier(QChar ch)
 {
@@ -228,92 +487,79 @@ void TraceLane::request(Command command)
         return;
     }
     const auto caret = editor->cursorPosition();
+    auto *document = editor->document();
+    const QString line = document->line(caret.line());
     const bool continuing = continuationView_ == editor && continuationCaret_ == caret;
     int start = caret.column();
+    token_.clear();
     if (!continuing) {
         continuationView_.clear();
-        const QString line = editor->document()->line(caret.line());
-        if (start >= line.size() || !identifier(line[start])) {
+        if (start < 0 || start >= line.size() || !identifier(line[start])) {
             status(QCoreApplication::translate("VEdit", "Place the cursor on a signal identifier."));
             return;
         }
         while (start > 0 && identifier(line[start - 1])) {
             --start;
         }
+        int end = caret.column() + 1;
+        while (end < line.size() && identifier(line[end])) {
+            ++end;
+        }
+        token_ = line.mid(start, end - start);
     }
     dismissResults();
     caret_ = caret;
     signalPath_ = continuing ? continuationSignal_ : QByteArray{};
-    const QString path = editor->document()->url().toLocalFile();
+    originUrl_ = document->url();
+    const QString path = originUrl_.toLocalFile();
     const QString canonical = QFileInfo(path).canonicalFilePath();
     file_ = canonical.isEmpty() ? path : canonical;
     origin_ = editor;
+    originDocument_ = document;
+    originLine_ = line;
     tokenColumn_ = static_cast<std::uint32_t>(start);
     command_ = command;
-    if (job_ == 0) {
-        if (service_ == nullptr) {
-            service_ = vd_service_create();
-        }
-        const auto files = model_.files();
-        QStringList inputs;
-        for (const auto &file : files) {
-            const auto *language = project::LanguageRegistry::instance().languageFor(file);
-            if (language != nullptr && language->id == QStringLiteral("systemverilog")) {
-                inputs.append(file);
-            }
-        }
-        Strings source(inputs);
-        Strings includes(model_.includeDirs());
-        Strings defines(model_.defines());
-        const auto libFileList = model_.libFiles();
-        const auto libDirList = model_.libDirs();
-        Strings libFiles(libFileList);
-        Strings libDirs(libDirList);
-        const QByteArray tool = shell_.property(kSlangProperty).toString().toUtf8();
-        const QByteArray top = model_.top().toUtf8();
-        const QByteArray root = model_.projectRoot().toUtf8();
-        VdHierOptions options{};
-        options.slang_binary = tool.constData();
-        options.top = top.isEmpty() ? nullptr : top.constData();
-        options.include_dirs = includes.list();
-        options.defines = defines.list();
-        auto watched = inputs + model_.filelists() + model_.includeDirs() + libFileList + libDirList;
-        watched.append(file_);
-        watched.removeDuplicates();
-        cacheable_ = watched.size() <= kWatchLimit;
-        if (cacheable_) {
-            cacheable_ = watcher_.addPaths(watched).isEmpty();
-        } else {
-            // The request still runs, but incomplete watches cannot justify reuse.
-            watcher_.addPath(file_);
-        }
-        const auto list = source.list();
-        const auto libFilesView = libFiles.list();
-        const auto libDirsView = libDirs.list();
-        job_ = vd_hier_trace_start_v2(
-            service_, &list, &options, root.constData(),
-            libFileList.isEmpty() ? nullptr : &libFilesView,
-            libDirList.isEmpty() ? nullptr : &libDirsView);
-        if (job_ == 0) {
-            VdError error{};
-            vd_service_error(service_, &error);
-            invalidate();
-            status(QCoreApplication::translate("VEdit", "Could not start signal tracing. %1").arg(QString::fromUtf8(error.message)), 0);
-            return;
-        }
+    if (job_ == 0 && preparing_ == 0) {
+        status(QCoreApplication::translate("VEdit", "There are no Verilog or SystemVerilog sources to trace."));
+        return;
     }
     requestedGeneration_ = generation_;
     pending_ = true;
     poll();
     if (pending_) {
-        status(QCoreApplication::translate("VEdit", "Analyzing project signals with slang…"), 0);
+        status(preparing_ != 0 ? QCoreApplication::translate("VEdit", "Trace request is waiting for the signal index…")
+                               : QCoreApplication::translate("VEdit", "Looking up the signal trace…"), 0);
         pollTimer_.start();
     }
 }
 
 void TraceLane::poll()
 {
-    if (!pending_) {
+    if (preparing_ != 0) {
+        pollPreparation();
+    }
+    if (preparing_ == 0 && job_ != 0 && pending_) {
+        pollQuery();
+    }
+    if (preparing_ == 0 && !pending_) {
+        pollTimer_.stop();
+    }
+}
+
+bool TraceLane::requestIsCurrent() const
+{
+    // The line includes the token and its surrounding text at the saved caret.
+    return requestedGeneration_ == generation_ && origin_ && view() == origin_
+        && originDocument_ && origin_->document() == originDocument_
+        && originDocument_->url() == originUrl_ && !originDocument_->isModified()
+        && origin_->cursorPosition() == caret_ && originDocument_->line(caret_.line()) == originLine_;
+}
+
+void TraceLane::pollQuery()
+{
+    if (!requestIsCurrent()) {
+        pending_ = false;
+        status(QCoreApplication::translate("VEdit", "Signal trace discarded because the editor position or content changed."));
         return;
     }
     const QByteArray file = file_.toUtf8();
@@ -326,46 +572,14 @@ void TraceLane::poll()
         return;
     }
     pending_ = false;
-    pollTimer_.stop();
     if (result != VD_STATUS_READY) {
         VdError error{};
         vd_service_error(service_, &error);
-        invalidate();
         status(QCoreApplication::translate("VEdit", "Signal tracing failed. %1").arg(QString::fromUtf8(error.message)), 0);
         return;
     }
     const auto answer = QJsonDocument::fromJson(QByteArray(json)).object();
     vd_string_free(json);
-    if (cacheable_ && answer.contains(QStringLiteral("dependencies"))) {
-        const auto dependencies = answer.value(QStringLiteral("dependencies")).toArray();
-        if (dependencies.isEmpty() || dependencies.size() > kWatchLimit) {
-            cacheable_ = false;
-        } else {
-            QStringList additional;
-            const auto currentFiles = watcher_.files();
-            const QSet<QString> watched(currentFiles.cbegin(), currentFiles.cend());
-            for (const auto &dependency : dependencies) {
-                const QString path = dependency.toString();
-                if (!path.isEmpty() && !watched.contains(path)) {
-                    additional.append(path);
-                }
-            }
-            additional.removeDuplicates();
-            if (currentFiles.size() + watcher_.directories().size() + additional.size() > kWatchLimit
-                || (!additional.isEmpty() && !watcher_.addPaths(additional).isEmpty())) {
-                cacheable_ = false;
-            }
-        }
-    }
-    const bool current = requestedGeneration_ == generation_ && origin_ && view() == origin_
-                         && origin_->cursorPosition() == caret_ && !origin_->document()->isModified();
-    if (!cacheable_) {
-        invalidate();
-    }
-    if (!current) {
-        status(QCoreApplication::translate("VEdit", "Signal trace discarded because the editor position changed."));
-        return;
-    }
     present(answer);
 }
 
@@ -410,27 +624,43 @@ void TraceLane::present(const QJsonObject &answer)
 {
     using namespace signal_trace;
     const auto roots = answer.value(QStringLiteral("roots")).toArray();
+    for (const auto &entry : roots) {
+        const auto path = entry.toObject().value(QStringLiteral("signalPath")).toString();
+        const auto name = path.section(QLatin1Char('.'), -1);
+        if ((!token_.isEmpty() && name != token_)
+            || (stale_ && !signalPath_.isEmpty() && path.toUtf8() != signalPath_)) {
+            status(QCoreApplication::translate("VEdit", "The signal at the cursor differs from the saved snapshot. Refresh the project to update it."));
+            return;
+        }
+    }
     const auto root = roots.isEmpty() ? QJsonObject{} : roots.at(0).toObject();
     const auto children = root.value(QStringLiteral("children")).toArray();
-    if (roots.isEmpty() || (roots.size() == 1 && children.isEmpty())) {
-        status(roots.isEmpty() ? QCoreApplication::translate("VEdit", "No elaborated signal at the cursor.")
-                              : command_.driver ? QCoreApplication::translate("VEdit", "No drivers found.") : QCoreApplication::translate("VEdit", "No loads found."));
-        return;
-    }
     const bool omitted = answer.value(QStringLiteral("truncated")).toBool()
         || answer.value(QStringLiteral("moreEndpoints")).toBool()
         || answer.value(QStringLiteral("moreMatches")).toBool();
+    if (!omitted && (roots.isEmpty() || (roots.size() == 1 && children.isEmpty()))) {
+        QString message = roots.isEmpty() ? QCoreApplication::translate("VEdit", "No elaborated signal at the cursor.")
+            : command_.driver ? QCoreApplication::translate("VEdit", "No drivers found.") : QCoreApplication::translate("VEdit", "No loads found.");
+        const auto detail = snapshotStatus();
+        if (!detail.isEmpty()) {
+            message += QLatin1Char(' ') + detail;
+        }
+        status(message);
+        return;
+    }
     if (!command_.full && roots.size() == 1 && !omitted) {
         const auto target = directDestination(root, children);
         if (!target.file.isEmpty()) {
-            shell_.statusBar()->clearMessage();
             jumpTo(&shell_, target);
+            status(snapshotStatus());
             return;
         }
     }
     const std::size_t mode = command_.full ? 1 : 0;
     const auto shownGeneration = generation_;
-    dialog_ = showResults(&shell_, QCoreApplication::translate("VEdit", command_.label), answer,
+    auto shownAnswer = answer;
+    shownAnswer[QStringLiteral("stale")] = stale_;
+    dialog_ = showResults(&shell_, QCoreApplication::translate("VEdit", command_.label), shownAnswer,
                           command_.full, headerStates_[mode],
                           [this, shownGeneration](const Location &location, const QString &signalPath) {
         const bool jumped = jumpTo(&shell_, location);
@@ -450,7 +680,7 @@ void TraceLane::present(const QJsonObject &answer)
     connect(header, &QHeaderView::sectionResized, this, [this, header, mode]() {
         headerStates_[mode] = header->saveState();
     });
-    shell_.statusBar()->clearMessage();
+    status(snapshotStatus());
 }
 } // namespace
 

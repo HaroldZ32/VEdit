@@ -29,9 +29,16 @@ QString stopNotice(const QJsonObject &answer)
     const int depth = answer.value(QStringLiteral("stopDepth")).toInt();
     const int displayed = answer.value(QStringLiteral("layerWidth")).toInt();
     const bool more = answer.value(QStringLiteral("moreEndpoints")).toBool();
+    if (reason == QLatin1String("scan")) {
+        return QCoreApplication::translate("VEdit", "The trace scan reached its limit. More connections or instances may exist.");
+    }
     if (reason == QLatin1String("width")) {
         if (more) {
             return QCoreApplication::translate("VEdit", "Stopped at hop %1. Showing %2 endpoints at this hop. More endpoints exist.")
+                .arg(depth).arg(displayed);
+        }
+        if (answer.value(QStringLiteral("moreMatches")).toBool()) {
+            return QCoreApplication::translate("VEdit", "Stopped at hop %1. Showing %2 endpoints from the sampled signal instances.")
                 .arg(depth).arg(displayed);
         }
         return QCoreApplication::translate("VEdit", "Stopped at hop %1 because it has more than 10 endpoints. All endpoints at this hop are shown.").arg(depth);
@@ -147,7 +154,11 @@ QDialog *showResults(QWidget *host, const QString &title, const QJsonObject &ans
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->resize(full ? 880 : 760, 440);
     auto *layout = new QVBoxLayout(dialog);
-    QStringList notices{stopNotice(answer), answer.value(QStringLiteral("warning")).toString()};
+    QStringList notices{stopNotice(answer), answer.value(QStringLiteral("warning")).toString(),
+                        answer.value(QStringLiteral("partial")).toString()};
+    if (answer.value(QStringLiteral("stale")).toBool()) {
+        notices.append(QCoreApplication::translate("VEdit", "Showing the previous signal snapshot. Refresh the project to update it."));
+    }
     if (answer.value(QStringLiteral("moreMatches")).toBool()) {
         notices.append(QCoreApplication::translate("VEdit", "More signal instances match this source position."));
     }

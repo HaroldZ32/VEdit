@@ -1,0 +1,417 @@
+#pragma once
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QHash>
+#include <QMutex>
+#include <QMutexLocker>
+#include <QProcess>
+#include <QRegularExpression>
+#include <QSaveFile>
+#include <QSet>
+#include <QCryptographicHash>
+#include <QStringList>
+#include <QTemporaryDir>
+#include <QVariantMap>
+
+#include <algorithm>
+#include <memory>
+
+namespace vedit::workspace::diagnostics {
+
+/// A project-wide declaration lookup for Slang's on-demand -y resolution.
+/// Primary compilation operands are chosen separately for each active document.
+struct ProjectRealtimeScope {
+    QStringList files;
+    QStringList inheritedDefines;
+    QStringList unitFiles; // alternating primary source and private Slang -C file
+    QString error;
+};
+
+struct ProjectRealtimeContext {
+    std::shared_ptr<QTemporaryDir> library;
+    QHash<QString, qsizetype> order;
+    QHash<QString, QStringList> macroProviders;
+    QHash<QString, QSet<QString>> sourceMacros;
+
+    static ProjectRealtimeContext prepare(const QStringList &files, const QVariantMap &moduleOwners,
+                                          const QStringList &includeDirs, const QStringList &defines,
+                                          const QString &compiler, const QString &root)
+    {
+        ProjectRealtimeContext context;
+        context.library = std::make_shared<QTemporaryDir>(
+            QDir::temp().filePath(QStringLiteral("vedit-slang-library-XXXXXX")));
+        QVariantMap owners = moduleOwners;
+        QSet<QString> permitted;
+        QStringList macroIncludeSources;
+        static const QRegularExpression declaration(
+            QStringLiteral(R"(\b(?:package|interface)\s+(?:(?:automatic|static)\s+)?([A-Za-z_][A-Za-z0-9_$]*)\b)"));
+        static const QRegularExpression macroDefinition(
+            QStringLiteral(R"(`(?:define|undef)\s+([A-Za-z_][A-Za-z0-9_$]*))"));
+        static const QRegularExpression aliasName(QStringLiteral(R"(\A[A-Za-z_][A-Za-z0-9_$]*\z)"));
+        static const QRegularExpression macroInclude(QStringLiteral(R"(`include\s+`)"));
+        for (qsizetype index = 0; index < files.size(); ++index) {
+            const QString &path = files.at(index);
+            context.order.insert(path, index);
+            const QString canonical = QFileInfo(path).canonicalFilePath();
+            if (!canonical.isEmpty()) {
+                context.order.insert(canonical, index);
+            }
+            permitted.insert(path);
+            QFile source(path);
+            if (!source.open(QIODevice::ReadOnly)) {
+                continue;
+            }
+            const QString text = withoutComments(QString::fromUtf8(source.readAll()));
+            const QString contextText = sourceWithHeaders(text, path, includeDirs);
+            if (macroInclude.match(contextText).hasMatch()) {
+                macroIncludeSources.append(path);
+            }
+            auto declarations = declaration.globalMatch(contextText);
+            while (declarations.hasNext()) {
+                const QString name = declarations.next().captured(1);
+                if (!owners.contains(name)) {
+                    owners.insert(name, path);
+                }
+            }
+            auto definitions = macroDefinition.globalMatch(contextText);
+            QSet<QString> declaredMacros;
+            while (definitions.hasNext()) {
+                declaredMacros.insert(definitions.next().captured(1));
+            }
+            for (const QString &name : declaredMacros) {
+                context.macroProviders[name].append(path);
+            }
+            const auto references = referencedMacros(contextText);
+            if (!references.isEmpty()) {
+                context.sourceMacros.insert(path, references);
+            }
+        }
+        for (const QString &path : macroIncludeSources) {
+            QString error;
+            auto preceding = context.macroSources(path, context.sourceMacros.value(path));
+            preceding.append(path);
+            const auto definitions = context.compilerMacros(preceding, includeDirs, defines,
+                                                             compiler, root, error, true);
+            for (auto definition = definitions.cbegin(); definition != definitions.cend(); ++definition) {
+                auto &providers = context.macroProviders[definition.key()];
+                if (!providers.contains(path)) {
+                    providers.append(path);
+                }
+            }
+        }
+        if (context.library->isValid()) {
+            const QDir libraryDir(context.library->path());
+            QHash<QString, QString> prepared;
+            for (auto owner = owners.cbegin(); owner != owners.cend(); ++owner) {
+                const QString path = owner.value().toString();
+                if (permitted.contains(path) && aliasName.match(owner.key()).hasMatch()) {
+                    if (!prepared.contains(path)) {
+                        prepared.insert(path, context.librarySource(path, includeDirs, defines, compiler, root));
+                    }
+                    const QString link = libraryDir.filePath(owner.key() + QStringLiteral(".sv"));
+                    const QString source = prepared.value(path);
+                    if (source.isEmpty() || !QFile::link(source, link)) {
+                        context.library.reset();
+                        break;
+                    }
+                }
+            }
+        }
+        return context;
+    }
+
+    ProjectRealtimeScope scope(QStringList direct, const QString &active, const QString &buffer,
+                               const QStringList &includeDirs, const QStringList &defines,
+                               const QString &compiler, const QString &root) const
+    {
+        const auto byOrder = [this](const QString &lhs, const QString &rhs) {
+            return fileOrder(lhs) < fileOrder(rhs);
+        };
+        std::stable_sort(direct.begin(), direct.end(), byOrder);
+        ProjectRealtimeScope scope{std::move(direct), {}, {}, {}};
+        if (macroProviders.isEmpty()) {
+            return scope;
+        }
+        const QString activeText = sourceWithHeaders(withoutComments(buffer), active, includeDirs);
+        const auto activeReferences = referencedMacros(activeText);
+        const auto activeDefinitions = inheritedMacros(active, activeReferences, includeDirs, defines,
+                                                        compiler, root, scope.error);
+        scope.inheritedDefines = activeDefinitions.values();
+        scope.inheritedDefines.sort();
+        if (!scope.error.isEmpty()) {
+            return scope;
+        }
+        for (const QString &path : scope.files) {
+            if (path == active) {
+                continue;
+            }
+            const auto references = sourceMacros.value(path);
+            const auto childDefinitions = inheritedMacros(path, references, includeDirs, defines,
+                                                           compiler, root, scope.error);
+            if (!scope.error.isEmpty()) {
+                return scope;
+            }
+            QByteArray prelude;
+            QStringList orderedReferences = references.values();
+            orderedReferences.sort();
+            for (const QString &name : orderedReferences) {
+                const QString current = activeDefinitions.value(name);
+                const QString desired = childDefinitions.value(name);
+                if (current == desired) {
+                    continue;
+                }
+                prelude += "`undef " + name.toUtf8() + '\n';
+                if (!desired.isEmpty()) {
+                    const qsizetype assignment = desired.indexOf(QLatin1Char('='));
+                    prelude += "`define " + desired.left(assignment).toUtf8() + ' '
+                        + desired.sliced(assignment + 1).toUtf8() + '\n';
+                }
+            }
+            if (prelude.isEmpty()) {
+                continue;
+            }
+            const QString unit = writeUnit(path, prelude);
+            if (unit.isEmpty()) {
+                scope.error = QStringLiteral("Slang could not prepare source-local compilation options");
+                return scope;
+            }
+            scope.unitFiles.append({path, unit});
+        }
+        return scope;
+    }
+
+private:
+    QStringList macroSources(const QString &path, const QSet<QString> &references) const
+    {
+        QSet<QString> seen{path};
+        QStringList providers;
+        auto addProviders = [&](const QSet<QString> &references, qsizetype before) {
+            for (const QString &name : references) {
+                const auto entries = macroProviders.constFind(name);
+                if (entries == macroProviders.cend()) {
+                    continue;
+                }
+                for (const QString &provider : entries.value()) {
+                    if (fileOrder(provider) < before && !seen.contains(provider)) {
+                        seen.insert(provider);
+                        providers.append(provider);
+                    }
+                }
+            }
+        };
+        addProviders(references, fileOrder(path));
+        for (qsizetype index = 0; index < providers.size(); ++index) {
+            const QString source = providers.at(index);
+            addProviders(sourceMacros.value(source), fileOrder(source));
+        }
+        std::stable_sort(providers.begin(), providers.end(), [this](const QString &lhs, const QString &rhs) {
+            return fileOrder(lhs) < fileOrder(rhs);
+        });
+        return providers;
+    }
+
+    QHash<QString, QString> inheritedMacros(const QString &path, const QSet<QString> &references,
+                                             const QStringList &includeDirs, const QStringList &defines,
+                                             const QString &compiler, const QString &root,
+                                             QString &error) const
+    {
+        const auto providers = macroSources(path, references);
+        if (providers.isEmpty()) {
+            return {};
+        }
+        auto snapshots = compilerMacros(providers, includeDirs, defines, compiler, root, error);
+        snapshots.removeIf([&references](const QHash<QString, QString>::iterator entry) {
+            return !references.contains(entry.key());
+        });
+        return snapshots;
+    }
+
+    QString librarySource(const QString &path, const QStringList &includeDirs, const QStringList &defines,
+                          const QString &compiler, const QString &root) const
+    {
+        QString error;
+        const auto snapshot = inheritedMacros(path, sourceMacros.value(path), includeDirs, defines,
+                                               compiler, root, error);
+        if (!error.isEmpty()) {
+            return {};
+        }
+        if (snapshot.isEmpty()) {
+            return path;
+        }
+        if (path.contains(QLatin1Char('\n')) || path.contains(QLatin1Char('\r'))
+            || path.contains(QLatin1Char('"')) || path.contains(QLatin1Char('\\'))) {
+            return {};
+        }
+        QByteArray text;
+        QStringList names = snapshot.keys();
+        names.sort();
+        for (const QString &name : names) {
+            const QString definition = snapshot.value(name);
+            const qsizetype assignment = definition.indexOf(QLatin1Char('='));
+            text += "`undef " + name.toUtf8() + '\n';
+            text += "`define " + definition.left(assignment).toUtf8() + ' '
+                + definition.sliced(assignment + 1).toUtf8() + '\n';
+        }
+        text += "`include \"" + path.toUtf8() + "\"\n";
+        const QByteArray key = QCryptographicHash::hash(text, QCryptographicHash::Sha256).toHex();
+        const QString wrapper = QDir(library->path()).filePath(QStringLiteral("source-")
+            + QString::fromLatin1(key) + QStringLiteral(".svh"));
+        QSaveFile file(wrapper);
+        if (!file.open(QIODevice::WriteOnly) || file.write(text) != text.size() || !file.commit()) {
+            return {};
+        }
+        return wrapper;
+    }
+
+    QString writeUnit(const QString &path, const QByteArray &prelude) const
+    {
+        const QByteArray key = QCryptographicHash::hash(path.toUtf8() + '\n' + prelude,
+                                                        QCryptographicHash::Sha256).toHex();
+        const QString base = QDir(library->path()).filePath(QStringLiteral("context-") + QString::fromLatin1(key));
+        const QString header = base + QStringLiteral(".svh");
+        const QString unit = base + QStringLiteral(".f");
+        const QMutexLocker guard(&cache->mutex);
+        if (QFileInfo::exists(unit)) {
+            return unit;
+        }
+        const auto quoted = [](QString value) {
+            return QStringLiteral("\"") + value.replace(QLatin1Char('\\'), QStringLiteral("\\\\"))
+                .replace(QLatin1Char('"'), QStringLiteral("\\\"")) + QStringLiteral("\"\n");
+        };
+        const auto write = [](const QString &file, const QByteArray &contents) {
+            QSaveFile output(file);
+            return output.open(QIODevice::WriteOnly) && output.write(contents) == contents.size()
+                && output.commit();
+        };
+        if (path.contains(QLatin1Char('\n')) || path.contains(QLatin1Char('\r'))
+            || !write(header, prelude) || !write(unit, (quoted(header) + quoted(path)).toUtf8())) {
+            return {};
+        }
+        return unit;
+    }
+
+    struct MacroCache {
+        QMutex mutex;
+        QHash<QString, QHash<QString, QString>> definitions;
+    };
+    std::shared_ptr<MacroCache> cache = std::make_shared<MacroCache>();
+
+    QHash<QString, QString> compilerMacros(const QStringList &providers, const QStringList &includeDirs,
+                                           const QStringList &defines, const QString &compiler,
+                                           const QString &root, QString &error, bool discover = false) const
+    {
+        QStringList args{QStringLiteral("--single-unit"), QStringLiteral("--macros-only")};
+        if (discover) {
+            args.append(QStringLiteral("--group-macros-by-file"));
+        }
+        for (const QString &dir : includeDirs) {
+            args.append(QStringLiteral("-I") + dir);
+        }
+        for (const QString &define : defines) {
+            args.append(QStringLiteral("-D") + define);
+        }
+        args.append(providers);
+        const QString key = compiler + QLatin1Char('\n') + root + QLatin1Char('\n')
+            + args.join(QLatin1Char('\n'));
+        {
+            const QMutexLocker guard(&cache->mutex);
+            const auto found = cache->definitions.constFind(key);
+            if (found != cache->definitions.cend()) {
+                return found.value();
+            }
+        }
+        QProcess process;
+        process.setWorkingDirectory(root);
+        process.start(compiler, args);
+        if (!process.waitForFinished(30000) || process.exitStatus() != QProcess::NormalExit
+            || process.exitCode() != 0) {
+            error = QStringLiteral("Slang could not read the ordered macro providers");
+            return {};
+        }
+        static const QRegularExpression value(
+            QStringLiteral(R"(^([A-Za-z_][A-Za-z0-9_$]*)(\([^\r\n]*?\))?(?:[ \t]+(.*))?$)"));
+        QHash<QString, QString> result;
+        bool fromFile = false;
+        for (const QString &line : QString::fromUtf8(process.readAllStandardOutput()).split(QLatin1Char('\n'))) {
+            if (discover && line.startsWith(QStringLiteral("//"))) {
+                fromFile = line != QStringLiteral("//:") && line != QStringLiteral("//<command-line>:");
+                continue;
+            }
+            const auto definition = value.match(line);
+            if (definition.hasMatch() && (discover ? fromFile : macroProviders.contains(definition.captured(1)))) {
+                result.insert(definition.captured(1), definition.captured(1) + definition.captured(2)
+                              + QLatin1Char('=') + definition.captured(3));
+            }
+        }
+        {
+            const QMutexLocker guard(&cache->mutex);
+            if (cache->definitions.size() >= 64) {
+                cache->definitions.clear();
+            }
+            cache->definitions.insert(key, result);
+        }
+        return result;
+    }
+
+    static QString withoutComments(QString text)
+    {
+        static const QRegularExpression comments(QStringLiteral(R"sv(("(?:\\.|[^"\\])*")|//[^\r\n]*|/\*[\s\S]*?\*/)sv"));
+        return text.replace(comments, QStringLiteral("\\1"));
+    }
+
+    static QString sourceWithHeaders(const QString &source, const QString &path,
+                                     const QStringList &includeDirs)
+    {
+        static const QRegularExpression include(QStringLiteral(R"sv(`include\s+"([^"\r\n]+)")sv"));
+        QString context = source;
+        QList<std::pair<QString, QString>> inputs{{path, source}};
+        QSet<QString> seen{QFileInfo(path).canonicalFilePath()};
+        for (qsizetype index = 0; index < inputs.size(); ++index) {
+            const auto input = inputs.at(index);
+            auto matches = include.globalMatch(input.second);
+            const QStringList roots = QStringList{QFileInfo(input.first).absolutePath()} + includeDirs;
+            while (matches.hasNext()) {
+                const QString name = matches.next().captured(1);
+                for (const QString &root : roots) {
+                    QFile header(QDir(root).absoluteFilePath(name));
+                    if (!header.open(QIODevice::ReadOnly)) {
+                        continue;
+                    }
+                    const QString resolved = QFileInfo(header).canonicalFilePath();
+                    if (!seen.contains(resolved)) {
+                        seen.insert(resolved);
+                        const QString text = withoutComments(QString::fromUtf8(header.readAll()));
+                        context.append(QLatin1Char('\n'));
+                        context.append(text);
+                        inputs.append({resolved, text});
+                    }
+                    break;
+                }
+            }
+        }
+        return context;
+    }
+    static QSet<QString> referencedMacros(const QString &text)
+    {
+        static const QRegularExpression reference(
+            QStringLiteral(R"(`(?:(?:ifdef|ifndef|elsif)\s+)?([A-Za-z_][A-Za-z0-9_$]*))"));
+        QSet<QString> names;
+        auto matches = reference.globalMatch(text);
+        while (matches.hasNext()) {
+            names.insert(matches.next().captured(1));
+        }
+        return names;
+    }
+
+    qsizetype fileOrder(const QString &path) const
+    {
+        if (const auto found = order.constFind(path); found != order.cend()) {
+            return found.value();
+        }
+        return order.value(QFileInfo(path).canonicalFilePath(), order.size());
+    }
+};
+
+} // namespace vedit::workspace::diagnostics

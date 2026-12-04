@@ -189,22 +189,34 @@ the inherited `PATH` in `VEDIT_HOST_PATH`, including an empty value. The host
 child environment filters AppDir entries and removes `LD_LIBRARY_PATH` and
 `LOCPATH`. Changing the imported layer requires a restart.
 
-### Project mode is filelist-gated; LINT is split (batch-20261115)
+### Project filelists, lint, and signal tracing
 
 Project mode requires an **explicitly imported filelist** (`ProjectModel` state
-`filelists` non-empty). Opening a folder does **no** project-wide work: no expansion,
-no `slang` catalog, no full-project lint. Importing a filelist runs a **catalog-only**
-pass (no lint); setting the top module re-runs the catalog with `--top` and re-roots the
-module tree. Full-project lint is **manual only** (`project.lint`); the save-triggered
-and open-triggered passes are gone. Its results live in the bottom `project-lint` dock,
-never in the `Outline` diagnostics. Realtime lint is the only automatic lint: it analyzes
-the current file plus the **one-level** child-module definition files (caps: 64 files per
-file, 128 total) and displays only the current file. With an imported filelist,
-realtime lint and Ctrl+click use its source set and module ownership, including
-legitimate includes. Preserve slang's compiler settings without adding source
-operands beyond the filelist. Reuse LSP sessions when switching files within
-an existing analysis scope (`vd_lsp_session_change`). Regression ctests: `vedit-realtime-depth-switch-e2e`,
-`vedit-app-batch-layout-selftest`, `vedit-editor-open-bench`.
+`filelists` non-empty). A folder without an imported filelist keeps the standalone
+editor workflow. Import expands the filelists and starts background preparation of
+the module catalog and saved signal connectivity. Selecting a top re-runs the
+catalog with `--top` and re-roots the module tree.
+
+`Project → Lint Project` (`project.lint`) runs the manual CLI pass and reports to
+the bottom `project-lint` dock. `Outline` displays the active file's realtime
+diagnostics. For an imported file, realtime Slang uses the active source and its
+immediate child definition files in filelist order, with the effective defines,
+include paths, and declared libraries. A project-scoped lookup lets Slang load
+needed packages, interfaces, and deeper definitions on demand. Repeated edits
+can reuse a session when its compilation inputs match. Files outside the imported
+set use their own session. Verible's realtime scope covers up to 64 files per
+document and 128 per session. An explicit `Reparse Project` Slang CLI fallback
+uses one ordered saved-project compilation and only publishes results for clean
+editor targets.
+
+The signal index is stored per project and reused on reopen and on later trace
+requests. Saved source changes can mark the current index stale. In the `Project`
+panel, `Refresh` applies saved filelist changes and rebuilds the signal index from
+saved HDL in the background. A successful rebuild publishes a complete snapshot.
+Existing trace results remain visible during a rebuild, and new queries wait for
+it to finish. If the rebuild fails, trace queries can use the previous complete
+snapshot from the same project. Regression CTests include `vedit-realtime-hierarchy-e2e`,
+`vedit-realtime-depth-switch-e2e`, and `vedit-signal-trace-selftest`.
 
 Dependency ownership: the root `Cargo.toml`, `Cargo.lock` and
 `rust-toolchain.toml` are workspace-level and owned by the skeleton task. The
