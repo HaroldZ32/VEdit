@@ -1,0 +1,48 @@
+2026-12-04T09:04:29+08:00
+candidate=3121abd8b85205c7b422f2390a079178b26b20a3 tree=113ecd3c353e710439753e85e49841ed4a30f8c4
+checkout=02236410add43f7df2c76bedb79c931ec1cf8ef7 tree=a4c1f0c74475e1afecd2d0845a159ea0d1c9fc43
+A	evidence/release-0.6.2/README.md
+A	evidence/release-0.6.2/gui/SHA256SUMS
+A	evidence/release-0.6.2/gui/about.png
+A	evidence/release-0.6.2/gui/diff.json
+A	evidence/release-0.6.2/gui/manual-lint.log
+A	evidence/release-0.6.2/gui/session.log
+A	evidence/release-0.6.2/gui/workbench.png
+A	evidence/release-0.6.2/logs/docs.log
+A	evidence/release-0.6.2/logs/document-links.log
+A	evidence/release-0.6.2/logs/images.txt
+A	evidence/release-0.6.2/logs/lrelease.log
+A	evidence/release-0.6.2/logs/package-console.log
+A	evidence/release-0.6.2/logs/package/20-not-shipped.log
+A	evidence/release-0.6.2/logs/package/40-f2-isolation-appdir.log
+A	evidence/release-0.6.2/logs/package/61-f2-isolation-appimage.log
+A	evidence/release-0.6.2/logs/package/62-verify-release-packages.log
+A	evidence/release-0.6.2/logs/package/70-centos7-probe.log
+A	evidence/release-0.6.2/logs/package/SHA256SUMS
+A	evidence/release-0.6.2/logs/package/appimage-extract-and-run.log
+A	evidence/release-0.6.2/logs/package/assets.tsv
+A	evidence/release-0.6.2/logs/package/delivered-tools.log
+A	evidence/release-0.6.2/logs/preparation.log
+A	evidence/release-0.6.2/logs/qt-exit.txt
+A	evidence/release-0.6.2/logs/qt-svn-real.log
+A	evidence/release-0.6.2/logs/qt-svn.log
+A	evidence/release-0.6.2/logs/qt-vcs-real.log
+A	evidence/release-0.6.2/logs/qt/33-qt6-ctest.log
+A	evidence/release-0.6.2/logs/rust-gate-retry.log
+A	evidence/release-0.6.2/logs/rust-gate.log
+A	evidence/release-0.6.2/logs/rust/23-cargo-test.log
+A	evidence/release-0.6.2/logs/slang-live-build.log
+A	evidence/release-0.6.2/logs/slang-server-identity.log
+A	evidence/release-0.6.2/logs/source.txt
+A	evidence/release-0.6.2/logs/verible-input.log
+A	evidence/release-0.6.2/review-files.txt
+Production paths equal the tested candidate.
+VEdit-0.6.2-x86_64.AppImage: OK
+VEdit-0.6.2-x86_64.run: OK
+vedit-0.6.2-linux-x86_64.tar.gz: OK
+SHA256SUMS bytes=281 7e6f9e9fb895732e19bf626636e72ec24809af576424e7af90d2aaa8daa17127
+vedit-0.6.2-linux-x86_64.tar.gz bytes=1514882797 a9eeda651efa60c751c8b187c51d7aa825b7bbde922c1c7eeaaa09ad98d0d648
+VEdit-0.6.2-x86_64.AppImage bytes=974424568 79f18477ad18009a8c1cf00262b1371f6911fdbae9fcbeeb23f5c61b91167630
+VEdit-0.6.2-x86_64.run bytes=1514884096 3d184e17c4c870f02c00f0caecfcdfee6b20547f1399a23e6379a8d602240583
+scratch=/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/release-0.6.2-review.mW5L76
+mkdir: /home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/release-0.6.2-review.mW5L76/run: File exists

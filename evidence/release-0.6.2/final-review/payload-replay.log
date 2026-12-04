@@ -1,0 +1,106 @@
+2026-12-04T09:07:45+08:00
+
+Payload appimage/squashfs-root
+Payload contents and symlinks match staged AppDir.
+9c8d8df8e55e5af0812698c6f28b4b59ad403faa379416b754ec04cfd6b974fc  /home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/release-0.6.2-review.mW5L76/appimage/squashfs-root/bin/vd-app
+3121abd8b85205c7b422f2390a079178b26b20a3
+Inventory type=f count=13673
+Inventory type=d count=2380
+Inventory type=l count=207
+Executable bin/slang
+Executable bin/slang-server
+Executable bin/verible-verilog-ls
+Executable bin/verible-verilog-format
+Executable bin/verible-verilog-lint
+Executable usr/lib/vedit/file-compare/diff
+Executable bin/vhdl_ls
+Executable bin/ghdl
+Executable bin/vsg
+Executable bin/java
+Executable bin/scala-cli
+Executable bin/sbt
+Executable bin/metals
+AppRun: locale 'zh_CN.UTF-8' (UTF-8) -> 'C.UTF-8' (bundled UTF-8 fallback)
+QThreadStorage: entry 1 destroyed before end of thread 0x5555932e5ae0
+QThreadStorage: entry 0 destroyed before end of thread 0x5555932e5ae0
+vedit-app 0.6.2
+AppRun: locale 'zh_CN.UTF-8' (UTF-8) -> 'C.UTF-8' (bundled UTF-8 fallback)
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+
+Payload tar/vedit-0.6.2-linux-x86_64
+Payload contents and symlinks match staged AppDir.
+9c8d8df8e55e5af0812698c6f28b4b59ad403faa379416b754ec04cfd6b974fc  /home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/release-0.6.2-review.mW5L76/tar/vedit-0.6.2-linux-x86_64/bin/vd-app
+3121abd8b85205c7b422f2390a079178b26b20a3
+Inventory type=f count=13673
+Inventory type=d count=2380
+Inventory type=l count=207
+Executable bin/slang
+Executable bin/slang-server
+Executable bin/verible-verilog-ls
+Executable bin/verible-verilog-format
+Executable bin/verible-verilog-lint
+Executable usr/lib/vedit/file-compare/diff
+Executable bin/vhdl_ls
+Executable bin/ghdl
+Executable bin/vsg
+Executable bin/java
+Executable bin/scala-cli
+Executable bin/sbt
+Executable bin/metals
+AppRun: locale 'zh_CN.UTF-8' (UTF-8) -> 'C.UTF-8' (bundled UTF-8 fallback)
+QThreadStorage: entry 1 destroyed before end of thread 0x5555730eaaf0
+QThreadStorage: entry 0 destroyed before end of thread 0x5555730eaaf0
+vedit-app 0.6.2
+AppRun: locale 'zh_CN.UTF-8' (UTF-8) -> 'C.UTF-8' (bundled UTF-8 fallback)
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+
+Payload run-payload/vedit-0.6.2-linux-x86_64
+Payload contents and symlinks match staged AppDir.
+9c8d8df8e55e5af0812698c6f28b4b59ad403faa379416b754ec04cfd6b974fc  /home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/release-0.6.2-review.mW5L76/run-payload/vedit-0.6.2-linux-x86_64/bin/vd-app
+3121abd8b85205c7b422f2390a079178b26b20a3
+Inventory type=f count=13673
+Inventory type=d count=2380
+Inventory type=l count=207
+Executable bin/slang
+Executable bin/slang-server
+Executable bin/verible-verilog-ls
+Executable bin/verible-verilog-format
+Executable bin/verible-verilog-lint
+Executable usr/lib/vedit/file-compare/diff
+Executable bin/vhdl_ls
+Executable bin/ghdl
+Executable bin/vsg
+Executable bin/java
+Executable bin/scala-cli
+Executable bin/sbt
+Executable bin/metals
+AppRun: locale 'zh_CN.UTF-8' (UTF-8) -> 'C.UTF-8' (bundled UTF-8 fallback)
+QThreadStorage: entry 1 destroyed before end of thread 0x55556ed97af0
+QThreadStorage: entry 0 destroyed before end of thread 0x55556ed97af0
+vedit-app 0.6.2
+AppRun: locale 'zh_CN.UTF-8' (UTF-8) -> 'C.UTF-8' (bundled UTF-8 fallback)
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+archived AppImage directories=2380 non-0755=0
+
+Direct no-FUSE archive launchers
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+STARTUP-TRACE t_ms=226 wall_ms=1796346484995 launch-ready
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+STARTUP-TRACE t_ms=143 wall_ms=1796346485780 launch-ready
+VCS-TOOLCHAIN git=<missing> version=<missing> svn=<missing> version=<missing> source=missing git_source=missing svn_source=missing
+STARTUP-TRACE t_ms=202 wall_ms=1796346492930 launch-ready
+AppRun: locale 'zh_CN.UTF-8' (UTF-8) -> 'C.UTF-8' (bundled UTF-8 fallback)
+STARTUP-TRACE t_ms=0 wall_ms=1796346500300 main-entry
+STARTUP-TRACE t_ms=13 wall_ms=1796346500314 qt-init-done
+STARTUP-TRACE t_ms=17 wall_ms=1796346500318 settings-ready
+STARTUP-TRACE t_ms=36 wall_ms=1796346500336 crash-install-done
+FFI-ABI fixture=/home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/release-0.6.2-review.mW5L76/missing-fixture
+FFI-ABI-SELFTEST ok=0 reason=wrong-fixture
+FFI-ABI hint: --selfcheck-ffi expects the Rust C ABI smoke fixture:
+FFI-ABI hint:   crates/vd-ffi/tests/fixtures/project  (vedit.toml + 3 rtl files)
+FFI-ABI hint: tests/fixtures/verilog-project is the PROJECT-MODEL fixture (T14,
+FFI-ABI hint:   7 files); its expectations live in expected/ and are validated by:
+FFI-ABI hint:   cargo test -p vd-ffi -p vd-config
+deliberately invalid .run fixture exit=2
+No installer temporary extraction remains.
+ARCHIVE-ACCEPTANCE PASS

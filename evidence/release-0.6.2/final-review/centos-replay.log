@@ -1,0 +1,39 @@
+2026-12-04T09:07:48+08:00
+CentOS container image id=sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+CentOS Linux release 7.9.2009 (Core)
+glibc 2.17
+7.0.0-43-generic
+AppRun: locale 'unset' (ANSI_X3.4-1968) -> 'C.UTF-8' (bundled UTF-8 fallback)
+STARTUP-TRACE t_ms=0 wall_ms=1796346469350 main-entry
+STARTUP-TRACE t_ms=10 wall_ms=1796346469361 qt-init-done
+QThreadStorage: entry 1 destroyed before end of thread 0x55558d9d7a70
+QThreadStorage: entry 0 destroyed before end of thread 0x55558d9d7a70
+vedit-app 0.6.2
+AppRun: locale 'unset' (ANSI_X3.4-1968) -> 'C.UTF-8' (bundled UTF-8 fallback)
+STARTUP-TRACE t_ms=0 wall_ms=1796346469457 main-entry
+STARTUP-TRACE t_ms=10 wall_ms=1796346469468 qt-init-done
+STARTUP-TRACE t_ms=13 wall_ms=1796346469470 settings-ready
+STARTUP-TRACE t_ms=13 wall_ms=1796346469471 crash-install-done
+FFI-ABI fixture=/fixture
+CHECK ffi.service.create PASS
+CHECK ffi.abi-version PASS
+CHECK ffi.project.start.returns-job PASS
+CHECK ffi.project.start.non-blocking PASS
+FFI-TIMING project-start-ms=0
+CHECK ffi.project.ready PASS
+CHECK ffi.project.file-count PASS actual=3 files=[/fixture/rtl/rtl_a.sv,/fixture/rtl/rtl_b.sv,/fixture/rtl/rtl_c.sv] (C ABI fixture expects 3)
+CHECK ffi.project.file-order PASS actual=[rtl_a.sv,rtl_b.sv,rtl_c.sv]
+CHECK ffi.project.include-dir PASS actual=[/fixture/rtl/inc]
+CHECK ffi.project.defines PASS actual=[WIDTH=8,SIM]
+CHECK ffi.project.unknown-job-rejected PASS
+CHECK ffi.fim.start PASS
+CHECK ffi.fim.disabled-by-default PASS
+CHECK ffi.vcs.start PASS
+CHECK ffi.vcs.backend-detected FAIL
+CHECK ffi.settings.temp-dir PASS
+CHECK ffi.settings.save.start PASS
+CHECK ffi.settings.save.ready PASS
+CHECK ffi.settings.load.start PASS
+CHECK ffi.settings.load.ready PASS
+CHECK ffi.settings.round-trip PASS
+FFI-ABI-SELFTEST ok=0 checks=20 failures=1
