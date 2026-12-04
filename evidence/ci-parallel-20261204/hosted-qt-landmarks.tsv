@@ -1,0 +1,42 @@
+47238275472	2026-12-04T00:57:09.6895353Z #9 exporting to image
+47238275472	2026-12-04T00:57:18.1607929Z [qt6] cmake configure (versions are requested EXACT from scripts/versions-qt.env)
+47238275472	2026-12-04T00:57:19.6012873Z [qt6] cmake build
+47238275472	2026-12-04T01:00:38.5634901Z [276/574] Automatic MOC for target vedit-project-lint-e2e
+47238275472	2026-12-04T01:00:38.6957589Z [291/574] Automatic MOC for target vedit-workspace-vcs-selftest
+47238275472	2026-12-04T01:02:27.1762571Z [434/574] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-project-lint-e2e.dir/vedit-project-lint-e2e_autogen/mocs_compilation.cpp.o
+47238275472	2026-12-04T01:02:35.0776135Z [441/574] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-project-lint-e2e.dir/selftests/project_lint_e2e.cpp.o
+47238275472	2026-12-04T01:02:56.0280577Z [462/574] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-workspace-vcs-selftest.dir/vedit-workspace-vcs-selftest_autogen/mocs_compilation.cpp.o
+47238275472	2026-12-04T01:03:21.9533828Z [477/574] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-workspace-vcs-selftest.dir/vcs_selftest.cpp.o
+47238275472	2026-12-04T01:03:52.8958948Z [553/574] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-project-lint-e2e
+47238275472	2026-12-04T01:03:59.1577055Z [567/574] Linking CXX executable src/app/workspace-lane-vcs/vedit-workspace-vcs-selftest
+47238275472	2026-12-04T01:04:01.7008702Z [qt6] Rust C ABI symbols in vedit-app
+47238275472	2026-12-04T01:04:02.1639368Z [qt6] ctest (offscreen: QMainWindow + KTextEditor document + KSyntaxHighlighting + tree-sitter)
+47238275472	2026-12-04T01:06:15.8382938Z         Start  83: vedit-project-lint-e2e
+47238275472	2026-12-04T01:08:40.3859955Z  83/107 Test  #83: vedit-project-lint-e2e ...........................   Passed  144.55 sec
+47238275472	2026-12-04T01:09:39.1207869Z         Start 101: vedit-workspace-vcs-selftest
+47238275472	2026-12-04T01:10:17.1766450Z 101/107 Test #101: vedit-workspace-vcs-selftest .....................   Passed   38.06 sec
+47238275472	2026-12-04T01:10:21.4464305Z 100% tests passed, 0 tests failed out of 107
+47238275472	2026-12-04T01:10:21.4464708Z Total Test time (real) = 379.28 sec
+47238275472	2026-12-04T01:10:21.4482345Z [qt6] xcb + software-rendering window smoke under Xvfb
+47238275472	2026-12-04T01:10:24.1994209Z Compiled CLI version vedit-app 0.6.1
+47273280664	2026-12-04T05:28:29.1602377Z #9 exporting to image
+47273280664	2026-12-04T05:28:35.3001334Z [qt6] cmake configure (versions are requested EXACT from scripts/versions-qt.env)
+47273280664	2026-12-04T05:28:37.3234067Z [qt6] cmake build
+47273280664	2026-12-04T05:33:08.5654222Z [270/574] Automatic MOC for target vedit-project-lint-e2e
+47273280664	2026-12-04T05:33:08.8246035Z [286/574] Automatic MOC for target vedit-workspace-vcs-selftest
+47273280664	2026-12-04T05:35:38.8337284Z [434/574] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-project-lint-e2e.dir/vedit-project-lint-e2e_autogen/mocs_compilation.cpp.o
+47273280664	2026-12-04T05:35:49.9848712Z [441/574] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-project-lint-e2e.dir/selftests/project_lint_e2e.cpp.o
+47273280664	2026-12-04T05:36:17.1841283Z [462/574] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-workspace-vcs-selftest.dir/vedit-workspace-vcs-selftest_autogen/mocs_compilation.cpp.o
+47273280664	2026-12-04T05:36:49.5920800Z [475/574] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit-workspace-vcs-selftest.dir/vcs_selftest.cpp.o
+47273280664	2026-12-04T05:37:34.0361478Z [552/574] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-project-lint-e2e
+47273280664	2026-12-04T05:37:43.1893528Z [566/574] Linking CXX executable src/app/workspace-lane-vcs/vedit-workspace-vcs-selftest
+47273280664	2026-12-04T05:37:46.9509962Z [qt6] Rust C ABI symbols in vedit-app
+47273280664	2026-12-04T05:37:47.6165253Z [qt6] ctest (offscreen: QMainWindow + KTextEditor document + KSyntaxHighlighting + tree-sitter)
+47273280664	2026-12-04T05:40:26.5183483Z         Start  83: vedit-project-lint-e2e
+47273280664	2026-12-04T05:42:51.0665570Z  83/107 Test  #83: vedit-project-lint-e2e ...........................   Passed  144.55 sec
+47273280664	2026-12-04T05:43:50.5280180Z         Start 101: vedit-workspace-vcs-selftest
+47273280664	2026-12-04T05:44:28.4281219Z 101/107 Test #101: vedit-workspace-vcs-selftest .....................   Passed   37.90 sec
+47273280664	2026-12-04T05:44:33.3353460Z 100% tests passed, 0 tests failed out of 107
+47273280664	2026-12-04T05:44:33.3354349Z Total Test time (real) = 405.71 sec
+47273280664	2026-12-04T05:44:33.3363140Z [qt6] xcb + software-rendering window smoke under Xvfb
+47273280664	2026-12-04T05:44:36.3874825Z Compiled CLI version vedit-app 0.6.2

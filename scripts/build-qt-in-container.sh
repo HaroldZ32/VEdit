@@ -4,7 +4,7 @@
 # and never touches the host: configure, build, ctest, ELF facts, and the
 # xcb + software-rendering window smoke.
 #
-#   bash scripts/build-qt-in-container.sh --tests | --no-tests
+#   bash scripts/build-qt-in-container.sh --tests | --no-tests | --tests-only [EXCLUDE_REGEX]
 set -euo pipefail
 
 WORK="${VEDIT_WORKSPACE:-/vedit-build}"
@@ -15,11 +15,35 @@ RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/xdg-runtime}"
 mkdir -p "$BUILD_DIR" "$EVID" "$RUNTIME_DIR"
 chmod 700 "$RUNTIME_DIR" 2>/dev/null || true
 
+SMOKE="$BUILD_DIR/cmake/smoke/vedit-m0-smoke"
+
+run_tests() (
+  echo "[qt6] ctest (offscreen: QMainWindow + KTextEditor document + KSyntaxHighlighting + tree-sitter)"
+  ctest --test-dir "$BUILD_DIR" --output-on-failure "$@" 2>&1 | tee "$EVID/33-qt6-ctest.log"
+
+  echo "[qt6] xcb + software-rendering window smoke under Xvfb"
+  Xvfb :77 -screen 0 1280x800x24 >"$EVID/35-qt6-xvfb.log" 2>&1 &
+  xvfb_pid=$!
+  trap 'kill "$xvfb_pid" 2>/dev/null || true' EXIT
+  sleep 2
+  {
+    echo "## renderer"
+    DISPLAY=:77 LIBGL_ALWAYS_SOFTWARE=1 glxinfo -B 2>&1 | grep -E 'OpenGL renderer|OpenGL version' || true
+    echo "## smoke (QT_QPA_PLATFORM=xcb, QT_OPENGL=software, LIBGL_ALWAYS_SOFTWARE=1)"
+    DISPLAY=:77 LIBGL_ALWAYS_SOFTWARE=1 QT_OPENGL=software QT_QPA_PLATFORM=xcb \
+      "$SMOKE" --selfcheck 2>&1
+  } | tee "$EVID/36-qt6-xcb-smoke.log"
+)
+
 mode="${1:---tests}"
 case "$mode" in
   --tests | --no-tests) ;;
+  --tests-only)
+    run_tests --parallel 1 --no-tests=error --exclude-regex "${2:?missing isolated CTest selection}"
+    exit 0
+    ;;
   *)
-    echo "FATAL: unknown mode: $mode (supported: --tests, --no-tests)" >&2
+    echo "FATAL: unknown mode: $mode (supported: --tests, --no-tests, --tests-only EXCLUDE_REGEX)" >&2
     exit 2
     ;;
 esac
@@ -36,7 +60,7 @@ echo "[qt6] container facts"
   echo "g++: $(g++ --version | head -1)"
 } 2>&1 | tee "$EVID/30-qt6-container-facts.txt"
 
-# Facts recorded when the image was built (locked-version assertions happened there).
+# Package versions and compatibility facts recorded by the builder.
 cat /opt/vedit/build-image.txt 2>/dev/null | tee "$EVID/30-qt6-image-facts.txt" || true
 cp /opt/vedit/package-snapshot.txt "$EVID/30-qt6-package-snapshot.txt" 2>/dev/null || true
 
@@ -56,6 +80,7 @@ done
 cmake -S "$WORK" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DCMAKE_CXX_FLAGS="-Wall -Wextra" \
+  -DVEDIT_USE_HOST_DEPS=OFF \
   -DVEDIT_RUST_FFI_LIB="$RUST_LIB" \
   -DVEDIT_RUST_FFI_INCLUDE="$RUST_INC" 2>&1 | tee "$EVID/31-qt6-configure.log"
 
@@ -68,7 +93,6 @@ JOBS="${VEDIT_QT6_BUILD_JOBS:-4}"
 echo "[qt6] cmake --parallel $JOBS"
 cmake --build "$BUILD_DIR" --parallel "$JOBS" 2>&1 | tee "$EVID/32-qt6-build.log"
 
-SMOKE="$BUILD_DIR/cmake/smoke/vedit-m0-smoke"
 if [ ! -x "$SMOKE" ]; then
   echo "FATAL: the M0 smoke binary was not produced: $SMOKE" >&2
   exit 1
@@ -128,21 +152,4 @@ if [ "$mode" = "--no-tests" ]; then
   exit 0
 fi
 
-echo "[qt6] ctest (offscreen: QMainWindow + KTextEditor document + KSyntaxHighlighting + tree-sitter)"
-ctest --test-dir "$BUILD_DIR" --output-on-failure 2>&1 | tee "$EVID/33-qt6-ctest.log"
-
-echo "[qt6] xcb + software-rendering window smoke under Xvfb"
-Xvfb :77 -screen 0 1280x800x24 >"$EVID/35-qt6-xvfb.log" 2>&1 &
-xvfb_pid=$!
-cleanup() { kill "$xvfb_pid" 2>/dev/null || true; }
-trap cleanup EXIT
-sleep 2
-{
-  echo "## renderer"
-  DISPLAY=:77 LIBGL_ALWAYS_SOFTWARE=1 glxinfo -B 2>&1 | grep -E 'OpenGL renderer|OpenGL version' || true
-  echo "## smoke (QT_QPA_PLATFORM=xcb, QT_OPENGL=software, LIBGL_ALWAYS_SOFTWARE=1)"
-  DISPLAY=:77 LIBGL_ALWAYS_SOFTWARE=1 QT_OPENGL=software QT_QPA_PLATFORM=xcb \
-    "$SMOKE" --selfcheck 2>&1
-} | tee "$EVID/36-qt6-xcb-smoke.log"
-cleanup
-trap - EXIT
+run_tests

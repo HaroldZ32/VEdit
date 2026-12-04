@@ -1,0 +1,12 @@
+[lrelease] /usr/lib/qt6/bin/lrelease /vedit-build/translations/vedit_zh_CN.ts -qm /tmp/tmp.XZYc924VWz/vedit_zh_CN.qm
+Updating '/tmp/tmp.XZYc924VWz/vedit_zh_CN.qm'...
+    Generated 1954 translation(s) (1954 finished and 0 unfinished)
+[lrelease] counts: 1954 translation(s) (1954 finished, 0 unfinished, 0 untranslated)
+[lrelease] qm: 215413 bytes sha256=67887ba934fdc3e9cd8a3a7a00302c7722c126e761203fdd8a8a14abc09f270c
+[lrelease] PASS: 0 unfinished and 0 untranslated in /vedit-build/translations/vedit_zh_CN.ts
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.6.2
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+QThreadStorage: entry 1 destroyed before end of thread 0x5784be511a40
+QThreadStorage: entry 0 destroyed before end of thread 0x5784be511a40
+Compiled CLI version vedit-app 0.6.2

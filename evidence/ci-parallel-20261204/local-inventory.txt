@@ -1,0 +1,11 @@
+source_head=427a031ccd28959db2d3d834eb76f6def031ef07
+qt_image=sha256:675ee2a62f2518aae8a61905e4c28c40dc1f780e75afb007082dca4bc6f9daf5
+inventory counts
+ 110 target/ci-t5-verify/all-tests.txt
+   2 target/ci-t5-verify/isolated-tests.txt
+ 108 target/ci-t5-verify/regular-tests.txt
+ 220 total
+isolated names
+vedit-project-lint-e2e
+vedit-workspace-vcs-selftest
+original vs sorted combined inventory diff

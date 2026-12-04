@@ -1,0 +1,4 @@
+FATAL: VEDIT_SKIP_IMAGE_BUILD=1, but the Qt6 image 'vedit-qt6-build:ci-t5-intentionally-absent' does not exist locally.
+[ci] Qt6 image preparation exited 1 2026-12-04T08:58:23Z
+FATAL: VEDIT_SKIP_IMAGE_BUILD=1, but the build image 'vedit-build:ci-t5-intentionally-absent' does not exist locally.
+[ci] Rust services and C ABI exited 1

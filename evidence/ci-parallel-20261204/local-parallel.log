@@ -1,0 +1,405 @@
+2026-12-04T08:55:20Z
+8cb2dd06e9925a2a0b8b09373c7bb5b302785d936e62a16c6940f09568a2bbbf  target/qt6-build/src/app/vedit-app
+f7d76c00bae1ed331d5a6b6f988799ffa87fdeee6d1f8201e7887763667fcea7  target/qt6-build/cmake/smoke/vedit-m0-smoke
+[qt6] ctest (offscreen: QMainWindow + KTextEditor document + KSyntaxHighlighting + tree-sitter)
+Test project /vedit-build/target/qt6-build
+        Start   1: vedit-app-syntax-startup
+  1/108 Test   #1: vedit-app-syntax-startup .........................   Passed    3.74 sec
+        Start   2: vedit-m0-smoke
+  2/108 Test   #2: vedit-m0-smoke ...................................   Passed    0.06 sec
+        Start   3: vedit-syntax-provider-tests
+  3/108 Test   #3: vedit-syntax-provider-tests ......................   Passed    0.00 sec
+        Start   4: vedit-syntax-kde-data
+  4/108 Test   #4: vedit-syntax-kde-data ............................   Passed    0.06 sec
+        Start   5: vedit-syntax-directory-equivalence
+  5/108 Test   #5: vedit-syntax-directory-equivalence ...............   Passed    0.02 sec
+        Start   6: vedit-syn-grammars-tests
+  6/108 Test   #6: vedit-syn-grammars-tests .........................   Passed    0.18 sec
+        Start   7: vedit-syntax-product-tests
+  7/108 Test   #7: vedit-syntax-product-tests .......................   Passed    0.07 sec
+        Start   8: vedit-terminal-selftest
+  8/108 Test   #8: vedit-terminal-selftest ..........................   Passed    1.21 sec
+        Start   9: vedit-terminal-env-inheritance
+  9/108 Test   #9: vedit-terminal-env-inheritance ...................   Passed    0.03 sec
+        Start  10: vedit-terminal-env-imported
+ 10/108 Test  #10: vedit-terminal-env-imported ......................   Passed    0.03 sec
+        Start  11: vedit-syntax-overlay-selftest
+ 11/108 Test  #11: vedit-syntax-overlay-selftest ....................   Passed    2.34 sec
+        Start  12: vedit-app-ffi-abi-selftest
+ 12/108 Test  #12: vedit-app-ffi-abi-selftest .......................   Passed    0.07 sec
+        Start  13: vedit-app-shell-selftest
+ 13/108 Test  #13: vedit-app-shell-selftest .........................   Passed    3.53 sec
+        Start  14: vedit-signal-trace-selftest
+ 14/108 Test  #14: vedit-signal-trace-selftest ......................   Passed    6.84 sec
+        Start  15: vedit-signal-trace-oversize-selftest
+ 15/108 Test  #15: vedit-signal-trace-oversize-selftest .............   Passed    8.99 sec
+        Start  16: vedit-signal-trace-deep-selftest
+ 16/108 Test  #16: vedit-signal-trace-deep-selftest .................   Passed    8.90 sec
+        Start  17: vedit-signal-trace-many-files-selftest
+ 17/108 Test  #17: vedit-signal-trace-many-files-selftest ...........   Passed    9.14 sec
+        Start  18: vedit-signal-trace-uncached-selftest
+ 18/108 Test  #18: vedit-signal-trace-uncached-selftest .............   Passed   13.16 sec
+        Start  19: vedit-signal-trace-partial-selftest
+ 19/108 Test  #19: vedit-signal-trace-partial-selftest ..............   Passed    0.91 sec
+        Start  20: vedit-dock-sizing-selftest
+ 20/108 Test  #20: vedit-dock-sizing-selftest .......................   Passed    1.53 sec
+        Start  21: vedit-app-crash-reporter-selftest
+ 21/108 Test  #21: vedit-app-crash-reporter-selftest ................   Passed    0.38 sec
+        Start  22: vedit-app-crash-report-shipped
+ 22/108 Test  #22: vedit-app-crash-report-shipped ...................   Passed    0.29 sec
+        Start  23: vedit-file-dialog-filters-selftest
+ 23/108 Test  #23: vedit-file-dialog-filters-selftest ...............   Passed    0.22 sec
+        Start  24: vedit-app-i18n-selftest
+ 24/108 Test  #24: vedit-app-i18n-selftest ..........................   Passed    0.02 sec
+        Start  25: vedit-file-compare-selftest
+ 25/108 Test  #25: vedit-file-compare-selftest ......................   Passed    3.99 sec
+        Start  26: vedit-file-compare-close-active-diff
+ 26/108 Test  #26: vedit-file-compare-close-active-diff .............   Passed    0.12 sec
+        Start  27: vedit-file-compare-exit-active-diff
+ 27/108 Test  #27: vedit-file-compare-exit-active-diff ..............   Passed    0.12 sec
+        Start  28: vedit-file-compare-stale-diff
+ 28/108 Test  #28: vedit-file-compare-stale-diff ....................   Passed    0.26 sec
+        Start  29: vedit-svn-workbench-selftest
+ 29/108 Test  #29: vedit-svn-workbench-selftest .....................***Skipped   0.04 sec
+        Start  30: vedit-editor-area-selftest
+ 30/108 Test  #30: vedit-editor-area-selftest .......................   Passed    0.39 sec
+        Start  31: vedit-app-ui-theme-selftest
+ 31/108 Test  #31: vedit-app-ui-theme-selftest ......................   Passed    0.04 sec
+        Start  32: vedit-app-ux-selftest
+ 32/108 Test  #32: vedit-app-ux-selftest ............................   Passed    0.39 sec
+        Start  33: vedit-app-disabled-look-selftest
+ 33/108 Test  #33: vedit-app-disabled-look-selftest .................   Passed    0.29 sec
+        Start  34: vedit-app-reset-layout-guard-selftest
+ 34/108 Test  #34: vedit-app-reset-layout-guard-selftest ............   Passed    0.18 sec
+        Start  35: vedit-editor-pane-activation-tests
+ 35/108 Test  #35: vedit-editor-pane-activation-tests ...............   Passed    0.40 sec
+        Start  36: vedit-shortcut-key-path-tests
+ 36/108 Test  #36: vedit-shortcut-key-path-tests ....................   Passed    1.20 sec
+        Start  37: vedit-app-ux-screenshots
+ 37/108 Test  #37: vedit-app-ux-screenshots .........................   Passed    0.38 sec
+        Start  38: vedit-editor-open-bench
+ 38/108 Test  #38: vedit-editor-open-bench ..........................   Passed    1.02 sec
+        Start  39: vedit-app-batch-layout-selftest
+ 39/108 Test  #39: vedit-app-batch-layout-selftest ..................   Passed    1.25 sec
+        Start  40: vedit-editor-tab-drag-tests
+ 40/108 Test  #40: vedit-editor-tab-drag-tests ......................   Passed    0.30 sec
+        Start  41: vedit-native-fold-tests
+ 41/108 Test  #41: vedit-native-fold-tests ..........................   Passed    0.28 sec
+        Start  42: vedit-fold-gutter-click
+ 42/108 Test  #42: vedit-fold-gutter-click ..........................   Passed    0.35 sec
+        Start  43: vedit-find-bar-drag
+ 43/108 Test  #43: vedit-find-bar-drag ..............................   Passed    0.15 sec
+        Start  44: vedit-block-selection-drag
+ 44/108 Test  #44: vedit-block-selection-drag .......................   Passed    0.14 sec
+        Start  45: vedit-edit-core-selftest
+ 45/108 Test  #45: vedit-edit-core-selftest .........................   Passed    0.20 sec
+        Start  46: vedit-edit-core-column-layout
+ 46/108 Test  #46: vedit-edit-core-column-layout ....................   Passed    0.21 sec
+        Start  47: vedit-edit-core-stored-proportional-font
+ 47/108 Test  #47: vedit-edit-core-stored-proportional-font .........   Passed    0.21 sec
+        Start  48: vedit-highlight-mode-selftest
+ 48/108 Test  #48: vedit-highlight-mode-selftest ....................   Passed    0.11 sec
+        Start  49: vedit-editor-find-replace-selftest
+ 49/108 Test  #49: vedit-editor-find-replace-selftest ...............   Passed    0.12 sec
+        Start  50: vedit-editor-multi-cursor-selftest
+ 50/108 Test  #50: vedit-editor-multi-cursor-selftest ...............   Passed    0.24 sec
+        Start  51: vedit-signature-help-selftest
+ 51/108 Test  #51: vedit-signature-help-selftest ....................   Passed    0.35 sec
+        Start  52: vedit-fim-wiring-selftest
+ 52/108 Test  #52: vedit-fim-wiring-selftest ........................   Passed    8.99 sec
+        Start  53: vedit-editor-language-tests
+ 53/108 Test  #53: vedit-editor-language-tests ......................   Passed    8.17 sec
+        Start  54: vedit-undo-view-lifetime-tests
+ 54/108 Test  #54: vedit-undo-view-lifetime-tests ...................   Passed    0.54 sec
+        Start  55: after-unsubscribe-the-binding-has-no-listener
+ 55/108 Test  #55: after-unsubscribe-the-binding-has-no-listener ....   Passed    0.12 sec
+        Start  56: destroyed-view-leaves-no-registry-entry
+ 56/108 Test  #56: destroyed-view-leaves-no-registry-entry ..........   Passed    0.10 sec
+        Start  57: relay-outlived-by-a-captured-lambda-is-a-no-op
+ 57/108 Test  #57: relay-outlived-by-a-captured-lambda-is-a-no-op ...   Passed    0.10 sec
+        Start  58: vedit-breadcrumb-tests
+ 58/108 Test  #58: vedit-breadcrumb-tests ...........................   Passed    0.10 sec
+        Start  59: vedit-breadcrumb-click-tests
+ 59/108 Test  #59: vedit-breadcrumb-click-tests .....................   Passed    0.09 sec
+        Start  60: vedit-jump-tests
+ 60/108 Test  #60: vedit-jump-tests .................................   Passed    0.01 sec
+        Start  61: vedit-fim-selftest
+ 61/108 Test  #61: vedit-fim-selftest ...............................   Passed    0.12 sec
+        Start  62: vedit-workspace-palette-selftest
+ 62/108 Test  #62: vedit-workspace-palette-selftest .................   Passed    0.26 sec
+        Start  63: vedit-workspace-palette-integration-selftest
+ 63/108 Test  #63: vedit-workspace-palette-integration-selftest .....   Passed    0.72 sec
+        Start  64: vedit-workspace-search-selftest
+ 64/108 Test  #64: vedit-workspace-search-selftest ..................   Passed   13.61 sec
+        Start  65: vedit-search-replace-tests
+ 65/108 Test  #65: vedit-search-replace-tests .......................   Passed    7.66 sec
+        Start  66: vedit-filelist-open-e2e
+ 66/108 Test  #66: vedit-filelist-open-e2e ..........................   Passed    0.97 sec
+        Start  67: vedit-project-variables-e2e
+ 67/108 Test  #67: vedit-project-variables-e2e ......................   Passed    0.34 sec
+        Start  68: vedit-workspace-project-selftest
+ 68/108 Test  #68: vedit-workspace-project-selftest .................   Passed    1.25 sec
+        Start  69: vedit-module-tree-selftest
+ 69/108 Test  #69: vedit-module-tree-selftest .......................   Passed    1.41 sec
+        Start  70: vedit-module-tree-catalog-test
+ 70/108 Test  #70: vedit-module-tree-catalog-test ...................   Passed    5.05 sec
+        Start  71: vedit-module-tree-lane-b-test
+ 71/108 Test  #71: vedit-module-tree-lane-b-test ....................   Passed    5.29 sec
+        Start  72: vedit-project-lint-dock-test
+ 72/108 Test  #72: vedit-project-lint-dock-test .....................   Passed    2.98 sec
+        Start  73: vedit-lint-orchestration-probe
+ 73/108 Test  #73: vedit-lint-orchestration-probe ...................   Passed    0.03 sec
+        Start  74: vedit-workspace-diagnostics-selftest
+ 74/108 Test  #74: vedit-workspace-diagnostics-selftest .............   Passed    4.50 sec
+        Start  75: vedit-edit-jank-bench-100
+ 75/108 Test  #75: vedit-edit-jank-bench-100 ........................   Passed    0.03 sec
+        Start  76: vedit-edit-jank-bench-1000
+ 76/108 Test  #76: vedit-edit-jank-bench-1000 .......................   Passed    0.07 sec
+        Start  77: vedit-verdict-retention-selftest
+ 77/108 Test  #77: vedit-verdict-retention-selftest .................   Passed    0.01 sec
+        Start  78: vedit-toolchain-missing-selftest
+ 78/108 Test  #78: vedit-toolchain-missing-selftest .................   Passed    0.01 sec
+        Start  79: vedit-diagnostics-ffi-selftest
+ 79/108 Test  #79: vedit-diagnostics-ffi-selftest ...................   Passed    0.31 sec
+        Start  80: vedit-diagnostics-product-seam
+ 80/108 Test  #80: vedit-diagnostics-product-seam ...................   Passed    7.31 sec
+        Start  81: vedit-active-watcher-cap-selftest
+ 81/108 Test  #81: vedit-active-watcher-cap-selftest ................   Passed    6.30 sec
+        Start  82: vedit-lint-experience-selftest
+ 82/108 Test  #82: vedit-lint-experience-selftest ...................   Passed    3.33 sec
+        Start  83: vedit-rename-e2e
+ 83/108 Test  #83: vedit-rename-e2e .................................   Passed    1.26 sec
+        Start  84: vedit-realtime-depth-switch-e2e
+ 84/108 Test  #84: vedit-realtime-depth-switch-e2e ..................   Passed    6.23 sec
+        Start  85: vedit-slang-build-context-e2e
+ 85/108 Test  #85: vedit-slang-build-context-e2e ....................   Passed    0.24 sec
+        Start  86: vedit-b3-wiring-e2e
+ 86/108 Test  #86: vedit-b3-wiring-e2e ..............................   Passed   24.62 sec
+        Start  87: vedit-split-pane-mouse-e2e
+ 87/108 Test  #87: vedit-split-pane-mouse-e2e .......................   Passed    4.30 sec
+        Start  88: vedit-rm2-project-switch-e2e
+ 88/108 Test  #88: vedit-rm2-project-switch-e2e .....................   Passed    6.00 sec
+        Start  89: vedit-rm9-status-dots-e2e
+ 89/108 Test  #89: vedit-rm9-status-dots-e2e ........................   Passed    1.74 sec
+        Start  90: vedit-rm17b-top-scope-e2e
+ 90/108 Test  #90: vedit-rm17b-top-scope-e2e ........................   Passed    4.10 sec
+        Start  91: vedit-b3-repair-api-selftest
+ 91/108 Test  #91: vedit-b3-repair-api-selftest .....................   Passed    0.03 sec
+        Start  92: vedit-toolchain-ux-selftest
+ 92/108 Test  #92: vedit-toolchain-ux-selftest ......................   Passed    0.18 sec
+        Start  93: vedit-verible-preprocess-hint-selftest
+ 93/108 Test  #93: vedit-verible-preprocess-hint-selftest ...........   Passed    0.03 sec
+        Start  94: vedit-module-closure-e2e
+ 94/108 Test  #94: vedit-module-closure-e2e .........................***Failed   20.92 sec
+CHECK PASS gate.fixture
+kf.sonnet.core: Sonnet: No speller backends available!
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=measured · reason=tool-missing'
+PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-JopRTk/project' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-JopRTk/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+CHECK PASS gate.panel
+CHECK PASS gate.holder
+CHECK PASS gate.project-model
+CHECK PASS gate.factory
+CHECK PASS gate.diagnostics-controller
+CHECK PASS gate.top-control
+CHECK PASS gate.no-filelist-no-catalog  catalogRuns=0
+CHECK PASS gate.project-gate-closed  projectGate=0
+CHECK PASS gate.top-disabled  enabled=0
+CHECK PASS gate.no-filelist-reason  No filelist — import a .f filelist (Project ▸ Import Filelist…) to build the module tree; until then every tool works on the open file.
+CHECK PASS gate.published-hasFilelist-false  hasFilelist=0
+CHECK PASS gate.poller-no-file-set  valid=1 files=
+CHECK PASS gate.no-project-pass  serial=0 running=0
+CHECK PASS single.pane
+CHECK PASS single.open-active
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+CHECK PASS single.no-catalog-closure-empty  closure-keys=0
+CHECK PASS single.realtime-set-is-one-file  published=1 set=[/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv]
+CHECK PASS single.realtime-sets-count  files=1
+CHECK PASS import.accepted
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK PASS import.one-catalog-run  answered=1 runs=1 error=''
+CHECK PASS import.catalog-file-set  fileSet=3 modules=3
+CHECK PASS import.repeat-same-module-two-sites  catalog sites=2
+CHECK PASS import.repeat-two-distinct-subtrees  closure_top.u_mid,closure_top.u_mid.selected.bank[-2].u_leaf,closure_top.u_mid.selected.bank[0].u_leaf,closure_top.u_mid.selected.bank[2].u_leaf,closure_top.u_mid_copy,closure_top.u_mid_copy.alternate.u_else
+CHECK PASS import.specialized-child-sites  selected.bank[-2].u_leaf:mid.sv:4,selected.bank[0].u_leaf:mid.sv:4,selected.bank[2].u_leaf:mid.sv:4,alternate.u_else:mid.sv:7
+PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-JopRTk/project' files=3
+PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-JopRTk/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+CHECK PASS import.catalog-settles  runs=1 -> 1
+CHECK PASS import.no-lint-pass  serial=0 -> 0 running=0
+CHECK PASS closure.real-direct-child  top -> [/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv]
+CHECK PASS closure.real-no-grandchild  top -> [/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv]
+CHECK PASS closure.real-mid-to-leaf  mid -> [/tmp/vedit-module-closure-e2e-JopRTk/project/leaf.sv]
+CHECK PASS closure.real-leaf-empty  leaf -> []
+CHECK PASS closure.real-modules-published  published=3 modules=3
+CHECK PASS g1d.closure-is-the-real-catalog  published=3 derived=3
+CHECK PASS g1d.closure-files-are-catalog-definitions  files=2 foreign=[]
+This plugin does not support propagateSizeHints()
+CHECK PASS g1d.realtime.open-current
+CHECK PASS g1d.realtime-set-is-derived-from-closure  set=[/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv] allowed=[/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv] outside=[]
+CHECK PASS g1d.realtime-set-direct-child-only  set=[/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv]
+CHECK PASS g1d.session-set-is-derived-from-closure  session=[/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv] outside=[]
+CHECK PASS g1d.no-project-filelist-in-the-compile-set  offenders=[]
+CHECK g1d.build-context-file SKIP (the generated slang build file is owned by the Rust session worker (no handle here); content locked by crates/vd-ffi/tests/build_context_no_filelist.rs)
+CHECK PASS g1a.golden-set-adopted  goldenFileCount=3 projectFiles=3
+CHECK PASS g1a.golden-set-is-the-filelist-not-the-directory  files=[/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/leaf.sv]
+CHECK PASS g1a.file-set-comes-from-the-project-lane  source='project-lane' published=3 golden=3
+This plugin does not support propagateSizeHints()
+CHECK PASS g1a.open-outside
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=live · reason=tool-missing'
+CHECK PASS g1a.outside-realtime-set-is-the-file-alone  set=[/tmp/vedit-module-closure-e2e-JopRTk/project/outside.sv]
+CHECK PASS g1a.session-excludes-the-outside-file  session=[/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv]
+CHECK PASS g1a.session-keeps-the-golden-documents  session=[/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv]
+CHECK PASS g1a.session-matches-controller  controller=[/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv] published=[/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv]
+CHECK PASS g1a.realtime-sets-publish-outside-count  outsideFileCount=1
+CHECK PASS g1a.realtime-sets-publish-golden-count  goldenFileCount=3
+CHECK PASS g1a.compile-set-is-the-outside-file-alone  compile=[/tmp/vedit-module-closure-e2e-JopRTk/project/outside.sv]
+This plugin does not support propagateSizeHints()
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=12
+CHECK PASS g1a.inside-set-unchanged-after-outside-open  set=[/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv] expected=[/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv]
+CHECK PASS g1a.outside-count-kept-while-open  outsideFileCount=1
+CHECK PASS g1a.compile-set-excludes-the-outside-file  compile=[/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv]
+CHECK PASS top.combo-enabled
+This plugin does not support propagateSizeHints()
+[app-shell] 1 file(s) outside the top closure_mid are not analysed
+CHECK PASS top.reruns-catalog  scoped=1 runs=2 top='closure_mid'
+CHECK PASS top.tree-root-is-top  roots=[closure_mid]
+CHECK PASS top.client-top  closure_mid
+CHECK PASS top.same-value-reruns  runs=2 -> 3
+This plugin does not support propagateSizeHints()
+CHECK PASS top.invalid-falls-back  top='' runs=4
+CHECK PASS top.invalid-note  slang · 3 module(s) · 1 top(s) · 13 ms · 19020 KiB peak
+root: /tmp/vedit-module-closure-e2e-JopRTk/project
+top 'NO_SUCH_MODULE' is not in the module catalog — fell back to Auto
+CHECK PASS top.invalid-roots-are-auto  roots=[closure_top]
+CHECK PASS g1c.fixture
+This plugin does not support propagateSizeHints()
+CHECK PASS g1c.import
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=20
+This plugin does not support propagateSizeHints()
+CHECK PASS g1c.catalog-publishes-the-loser  shadowed=[/tmp/vedit-module-closure-e2e-JopRTk/project/dup_b_loser.sv] error=''
+CHECK PASS g1c.catalog-keeps-every-other-file  shadowed=[/tmp/vedit-module-closure-e2e-JopRTk/project/dup_b_loser.sv]
+CHECK PASS g1c.shell-publishes-the-shadowed-list  published=[/tmp/vedit-module-closure-e2e-JopRTk/project/dup_b_loser.sv]
+CHECK PASS g1c.summary-names-the-exclusion  slang · 5 module(s) · 3 top(s) · 291 ms · 21084 KiB peak · ⚠ module 'dup_shared' is defined 3 times (dup_b_loser.sv, dup_c_unique.sv, dup_a_winner.sv); using dup_a_winner.sv; ports of module 'dup_shared' are unavailable: the adopted definition in dup_a_winner.sv (line 1) has no body in the elaborated AST · ⚠ dup_b_loser.sv is excluded from the compiler input because every module it defines lost the duplicate pick root: /tmp/vedit-module-closure-e2e-JopRTk/project top 'NO_SUCH_MODULE' is not in the module catalog — fell back to Auto
+PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-JopRTk/project' files=6
+PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-JopRTk/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=25
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=measured · reason=tool-missing'
+CHECK PASS g1c.project-set-adopted  files=6 [/tmp/vedit-module-closure-e2e-JopRTk/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/leaf.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv]
+CHECK PASS g1c.project-lint-action
+LINT-PROJECT engine=slang files=5 lsp-backend=verible include-dirs=0 defines=0 skipped-open=0 non-source=0 automatic=0
+CHECK PASS g1c.project-lint-drops-the-loser  requested=[/tmp/vedit-module-closure-e2e-JopRTk/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/leaf.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv]
+CHECK PASS g1c.project-lint-keeps-the-other-two  requested=[/tmp/vedit-module-closure-e2e-JopRTk/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/leaf.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv]
+CHECK PASS g1c.project-lint-count-is-file-set-minus-shadowed  requested=5 projectSet=6
+This plugin does not support propagateSizeHints()
+CHECK PASS g1c.opened-loser-is-analysed-alone  opened=1 set=[/tmp/vedit-module-closure-e2e-JopRTk/project/dup_b_loser.sv] error=''
+CHECK PASS g1c.session-keeps-the-loser-out  session=[/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv]
+CHECK PASS g1c.compile-set-is-the-loser-alone  compile=[/tmp/vedit-module-closure-e2e-JopRTk/project/dup_b_loser.sv]
+CHECK PASS g1c.late-fixture
+CHECK PASS g1c.late-catalog-window  wrapper='/tmp/vedit-module-closure-e2e-JopRTk/slow-slang.sh' slang='/vedit-build/src/workspace/diagnostics/../../../build/slang/out/slang'
+CHECK PASS g1c.late-import
+LINT-PASS-FINISHED automatic=0 errors=1 files=5 dialogs=0 notice=1
+DIAG-ROWS count=1 option-names=1 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=30
+DIAG-ROW file='/tmp/vedit-module-closure-e2e-JopRTk/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=live · reason=tool-missing'
+PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-JopRTk/project' files=8
+PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-JopRTk/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=3 option-names=1 upper=1 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=31
+DIAG-ROW file='/tmp/vedit-module-closure-e2e-JopRTk/project/dup_b_loser.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+DIAG-ROW file='/tmp/vedit-module-closure-e2e-JopRTk/project/dup_b_loser.sv' line=2 column=12 severity=1 code='' option='' source='verible' origin=0
+DIAG-ROW file='/tmp/vedit-module-closure-e2e-JopRTk/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=measured · reason=tool-missing'
+CHECK PASS g1c.late-golden-adopted  golden=/tmp/vedit-module-closure-e2e-JopRTk/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/late_a_winner.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/late_b_loser.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/leaf.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/mid.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/top.sv
+DIAG-ROWS count=1 option-names=1 upper=1 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=33
+DIAG-ROW file='/tmp/vedit-module-closure-e2e-JopRTk/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+BADGE requested-lsp=slang effective-lsp=verible lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=verible warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→verible · lint=slang · basis=live · reason=tool-missing'
+DIAG-ROWS count=1 option-names=1 upper=1 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=35
+DIAG-ROW file='/tmp/vedit-module-closure-e2e-JopRTk/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+DIAG-ROWS-DELTA files=1 merged=5 revision=35
+DIAG-ROWS count=1 option-names=1 upper=1 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=37
+DIAG-ROW file='/tmp/vedit-module-closure-e2e-JopRTk/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+DIAG-ROWS count=1 option-names=1 upper=1 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=38
+DIAG-ROW file='/tmp/vedit-module-closure-e2e-JopRTk/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+DIAG-ROWS-DELTA files=1 merged=5 revision=38
+CHECK FAIL g1c.late-opened-before-the-catalog  opened=1 waiting=0 shadowed=[/tmp/vedit-module-closure-e2e-JopRTk/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/late_b_loser.sv]
+CHECK PASS g1c.late-catalog-published-the-loser  shadowed=/tmp/vedit-module-closure-e2e-JopRTk/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-JopRTk/project/late_b_loser.sv
+CHECK PASS g1c.late-catalog-drops-the-open-loser  compile=[/tmp/vedit-module-closure-e2e-JopRTk/project/late_b_loser.sv]
+CHECK PASS g1c.late-catalog-session-keeps-the-loser-out  session=[/tmp/vedit-module-closure-e2e-JopRTk/project/late_a_winner.sv]
+SUMMARY checks=84 failures=1 skips=1
+
+        Start  95: vedit-realtime-context-e2e
+ 95/108 Test  #95: vedit-realtime-context-e2e .......................***Skipped   0.07 sec
+        Start  96: vedit-realtime-hierarchy-e2e
+ 96/108 Test  #96: vedit-realtime-hierarchy-e2e .....................***Skipped   0.06 sec
+        Start  97: vedit-reparse-fallback-e2e
+ 97/108 Test  #97: vedit-reparse-fallback-e2e .......................   Passed    2.11 sec
+        Start  98: vedit-filelist-authority-e2e
+ 98/108 Test  #98: vedit-filelist-authority-e2e .....................***Skipped   0.06 sec
+        Start  99: vedit-filelist-authority-verible-e2e
+ 99/108 Test  #99: vedit-filelist-authority-verible-e2e .............   Passed    2.06 sec
+        Start 100: vedit-filelist-authority-config-e2e
+100/108 Test #100: vedit-filelist-authority-config-e2e ..............***Skipped   0.05 sec
+        Start 101: vedit-filelist-authority-include-e2e
+101/108 Test #101: vedit-filelist-authority-include-e2e .............***Skipped   0.06 sec
+        Start 102: vedit-filelist-authority-wrapper-e2e
+102/108 Test #102: vedit-filelist-authority-wrapper-e2e .............***Skipped   0.06 sec
+        Start 103: vedit-svn-workspaces-selftest
+103/108 Test #103: vedit-svn-workspaces-selftest ....................***Skipped   0.02 sec
+        Start 104: vedit-workspace-settings-selftest
+104/108 Test #104: vedit-workspace-settings-selftest ................   Passed    3.79 sec
+        Start 105: vedit-host-shell-selftest
+105/108 Test #105: vedit-host-shell-selftest ........................   Passed    0.27 sec
+        Start 106: vedit-ui-scale-restart
+106/108 Test #106: vedit-ui-scale-restart ...........................   Passed    0.53 sec
+        Start 107: vedit-env-import-ui
+107/108 Test #107: vedit-env-import-ui ..............................   Passed    0.35 sec
+        Start 108: vedit-rename-ui-probe
+108/108 Test #108: vedit-rename-ui-probe ............................   Passed    0.82 sec
+
+99% tests passed, 1 tests failed out of 108
+
+Total Test time (real) = 234.24 sec
+
+The following tests did not run:
+	 29 - vedit-svn-workbench-selftest (Skipped)
+	 95 - vedit-realtime-context-e2e (Skipped)
+	 96 - vedit-realtime-hierarchy-e2e (Skipped)
+	 98 - vedit-filelist-authority-e2e (Skipped)
+	100 - vedit-filelist-authority-config-e2e (Skipped)
+	101 - vedit-filelist-authority-include-e2e (Skipped)
+	102 - vedit-filelist-authority-wrapper-e2e (Skipped)
+	103 - vedit-svn-workspaces-selftest (Skipped)
+
+The following tests FAILED:
+	 94 - vedit-module-closure-e2e (Failed)
+Errors while running CTest
+Test project /vedit-build/target/qt6-build
+    Start  84: vedit-project-lint-e2e
+1/2 Test  #84: vedit-project-lint-e2e ...........   Passed  144.67 sec
+    Start 104: vedit-workspace-vcs-selftest
+2/2 Test #104: vedit-workspace-vcs-selftest .....   Passed   41.15 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) = 185.83 sec
+[ci] Qt6 test process statuses: regular=8 isolated=0
+
+real	3m55.690s
+user	0m0.107s
+sys	0m0.108s
