@@ -12,7 +12,7 @@
 
 `git ls-remote origin refs/heads/main refs/tags/v0.6.2 'refs/tags/v0.6.2^{}'`、`git rev-parse HEAD 'HEAD^{tree}'` 以及 GitHub `pulls/50`、`git/ref/tags/v0.6.2`、`git/tags/{tag-object}`、`git/commits/{sha}` 返回一致。来源校验作业在日志中显示检出了发布提交，并通过 annotated tag 与 `main` 第一父链合并检查。[PR #50](https://github.com/HaroldZ32/VEdit/pull/50) · [来源校验作业](https://github.com/HaroldZ32/VEdit/actions/runs/47248917618/job/144759255051)
 
-PR `ci` 的第 1 次尝试完成且成功。`gh api --method GET repos/HaroldZ32/VEdit/actions/runs/47242904439/attempts/1/jobs` 返回五个成功作业。逐一读取作业日志，均确认检出合并测试提交。Qt6 作业报告 107/107 CTests；PR 打包上传三个包及校验清单，从同次尝试下载的清单与其打包日志一致。[PR 运行 47242904439，第 1 次尝试](https://github.com/HaroldZ32/VEdit/actions/runs/47242904439/attempts/1)
+PR `ci` 的第 1 次尝试完成且成功。`gh api --method GET repos/HaroldZ32/VEdit/actions/runs/47242904439/attempts/1/jobs` 返回五个成功作业。逐一读取作业日志，均确认检出合并测试提交。Qt6 作业报告 107 项 CTest 中 100 通过、7 跳过、0 失败（[CTest 日志制品](https://github.com/HaroldZ32/VEdit/actions/runs/47242904439/artifacts/15793172525)）；PR 打包上传三个包及校验清单，从同次尝试下载的清单与其打包日志一致。[PR 运行 47242904439，第 1 次尝试](https://github.com/HaroldZ32/VEdit/actions/runs/47242904439/attempts/1)
 
 | PR 作业 | 结果 |
 | --- | --- |
@@ -24,7 +24,7 @@ PR `ci` 的第 1 次尝试完成且成功。`gh api --method GET repos/HaroldZ32
 
 ## Tag 工作流第 1 次尝试
 
-`release` 由 `v0.6.2` 的 tag push 触发，`head_sha` 为 `53e03bf4a3fb666e8846801823e679e7c27bd698`。第 1 次尝试通过了来源、Slang、Scala、Rust/C ABI 和 Qt6 检查（107/107 CTests），打包作业的 `Build and verify all three formats` 步骤失败，发布作业被跳过。[运行 47248917618，第 1 次尝试](https://github.com/HaroldZ32/VEdit/actions/runs/47248917618/attempts/1) · [失败的打包作业](https://github.com/HaroldZ32/VEdit/actions/runs/47248917618/job/144771701563)
+`release` 由 `v0.6.2` 的 tag push 触发，`head_sha` 为 `53e03bf4a3fb666e8846801823e679e7c27bd698`。第 1 次尝试通过了来源、Slang、Scala、Rust/C ABI 和 Qt6 门禁，打包作业的 `Build and verify all three formats` 步骤失败，发布作业被跳过。[运行 47248917618，第 1 次尝试](https://github.com/HaroldZ32/VEdit/actions/runs/47248917618/attempts/1) · [失败的打包作业](https://github.com/HaroldZ32/VEdit/actions/runs/47248917618/job/144771701563)
 
 `gh api --allow-escape-sequences repos/HaroldZ32/VEdit/actions/artifacts/15801973634/zip` 下载日志制品，`unzip -p … package/70-centos7-probe.log` 定位到 `CHECK save.shortcut.runtime-unguarded-turn-keeps-duplicate FAIL bindings=1`。该次 CentOS 7 应用自检 325 项中有 1 项失败，`centos7_smoke_exit=1`。F2 隔离和无宿主 Git/SVN 启动通过。PR 上的同树打包检查曾通过：从 PR 日志制品提取同一个 `package/70-centos7-probe.log`，该项报告 `PASS bindings=2`，325 项全通过，`centos7_smoke_exit=0`。两次托管结果有差异，失败原因还未确定。[失败日志制品](https://github.com/HaroldZ32/VEdit/actions/runs/47248917618/artifacts/15801973634) · [PR 日志制品](https://github.com/HaroldZ32/VEdit/actions/runs/47242904439/artifacts/15797065065)
 
