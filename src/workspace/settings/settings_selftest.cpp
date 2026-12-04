@@ -33,6 +33,7 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QEvent>
 #include <QEventLoop>
 #include <QHash>
 #include <QHostAddress>
@@ -50,6 +51,7 @@
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -69,6 +71,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <thread>
 
 #if defined(Q_OS_UNIX)
@@ -490,6 +493,87 @@ void checkOrderedSettingsRequests(const QString &directory)
     check("settings.ordered.reopen-after-writer-destroyed", reader.flush()
               && completed == QStringList{QStringLiteral("120")},
           completed.join(QStringLiteral(" | ")));
+}
+
+void checkSettingsFlushLifetime(const QString &directory)
+{
+    const QString path = directory + QStringLiteral("/flush-lifetime.toml");
+    SettingsClient reader(path);
+    check("settings.flush.idle", reader.flush(0));
+
+    class IgnoreTimerEvents final : public QObject {
+        bool eventFilter(QObject *, QEvent *event) override
+        {
+            return event->type() == QEvent::Timer;
+        }
+    } ignoreTimers;
+    reader.load({});
+    qApp->installEventFilter(&ignoreTimers);
+    const bool timedOut = !reader.flush(0) && reader.busy();
+    qApp->removeEventFilter(&ignoreTimers);
+    check("settings.flush.timeout-leaves-job-pending", timedOut);
+    check("settings.flush.drains-after-timeout", reader.flush());
+
+    auto owner = std::make_unique<QWidget>();
+    auto *client = new SettingsClient(path, owner.get());
+    const QPointer<SettingsClient> alive(client);
+    bool firstCompleted = false;
+    bool queuedCompleted = false;
+    client->load([&](vedit::workspace::settings::Snapshot snapshot) {
+        firstCompleted = snapshot.ok();
+        owner.reset();
+    });
+    client->load([&](vedit::workspace::settings::Snapshot) { queuedCompleted = true; });
+    const bool flushed = client->flush();
+    check("settings.flush.destroyed-in-callback", !flushed && firstCompleted && !alive);
+    reader.load({});
+    check("settings.flush.no-callback-after-destruction", reader.flush() && !queuedCompleted);
+
+    QObject dispatch;
+    owner = std::make_unique<QWidget>();
+    client = new SettingsClient(path, owner.get());
+    const QPointer<SettingsClient> idleClient(client);
+    QMetaObject::invokeMethod(&dispatch, [&owner]() { owner.reset(); }, Qt::QueuedConnection);
+    const bool idleFlushed = client->flush(0);
+    check("settings.flush.destroyed-in-final-pump", !idleFlushed && !idleClient);
+}
+
+void checkPreferencesFlushLifetime(const QString &directory)
+{
+    const QString path = directory + QStringLiteral("/preferences-flush-lifetime.toml");
+    for (const bool accept : {false, true}) {
+        auto dialog = std::make_unique<SettingsDialog>(nullptr, nullptr, path);
+        auto *panel = dialog->panel();
+        auto *settings = panel->findChild<SettingsClient *>();
+        auto *size = panel->findChild<QSpinBox *>(QStringLiteral("settings-code-font-size"));
+        if (settings == nullptr || size == nullptr || !panel->flush()) {
+            check("settings.flush.preferences-ready", false);
+            return;
+        }
+        size->setValue(size->value() + 1);
+        settings->load([&dialog](vedit::workspace::settings::Snapshot) { dialog.reset(); });
+        if (accept) {
+            dialog->accept();
+        } else {
+            dialog->applyPending();
+        }
+        check(accept ? "settings.flush.preferences-ok-owner-closed"
+                     : "settings.flush.preferences-apply-owner-closed", !dialog);
+    }
+
+    auto dialog = std::make_unique<SettingsDialog>(nullptr, nullptr, path);
+    auto *panel = dialog->panel();
+    QObject dispatch;
+    QMetaObject::invokeMethod(&dispatch, [&dialog]() { dialog.reset(); }, Qt::QueuedConnection);
+    QString error;
+    const bool stored = panel->storeLanguage(QStringLiteral("en"), &error);
+    check("settings.flush.language-owner-closed", !stored && !dialog);
+
+    dialog = std::make_unique<SettingsDialog>(nullptr, nullptr, path);
+    auto *environment = dialog->environmentPage();
+    QMetaObject::invokeMethod(&dispatch, [&dialog]() { dialog.reset(); }, Qt::QueuedConnection);
+    const bool environmentFlushed = environment->flush(0);
+    check("settings.flush.environment-owner-closed", !environmentFlushed && !dialog);
 }
 
 // --- item 10.2: the three Preferences pages --------------------------------
@@ -4021,6 +4105,8 @@ int main(int argc, char **argv)
                              temp.path() + QStringLiteral("/shortcuts.json"));
     checkNonBlocking();
     checkOrderedSettingsRequests(temp.path());
+    checkSettingsFlushLifetime(temp.path());
+    checkPreferencesFlushLifetime(temp.path());
     checkPages(temp.path());
     checkFimStoreOwnership(temp.path());
     checkFimDetectPromotion(temp.path());

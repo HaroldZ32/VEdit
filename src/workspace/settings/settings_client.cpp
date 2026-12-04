@@ -218,14 +218,18 @@ void SettingsClient::pollJobs()
 
 bool SettingsClient::flush(int timeoutMs)
 {
+    const QPointer<SettingsClient> alive(this);
     QElapsedTimer timer;
     timer.start();
     while (busy() && timer.elapsed() < timeoutMs) {
         QCoreApplication::processEvents(QEventLoop::AllEvents, 5);
+        if (!alive) {
+            return false;
+        }
         QThread::msleep(1);
     }
     QCoreApplication::processEvents(QEventLoop::AllEvents, 5);
-    return !busy();
+    return alive && !alive->busy();
 }
 
 } // namespace vedit::workspace::settings
