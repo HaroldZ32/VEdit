@@ -1,8 +1,8 @@
-# Build environments for VEdit — two STAGES in one file, every input pinned.
+# Build environments for VEdit — two stages in one file.
 #
 #   stage `qt6-build`  (declared FIRST): the modern build distro of the Qt6/KF6
 #        C++ lane (M0 build base, task T10). Selected explicitly with
-#        `docker build --target qt6-build -f scripts/docker/Dockerfile.build`.
+#        `bash scripts/build-qt.sh`.
 #   stage `rust-build` (declared LAST): the historical CentOS 7.9.2009
 #        (glibc 2.17) image that compiles the Rust/GTK product and is that
 #        product's deployment target. A plain
@@ -10,24 +10,16 @@
 #        (Docker builds the last stage by default), so scripts/build.sh,
 #        scripts/gates.sh and CI keep their exact previous behaviour.
 #
-# Reproducibility: both stages pin their base image by digest; every download is
-# pinned by sha256 (scripts/versions.env for the Rust/GTK lane;
-# scripts/versions-qt.env + scripts/docker/qt6-locked-packages.txt for the Qt6
-# lane) and verified before use; the installed package set is snapshotted.
+# Both stages pin their base image by digest and record the installed packages.
+# The Qt6 builder uses Ubuntu's signed repositories and takes their updates.
 #
 # =============================================================================
 # Stage: qt6-build
 #
 # Qt 6.10.2 / KF6 6.24.0 / KTextEditor 6.24.0 / KSyntaxHighlighting 6.24.0 /
-# tree-sitter 0.25.9 on Ubuntu 26.04.1 LTS, pinned by digest + exact package
-# versions + .deb sha256. This is deliberately a BUILD distro, not the
-# deployment target: the deliverable carries its own loader + glibc + Qt6/KF6
-# runtime (C2, task T11), so the binary may need symbols newer than CentOS 7's
-# glibc 2.17. KF6 6.24 requires Qt >= 6.8 upstream, and the CentOS 7 vault has
-# no Qt >= 6.5 at all -- building this lane on CentOS 7 is impossible, while the
-# bundled runner makes the modern build distro irrelevant to the user's machine.
-# The CentOS 7 kernel (3.10) is still satisfied: this glibc 2.43 is built with
-# "Minimum supported kernel: 3.2.0" (see scripts/versions-qt.env).
+# tree-sitter 0.25.9 on Ubuntu 26.04 LTS. CMake validates the upstream library
+# versions. The deliverable bundles its loader, glibc and Qt6/KF6 for CentOS 7.
+# Check the bundled libc's kernel ABI requirement against the CentOS 7 kernel.
 #
 # Both base-image ARGs must be declared BEFORE the first FROM: a FROM can only
 # read global-scope build arguments, and the rust-build stage's base image is a
@@ -37,75 +29,47 @@ ARG VEDIT_QT6_BASE_IMAGE=docker.m.daocloud.io/library/ubuntu@sha256:6a06111c3b0a
 ARG BASE_IMAGE=docker.m.daocloud.io/library/centos@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
 FROM ${VEDIT_QT6_BASE_IMAGE} AS qt6-build
 
-# The lock file is the build context's copy of scripts/docker/qt6-locked-packages.txt
-# (the build context of this Dockerfile is scripts/docker/).
-COPY qt6-locked-packages.txt /opt/vedit/qt6-locked-packages.txt
-
-# Only the Nov 1 snapshot supplies signed APT metadata. Try Ubuntu's Azure
-# mirror first for .debs, then the archive and the Nov 1 and Nov 2 snapshots.
-# During CA bootstrap the base's Ubuntu keyring and APT hashes authenticate the
-# indexes and packages while TLS peer verification is temporarily disabled.
-# The Qt toolchain resolves from main and universe in release, updates and security.
-# Preserve APT's authenticated lists between strict updates and its downloaded
-# archives between dependency fetch attempts. Run dpkg only after all downloads pass.
+# The minimal base has no CA store. Bootstrap it through the stock Ubuntu
+# sources using the image's archive signing keyring and APT's package hashes.
+# Keep the stock pockets and Signed-By keyring when switching to HTTPS.
 RUN set -eux; \
-    printf '%s\tpriority:1 type:deb\n%s\tpriority:2 type:deb\n%s\tpriority:3\n%s\tpriority:4 type:deb\n' \
-      https://azure.archive.ubuntu.com/ubuntu/ \
-      https://archive.ubuntu.com/ubuntu/ \
-      https://snapshot.ubuntu.com/ubuntu/20261101T000000Z/ \
-      https://snapshot.ubuntu.com/ubuntu/20261102T000000Z/ > /etc/apt/vedit-ubuntu-mirrors.txt; \
-    printf '[qt6] Ubuntu APT routes (in priority order)\n'; \
-    cat /etc/apt/vedit-ubuntu-mirrors.txt; \
-    sed -i -E \
-      -e 's~^URIs:.*~URIs: mirror+file:/etc/apt/vedit-ubuntu-mirrors.txt~' \
-      -e 's/^Suites: resolute .*/Suites: resolute resolute-updates/' \
-      -e 's/^Components: .*/Components: main universe/' \
-      /etc/apt/sources.list.d/ubuntu.sources; \
-    rm -rf /var/lib/apt/lists/*; \
-    apt_with_retry() { \
-      for delay in 0 15 45; do \
-        if [ "$delay" -gt 0 ]; then sleep "$delay"; fi; \
-        if apt-get -o Acquire::https::Timeout=20 "$@"; then return 0; else status=$?; fi; \
-      done; \
-      return "$status"; \
+    apt_install() { \
+      DEBIAN_FRONTEND=noninteractive apt-get \
+        -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
+        -o Acquire::Retries=3 "$@"; \
     }; \
-    apt_with_retry -o Acquire::Retries=2 -o APT::Update::Error-Mode=any \
-      -o Acquire::https::Verify-Peer=false update; \
-    apt_with_retry -o Acquire::Retries=0 -o Acquire::https::Verify-Peer=false \
-      install -y --download-only --no-install-recommends ca-certificates; \
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-download --no-install-recommends ca-certificates; \
-    apt_with_retry -o Acquire::Retries=2 -o APT::Update::Error-Mode=any update; \
-    mkdir -p /tmp/qt6-debs; cd /tmp/qt6-debs; \
-    apt_with_retry -o Acquire::Retries=0 \
-      download $(awk '!/^#/ && NF {print $1}' /opt/vedit/qt6-locked-packages.txt); \
-    while read -r spec sha rest; do \
-      case "$spec" in ''|'#'*) continue;; esac; \
-      deb=$(ls "${spec%%=*}"_*.deb); \
-      printf '%s  %s\n' "$sha" "$deb" | sha256sum -c -; \
-    done < /opt/vedit/qt6-locked-packages.txt; \
-    set -- build-essential pkg-config git curl binutils file python3 qt6-l10n-tools qt6-tools-dev \
-      libbz2-dev libffi-dev zlib1g-dev \
+    apt_install -o APT::Update::Error-Mode=any update; \
+    apt_install install -y --no-install-recommends ca-certificates; \
+    sed -i 's|^URIs: http://|URIs: https://|' /etc/apt/sources.list.d/ubuntu.sources; \
+    apt_install -o APT::Update::Error-Mode=any update; \
+    apt_install install -y --no-install-recommends \
+      libc6 build-essential pkg-config cmake ninja-build \
+      git curl binutils file python3 libbz2-dev libffi-dev zlib1g-dev \
+      qt6-base-dev qt6-base-dev-tools qt6-declarative-dev qt6-speech-dev \
+      qt6-l10n-tools qt6-tools-dev extra-cmake-modules \
+      libkf6config-dev libkf6coreaddons-dev libkf6parts-dev libkf6xmlgui-dev \
+      libkf6syntaxhighlighting-dev libkf6syntaxhighlighting-data \
+      libkf6texteditor-dev libkf6texteditor-data libkf6texteditor-katepart \
+      libtree-sitter-dev libstdc++6 libgcc-s1 libfuse2t64 \
       xvfb xauth fonts-dejavu-core libgl1-mesa-dri mesa-utils csh tcsh fish \
       libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 \
       libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
-      libxcb-xkb1 libxkbcommon0 /tmp/qt6-debs/*.deb; \
-    apt_with_retry -o Acquire::Retries=0 install -y --download-only --no-install-recommends "$@"; \
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-download --no-install-recommends "$@"; \
-    cd /; rm -rf /tmp/qt6-debs /var/lib/apt/lists/*
+      libxcb-xkb1 libxkbcommon0; \
+    rm -rf /var/lib/apt/lists/*
 
-# Assert the installed versions equal the lock again (defence in depth: the
-# download check proves the archive, this proves the image), then record the
-# facts the lane's evidence and the CMake guards rely on.
+ARG VEDIT_QT6_DISTRO_GLIBC_MIN=2.43
 RUN set -eux; \
-    while read -r spec sha rest; do \
-      case "$spec" in ''|'#'*) continue;; esac; \
-      pkg="${spec%%=*}"; ver="${spec#*=}"; \
-      got=$(dpkg-query -W -f='${Version}' "$pkg"); \
-      [ "$got" = "$ver" ] || { echo "FATAL: $pkg installed=$got locked=$ver" >&2; exit 1; }; \
-    done < /opt/vedit/qt6-locked-packages.txt; \
+    glibc=$(getconf GNU_LIBC_VERSION); \
+    kernel_abi=$(readelf -n /usr/lib/x86_64-linux-gnu/libc.so.6 | awk '/OS: Linux, ABI:/ {print $NF}'); \
+    dpkg --compare-versions "${glibc#glibc }" ge "$VEDIT_QT6_DISTRO_GLIBC_MIN" || \
+      { echo "FATAL: expected glibc >= $VEDIT_QT6_DISTRO_GLIBC_MIN; found $glibc" >&2; exit 1; }; \
+    if [ -z "$kernel_abi" ] || ! dpkg --compare-versions "$kernel_abi" le 3.10.0; then \
+      echo "FATAL: libc must support the CentOS 7 kernel (3.10); Linux ABI note: ${kernel_abi:-missing}" >&2; exit 1; \
+    fi; \
+    mkdir -p /opt/vedit; \
     { echo "## image facts"; head -3 /etc/os-release; \
       echo "glibc: $(dpkg-query -W -f='${Version}' libc6)"; \
-      strings /lib/x86_64-linux-gnu/libc.so.6 | grep -m1 'Minimum supported kernel'; \
+      echo "Minimum supported kernel: $kernel_abi"; \
       echo "qt6-base-dev: $(dpkg-query -W -f='${Version}' qt6-base-dev)"; \
       echo "kf6-texteditor: $(dpkg-query -W -f='${Version}' libkf6texteditor-dev)"; \
       echo "kf6-syntaxhighlighting: $(dpkg-query -W -f='${Version}' libkf6syntaxhighlighting-dev)"; \
@@ -114,6 +78,9 @@ RUN set -eux; \
       echo "g++: $(g++ --version | head -1)"; \
     } | tee /opt/vedit/build-image.txt; \
     dpkg-query -W -f='${Package} ${Version} ${Architecture}\n' | sort > /opt/vedit/package-snapshot.txt
+
+# The release's slang-server build validates its image against this recipe.
+COPY Dockerfile.build /opt/vedit/qt6-build.recipe
 
 # UTF-8 locale + a writable runtime dir for the offscreen/xcb smoke runs; the
 # compile step itself never depends on the host environment.
