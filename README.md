@@ -8,21 +8,21 @@ VEdit 是面向 Verilog 和 SystemVerilog 工程的 Linux 桌面编辑器。导�
 
 ## 安装与运行
 
-从 [VEdit 0.6.1 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.6.1) 下载 Linux x86_64 的 AppImage、`.tar.gz` 或 `.run` 以及同版 `SHA256SUMS`。以下以 AppImage 为例。
+从 [VEdit 0.6.2 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.6.2) 下载 Linux x86_64 的 AppImage、`.tar.gz` 或 `.run` 以及同版 `SHA256SUMS`。以下以 AppImage 为例。
 
 ```sh
-awk '$2 == "VEdit-0.6.1-x86_64.AppImage"' SHA256SUMS | sha256sum --check
-chmod +x VEdit-0.6.1-x86_64.AppImage
-./VEdit-0.6.1-x86_64.AppImage
+awk '$2 == "VEdit-0.6.2-x86_64.AppImage"' SHA256SUMS | sha256sum --check
+chmod +x VEdit-0.6.2-x86_64.AppImage
+./VEdit-0.6.2-x86_64.AppImage
 ```
 
 没有 FUSE 时，可以给 AppImage 加上 `--appimage-extract-and-run`，也可以使用无需 FUSE 的 `.tar.gz` 和 `.run`。[三种格式的启动命令](docs/USER_GUIDE.md#附录-a-产物形态与安装)
 
-三种格式均随附 Qt 和 HDL 分析工具，普通用户即可运行。集成终端使用宿主机的 shell，版本控制功能需要在宿主机安装 Git 或 Subversion。[0.6.1 发布说明](docs/releases/0.6.1.md)
+三种格式均随附 Qt 和 HDL 分析工具，普通用户即可运行。集成终端使用宿主机的 shell，版本控制功能需要在宿主机安装 Git 或 Subversion。[0.6.2 发布说明](docs/releases/0.6.2.md)
 
 ## 打开第一个工程
 
-1. 用 **File → Open Folder…** 选择 RTL 工程根目录。如果只想编辑一个源文件，直接按 `Ctrl+O` 打开即可。
+1. 用 **File → Open Folder…** 在新窗口打开 RTL 工程根目录。如果只想编辑一个源文件，直接按 `Ctrl+O` 打开即可。
 2. 在 **Project** 面板点击 **Import Filelist…**，选择工程的 `.f`。VEdit 会解析嵌套的 `-f`、`+incdir+`、`+define+`、`-v` 库文件与 `-y` 库目录，并在后台生成模块树。
 3. 在 **Module Tree** 中双击实例跳到例化位置，右键可跳到模块定义或复制完整实例路径。**Interface** 面板显示端口方向、类型和位宽。将光标放在已保存源码的信号名上，右键选择 **Trace Driver** 或 **Trace Load** 查看直接连接。要展开跨实例的分支，选择 **Show Driver Chain** 或 **Show Load Chain**。
 
