@@ -58,6 +58,7 @@ public:
     // review finding 1) can ask the lane that OWNS the expansion to run it
     // again, without a link edge between the two lanes.
     Q_INVOKABLE void refresh();
+    void refreshFromPanel();
 
     // AC-2.2: "Import Filelist…". Adds one or more `.f` files (absolute paths,
     // import order, duplicates rejected) and re-expands. Atomic: an unreadable
@@ -70,6 +71,7 @@ public:
     // Removes one imported `.f` (by path as shown or absolute) and re-expands.
     bool removeFilelist(const QString &path);
     QStringList filelists() const;
+    const QByteArray &filelistManifest() const { return filelistManifest_; }
     // The same filelists with the product's ONE display rule (FIX 1): relative
     // to the project root when inside it, absolute otherwise. `filelists()`
     // stays absolute for the state store and the importer.
@@ -192,6 +194,7 @@ public slots:
     void reloadSettings();
 
 signals:
+    void signalIndexRebuildRequested();
     void stateChanged();
     void filelistsChanged();
     // A-9: the last expansion left variables unresolved; the shell shows ONE
@@ -230,6 +233,7 @@ private:
     QString settingsStamp_;
     ProjectState state_;
     QStringList relativeFiles_;
+    QByteArray filelistManifest_;
     QStringList missingVariables_;
     QStringList referencedVariables_;
     QStringList referencedVariableLayers_;

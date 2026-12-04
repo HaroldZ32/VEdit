@@ -8,6 +8,8 @@ use std::sync::atomic::AtomicBool;
 const DISPLAY_LIMIT: usize = 256;
 const WIDTH_LIMIT: usize = 10;
 const DEPTH_LIMIT: usize = 10;
+const ANCHOR_ROWS_LIMIT: usize = 1024;
+const EDGE_ROWS_LIMIT: usize = 2048;
 
 struct Node {
     value: Value,
@@ -28,9 +30,17 @@ struct Layer {
     emitted: HashSet<Identity>,
     frontier: Vec<usize>,
     more: bool,
+    scan_limited: bool,
 }
 
 impl Layer {
+    fn stop_reason(&self, full: bool) -> Option<&'static str> {
+        if self.scan_limited {
+            return Some("scan");
+        }
+        self.more.then_some(if full { "width" } else { "rows" })
+    }
+
     fn offer(&mut self, identity: Identity) -> ControlFlow<(), bool> {
         if self.emitted.contains(&identity) {
             return ControlFlow::Continue(false);
@@ -51,6 +61,7 @@ pub(super) struct Walk<'a> {
     nodes: Vec<Node>,
     roots: Vec<usize>,
     matched: usize,
+    edge_rows: usize,
 }
 
 impl<'a> Walk<'a> {
@@ -62,6 +73,7 @@ impl<'a> Walk<'a> {
             nodes: Vec::new(),
             roots: Vec::new(),
             matched: 0,
+            edge_rows: 0,
         }
     }
 
@@ -74,9 +86,7 @@ impl<'a> Walk<'a> {
         // Direct mode and chains populate the same first layer, including identical row order.
         let mut layer = Layer::default();
         self.roots(anchor, hint, &mut layer)?;
-        let mut stop = layer
-            .more
-            .then_some((if full { "width" } else { "rows" }, 1));
+        let mut stop = layer.stop_reason(full).map(|reason| (reason, 1));
         for depth in 1..=DEPTH_LIMIT {
             if !full || stop.is_some() {
                 break;
@@ -100,8 +110,8 @@ impl<'a> Walk<'a> {
             let mut next = Layer::default();
             for parent in layer.frontier {
                 self.collect(parent, &mut next)?;
-                if next.more {
-                    stop = Some(("width", depth + 1));
+                if let Some(reason) = next.stop_reason(full) {
+                    stop = Some((reason, depth + 1));
                     break;
                 }
             }
@@ -133,13 +143,25 @@ impl<'a> Walk<'a> {
                 return self.add_root(path, layer);
             }
         }
-        let mut last = None::<String>;
+        let mut last = Vec::new();
+        let mut anchor_rows = 0;
         self.store.visit_prefix(anchor, |suffix, _| {
             check_cancelled(self.cancel)?;
-            let path = std::str::from_utf8(suffix).map_err(facts::data_failure)?;
-            if last.as_deref() != Some(path) {
+            if anchor_rows == ANCHOR_ROWS_LIMIT {
+                layer.scan_limited = true;
+                return Ok(ControlFlow::Break(()));
+            }
+            anchor_rows += 1;
+            if suffix != last {
+                if self.matched == DISPLAY_LIMIT {
+                    // Count one sentinel without looking up its declaration or edges.
+                    self.matched += 1;
+                    return Ok(ControlFlow::Break(()));
+                }
+                let path = std::str::from_utf8(suffix).map_err(facts::data_failure)?;
                 self.add_root(path, layer)?;
-                last = Some(path.to_owned());
+                last.clear();
+                last.extend_from_slice(suffix);
             }
             Ok(ControlFlow::Continue(()))
         })
@@ -147,9 +169,6 @@ impl<'a> Walk<'a> {
 
     fn add_root(&mut self, path: &str, layer: &mut Layer) -> Result<(), LintFailure> {
         self.matched += 1;
-        if self.roots.len() >= DISPLAY_LIMIT && layer.more {
-            return Ok(());
-        }
         let id = self.nodes.len();
         let location = facts::declaration(self.store, path)?.and_then(|entry| entry.location);
         self.nodes.push(Node {
@@ -159,17 +178,12 @@ impl<'a> Walk<'a> {
             signal: Some(path.to_owned()),
         });
         self.collect(id, layer)?;
-        // Keep sampled empty roots for ambiguous positions and every root with a visible endpoint.
-        if self.roots.len() < DISPLAY_LIMIT || !self.nodes[id].children.is_empty() {
-            self.roots.push(id);
-        } else {
-            self.nodes.pop();
-        }
+        self.roots.push(id);
         Ok(())
     }
 
     fn collect(&mut self, parent: usize, layer: &mut Layer) -> Result<(), LintFailure> {
-        if layer.more {
+        if layer.more || layer.scan_limited {
             return Ok(());
         }
         let Some(path) = self.nodes[parent].signal.clone() else {
@@ -177,12 +191,23 @@ impl<'a> Walk<'a> {
         };
         let store = self.store;
         for reverse in [false, true] {
+            let mut previous = Vec::new();
             store.visit(&facts::edge_key(&path, self.drivers, reverse), |record| {
                 check_cancelled(self.cancel)?;
+                if self.edge_rows == EDGE_ROWS_LIMIT {
+                    layer.scan_limited = true;
+                    return Ok(ControlFlow::Break(()));
+                }
+                self.edge_rows += 1;
+                if !previous.is_empty() && record == previous {
+                    return Ok(ControlFlow::Continue(()));
+                }
                 let edge = serde_json::from_slice(record).map_err(facts::data_failure)?;
+                previous.clear();
+                previous.extend_from_slice(record);
                 self.edge(parent, &path, edge, layer)
             })?;
-            if layer.more {
+            if layer.more || layer.scan_limited {
                 break;
             }
         }

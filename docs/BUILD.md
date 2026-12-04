@@ -3,41 +3,74 @@
 本文说明 Qt6 产品的构建、打包与 CI（§2、§7.1、§11、§12），以及旧 Rust/GTK3 产品的构建与打包
 （§2.1、§3–§5、§7.2、§8、§10）。两条构建路径共用 §6 和 §9 的工具与许可说明。
 
-> **当前发布产品为 Qt6 `vedit-app`。** 先按 §2 构建，再按 §7.1 打成 AppImage、`.tar.gz` 和 `.run`，
-> 三种格式共用 `packaging/runtime/out/release/SHA256SUMS`。构建底座见 §12，发布流程见[发布指南](RELEASING.md)。
+> **当前发布产品为 Qt6 `vedit-app`。** 宿主开发见 §2。发布构建按 §12 验证，再按 §7.1 打成
+> AppImage、`.tar.gz` 和 `.run`。三种格式共用 `packaging/runtime/out/release/SHA256SUMS`。
+> 发布流程见[发布指南](RELEASING.md)。
 >
 > 旧 Rust/GTK3 `vd-app` 的构建在 §2.1，历史打包流程在 §7.2。§6 的 slang 二进制、§9 的 Rust crate 清单
 > 可供两种构建共用。§10.1 说明 Qt 产品运行时如何定位工具。
 
 ## 1. 前提
 
-- **Docker**（daemon 可用即可，rootless 设置见 `scripts/lib.sh`）。在宿主运行发布版本命令和文档门禁需要 Python 3.11 或更新版本。
-- 宿主操作系统不限（macOS/Linux 均可），真正的构建发生在**摘要固定**的镜像里：
-  Qt6 交付物用 **Ubuntu 26.04** 镜像（§12.1），旧 GTK3 线用
-  `docker.m.daocloud.io/library/centos:7`（§2.1）。
-- 构建期需要联网以获取固定版本的镜像和依赖。编辑、随包 HDL 分析和预热的 Scala 示例可离线运行。
-  可选的 FIM 服务、远端版本控制和未预热的 Scala 依赖按各自配置使用网络。
-- 安排磁盘空间时同时计入 Docker 镜像与缓存、Cargo/CMake 构建树、解包的 Scala 工具链、打包暂存和三份压缩产物。
+- Linux 开发机使用发行版开发包和 Rust 工具链（§2）。首次安装或下载 Cargo 依赖需要联网。
+- CI、发布打包和旧 GTK3 构建使用 Docker（rootless 设置见 `scripts/lib.sh`）。发布版本命令和文档门禁需要 Python 3.11 或更新版本。
+- 安排磁盘空间时计入 Cargo/CMake 构建树。发布构建还需要容器镜像与缓存、解包的 Scala 工具链、打包暂存和三份压缩产物。
 
-## 2. 构建 Qt6 产品
+## 2. 在 Linux 上开发 Qt6 产品
+
+在 Ubuntu 26.04 上，从发行版的常规软件源（含 `universe`）安装：
 
 ```sh
-bash scripts/fetch-verible.sh
-bash build/slang/build.sh
-bash scripts/build-qt.sh          # 固定镜像 → Rust 服务层 → CMake configure/build/ctest → xcb/软件渲染冒烟
+sudo apt update
+sudo apt install ca-certificates git build-essential cmake ninja-build pkg-config \
+  qt6-base-dev qt6-declarative-dev qt6-speech-dev qt6-svg-dev \
+  libkf6coreaddons-dev libkf6config-dev libkf6syntaxhighlighting-dev \
+  libkf6texteditor-dev libtree-sitter-dev
 ```
 
-二进制在 `target/qt6-build/src/app/vedit-app`。Rust 服务构建需要固定版本的 `build/slang/out/slang`，
-包括使用 Qt 的 `--no-test` 时。生成发布包的步骤见 §7.1。
+需要编译中文翻译时另装 `qt6-tools-dev`。其他 Linux 发行版可使用同一套 Qt/KF 开发组件，
+版本要求如下。发行版需提供匹配的 Qt 模块和 KF6 库。
 
-门禁（当前命令）：
+| 组件 | Linux 开发构建要求 |
+|---|---|
+| CMake、Ninja 和 C/C++ 编译器 | CMake 3.25+、Ninja、支持 C++20 的编译器 |
+| Rust 和 Cargo | 1.99+，工作区默认选择 1.99.0 |
+| Qt 6 | 6.8+，包含 Widgets、Network、PrintSupport、Qml、TextToSpeech、Svg 和 Test |
+| KDE Frameworks | 6.24+ 的 CoreAddons、Config、KTextEditor 和 KSyntaxHighlighting |
+| tree-sitter | 0.25+，`pkg-config --modversion tree-sitter` 可查询 |
 
-- `bash build/gates/qt6-cxx.sh` —— Qt6/KF6 C++ 车道（configure + build + ctest + xcb 冒烟）；
-- `bash scripts/gates.sh` —— Rust 服务层（fmt / clippy / test / 依赖策略）；
-- `bash build/gates/lrelease.sh` —— 中文目录零 unfinished / untranslated；
-- `bash build/gates/docs.sh` —— 文档门禁。
+Ubuntu 26.04 的 `rustc` 和 `cargo` 软件包低于此项目的版本要求。如果尚未安装 `rustup`，可运行
+`sudo apt install rustup`。从仓库根目录执行以下命令，安装工作区要求的工具链。
 
-运行期依赖（KF6/Qt6 运行库、`libtree-sitter` 0.25、Qt 平台插件）与版本矩阵见 §12.3 / §12.6。
+```sh
+rustup toolchain install 1.99.0 --profile minimal --component rustfmt --component clippy
+cargo --version
+bash scripts/build-qt.sh --host
+target/qt6-host-build/src/app/vedit-app
+```
+
+`--host` 使用锁定的 Cargo 依赖构建 Rust FFI 库，再调用 CMake 和 Ninja 编译 Qt 应用。
+默认运行 Qt/KF6 与应用 Rust C ABI 两项离屏 CTest，无需 Docker、快照源或 HDL 工具。
+想只编译可加 `--no-test`。用 `VEDIT_QT6_BUILD_JOBS=2` 可减少并行编译的内存开销。
+CMake 找不到依赖时，按报错补齐对应组件的**开发包**。已安装在其他前缀的库可通过
+`CMAKE_PREFIX_PATH` 和 `PKG_CONFIG_PATH` 告知 CMake 和 pkg-config。
+
+裸二进制使用宿主运行库。需要实际运行 HDL 分析时，可为当前环境安装工具并按照 §10.1、§13
+指定其路径。
+
+运行完整的本机 CTest 套件前，需提供真实 HDL 测试工具（见 §10.1 和 §13）及虚拟显示依赖。
+在 Ubuntu 上可用以下命令安装虚拟显示、SVN 和翻译工具，再重新配置并编译全部测试：
+
+```sh
+sudo apt install xvfb xauth subversion qt6-tools-dev qt6-l10n-tools
+bash scripts/build-qt.sh --host --no-test
+cmake --build target/qt6-host-build --parallel 4
+ctest --test-dir target/qt6-host-build --verbose --no-tests=error
+bash build/gates/lrelease.sh
+```
+
+检查详细日志中的 `SKIP`，以确认本机实际覆盖的用例。发布包由 §7.1、§12 的容器流程生成，须通过
+完整 CTest、翻译、窗口及发布兼容性门禁。
 
 ### 2.1 旧版 GTK3 构建（不是 Qt 交付物）
 
@@ -58,41 +91,25 @@ bash scripts/build.sh
 外加 `Cargo.lock` 策略检查）。宿主没有 GTK 开发文件时，编译类门禁会自动放进 pinned 镜像里跑并
 **明确打印这一降级**。这条 lane 的其余细节见 §3–§5、§8、§10、§11，打包见 §7.2。
 
-### 2.2 Rust 服务层：`cargo +stable` 与 `CARGO_HOME`
+### 2.2 单独开发 Rust 服务层
 
-Rust 服务层（`crates/vd-*`）的门禁由 `scripts/gates.sh` 执行；它调用普通 `cargo`，在宿主缺 GTK
-开发包时自动放进 pinned 镜像（`scripts/lib.sh:run_in_build_container`，镜像内
-`CARGO_HOME=/vedit-build/target/cargo-home`）。**在宿主上直接跑 Rust 命令时**，用这一对：
+宿主开发可直接运行下列命令。部分测试需要可执行的 slang CLI，工具位置见 §10.1。
 
 ```sh
-export CARGO_HOME=$PWD/target/cargo-home
-cargo +stable test -p vd-config -p vd-ffi -p vd-deeplint
-cargo +stable clippy --workspace --all-targets -- -D warnings
-cargo +stable fmt -p vd-ffi -- --check
+cargo test --locked -p vd-config -p vd-ffi -p vd-deeplint
+cargo clippy --locked -p vd-config -p vd-ffi -p vd-deeplint --all-targets -- -D warnings
+cargo fmt -p vd-ffi -- --check
 ```
 
-为什么必须这样（实测，2026-11-12）：
-
-```text
-$ cargo --version
-error: the 'cargo' binary, normally provided by the 'cargo' component, is not
-applicable to the '1.99.0-x86_64-unknown-linux-gnu' toolchain
-$ CARGO_HOME=$PWD/target/cargo-home cargo +stable --version
-cargo 1.99.0 (5f94df478 2026-08-27)
-```
-
-- pinned 的 1.99.0 工具链**没有 cargo 组件**（`rustc 1.99.0` 在，`cargo` 不在），裸 `cargo` 会直接报错；
-  `+stable` 解析到带 cargo 组件的 stable 工具链（实测 `cargo 1.99.0`，与 pin 同版本），命令照常执行。
-- 宿主 `$HOME/.cargo` 是**只读**的：cargo 的 registry/git 缓存必须落到工作区内的
-  `target/cargo-home`，不设置 `CARGO_HOME` 的宿主构建会因写缓存失败而失败。
-- 这两条是**环境事实**，不是代码缺陷；`cargo check -p vd-app` 在宿主还会死在 GTK 的 pkg-config，
-  产品构建与 ctest 走 pinned 镜像（见 §12.5）。
+如果当前环境只允许写仓库目录，可执行 `export CARGO_HOME="$PWD/target/cargo-home"`，将 Cargo
+缓存放进构建目录。如果本机的 1.99.0 工具链缺少 Cargo 组件，可安装完整工具链，或使用
+`RUSTUP_TOOLCHAIN=stable bash scripts/build-qt.sh --host` 选择已安装的 1.99 或更新的稳定工具链。
+整个 Rust 工作区仍包含 GTK3 应用，执行工作区级门禁用 §2.1 的 `scripts/gates.sh`。
 
 ## 3. 固定输入（旧版 lane 与共用工具：`scripts/versions.env` 是唯一来源）
 
-> Qt6 车道的版本矩阵不在这里：它在 `scripts/versions-qt.env` 与
-> `scripts/docker/qt6-locked-packages.txt`，见 §12.3。本表是旧版 GTK3 线的 pin，外加两条 lane
-> 共用的 Verible / slang / appimagetool。
+> Qt6 车道的版本策略见 §12.3 和 `scripts/versions-qt.env`。本表记录旧 GTK3 构建和两条路径共用的
+> Verible、slang 及 appimagetool 输入。
 
 | 输入 | 固定方式 | 值 |
 |---|---|---|
@@ -392,7 +409,7 @@ VEDIT_SKIP_IMAGE_BUILD=1 \
 
 ## 12. Qt6 / KF6 C++ 构建底座（M0，T10）
 
-> 本节说明 §2 的 Qt6 构建与运行时依赖。§11 说明 Actions 工作流。
+> 本节说明 Qt6 的 CI／发布构建和运行时依赖。宿主开发构建见 §2，Actions 工作流见 §11。
 
 ### 12.1 为什么用现代发行版做构建镜像
 
@@ -416,9 +433,9 @@ VEDIT_SKIP_IMAGE_BUILD=1 \
 ### 12.2 构建命令与产物
 
 ```sh
+bash scripts/fetch-verible.sh
 bash build/slang/build.sh             # 首次构建时生成固定版本的 slang
 bash scripts/build-qt.sh              # Rust 构建与测试 → Qt 构建、CTest、Xvfb
-bash scripts/build-qt.sh --no-test    # Rust 构建与测试 → Qt 构建
 ```
 
 Rust 服务层测试需要 `build/slang/out/slang`，`--no-test` 只跳过 Qt 的测试。CI 从固定的 slang 构建任务获取并校验同一产物。
@@ -433,7 +450,7 @@ CMake 构建树在 gitignored 的 **`target/qt6-build/`**，探针目录在 `tar
 
 | 文件 | 内容 |
 |---|---|
-| `build-logs/20-qt6-image-build.log` | 固定镜像构建（digest、.deb sha256 校验、安装后版本断言） |
+| `build-logs/20-qt6-image-build.log` | 镜像构建（基础镜像 digest、APT 签名源、关键组件检查） |
 | `build-logs/21-qt6-image-id.txt` | 镜像 id |
 | `build-logs/30-qt6-image-facts.txt` / `30-qt6-package-snapshot.txt` | 镜像事实与完整 dpkg 快照 |
 | `build-logs/31-qt6-configure.log` | cmake configure（版本矩阵打印） |
@@ -442,40 +459,31 @@ CMake 构建树在 gitignored 的 **`target/qt6-build/`**，探针目录在 `tar
 | `build-logs/34-qt6-elf.txt` | 产物 ELF：NEEDED、最高 GLIBC 符号、构建期解析到的库、sha256 |
 | `build-logs/35-qt6-xvfb.log` / `36-qt6-xcb-smoke.log` | Xvfb + xcb + llvmpipe 的窗口冒烟 |
 
-### 12.3 版本矩阵与锁定方式
+### 12.3 CI 与发布依赖版本策略
 
-| 组件 | 锁定值 | 来源 |
-|---|---|---|
-| 构建镜像 | `docker.m.daocloud.io/library/ubuntu@sha256:6a06111c…4d3c` | Ubuntu 26.04.1 LTS |
-| Qt6 | 6.10.2（`qt6-base-dev 6.10.2+dfsg-7`） | Ubuntu 26.04 |
-| KF6 | 6.24.0（`libkf6*-dev 6.24.0-0ubuntu1`） | Ubuntu 26.04 |
-| KTextEditor | 6.24.0 | 同上 |
-| KSyntaxHighlighting | 6.24.0 | 同上 |
-| tree-sitter | 0.25.9（`libtree-sitter-dev 0.25.9-7`，`pkg-config tree-sitter`） | Ubuntu 26.04 |
-| glibc（随包） | 2.43-2ubuntu2.4，min kernel 3.2.0 | `libc6` |
-| 工具链 | cmake 4.2.3 / ninja 1.13.2 / g++ 15.2.0 | 同上 |
+| 组件 | CI／发布兼容性要求 |
+|---|---|
+| 构建镜像 | `scripts/versions-qt.env` 中以 digest 固定的 Ubuntu 26.04 LTS 基础镜像 |
+| Qt6 | 上游版本 6.10.2 |
+| KF6、KTextEditor、KSyntaxHighlighting | 上游版本 6.24.0 |
+| tree-sitter | 上游版本 0.25.9，由 `pkg-config tree-sitter` 查询 |
+| 随包 glibc | 2.43 或更新版本，libc 的最低内核 ABI 不高于 CentOS 7 的 3.10.0 |
+| CMake、Ninja、G++ 等 | 常规 Ubuntu 软件源提供的版本，构建记录保留实装版本 |
 
-锁定有三层，任一层不符都**硬失败**：
+APT 使用 Ubuntu 的常规软件源（release、updates、security、backports），按 Ubuntu 签名索引
+验证包。最小基础镜像先通过已签名的索引安装 `ca-certificates`，再通过 HTTPS 安装构建依赖。
+CI 接受发行版的安全修订，无需指定每个 `.deb` 的修订号或哈希，也无需快照源。
 
-1. `scripts/versions-qt.env`：版本矩阵与最低版本（C5 的 Qt 6.5 起步线、KF6 6.24 的
-   Qt 6.8 要求、glibc 的 kernel 下限）；
-2. `scripts/docker/qt6-locked-packages.txt`：每行 `<包>=<精确版本> <*.deb sha256>`，
-   镜像构建时逐个 `apt-get download` 校验 sha256 再安装，安装后再用 `dpkg-query` 断言；
-3. `cmake/VEditVersions.cmake`：把同一份 env 读进 CMake，所有依赖用 `EXACT` 请求
-   （Qt6 / KF6 / KTextEditor / KSyntaxHighlighting / tree-sitter），版本漂移在
-   configure 阶段就报错。
-
-Qt6 镜像只从 `20261101T000000Z` 快照下载 Ubuntu 签名元数据。`.deb` 下载优先走
-Ubuntu 的 Azure HTTPS 镜像，其次走官方归档。历史版本可依次回退到 11 月 1 日和 11 月 2 日的快照，
-比如当前镜像已撤下的 `ca-certificates` 和 `libc6`。APT 用 11 月 1 日签名索引校验所有镜像返回的包，
-项目锁定包仍须通过独立的 SHA-256 和安装版本检查。镜像构建日志记录镜像优先顺序和 APT 实际使用的来源。
+CMake 按 `scripts/versions-qt.env` 检查表中的 Qt/KF6/tree-sitter 上游版本。镜像构建记录实际工具
+版本与已装包清单。Cargo 使用 `Cargo.lock`，直接下载的第三方发布文件和源码继续按各自清单校验
+SHA-256。发布包仍通过外层安装产物、私有运行时和 CentOS 7 兼容性验证（§7.1、§12.6）。
 
 ### 12.4 CMake 骨架
 
 - 根 `CMakeLists.txt`：C++20；Qt6 Core/Gui/Widgets/Network/PrintSupport/Qml/TextToSpeech
   （后两个是 KTextEditor 的链接依赖）；KF6 CoreAddons/Config/TextEditor/
-  SyntaxHighlighting；tree-sitter 经 pkg-config 精确锁定；
-- `cmake/VEditVersions.cmake`：从 `scripts/versions-qt.env` 读 pin，并校验 floor；
+  SyntaxHighlighting；tree-sitter 经 pkg-config 查找；
+- `cmake/VEditVersions.cmake`：宿主开发检查最低版本，容器构建检查 `scripts/versions-qt.env` 中的上游版本；
 - `cmake/smoke/`：**M0 冒烟 target**——Qt6 窗口、KTextEditor 文档、
   KSyntaxHighlighting 定义/主题、tree-sitter 运行时各验证一次，编译参数
   `-Wall -Wextra -Wpedantic -Werror`，`ctest` 在 offscreen 下跑它；

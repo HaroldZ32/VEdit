@@ -788,7 +788,7 @@ pub unsafe extern "C" fn vd_deeplint_batch_start(
     options: *const VdLintBatchOptions,
 ) -> u64 {
     // SAFETY: forwards the existing batch inputs unchanged.
-    unsafe { batch_start_impl(service, files, options, ptr::null(), ptr::null()) }
+    unsafe { batch_start_impl(service, files, options, ptr::null(), ptr::null(), false) }
 }
 
 /// [`vd_deeplint_batch_start`] plus project library files (`-v`) and library
@@ -808,7 +808,25 @@ pub unsafe extern "C" fn vd_deeplint_batch_start_v2(
     lib_dirs: *const VdStringList,
 ) -> u64 {
     // SAFETY: pointer contracts match batch_start_impl's.
-    unsafe { batch_start_impl(service, files, options, lib_files, lib_dirs) }
+    unsafe { batch_start_impl(service, files, options, lib_files, lib_dirs, false) }
+}
+
+/// Start a Slang batch whose diagnostics require the ordered project unit.
+/// A failed project invocation returns a failed result.
+///
+/// # Safety
+///
+/// Same pointer contracts as [`vd_deeplint_batch_start_v2`].
+#[no_mangle]
+pub unsafe extern "C" fn vd_deeplint_project_unit_start(
+    service: *mut VdService,
+    files: *const VdStringList,
+    options: *const VdLintBatchOptions,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+) -> u64 {
+    // SAFETY: pointer contracts match batch_start_impl's.
+    unsafe { batch_start_impl(service, files, options, lib_files, lib_dirs, true) }
 }
 
 unsafe fn batch_start_impl(
@@ -817,6 +835,7 @@ unsafe fn batch_start_impl(
     options: *const VdLintBatchOptions,
     lib_files: *const VdStringList,
     lib_dirs: *const VdStringList,
+    require_project_unit: bool,
 ) -> u64 {
     let Some(state) = service_state(service) else {
         return 0;
@@ -902,7 +921,19 @@ unsafe fn batch_start_impl(
         state.record_error(VdError::new(VD_ERR_INVALID_ARGUMENT, &message));
         return 0;
     }
-    match BatchHandle::start(file_set, engine_options) {
+    let started = if require_project_unit {
+        if engine != LintEngine::Slang {
+            state.record_error(VdError::new(
+                VD_ERR_INVALID_ARGUMENT,
+                "a project compilation unit requires Slang",
+            ));
+            return 0;
+        }
+        BatchHandle::start_project_unit(file_set, engine_options)
+    } else {
+        BatchHandle::start(file_set, engine_options)
+    };
+    match started {
         Ok(handle) => {
             let id = FIRST_BATCH_ID + NEXT_BATCH.fetch_add(1, Ordering::Relaxed);
             batches().insert(
@@ -1363,15 +1394,106 @@ pub unsafe extern "C" fn vd_hier_trace_start_v2(
     else {
         return 0;
     };
+    let project = trace_jobs::Project {
+        root,
+        preparation: None,
+    };
     // SAFETY: pointer contracts match start_hierarchy's.
-    unsafe { start_hierarchy(service, files, options, Some(root), lib_files, lib_dirs) }
+    unsafe { start_hierarchy(service, files, options, Some(project), lib_files, lib_dirs) }
+}
+
+/// Prepare a saved project signal index on the trace worker. Reuse the named
+/// cache when valid, or set `force_rebuild` to 1 for an explicit project refresh.
+/// Poll with `vd_hier_trace_prepare_poll`, query with `vd_hier_trace_poll_at_signal`,
+/// and release with `vd_hier_release`.
+///
+/// # Safety
+/// Same pointer contracts as `vd_hier_trace_start_v2`. `cache_path` is a
+/// readable C string naming an absolute path in VEdit's state directory.
+#[no_mangle]
+pub unsafe extern "C" fn vd_hier_trace_prepare(
+    service: *mut VdService,
+    files: *const VdStringList,
+    options: *const VdHierOptions,
+    root: *const c_char,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+    cache_path: *const c_char,
+    force_rebuild: u32,
+) -> u64 {
+    // SAFETY: unchanged contracts for the original ABI pointers.
+    unsafe {
+        vd_hier_trace_prepare_v2(
+            service,
+            files,
+            options,
+            root,
+            lib_files,
+            lib_dirs,
+            cache_path,
+            force_rebuild,
+            ptr::null(),
+        )
+    }
+}
+
+/// Like `vd_hier_trace_prepare`, with the optional exact JSON fingerprint
+/// manifest returned by `vd_project_poll_v2`. Rebuilds require it to match the
+/// filelist bytes on disk until the new generation is ready.
+///
+/// # Safety
+/// The `vd_hier_trace_prepare` contract applies. `filelists` must be null or a
+/// readable C string for this call.
+#[no_mangle]
+pub unsafe extern "C" fn vd_hier_trace_prepare_v2(
+    service: *mut VdService,
+    files: *const VdStringList,
+    options: *const VdHierOptions,
+    root: *const c_char,
+    lib_files: *const VdStringList,
+    lib_dirs: *const VdStringList,
+    cache_path: *const c_char,
+    force_rebuild: u32,
+    filelists: *const c_char,
+) -> u64 {
+    let Some(state) = service_state(service) else {
+        return 0;
+    };
+    // SAFETY: the caller supplies readable C strings for both paths.
+    let (root, cache, manifest) = unsafe { (c_str(root), c_str(cache_path), c_str(filelists)) };
+    let project = match (root, cache) {
+        (Some(root), Some(cache))
+            if Path::new(root).is_absolute()
+                && Path::new(cache).is_absolute()
+                && force_rebuild <= 1
+                && (filelists.is_null() || manifest.is_some()) =>
+        {
+            trace_jobs::Project {
+                root: PathBuf::from(root),
+                preparation: Some(trace_jobs::Preparation {
+                    cache: PathBuf::from(cache),
+                    force: force_rebuild == 1,
+                    filelists: manifest.map(str::to_owned),
+                }),
+            }
+        }
+        _ => {
+            state.record_error(VdError::new(
+                VD_ERR_INVALID_ARGUMENT,
+                "signal trace preparation needs absolute paths and a force flag of 0 or 1",
+            ));
+            return 0;
+        }
+    };
+    // SAFETY: file-list and option pointers satisfy start_hierarchy's contracts.
+    unsafe { start_hierarchy(service, files, options, Some(project), lib_files, lib_dirs) }
 }
 
 unsafe fn start_hierarchy(
     service: *mut VdService,
     files: *const VdStringList,
     options: *const VdHierOptions,
-    root: Option<PathBuf>,
+    project: Option<trace_jobs::Project>,
     lib_files: *const VdStringList,
     lib_dirs: *const VdStringList,
 ) -> u64 {
@@ -1433,14 +1555,15 @@ unsafe fn start_hierarchy(
         }
     }
     let id = FIRST_HIER_ID + NEXT_HIERARCHY.fetch_add(1, Ordering::Relaxed);
-    if let Some(root) = root {
+    if let Some(project) = project {
         let result = trace_jobs::get_or_start().map(|runner| {
             runner.enqueue(
                 id,
                 trace_jobs::Request {
                     files: file_set,
                     options: hierarchy,
-                    root,
+                    root: project.root,
+                    preparation: project.preparation,
                 },
             )
         });
@@ -1639,6 +1762,46 @@ pub unsafe extern "C" fn vd_hier_trace_poll_at_signal(
             VD_STATUS_FAILED
         }
         trace_jobs::QueryPoll::Released => POLL_MISUSE,
+    }
+}
+
+/// Poll preparation independently of any signal query. On `VD_STATUS_READY`,
+/// `out` receives JSON with `cached`, `stale`, `dependencies`, and `warning`.
+/// Release the string with `vd_string_free`. On `VD_STATUS_FAILED`, read the
+/// reason with `vd_service_error`.
+///
+/// # Safety
+/// `service` must be null or live and `out` must be null or writable for one pointer.
+#[no_mangle]
+pub unsafe extern "C" fn vd_hier_trace_prepare_poll(
+    service: *mut VdService,
+    job: u64,
+    out: *mut *mut c_char,
+) -> i32 {
+    let Some(state) = service_state(service) else {
+        return POLL_MISUSE;
+    };
+    if out.is_null() {
+        return POLL_MISUSE;
+    }
+    let Some(runner) = trace_jobs::existing() else {
+        return POLL_MISUSE;
+    };
+    match runner.preparation(job) {
+        trace_jobs::PreparationPoll::Pending => VD_STATUS_PENDING,
+        trace_jobs::PreparationPoll::Ready(status) => {
+            // SAFETY: the caller supplies writable storage for one pointer.
+            unsafe { *out = c_string(&status) };
+            VD_STATUS_READY
+        }
+        trace_jobs::PreparationPoll::Failed(failure) => {
+            state.record_error(VdError::new(
+                crate::capi::VD_ERR_SERVICE,
+                &failure.user_message(),
+            ));
+            VD_STATUS_FAILED
+        }
+        trace_jobs::PreparationPoll::Released => POLL_MISUSE,
     }
 }
 

@@ -1,0 +1,8 @@
+frame=failed_refresh_load
+‘Showing the previous signal snapshot. Refresh the project to update it.
+top.probe_net
+top.sink
+frame=refreshed_load
+top.probe_net
+top.probe_net top.resink
+frame=failed-query-status

@@ -8,6 +8,7 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QRegularExpression>
+#include <QTemporaryDir>
 #include <QVector>
 
 #include <algorithm>
@@ -355,7 +356,7 @@ void DiagnosticsController::restartRealtimeSession()
     invalidateRealtimeSession();
     lspDiagnosticsRequested_ = false;
     lspDiagnostics_.clear();
-    lints_.clear();
+    cancelLints();
     lastDiagnosticsRequestFiles_.clear();
     // A brand-new session has seen neither the editor buffer nor a symbol
     // request: reset those one-shot gates so refresh() pushes the buffer and
@@ -390,12 +391,10 @@ void DiagnosticsController::restartRealtimeSession()
     refresh();
 }
 
-void DiagnosticsController::reparse()
+void DiagnosticsController::reparse(const QStringList &dirtyFiles)
 {
-    // batch-20261116 L1.1: a reparse restarts the REALTIME session - the set the
-    // current analysis was started with (current file + level-1 closure) - never
-    // the project set. `project.reparse` is a manual command; it is the one place
-    // that drives BOTH backends (A3c) over that bounded set.
+    // Reparse restarts the LSP. The explicit command can also run the saved
+    // CLI fallback, which uses one ordered compilation for imported Slang.
     ++generation_;
     if (lsp_ && lspStarted_) {
         lsp_->stop();
@@ -405,7 +404,7 @@ void DiagnosticsController::reparse()
     navigation_ = 0;
     outlineRequest_ = 0;
     lspDiagnosticsRequested_ = false;
-    lints_.clear();
+    cancelLints();
     lspDiagnostics_.clear();
     diagnostics_.clear();
     // N1: the "lower layer evaluated this file" marks describe the rows that
@@ -467,7 +466,7 @@ void DiagnosticsController::reparse()
     startLsp();
     if (!slangLsp || !lspStarted_) {
         report_.slangAvailable = slang_ && slang_->available();
-        startLints();
+        startLints(dirtyFiles);
     }
     refresh();
 }
@@ -506,27 +505,9 @@ bool DiagnosticsController::analyzeFile(const QString &file, const QString &buff
         markNotAnalyzed(file, QStringLiteral("pending"));
     }
 
-    // batch-20261115 AC-5.1 / A61.3: the session covers a STABLE set - the union
-    // of the level-1 module closures of every open document (`setRealtimeSession
-    // Files`). Switching between documents inside that union must NOT stop and
-    // start the language server: the session is reused and only the analysed
-    // file's buffer/diagnostics move. A set the running session does not cover
-    // still needs a (single) restart, because the server resolves modules across
-    // the files it was opened with.
-    //
-    // batch-20261116 L1.1: the check is EXACT EQUALITY with the realtime desired
-    // set, not "desired is a subset of whatever was opened". The old subset test
-    // was satisfied by the PROJECT set (setFileSet assigned it to `files_`), so
-    // no realtime session was ever started and refresh() requested diagnostics
-    // for every project file on every tick.
-    //
-    // G1-a/G1-c (batch-20261120): the session set is the compiler input, so the
-    // analysed document may not widen it. `activeDocumentJoinsProjectSession()`
-    // is the watcher's answer to "is this document a golden member that the
-    // catalog did not shadow?"; when it is false the session is `{file}` ALONE -
-    // before this, an outside file was PREPENDED to the project session and a
-    // duplicate loser was compiled next to the winner it lost to, which handed
-    // `slang` a second authority over the same module (the reported defect).
+    // The editor keeps its bounded scope for status and request bookkeeping.
+    // An imported Slang build uses a separate ordered compilation list. The
+    // watcher keeps outside files and shadowed duplicates in their own session.
     QStringList desired;
     if (!activeDocumentInSession_) {
         desired = QStringList{file};
@@ -558,17 +539,20 @@ bool DiagnosticsController::analyzeFile(const QString &file, const QString &buff
     // didClose cannot restore a modified Slang source to its saved contents.
     // A new session is needed only when an applied unsaved overlay loses focus.
     const bool abandonedOverlay = !slangDirtyOverlay_.isEmpty() && slangDirtyOverlay_ != file;
-    const bool unionCovered = lspStarted_ && !abandonedOverlay && !files_.isEmpty()
-        && sameSet(files_, desired) && runningProjectIndex_ == realtimeProjectIndex_;
-    const bool sameFile = unionCovered && files_.contains(file);
-    if (!sameFile || !lspStarted_) {
-        // A file-scope analysis uses a session over EXACTLY the stable realtime
-        // set; the project set is never a session set (L1.1).
+    const bool sameCompilation = usesProjectSlangBuild()
+        ? runningProjectCompilationFiles_ == realtimeSlangFiles_
+            && runningSlangDefines_ == realtimeSlangDefines_
+            && runningSlangUnits_ == realtimeSlangUnits_
+            && runningSlangLibrary_ == realtimeSlangLibrary_
+        : runningProjectCompilationFiles_.isEmpty() && sameSet(files_, desired);
+    const bool reuse = lspStarted_ && !abandonedOverlay && sameCompilation
+        && runningProjectIndex_ == realtimeProjectIndex_;
+    if (!reuse) {
         invalidateRealtimeSession();
         files_ = desired;
         lspDiagnosticsRequested_ = false;
         lastDiagnosticsRequestFiles_.clear();
-        lints_.clear();
+        cancelLints();
         lspDiagnostics_.clear();
         diagnostics_.clear();
         // N1: a new file-scope session replaces the previous analysis, so the
@@ -600,7 +584,9 @@ bool DiagnosticsController::analyzeFile(const QString &file, const QString &buff
         startLsp();
         refresh();
     } else {
-        // Same file, running session: re-run the analysis on the new buffer.
+        files_ = desired;
+        report_.files = files_;
+        // The running compilation can serve the newly active buffer.
         state_ = BackendState::Reparsing;
         refresh();
         if (session_.state == BackendState::Failed) {
@@ -768,6 +754,24 @@ bool DiagnosticsController::serverSilent() const
         && !publishedDiagnosticsFiles_.contains(analysisFile_);
 }
 
+bool DiagnosticsController::usesSlangBackend() const
+{
+    return lsp_ && lsp_->backendKind() == LspBackendKind::Slang;
+}
+
+bool DiagnosticsController::usesProjectSlangBuild() const
+{
+    return usesSlangBackend() && !realtimeProjectCompilationFiles_.isEmpty();
+}
+
+QStringList DiagnosticsController::lspDiagnosticScope() const
+{
+    if (!runningProjectCompilationFiles_.isEmpty()) {
+        return {analysisFile_};
+    }
+    return realtimeRequestFiles_.isEmpty() ? files_ : realtimeRequestFiles_;
+}
+
 void DiagnosticsController::startLsp()
 {
     if (!lsp_) {
@@ -788,21 +792,49 @@ void DiagnosticsController::startLsp()
     }
     QString error;
     lsp_->setProjectIndex(realtimeProjectIndex_);
-    lsp_->setInitialDocument(files_.contains(analysisFile_) ? analysisFile_ : QString());
-    if (lsp_->start(lsPath_, workspaceRoot_, rulesPath_, files_, &error)) {
+    const bool projectBuild = usesProjectSlangBuild();
+    const QStringList &compilationFiles = projectBuild ? realtimeSlangFiles_ : files_;
+    if (projectBuild && compilationFiles.isEmpty()) {
+        return;
+    }
+    const auto library = projectBuild ? realtimeSlangLibrary_ : nullptr;
+    const QStringList inherited = projectBuild ? realtimeSlangDefines_ : QStringList{};
+    const QStringList units = projectBuild ? realtimeSlangUnits_ : QStringList{};
+    lsp_->setRealtimeLibraryDir(library ? library->path() : QString());
+    lsp_->setRealtimeMacroContext(inherited, units);
+    QString initial = files_.contains(analysisFile_) ? analysisFile_ : QString();
+    if (projectBuild && !initial.isEmpty() && !compilationFiles.contains(initial)) {
+        // The watcher accepts a canonical alias as a project member. Start
+        // with the filelist spelling so the compiler inputs stay untouched.
+        const QString canonical = QFileInfo(initial).canonicalFilePath();
+        if (!canonical.isEmpty()) {
+            for (const QString &candidate : compilationFiles) {
+                if (QFileInfo(candidate).canonicalFilePath() == canonical) {
+                    initial = candidate;
+                    break;
+                }
+            }
+        }
+    }
+    lsp_->setInitialDocument(initial);
+    if (lsp_->start(lsPath_, workspaceRoot_, rulesPath_, compilationFiles, &error)) {
         runningProjectIndex_ = realtimeProjectIndex_;
+        runningProjectCompilationFiles_ = projectBuild ? compilationFiles : QStringList{};
+        runningSlangDefines_ = inherited;
+        runningSlangUnits_ = units;
+        runningSlangLibrary_ = library;
         lspStarted_ = true;
         lastRestartsSeen_ = 0;
         buildContextPushed_ = false;
         ++lspStarts_;
-        report_.lspMessage = QCoreApplication::translate("VEdit", "session started over %1 file(s)").arg(files_.size());
+        report_.lspMessage = QCoreApplication::translate("VEdit", "session started over %1 file(s)").arg(compilationFiles.size());
     } else {
         lastError_ = error;
         report_.lspMessage = error;
     }
 }
 
-void DiagnosticsController::startLints()
+void DiagnosticsController::startLints(const QStringList &dirtyFiles)
 {
     report_.slangRequested = 0;
     if (!slang_ || !report_.slangAvailable) {
@@ -817,21 +849,56 @@ void DiagnosticsController::startLints()
         }
         return;
     }
+    QHash<QString, quint64> targets;
+    bool skippedModified = false;
     for (const QString &file : files_) {
-        // RM-17b ruling: the per-file layer skips excluded files ENTIRELY - no
-        // request, so a zero-row answer can never be retained as Clean.
         if (isScopeExcluded(file)) {
             continue;
         }
-        QString error;
-        const int ticket = slang_->startLint(file, &error);
+        if (dirtyFiles.contains(file) || (analysisDirty_ && file == analysisFile_)) {
+            skippedModified = true;
+            markNotAnalyzed(file, QStringLiteral("modified"));
+            continue;
+        }
+        targets.insert(file, editSeq_.value(file));
+    }
+    const auto track = [this](int ticket, const QString &file, QHash<QString, quint64> versions,
+                              const QString &error) {
         if (ticket > 0) {
-            lints_.append(LintTicket{ticket, file});
+            lints_.append(LintTicket{ticket, file, std::move(versions)});
             ++report_.slangRequested;
         } else if (report_.slangMessage.isEmpty()) {
             report_.slangMessage = error;
         }
+    };
+    if (targets.isEmpty()) {
+        report_.slangSkippedModified = skippedModified;
+        return;
     }
+    if (slang_->engineKind() == LintEngineKind::Slang && !realtimeProjectCompilationFiles_.isEmpty()) {
+        QString error;
+        const int ticket = slang_->startProjectLint(realtimeProjectCompilationFiles_, &error);
+        track(ticket, {}, std::move(targets), error);
+        return;
+    }
+    for (const QString &file : files_) {
+        const auto target = targets.constFind(file);
+        if (target != targets.cend()) {
+            QString error;
+            const int ticket = slang_->startLint(file, &error);
+            track(ticket, file, {{file, target.value()}}, error);
+        }
+    }
+}
+
+void DiagnosticsController::cancelLints()
+{
+    if (slang_) {
+        for (const LintTicket &ticket : lints_) {
+            slang_->cancelLint(ticket.id);
+        }
+    }
+    lints_.clear();
 }
 
 void DiagnosticsController::clearLspResults()
@@ -896,7 +963,9 @@ void DiagnosticsController::sampleLspSession()
     const bool indexedSlang = lsp_->backendKind() == LspBackendKind::Slang
         && !runningProjectIndex_.isEmpty();
     // Indexed inputs are compiled as a set, but only editor buffers need didOpen.
-    report_.lspReceivedWholeSet = session_.filesExpected == files_.size()
+    const auto inputCount = runningProjectCompilationFiles_.isEmpty()
+        ? files_.size() : runningProjectCompilationFiles_.size();
+    report_.lspReceivedWholeSet = session_.filesExpected == inputCount
         && (indexedSlang ? session_.state == BackendState::Ready && lsp_->buildContextReady()
                          : session_.filesOpened == files_.size());
     if (healthChanged || !session_.message.isEmpty()) {
@@ -1008,19 +1077,8 @@ void DiagnosticsController::refresh()
 
             if (!awaitingBuffer && !lspDiagnosticsRequested_ && lspDiagnostics_.isEmpty()) {
                 lspDiagnosticsRequested_ = true;
-                // batch-20261116 L1.1: the request set is the REALTIME session
-                // set (current file + level-1 closure, bounded), never `files_`
-                // as a stand-in for the project. The previous code looped over
-                // the whole project because setFileSet() had put it in `files_`.
                 lastDiagnosticsRequestFiles_.clear();
-                // batch-20261118 AC-5: the REQUEST scope is the active
-                // document's one-level closure, never the union of every open
-                // tab. The session may still hold the union (reuse); only the
-                // active closure is asked for and considered. An empty scope
-                // keeps the historical session-wide request.
-                const QStringList &requestScope =
-                    realtimeRequestFiles_.isEmpty() ? files_ : realtimeRequestFiles_;
-                for (const QString &file : requestScope) {
+                for (const QString &file : lspDiagnosticScope()) {
                     if (isScopeExcluded(file)) {
                         continue; // RM-17b: an excluded file is not requested
                     }
@@ -1074,9 +1132,6 @@ void DiagnosticsController::collectLints()
     }
     QVector<LintTicket> pending;
     for (const LintTicket &ticket : lints_) {
-        if (isScopeExcluded(ticket.file)) {
-            continue; // RM-17b: a scope change voids the in-flight lower result
-        }
         LspPolled polled = slang_ ? slang_->pollLint(ticket.id) : LspPolled::failure(
                                             QCoreApplication::translate("VEdit", "no SLANG backend"));
         if (polled.pending) {
@@ -1091,8 +1146,17 @@ void DiagnosticsController::collectLints()
             }
             continue;
         }
+        auto targets = ticket.editVersions;
+        targets.removeIf([this](const QHash<QString, quint64>::iterator target) {
+            return isScopeExcluded(target.key()) || editSeq_.value(target.key()) != target.value();
+        });
         for (DiagnosticEntry entry : polled.diagnostics) {
-            entry.file = ticket.file;
+            if (!ticket.singleFile.isEmpty()) {
+                entry.file = ticket.singleFile;
+            }
+            if (!targets.contains(entry.file)) {
+                continue;
+            }
             if (entry.source.isEmpty()) {
                 entry.source = slang_ ? slang_->description() : QStringLiteral("slang");
             }
@@ -1107,8 +1171,10 @@ void DiagnosticsController::collectLints()
         }
         // RM-9: keep this file's rows in the retained per-file store (the SAME
         // rows the merged view reads) and lift the "pending" mark.
-        retainLowerRows(ticket.file);
-        clearNotAnalyzed(ticket.file);
+        for (auto target = targets.cbegin(); target != targets.cend(); ++target) {
+            retainLowerRows(target.key());
+            clearNotAnalyzed(target.key());
+        }
     }
     lints_ = pending;
     if (!pending.isEmpty() || !diagnostics_.isEmpty()) {
@@ -1226,9 +1292,7 @@ void DiagnosticsController::pollServerSilence()
     if (serverSilentSinceMs_ == 0 || now - serverSilentSinceMs_ > kServerSilentReaskMs) {
         return; // the window is over: the not-analysed state stands
     }
-    const QStringList &scope = realtimeRequestFiles_.isEmpty() ? files_
-                                                               : realtimeRequestFiles_;
-    for (const QString &file : scope) {
+    for (const QString &file : lspDiagnosticScope()) {
         if (isScopeExcluded(file)) {
             continue;
         }
@@ -1326,7 +1390,7 @@ void DiagnosticsController::finaliseState()
     const bool lspReady = !lspFailed && lspStarted_ && report_.lspReceivedWholeSet;
     const bool slangLspReady = lspReady && lsp_ && lsp_->backendKind() == LspBackendKind::Slang
         && report_.slangRequested == 0;
-    const bool slangComplete = slangLspReady
+    const bool slangComplete = slangLspReady || (lspReady && report_.slangSkippedModified)
         || (report_.slangAvailable && report_.slangRequested > 0
             && report_.slangCompleted >= report_.slangRequested && report_.slangFailures == 0);
 

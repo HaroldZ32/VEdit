@@ -27,17 +27,21 @@ Operating instructions for any AI agent working in this repository. Replace ever
 
 ## 4. Commands
 
-VEdit ships a Qt6/KF6 desktop application backed by Rust services. The build
-uses a pinned Ubuntu image. The Linux x86_64 packages include the application,
-its private runtime and HDL tools, with CentOS 7 (glibc 2.17) as the target
-userspace baseline. `package.json` maps MPD gate IDs to `build/gates/*.sh`.
+VEdit ships a Qt6/KF6 desktop application backed by Rust services.
+`package.json` maps MPD gate IDs to `build/gates/*.sh`.
 
-- Build the Qt6 product with `bash build/slang/build.sh` followed by
+- For Linux development, install the system development packages and Rust listed
+  in [BUILD.md](docs/BUILD.md#2-在-linux-上开发-qt6-产品). Run
+  `bash scripts/build-qt.sh --host` to build `target/qt6-host-build/src/app/vedit-app`
+  and run two offscreen smoke tests. The host build uses compatible system
+  libraries and `Cargo.lock`, with no Docker or snapshot repository required.
+- For CI and release verification, build with `bash build/slang/build.sh` and
   `bash scripts/build-qt.sh`. CI can use the hash-checked `slang` artifact.
-  The Rust service step needs `build/slang/out/slang` even with the Qt
-  `--no-test` option. The bare binary is `target/qt6-build/src/app/vedit-app`.
-  See [BUILD.md](docs/BUILD.md) §12 for the KF6/Qt6, `libtree-sitter` and
-  platform-plugin build and runtime dependencies.
+  The container Rust tests need `build/slang/out/slang` even with the Qt
+  `--no-test` option. The container binary is `target/qt6-build/src/app/vedit-app`.
+  The Qt container uses a digest-pinned Ubuntu base and ordinary signed APT
+  repositories. It checks upstream library versions and records installed
+  package revisions. See [BUILD.md](docs/BUILD.md) §12 for the version policy.
 - Package the Qt6 product with `bash packaging/runtime/build.sh`. The AppImage,
   `.tar.gz`, `.run` and shared `SHA256SUMS` are in `packaging/runtime/out/release/`.
   Follow [RELEASING.md](docs/RELEASING.md) for promotion checks and publication.
@@ -160,10 +164,10 @@ Three ways to satisfy it, in delivery order:
 2. **local checkout** — in a source tree, `bash scripts/fetch-verible.sh`
    (produces `target/verible-pin/extract/verible-*/bin/`, also linked as
    `.mpd/recon/verible/bin/`) and `bash build/slang/build.sh` (produces
-   `build/slang/out/slang`). A **bare build**
-   (`target/qt6-build/src/app/vedit-app`) picks both up automatically: the
-   resolver walks up from the binary to the checkout root (marker
-   `scripts/fetch-verible.sh`) and probes those artifacts;
+   `build/slang/out/slang`). Both bare Qt builds (`target/qt6-host-build` and
+   `target/qt6-build`) pick these up automatically. The resolver walks up from
+   the binary to the checkout root (marker `scripts/fetch-verible.sh`) and probes
+   those artifacts;
 3. **env** — `VEDIT_VERIBLE_LS=/path/to/verible-verilog-ls`,
    `VEDIT_SLANG=/path/to/slang` (or the `_DIR` forms `VEDIT_VERIBLE_LS_DIR`,
    `VEDIT_SLANG_DIR` naming the directory).
@@ -189,22 +193,34 @@ the inherited `PATH` in `VEDIT_HOST_PATH`, including an empty value. The host
 child environment filters AppDir entries and removes `LD_LIBRARY_PATH` and
 `LOCPATH`. Changing the imported layer requires a restart.
 
-### Project mode is filelist-gated; LINT is split (batch-20261115)
+### Project filelists, lint, and signal tracing
 
 Project mode requires an **explicitly imported filelist** (`ProjectModel` state
-`filelists` non-empty). Opening a folder does **no** project-wide work: no expansion,
-no `slang` catalog, no full-project lint. Importing a filelist runs a **catalog-only**
-pass (no lint); setting the top module re-runs the catalog with `--top` and re-roots the
-module tree. Full-project lint is **manual only** (`project.lint`); the save-triggered
-and open-triggered passes are gone. Its results live in the bottom `project-lint` dock,
-never in the `Outline` diagnostics. Realtime lint is the only automatic lint: it analyzes
-the current file plus the **one-level** child-module definition files (caps: 64 files per
-file, 128 total) and displays only the current file. With an imported filelist,
-realtime lint and Ctrl+click use its source set and module ownership, including
-legitimate includes. Preserve slang's compiler settings without adding source
-operands beyond the filelist. Reuse LSP sessions when switching files within
-an existing analysis scope (`vd_lsp_session_change`). Regression ctests: `vedit-realtime-depth-switch-e2e`,
-`vedit-app-batch-layout-selftest`, `vedit-editor-open-bench`.
+`filelists` non-empty). A folder without an imported filelist keeps the standalone
+editor workflow. Import expands the filelists and starts background preparation of
+the module catalog and saved signal connectivity. Selecting a top re-runs the
+catalog with `--top` and re-roots the module tree.
+
+`Project → Lint Project` (`project.lint`) runs the manual CLI pass and reports to
+the bottom `project-lint` dock. `Outline` displays the active file's realtime
+diagnostics. For an imported file, realtime Slang uses the active source and its
+immediate child definition files in filelist order, with the effective defines,
+include paths, and declared libraries. A project-scoped lookup lets Slang load
+needed packages, interfaces, and deeper definitions on demand. Repeated edits
+can reuse a session when its compilation inputs match. Files outside the imported
+set use their own session. Verible's realtime scope covers up to 64 files per
+document and 128 per session. An explicit `Reparse Project` Slang CLI fallback
+uses one ordered saved-project compilation and only publishes results for clean
+editor targets.
+
+The signal index is stored per project and reused on reopen and on later trace
+requests. Saved source changes can mark the current index stale. In the `Project`
+panel, `Refresh` applies saved filelist changes and rebuilds the signal index from
+saved HDL in the background. A successful rebuild publishes a complete snapshot.
+Existing trace results remain visible during a rebuild, and new queries wait for
+it to finish. If the rebuild fails, trace queries can use the previous complete
+snapshot from the same project. Regression CTests include `vedit-realtime-hierarchy-e2e`,
+`vedit-realtime-depth-switch-e2e`, and `vedit-signal-trace-selftest`.
 
 Dependency ownership: the root `Cargo.toml`, `Cargo.lock` and
 `rust-toolchain.toml` are workspace-level and owned by the skeleton task. The

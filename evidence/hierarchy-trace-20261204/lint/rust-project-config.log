@@ -1,0 +1,223 @@
+   Compiling serde_core v1.0.229
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling winnow v1.0.4
+   Compiling linux-raw-sys v0.12.1
+   Compiling toml_writer v1.1.3+spec-1.1.0
+   Compiling memchr v2.8.3
+   Compiling cfg-if v1.0.5
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling syn v3.0.9
+   Compiling tempfile v3.27.0
+   Compiling toml_datetime v1.1.2+spec-1.1.0
+   Compiling serde_spanned v1.1.2
+   Compiling serde_json v1.0.154
+   Compiling toml v1.1.8+spec-1.1.0
+   Compiling serde_derive v1.0.229
+   Compiling serde v1.0.229
+   Compiling vd-config v0.6.2 (/vedit-build/crates/vd-config)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.76s
+     Running unittests src/lib.rs (target/lint-rust/debug/deps/vd_config-8594e90818f516d8)
+
+running 76 tests
+test env::tests::no_home_means_no_default_directories ... ok
+test env::tests::xdg_defaults_come_from_home ... ok
+test env::tests::relative_xdg_value_falls_back_and_is_reported ... ok
+test env::tests::xdg_explicit_absolute_values_win ... ok
+test filelist::tests::a_double_dollar_is_still_the_escape ... ok
+test filelist::tests::a_dollar_that_starts_no_reference_is_literal ... ok
+test filelist::tests::a_malformed_reference_is_still_an_error ... ok
+test filelist::tests::an_expanded_entry_that_does_not_exist_is_reported_and_kept ... ok
+test filelist::tests::a_real_reference_still_resolves_or_is_reported ... ok
+test filelist::tests::an_unclassifiable_token_is_still_reported ... ok
+test filelist::tests::an_unexpanded_home_path_is_reported ... ok
+test filelist::tests::a_nested_cycle_names_both_files ... ok
+test filelist::tests::missing_nested_filelist_is_reported_not_fatal ... ok
+test filelist::tests::missing_variables_are_collected_and_reported_per_line ... ok
+test filelist::tests::expands_variable_forms_and_tilde_before_tokens ... ok
+test filelist::tests::detects_cycles_and_duplicates ... ok
+test language::tests::a_literal_trailing_dollar_does_not_change_the_language ... ok
+test language::tests::a_manifest_and_non_source_files_have_no_language ... ok
+test language::tests::matching_is_case_insensitive_and_needs_a_registered_extension ... ok
+test filelist::tests::parses_entries_comments_incdirs_defines_and_nested_filelists ... ok
+test language::tests::the_builtin_set_is_the_documented_hdl_set ... ok
+test filelist::tests::parses_vcs_define_and_include_flags ... ok
+test filelist::tests::missing_include_directory_is_reported_with_the_file_and_line ... ok
+test filelist::tests::project_variable_table_wins_over_the_environment ... ok
+test model::tests::default_binding_ids_are_unique_and_have_no_legacy_alias ... ok
+test filelist::tests::parent_components_are_normalized ... ok
+test model::tests::a_partial_document_keeps_the_defaults_for_absent_keys ... ok
+test model::tests::every_default_binding_names_a_known_action ... ok
+test model::tests::defaults_match_the_requirements ... ok
+test model::tests::known_actions_are_unique ... ok
+test project::tests::define_parsing ... ok
+test filelist::tests::vcs_flags_in_a_nested_filelist_propagate ... ok
+test project::tests::a_present_rules_file_is_found_without_warnings ... ok
+test filelist::tests::parses_library_files_and_directories_separately_from_primary_entries ... ok
+test project::tests::chmod_000_rules_file_hits_one_of_the_two_expectations ... ok
+test project::tests::a_direct_filelist_roots_its_own_directory_but_never_the_outer_checkout ... ok
+test filelist::tests::depth_limit_is_enforced ... ok
+test filelist::tests::depth_limit_names_the_skipped_target ... ok
+test project::tests::missing_optional_rules_file_is_silent ... ok
+test project::tests::project_entries_reject_invalid_values ... ok
+test project::tests::the_scan_extensions_are_the_registrys_source_projection ... ok
+test project::tests::unreadable_rules_file_is_reported_without_an_absolute_path ... ok
+test project::tests::rules_search_stops_at_the_home_boundary ... ok
+test provenance::tests::empty_secret_is_reported_as_unset ... ok
+test project::tests::root_discovery_falls_back_to_the_start_directory ... ok
+test provenance::tests::lists_reduce_to_their_length ... ok
+test project::tests::root_discovery_prefers_vedit_toml_then_git ... ok
+test provenance::tests::precedence_chain_is_recorded_nearest_first_in_overridden_by ... ok
+test provenance::tests::secret_leaf_is_redacted_even_when_the_layer_carries_the_raw_value ... ok
+test secret::tests::debug_is_redacted ... ok
+test render::tests::table_renders_redacted_secret_and_overridden_by ... ok
+test render::tests::json_carries_the_schema_version_and_tool_attempts_even_on_success ... ok
+test secret::tests::expose_secret_is_the_only_way_out ... ok
+test secret::tests::secret_names_are_masked_by_name ... ok
+test secret::tests::serialization_is_redacted ... ok
+test tests::deep_merge_keeps_unrelated_keys_and_replaces_lists ... ok
+test tests::parse_layer_reports_a_line_without_quoting_the_source ... ok
+test tools::tests::configured_path_wins ... ok
+test tools::tests::bundled_payload_is_found_in_the_appdir_root_bin ... ok
+test tools::tests::bundled_payload_is_found_next_to_the_executable ... ok
+test tools::tests::failure_lists_every_attempt_in_the_resolution_order ... ok
+test tools::tests::missing_config_falls_through_bundled_to_the_process_env ... ok
+test tools::tests::the_legacy_verible_dir_variable_still_resolves ... ok
+test project::tests::dollar_escapes_and_home_are_not_variable_names ... ok
+test project::tests::unreferenced_names_do_not_enter_the_collection ... ok
+test project::tests::project_defines_dedupe_and_reject_bad_values ... ok
+test project::tests::expand_appends_tools_page_include_dirs_and_defines ... ok
+test project::tests::project_include_entries_resolve_relative_and_dedupe ... ok
+test project::tests::a_referenced_name_in_several_layers_is_recorded_by_precedence ... ok
+test project::tests::referenced_variables_mark_the_layer_that_satisfied_them ... ok
+test project::tests::expand_pins_the_opened_folder_as_the_root ... ok
+test project::tests::expand_unions_the_scan_and_the_filelists_without_duplicates ... ok
+test project::tests::expand_reports_bad_filelist_entries_with_file_and_line ... ok
+test project::tests::expand_with_variables_reports_unresolved_lines_and_is_deterministic ... ok
+test project::tests::a_filelist_contributes_sources_never_itself_or_non_hdl_entries ... ok
+test project::tests::expand_drops_an_ancestor_projects_membership_but_keeps_its_own ... ok
+
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/config_behaviour.rs (target/lint-rust/debug/deps/config_behaviour-5ed8f8df5562f738)
+
+running 15 tests
+test a_legacy_key_name_is_reported_with_its_replacement ... ok
+test defaults_apply_when_nothing_is_configured ... ok
+test an_invalid_configuration_file_degrades_to_the_lower_layer ... ok
+test a_known_action_rebinds_and_an_unknown_action_is_reported ... ok
+test a_root_filelist_is_not_auto_discovered_by_default ... ok
+test a_relative_configured_tool_path_is_resolved_against_the_project_root ... ok
+test an_unknown_key_is_ignored_while_the_rest_of_the_file_applies ... ok
+test a_relative_xdg_variable_is_reported_and_the_default_is_used ... ok
+test the_two_renderings_agree_and_stay_safe ... ok
+test environment_variables_override_fim_settings_and_record_their_source ... ok
+test the_user_layer_applies_from_the_xdg_config_home ... ok
+test a_configured_filelist_is_expanded_and_the_upward_rules_are_found ... ok
+test the_project_layer_overrides_the_user_layer_per_key_and_inherits_the_rest ... ok
+test tool_resolution_records_every_attempt_even_on_success ... ok
+test configured_filelists_always_apply_and_the_switch_adds_discovered_ones ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/env_autocapture.rs (target/lint-rust/debug/deps/env_autocapture-48a311784152bdc3)
+
+running 9 tests
+test auto_capture_merge_never_overwrites_a_user_choice ... ok
+test auto_capture_imports_only_what_the_shell_changed ... ok
+test csh_script_escapes_a_bang_and_keeps_the_apostrophe_rule ... ok
+test auto_capture_plan_only_runs_for_the_csh_family_once ... ok
+test detect_shell_reports_one_reason_instead_of_guessing ... ok
+test posix_quoting_stays_the_posix_form ... ok
+test real_csh_capture_feeds_the_global_layer ... ok
+test csh_family_capture_sources_a_path_with_apostrophe_and_bang ... ok
+test the_marker_sits_beside_the_selection_and_round_trips ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/env_import.rs (target/lint-rust/debug/deps/env_import-d6bc1347e2003581)
+
+running 12 tests
+test a_bare_entry_and_an_empty_block_are_handled ... ok
+test a_nul_separated_block_keeps_spaces_and_newlines ... ok
+test the_default_stderr_cap_is_documented ... ok
+test the_argv_of_each_shell_family_is_documented_and_stable ... ok
+test the_selection_merges_process_then_global_then_project ... ok
+test a_cancel_stops_the_capture ... ok
+test the_selection_round_trips_and_a_broken_file_degrades ... ok
+test a_broken_rc_file_reports_a_nonzero_exit_and_the_stderr_tail ... ok
+test the_stderr_tail_is_truncated_and_keeps_the_end ... ok
+test a_real_bash_capture_reads_the_sourced_environment_and_masks_secrets ... ok
+test a_posix_capture_does_not_export_its_own_bookkeeping_variables ... ok
+test a_capture_that_overruns_its_budget_is_killed_and_reported ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/env_seam.rs (target/lint-rust/debug/deps/env_seam-f4ecef9b20b122fd)
+
+running 2 tests
+test an_unresolved_variable_is_named_and_its_line_is_skipped ... ok
+test filelist_variables_resolve_project_then_imported_then_process ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_set_contract.rs (target/lint-rust/debug/deps/file_set_contract-2da5db2ce78a1a90)
+
+running 4 tests
+test an_undeclared_root_filelist_is_ignored ... ok
+test declared_filelists_alone_decide_the_file_set ... ok
+test configured_filelists_always_apply ... ok
+test the_switch_restores_the_legacy_scan_and_auto_discovery ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/project_define_precedence.rs (target/lint-rust/debug/deps/project_define_precedence-5615b97c11bd64d4)
+
+running 1 test
+test authored_macro_replaces_lower_layers_and_removal_restores_them ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/project_model_fixture.rs (target/lint-rust/debug/deps/project_model_fixture-3220b488368f9fa4)
+
+running 3 tests
+test bad_entries_name_the_filelist_file_and_line ... ok
+test the_repository_fixture_expands_to_the_checked_in_expectations ... ok
+test the_fixture_reproduces_the_legacy_eleven_file_set ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/secret_discipline.rs (target/lint-rust/debug/deps/secret_discipline-73709d1b01e9b55b)
+
+running 5 tests
+test the_secret_is_only_reachable_through_the_explicit_accessor ... ok
+test imported_environment_values_are_masked_by_name_and_never_rendered ... ok
+test the_default_configuration_carries_no_endpoint_or_key ... ok
+test a_rejected_configuration_file_never_quotes_its_secret_in_the_warning ... ok
+test a_configured_and_an_environment_secret_never_leave_the_config_layer ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tool_resolution.rs (target/lint-rust/debug/deps/tool_resolution-f34d1517ce0a0726)
+
+running 5 tests
+test the_written_order_is_declared_once ... ok
+test a_missing_vhdl_tool_explains_the_probed_stages ... ok
+test a_missing_explicit_setting_falls_through_and_is_recorded ... ok
+test a_non_executable_path_candidate_never_shadows_an_executable_one ... ok
+test every_tool_class_follows_one_resolution_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests vd_config
+
+running 1 test
+test crates/vd-config/src/lib.rs - (line 27) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+

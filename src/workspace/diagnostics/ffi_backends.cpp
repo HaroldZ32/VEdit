@@ -324,6 +324,12 @@ public:
     }
 
     void setProjectIndex(const QStringList &files) override { projectIndex_ = files; }
+    void setRealtimeLibraryDir(const QString &directory) override { realtimeLibraryDir_ = directory; }
+    void setRealtimeMacroContext(const QStringList &defines, const QStringList &units) override
+    {
+        inheritedDefines_ = defines;
+        realtimeUnits_ = units;
+    }
     void setInitialDocument(const QString &file) override { initialDocument_ = file; }
     bool buildContextReady() const override
     {
@@ -585,20 +591,27 @@ public:
             return true;
         }
         FileList includeList(includeDirs_);
-        FileList defineList(defines_);
+        const QStringList effectiveDefines = inheritedDefines_ + defines_;
+        FileList defineList(effectiveDefines);
         FileList libFileList(libFiles_);
-        FileList libDirList(libDirs_);
+        QStringList libraryDirs = libDirs_;
+        if (!realtimeLibraryDir_.isEmpty()) {
+            libraryDirs.prepend(realtimeLibraryDir_);
+        }
+        FileList libDirList(libraryDirs);
         const VdStringList includeView = includeList.view();
         const VdStringList defineView = defineList.view();
         const VdStringList libFileView = libFileList.view();
         const VdStringList libDirView = libDirList.view();
-        const int status = vd_lsp_session_set_build_context_v2(
+        const FileList units(realtimeUnits_);
+        const VdStringList unitsView = units.view();
+        const int status = vd_lsp_session_set_scoped_build_context(
             service_.get(), session_,
             includeDirs_.isEmpty() ? nullptr : &includeView,
-            defines_.isEmpty() ? nullptr : &defineView,
-            nullptr,
+            effectiveDefines.isEmpty() ? nullptr : &defineView,
             libFiles_.isEmpty() ? nullptr : &libFileView,
-            libDirs_.isEmpty() ? nullptr : &libDirView);
+            libraryDirs.isEmpty() ? nullptr : &libDirView,
+            realtimeUnits_.isEmpty() ? nullptr : &unitsView);
         if (status != VD_STATUS_READY) {
             if (error != nullptr) {
                 *error = service_.lastError();
@@ -711,6 +724,9 @@ private:
     QStringList defines_;
     QStringList libFiles_;
     QStringList libDirs_;
+    QString realtimeLibraryDir_;
+    QStringList inheritedDefines_;
+    QStringList realtimeUnits_;
     QString commandLine_;
     mutable BackendCapabilities staticCapabilitiesCache_;
 };
@@ -732,9 +748,9 @@ public:
         if (service_.get() == nullptr) {
             return;
         }
-        for (quint64 job : jobs_) {
-            vd_deeplint_batch_cancel(service_.get(), job);
-            vd_deeplint_batch_release(service_.get(), job);
+        const auto tickets = jobs_.keys();
+        for (int ticket : tickets) {
+            cancelLint(ticket);
         }
     }
 
@@ -785,6 +801,26 @@ public:
 
     int startLint(const QString &file, QString *error) override
     {
+        return startBatch({file}, false, error);
+    }
+
+    int startProjectLint(const QStringList &files, QString *error) override
+    {
+        return startBatch(files, true, error);
+    }
+
+    void cancelLint(int ticket) override
+    {
+        const quint64 job = jobs_.take(ticket);
+        if (job != 0) {
+            vd_deeplint_batch_cancel(service_.get(), job);
+            vd_deeplint_batch_release(service_.get(), job);
+        }
+    }
+
+private:
+    int startBatch(const QStringList &sources, bool projectUnit, QString *error)
+    {
         if (service_.get() == nullptr) {
             if (error != nullptr) {
                 *error = QCoreApplication::translate("VEdit", "the Rust service handle could not be created");
@@ -804,11 +840,8 @@ public:
         // file, or a view without a pass), so the user saw "I waived it and it
         // is still reported".
         //
-        // A ONE-FILE batch is the same engine invocation with the same options,
-        // so the layered view cannot disagree with itself any more. The
-        // language-server path is untouched: `analyzeFile()` runs LSP-only
-        // (diagnostics_controller.cpp: "file scope: the LSP is the fast path"),
-        // and its rows never come from here.
+        // Both reparse modes use the same rules, waivers, and compiler options.
+        // An imported Slang fallback compiles the entire saved unit once.
         VdLintBatchOptions options{};
         options.engine = static_cast<int32_t>(engine_);
         const QByteArray slang = slangPath_.toUtf8();
@@ -837,13 +870,14 @@ public:
         const QByteArray rules = rulesPath_.toUtf8();
         options.rules_path = rulesPath_.isEmpty() ? nullptr : rules.constData();
 #endif
-        FileList fileList(QStringList{file});
+        FileList fileList(sources);
         FileList libFileList(libFiles_);
         FileList libDirList(libDirs_);
         const VdStringList files = fileList.view();
         const VdStringList libFileView = libFileList.view();
         const VdStringList libDirView = libDirList.view();
-        const quint64 job = vd_deeplint_batch_start_v2(
+        const auto start = projectUnit ? vd_deeplint_project_unit_start : vd_deeplint_batch_start_v2;
+        const quint64 job = start(
             service_.get(), &files, &options,
             libFiles_.isEmpty() ? nullptr : &libFileView,
             libDirs_.isEmpty() ? nullptr : &libDirView);

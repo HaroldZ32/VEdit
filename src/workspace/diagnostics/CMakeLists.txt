@@ -732,7 +732,10 @@ if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL AND VEDIT_DIAGNOSTICS_FFI
     target_compile_options(vedit-realtime-context-e2e PRIVATE -Wall -Wextra -Wpedantic -Werror)
   endif()
   add_test(NAME vedit-realtime-context-e2e COMMAND vedit-realtime-context-e2e)
-  set_tests_properties(vedit-realtime-context-e2e PROPERTIES
+  add_test(NAME vedit-realtime-hierarchy-e2e COMMAND vedit-realtime-context-e2e --hierarchical)
+  add_test(NAME vedit-reparse-fallback-e2e COMMAND vedit-realtime-context-e2e --reparse-fallback)
+  set_tests_properties(vedit-realtime-context-e2e vedit-realtime-hierarchy-e2e
+                       vedit-reparse-fallback-e2e PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;VEDIT_NO_ENV_AUTOCAPTURE=1"
     SKIP_RETURN_CODE 77 TIMEOUT 90)
 

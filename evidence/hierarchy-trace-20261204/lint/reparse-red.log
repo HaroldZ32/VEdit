@@ -1,0 +1,116 @@
+[0/1] Re-running CMake...
+-- VEdit version matrix (scripts/versions-qt.env):
+--   distro:            Ubuntu 26.04.1 LTS build image, glibc 2.43-2ubuntu2.4 (min kernel 3.2.0)
+--   Qt6:               6.10.2 (floor 6.5)
+--   KF6:               6.24.0 (floor 6.5, upstream needs Qt >= 6.8.0)
+--   KTextEditor:       6.24.0
+--   KSyntaxHighlighting: 6.24.0
+--   tree-sitter:       0.25.9
+-- Could NOT find Cups (missing: CUPS_LIBRARIES CUPS_INCLUDE_DIR) 
+--   tree-sitter:       0.25.9 at /usr/lib/x86_64-linux-gnu
+-- VEdit: Rust service layer vd-ffi -> /vedit-build/target/release/libvd_ffi.a
+-- VEdit: Rust C header           -> /vedit-build/crates/vd-ffi/include/vd_ffi.h
+-- VEdit: Qt/ABI compile-only guard enabled (in-tree header: /vedit-build/crates/vd-ffi/include/vd_ffi.h)
+-- VEdit: building lane directory src/syntax/provider
+-- VEdit: building lane directory src/syntax/kde
+-- syn-grammars: compiled grammar id='verilog' verilog=1 systemverilog=1
+-- VEdit: building lane directory src/syntax/grammars
+-- terminal: pty child receives the imported environment (vd_ffi)
+-- VEdit: building lane directory src/terminal
+-- VEdit: building lane directory src/syntax/overlay
+-- VEdit: vendored Qt standard-dialog translation wired: /vedit-build/src/app/../../translations/qtbase_zh_CN.qm
+-- VEdit: translations compiled -> /vedit-build/target/qt6-build/src/app/translations/vedit_zh_CN.qm;/vedit-build/target/qt6-build/src/app/translations/qtbase_zh_CN.qm
+-- VEdit edit-core: breadcrumb lane wired into the live editor (T94; T29 dropped the folding lib)
+-- VEdit FIM: Rust service layer linked (the Qt side never sends HTTP)
+-- VEdit edit-core: FIM inline-completion lane wired into the live editor (T104)
+-- VEdit edit-core: src/app EditorProvider seam found -> provider adapter built
+-- VEdit edit-core: find/replace bar selftest enabled (T13)
+-- VEdit edit-core: multi-cursor/editing selftest enabled (T14)
+-- VEdit edit-core: signatureHelp selftest enabled (T16)
+-- VEdit edit-core: undo/view-lifetime regression enabled (RM-5a)
+-- VEdit edit-core: status-listener lifetime probe enabled (batch-20261113 T3)
+-- VEdit: edit-core lane wired (vedit_editor_core); KTextEditor is the product editor
+-- VEdit: vedit-app links the Rust service layer (vd-ffi); ABI selftest registered
+-- VEdit: workspace lane 'jump' included
+-- VEdit file tree: Qt 6.10.2 (standalone=OFF)
+-- VEdit file tree: vedit_app_shell present -> installFileTree() is active
+-- VEdit: workspace lane 'filetree' included
+-- VEdit palette: edit-core provider assertions enabled in the integration selftest
+-- VEdit: workspace lane 'palette' included
+-- VEdit: workspace lane 'search' included
+-- VEdit project panel: Qt 6.10.2 (standalone=OFF)
+-- VEdit: workspace lane 'project' included
+-- VEdit: workspace lane 'module_tree' included
+-- VEdit: diagnostics lane links the Rust service layer (vd-ffi)
+-- VEdit: workspace lane 'diagnostics' included
+-- workspace-vcs: linking the vd-ffi VCS ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'vcs' included
+-- workspace-settings: linking the vd-ffi settings ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'settings' included
+-- VEdit: workspace lane 'rename' included
+-- VEdit: workspace lane 'vhdl' included
+-- workspace-scala: linking the Rust service layer (vd_ffi)
+-- VEdit: workspace lane 'scala' included
+-- VEdit: workspace lane 'signal_trace' included
+-- VEdit: workspace lane 'jump' wired (vedit_workspace_jump)
+-- VEdit: workspace lane 'filetree' wired (vedit_file_tree)
+-- VEdit: workspace lane 'palette' wired (vedit_workspace_palette)
+-- VEdit: workspace lane 'search' wired (vedit_workspace_search)
+-- VEdit: workspace lane 'project' wired (vedit_workspace_project)
+-- VEdit: workspace lane 'module_tree' wired (vedit_workspace_module_tree)
+-- VEdit: workspace lane 'diagnostics' wired (vedit_workspace_diagnostics)
+-- VEdit: workspace lane 'vcs' wired (vedit_workspace_vcs)
+-- VEdit: workspace lane 'settings' wired (vedit_workspace_settings)
+-- VEdit: workspace lane 'rename' wired (vedit_workspace_rename)
+-- VEdit: workspace lane 'vhdl' wired (vedit_workspace_vhdl)
+-- VEdit: workspace lane 'scala' wired (vedit_workspace_scala)
+-- VEdit: workspace lane 'signal_trace' wired (vedit_workspace_signal_trace)
+-- VEdit: workspace integration enabled (src/workspace/integration.cpp)
+-- VEdit: editor pane mounts the breadcrumb lane's clickable Bar (T20/A-3)
+-- VEdit: split-pane activation test enabled (two panes, real KTextEditor)
+-- VEdit: shortcut key-path regression enabled (RM-5b)
+-- VEdit: disabled-look selftest covers the file-status dot (RM-7b/M2)
+-- VEdit: building src/app (application shell)
+-- syn-provider: baked grammar id='verilog' for /vedit-build/src/syntax/provider (owner: src/syntax/grammars)
+-- syn-product: vedit-app links the syntax stack (provider+kde+grammars, tree-sitter, KTextEditor, KSyntaxHighlighting) and its startup hook is asserted by ctest
+-- Configuring done (0.5s)
+-- Generating done (0.4s)
+-- Build files have been written to: /vedit-build/target/qt6-build
+[1/17] Building CXX object src/syntax/grammars/CMakeFiles/vedit_syntax_grammars.dir/bindings.cpp.o
+[2/17] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/grammar_binding.cpp.o
+[3/17] Linking CXX static library src/syntax/provider/libvedit_syntax_provider.a
+[4/17] Linking CXX static library src/syntax/grammars/libvedit_syntax_grammars.a
+[5/17] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/syntax_breadcrumb_source.cpp.o
+[6/17] Linking CXX static library src/app/editor-lane/breadcrumb-lane/libvedit_workspace_breadcrumb.a
+[7/17] Automatic RCC for ../../resources/help/user_manual.qrc
+[8/17] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/vedit_app_shell_autogen/BZE6GYSHLK/qrc_user_manual.cpp.o
+[9/17] Linking CXX static library src/app/libvedit_app_shell.a
+[10/17] Automatic MOC for target vedit_workspace_diagnostics
+[11/15] Automatic MOC for target vedit-realtime-context-e2e
+[12/14] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-context-e2e.dir/selftests/realtime_context_e2e.cpp.o
+[13/14] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+kf.sonnet.core: Sonnet: No speller backends available!
+TOOLCHAIN source=verible:PATH slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-qKAOMT/project' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-qKAOMT/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+BADGE requested-lsp=verible effective-lsp=verible lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=verible warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'verible · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=verible lint=slang lsp=/tmp/vedit-realtime-context-e2e-qKAOMT/verible-verilog-ls engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=verible program=/tmp/vedit-realtime-context-e2e-qKAOMT/verible-verilog-ls'
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[]
+SWITCH elapsed-ms=0 backend=verible lint=slang basis=measured
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=9
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-qKAOMT/project' files=2
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-qKAOMT/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=2 slang-fail=0 slang-msg='' revision=14
+REPARSE saved context=0 builds=2 rows=[unknown macro or compiler directive '`ORDERED_WIDTH'|expected ';']
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=2 slang-fail=0 slang-msg='' revision=18
+REPARSE unsaved disk-rows-hidden=0 rows=[unknown macro or compiler directive '`ORDERED_WIDTH'|expected ';']

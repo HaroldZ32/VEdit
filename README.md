@@ -37,17 +37,16 @@ chmod +x VEdit-0.6.2-x86_64.AppImage
 
 ## 构建与贡献
 
-在装有 Git 和 Docker 的 Linux 主机上，克隆仓库后运行构建脚本。
+Linux 开发构建使用发行版的 Qt 6、KDE Frameworks 和 KTextEditor 开发包，以及 Rust。先安装[构建指南中的宿主依赖](docs/BUILD.md#2-在-linux-上开发-qt6-产品)，再运行：
 
 ```sh
-git clone https://github.com/HaroldZ32/VEdit.git
+git clone --branch dev https://github.com/HaroldZ32/VEdit.git
 cd VEdit
-bash scripts/fetch-verible.sh
-bash build/slang/build.sh
-bash scripts/build-qt.sh
+bash scripts/build-qt.sh --host
+target/qt6-host-build/src/app/vedit-app
 ```
 
-VEdit 使用 Qt 6、KDE Frameworks、KTextEditor 和 Rust。构建脚本编译并运行测试，生成 `target/qt6-build/src/app/vedit-app`。工具链、三种格式的打包和各项测试入口见[构建指南](docs/BUILD.md)。
+此命令使用宿主的 Cargo 和 CMake，运行两项离屏冒烟测试，无需 Docker 或快照软件源。发布包使用独立的容器构建和兼容性门禁。[构建及打包指南](docs/BUILD.md)
 
 欢迎提交 Issue 或 Pull Request。报告 HDL 分析问题时，请附上可公开的最小源码、相关 `.f` 和预期结果。代码和文档改动从 `dev` 创建分支，并向 `dev` 提交 PR。[贡献与发布流程](docs/RELEASING.md)
 

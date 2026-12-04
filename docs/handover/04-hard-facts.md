@@ -2,7 +2,7 @@
 
 > 这一份里的每一条都是**踩出来的**，不是查文档抄的。设计任何方案之前先扫一遍，能省掉一整轮返工。
 
-## 1. 版本与环境（全部锁定）
+## 1. 发布构建的版本与环境
 
 | 组件 | 版本 | 说明 |
 | --- | --- | --- |
@@ -12,11 +12,11 @@
 | KSyntaxHighlighting | 6.24.0 | **自建**，`QRC_SYNTAX=OFF`（见 §3） |
 | tree-sitter | 0.25.9 | |
 | 语言 | C++20 | CMake + Ninja |
-| 构建镜像 | `vedit-qt6-build:local` | 22 个 Debian 包按 sha256 锁定，组合指纹 `c97a2566…` |
-| 目标下限 | **glibc 2.17 / CentOS 7.9**，min kernel 3.2.0 | 与新版系统共用同一个产物 |
+| 构建镜像 | `vedit-qt6-build:local` | digest 固定的 Ubuntu 基础镜像，常规签名 APT 软件源 |
+| 目标下限 | **glibc 2.17 / CentOS 7.9** | 与新版系统共用同一个产物 |
 
-锁定文件：`scripts/versions-qt.env`、`scripts/versions-ksh.env`、`scripts/versions-grammar.env`、
-`scripts/docker/qt6-locked-packages.txt`。
+上游库版本在 `scripts/versions-qt.env` 中定义。直接下载的语法高亮和语法树源码继续按
+`scripts/versions-ksh.env`、`scripts/versions-grammar.env` 校验。[构建版本策略](../BUILD.md#123-ci-与发布依赖版本策略)
 
 ## 2. 私有运行时（AppImage）的三个关键点
 

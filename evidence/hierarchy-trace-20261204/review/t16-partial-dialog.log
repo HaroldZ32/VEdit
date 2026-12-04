@@ -1,0 +1,4 @@
+frame=partial_load
+Slang exited with code 61. Signal connections may be incomplete. QA fixture returned nonzero after producing a real AST
+top.probe_net
+top.sink assign

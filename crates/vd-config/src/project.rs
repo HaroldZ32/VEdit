@@ -65,6 +65,18 @@ pub struct Filelist {
     /// Library directories (`-y` / `--libdir`) it contributes, absolute, first occurrence wins.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub lib_dirs: Vec<PathBuf>,
+    /// Filelists actually read, including nested inputs that were missing or unreadable.
+    #[serde(skip)]
+    pub source_fingerprints: Vec<(PathBuf, Option<u64>)>,
+}
+
+/// Fingerprint the exact UTF-8 text consumed by filelist expansion.
+#[must_use]
+pub fn filelist_fingerprint(text: &str) -> u64 {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut hash = DefaultHasher::new();
+    text.hash(&mut hash);
+    hash.finish()
 }
 
 /// Everything the LSP, deep-lint and FIM lanes need to know about the project.

@@ -91,9 +91,9 @@ pub(super) fn merge(
     Ok(count)
 }
 
-pub(super) fn offset_at(index: &File, ordinal: u64) -> io::Result<u64> {
+pub(super) fn offset_at(index: &File, byte_offset: u64) -> io::Result<u64> {
     let mut bytes = [0; 8];
-    read_at(index, &mut bytes, ordinal * 8)?;
+    read_at(index, &mut bytes, byte_offset)?;
     Ok(u64::from_le_bytes(bytes))
 }
 

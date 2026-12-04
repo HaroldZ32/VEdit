@@ -104,6 +104,7 @@ build_qt6_image() {
   docker build \
     --target "$QT_BUILD_STAGE" \
     --build-arg VEDIT_QT6_BASE_IMAGE="${QT6_BASE_IMAGE_RESOLVED_REF}" \
+    --build-arg VEDIT_QT6_DISTRO_GLIBC_MIN="${VEDIT_QT6_DISTRO_GLIBC_MIN:?missing glibc floor}" \
     -f "$QT_DOCKERFILE" \
     -t "$QT_BUILD_IMAGE_TAG" \
     "$QT_BUILD_CONTEXT" 2>&1 | tee "$log"

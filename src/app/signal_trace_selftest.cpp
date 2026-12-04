@@ -8,7 +8,10 @@
 #include "project/project_integration.h"
 #include "project/project_model.h"
 #include "runtime_init.h"
+#include "signal_trace/trace_dialog.h"
+#include "settings/settings_client.h"
 #include "settings/settings_dialog.h"
+#include "settings/settings_keys.h"
 #include "settings/settings_panel.h"
 
 #include <KTextEditor/Document>
@@ -22,6 +25,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QHeaderView>
+#include <QJsonObject>
 #include <QKeySequenceEdit>
 #include <QLabel>
 #include <QMenu>
@@ -504,7 +508,7 @@ void verifySameLocationAndTerminalJump(ApplicationShell &shell, const QDir &root
     tree(shell)->window()->close();
 }
 
-QString prepareOversizeFixture(const QDir &root, const QString &slang, bool deep, int stubFiles)
+bool prepareOversizeFixture(const QDir &root, bool deep, int stubFiles)
 {
     QFile noise(root.filePath(QStringLiteral("noise.sv")));
     if (!noise.open(QIODevice::WriteOnly)) {
@@ -554,7 +558,11 @@ QString prepareOversizeFixture(const QDir &root, const QString &slang, bool deep
         }
     }
     filelist.close();
+    return true;
+}
 
+QString traceCompilerWrapper(const QDir &root, const QString &slang)
+{
     // Read the size of the actual trace dump while its temp file is still alive.
     // Catalog invocations have no --Mall and do not contribute to the count.
     QFile wrapper(root.filePath(QStringLiteral("trace-slang")));
@@ -590,6 +598,9 @@ if [ "$trace" = yes ] && [ -f "$output" ]; then
             sleep 0.02
         done
     fi
+    if [ -f "$probe_dir/fail-trace" ]; then
+        exit 61
+    fi
 fi
 exit "$result"
 )";
@@ -605,7 +616,177 @@ exit "$result"
     return wrapper.fileName();
 }
 
-int verifyUncached(ApplicationShell &shell, const QDir &root, QAction *driver)
+bool refreshProject(ApplicationShell &shell)
+{
+    auto *refresh = shell.findChild<QPushButton *>(QStringLiteral("project-refresh"));
+    if (!refresh || !refresh->isEnabled()) {
+        return false;
+    }
+    refresh->click();
+    return true;
+}
+
+bool nestTraceFilelist(const QDir &root)
+{
+    QFile outer(root.filePath(QStringLiteral("sources.f")));
+    if (!outer.copy(root.filePath(QStringLiteral("nested.f")))
+        || !outer.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        return false;
+    }
+    return outer.write("-f nested.f\n") == 12;
+}
+
+void verifyFilelistRefresh(ApplicationShell &shell, const QDir &root,
+                           vedit::workspace::project::ProjectModel &model)
+{
+    auto *load = shell.commands()->action(QStringLiteral("signal.trace.load.chain"));
+    if (!check("filelist watcher test starts with a fresh snapshot",
+               !load->toolTip().contains(QStringLiteral("previous saved snapshot")))) {
+        return;
+    }
+    QSignalSpy expansions(&model, &vedit::workspace::project::ProjectModel::refreshFinished);
+    const auto appendSource = [&](const QString &name) {
+        QFile hdl(root.filePath(name));
+        QFile nested(root.filePath(QStringLiteral("nested.f")));
+        const QByteArray entry = '\n' + name.toUtf8() + '\n';
+        const QByteArray text("// Included after Refresh.\n");
+        return hdl.open(QIODevice::WriteOnly) && hdl.write(text) == text.size()
+            && nested.open(QIODevice::Append) && nested.write(entry) == entry.size();
+    };
+    const QString extra = QStringLiteral("refresh_only.sv");
+    const QString racing = QStringLiteral("racing.sv");
+    if (!check("write a saved nested filelist change", appendSource(extra))) {
+        return;
+    }
+    check("nested filelist marks the saved snapshot stale without re-expanding the project", until([&] {
+        return load->toolTip().contains(QStringLiteral("previous saved snapshot"));
+    }) && expansions.isEmpty() && !model.isPending() && !model.files().contains(root.filePath(extra)));
+
+    const auto cacheNames = QDir(shell.stateDirectory() + QStringLiteral("/signal-trace")).entryInfoList(QDir::Files);
+    const auto cacheBytes = [&] {
+        if (cacheNames.size() != 1) {
+            return QByteArray{};
+        }
+        QFile cache(cacheNames.first().absoluteFilePath());
+        return cache.open(QIODevice::ReadOnly) ? cache.readAll() : QByteArray{};
+    };
+    const auto previous = cacheBytes();
+    const auto selected = shell.property("vedit.diagnostics.toolchainSlang").toString();
+    const auto wrapper = root.filePath(QStringLiteral("trace-slang"));
+    std::printf("held trace compiler selected='%s' wrapper='%s'\n", qPrintable(selected), qPrintable(wrapper));
+    if (!check("Preferences preserves the trace compiler wrapper for the nested filelist race", selected == wrapper)) {
+        return;
+    }
+    QFile hold(root.filePath(QStringLiteral("hold-ast")));
+    QFile release(root.filePath(QStringLiteral("release-ast")));
+    const auto mark = [](QFile &file) {
+        const bool ok = file.open(QIODevice::WriteOnly);
+        file.close();
+        return ok;
+    };
+    if (!check("compiler reaches the held AST using the expanded nested filelist", !previous.isEmpty()
+               && mark(hold) && refreshProject(shell) && until([&] {
+                   return root.exists(QStringLiteral("ast-held")) && model.files().contains(root.filePath(extra));
+               }))) {
+        mark(release);
+        return;
+    }
+    check("change the nested filelist after its operands were read", appendSource(racing));
+    check("release the held AST", mark(release));
+    check("reject the raced tree and retain the old active snapshot and cache", until([&] {
+        return load->toolTip().contains(QStringLiteral("Project inputs changed during analysis."));
+    }) && load->isEnabled() && cacheBytes() == previous && !model.files().contains(root.filePath(racing)));
+    check("explicit Refresh adopts the saved nested entries and rebuilds the index", refreshProject(shell)
+          && until([&] {
+              return model.files().contains(root.filePath(racing)) && shell.statusBar()->currentMessage()
+                  .contains(QStringLiteral("Project signal index is ready.")) && cacheBytes() != previous;
+          }));
+}
+
+void verifyStaleCursorToken(ApplicationShell &shell, const QString &top, QAction *driver)
+{
+    if (!check("open saved top to test a same-column token change", shell.openPaths({top}))) {
+        return;
+    }
+    auto *document = view(shell)->document();
+    const auto oldLine = document->line(1);
+    auto changedLine = oldLine;
+    changedLine.replace(QStringLiteral("first"), QStringLiteral("fifth"));
+    const KTextEditor::Range line{1, 0, 1, static_cast<int>(oldLine.size())};
+    if (check("save a different token at the original trace coordinates", changedLine != oldLine
+              && document->replaceText(line, changedLine) && shell.saveActiveDocument())) {
+        view(shell)->setCursorPosition({1, 7});
+        driver->trigger();
+        check("stale source token does not navigate to the other signal", until([&] {
+            return shell.statusBar()->currentMessage().contains(QStringLiteral("differs from the saved snapshot"));
+        }) && view(shell)->document() == document && view(shell)->cursorPosition() == KTextEditor::Cursor(1, 7));
+        check("restore the original saved source token", document->replaceText(line, oldLine)
+              && shell.saveActiveDocument());
+    }
+}
+
+void verifyDeferredTraceEdit(ApplicationShell &shell, const QDir &root, QAction *driver)
+{
+    const auto top = root.filePath(QStringLiteral("top.sv"));
+    if (!check("open saved top before a deferred trace", shell.openPaths({top}))) {
+        return;
+    }
+    QFile hold(root.filePath(QStringLiteral("hold-ast")));
+    QFile held(root.filePath(QStringLiteral("ast-held")));
+    QFile release(root.filePath(QStringLiteral("release-ast")));
+    const auto mark = [](QFile &file) {
+        const bool ok = file.open(QIODevice::WriteOnly);
+        file.close();
+        return ok;
+    };
+    if (!check("hold the refresh after its real AST was written", mark(hold) && refreshProject(shell)
+               && until([&] { return held.exists() && driver->isEnabled(); }))) {
+        mark(release);
+        return;
+    }
+    auto *editor = view(shell);
+    auto *document = editor->document();
+    const auto before = document->line(1);
+    auto changed = before;
+    changed.replace(QStringLiteral("first"), QStringLiteral("fifth"));
+    const KTextEditor::Cursor caret(1, 7);
+    const KTextEditor::Range line{1, 0, 1, static_cast<int>(before.size())};
+    editor->setCursorPosition(caret);
+    driver->trigger();
+    check("trace request waits while Refresh is held", !tree(shell)
+          && shell.statusBar()->currentMessage().contains(QStringLiteral("Trace request is waiting for the signal index")));
+    check("save the changed token at the same caret while the trace waits", changed != before
+          && document->replaceText(line, changed) && shell.saveActiveDocument());
+    editor->setCursorPosition(caret);
+    check("let the held refresh finish", mark(release));
+    check("deferred result is discarded after a saved same-caret edit", until([&] {
+        return view(shell) != editor || shell.statusBar()->currentMessage().contains(QStringLiteral("Signal trace discarded"));
+    }) && view(shell) == editor && editor->cursorPosition() == caret && !tree(shell));
+    check("remove the held refresh markers", hold.remove() && held.remove() && release.remove());
+    check("restore the saved token after the deferred trace", shell.openPaths({top})
+          && document->replaceText(line, before) && shell.saveActiveDocument());
+    check("refresh the restored source", refreshProject(shell) && until([&] {
+        return shell.statusBar()->currentMessage().contains(QStringLiteral("Project signal index is ready."));
+    }));
+}
+
+void verifyOmittedWidthNotice(ApplicationShell &shell)
+{
+    const QJsonObject answer{{QStringLiteral("stopReason"), QStringLiteral("width")},
+                             {QStringLiteral("stopDepth"), 1},
+                             {QStringLiteral("layerWidth"), 11},
+                             {QStringLiteral("moreMatches"), true}};
+    auto *dialog = vedit::workspace::signal_trace::showResults(&shell, QStringLiteral("Trace notice test"),
+                                                             answer, true, {}, {});
+    const auto notice = traceNotice(dialog->findChild<QTreeWidget *>());
+    check("width notice qualifies the sample when signal instances were omitted",
+          notice.contains(QStringLiteral("11 endpoints from the sampled signal instances"))
+          && notice.contains(QStringLiteral("More signal instances match"))
+          && !notice.contains(QStringLiteral("All endpoints at this hop are shown")));
+    dialog->close();
+}
+
+int verifyLargeSavedSnapshot(ApplicationShell &shell, const QDir &root, QAction *driver)
 {
     const auto top = root.filePath(QStringLiteral("top.sv"));
     const auto leaf = root.filePath(QStringLiteral("leaf.sv"));
@@ -631,7 +812,7 @@ int verifyUncached(ApplicationShell &shell, const QDir &root, QAction *driver)
         if (!source.open(QIODevice::ReadOnly)) {
             return false;
         }
-        const QByteArray updated = "// inserted before the output declaration\n" + source.readAll();
+        const QByteArray updated = "// inserted before the output declaration to move its saved location\n" + source.readAll();
         source.close();
         return source.open(QIODevice::WriteOnly | QIODevice::Truncate)
             && source.write(updated) == updated.size() && source.flush();
@@ -640,27 +821,35 @@ int verifyUncached(ApplicationShell &shell, const QDir &root, QAction *driver)
         QFile file(root.filePath(name));
         return file.open(QIODevice::WriteOnly);
     };
-    if (!check("uncached first request reaches leaf.sv:1:57", request() && until([&] { return atLine(1); }))
-        || !check("edit an unwatched source", shiftLeaf())
-        || !check("uncached second request reaches leaf.sv:2:57", request() && until([&] { return atLine(2); }))) {
+    const auto ready = [&] {
+        return shell.statusBar()->currentMessage().contains(QStringLiteral("Project signal index is ready."));
+    };
+    if (!check("import prepares the 4104-file snapshot without a trace action", until(ready, 20000))
+        || !check("first request reaches saved leaf.sv:1:57", request() && until([&] { return atLine(1); }))
+        || !check("edit a saved source", shiftLeaf())
+        || !check("second request keeps saved leaf.sv:1:57", request() && until([&] { return atLine(1); }))) {
         return 1;
     }
-    if (!check("hold a fresh AST before the request finishes", mark(QStringLiteral("hold-ast"))
-               && request() && until([&] { return root.exists(QStringLiteral("ast-held")); }))) {
+    if (!check("hold a fresh AST during explicit Refresh", mark(QStringLiteral("hold-ast"))
+               && refreshProject(shell) && until([&] { return root.exists(QStringLiteral("ast-held")); }))) {
         mark(QStringLiteral("release-ast"));
         return 1;
     }
-    check("edit an unwatched source while the result is pending", shiftLeaf());
+    check("edit a source while refreshed data is pending", shiftLeaf());
     check("release the result after the external edit", mark(QStringLiteral("release-ast")));
     const auto inputsChanged = [&] {
         return shell.statusBar()->currentMessage().contains(QStringLiteral("Project inputs changed during analysis."));
     };
-    until([&] { return atLeaf() || inputsChanged(); });
-    check("discard the stale result before jumping", !atLeaf() && inputsChanged());
-    std::printf("uncached pending status: %s\n", qPrintable(shell.statusBar()->currentMessage()));
-    check("uncached retry reaches leaf.sv:3:57", request() && until([&] { return atLine(3); }));
+    check("reject the inconsistent rebuild and keep the old generation", until(inputsChanged)
+          && request() && until([&] { return atLine(1); }));
+    QElapsedTimer clock;
+    clock.start();
+    check("explicit refresh after the failed rebuild", refreshProject(shell) && until(ready, 20000));
+    std::printf("saved trace refresh files=4104 elapsed_ms=%lld\n", static_cast<long long>(clock.elapsed()));
+    check("refreshed request reaches leaf.sv:3:57", request() && until([&] { return atLine(3); }));
     QFile count(root.filePath(QStringLiteral("trace-sizes")));
-    check("four requests elaborate four times", count.open(QIODevice::ReadOnly) && count.readAll().count('\n') == 4);
+    check("only import and the two explicit refreshes elaborate", count.open(QIODevice::ReadOnly)
+          && count.readAll().count('\n') == 3);
     return failures != 0;
 }
 
@@ -760,24 +949,23 @@ int verifyOversize(std::unique_ptr<ApplicationShell> &owner, const QDir &root,
     loads->trigger();
     check("new request dismisses the shown large trace", !tree(shell));
     QFile heldPid(root.filePath(QStringLiteral("held-trace-pid")));
-    if (!check("source edit forces a fresh, controlled pending trace", until([&] { return heldPid.size() > 0; }))) {
+    if (!check("saved edit keeps queries hot with no compiler restart", until([&] { return tree(shell); })
+               && !heldPid.exists())) {
+        return 1;
+    }
+    if (!check("explicit Refresh starts the controlled compiler", refreshProject(shell)
+               && until([&] { return heldPid.size() > 0; }))) {
         return 1;
     }
     if (!heldPid.open(QIODevice::ReadOnly) || !hold.remove()) {
         return 1;
     }
     const auto process = QStringLiteral("/proc/") + QString::fromUtf8(heldPid.readAll().trimmed());
-    const bool invalidated = changeSource() && until([&] {
-        return shell.statusBar()->currentMessage().contains(QStringLiteral("Project inputs changed"));
-    });
-    check("second edit cancels the active generation", invalidated);
-    if (!invalidated) {
+    clock.restart();
+    if (!check("a second Refresh supersedes the first without replacing its chooser", refreshProject(shell)
+               && until([&] { return !QFileInfo::exists(process) && driver->isEnabled(); }) && tree(shell))) {
         return 1;
     }
-    check("canceled compiler exits without reopening the old result", until([&] {
-        return !QFileInfo::exists(process);
-    }) && !tree(shell));
-    clock.restart();
     driver->trigger();
     check("replacement trace returns the driver", until([&] {
         return view(shell)->document()->url().toLocalFile() == leaf
@@ -815,6 +1003,7 @@ int main(int argc, char **argv)
     const auto mode = args.value(3);
     const bool deep = mode == QStringLiteral("--deep");
     const bool uncached = mode == QStringLiteral("--uncached");
+    const bool partial = mode == QStringLiteral("--partial");
     int stubFiles = 0;
     if (uncached) {
         stubFiles = 4100;
@@ -825,10 +1014,29 @@ int main(int argc, char **argv)
     if (!oversize && !check("prepare width-boundary fixture", prepareWidthFixture(root))) {
         return 1;
     }
-    const auto traceSlang = oversize ? prepareOversizeFixture(root, args[2], deep, stubFiles) : args[2];
-    if (traceSlang.isEmpty()) {
-        std::printf("could not prepare oversize fixture\n");
+    if (oversize && !prepareOversizeFixture(root, deep, stubFiles)) {
         return 1;
+    }
+    const auto traceSlang = traceCompilerWrapper(root, args[2]);
+    if (traceSlang.isEmpty() || !nestTraceFilelist(root)) {
+        std::printf("could not prepare trace fixture\n");
+        return 1;
+    }
+    const auto settingsPath = state.filePath(QStringLiteral("settings.toml"));
+    {
+        using namespace vedit::workspace::settings;
+        bool saved = false;
+        SettingsClient settings(settingsPath);
+        settings.save({{QString::fromLatin1(keys::kSlang), traceSlang}},
+                      [&](bool ok, const QString &error) {
+                          saved = ok;
+                          if (!ok) {
+                              std::printf("could not save trace compiler setting: %s\n", qPrintable(error));
+                          }
+                      });
+        if (!check("persist the trace compiler wrapper in the test profile", settings.flush() && saved)) {
+            return 1;
+        }
     }
     vedit::app::ShellOptions options;
     options.projectRoot = project.path();
@@ -840,9 +1048,13 @@ int main(int argc, char **argv)
     auto &shell = *ownedShell;
     shell.setEditorProvider(vedit::editor::makeEditCoreProvider());
     vedit::workspace::installPanels(shell, {options.projectRoot, options.stateDir, true});
-    shell.setProperty("vedit.diagnostics.toolchainSlang", traceSlang);
     shell.startSession();
     shell.show();
+    if (!check("startup selects the trace compiler from the test profile", until([&] {
+            return shell.property("vedit.diagnostics.toolchainSlang").toString() == traceSlang;
+        }))) {
+        return 1;
+    }
     const auto top = root.filePath(QStringLiteral("top.sv"));
     const auto leaf = root.filePath(QStringLiteral("leaf.sv"));
     if (!check("open editor", shell.openPaths({top}) && view(shell))) {
@@ -861,7 +1073,31 @@ int main(int argc, char **argv)
           && projectMenu->actions().contains(driver) && projectMenu->actions().contains(load)
           && projectMenu->actions().contains(drivers) && projectMenu->actions().contains(loads));
     check("folder alone disables trace", !driver->isEnabled() && model->files().isEmpty());
+    if (partial) {
+        QFile fail(root.filePath(QStringLiteral("fail-trace")));
+        if (!fail.open(QIODevice::WriteOnly)) {
+            return 1;
+        }
+    }
+    QElapsedTimer importClock;
+    importClock.start();
     check("real filelist import", model->importFilelists({root.filePath(QStringLiteral("sources.f"))}));
+    if (partial) {
+        if (!check("initial compiler failure shows a queryable partial index", until([&] {
+                return drivers->isEnabled() && drivers->toolTip().contains(QStringLiteral("partial signal index"))
+                    && drivers->toolTip().contains(QStringLiteral("61"));
+            }))) {
+            return 1;
+        }
+        view(shell)->setCursorPosition({1, 7});
+        drivers->trigger();
+        check("partial trace displays actual connectivity and compiler caveat", until([&] { return tree(shell); })
+              && hop(tree(shell), "top.u0.q", "top.first")
+              && traceNotice(tree(shell)).contains(QStringLiteral("Signal connections may be incomplete")));
+        check("partial trace does not publish a cache",
+              QDir(state.path() + QStringLiteral("/signal-trace")).entryList(QDir::Files).isEmpty());
+        return failures != 0;
+    }
     if (stubFiles != 0) {
         std::printf("expecting %d source files\n", stubFiles + 4);
         if (!check("expand all source files", until([&] { return model->files().size() == stubFiles + 4; }))) {
@@ -884,14 +1120,22 @@ int main(int argc, char **argv)
     if (!check("import enables trace", until([&] { return driver->isEnabled(); }))) {
         return 1;
     }
+    if (!check("background import prepares an index without a trace action", until([&] {
+            return shell.statusBar()->currentMessage().contains(QStringLiteral("Project signal index is ready."));
+        }, 20000))) {
+        std::printf("import status: %s\n", qPrintable(shell.statusBar()->currentMessage()));
+        return 1;
+    }
+    std::printf("saved trace cold import files=%lld elapsed_ms=%lld\n",
+                static_cast<long long>(model->files().size()),
+                static_cast<long long>(importClock.elapsed()));
     if (uncached) {
-        return verifyUncached(shell, root, driver);
+        return verifyLargeSavedSnapshot(shell, root, driver);
     }
     if (oversize) {
         return verifyOversize(ownedShell, root, driver, load, loads);
     }
-    vedit::workspace::settings::SettingsDialog preferences(shell.themes(), shell.commands(),
-                                                          state.filePath(QStringLiteral("settings.toml")));
+    vedit::workspace::settings::SettingsDialog preferences(shell.themes(), shell.commands(), settingsPath);
     check("Preferences loaded", preferences.panel()->flush());
     auto *keys = preferences.findChild<QTableWidget *>(QStringLiteral("settings-keys"));
     check("all four trace defaults are unique and conflict-free", [&] {
@@ -1027,6 +1271,8 @@ int main(int argc, char **argv)
     QTest::qWait(200);
     check("saving the source keeps the trace window in place", saved && !document->isModified()
           && resultStaysPut(shell, inoutDrivers, driverFrame));
+    verifyStaleCursorToken(shell, top, driver);
+    verifyDeferredTraceEdit(shell, root, driver);
     view(shell)->setCursorPosition({11, 16});
     loads->trigger();
     if (!check("inout load tree opens", until([&] { return tree(shell); }))) { return 1; }
@@ -1078,7 +1324,7 @@ int main(int argc, char **argv)
     check("reimporting the filelist keeps the trace window in place", imported
           && resultStaysPut(shell, cappedResults, cappedFrame));
     shell.setProperty("vedit.diagnostics.toolchainSlang", QString());
-    check("clearing the slang tool keeps the trace window in place", !loads->isEnabled()
+    check("clearing the slang tool keeps the saved trace and its window available", loads->isEnabled()
           && resultStaysPut(shell, cappedResults, cappedFrame));
     shell.setProperty("vedit.diagnostics.toolchainSlang", traceSlang);
     check("restoring the slang tool keeps the trace window in place", loads->isEnabled()
@@ -1113,6 +1359,7 @@ int main(int argc, char **argv)
         remaining->window()->close();
     }
     verifyWidthBoundary(shell, root, args);
+    verifyOmittedWidthNotice(shell);
     if (auto *remaining = tree(shell)) {
         remaining->window()->close();
     }
@@ -1159,6 +1406,7 @@ int main(int argc, char **argv)
                     qPrintable(loads->shortcut().toString()), shell.isActiveWindow(),
                     qPrintable(shell.statusBar()->currentMessage()));
     }
+    verifyFilelistRefresh(shell, root, *model);
     QTemporaryDir otherProject;
     QPointer<QWidget> oldResults = tree(shell) ? tree(shell)->window() : nullptr;
     const bool hadResults = oldResults && oldResults->isVisible();
@@ -1167,10 +1415,8 @@ int main(int argc, char **argv)
           && (!oldResults || !oldResults->isVisible()) && shell.projectRoot() == otherProject.path()
           && !tree(shell));
     shell.setProjectRoot(project.path());
-    if (check("original project is ready for a fresh trace", until(traceReady))) {
+    if (check("original project is ready for a new query", until(traceReady))) {
         loads->trigger();
-        check("cold trace is pending at the project switch", shell.statusBar()->currentMessage()
-              .contains(QStringLiteral("Analyzing project signals")));
         shell.setProjectRoot(otherProject.path());
         QTest::qWait(350);
         check("a pending trace cannot reopen a chooser in another project", !tree(shell));

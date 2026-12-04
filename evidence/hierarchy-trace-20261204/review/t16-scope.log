@@ -1,0 +1,31 @@
+files=4194 depth=32 fanout=4160 declarations_per_leaf=4 signal=top.probe_net
+amended_sources=4198 active=active.sv active_modules=2 explicit_children=chain00,leaf002 expected_prerequisites=types.sv,qa_iface.sv,inc/settings.svh excluded_primary=chain01,leaf4159,sibling_only,unimported_decoy.sv dirty_child=new_child.sv
+8cb2dd06e9925a2a0b8b09373c7bb5b302785d936e62a16c6940f09568a2bbbf  /qa/vedit-app
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  /vedit-build/build/slang/out/slang
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  /vedit-build/target/hierarchy-trace-review/release-slang-server
+clean scope_operands=3
++incdir+"/qa/fixture/inc"
+-D"QA_CONFIG"
+-D"QA_FILELIST"
+-D"QA_NESTED=37"
+"/qa/fixture/rtl/chain00.sv"
+"/qa/fixture/rtl/leaf002.sv"
+"/qa/fixture/rtl/active.sv"
+clean lazy_package=qa_types lazy_interface=qa_bus lazy_deepest=leaf4159 decoy_alias_absent=1
+clean true_missing=1 boundary_false_missing=0 syntax_error=0
+clean_import_to_verified_context_and_wire_ms=4020
+dirty_key_burst_ms=120
+dirty scope_operands=4
++incdir+"/qa/fixture/inc"
+-D"QA_CONFIG"
+-D"QA_FILELIST"
+-D"QA_NESTED=37"
+"/qa/fixture/rtl/chain00.sv"
+"/qa/fixture/rtl/leaf002.sv"
+"/qa/fixture/rtl/new_child.sv"
+"/qa/fixture/rtl/active.sv"
+dirty lazy_package=qa_types lazy_interface=qa_bus lazy_deepest=leaf4159 decoy_alias_absent=1
+dirty true_missing=1 boundary_false_missing=0 syntax_error=0
+dirty_last_key_to_verified_context_and_wire_ms=880
+saved_active_file_unchanged=1
+probe_exit=0

@@ -1,0 +1,27 @@
+=== real CLI with explicit compilation units ===
+target/t13-lint-prototype/rtl/layer.sv:1:62: warning: implicit conversion of port connection expands from 4 to 8 bits [-Wport-width-expand]
+module layer; logic [`SOURCES_WIDTH-1:0] vector; helper c(.p(vector)); genuine_missing m(); endmodule
+                                                             ^~~~~~
+target/t13-lint-prototype/rtl/layer.sv:1:72: error: unknown module 'genuine_missing'
+module layer; logic [`SOURCES_WIDTH-1:0] vector; helper c(.p(vector)); genuine_missing m(); endmodule
+                                                                       ^~~~~~~~~~~~~~~
+target/t13-lint-prototype/rtl/layer.sv:1:42: warning: variable 'vector' is never assigned a value [-Wunassigned-variable]
+module layer; logic [`SOURCES_WIDTH-1:0] vector; helper c(.p(vector)); genuine_missing m(); endmodule
+                                         ^~~~~~
+target/t13-lint-prototype/rtl/helper.sv:1:48: warning: unused port signal 'p' [-Wunused-port]
+module helper(input logic [`SOURCES_WIDTH-1:0] p); deeper d(); endmodule
+                                               ^
+target/t13-lint-prototype/deep/odd_name.sv:2:37: warning: unused variable 'probe' [-Wunused-variable]
+module deeper; logic [`LOCAL_W-1:0] probe; endmodule
+                                    ^~~~~
+Top level design units:
+    layer
+
+
+Build failed: 1 error, 4 warnings
+=== actual released LSP with explicit compilation units ===
+{"jsonrpc":"2.0","id":1,"result":{"serverInfo":{"name":"slang-server","version":"0.3.1+2ad996f-vedit.9ca1b597c400\n"}}}
+{"jsonrpc":"2.0","id":2,"result":null}
+{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"file:///vedit-build/target/t13-lint-prototype/rtl/layer.sv","diagnostics":[{"range":{"start":{"line":0,"character":21},"end":{"line":0,"character":35}},"severity":1,"message":"unknown macro or compiler directive '`SOURCES_WIDTH'"},{"range":{"start":{"line":0,"character":61},"end":{"line":0,"character":67}},"severity":2,"code":"port-width-expand","codeDescription":{"href":"https://sv-lang.com/warning-ref.html#port-width-expand"},"message":"implicit conversion of port connection expands from 2 to 8 bits"},{"range":{"start":{"line":0,"character":71},"end":{"line":0,"character":86}},"severity":1,"message":"unknown module 'genuine_missing'"},{"range":{"start":{"line":0,"character":41},"end":{"line":0,"character":47}},"severity":2,"code":"unassigned-variable","codeDescription":{"href":"https://sv-lang.com/warning-ref.html#unassigned-variable"},"message":"variable 'vector' is never assigned a value"}]}}
+{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"file:///vedit-build/target/t13-lint-prototype/rtl/layer.sv","diagnostics":[{"range":{"start":{"line":0,"character":21},"end":{"line":0,"character":35}},"severity":1,"message":"unknown macro or compiler directive '`SOURCES_WIDTH'"},{"range":{"start":{"line":0,"character":61},"end":{"line":0,"character":67}},"severity":2,"code":"port-width-expand","codeDescription":{"href":"https://sv-lang.com/warning-ref.html#port-width-expand"},"message":"implicit conversion of port connection expands from 2 to 8 bits"},{"range":{"start":{"line":0,"character":71},"end":{"line":0,"character":86}},"severity":1,"message":"unknown module 'genuine_missing'"},{"range":{"start":{"line":0,"character":41},"end":{"line":0,"character":47}},"severity":2,"code":"unassigned-variable","codeDescription":{"href":"https://sv-lang.com/warning-ref.html#unassigned-variable"},"message":"variable 'vector' is never assigned a value"}]}}
+{"jsonrpc":"2.0","id":3,"result":null}

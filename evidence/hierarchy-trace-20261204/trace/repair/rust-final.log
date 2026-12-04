@@ -1,0 +1,99 @@
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling vd-config v0.6.2 (/vedit-build/crates/vd-config)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.84s
+     Running unittests src/lib.rs (target/trace-rust/debug/deps/vd_config-8594e90818f516d8)
+
+running 25 tests
+test filelist::tests::a_dollar_that_starts_no_reference_is_literal ... ok
+test filelist::tests::a_double_dollar_is_still_the_escape ... ok
+test filelist::tests::a_malformed_reference_is_still_an_error ... ok
+test filelist::tests::an_unexpanded_home_path_is_reported ... ok
+test filelist::tests::a_real_reference_still_resolves_or_is_reported ... ok
+test filelist::tests::an_unclassifiable_token_is_still_reported ... ok
+test filelist::tests::parent_components_are_normalized ... ok
+test filelist::tests::an_expanded_entry_that_does_not_exist_is_reported_and_kept ... ok
+test filelist::tests::missing_variables_are_collected_and_reported_per_line ... ok
+test filelist::tests::missing_include_directory_is_reported_with_the_file_and_line ... ok
+test filelist::tests::missing_nested_filelist_is_reported_not_fatal ... ok
+test filelist::tests::expands_variable_forms_and_tilde_before_tokens ... ok
+test filelist::tests::a_nested_cycle_names_both_files ... ok
+test filelist::tests::detects_cycles_and_duplicates ... ok
+test project::tests::a_direct_filelist_roots_its_own_directory_but_never_the_outer_checkout ... ok
+test filelist::tests::parses_entries_comments_incdirs_defines_and_nested_filelists ... ok
+test filelist::tests::project_variable_table_wins_over_the_environment ... ok
+test filelist::tests::parses_vcs_define_and_include_flags ... ok
+test filelist::tests::parses_library_files_and_directories_separately_from_primary_entries ... ok
+test filelist::tests::vcs_flags_in_a_nested_filelist_propagate ... ok
+test project::tests::expand_reports_bad_filelist_entries_with_file_and_line ... ok
+test project::tests::expand_unions_the_scan_and_the_filelists_without_duplicates ... ok
+test filelist::tests::depth_limit_is_enforced ... ok
+test filelist::tests::depth_limit_names_the_skipped_target ... ok
+test project::tests::a_filelist_contributes_sources_never_itself_or_non_hdl_entries ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 51 filtered out; finished in 0.00s
+
+   Compiling vd-deeplint v0.6.2 (/vedit-build/crates/vd-deeplint)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.59s
+     Running unittests src/lib.rs (target/trace-rust/debug/deps/vd_deeplint-9bb2a2999b59bd6c)
+
+running 18 tests
+test hierarchy::navigation::trace::spool::tests::an_unreadable_record_is_a_query_error ... ok
+test hierarchy::navigation::trace::spool::tests::budget_and_cancel_are_explicit_errors_and_discard_temporary_runs ... ok
+test hierarchy::navigation::trace::tests::ports_keep_their_positions_and_a_continued_cycle_uses_the_selected_instance ... ok
+test hierarchy::tests::navigation_discards_cancelled_and_malformed_artifacts ... ok
+test hierarchy::navigation::dependencies::tests::missing_or_truncated_manifest_cannot_authorize_reuse ... ok
+test hierarchy::navigation::ast::tests::deep_projection_stays_bounded_before_recursive_parsing ... ok
+test hierarchy::navigation::trace::columns::tests::long_unicode_positions_match_existing_boundary_semantics ... ok
+test hierarchy::navigation::trace::spool::tests::ordered_merge_supports_parallel_and_nested_exact_visits ... ok
+test hierarchy::navigation::trace::tests::chain_hop_ten_is_visible_in_both_directions_and_can_continue ... ok
+test hierarchy::navigation::trace::columns::tests::missing_and_invalid_sources_keep_the_compiler_byte_column ... ok
+test hierarchy::navigation::dependencies::tests::a_listed_include_edited_past_the_cache_budget_invalidates_the_trace ... ok
+test hierarchy::tests::streamed_navigation_matches_the_small_whole_document_graph ... ok
+test hierarchy::navigation::trace::tests::duplicate_edge_rows_are_bounded_before_deserializing_the_rest ... ok
+test hierarchy::navigation::trace::tests::direct_and_chain_share_first_layer_order_and_the_257th_sentinel ... ok
+test hierarchy::navigation::trace::tests::width_is_global_and_the_257th_distinct_row_is_the_first_omission ... ok
+test hierarchy::navigation::trace::tests::a_shared_anchor_with_thousands_of_empty_instance_roots_is_bounded ... ok
+test hierarchy::navigation::ast::tests::irrelevant_statements_in_the_traced_scope_do_not_use_retained_budget ... ok
+test hierarchy::navigation::trace::columns::tests::ten_million_blank_lines_keep_exact_utf16_tail ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 121 filtered out; finished in 1.18s
+
+   Compiling vd-ffi v0.6.2 (/vedit-build/crates/vd-ffi)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.36s
+     Running unittests src/lib.rs (target/trace-rust/debug/deps/vd_ffi-01cd949561e03303)
+
+running 16 tests
+test project::tests::a_missing_project_root_is_a_typed_error ... ok
+test project::tests::bad_entries_render_actionable_diagnostics ... ok
+test project::tests::a_present_rules_file_produces_no_panel_noise ... ok
+test project::tests::missing_optional_rules_file_is_not_a_panel_diagnostic ... ok
+test project::tests::actionable_filelist_warnings_still_reach_the_panel ... ok
+test project::tests::unreadable_rules_file_still_warns_without_an_absolute_path ... ok
+test project::tests::expand_reports_the_three_bad_filelist_cases_with_file_and_line ... ok
+test project::tests::fixture_expansion_matches_the_service_contract ... ok
+test project::tests::the_expand_abi_reports_every_referenced_variable_with_its_layer ... ok
+test project::tests::default_expansion_without_auto_discover_returns_no_files ... ok
+test project::tests::expand_with_inputs_merges_the_imported_filelists_and_the_tools_page ... ok
+test project::tests::the_engine_command_line_carries_the_expansion_include_dirs_and_defines ... ok
+test project::tests::expansion_is_deterministic ... ok
+test project::tests::the_expand_abi_delivers_the_union_through_a_job ... ok
+test project::tests::the_expand_abi_collects_unresolved_variables_and_skipped_lines ... ok
+test project::tests::vd_project_expand_v3_carries_project_entries_and_rejects_bad_ones ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/trace_saved.rs (target/trace-rust/debug/deps/trace_saved-be6a488a95199a86)
+
+running 2 tests
+test failed_compiler_with_a_usable_ast_leaves_a_good_cache_unchanged ... ok
+saved trace 2 files, 40 hot queries: cold=40.053422ms reopen=1.098944ms hot_total=61.762378ms refresh=20.156184ms
+test saved_trace_round_trips_refreshes_and_survives_failed_replacement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+    Checking vd-deeplint v0.6.2 (/vedit-build/crates/vd-deeplint)
+    Checking vd-config v0.6.2 (/vedit-build/crates/vd-config)
+   Compiling vd-ffi v0.6.2 (/vedit-build/crates/vd-ffi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.48s

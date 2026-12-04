@@ -1,0 +1,7 @@
+[1/6] Automatic MOC for target vedit_workspace_diagnostics
+[2/5] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o
+[3/5] Linking CXX static library src/app/workspace-lane-diagnostics/libvedit_workspace_diagnostics.a
+[4/5] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+[5/5] Linking CXX executable src/app/vedit-app
+de56b134e5de594c83347bbbf51487188b356a9deee153e7f135503a51476ac7  target/qt6-build/src/app/vedit-app
+ea36f33bb64b179153e06dd66f8f33bf61a85cf5598b6139b2ec47191d2ff536  target/release/libvd_ffi.a

@@ -9,6 +9,7 @@ use std::sync::atomic::AtomicBool;
 use tempfile::TempDir;
 
 mod disk;
+mod saved;
 #[cfg(test)]
 mod tests;
 use disk::{header, offset_at, put, read_at, Positioned};
@@ -145,6 +146,8 @@ impl SpoolBuilder {
             count,
             data,
             offsets,
+            data_base: 0,
+            offsets_base: 0,
         })
     }
 }
@@ -160,6 +163,8 @@ pub(in crate::hierarchy) struct Spool {
     count: u64,
     data: File,
     offsets: File,
+    data_base: u64,
+    offsets_base: u64,
 }
 
 impl Spool {
@@ -192,7 +197,7 @@ impl Spool {
         if first == self.count {
             return Ok(());
         }
-        let offset = offset_at(&self.offsets, first).map_err(io_failure)?;
+        let offset = self.data_offset(first).map_err(io_failure)?;
         let mut reader = BufReader::new(Positioned {
             file: &self.data,
             offset,
@@ -224,8 +229,15 @@ impl Spool {
         Ok(scratch == key)
     }
 
+    fn data_offset(&self, ordinal: u64) -> io::Result<u64> {
+        let offset = offset_at(&self.offsets, self.offsets_base + ordinal * 8)?;
+        self.data_base
+            .checked_add(offset)
+            .ok_or_else(|| io::ErrorKind::InvalidData.into())
+    }
+
     fn read_key_at(&self, ordinal: u64, scratch: &mut Vec<u8>) -> io::Result<()> {
-        let offset = offset_at(&self.offsets, ordinal)?;
+        let offset = self.data_offset(ordinal)?;
         let mut bytes = [0; 8];
         read_at(&self.data, &mut bytes, offset)?;
         let (size, _) = header(bytes)?;
@@ -233,13 +245,40 @@ impl Spool {
         read_at(&self.data, scratch, offset + 8)
     }
 
+    pub(super) fn last_value(&self, key: &[u8]) -> Result<Option<Vec<u8>>, LintFailure> {
+        let mut scratch = Vec::new();
+        let upper = self.bound(key, &mut scratch, true).map_err(io_failure)?;
+        if upper == 0 {
+            return Ok(None);
+        }
+        let offset = self.data_offset(upper - 1).map_err(io_failure)?;
+        let mut reader = BufReader::new(Positioned {
+            file: &self.data,
+            offset,
+        });
+        let Some(size) = disk::read_key(&mut reader, &mut scratch).map_err(io_failure)? else {
+            return Err(io_failure(io::ErrorKind::UnexpectedEof.into()));
+        };
+        if scratch != key {
+            return Ok(None);
+        }
+        let mut value = vec![0; size];
+        reader.read_exact(&mut value).map_err(io_failure)?;
+        Ok(Some(value))
+    }
+
     fn lower_bound(&self, key: &[u8], scratch: &mut Vec<u8>) -> io::Result<u64> {
+        self.bound(key, scratch, false)
+    }
+
+    fn bound(&self, key: &[u8], scratch: &mut Vec<u8>, inclusive: bool) -> io::Result<u64> {
         let mut low = 0;
         let mut high = self.count;
         while low < high {
             let mid = low + (high - low) / 2;
             self.read_key_at(mid, scratch)?;
-            if scratch.as_slice() < key {
+            let candidate = scratch.as_slice();
+            if candidate < key || (inclusive && candidate == key) {
                 low = mid + 1;
             } else {
                 high = mid;

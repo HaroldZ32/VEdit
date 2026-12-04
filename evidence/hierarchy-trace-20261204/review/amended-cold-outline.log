@@ -1,0 +1,127 @@
+frame=1 import_ms=130
+Errors: 0 Warnings: 0 Information: 0
+frame=2 import_ms=290
+Errors: 0 Warnings: 0 Information: 0
+frame=3 import_ms=490
+Errors: 0 Warnings: 0 Information: 0
+frame=4 import_ms=690
+Errors: 2 Warnings: 1 Information: 0
+4:3 — unknown module ‘qa_bus' [slang]
+frame=5 import_ms=890
+Errors: 2 Warnings: 1 Information: 0
+4:3 — unknown module ‘qa_bus' [slang]
+frame=6 import_ms=1070
+Errors: 2 Warnings: 1 Information: 0
+4:3 — unknown module ‘qa_bus' [slang]
+frame=7 import_ms=1200
+Errors: 2 Warnings: 1 Information: 0
+4:3 — unknown module ‘qa_bus' [slang]
+frame=8 import_ms=1320
+Errors: 2 Warnings: 1 Information: 0
+4:3 — unknown module ‘qa_bus' [slang]
+frame=9 import_ms=1480
+Errors: 2 Warnings: 1 Information: 0
+4:3 — unknown module ‘qa_bus' [slang]
+frame=10 import_ms=1600
+Errors: 2 Warnings: 1 Information: 0
+4:3 — unknown module ‘qa_bus' [slang]
+frame=11 import_ms=1720
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_acti
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=12 import_ms=1840
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_acti
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=13 import_ms=1980
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_acti
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=14 import_ms=2100
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_acti
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=15 import_ms=2220
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_acti
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=16 import_ms=2350
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_acti
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=17 import_ms=2480
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_acti
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=18 import_ms=2600
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_acti
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=19 import_ms=2720
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_acti
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=20 import_ms=2840
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_acti
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=21 import_ms=2960
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_acti
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=22 import_ms=3090
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_acti
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=23 import_ms=3210
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_a
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=24 import_ms=3330
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_a
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=25 import_ms=3490
+Errors: 3 Warnings: 1 Information: 0
+active.sv:5:3 — unknown module ‘chain0o' [slang]
+active.sv:9:3 — unknown module ‘true_missing_a
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=26 import_ms=3610
+Errors: 3 Warnings: 1 Information: 0
+3 — unknown module ‘chain00’ [slang]
+:3 — unknown module ‘true_missing_a
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=27 import_ms=3780
+Errors: 3 Warnings: 1 Information: 0
+3 — unknown module ‘chain00’ [slang]
+:3 — unknown module ‘true_missing_a
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=28 import_ms=3900
+Errors: 3 Warnings: 1 Information: 0
+3 — unknown module ‘chain00’ [slang]
+:3 — unknown module ‘true_missing_a
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=29 import_ms=4020
+Errors: 3 Warnings: 1 Information: 0
+3 — unknown module ‘chain00’ [slang]
+:3 — unknown module ‘true_missing_a
+active.sv:15:3 — unknown module ‘leaf002' [slang]
+frame=30 import_ms=4140
+Errors: 3 Warnings: 1 Information: 0
+3 — unknown module ‘chain00’ [slang]
+:3 — unknown module ‘true_missing_a
+active.sv:15:3 — unknown module ‘leaf002' [slang]

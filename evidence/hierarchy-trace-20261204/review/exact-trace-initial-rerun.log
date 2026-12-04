@@ -1,0 +1,10 @@
+global_exit=8
+129592e804deae55a0836b0b1ea9b0040a042e69f8765f2269ea7391aaf193ae  target/qt6-build/src/app/vedit-signal-trace-selftest
+    Start 14: vedit-signal-trace-selftest
+14: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/target/hierarchy-trace-review/release-slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+14: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/target/hierarchy-trace-review/release-slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=slang program=/vedit-build/target/hierarchy-trace-review/release-slang-server'
+14: FAIL compiler reaches the held AST using the expanded nested filelist
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/target/hierarchy-trace-review/release-slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/target/hierarchy-trace-review/release-slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=slang program=/vedit-build/target/hierarchy-trace-review/release-slang-server'
+FAIL compiler reaches the held AST using the expanded nested filelist
+0% tests passed, 1 tests failed out of 1

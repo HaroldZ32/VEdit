@@ -12,6 +12,7 @@
 // the service, and the panel only renders them. The imported filelists and the
 // settings path are INPUTS of the call; the worker job merges them (AC-2.2,
 // AC-2.5).
+#include <QByteArray>
 #include <QString>
 #include <QStringList>
 #include <QtGlobal>
@@ -28,6 +29,7 @@ struct ExpansionPayload {
     QStringList defines;
     QStringList libFiles;
     QStringList libDirs;
+    QByteArray filelistManifest;
     QStringList diagnostics;
     QStringList missingVariables; // ADDENDUM A-9: unresolved, unique, sorted
     // batch-20261114 E1: every filelist variable name the expansion REFERENCED

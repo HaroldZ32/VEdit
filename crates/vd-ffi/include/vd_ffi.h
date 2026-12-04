@@ -3283,6 +3283,20 @@ uint64_t vd_deeplint_batch_start_v2(struct VdService *service,
                                     const struct VdStringList *lib_dirs);
 
 /*
+ Start a Slang batch whose diagnostics require the ordered project unit.
+ A failed project invocation returns a failed result.
+
+ # Safety
+
+ Same pointer contracts as [`vd_deeplint_batch_start_v2`].
+ */
+uint64_t vd_deeplint_project_unit_start(struct VdService *service,
+                                        const struct VdStringList *files,
+                                        const struct VdLintBatchOptions *options,
+                                        const struct VdStringList *lib_files,
+                                        const struct VdStringList *lib_dirs);
+
+/*
  Progress of a project-wide pass.
 
  Returns `VD_STATUS_PENDING` while it runs (with `out` filled),
@@ -3408,6 +3422,44 @@ uint64_t vd_hier_trace_start_v2(struct VdService *service,
                                 const struct VdStringList *lib_dirs);
 
 /*
+ Prepare a saved project signal index on the trace worker. Reuse the named
+ cache when valid, or set `force_rebuild` to 1 for an explicit project refresh.
+ Poll with `vd_hier_trace_prepare_poll`, query with `vd_hier_trace_poll_at_signal`,
+ and release with `vd_hier_release`.
+
+ # Safety
+ Same pointer contracts as `vd_hier_trace_start_v2`. `cache_path` is a
+ readable C string naming an absolute path in VEdit's state directory.
+ */
+uint64_t vd_hier_trace_prepare(struct VdService *service,
+                               const struct VdStringList *files,
+                               const struct VdHierOptions *options,
+                               const char *root,
+                               const struct VdStringList *lib_files,
+                               const struct VdStringList *lib_dirs,
+                               const char *cache_path,
+                               uint32_t force_rebuild);
+
+/*
+ Like `vd_hier_trace_prepare`, with the optional exact JSON fingerprint
+ manifest returned by `vd_project_poll_v2`. Rebuilds require it to match the
+ filelist bytes on disk until the new generation is ready.
+
+ # Safety
+ The `vd_hier_trace_prepare` contract applies. `filelists` must be null or a
+ readable C string for this call.
+ */
+uint64_t vd_hier_trace_prepare_v2(struct VdService *service,
+                                  const struct VdStringList *files,
+                                  const struct VdHierOptions *options,
+                                  const char *root,
+                                  const struct VdStringList *lib_files,
+                                  const struct VdStringList *lib_dirs,
+                                  const char *cache_path,
+                                  uint32_t force_rebuild,
+                                  const char *filelists);
+
+/*
  Poll an elaboration job.
 
  `VD_STATUS_PENDING` while it runs; `VD_STATUS_READY` with `out` filled once it
@@ -3459,6 +3511,17 @@ int32_t vd_hier_trace_poll_at_signal(struct VdService *service,
                                      uint32_t direction,
                                      const char *signal_path,
                                      char **out);
+
+/*
+ Poll preparation independently of any signal query. On `VD_STATUS_READY`,
+ `out` receives JSON with `cached`, `stale`, `dependencies`, and `warning`.
+ Release the string with `vd_string_free`. On `VD_STATUS_FAILED`, read the
+ reason with `vd_service_error`.
+
+ # Safety
+ `service` must be null or live and `out` must be null or writable for one pointer.
+ */
+int32_t vd_hier_trace_prepare_poll(struct VdService *service, uint64_t job, char **out);
 
 /*
  Release an elaboration job without delivering its result (null-safe for an
@@ -4126,9 +4189,25 @@ int32_t vd_lsp_session_set_build_context_v2(struct VdService *service,
                                             uint64_t session,
                                             const struct VdStringList *include_dirs,
                                             const struct VdStringList *defines,
-                                            const struct VdStringList *build_files,
+                                            const struct VdStringList *_build_files,
                                             const struct VdStringList *lib_files,
                                             const struct VdStringList *lib_dirs);
+
+/*
+ Set the session compiler context with optional private source-local units.
+ `units` is a flat list of alternating primary source and Slang unit paths.
+
+ # Safety
+ The service and all lists satisfy the contracts of
+ [`vd_lsp_session_set_build_context_v2`]. `units` may also be null.
+ */
+int32_t vd_lsp_session_set_scoped_build_context(struct VdService *service,
+                                                uint64_t session,
+                                                const struct VdStringList *include_dirs,
+                                                const struct VdStringList *defines,
+                                                const struct VdStringList *lib_files,
+                                                const struct VdStringList *lib_dirs,
+                                                const struct VdStringList *units);
 
 /*
  Poll one request.
@@ -4407,6 +4486,20 @@ uint64_t vd_project_expand_v3(struct VdService *service,
  [`VdProjectInfo`].
  */
 int32_t vd_project_poll(struct VdService *service, uint64_t job, struct VdProjectInfo *out);
+
+/*
+ Like `vd_project_poll`, also return the exact filelist fingerprints as JSON
+ array pairs `(absolute path, fingerprint or null)`, including nested paths.
+ Free the optional returned string with `vd_string_free`.
+
+ # Safety
+ The `vd_project_poll` pointer contract applies. `filelists` must be null or
+ point to writable storage for a single pointer.
+ */
+int32_t vd_project_poll_v2(struct VdService *service,
+                           uint64_t job,
+                           struct VdProjectInfo *out,
+                           char **filelists);
 
 /*
  Release a filled [`VdProjectInfo`]; null-safe and idempotent.

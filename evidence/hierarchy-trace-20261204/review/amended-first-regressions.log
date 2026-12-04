@@ -1,0 +1,30 @@
+ctest=ctest --test-dir target/qt6-build --output-on-failure -V, lint scope/reparse/module/filelist selectors
+global_exit=0
+      Start  85: vedit-realtime-depth-switch-e2e
+85: SUMMARY checks=62 failures=0 skips=1
+ 1/10 Test  #85: vedit-realtime-depth-switch-e2e ........   Passed    6.09 sec
+      Start  95: vedit-module-closure-e2e
+95: SUMMARY checks=84 failures=0 skips=1
+ 2/10 Test  #95: vedit-module-closure-e2e ...............   Passed   10.94 sec
+      Start  96: vedit-realtime-context-e2e
+ 3/10 Test  #96: vedit-realtime-context-e2e .............   Passed   25.64 sec
+      Start  97: vedit-realtime-hierarchy-e2e
+97: HIERARCHY lower expanded=1 ready=1 files=142 rows=[unknown module 'outside_filelist'|input port 'correct' has no connection|port 'deep_bad_port' does not exist in 'branch0'|unused variable 'uses_inherited']
+97: HIERARCHY deep ready=1 files=1 rows=[unknown module 'genuine_deep_error']
+97: HIERARCHY manual ready=1 files=169 rows=1
+97: HIERARCHY edited child=1 context-reused=1 rows=[unknown module 'outside_filelist'|unused variable 'uses_inherited']
+ 4/10 Test  #97: vedit-realtime-hierarchy-e2e ...........   Passed    5.02 sec
+      Start  98: vedit-reparse-fallback-e2e
+ 5/10 Test  #98: vedit-reparse-fallback-e2e .............   Passed    1.79 sec
+      Start  99: vedit-filelist-authority-e2e
+ 6/10 Test  #99: vedit-filelist-authority-e2e ...........   Passed    4.81 sec
+      Start 100: vedit-filelist-authority-verible-e2e
+ 7/10 Test #100: vedit-filelist-authority-verible-e2e ...   Passed    1.79 sec
+      Start 101: vedit-filelist-authority-config-e2e
+ 8/10 Test #101: vedit-filelist-authority-config-e2e ....   Passed    4.10 sec
+      Start 102: vedit-filelist-authority-include-e2e
+ 9/10 Test #102: vedit-filelist-authority-include-e2e ...   Passed    2.90 sec
+      Start 103: vedit-filelist-authority-wrapper-e2e
+10/10 Test #103: vedit-filelist-authority-wrapper-e2e ...   Passed    2.99 sec
+100% tests passed, 0 tests failed out of 10
+Total Test time (real) =  66.08 sec

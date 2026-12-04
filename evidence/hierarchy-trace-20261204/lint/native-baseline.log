@@ -1,0 +1,191 @@
+Frozen source 4d90991650a14e9ae51db15b77cb4f53da3bb6cc; linked current hierarchy fixture against release product archives
+49a0e514d877f96916575b8778ecfda3008db10d473d9bc9e7920460cce65cf5  src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+26aaae7554b1a38fca524c0862d878f81d2b5295f31ef91c58325f1c3b339d86  src/app/workspace-lane-diagnostics/libvedit_workspace_diagnostics.a
+1f51c87f18fa3f8b6f3024def272861efcf922d936275919fb3c89c90cedc2ea  /vedit-build/target/release/libvd_ffi.a
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  /lint-work/target/hierarchy-trace-review/release-slang-server
+kf.sonnet.core: Sonnet: No speller backends available!
+TOOLCHAIN source=verible:PATH slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[] local=[/lint-work/target/slang-server/out,/lint-work/build/slang/out,/lint-work/.mpd/recon/verible/bin]
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+PROJECT-ROOT-FILES root='/tmp/baseline-fixture-xBLpZk/project' files=0
+PROJECT-ROOT-ENV root='/tmp/baseline-fixture-xBLpZk/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[app-shell] Realtime analysis covers at most 64 file(s) per document and 128 files in total; the rest are not analysed until fewer documents are open
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/lint-work/target/hierarchy-trace-review/release-slang-server engine=/lint-work/build/slang/out/slang basis=measured argv='backend=slang program=/lint-work/target/hierarchy-trace-review/release-slang-server'
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:PATH verible-lint:PATH missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+This plugin does not support propagateSizeHints()
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=9
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+PROJECT-ROOT-FILES root='/tmp/baseline-fixture-xBLpZk/project' files=167
+PROJECT-ROOT-ENV root='/tmp/baseline-fixture-xBLpZk/project' source=project pinned=1 include-dirs=1 defines=2 env='-I/tmp/baseline-fixture-xBLpZk/project/include -DPROJECT_CONFIG_MACRO -DNESTED_FILELIST_MACRO'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=11
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=13
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS-DELTA files=64 merged=142 revision=13
+This plugin does not support propagateSizeHints()
+HIERARCHY lower expanded=1 ready=0 files=64 rows=[unknown module 'outside_filelist'|unknown module 'branch77'|unknown module 'branch76'|unknown module 'branch75'|unknown module 'branch74'|unknown module 'branch73'|unknown module 'branch72'|unknown module 'branch71'|unknown module 'branch70'|unknown module 'branch69'|unknown module 'branch68'|unknown module 'branch67'|unknown module 'branch66'|unknown module 'branch65'|unknown module 'branch64'|unknown module 'branch63'|unknown module 'branch62'|unknown module 'branch61'|unknown module 'branch60'|unknown module 'branch59'|unknown module 'branch58'|unknown module 'branch57'|unknown module 'branch56'|unknown module 'branch55'|unknown module 'branch54'|unknown module 'branch53'|unknown module 'branch52'|unknown module 'branch51'|unknown module 'branch50'|unknown module 'branch49'|unknown module 'branch48'|unknown module 'branch47'|unknown module 'branch46'|unknown module 'branch45'|unknown module 'branch44'|unknown module 'branch43'|unknown module 'branch42'|unknown module 'branch41'|unknown module 'branch40'|unknown module 'branch39'|unknown module 'branch38'|unknown module 'branch37'|unknown module 'branch36'|unknown module 'branch35'|unknown module 'branch34'|unknown module 'branch33'|unknown module 'branch32'|unknown module 'branch31'|unknown module 'branch30'|unknown module 'branch29'|unknown module 'branch28'|unknown module 'branch27'|unknown module 'branch26'|unknown module 'branch25'|unknown module 'branch24'|unknown module 'branch23'|unknown module 'branch22'|unknown module 'branch21'|unknown module 'branch20'|unknown module 'branch19'|unknown module 'branch18'|unknown module 'branch17'|unknown module 'branch16'|unknown module 'branch15'|unknown module 'branch14'|unknown module 'branch13'|unknown module 'branch12'|unknown module 'branch11'|unknown module 'branch10'|unknown module 'branch9'|unknown module 'branch8'|unknown module 'branch7'|unknown module 'branch6'|unknown module 'branch5'|unknown module 'branch4'|unknown module 'branch3'|unknown module 'branch2'|unknown module 'branch1'|unknown module 'branch0']
+DIAG-ROWS-DELTA files=1 merged=142 revision=13
+DIAG-ROWS count=0 option-names=0 upper=0 lower=142 slang-req=0 slang-fail=0 slang-msg='' revision=15
+DIAG-ROWS-DELTA files=1 merged=143 revision=15
+DIAG-ROWS count=143 option-names=0 upper=0 lower=143 slang-req=0 slang-fail=0 slang-msg='' revision=16
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch100.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch101.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch102.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch103.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch104.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch105.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch106.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch107.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch108.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch109.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch110.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch111.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch112.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch113.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch114.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch115.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch116.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch117.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch118.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch119.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch120.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch121.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch122.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch123.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch124.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch125.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch126.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch127.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch128.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch129.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch130.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch131.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch132.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch133.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch134.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch135.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch136.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch137.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch138.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch139.sv' line=1 column=30 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch78.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch79.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch80.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch81.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch82.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch83.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch84.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch85.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch86.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch87.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch88.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch89.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch90.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch91.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch92.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch93.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch94.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch95.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch96.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch97.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch98.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/branch99.sv' line=1 column=29 severity=2 code='unused-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/chain0.sv' line=1 column=16 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/chain23.sv' line=1 column=17 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=7 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=70 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=71 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=72 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=73 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=74 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=75 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=76 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=77 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=78 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=79 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=80 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=81 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=82 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=83 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=84 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=85 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=86 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=87 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=88 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=89 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=90 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=91 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=92 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=93 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=94 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=95 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=96 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=97 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=98 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=99 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=100 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=101 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=102 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=103 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=104 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=105 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=106 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=107 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=108 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=109 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=110 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=111 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=112 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=113 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=114 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=115 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=116 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=117 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=118 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=119 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=120 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=121 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=122 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=123 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=124 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=125 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=126 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=127 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=128 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=129 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=130 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=131 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=132 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=133 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=134 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=135 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=136 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=137 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=138 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=139 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=140 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=141 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=142 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=143 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=144 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=145 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=146 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/baseline-fixture-xBLpZk/project/rtl/lower.sv' line=147 column=3 severity=1 code='' option='' source='slang' origin=0
+HIERARCHY deep ready=1 reused=0 rows=[unknown module 'genuine_deep_error']
+LINT-PROJECT engine=slang files=167 lsp-backend=slang include-dirs=1 defines=2 skipped-open=0 non-source=0 automatic=0
+LINT-PASS-FINISHED automatic=0 errors=1 files=167 dialogs=0 notice=1
+HIERARCHY manual ready=1 files=167 rows=1
+baseline_exit=1

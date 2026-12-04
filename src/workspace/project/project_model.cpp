@@ -172,6 +172,7 @@ bool ProjectModel::restoreFromDisk(QString *error, bool restoreCachedFiles,
         state_.topByRoot.insert(state_.root, state_.top);
     }
     relativeFiles_.clear();
+    filelistManifest_.clear();
     missingVariables_.clear();
     referencedVariables_.clear();
     referencedVariableLayers_.clear();
@@ -212,6 +213,7 @@ bool ProjectModel::selectRoot(const QString &root)
     next.inputsByRoot = std::move(state_.inputsByRoot);
     state_ = std::move(next);
     relativeFiles_.clear();
+    filelistManifest_.clear();
     missingVariables_.clear();
     referencedVariables_.clear();
     referencedVariableLayers_.clear();
@@ -245,6 +247,12 @@ void ProjectModel::refresh()
         return;
     }
     startExpansion(true);
+}
+
+void ProjectModel::refreshFromPanel()
+{
+    emit signalIndexRebuildRequested();
+    refresh();
 }
 
 bool ProjectModel::importFilelists(const QStringList &paths, QString *error, int *addedFilelists)
@@ -284,6 +292,7 @@ bool ProjectModel::importFilelists(const QStringList &paths, QString *error, int
     }
     state_.filelists = accepted;
     saveState();
+    emit signalIndexRebuildRequested();
     emit filelistsChanged();
     startExpansion();
     return true;
@@ -1013,6 +1022,7 @@ void ProjectModel::startExpansion(bool force)
         stopExpansion();
         lastError_.clear();
         relativeFiles_.clear();
+        filelistManifest_.clear();
         missingVariables_.clear();
         referencedVariables_.clear();
         referencedVariableLayers_.clear();
@@ -1108,6 +1118,7 @@ void ProjectModel::adopt(const ExpansionPayload &payload)
 {
     state_.files = payload.files;
     relativeFiles_ = payload.relativeFiles;
+    filelistManifest_ = payload.filelistManifest;
     missingVariables_ = payload.missingVariables;
     referencedVariables_ = payload.referencedVariables;
     referencedVariableLayers_ = payload.referencedVariableLayers;

@@ -1,0 +1,10 @@
+files=194 depth=32 fanout=160 declarations_per_leaf=64 signal=top.probe_net
+f1d7490b6c8c3c76a9195dff5672af588f4cc12099193c6e894bc23a3975f1cb  /qa/vedit-app
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  /vedit-build/build/slang/out/slang
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  /vedit-build/target/hierarchy-trace-review/release-slang-server
+import dispatch_ms=1018266030 editor_visible_ms=170
+2097159 0 0 1280 820 VEdit — rtl/top.sv
+trace-exit ms=1018267490 pid=116 rc=61
+partial_load dispatch_ms=1018268440 query_visible_ms=60
+partial_graph_queryable=1 partial_graph_persisted=0
+probe_exit=0

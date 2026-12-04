@@ -647,9 +647,8 @@ int main(int argc, char **argv)
         check("l1.buffer-edit-rows", !controller.lowerRowsForFile(top).isEmpty(),
               QStringLiteral("rows=%1").arg(controller.lowerRowsForFile(top).size()));
 
-        // ---- 2. A3c/A3d: the manual reparse drives BOTH backends over the SAME
-        // realtime set. The old guarantee survives on the set that owns it; the
-        // project set is no longer a session input.
+        // Reparse gives the LSP the existing scope and the unsaved active buffer.
+        // The disk backend receives the clean file in that scope.
         const quint64 generationBefore = controller.generation();
         const int startsBeforeReparse = lspRaw->startCount;
         controller.reparse();
@@ -664,12 +663,13 @@ int main(int argc, char **argv)
               lspRaw->startCount == startsBeforeReparse + 1
                   && lspRaw->startedFiles == realtimeSet,
               lspRaw->startedFiles.join(QLatin1Char(',')));
-        check("a3c.slang-received-same-set", slangRaw->linted == realtimeSet,
+        check("a3c.slang-received-only-clean-file", slangRaw->linted == QStringList{sub}
+                  && lspRaw->changedFile == top && lspRaw->changedText.contains(QStringLiteral("logic a b")),
               slangRaw->linted.join(QLatin1Char(',')));
         const FileSetReport &report = controller.fileSetReport();
-        check("a3c.report-marks-same-set",
-              report.lspReceivedWholeSet && report.slangRequested == realtimeSet.size()
-                  && report.slangCompleted == realtimeSet.size() && report.slangFailures == 0
+        check("a3c.report-counts-clean-target",
+              report.lspReceivedWholeSet && report.slangRequested == 1
+                  && report.slangCompleted == 1 && report.slangFailures == 0
                   && report.files == realtimeSet,
               QStringLiteral("lsp=%1 slang=%2/%3 files=%4")
                   .arg(report.lspFilesOpened)
@@ -977,6 +977,7 @@ int main(int argc, char **argv)
         auto lsp = std::make_unique<FakeLsp>();
         FakeLsp *fakeLsp = lsp.get();
         auto slang = std::make_unique<FakeSlang>();
+        const auto *fakeSlang = slang.get();
         DiagnosticsController controller(std::move(lsp), std::move(slang));
         controller.setConfiguration(QStringLiteral("/fixture/verible-verilog-ls"),
                                     QStringLiteral("/fixture"));
@@ -995,17 +996,20 @@ int main(int argc, char **argv)
         const QString oldText = QStringLiteral("module race;\n  logic a b;\nendmodule\n");
         const QString newText = QStringLiteral("module race;\n  logic a;\nendmodule\n");
 
-        // Warm-up: the first analysis opens the session, the manual reparse
-        // engages the SLANG leg, so the AC-4 end state can be Ready (a file-scope
-        // analysis alone is the LSP fast path and ends Degraded by design).
+        // Reparse has only a dirty target. A fresh buffer verdict from the LSP
+        // makes the round Ready without queueing any saved-file lint.
         controller.setRealtimeSessionFiles(QStringList{file});
         check("ac4.warmup-analyze",
               controller.analyzeFile(file, oldText, true) && fakeLsp->changedText == oldText,
               fakeLsp->changedText);
         refreshUntilTerminal(controller);
         controller.reparse();
-        check("ac4.warmup-ready", refreshUntilTerminal(controller) == BackendState::Ready,
-              QString::number(static_cast<int>(controller.state())));
+        const BackendState warmup = refreshUntilTerminal(controller);
+        check("ac4.warmup-ready", warmup == BackendState::Ready,
+              QString::number(static_cast<int>(warmup)));
+        check("ac4.warmup-skips-dirty-cli", controller.fileSetReport().slangSkippedModified
+                  && controller.fileSetReport().slangRequested == 0 && fakeSlang->linted.isEmpty()
+                  && hasRowMessage(controller.lowerRowsForFile(file), fakeLsp->freshMessage));
 
         const QString staleRow = QStringLiteral("stale pre-edit diagnostic");
         const QString freshRow = QStringLiteral("fresh post-edit diagnostic");
@@ -1039,6 +1043,10 @@ int main(int argc, char **argv)
               rowMessages(afterSettle));
         check("ac4.stale-row-gone", !hasRowMessage(afterSettle, staleRow),
               rowMessages(afterSettle));
+        controller.refresh();
+        check("ac4.ready-remains-stable", controller.state() == BackendState::Ready
+                  && hasRowMessage(controller.lowerRowsForFile(file), freshRow)
+                  && fakeSlang->linted.isEmpty());
 
         // ---- AC-4 second half: no publish inside the bound -------------------
         // The server keeps answering the pre-edit set (its first stale polls

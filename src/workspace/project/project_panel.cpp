@@ -500,7 +500,7 @@ ProjectModel *ProjectPanel::model() const
 void ProjectPanel::refresh()
 {
     if (model_ != nullptr) {
-        model_->refresh();
+        model_->refreshFromPanel();
     }
 }
 

@@ -210,6 +210,14 @@ impl LspClient {
         self.capabilities.as_ref()
     }
 
+    pub(crate) fn server_version(&self) -> Option<&str> {
+        self.initialize_result_json
+            .as_ref()?
+            .get("serverInfo")?
+            .get("version")?
+            .as_str()
+    }
+
     /// The `initialize` request/result as JSON, for evidence transcripts.
     pub fn initialize_exchange_json(&self) -> (Option<Value>, Option<Value>) {
         (

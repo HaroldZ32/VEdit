@@ -1,0 +1,59 @@
+74: CHECK PASS a3c.lsp-received-same-set  rtl/alu.sv,rtl/top.sv
+74: CHECK PASS a3c.slang-received-only-clean-file  rtl/alu.sv
+74: CHECK PASS a3c.report-counts-clean-target  lsp=2 slang=1/1 files=2
+74: CHECK PASS ac4.warmup-analyze  module race;
+74: CHECK PASS ac4.warmup-ready  2
+74: CHECK PASS ac4.warmup-skips-dirty-cli
+74: CHECK PASS ac4.edit-starts
+74: CHECK PASS ac4.buffer-pushed  module race;
+74: CHECK PASS ac4.round-stays-open  1
+74: CHECK PASS ac4.stale-row-not-rendered  <no rows>
+74: CHECK PASS ac4.fresh-row-not-rendered-yet  <no rows>
+74: CHECK PASS ac4.terminal-ready  2
+74: CHECK PASS ac4.fresh-row-rendered  fresh post-edit diagnostic
+74: CHECK PASS ac4.stale-row-gone  fresh post-edit diagnostic
+74: CHECK PASS ac4.ready-remains-stable
+74: CHECK PASS ac4.timeout-edit-starts
+74: CHECK PASS ac4.timeout-stays-open-inside-bound  1
+74: CHECK PASS ac4.timeout-settles-terminal  2
+74: CHECK PASS ac4.timeout-renders-current-snapshot  stale pre-edit diagnostic
+1/6 Test #74: vedit-workspace-diagnostics-selftest ...   Passed    4.49 sec
+2/6 Test #85: vedit-realtime-depth-switch-e2e ........   Passed    5.36 sec
+3/6 Test #95: vedit-module-closure-e2e ...............   Passed   10.95 sec
+4/6 Test #96: vedit-realtime-context-e2e .............   Passed   21.45 sec
+97: HIERARCHY lower expanded=1 ready=1 files=142 rows=[unknown module 'outside_filelist'|implicit conversion of port connection expands from 4 to 8 bits|input port 'correct' has no connection|port 'deep_bad_port' does not exist in 'branch0'|variable 'uses_inherited' is never assigned a value|unused net 'deeper']
+97: HIERARCHY deep ready=1 files=1 rows=[unknown module 'genuine_deep_error']
+97: HIERARCHY manual ready=1 files=171 rows=1
+97: HIERARCHY edited child=1 context-reused=1 rows=[unknown module 'outside_filelist'|implicit conversion of port connection expands from 4 to 8 bits|variable 'uses_inherited' is never assigned a value|unused net 'deeper']
+5/6 Test #97: vedit-realtime-hierarchy-e2e ...........   Passed    4.30 sec
+98: REPARSE saved context=1 builds=1 rows=[expected ';']
+98: REPARSE unsaved disk-rows-hidden=1 rows=[]
+6/6 Test #98: vedit-reparse-fallback-e2e .............   Passed    2.10 sec
+100% tests passed, 0 tests failed out of 6
+Total Test time (real) =  48.64 sec
+ 1/24 Test  #12: vedit-app-ffi-abi-selftest ...............   Passed    0.07 sec
+ 2/24 Test  #14: vedit-signal-trace-selftest ..............   Passed    6.76 sec
+ 3/24 Test  #15: vedit-signal-trace-oversize-selftest .....   Passed    8.26 sec
+ 4/24 Test  #16: vedit-signal-trace-deep-selftest .........   Passed    8.69 sec
+ 5/24 Test  #17: vedit-signal-trace-many-files-selftest ...   Passed    8.57 sec
+ 6/24 Test  #18: vedit-signal-trace-uncached-selftest .....   Passed   13.16 sec
+ 7/24 Test  #19: vedit-signal-trace-partial-selftest ......   Passed    0.99 sec
+ 8/24 Test  #38: vedit-editor-open-bench ..................   Passed    1.07 sec
+ 9/24 Test  #39: vedit-app-batch-layout-selftest ..........   Passed    1.00 sec
+10/24 Test  #67: vedit-project-variables-e2e ..............   Passed    0.24 sec
+11/24 Test  #68: vedit-workspace-project-selftest .........   Passed    0.87 sec
+12/24 Test  #72: vedit-project-lint-dock-test .............   Passed    2.91 sec
+13/24 Test  #78: vedit-toolchain-missing-selftest .........   Passed    0.01 sec
+14/24 Test  #79: vedit-diagnostics-ffi-selftest ...........   Passed    0.01 sec
+15/24 Test  #82: vedit-lint-experience-selftest ...........   Passed    3.26 sec
+16/24 Test  #84: vedit-project-lint-e2e ...................   Passed  144.50 sec
+17/24 Test  #89: vedit-rm2-project-switch-e2e .............   Passed    5.66 sec
+18/24 Test  #93: vedit-toolchain-ux-selftest ..............   Passed    0.05 sec
+19/24 Test  #94: vedit-verible-preprocess-hint-selftest ...   Passed    0.02 sec
+20/24 Test  #99: vedit-filelist-authority-e2e .............   Passed    4.11 sec
+21/24 Test #100: vedit-filelist-authority-verible-e2e .....   Passed    1.70 sec
+22/24 Test #101: vedit-filelist-authority-config-e2e ......   Passed    4.10 sec
+23/24 Test #102: vedit-filelist-authority-include-e2e .....   Passed    2.89 sec
+24/24 Test #103: vedit-filelist-authority-wrapper-e2e .....   Passed    2.70 sec
+100% tests passed, 0 tests failed out of 24
+Total Test time (real) = 221.60 sec

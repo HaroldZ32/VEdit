@@ -1,0 +1,24 @@
+[1/11] Automatic MOC for target vedit_workspace_module_tree
+[2/10] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_catalog.cpp.o
+[3/10] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_tree_integration.cpp.o
+[4/10] Linking CXX static library src/app/workspace-lane-module_tree/libvedit_workspace_module_tree.a
+[5/10] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o
+[6/10] Linking CXX static library src/app/workspace-lane-diagnostics/libvedit_workspace_diagnostics.a
+[7/10] Automatic MOC for target vedit-signal-trace-selftest
+[8/9] Building CXX object src/app/CMakeFiles/vedit-signal-trace-selftest.dir/signal_trace_selftest.cpp.o
+[9/9] Linking CXX executable src/app/vedit-signal-trace-selftest
+Test project /vedit-build/target/qt6-build
+    Start 14: vedit-signal-trace-selftest
+1/5 Test #14: vedit-signal-trace-selftest ..............   Passed    4.98 sec
+    Start 15: vedit-signal-trace-oversize-selftest
+2/5 Test #15: vedit-signal-trace-oversize-selftest .....   Passed   10.83 sec
+    Start 16: vedit-signal-trace-deep-selftest
+3/5 Test #16: vedit-signal-trace-deep-selftest .........   Passed    9.78 sec
+    Start 17: vedit-signal-trace-many-files-selftest
+4/5 Test #17: vedit-signal-trace-many-files-selftest ...   Passed    9.01 sec
+    Start 18: vedit-signal-trace-uncached-selftest
+5/5 Test #18: vedit-signal-trace-uncached-selftest .....   Passed   12.54 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =  47.14 sec

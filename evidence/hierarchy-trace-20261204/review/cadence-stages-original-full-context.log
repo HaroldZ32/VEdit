@@ -1,0 +1,29 @@
+files=4194 depth=32 fanout=4160 declarations_per_leaf=4 signal=top.probe_net
+e3d0e890ac2c4e1f4fc03335918a8bbcbd0d7d39c294f403c5b71847bbeaf73d  /qa/vedit-app
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  /vedit-build/build/slang/out/slang
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  /vedit-build/target/hierarchy-trace-review/release-slang-server
+steady_state_wire_events=18
+error_1 expected_semicolon=true wire_ms=751 ui_ms=1430 gutter_red=191 key_to_didchange_ms=751 didchange_to_diagnostic_ms=0 diagnostic_to_ui_ms=679
+clear_1 expected_semicolon=false wire_ms=743 ui_ms=770 gutter_red=2 key_to_didchange_ms=742 didchange_to_diagnostic_ms=1 diagnostic_to_ui_ms=27
+error_2 expected_semicolon=true wire_ms=708 ui_ms=1370 gutter_red=191 key_to_didchange_ms=707 didchange_to_diagnostic_ms=1 diagnostic_to_ui_ms=662
+clear_2 expected_semicolon=false wire_ms=695 ui_ms=700 gutter_red=2 key_to_didchange_ms=694 didchange_to_diagnostic_ms=1 diagnostic_to_ui_ms=5
+error_3 expected_semicolon=true wire_ms=709 ui_ms=1490 gutter_red=191 key_to_didchange_ms=708 didchange_to_diagnostic_ms=1 diagnostic_to_ui_ms=781
+clear_3 expected_semicolon=false wire_ms=763 ui_ms=770 gutter_red=2 key_to_didchange_ms=762 didchange_to_diagnostic_ms=1 diagnostic_to_ui_ms=7
+error_4 expected_semicolon=true wire_ms=720 ui_ms=1390 gutter_red=191 key_to_didchange_ms=719 didchange_to_diagnostic_ms=1 diagnostic_to_ui_ms=670
+clear_4 expected_semicolon=false wire_ms=765 ui_ms=770 gutter_red=2 key_to_didchange_ms=765 didchange_to_diagnostic_ms=0 diagnostic_to_ui_ms=5
+error_5 expected_semicolon=true wire_ms=731 ui_ms=1420 gutter_red=191 key_to_didchange_ms=731 didchange_to_diagnostic_ms=0 diagnostic_to_ui_ms=689
+clear_5 expected_semicolon=false wire_ms=760 ui_ms=790 gutter_red=2 key_to_didchange_ms=760 didchange_to_diagnostic_ms=0 diagnostic_to_ui_ms=30
+error_6 expected_semicolon=true wire_ms=717 ui_ms=1390 gutter_red=191 key_to_didchange_ms=717 didchange_to_diagnostic_ms=0 diagnostic_to_ui_ms=673
+clear_6 expected_semicolon=false wire_ms=766 ui_ms=760 gutter_red=2 key_to_didchange_ms=766 didchange_to_diagnostic_ms=0 diagnostic_to_ui_ms=-6
+rapid_typing_duration_ms=580
+rapid_final_error expected_semicolon=true wire_ms=759 ui_ms=1450 gutter_red=191 key_to_didchange_ms=758 didchange_to_diagnostic_ms=1 diagnostic_to_ui_ms=691
+rapid_clear expected_semicolon=false wire_ms=761 ui_ms=760 gutter_red=2 key_to_didchange_ms=760 didchange_to_diagnostic_ms=1 diagnostic_to_ui_ms=-1
+menu_1 key_to_menu_click_ms=210 click_to_popup_ms=30
+menu_2 key_to_menu_click_ms=200 click_to_popup_ms=10
+menu_3 key_to_menu_click_ms=210 click_to_popup_ms=0
+original_saved_hdl_unchanged=1; no Save commands dispatched
+steady_wire textDocument/didChange=14
+steady_wire textDocument/didSave=14
+steady_wire slang.setBuildFile=0
+steady_wire initialize=0
+exit=0

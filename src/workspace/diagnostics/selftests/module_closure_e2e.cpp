@@ -1039,12 +1039,8 @@ int main(int argc, char **argv)
     // is that tick; without it the tab keeps sharing the build context with the
     // winner until the user happens to switch tabs ("jump in and it comes back").
     //
-    // To make the window deterministic, the next catalog is held open by a
-    // wrapper that sleeps and then execs the real slang: both late duplicates are
-    // opened while the golden set already contains them and
-    // `vedit.moduleTree.shadowedFiles` still does not, so the state under test is
-    // guaranteed rather than raced. When the catalog finally publishes, the
-    // still-open loser must leave the compile set on the NEXT analysis.
+    // Hold the real catalog child until both duplicates are open and realtime
+    // analysis has observed the pending catalog for the new filelist revision.
     {
         const QString lateWinnerPath = QDir(project).absoluteFilePath("late_a_winner.sv");
         const QString lateLoserPath = QDir(project).absoluteFilePath("late_b_loser.sv");
@@ -1054,22 +1050,43 @@ int main(int argc, char **argv)
             && writeFile(lateLoserPath, QStringLiteral("module late_shared;\n  logic l1 l2;\nendmodule\n"))
             && writeFile(lateListPath, QStringLiteral("late_a_winner.sv\nlate_b_loser.sv\n"));
         check("g1c.late-fixture", lateFixture);
-        const QString realSlang = qEnvironmentVariable("VEDIT_SLANG");
-        const QString wrapperPath = dir.filePath(QStringLiteral("slow-slang.sh"));
-        const bool wrapperOk = lateFixture && !realSlang.isEmpty()
-            && writeFile(wrapperPath,
-                         QStringLiteral("#!/bin/sh\n"
-                                        "# G1-c late-catalog window: hold the catalog open.\n"
-                                        "sleep 6\n"
-                                        "exec \"%1\" \"$@\"\n")
-                             .arg(realSlang))
+        const QString heldPath = dir.filePath(QStringLiteral("catalog-held"));
+        const QString releasePath = dir.filePath(QStringLiteral("catalog-release"));
+        const QString wrapperPath = dir.filePath(QStringLiteral("hold-catalog-slang.sh"));
+        const bool wrapperOk = lateFixture
+            && QFile::link(QFileInfo(slang).absoluteFilePath(), dir.filePath(QStringLiteral("real-slang")))
+            && writeFile(wrapperPath, QStringLiteral(R"(#!/bin/sh
+set -eu
+gate=${0%/*}
+catalog=0
+late=0
+for arg do
+    case "$arg" in
+        --show-parsed-files) catalog=1 ;;
+        */late_b_loser.sv) late=1 ;;
+    esac
+done
+if [ "$catalog" = 1 ] && [ "$late" = 1 ]; then
+    : > "$gate/catalog-held"
+    remaining=600
+    until [ -f "$gate/catalog-release" ]; do
+        if [ "$remaining" -eq 0 ]; then
+            echo 'Timed out waiting for the catalog release marker' >&2
+            exit 1
+        fi
+        sleep 0.1
+        remaining=$((remaining - 1))
+    done
+fi
+exec "$gate/real-slang" "$@"
+)"))
             && QFile::setPermissions(wrapperPath,
                                      QFileDevice::ReadOwner | QFileDevice::WriteOwner
                                          | QFileDevice::ExeOwner | QFileDevice::ReadGroup
                                          | QFileDevice::ExeGroup | QFileDevice::ReadOther
                                          | QFileDevice::ExeOther);
         check("g1c.late-catalog-window", wrapperOk,
-              QStringLiteral("wrapper='%1' slang='%2'").arg(wrapperPath, realSlang));
+              QStringLiteral("wrapper='%1' slang='%2'").arg(wrapperPath, slang));
         if (!wrapperOk) {
             skip("g1c.late-opened-before-the-catalog",
                  QStringLiteral("cannot hold the catalog open (wrapper not written)"));
@@ -1084,8 +1101,9 @@ int main(int argc, char **argv)
             QString lateImportError;
             check("g1c.late-import",
                   model->importFilelists({lateListPath}, &lateImportError), lateImportError);
-            // The diagnostics lane adopts the project lane's answer on its watch
-            // tick (<= 800 ms); the catalog child is still sleeping.
+            const bool catalogHeld = waitUntil([&heldPath]() { return QFileInfo::exists(heldPath); },
+                                               15000);
+            check("g1c.late-catalog-child-held", catalogHeld, heldPath);
             const bool goldenHasLate = waitUntil(
                 [&shell, &lateWinnerKey, &lateLoserKey]() {
                     const QStringList golden =
@@ -1120,35 +1138,48 @@ int main(int argc, char **argv)
             if (pane != nullptr) {
                 pane->setActiveTab(pane->tabIndexForPath(lateLoserPath));
             }
-            const bool bothInCompileSet = waitUntil(
-                [controller, &lateWinnerKey, &lateLoserKey]() {
-                    QStringList files;
-                    for (const QString &file : controller->fileSetReport().files) {
-                        files.append(QDir::cleanPath(file));
-                    }
-                    files.sort();
-                    QStringList expected{lateWinnerKey, lateLoserKey};
-                    expected.sort();
-                    return files == expected;
-                },
-                15000);
-            const QStringList lateCompileBefore =
-                normalizedList(controller->fileSetReport().files);
+            const bool slangBackend = controller->usesSlangBackend();
+            const QStringList bothDuplicates{lateWinnerKey, lateLoserKey};
+            const bool observedPending = opened && waitUntil([&]() {
+                const QStringList session = normalizedList(
+                    shell->property("vedit.diagnostics.sessionFileSet").toStringList());
+                if (session != bothDuplicates) {
+                    return false;
+                }
+                if (slangBackend) {
+                    return controller->realtimeReason().contains(QStringLiteral("project module catalog"))
+                        && shell->property("vedit.diagnostics.slangCompilationFiles").toStringList().isEmpty()
+                        && controller->lowerRowsForFile(lateLoserPath).isEmpty();
+                }
+                // Verible can analyse immediately. Until the catalog answers,
+                // it sees both members in the session and has no shadow winner.
+                return QDir::cleanPath(controller->analyzeFileName()) == lateLoserKey
+                    && normalizedList(controller->fileSetReport().files) == bothDuplicates;
+            }, 15000);
+            const QVariant inputRevision = shell->property("vedit.project.filesRevision");
+            const bool revisionPending = inputRevision.isValid()
+                && shell->property("vedit.moduleTree.catalogFilesRevision") != inputRevision;
             const QStringList shadowedBefore =
                 normalizedList(shell->property("vedit.moduleTree.shadowedFiles").toStringList());
             check("g1c.late-opened-before-the-catalog",
-                  opened && bothInCompileSet && !shadowedBefore.contains(lateLoserKey),
-                  QStringLiteral("opened=%1 compile=[%2] shadowed=[%3]")
-                      .arg(opened ? 1 : 0)
-                      .arg(lateCompileBefore.join(QLatin1Char(',')))
+                  catalogHeld && goldenHasLate && observedPending && revisionPending
+                      && !shadowedBefore.contains(lateLoserKey),
+                  QStringLiteral("backend=%1 opened=%2 observed=%3 revision-pending=%4 shadowed=[%5]")
+                      .arg(slangBackend ? QStringLiteral("slang") : QStringLiteral("verible"))
+                      .arg(opened)
+                      .arg(observedPending)
+                      .arg(revisionPending)
                       .arg(shadowedBefore.join(QLatin1Char(','))));
-            // The delayed catalog finishes and publishes the loser as shadowed.
-            const bool lateShadowed = waitUntil(
-                [&shell, &lateLoserKey]() {
-                    return stringListOf(shell->property("vedit.moduleTree.shadowedFiles"))
-                        .contains(lateLoserKey);
-                },
-                240000);
+            check("g1c.late-catalog-child-released", writeFile(releasePath, QStringLiteral("release\n")));
+            // The released catalog publishes the winner and shadows the loser.
+            const bool lateShadowed = waitUntil([&]() {
+                const QStringList shadowed = shell->property("vedit.moduleTree.shadowedFiles").toStringList();
+                return shell->property("vedit.moduleTree.catalogFilesRevision") == inputRevision
+                    && shadowed.contains(lateLoserKey) && !shadowed.contains(lateWinnerKey);
+            }, 20000);
+            const QString owner = shell->property("vedit.moduleTree.owners").toMap()
+                                      .value(QStringLiteral("late_shared")).toString();
+            check("g1c.late-catalog-keeps-the-winner", QDir::cleanPath(owner) == lateWinnerKey, owner);
             check("g1c.late-catalog-published-the-loser", lateShadowed,
                   QStringLiteral("shadowed=%1")
                       .arg(normalizedList(shell->property("vedit.moduleTree.shadowedFiles")
@@ -1174,7 +1205,7 @@ int main(int argc, char **argv)
                   !lateSessionAfter.contains(lateLoserKey)
                       && lateSessionAfter.contains(lateWinnerKey),
                   QStringLiteral("session=[%1]").arg(lateSessionAfter.join(QLatin1Char(','))));
-            qputenv("VEDIT_SLANG", realSlang.toLocal8Bit());
+            qputenv("VEDIT_SLANG", slang.toLocal8Bit());
         }
     }
 

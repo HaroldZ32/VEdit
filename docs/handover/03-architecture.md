@@ -156,7 +156,9 @@ C13 说明了为什么需要这些接缝：语义高亮必须走 KTextEditor 宿
 3. 用 `run_in_qt6_container` 在镜像内跑 `scripts/build-qt-in-container.sh --tests`（`build-qt.sh:47`）。
 4. 容器内 `cmake -S /vedit-build -B target/qt6-build -G Ninja`（`build-qt-in-container.sh:43`），然后 `cmake --build`（`:48`）。
 5. ELF 事实（NEEDED、最高 GLIBC、ldd、sha256）写 `34-qt6-elf.txt`（`:56-74`）；`ctest --output-on-failure`（`:76`）；Xvfb + xcb + llvmpipe 窗口冒烟（`:78-104`）。
-6. 镜像本身是 `scripts/docker/Dockerfile.build` 的 `qt6-build` stage（`Dockerfile.build:38`）；base 按 digest 固定（`:36-37`），每个 `.deb` 按 `qt6-locked-packages.txt` 的 sha256 校验后安装（`:47-56`）。版本矩阵在 `scripts/versions-qt.env:39-55`，CMake 侧用 `EXACT` 请求（`cmake/VEditVersions.cmake`、根 `CMakeLists.txt:31-42`）。
+6. 镜像是 `scripts/docker/Dockerfile.build` 的 `qt6-build` 阶段。基础镜像按 digest 固定，APT 使用 Ubuntu 的常规签名源。CMake 精确检查 `scripts/versions-qt.env` 中的上游 Qt/KF6/tree-sitter 版本。
+
+`bash scripts/build-qt.sh --host` 从宿主 Cargo 和 CMake 构建开发版，并检查系统开发包的最低版本。[构建指南](../BUILD.md#2-在-linux-上开发-qt6-产品)
 
 ### 4.4 `build/gates/*.sh` 各管什么
 
