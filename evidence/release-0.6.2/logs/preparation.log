@@ -1,0 +1,17 @@
+previous_public=b51ed893be10a5192402159cc3aa5f483e41003d
+3121abd chore(release): prepare VEdit 0.6.2
+ca79b5b Merge pull request #49 from HaroldZ32/fix/settings-flush-lifetime
+43e34e3 Merge pull request #48 from HaroldZ32/fix/qt6-project-context-and-editor
+ef53abf Merge pull request #47 from HaroldZ32/fix/bounded-trace-queries
+44658f5 Merge pull request #46 from HaroldZ32/fix/large-project-signal-tracing
+421dfbf Merge pull request #45 from HaroldZ32/chore/sync-v0.6.1-to-dev
+F2, VHDL and Scala recipe inputs match v0.6.1.
+build/slang/out/slang: OK
+target/ksh-selfbuild/F2/install/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6: OK
+e1414d5100c656cf83293d02abf0f7f38a9151edaf0b7f98a684fc329994004e  tests/fixtures/signal_trace/sources.f
+1932c064e0d8faef032d9a2e3f1a3f2f531c8ff76c8d689205543e60ebeefeb2  tests/fixtures/signal_trace/top.sv
+a4d322d2927f7b98223830ad35b20deba495ea5fe92c478e2f8c82179ec233d7  tests/fixtures/signal_trace/leaf.sv
+8b42a456afa1a30b8b8cdc641f174d95314da45e482d2d38dace4fa8e7a08059  tests/fixtures/signal_trace/cap.sv
+16080eacaffae1ae254d1ae40ad704214dd5b6d28ae2eb22a5ef19f2aa0ab87e  docs/images/vedit-workbench.png
+3689a73a7c596feecab45db3ccde71c81bce3e63576d59f94e745fcaa59df113  target/release-tools/gui/xinput
+CMake smoke version source: cmake/smoke/CMakeLists.txt:18:  VEDIT_M0_VERSION="${PROJECT_VERSION}"

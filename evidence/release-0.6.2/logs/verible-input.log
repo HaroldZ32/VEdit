@@ -1,0 +1,3 @@
+.mpd/recon/verible/bin/verible-verilog-lint: OK
+.mpd/recon/verible/bin/verible-verilog-ls: OK
+.mpd/recon/verible/bin/verible-verilog-format: OK

@@ -1,0 +1,88 @@
+candidate=3121abd8b85205c7b422f2390a079178b26b20a3
+image=sha256:675ee2a62f2518aae8a61905e4c28c40dc1f780e75afb007082dca4bc6f9daf5
+started=2026-12-04T08:52:11+08:00
+9c8d8df8e55e5af0812698c6f28b4b59ad403faa379416b754ec04cfd6b974fc  /home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/qt6-build/src/app/vedit-app
+b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a  /home/haroldzhao/MyProj/DshProj/VEdit/target/release-0.6.2/target/qa-fonts/NotoSansCJK-Regular.ttc
+Noto Sans Mono CJK SC /usr/local/share/fonts/capture-noto/NotoSansCJK-Regular.ttc
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+QThreadStorage: entry 1 destroyed before end of thread 0x55fbc80e7a40
+QThreadStorage: entry 0 destroyed before end of thread 0x55fbc80e7a40
+CLI vedit-app 0.6.2
+STARTUP-TRACE t_ms=0 wall_ms=1796345538182 main-entry
+syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+STARTUP-TRACE t_ms=20 wall_ms=1796345538202 qt-init-done
+STARTUP-TRACE t_ms=35 wall_ms=1796345538218 settings-ready
+STARTUP-TRACE t_ms=36 wall_ms=1796345538218 crash-install-done
+STARTUP-TRACE t_ms=0 wall_ms=1796345538234 main-entry
+WELCOME-TRACE frame=1 elapsed_ms=6 phase=0.000 animated=1
+WELCOME-TRACE window=4194311 topmost=1 accepts_focus=0
+STARTUP-TRACE t_ms=74 wall_ms=1796345538256 shell-constructed
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+TOOLCHAIN source=verible:local slang:local missing=[] aux source=slang-server:local verible-format:local verible-lint:local missing=[] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin,/vedit-build/target/verible-pin/extract/verible-v0.0-4298-g085eef05/bin]
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=0
+VIEW-PANEL id='view.panel.outline' label='大纲(O)' dock-title='大纲' shortcut='Ctrl+Alt+O' title-equals-label=0 duplicate-command=0
+vedit-app: FIM settings store bound: /capture/profile/settings.toml
+RENAME-GATE enabled=0 reason='重命名需要已打开的文档。' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='在工程中重命名符号(&P)…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='在工程中重命名符号(&P)…' shortcut='Ctrl+Shift+F2' enabled=0 reason='重命名需要已打开的文档。'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+VHDL-TOOLCHAIN source=vhdl_ls:env:VEDIT_VHDL_LS ghdl:env:VEDIT_GHDL vsg:env:VEDIT_VSG missing=[]
+VHDL-STATUS (none: every VHDL tool is present)
+STARTUP-TRACE t_ms=98 wall_ms=1796345538280 panels-installed
+WELCOME-TRACE frame=2 elapsed_ms=33 phase=0.004 animated=1
+WELCOME-TRACE frame=3 elapsed_ms=65 phase=0.016 animated=1
+kf.sonnet.core: Sonnet: No speller backends available!
+WELCOME-TRACE frame=4 elapsed_ms=97 phase=0.036 animated=1
+WELCOME-TRACE frame=5 elapsed_ms=129 phase=0.063 animated=1
+WELCOME-TRACE frame=6 elapsed_ms=161 phase=0.097 animated=1
+STARTUP-TRACE t_ms=251 wall_ms=1796345538434 session-started
+WORKBENCH-TRACE topmost=0
+WELCOME-TRACE frame=7 elapsed_ms=193 phase=0.137 animated=1
+STARTUP-TRACE t_ms=260 wall_ms=1796345538443 window-shown
+WELCOME-TRACE frame=8 elapsed_ms=225 phase=0.183 animated=1
+STARTUP-TRACE t_ms=312 wall_ms=1796345538494 launch-ready
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+WAIVER-UI panel='dock-outline' dock-title='大纲' row-actions=2 tree-global=954,606 100x40
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/target/slang-server/out/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=slang program=/vedit-build/target/slang-server/out/slang-server'
+BACKEND-AUX aux source=slang-server:local verible-format:local verible-lint:local missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+RENAME-GATE enabled=0 reason='重命名正在等待工程文件集（扫描尚未完成）。' documents=1 project-files=0
+PROJECT-ROOT-FILES root='/signal_trace' files=3
+PROJECT-ROOT-ENV root='/signal_trace' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+RENAME-GATE enabled=1 reason='-' documents=1 project-files=3
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=12
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS-DELTA files=2 merged=3 revision=12
+DIAG-ROWS-DELTA files=1 merged=3 revision=12
+DIAG-ROWS count=3 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=13
+DIAG-ROW file='/signal_trace/leaf.sv' line=8 column=8 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/signal_trace/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/signal_trace/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROWS count=3 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=14
+DIAG-ROW file='/signal_trace/leaf.sv' line=8 column=8 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/signal_trace/top.sv' line=2 column=31 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROW file='/signal_trace/top.sv' line=2 column=37 severity=2 code='unused-but-set-net' option='' source='slang' origin=0
+DIAG-ROWS-DELTA files=1 merged=3 revision=14
+DIAG-ROWS-DELTA files=1 merged=3 revision=14
+DIAG-ROWS-DELTA files=1 merged=3 revision=14
+DIAG-ROWS-DELTA files=1 merged=3 revision=14
+GUI exit=0 finished=2026-12-04T08:52:27+08:00

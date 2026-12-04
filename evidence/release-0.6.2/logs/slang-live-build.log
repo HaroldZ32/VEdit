@@ -1,0 +1,82 @@
+[#1 08:52:32.465] INFO: <--- initialize
+[#1        +.000] INFO: Started initialize
+INFO: Server started with pid: 8
+Registered command: slang.setTopLevel
+Registered command: slang.setBuildFile
+Registered command: slang.getInstances
+Registered command: slang.getModulesInFile
+Registered command: slang.addToWaveform
+Registered command: slang.openWaveform
+Registered command: slang.getDriversWithLocation
+Registered command: slang.getLoadsWithLocation
+Registered command: slang.getScope
+Registered command: slang.getScopes
+Registered command: slang.searchHierarchy
+Registered command: slang.showHierLocation
+Registered command: slang.openModuleDefinition
+Registered command: slang.getFilesContainingModule
+Registered command: slang.getScopesByModule
+Registered command: slang.getInstancesOfModule
+Registered command: slang.setActiveInstance
+Registered command: slang.activateInstance
+Registered command: slang.getActiveInstance
+Registered command: slang.expandMacros
+Registered command: slang.showLocation
+Registered command: slang.setIncludeContext
+Registered command: slang.addDefine
+Registered command: slang.autoConfigure
+INFO: Using workspace folder: /tmp/vedit-slang-server-probe.cQzZMgW4
+WARN: Config file /tmp/vedit-slang-server-probe.cQzZMgW4/.slang/server.json does not exist, skipping
+WARN: Config file /tmp/vedit-slang-server-probe.cQzZMgW4/home/.slang/server.json does not exist, skipping
+WARN: Config file /tmp/vedit-slang-server-probe.cQzZMgW4/.slang/local/server.json does not exist, skipping
+INFO: Creating ServerDriver with 0 trees
+INFO: Crawling /tmp/vedit-slang-server-probe.cQzZMgW4...
+INFO: Found 2 files
+INFO: Crawling /tmp/vedit-slang-server-probe.cQzZMgW4 took 0.000s
+INFO: Indexing 2 files
+INFO: Workspace indexing...
+INFO: Slang parsing and metadata indexing...
+INFO: Slang parsing and metadata indexing took 0.000s
+INFO: Indexing complete: 1 symbols (~0 KB), 0 macros (~0 KB), 1 references (~0 KB), 2 unique URIs (~0 KB)
+INFO: Workspace indexing took 0.000s
+---> slang/setConfig
+INFO: Initialize result: {"capabilities":{"textDocumentSync":{"openClose":true,"change":"Incremental","save":{"includeText":true}},"completionProvider":{"triggerCharacters":["`","#",".","(",":","[","$","{"],"resolveProvider":true,"completionItem":{"labelDetailsSupport":true}},"hoverProvider":true,"definitionProvider":true,"referencesProvider":true,"documentHighlightProvider":true,"documentSymbolProvider":true,"codeActionProvider":true,"codeLensProvider":{"resolveProvider":false},"documentLinkProvider":{"resolveProvider":false,"workDoneProgress":false},"workspaceSymbolProvider":true,"renameProvider":true,"executeCommandProvider":{"commands":["slang.autoConfigure","slang.addDefine","slang.setIncludeContext","slang.showLocation","slang.getActiveInstance","slang.activateInstance","slang.setActiveInstance","slang.getScopesByModule","slang.getInstancesOfModule","slang.getFilesContainingModule","slang.setTopLevel","slang.openModuleDefinition","slang.setBuildFile","slang.searchHierarchy","slang.getInstances","slang.getDriversWithLocation","slang.expandMacros","slang.openWaveform","slang.getModulesInFile","slang.addToWaveform","slang.getScope","slang.getLoadsWithLocation","slang.getScopes","slang.showHierLocation"]},"callHierarchyProvider":true,"inlayHintProvider":{"resolveProvider":false}},"serverInfo":{"name":"slang-server","version":"0.3.1+2ad996f-vedit.9ca1b597c400\n"}} 
+[#1        +.001] INFO: ---> initialize
+
+{"jsonrpc":"2.0","id":1,"result":{"serverInfo":{"name":"slang-server","version":"0.3.1+2ad996f-vedit.9ca1b597c400\n"}}}
+[n2 08:52:32.479] INFO: <--- initialized
+INFO: Server initialized at /tmp/vedit-slang-server-probe.cQzZMgW4
+---> slang/setConfig
+---> client/registerCapability
+[n2        +.000] INFO: ---- initialized (notification finished)
+
+[#2 08:52:32.481] INFO: <--- workspace/executeCommand
+[#2        +.000] INFO: Started workspace/executeCommand
+ <---slang.setBuildFile(["/tmp/vedit-slang-server-probe.cQzZMgW4/build.f"])
+INFO: Processed build file: /tmp/vedit-slang-server-probe.cQzZMgW4/build.f
+INFO: Creating ServerDriver with 2 trees
+INFO: Driver analysis found 0 diagnostics
+ ---> slang.setBuildFile
+[#2        +.002] INFO: ---> workspace/executeCommand
+{"jsonrpc":"2.0","id":2,"result":null}
+
+[n4 08:52:32.500] INFO: <--- textDocument/didOpen
+[n4        +.000] INFO: ---- textDocument/didOpen (notification finished)
+
+[n5 08:52:32.502] INFO: <--- textDocument/didChange
+[n5        +.000] INFO: Analyzed top.sv with tops: top
+---> textDocument/publishDiagnostics
+[n5        +.000] INFO: ---- textDocument/didChange (notification finished)
+{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"file:///tmp/vedit-slang-server-probe.cQzZMgW4/top.sv","diagnostics":[{"range":{"start":{"line":1,"character":2},"end":{"line":1,"character":20}},"severity":1,"message":"unknown module 'missing_from_build'"}]}}
+
+[n6 08:52:32.512] INFO: <--- textDocument/didChange
+[n6        +.000] INFO: Analyzed top.sv with tops: top
+---> textDocument/publishDiagnostics
+[n6        +.000] INFO: ---- textDocument/didChange (notification finished)
+{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"file:///tmp/vedit-slang-server-probe.cQzZMgW4/top.sv","diagnostics":[]}}
+
+[#3 08:52:32.522] INFO: <--- shutdown
+[#3        +.000] INFO: Started shutdown
+[#3        +.000] INFO: ---> shutdown
+{"jsonrpc":"2.0","id":3,"result":null}
+PASS: real missing module diagnosed, then unsaved registered macro-controlled module resolved

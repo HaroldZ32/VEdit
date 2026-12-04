@@ -1,0 +1,3 @@
+CLI vedit-app 0.6.2
+PROJECT-ROOT-FILES root='/signal_trace' files=3
+LINT-PASS-FINISHED automatic=0 errors=0 files=3 dialogs=0 notice=0 stage='' message='3/3 文件已扫描 — 0 条 CLI 诊断' upper-rows=0
