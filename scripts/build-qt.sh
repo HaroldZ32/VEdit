@@ -4,10 +4,9 @@
 #   Rust service layer -> pinned image (verify/build) -> cmake configure -> build
 #   -> ctest -> ELF facts -> xcb + software-rendering window smoke
 #
-# Everything after the Rust stage runs INSIDE its pinned image
-# (scripts/build-qt-in-container.sh), so the host toolchain is never part of the
-# result. The lane is documented in docs/BUILD.md §12; the pins live in
-# scripts/versions-qt.env and scripts/docker/qt6-locked-packages.txt.
+# The default build uses containers for both stages. The upstream library
+# versions for that build are in scripts/versions-qt.env. See docs/BUILD.md §12.
+# For a native Linux development build, use --host and see docs/BUILD.md §2.
 #
 # The Rust service layer (crates/vd-ffi, Slice 0 / task T4) is built FIRST in the
 # pinned Rust/CentOS 7 image (`vedit-build:local`, the toolchain of record for
@@ -23,13 +22,75 @@
 #   bash scripts/build-qt.sh              # Rust layer + configure + build + ctest + xcb smoke
 #   bash scripts/build-qt.sh --no-test    # Rust layer + configure + build only
 #   bash scripts/build-qt.sh --rust-only  # Rust library, tests and generated header for CI
+#   bash scripts/build-qt.sh --host       # native Rust and Qt build + offscreen smoke tests
+#   bash scripts/build-qt.sh --host --no-test  # native build only
 #
 # Environment (all optional):
+#   VEDIT_QT6_BUILD_JOBS=4            parallel build jobs
 #   VEDIT_QT6_BUILD_IMAGE_REF=ghcr.io/<owner>/vedit-qt6-build:latest   reuse/push ref
 #   VEDIT_QT6_BUILD_IMAGE_PULL=1      docker pull that ref instead of building
 #   VEDIT_SKIP_IMAGE_BUILD=1          never build; the ref must already exist
 #   VEDIT_BUILD_IMAGE_REF / VEDIT_BUILD_IMAGE_PULL   same switches for the Rust image
 set -euo pipefail
+
+run_tests=1
+rust_only=0
+host=0
+for arg in "$@"; do
+  case "$arg" in
+    --no-test) run_tests=0 ;;
+    --rust-only) rust_only=1 ;;
+    --host) host=1 ;;
+    -h | --help) sed -n '1d; /^set -euo/q; s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    *)
+      echo "FATAL: unknown argument: $arg (see --help)" >&2
+      exit 2
+      ;;
+  esac
+done
+
+if [ "$host" = "1" ]; then
+  if [ "$rust_only" = "1" ]; then
+    echo 'FATAL: --rust-only selects the CI Rust build and cannot be combined with --host.' >&2
+    exit 2
+  fi
+  for tool in cargo cmake ninja pkg-config; do
+    if ! command -v "$tool" >/dev/null; then
+      echo "FATAL: native build needs '$tool'; see docs/BUILD.md §2 for install commands." >&2
+      exit 1
+    fi
+  done
+
+  root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+  cd "$root"
+  if ! cargo --version; then
+    echo 'FATAL: select a working Rust 1.99 or newer toolchain. See docs/BUILD.md §2.' >&2
+    exit 1
+  fi
+  build_dir="$root/target/qt6-host-build"
+  rust_dir="$root/target/host-rust"
+  jobs="${VEDIT_QT6_BUILD_JOBS:-4}"
+  echo '[qt6-host] building the Rust service library'
+  CARGO_TARGET_DIR="$rust_dir" cargo build --locked -p vd-ffi --release --jobs "$jobs"
+
+  echo '[qt6-host] configuring with system development libraries'
+  if ! cmake -S "$root" -B "$build_dir" -G Ninja \
+    -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DVEDIT_USE_HOST_DEPS=ON \
+    -DVEDIT_RUST_FFI_LIB="$rust_dir/release/libvd_ffi.a" \
+    -DVEDIT_RUST_FFI_INCLUDE="$root/crates/vd-ffi/include"; then
+    echo 'FATAL: native configure failed. Check the dependency list in docs/BUILD.md §2.' >&2
+    exit 1
+  fi
+  cmake --build "$build_dir" --parallel "$jobs" --target vedit-app vedit-m0-smoke
+  if [ "$run_tests" = "1" ]; then
+    mkdir -p -m 700 "$build_dir/xdg-runtime"
+    ctest --test-dir "$build_dir" --output-on-failure --no-tests=error \
+      -R '^(vedit-m0-smoke|vedit-app-ffi-abi-selftest)$'
+  fi
+  echo "[qt6-host] built $build_dir/src/app/vedit-app"
+  exit 0
+fi
 
 # shellcheck source=lib-qt.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib-qt.sh"
@@ -37,20 +98,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib-qt.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 load_qt_versions
 load_versions
-
-run_tests=1
-rust_only=0
-for arg in "$@"; do
-  case "$arg" in
-    --no-test) run_tests=0 ;;
-    --rust-only) rust_only=1 ;;
-    -h | --help) sed -n '2,33p' "${BASH_SOURCE[0]}"; exit 0 ;;
-    *)
-      echo "FATAL: unknown argument: $arg (supported: --no-test, --rust-only)" >&2
-      exit 2
-      ;;
-  esac
-done
 
 EVID="$QT_EVIDENCE_DIR"
 RUST_LOG_DIR="${VEDIT_CI_LOG_DIR:+$VEDIT_CI_LOG_DIR/rust}"

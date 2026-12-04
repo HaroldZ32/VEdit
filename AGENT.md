@@ -27,17 +27,21 @@ Operating instructions for any AI agent working in this repository. Replace ever
 
 ## 4. Commands
 
-VEdit ships a Qt6/KF6 desktop application backed by Rust services. The build
-uses a pinned Ubuntu image. The Linux x86_64 packages include the application,
-its private runtime and HDL tools, with CentOS 7 (glibc 2.17) as the target
-userspace baseline. `package.json` maps MPD gate IDs to `build/gates/*.sh`.
+VEdit ships a Qt6/KF6 desktop application backed by Rust services.
+`package.json` maps MPD gate IDs to `build/gates/*.sh`.
 
-- Build the Qt6 product with `bash build/slang/build.sh` followed by
+- For Linux development, install the system development packages and Rust listed
+  in [BUILD.md](docs/BUILD.md#2-在-linux-上开发-qt6-产品). Run
+  `bash scripts/build-qt.sh --host` to build `target/qt6-host-build/src/app/vedit-app`
+  and run two offscreen smoke tests. The host build uses compatible system
+  libraries and `Cargo.lock`, with no Docker or snapshot repository required.
+- For CI and release verification, build with `bash build/slang/build.sh` and
   `bash scripts/build-qt.sh`. CI can use the hash-checked `slang` artifact.
-  The Rust service step needs `build/slang/out/slang` even with the Qt
-  `--no-test` option. The bare binary is `target/qt6-build/src/app/vedit-app`.
-  See [BUILD.md](docs/BUILD.md) §12 for the KF6/Qt6, `libtree-sitter` and
-  platform-plugin build and runtime dependencies.
+  The container Rust tests need `build/slang/out/slang` even with the Qt
+  `--no-test` option. The container binary is `target/qt6-build/src/app/vedit-app`.
+  The Qt container uses a digest-pinned Ubuntu base and ordinary signed APT
+  repositories. It checks upstream library versions and records installed
+  package revisions. See [BUILD.md](docs/BUILD.md) §12 for the version policy.
 - Package the Qt6 product with `bash packaging/runtime/build.sh`. The AppImage,
   `.tar.gz`, `.run` and shared `SHA256SUMS` are in `packaging/runtime/out/release/`.
   Follow [RELEASING.md](docs/RELEASING.md) for promotion checks and publication.
@@ -160,10 +164,10 @@ Three ways to satisfy it, in delivery order:
 2. **local checkout** — in a source tree, `bash scripts/fetch-verible.sh`
    (produces `target/verible-pin/extract/verible-*/bin/`, also linked as
    `.mpd/recon/verible/bin/`) and `bash build/slang/build.sh` (produces
-   `build/slang/out/slang`). A **bare build**
-   (`target/qt6-build/src/app/vedit-app`) picks both up automatically: the
-   resolver walks up from the binary to the checkout root (marker
-   `scripts/fetch-verible.sh`) and probes those artifacts;
+   `build/slang/out/slang`). Both bare Qt builds (`target/qt6-host-build` and
+   `target/qt6-build`) pick these up automatically. The resolver walks up from
+   the binary to the checkout root (marker `scripts/fetch-verible.sh`) and probes
+   those artifacts;
 3. **env** — `VEDIT_VERIBLE_LS=/path/to/verible-verilog-ls`,
    `VEDIT_SLANG=/path/to/slang` (or the `_DIR` forms `VEDIT_VERIBLE_LS_DIR`,
    `VEDIT_SLANG_DIR` naming the directory).
