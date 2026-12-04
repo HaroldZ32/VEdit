@@ -1,0 +1,724 @@
+git version 2.53.0
+1.14.5
+1.14.5
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/tmp/vedit-svn-workbench-selftest-ikhEcW/svn-delay-bin/svn version=1.14.5 source=path git_source=path svn_source=path
+kf.sonnet.core: Sonnet: No speller backends available!
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+CHECK svn.ui.fixture PASS
+CHECK svn.ui.delay-proxy PASS
+CHECK svn.ui.ready PASS
+CHECK svn.ui.project-history-sibling PASS
+CHECK svn.ui.history-deferred PASS
+CHECK svn.ui.assign-changelist PASS
+CHECK svn.ui.open-file PASS
+CHECK svn.ui.editor-gutter PASS
+CHECK svn.ui.patch-changelist PASS
+CHECK svn.ui.commit-selected PASS
+CHECK svn.ui.gutter-clears-on-commit PASS
+CHECK svn.ui.previous-message-picker PASS
+CHECK svn.ui.history-automatically-follows-open-file PASS
+CHECK svn.ui.text-search PASS
+CHECK svn.ui.revision-search PASS
+CHECK svn.ui.file-log PASS
+CHECK svn.ui.revision-to-base PASS
+CHECK svn.ui.history-no-manual-svn-target PASS
+CHECK svn.ui.saved-repositories-independent PASS
+CHECK svn.ui.add-saved-repository PASS
+CHECK svn.ui.persist-saved-repository PASS
+CHECK svn.ui.remote-detail PASS
+CHECK svn.ui.open-remote-revision PASS
+CHECK svn.ui.remote-shared-comparison PASS
+CHECK svn.ui.remove-saved-repository PASS
+CHECK svn.ui.remote-fixture PASS
+CHECK svn.ui.remote-refresh PASS
+CHECK svn.ui.incoming-shared-comparison PASS
+CHECK svn.ui.file-menu-checkout PASS
+CHECK svn.ui.unselected-edit-on-disk PASS
+CHECK svn.ui.editor-file-menu PASS
+CHECK svn.ui.editor-copy-discovered PASS
+CHECK svn.ui.editor-different-copy-selected PASS
+CHECK svn.ui.editor-fixture PASS
+CHECK svn.ui.editor-file-tabs PASS
+CHECK svn.ui.editor-unsaved-buffer PASS
+CHECK svn.ui.editor-base PASS
+CHECK svn.ui.editor-history PASS
+CHECK svn.ui.editor-history-controls PASS
+CHECK svn.ui.history-layout-controls PASS
+SVN-HISTORY width=663 button=208 contents=206 text=194 Compare With Previous Revision
+SVN-HISTORY width=663 button=187 contents=185 text=172 Compare With Working Copy
+CHECK svn.ui.history-compare-previous-fits PASS
+CHECK svn.ui.history-compare-working-fits PASS
+SVN-HISTORY width=496 button=208 contents=206 text=194 Compare With Previous Revision
+SVN-HISTORY width=496 button=187 contents=185 text=172 Compare With Working Copy
+CHECK svn.ui.history-compare-previous-fits PASS
+CHECK svn.ui.history-compare-working-fits PASS
+CHECK svn.ui.editor-compare-working-enabled PASS
+CHECK svn.ui.editor-revision-to-buffer PASS
+CHECK svn.ui.editor-restores-file-history PASS
+CHECK svn.ui.editor-revision-change PASS
+CHECK svn.ui.editor-empty-fixture PASS
+CHECK svn.ui.editor-revision-to-empty-buffer PASS
+CHECK svn.ui.editor-non-svn-actions PASS
+CHECK svn.ui.editor-reject-stale-base PASS
+CHECK svn.ui.delay-file-log-new-editor PASS
+CHECK svn.ui.delay-file-log-keeps-only-latest-request PASS
+CHECK svn.ui.editor-switch-follow PASS
+CHECK svn.ui.editor-untitled-clears-history PASS
+CHECK svn.ui.editor-close-untitled-follows-file PASS
+CHECK svn.ui.editor-untracked-empty-history PASS
+CHECK svn.ui.editor-reopening-history-follows-file PASS
+CHECK svn.ui.standalone-editor-file-history PASS
+CHECK svn.ui.editor-buffer-preserved PASS
+CHECK svn.ui.project-history-fixture PASS
+CHECK svn.ui.working-snapshot-rows PASS
+CHECK svn.ui.working-open-folder-scope PASS
+CHECK svn.ui.working-open-folder-refresh PASS
+CHECK svn.ui.working-switch-within-copy PASS
+CHECK svn.ui.working-switch-back PASS
+CHECK svn.ui.working-single-click-selects PASS
+CHECK svn.ui.working-tree-history-targets-openable-file PASS
+CHECK svn.ui.working-base-double-click PASS
+CHECK svn.ui.working-added-double-click PASS
+CHECK svn.ui.working-deleted-double-click PASS
+CHECK svn.ui.working-unversioned-double-click PASS
+CHECK svn.ui.delay-working-new-selection PASS
+CHECK svn.ui.delay-working-away-back PASS
+CHECK svn.ui.delay-explicit-hidden-dock PASS
+CHECK svn.ui.delay-explicit-hidden-dock-compares PASS
+CHECK svn.ui.project-history-commit PASS
+CHECK svn.ui.project-history-scope PASS
+CHECK svn.ui.project-history-revision-selection PASS
+CHECK svn.ui.project-history-modified PASS
+CHECK svn.ui.project-history-added PASS
+CHECK svn.ui.project-history-deleted PASS
+CHECK svn.ui.project-history-copied PASS
+CHECK svn.ui.project-current-clean-disk PASS
+CHECK svn.ui.project-current-dirty-fixture PASS
+CHECK svn.ui.project-current-dirty-disk PASS
+CHECK svn.ui.project-current-buffer-fixture PASS
+CHECK svn.ui.project-current-other-active-editor PASS
+CHECK This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+svn.ui.project-current-nonactive-buffer PASS
+CHECK svn.ui.project-current-nontext-disk-fixture PASS
+CHECK svn.ui.project-current-buffer-before-disk-validation PASS
+CHECK svn.ui.project-current-preserves-save-conflict PASS
+CHECK svn.ui.project-current-missing-disk-with-buffer-fixture PASS
+CHECK svn.ui.project-current-buffer-when-disk-missing PASS
+CHECK svn.ui.project-current-restore-disk-fixture PASS
+CHECK svn.ui.project-current-added PASS
+CHECK svn.ui.project-current-deleted-fixture PASS
+CHECK svn.ui.project-current-deleted PASS
+CHECK svn.ui.project-current-missing-fixture PASS
+CHECK svn.ui.project-current-missing-working-file PASS
+CHECK svn.ui.delay-project-snapshot-new-revision PASS
+CHECK svn.ui.delay-project-detail-new-revision PASS
+CHECK svn.ui.delay-project-current-new-revision PASS
+CHECK svn.ui.file-history-deleted-path-is-untracked PASS
+CHECK svn.ui.file-history-untracked-has-no-prior-revisions PASS
+CHECK svn.ui.delay-file-history-log PASS
+CHECK svn.ui.delay-file-snapshot-away PASS
+CHECK svn.ui.delay-project-log-away PASS
+CHECK svn.ui.delay-project-log-working-copy-switch PASS
+CHECK svn.ui.project-current-subdirectory-checkout-fixture PASS
+CHECK svn.ui.project-current-subdirectory-checkout-scope PASS
+CHECK svn.ui.project-current-subdirectory-checkout PASS
+CHECK svn.ui.project-current-missing-checkout-fixture PASS
+CHECK svn.ui.project-current-missing-checkout PASS
+CHECK svn.ui.compare-menu-fixture PASS
+CHECK svn.ui.compare-menu-panels PASS
+CHECK svn.ui.compare-menu-project-revision PASS
+CHECK svn.ui.project-popup-opens-and-cancels-without-comparing PASS
+CHECK svn.ui.project-popup-no-base-is-disabled PASS
+CHECK svn.ui.project-popup-compares-base PASS
+CHECK svn.ui.project-popup-compares-before-change PASS
+CHECK svn.ui.project-popup-compares-disk PASS
+CHECK svn.ui.compare-menu-open-editor PASS
+CHECK svn.ui.compare-menu-dirty-editor PASS
+CHECK svn.ui.project-popup-compares-nonactive-buffer PASS
+CHECK svn.ui.file-popup-opens-and-cancels-without-comparing PASS
+CHECK svn.ui.file-popup-compares-base PASS
+CHECK svn.ui.file-popup-compares-before-change PASS
+CHECK svn.ui.file-popup-compares-buffer PASS
+CHECK svn.ui.file-popup-stale-root-cannot-open-comparison PASS
+CHECK svn.ui.project-popup-reselect-workspace PASS
+CHECK svn.ui.project-popup-stale-row-cannot-open-comparison PASS
+SVN-WORKBENCH failures=0
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/vedit-build/target/release-tools/svn/usr/bin/svn version=1.14.5 source=path git_source=path svn_source=path
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK workspaces.real-external-fixture PASS
+CHECK workspaces.controls PASS
+CHECK workspaces.primary-before-monitor PASS
+CHECK workspaces.external-and-nested PASS
+CHECK workspaces.bounded-and-no-symlink PASS
+CHECK workspaces.monitor-real-status PASS
+CHECK workspaces.explicit-wide-discovery PASS
+CHECK workspaces.opt-out-restores-bound PASS
+CHECK workspaces.remote-disabled-by-default PASS
+CHECK workspaces.delayed-monitor-fixture PASS
+CHECK workspaces.switch-external PASS
+CHECK workspaces.periodic-remote-opt-in PASS
+CHECK workspaces.close-deactivates-root PASS
+CHECK workspaces.switch-after-close PASS
+CHECK workspaces.closed-fixture-write PASS
+CHECK workspaces.closed-discards-late-and-stops-reads PASS
+CHECK workspaces.project-switch-refresh PASS
+CHECK workspaces.closed-state-restored PASS
+CHECK workspaces.select-closed PASS
+CHECK workspaces.reopen-refreshes-root PASS
+CHECK workspaces.delayed-active-fixture PASS
+CHECK workspaces.replace-active-request PASS
+CHECK workspaces.stale-active-status-hidden PASS
+SVN-WORKSPACES failures=0
+CHECK comparison.tempdir PASS
+kf.sonnet.core: Sonnet: No speller backends available!
+This plugin does not support propagateSizeHints()
+CHECK invalid.valid-peer-fixture PASS
+CHECK invalid.binary-is-writable-hardlink PASS
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+[edit-core] syntax highlighting: no syntax definition for readable.txt
+This plugin does not support propagateSizeHints()
+CHECK invalid.nul-hardlink.file-menu PASS
+CHECK invalid.nul-hardlink.right.diagnostic PASS
+CHECK invalid.nul-hardlink.right.clean-and-immovable PASS
+This plugin does not support propagateSizeHints()
+CHECK invalid.nul-hardlink.right.closes-without-discard PASS
+CHECK invalid.nul-hardlink.right.bytes-inode-mtime-links PASS
+[edit-core] syntax highlighting: no syntax definition for readable.txt
+This plugin does not support propagateSizeHints()
+CHECK invalid.nul-hardlink.left.diagnostic PASS
+CHECK invalid.nul-hardlink.left.clean-and-immovable PASS
+This plugin does not support propagateSizeHints()
+CHECK invalid.nul-hardlink.left.closes-without-discard PASS
+CHECK invalid.nul-hardlink.left.bytes-inode-mtime-links PASS
+[edit-core] syntax highlighting: no syntax definition for readable.txt
+This plugin does not support propagateSizeHints()
+CHECK invalid.invalid-utf8.right.diagnostic PASS
+CHECK invalid.invalid-utf8.right.clean-and-immovable PASS
+This plugin does not support propagateSizeHints()
+CHECK invalid.invalid-utf8.right.closes-without-discard PASS
+CHECK invalid.invalid-utf8.right.bytes-inode-mtime-links PASS
+[edit-core] syntax highlighting: no syntax definition for readable.txt
+This plugin does not support propagateSizeHints()
+CHECK invalid.invalid-utf8.left.diagnostic PASS
+CHECK invalid.invalid-utf8.left.clean-and-immovable PASS
+This plugin does not support propagateSizeHints()
+CHECK invalid.invalid-utf8.left.closes-without-discard PASS
+CHECK invalid.invalid-utf8.left.bytes-inode-mtime-links PASS
+[edit-core] syntax highlighting: no syntax definition for readable.txt
+This plugin does not support propagateSizeHints()
+CHECK invalid.size-limit.right.diagnostic PASS
+CHECK invalid.size-limit.right.clean-and-immovable PASS
+This plugin does not support propagateSizeHints()
+CHECK invalid.size-limit.right.closes-without-discard PASS
+CHECK invalid.size-limit.right.bytes-inode-mtime-links PASS
+[edit-core] syntax highlighting: no syntax definition for readable.txt
+This plugin does not support propagateSizeHints()
+CHECK invalid.size-limit.left.diagnostic PASS
+CHECK invalid.size-limit.left.clean-and-immovable PASS
+This plugin does not support propagateSizeHints()
+CHECK invalid.size-limit.left.closes-without-discard PASS
+CHECK invalid.size-limit.left.bytes-inode-mtime-links PASS
+[edit-core] syntax highlighting: no syntax definition for readable.txt
+This plugin does not support propagateSizeHints()
+CHECK invalid.line-limit.right.diagnostic PASS
+CHECK invalid.line-limit.right.clean-and-immovable PASS
+This plugin does not support propagateSizeHints()
+CHECK invalid.line-limit.right.closes-without-discard PASS
+CHECK invalid.line-limit.right.bytes-inode-mtime-links PASS
+[edit-core] syntax highlighting: no syntax definition for readable.txt
+This plugin does not support propagateSizeHints()
+CHECK invalid.line-limit.left.diagnostic PASS
+CHECK invalid.line-limit.left.clean-and-immovable PASS
+This plugin does not support propagateSizeHints()
+CHECK invalid.line-limit.left.closes-without-discard PASS
+CHECK invalid.line-limit.left.bytes-inode-mtime-links PASS
+[edit-core] syntax highlighting: no syntax definition for readable.txt
+This plugin does not support propagateSizeHints()
+CHECK invalid.read-failure.right.diagnostic PASS
+CHECK invalid.read-failure.right.clean-and-immovable PASS
+This plugin does not support propagateSizeHints()
+CHECK invalid.read-failure.right.closes-without-discard PASS
+CHECK invalid.read-failure.right.bytes-inode-mtime-links PASS
+[edit-core] syntax highlighting: no syntax definition for readable.txt
+This plugin does not support propagateSizeHints()
+CHECK invalid.read-failure.left.diagnostic PASS
+CHECK invalid.read-failure.left.clean-and-immovable PASS
+This plugin does not support propagateSizeHints()
+CHECK invalid.read-failure.left.closes-without-discard PASS
+CHECK invalid.read-failure.left.bytes-inode-mtime-links PASS
+[edit-core] syntax highlighting: no syntax definition for left @ 中文.txt
+CHECK local.fixture PASS
+CHECK local.file-menu-command PASS
+CHECK local.ktexteditor-buffer PASS
+[edit-core] syntax highlighting: no syntax definition for right.txt
+This plugin does not support propagateSizeHints()
+CHECK local.diff-ready PASS
+CHECK local.in-page-native-shared-editors PASS
+CHECK local.native-diff-ranges PASS
+CHECK local.reuses-comparison-tab PASS
+CHECK local.apply-left-stays-in-buffer PASS
+CHECK local.undo-retains-prior-unsaved-buffer PASS
+CHECK local.apply-right-stays-in-buffer PASS
+CHECK local.save-selected-only PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+CHECK local.readonly-snapshot PASS
+CHECK local.apply-eof-to-open-buffer PASS
+CHECK local.ordinary-save-shared-buffer PASS
+CHECK local.save-crlf-and-final-newline PASS
+CHECK local.shared-save-reactivates-same-comparison PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+This plugin does not support propagateSizeHints()
+CHECK local.invalid-encoding PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+CHECK local.empty-fixture PASS
+[edit-core] syntax highlighting: no syntax definition for empty.txt
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+CHECK local.empty-file-vs-insert PASS
+CHECK local.pure-insert-alignment PASS
+CHECK local.external-change-fixture PASS
+CHECK local.external-change-refuses-save PASS
+[app-shell] close refused (headless): empty.txt ↔ Snapshot has unsaved changes
+CHECK local.cancel-close-preserves-dirty-page PASS
+CHECK local.headless-undo-clears-close-block PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+CHECK local.close-after-conflict-preserves-disk PASS
+[edit-core] syntax highlighting: no syntax definition for empty.txt
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+CHECK local.pure-delete-ready PASS
+CHECK local.pure-delete-saves-empty PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+CHECK local.readonly-fixture PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK local.readonly-disk-blocks-patch PASS
+CHECK tab.closed PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+CHECK local.close-retains-live-editor-buffer PASS
+CHECK local.ordinary-undo-retains-history PASS
+CHECK alignment.fixtures PASS
+[edit-core] syntax highlighting: no syntax definition for alignment-left.txt
+[edit-core] syntax highlighting: no syntax definition for alignment-right.txt
+This plugin does not support propagateSizeHints()
+CHECK alignment.comparison-ready PASS
+CHECK alignment.sources-stay-exact PASS
+CHECK alignment.same-pane-origin PASS
+CHECK alignment.padding-hatched-real-empty-plain PASS
+CHECK alignment.shared-row-mapped-to-both-sources PASS
+CHECK alignment.placeholder-has-no-cursor PASS
+CHECK alignment.empty-source-row-has-cursor PASS
+CHECK alignment.live-zoom-matches-row-height PASS
+CHECK alignment.copy-omits-placeholders PASS
+CHECK delete.first-row-in-memory PASS
+CHECK delete.first-row-undo PASS
+CHECK delete.eof-without-final-newline PASS
+CHECK delete.eof-undo PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+CHECK delete.trailing-empty-fixture PASS
+[edit-core] syntax highlighting: no syntax definition for alignment-left.txt
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+CHECK delete.trailing-empty-ready PASS
+CHECK delete.trailing-empty-row PASS
+CHECK delete.trailing-empty-undo PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+CHECK native.fixtures PASS
+This plugin does not support propagateSizeHints()
+CHECK native.both-editors-ready PASS
+CHECK native.syntax-and-diff-coexist PASS
+CHECK native.scroll-into-visual-gap PASS
+CHECK native.scroll-aligns-unchanged-lines PASS
+CHECK native.keyboard-window-active PASS
+CHECK native.keyboard-editor-focused PASS
+CHECK native.typing-stays-in-buffer PASS
+CHECK native.edit-invalidates-hunk-actions PASS
+CHECK native.recomputed-after-keyboard-edit PASS
+CHECK native.ctrl-z-routes-shell-command PASS
+CHECK native.ctrl-z-restores-baseline PASS
+CHECK native.ctrl-s-routes-shell-command PASS
+CHECK native.ctrl-s-persists-typed-edit PASS
+CHECK native.ordinary-tab-open-shares-comparison PASS
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK native.opening-pair-reactivates-page PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK native.historical-syntax PASS
+This plugin does not support propagateSizeHints()
+CHECK native.historical-typing-blocked PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+CHECK inline.fixture PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+CHECK inline.native-views-ready PASS
+CHECK inline.range-prefix-suffix PASS
+CHECK inline.unicode-safe PASS
+CHECK inline.background-only-with-original-native-text PASS
+CHECK inline.one-sided-line-keeps-block-cue PASS
+CHECK navigation.alt-page-down PASS
+CHECK navigation.alt-page-up PASS
+CHECK navigation.shortcuts-discoverable PASS
+CHECK navigation.ordinary-tab-focused PASS
+CHECK navigation.shortcuts-stay-in-compare PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+This plugin does not support propagateSizeHints()
+CHECK save-as.fixture PASS
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK save-as.compare-shares-a PASS
+This plugin does not support propagateSizeHints()
+CHECK save-as.return-to-a PASS
+CHECK save-as.refuses-other-compared-destination PASS
+CHECK save-as.refuses-disappeared-compared-destination PASS
+CHECK save-as.does-not-write-unreadable-target PASS
+CHECK save-as.detaches-b-model PASS
+CHECK save-as.b-typing-does-not-edit-a PASS
+CHECK save-as.reopens-a-as-original-model PASS
+CHECK save-as.reuses-comparison-with-original-model PASS
+CHECK save-as.a-can-edit-independently PASS
+CHECK save-as.saving-a-preserves-b-dirty-state-and-disk PASS
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+CHECK save-as.saves-b-only-via-its-tab PASS
+[edit-core] syntax highlighting: no syntax definition for mixed.txt
+CHECK mixed.fixture PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+CHECK mixed.comparison-ready PASS
+CHECK mixed.applies-hunk-without-writing PASS
+CHECK mixed.preserves-bom-lf-crlf-and-no-final-newline PASS
+CHECK mixed.eof-hunk-ready PASS
+CHECK mixed.eof-hunk-updates-native-buffer PASS
+CHECK mixed.eof-hunk-preserves-other-line-endings PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+[edit-core] syntax highlighting: no syntax definition for mixed-join-undo.txt
+CHECK mixed.join-undo-fixture PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+CHECK mixed.join-undo-ready PASS
+CHECK mixed.joins-crlf-boundary PASS
+CHECK mixed.undo-join-retains-other-dirty-edit PASS
+CHECK mixed.undo-join-restores-original-crlf PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+[edit-core] syntax highlighting: no syntax definition for ordinary-first.txt
+CHECK save-all.fixture PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+CHECK save-all.shared-ready PASS
+CHECK save-all.dirty-with-external-edit PASS
+[app-shell] /tmp/vedit-file-compare-selftest-LQVgeP/ordinary-first.txt changed outside this comparison. Resolve the disk change before saving.
+CHECK save-all.ordinary-first-refuses-external-overwrite PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+CHECK save-all.closed-compare-retains-shared-dirty-buffer PASS
+CHECK save-all.closed-compare-still-refuses-external-overwrite PASS
+CHECK save-all.fixture PASS
+[edit-core] syntax highlighting: no syntax definition for compare-first.txt
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+CHECK save-all.shared-ready PASS
+CHECK save-all.dirty-with-external-edit PASS
+[app-shell] /tmp/vedit-file-compare-selftest-LQVgeP/compare-first.txt changed outside this comparison. Resolve the disk change before saving.
+CHECK save-all.compare-first-refuses-external-overwrite PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+CHECK save-all.closed-compare-retains-shared-dirty-buffer PASS
+CHECK save-all.closed-compare-still-refuses-external-overwrite PASS
+CHECK svn.fixture PASS
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/vedit-build/target/release-tools/svn/usr/bin/svn version=1.14.5 source=path git_source=path svn_source=path
+This plugin does not support propagateSizeHints()
+CHECK svn.panel.reachable PASS
+[edit-core] syntax highlighting: no syntax definition for renamed @ 中文.txt
+CHECK svn.file-history-skips-unrelated-and-follows-copy PASS
+[edit-core] syntax highlighting: no syntax definition for unrelated
+CHECK svn.stale-file-selection-discards-result PASS
+CHECK svn.reselect-renamed-file PASS
+[edit-core] syntax highlighting: no syntax definition for snapshot-0
+[edit-core] syntax highlighting: no syntax definition for snapshot-1
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK svn.previous-actual-revision PASS
+This plugin does not support propagateSizeHints()
+CHECK tab.closed PASS
+FILE-COMPARE-SELFTEST failures=0
+STARTUP-TRACE t_ms=0 wall_ms=1796345736155 main-entry
+STARTUP-TRACE t_ms=12 wall_ms=1796345736168 qt-init-done
+STARTUP-TRACE t_ms=15 wall_ms=1796345736171 settings-ready
+STARTUP-TRACE t_ms=15 wall_ms=1796345736171 crash-install-done
+STARTUP-TRACE t_ms=20 wall_ms=1796345736176 shell-constructed
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/vedit-build/target/release-tools/svn/usr/bin/svn version=1.14.5 source=path git_source=path svn_source=path
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/packaging/runtime/out/centos7-appdir/bin/slang-server engine=/vedit-build/packaging/runtime/out/centos7-appdir/bin/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:bundled verible-format:bundled verible-lint:bundled missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/.config/VEdit/vedit-app/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+STARTUP-TRACE t_ms=41 wall_ms=1796345736197 panels-installed
+STARTUP-TRACE t_ms=114 wall_ms=1796345736269 session-started
+WORKBENCH-TRACE topmost=0
+This plugin does not support propagateSizeHints()
+STARTUP-TRACE t_ms=118 wall_ms=1796345736274 window-shown
+STARTUP-TRACE t_ms=146 wall_ms=1796345736302 launch-ready
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=873,504 100x40

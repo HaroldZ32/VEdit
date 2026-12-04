@@ -1,0 +1,31 @@
+git version 2.53.0
+1.14.5
+1.14.5
+UpdateCTestConfiguration  from :/vedit-build/target/qt6-build/DartConfiguration.tcl
+Test project /vedit-build/target/qt6-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 28
+    Start 28: vedit-svn-workbench-selftest
+
+28: Test command: /vedit-build/target/qt6-build/src/app/vedit-svn-workbench-selftest
+28: Working Directory: /vedit-build/target/qt6-build/src/app
+28: Environment variables: 
+28:  QT_QPA_PLATFORM=offscreen
+28: Test timeout computed to be: 60
+28: SVN-WORKBENCH-SKIP configure VEDIT_SVN_BIN and VEDIT_SVNADMIN
+1/1 Test #28: vedit-svn-workbench-selftest .....***Skipped   0.04 sec
+
+The following tests passed:
+	vedit-svn-workbench-selftest
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.04 sec
+
+The following tests did not run:
+	 28 - vedit-svn-workbench-selftest (Skipped)

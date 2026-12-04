@@ -1,0 +1,6 @@
+[lrelease] /usr/lib/qt6/bin/lrelease /vedit-build/translations/vedit_zh_CN.ts -qm /tmp/tmp.KYsSsr2YTe/vedit_zh_CN.qm
+Updating '/tmp/tmp.KYsSsr2YTe/vedit_zh_CN.qm'...
+    Generated 1954 translation(s) (1954 finished and 0 unfinished)
+[lrelease] counts: 1954 translation(s) (1954 finished, 0 unfinished, 0 untranslated)
+[lrelease] qm: 215413 bytes sha256=67887ba934fdc3e9cd8a3a7a00302c7722c126e761203fdd8a8a14abc09f270c
+[lrelease] PASS: 0 unfinished and 0 untranslated in /vedit-build/translations/vedit_zh_CN.ts

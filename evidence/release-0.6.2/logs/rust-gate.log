@@ -1,0 +1,856 @@
+== gates: host ==
+PASS[lock]: no tree-sitter/openssl/native-tls; gtk-rs 0.18 generation; sourceview4 0.5 line
+HOST-LACKS-GTK: no GTK3/GtkSourceView development files on this host (and no root to install them).
+Running fmt/clippy/test in the pinned CentOS 7 build image, which is the deployment target.
+[image] VEDIT_SKIP_IMAGE_BUILD=1: reusing the existing image vedit-build:local
+== gates: local environment (GTK3 + GtkSourceView development files found) ==
+PASS[lock]: no tree-sitter/openssl/native-tls; gtk-rs 0.18 generation; sourceview4 0.5 line
+[gate] cargo fmt --all -- --check
+[gate] cargo clippy --workspace --all-targets -- -D warnings
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling libc v0.2.191
+    Checking once_cell v1.21.4
+    Checking bitflags v2.13.2
+    Checking memchr v2.8.3
+   Compiling rustix v1.1.6
+    Checking linux-raw-sys v0.12.1
+   Compiling syn v3.0.9
+   Compiling zmij v1.0.23
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.1
+   Compiling indexmap v2.14.2
+    Checking cfg-if v1.0.5
+    Checking itoa v1.0.18
+   Compiling serde_json v1.0.154
+   Compiling heck v0.5.0
+   Compiling getrandom v0.4.3
+   Compiling anyhow v1.0.104
+   Compiling winnow v0.5.40
+    Checking fastrand v2.5.0
+   Compiling target-lexicon v0.12.16
+   Compiling syn v2.0.119
+    Checking tempfile v3.27.0
+   Compiling pkg-config v0.3.34
+   Compiling smallvec v1.16.4
+   Compiling version-compare v0.2.1
+   Compiling cfg-expr v0.15.8
+    Checking pin-project-lite v0.2.17
+    Checking futures-sink v0.3.34
+    Checking futures-core v0.3.34
+    Checking futures-io v0.3.34
+    Checking futures-channel v0.3.34
+    Checking futures-task v0.3.34
+    Checking slab v0.4.12
+   Compiling synstructure v0.14.0
+    Checking stable_deref_trait v1.2.1
+    Checking percent-encoding v2.3.2
+    Checking bytes v1.12.1
+    Checking litemap v0.8.3
+    Checking writeable v0.6.4
+    Checking utf_types v1.0.0
+   Compiling icu_properties_data v2.4.0
+   Compiling icu_normalizer_data v2.4.0
+    Checking utf8_iter v1.1.0
+    Checking form_urlencoded v1.2.2
+    Checking errno v0.3.14
+   Compiling thiserror v2.0.21
+    Checking winnow v1.0.4
+    Checking signal-hook-registry v1.4.8
+    Checking toml_datetime v1.1.2+spec-1.1.0
+    Checking toml_parser v1.1.5+spec-1.1.0
+    Checking serde_spanned v1.1.2
+    Checking mio v1.2.4
+    Checking tracing-core v0.1.36
+   Compiling serde_derive v1.0.229
+   Compiling futures-macro v0.3.34
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+    Checking futures-util v0.3.34
+   Compiling zerovec-derive v0.11.7
+    Checking zerofrom v0.1.8
+    Checking yoke v0.8.4
+   Compiling displaydoc v0.2.7
+   Compiling tracing-attributes v0.1.31
+    Checking zerotrie v0.2.5
+    Checking zerovec v0.11.9
+    Checking tinystr v0.8.5
+    Checking potential_utf v0.1.6
+    Checking icu_collections v2.4.0
+    Checking icu_locale_core v2.4.0
+   Compiling toml_datetime v0.6.3
+   Compiling serde_spanned v0.6.9
+    Checking vd-deeplint v0.6.2 (/vedit-build/crates/vd-deeplint)
+   Compiling tokio-macros v2.7.2
+   Compiling toml_edit v0.20.2
+   Compiling serde_repr v0.1.21
+    Checking icu_provider v2.4.0
+    Checking icu_properties v2.4.0
+    Checking icu_normalizer v2.4.0
+   Compiling thiserror-impl v2.0.21
+    Checking bitflags v1.3.2
+    Checking toml_writer v1.1.3+spec-1.1.0
+    Checking toml v1.1.8+spec-1.1.0
+   Compiling toml v0.8.2
+    Checking idna_adapter v1.2.2
+    Checking idna v1.1.0
+    Checking tokio v1.54.1
+   Compiling system-deps v6.2.2
+    Checking url v2.5.8
+    Checking futures v0.3.34
+    Checking lsp-types v0.95.1
+    Checking tracing v0.1.44
+    Checking waitpid-any v0.3.0
+    Checking tower-service v0.3.3
+   Compiling glib-sys v0.18.1
+    Checking tower-layer v0.3.3
+   Compiling gobject-sys v0.18.0
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling cc v1.10.0
+   Compiling version_check v0.9.5
+   Compiling gio-sys v0.18.1
+    Checking vd-config v0.6.2 (/vedit-build/crates/vd-config)
+    Checking zeroize v1.9.1
+    Checking rustls-pki-types v1.15.1
+   Compiling proc-macro-error-attr v1.0.4
+    Checking getrandom v0.2.17
+   Compiling ring v0.17.14
+    Checking untrusted v0.9.0
+   Compiling syn v1.0.109
+   Compiling httparse v1.10.1
+    Checking tokio-util v0.7.20
+   Compiling proc-macro-error v1.0.4
+    Checking vd-vcs v0.6.2 (/vedit-build/crates/vd-vcs)
+    Checking log v0.4.34
+   Compiling rustls v0.23.46
+    Checking http v1.5.0
+    Checking subtle v2.6.1
+    Checking base64 v0.23.1
+    Checking webpki-roots v1.0.11
+    Checking ureq-proto v0.6.5
+    Checking utf8-zero v0.8.1
+   Compiling thiserror v1.0.69
+   Compiling atk-sys v0.18.2
+   Compiling gdk-sys v0.18.2
+   Compiling proc-macro-crate v2.0.2
+   Compiling thiserror-impl v1.0.69
+   Compiling heck v0.4.1
+   Compiling cairo-sys-rs v0.18.2
+   Compiling glib-macros v0.18.5
+   Compiling gdk-pixbuf-sys v0.18.0
+   Compiling pango-sys v0.18.0
+    Checking futures-executor v0.3.34
+   Compiling utf8parse v0.2.2
+   Compiling anstyle-parse v1.0.0
+   Compiling anstyle-query v1.1.5
+   Compiling colorchoice v1.0.5
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstyle v1.0.14
+   Compiling anstream v1.0.0
+    Checking async-lsp v0.2.4
+   Compiling gtk-sys v0.18.2
+    Checking vd-lsp v0.6.2 (/vedit-build/crates/vd-lsp)
+    Checking glib v0.18.5
+   Compiling clap_lex v1.1.1
+   Compiling gio v0.18.4
+   Compiling strsim v0.11.1
+    Checking rustls-webpki v0.103.16
+   Compiling clap_builder v4.6.7
+   Compiling toml_datetime v0.7.5+spec-1.1.0
+    Checking aho-corasick v1.1.5
+   Compiling cbindgen v0.29.4
+   Compiling autocfg v1.5.1
+    Checking regex-syntax v0.8.11
+   Compiling semver v1.0.28
+   Compiling winnow v0.7.15
+    Checking ureq v3.5.0
+    Checking regex-automata v0.4.18
+    Checking vd-fim v0.6.2 (/vedit-build/crates/vd-fim)
+   Compiling rustc_version v0.4.1
+   Compiling memoffset v0.9.1
+   Compiling clap v4.6.7
+   Compiling toml v0.9.12+spec-1.1.0
+   Compiling field-offset v0.3.6
+    Checking regex v1.13.1
+   Compiling toml_edit v0.19.15
+    Checking cairo-rs v0.18.5
+   Compiling sourceview4-sys v0.5.0
+   Compiling gtk v0.18.2
+   Compiling proc-macro-crate v1.3.1
+    Checking vd-search v0.6.2 (/vedit-build/crates/vd-search)
+    Checking atk v0.18.2
+    Checking vd-settings v0.6.2 (/vedit-build/crates/vd-settings)
+   Compiling gtk3-macros v0.18.2
+   Compiling vd-ffi v0.6.2 (/vedit-build/crates/vd-ffi)
+    Checking gdk-pixbuf v0.18.5
+    Checking pango v0.18.3
+    Checking gdk v0.18.2
+    Checking sourceview4 v0.5.0
+    Checking vd-syntax v0.6.2 (/vedit-build/crates/vd-syntax)
+    Checking vd-editor v0.6.2 (/vedit-build/crates/vd-editor)
+    Checking vd-app v0.6.2 (/vedit-build/crates/vd-app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 53.77s
+[gate] cargo test --workspace
+   Compiling serde_core v1.0.229
+   Compiling once_cell v1.21.4
+   Compiling bitflags v2.13.2
+   Compiling libc v0.2.191
+   Compiling memchr v2.8.3
+   Compiling linux-raw-sys v0.12.1
+   Compiling cfg-if v1.0.5
+   Compiling itoa v1.0.18
+   Compiling rustix v1.1.6
+   Compiling zmij v1.0.23
+   Compiling fastrand v2.5.0
+   Compiling anyhow v1.0.104
+   Compiling getrandom v0.4.3
+   Compiling pin-project-lite v0.2.17
+   Compiling futures-sink v0.3.34
+   Compiling futures-core v0.3.34
+   Compiling smallvec v1.16.4
+   Compiling futures-io v0.3.34
+   Compiling futures-channel v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling zerofrom v0.1.8
+   Compiling stable_deref_trait v1.2.1
+   Compiling yoke v0.8.4
+   Compiling percent-encoding v2.3.2
+   Compiling futures-util v0.3.34
+   Compiling zerovec v0.11.9
+   Compiling bytes v1.12.1
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling toml_datetime v0.6.3
+   Compiling serde_spanned v0.6.9
+   Compiling tempfile v3.27.0
+   Compiling toml_edit v0.20.2
+   Compiling tinystr v0.8.5
+   Compiling writeable v0.6.4
+   Compiling litemap v0.8.3
+   Compiling utf_types v1.0.0
+   Compiling potential_utf v0.1.6
+   Compiling icu_locale_core v2.4.0
+   Compiling zerotrie v0.2.5
+   Compiling utf8_iter v1.1.0
+   Compiling winnow v1.0.4
+   Compiling icu_collections v2.4.0
+   Compiling serde_spanned v1.1.2
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling toml v0.8.2
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling system-deps v6.2.2
+   Compiling toml_datetime v1.1.2+spec-1.1.0
+   Compiling form_urlencoded v1.2.2
+   Compiling errno v0.3.14
+   Compiling toml_writer v1.1.3+spec-1.1.0
+   Compiling signal-hook-registry v1.4.8
+   Compiling toml v1.1.8+spec-1.1.0
+   Compiling vd-deeplint v0.6.2 (/vedit-build/crates/vd-deeplint)
+   Compiling idna_adapter v1.2.2
+   Compiling mio v1.2.4
+   Compiling idna v1.1.0
+   Compiling url v2.5.8
+   Compiling tracing-core v0.1.36
+   Compiling bitflags v1.3.2
+   Compiling thiserror v2.0.21
+   Compiling lsp-types v0.95.1
+   Compiling tracing v0.1.44
+   Compiling tokio v1.54.1
+   Compiling glib-sys v0.18.1
+   Compiling futures v0.3.34
+   Compiling waitpid-any v0.3.0
+   Compiling tower-service v0.3.3
+   Compiling tower-layer v0.3.3
+   Compiling gobject-sys v0.18.0
+   Compiling log v0.4.34
+   Compiling vd-config v0.6.2 (/vedit-build/crates/vd-config)
+   Compiling zeroize v1.9.1
+   Compiling rustls-pki-types v1.15.1
+   Compiling gio-sys v0.18.1
+   Compiling vd-vcs v0.6.2 (/vedit-build/crates/vd-vcs)
+   Compiling tokio-util v0.7.20
+   Compiling getrandom v0.2.17
+   Compiling untrusted v0.9.0
+   Compiling ring v0.17.14
+   Compiling httparse v1.10.1
+   Compiling async-lsp v0.2.4
+   Compiling http v1.5.0
+   Compiling rustls-webpki v0.103.16
+   Compiling base64 v0.23.1
+   Compiling subtle v2.6.1
+   Compiling rustls v0.23.46
+   Compiling ureq-proto v0.6.5
+   Compiling webpki-roots v1.0.11
+   Compiling vd-lsp v0.6.2 (/vedit-build/crates/vd-lsp)
+   Compiling utf8-zero v0.8.1
+   Compiling atk-sys v0.18.2
+   Compiling gdk-sys v0.18.2
+   Compiling proc-macro-crate v2.0.2
+   Compiling thiserror v1.0.69
+   Compiling glib-macros v0.18.5
+   Compiling gdk-pixbuf-sys v0.18.0
+   Compiling pango-sys v0.18.0
+   Compiling cairo-sys-rs v0.18.2
+   Compiling ureq v3.5.0
+   Compiling vd-fim v0.6.2 (/vedit-build/crates/vd-fim)
+   Compiling futures-executor v0.3.34
+   Compiling glib v0.18.5
+   Compiling aho-corasick v1.1.5
+   Compiling regex-syntax v0.8.11
+   Compiling regex-automata v0.4.18
+   Compiling gtk-sys v0.18.2
+   Compiling toml_datetime v0.7.5+spec-1.1.0
+   Compiling toml v0.9.12+spec-1.1.0
+   Compiling cbindgen v0.29.4
+   Compiling vd-settings v0.6.2 (/vedit-build/crates/vd-settings)
+   Compiling regex v1.13.1
+   Compiling vd-search v0.6.2 (/vedit-build/crates/vd-search)
+   Compiling toml_edit v0.19.15
+   Compiling gio v0.18.4
+   Compiling proc-macro-crate v1.3.1
+   Compiling cairo-rs v0.18.5
+   Compiling memoffset v0.9.1
+   Compiling sourceview4-sys v0.5.0
+   Compiling gtk v0.18.2
+   Compiling field-offset v0.3.6
+   Compiling gtk3-macros v0.18.2
+   Compiling atk v0.18.2
+   Compiling vd-ffi v0.6.2 (/vedit-build/crates/vd-ffi)
+   Compiling gdk-pixbuf v0.18.5
+   Compiling pango v0.18.3
+   Compiling gdk v0.18.2
+   Compiling sourceview4 v0.5.0
+   Compiling vd-syntax v0.6.2 (/vedit-build/crates/vd-syntax)
+   Compiling vd-editor v0.6.2 (/vedit-build/crates/vd-editor)
+   Compiling vd-app v0.6.2 (/vedit-build/crates/vd-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 24s
+     Running unittests src/main.rs (target/rust-gates/debug/deps/vd_app-95bd84601c0fc2d2)
+
+running 13 tests
+test commands::tests::contract_shortcuts_are_all_present_exactly_once ... ok
+test app::tests::status_text_renders_the_message_and_at_most_one_lsp_state ... ok
+test commands::tests::table_text_lists_every_shortcut ... ok
+test config_glue::tests::accelerators_are_converted_for_gtk ... ok
+test config_glue::tests::editor_defaults_match_the_config_defaults ... ok
+test config_glue::tests::key_binding_falls_back_to_the_default ... ok
+test app::tests::repeated_lsp_status_refreshes_keep_the_status_text_bounded ... ok
+test diagnostics::tests::lsp_diagnostics_are_clamped_and_keep_the_derived_rule ... ok
+test diagnostics::tests::slang_diagnostics_keep_a_positionless_entry ... ok
+test diagnostics::tests::worst_severity_per_line_prefers_errors ... ok
+test position_adapter::tests::clamping_handles_out_of_range_positions ... ok
+test position_adapter::tests::lsp_positions_are_utf16_and_round_trip ... ok
+test position_adapter::tests::lsp_ranges_are_clamped_into_document_ranges ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/rust-gates/debug/deps/vd_config-7750eb97374bd9ca)
+
+running 76 tests
+test env::tests::no_home_means_no_default_directories ... ok
+test env::tests::xdg_defaults_come_from_home ... ok
+test env::tests::relative_xdg_value_falls_back_and_is_reported ... ok
+test env::tests::xdg_explicit_absolute_values_win ... ok
+test filelist::tests::a_malformed_reference_is_still_an_error ... ok
+test filelist::tests::a_double_dollar_is_still_the_escape ... ok
+test filelist::tests::a_dollar_that_starts_no_reference_is_literal ... ok
+test filelist::tests::an_expanded_entry_that_does_not_exist_is_reported_and_kept ... ok
+test filelist::tests::a_nested_cycle_names_both_files ... ok
+test filelist::tests::a_real_reference_still_resolves_or_is_reported ... ok
+test filelist::tests::an_unexpanded_home_path_is_reported ... ok
+test filelist::tests::an_unclassifiable_token_is_still_reported ... ok
+test filelist::tests::missing_nested_filelist_is_reported_not_fatal ... ok
+test filelist::tests::detects_cycles_and_duplicates ... ok
+test filelist::tests::missing_include_directory_is_reported_with_the_file_and_line ... ok
+test filelist::tests::expands_variable_forms_and_tilde_before_tokens ... ok
+test filelist::tests::project_variable_table_wins_over_the_environment ... ok
+test filelist::tests::missing_variables_are_collected_and_reported_per_line ... ok
+test filelist::tests::parses_entries_comments_incdirs_defines_and_nested_filelists ... ok
+test filelist::tests::parses_vcs_define_and_include_flags ... ok
+test language::tests::a_literal_trailing_dollar_does_not_change_the_language ... ok
+test language::tests::a_manifest_and_non_source_files_have_no_language ... ok
+test language::tests::matching_is_case_insensitive_and_needs_a_registered_extension ... ok
+test filelist::tests::parses_library_files_and_directories_separately_from_primary_entries ... ok
+test filelist::tests::vcs_flags_in_a_nested_filelist_propagate ... ok
+test model::tests::default_binding_ids_are_unique_and_have_no_legacy_alias ... ok
+test language::tests::the_builtin_set_is_the_documented_hdl_set ... ok
+test model::tests::defaults_match_the_requirements ... ok
+test model::tests::every_default_binding_names_a_known_action ... ok
+test filelist::tests::parent_components_are_normalized ... ok
+test model::tests::known_actions_are_unique ... ok
+test model::tests::a_partial_document_keeps_the_defaults_for_absent_keys ... ok
+test filelist::tests::depth_limit_names_the_skipped_target ... ok
+test project::tests::a_present_rules_file_is_found_without_warnings ... ok
+test filelist::tests::depth_limit_is_enforced ... ok
+test project::tests::a_direct_filelist_roots_its_own_directory_but_never_the_outer_checkout ... ok
+test project::tests::define_parsing ... ok
+test project::tests::chmod_000_rules_file_hits_one_of_the_two_expectations ... ok
+test project::tests::a_referenced_name_in_several_layers_is_recorded_by_precedence ... ok
+test project::tests::dollar_escapes_and_home_are_not_variable_names ... ok
+test project::tests::root_discovery_prefers_vedit_toml_then_git ... ok
+test project::tests::the_scan_extensions_are_the_registrys_source_projection ... ok
+test project::tests::rules_search_stops_at_the_home_boundary ... ok
+test provenance::tests::empty_secret_is_reported_as_unset ... ok
+test project::tests::unreadable_rules_file_is_reported_without_an_absolute_path ... ok
+test provenance::tests::lists_reduce_to_their_length ... ok
+test project::tests::unreferenced_names_do_not_enter_the_collection ... ok
+test project::tests::expand_pins_the_opened_folder_as_the_root ... ok
+test project::tests::a_filelist_contributes_sources_never_itself_or_non_hdl_entries ... ok
+test project::tests::expand_reports_bad_filelist_entries_with_file_and_line ... ok
+test provenance::tests::precedence_chain_is_recorded_nearest_first_in_overridden_by ... ok
+test provenance::tests::secret_leaf_is_redacted_even_when_the_layer_carries_the_raw_value ... ok
+test render::tests::json_carries_the_schema_version_and_tool_attempts_even_on_success ... ok
+test project::tests::expand_unions_the_scan_and_the_filelists_without_duplicates ... ok
+test project::tests::missing_optional_rules_file_is_silent ... ok
+test tests::parse_layer_reports_a_line_without_quoting_the_source ... ok
+test secret::tests::debug_is_redacted ... ok
+test render::tests::table_renders_redacted_secret_and_overridden_by ... ok
+test secret::tests::expose_secret_is_the_only_way_out ... ok
+test project::tests::expand_with_variables_reports_unresolved_lines_and_is_deterministic ... ok
+test secret::tests::secret_names_are_masked_by_name ... ok
+test secret::tests::serialization_is_redacted ... ok
+test project::tests::project_entries_reject_invalid_values ... ok
+test tests::deep_merge_keeps_unrelated_keys_and_replaces_lists ... ok
+test project::tests::root_discovery_falls_back_to_the_start_directory ... ok
+test tools::tests::bundled_payload_is_found_in_the_appdir_root_bin ... ok
+test tools::tests::failure_lists_every_attempt_in_the_resolution_order ... ok
+test tools::tests::bundled_payload_is_found_next_to_the_executable ... ok
+test project::tests::referenced_variables_mark_the_layer_that_satisfied_them ... ok
+test project::tests::project_defines_dedupe_and_reject_bad_values ... ok
+test tools::tests::the_legacy_verible_dir_variable_still_resolves ... ok
+test project::tests::expand_drops_an_ancestor_projects_membership_but_keeps_its_own ... ok
+test tools::tests::missing_config_falls_through_bundled_to_the_process_env ... ok
+test tools::tests::configured_path_wins ... ok
+test project::tests::expand_appends_tools_page_include_dirs_and_defines ... ok
+test project::tests::project_include_entries_resolve_relative_and_dedupe ... ok
+
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/config_behaviour.rs (target/rust-gates/debug/deps/config_behaviour-eae4e891bd2d37e6)
+
+running 15 tests
+test a_legacy_key_name_is_reported_with_its_replacement ... ok
+test a_known_action_rebinds_and_an_unknown_action_is_reported ... ok
+test a_relative_configured_tool_path_is_resolved_against_the_project_root ... ok
+test a_relative_xdg_variable_is_reported_and_the_default_is_used ... ok
+test a_configured_filelist_is_expanded_and_the_upward_rules_are_found ... ok
+test an_invalid_configuration_file_degrades_to_the_lower_layer ... ok
+test a_root_filelist_is_not_auto_discovered_by_default ... ok
+test defaults_apply_when_nothing_is_configured ... ok
+test the_project_layer_overrides_the_user_layer_per_key_and_inherits_the_rest ... ok
+test the_user_layer_applies_from_the_xdg_config_home ... ok
+test the_two_renderings_agree_and_stay_safe ... ok
+test an_unknown_key_is_ignored_while_the_rest_of_the_file_applies ... ok
+test environment_variables_override_fim_settings_and_record_their_source ... ok
+test configured_filelists_always_apply_and_the_switch_adds_discovered_ones ... ok
+test tool_resolution_records_every_attempt_even_on_success ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/env_autocapture.rs (target/rust-gates/debug/deps/env_autocapture-c0f4b2e85143e1d8)
+
+running 9 tests
+test auto_capture_merge_never_overwrites_a_user_choice ... ok
+test auto_capture_imports_only_what_the_shell_changed ... ok
+test auto_capture_plan_only_runs_for_the_csh_family_once ... ok
+test csh_script_escapes_a_bang_and_keeps_the_apostrophe_rule ... ok
+test detect_shell_reports_one_reason_instead_of_guessing ... ok
+test posix_quoting_stays_the_posix_form ... ok
+test real_csh_capture_feeds_the_global_layer ... ok
+test csh_family_capture_sources_a_path_with_apostrophe_and_bang ... ok
+test the_marker_sits_beside_the_selection_and_round_trips ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/env_import.rs (target/rust-gates/debug/deps/env_import-874fbc9cbda79d0b)
+
+running 12 tests
+test a_bare_entry_and_an_empty_block_are_handled ... ok
+test a_nul_separated_block_keeps_spaces_and_newlines ... ok
+test the_default_stderr_cap_is_documented ... ok
+test the_argv_of_each_shell_family_is_documented_and_stable ... ok
+test the_selection_merges_process_then_global_then_project ... ok
+test the_selection_round_trips_and_a_broken_file_degrades ... ok
+test a_cancel_stops_the_capture ... ok
+test a_broken_rc_file_reports_a_nonzero_exit_and_the_stderr_tail ... ok
+test a_real_bash_capture_reads_the_sourced_environment_and_masks_secrets ... ok
+test the_stderr_tail_is_truncated_and_keeps_the_end ... ok
+test a_posix_capture_does_not_export_its_own_bookkeeping_variables ... ok
+test a_capture_that_overruns_its_budget_is_killed_and_reported ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/env_seam.rs (target/rust-gates/debug/deps/env_seam-764a362519920870)
+
+running 2 tests
+test an_unresolved_variable_is_named_and_its_line_is_skipped ... ok
+test filelist_variables_resolve_project_then_imported_then_process ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_set_contract.rs (target/rust-gates/debug/deps/file_set_contract-c5138e50c0e04e7f)
+
+running 4 tests
+test declared_filelists_alone_decide_the_file_set ... ok
+test an_undeclared_root_filelist_is_ignored ... ok
+test configured_filelists_always_apply ... ok
+test the_switch_restores_the_legacy_scan_and_auto_discovery ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/project_define_precedence.rs (target/rust-gates/debug/deps/project_define_precedence-6edd1895e01d145e)
+
+running 1 test
+test authored_macro_replaces_lower_layers_and_removal_restores_them ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/project_model_fixture.rs (target/rust-gates/debug/deps/project_model_fixture-4cde03dc349f22f0)
+
+running 3 tests
+test bad_entries_name_the_filelist_file_and_line ... ok
+test the_repository_fixture_expands_to_the_checked_in_expectations ... ok
+test the_fixture_reproduces_the_legacy_eleven_file_set ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/secret_discipline.rs (target/rust-gates/debug/deps/secret_discipline-e309c0b8e71b7b49)
+
+running 5 tests
+test the_secret_is_only_reachable_through_the_explicit_accessor ... ok
+test imported_environment_values_are_masked_by_name_and_never_rendered ... ok
+test the_default_configuration_carries_no_endpoint_or_key ... ok
+test a_rejected_configuration_file_never_quotes_its_secret_in_the_warning ... ok
+test a_configured_and_an_environment_secret_never_leave_the_config_layer ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tool_resolution.rs (target/rust-gates/debug/deps/tool_resolution-b57d755779b0c4e9)
+
+running 5 tests
+test the_written_order_is_declared_once ... ok
+test a_missing_vhdl_tool_explains_the_probed_stages ... ok
+test a_missing_explicit_setting_falls_through_and_is_recorded ... ok
+test a_non_executable_path_candidate_never_shadows_an_executable_one ... ok
+test every_tool_class_follows_one_resolution_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/rust-gates/debug/deps/vd_deeplint-4bf62565482cc1e2)
+
+running 137 tests
+test ast_prune::tests::malformed_documents_are_reported ... ok
+test ast_prune::tests::measure_nesting_counts_containers_and_ignores_strings ... ok
+test ast_prune::tests::connections_and_expressions_are_not_retained ... ok
+test ast_prune::tests::irrelevant_subtrees_are_dropped_but_catalog_nodes_survive ... ok
+test ast_prune::tests::the_walk_parses_a_document_beyond_serde_json_s_default_guard ... ok
+test ast_prune::tests::the_retention_budget_keeps_definitions_and_reports_partial_retention ... ok
+test batch::tests::phase_codes_and_terminals ... ok
+test ast_prune::tests::measure_nesting_stops_early_above_the_cap ... ok
+test binary::tests::stage_labels_match_the_product_order ... ok
+test catalog::tests::an_empty_document_is_reported_not_silently_empty ... ok
+test binary::tests::environment_variable_is_used_when_set ... ok
+test binary::tests::all_attempts_are_listed_when_nothing_is_found ... ok
+test binary::tests::explicit_option_wins_and_is_recorded ... ok
+test binary::tests::appdir_root_layout_finds_verible_lint ... ok
+test binary::tests::appdir_root_layout_is_found_relative_to_the_executable ... ok
+test binary::tests::path_is_consulted_when_nothing_else_has_the_tool ... ok
+test binary::tests::imported_project_beats_imported_global_and_path ... ok
+test binary::tests::attempts_are_recorded_in_product_order ... ok
+test binary::tests::bundled_payload_beats_the_environment_variable ... ok
+test binary::tests::tool_children_request_the_packaged_loader_variables_be_removed ... ok
+test binary::tests::local_checkout_beats_path_and_environment ... ok
+test catalog::tests::direction_spelling_round_trips ... ok
+test dedup::tests::severity_codes_map_onto_the_shared_class ... ok
+test dedup::tests::different_line_severity_or_message_changes_the_key ... ok
+test dedup::tests::the_same_problem_gets_the_same_key_from_both_paths ... ok
+test diagnostic::tests::a_diagnostic_without_location_or_ranges_is_kept ... ok
+test binary::tests::non_executable_file_is_not_chosen ... ok
+test binary::tests::package_layout_is_found_relative_to_the_executable ... ok
+test dedup::tests::whitespace_is_trimmed_and_folded ... ok
+test diagnostic::tests::a_diagnostic_without_ranges_converts_the_location_as_a_point ... ok
+test diagnostic::tests::crlf_trailing_carriage_return_is_not_part_of_the_line ... ok
+test diagnostic::tests::a_non_array_diagnostics_document_is_a_typed_error ... ok
+test diagnostic::tests::an_unparsable_location_string_is_a_note_not_a_failure ... ok
+test diagnostic::tests::byte_columns_convert_inside_a_tab_line ... ok
+test dedup::tests::sources_round_trip_and_merge ... ok
+test diagnostic::tests::conversion_rejects_bad_lines_columns_and_split_characters ... ok
+test diagnostic::tests::byte_columns_convert_to_utf16_on_cjk_and_emoji ... ok
+test diagnostic::tests::calibration_table_converts_byte_columns_to_utf16 ... ok
+test diagnostic::tests::invalid_utf8_source_is_rejected ... ok
+test diagnostic::tests::implicit_net_has_a_location_but_no_ranges_and_keeps_option_name ... ok
+test diagnostic::tests::different_findings_at_one_location_stay_separate ... ok
+test diagnostic::tests::location_string_with_colons_in_the_path_is_parsed_from_the_right ... ok
+test diagnostic::tests::malformed_json_is_rejected ... ok
+test diagnostic::tests::location_falls_back_to_first_range ... ok
+test diagnostic::tests::parses_recorded_undeclared_diagnostic ... ok
+test diagnostic::tests::parses_the_empty_clean_report ... ok
+test diagnostic::tests::severity_mapping_includes_unknown ... ok
+test diagnostic::tests::repeated_findings_collapse_with_a_repeat_count ... ok
+test diagnostic::tests::parses_recorded_unicode_diagnostics_without_losing_fields ... ok
+test diagnostic::tests::the_count_bound_keeps_the_head_and_counts_the_tail ... ok
+test diagnostic::tests::the_streaming_parser_matches_the_whole_string_parse ... ok
+test engine::tests::autofix_codes_round_trip_and_unknown_codes_are_rejected ... ok
+test engine::tests::command_line_for_echoes_the_same_argv_the_run_uses ... ok
+test engine::tests::default_lint_options_send_no_flag_on_either_engine ... ok
+test engine::tests::engine_codes_round_trip_and_unknown_codes_are_rejected ... ok
+test engine::tests::ruleset_codes_map_to_the_flag_values ... ok
+test engine::tests::every_autofix_value_reaches_the_child_argv_verbatim ... ok
+test engine::tests::slang_argv_carries_include_dirs_and_defines ... ok
+test engine::tests::slang_receives_its_knobs_and_ignores_the_verible_ones ... ok
+test engine::tests::unsupported_knobs_name_exactly_the_no_ops ... ok
+test engine::tests::the_lint_option_validators_accept_the_documented_shapes_and_reject_the_rest ... ok
+test engine::tests::verible_argv_carries_only_what_the_tool_accepts ... ok
+test engine::tests::verible_lines_parse_with_and_without_ranges ... ok
+test engine::tests::verible_log_lines_are_not_findings ... ok
+test engine::tests::verible_positions_convert_through_source_lines ... ok
+test engine::tests::verible_receives_autofix_and_never_the_slang_waiver_file ... ok
+test engine::tests::verible_receives_its_knobs_and_ignores_the_slang_ones ... ok
+test engine::tests::slang_waiver_toml_validation_matches_the_measured_schema ... ok
+test hierarchy::navigation::trace::spool::tests::an_unreadable_record_is_a_query_error ... ok
+test hierarchy::navigation::trace::spool::tests::budget_and_cancel_are_explicit_errors_and_discard_temporary_runs ... ok
+test hierarchy::navigation::trace::tests::ports_keep_their_positions_and_a_continued_cycle_uses_the_selected_instance ... ok
+test hierarchy::tests::navigation_discards_cancelled_and_malformed_artifacts ... ok
+test catalog::tests::the_streaming_prune_matches_the_whole_document_parse ... ok
+test hierarchy::navigation::ast::tests::deep_projection_stays_bounded_before_recursive_parsing ... ok
+test hierarchy::navigation::trace::columns::tests::long_unicode_positions_match_existing_boundary_semantics ... ok
+test hierarchy::navigation::trace::tests::chain_hop_ten_is_visible_in_both_directions_and_can_continue ... ok
+test hierarchy::navigation::trace::spool::tests::ordered_merge_supports_parallel_and_nested_exact_visits ... ok
+test hierarchy::navigation::dependencies::tests::missing_or_truncated_manifest_cannot_authorize_reuse ... ok
+test hierarchy::navigation::trace::columns::tests::missing_and_invalid_sources_keep_the_compiler_byte_column ... ok
+test rename_apply::tests::a_cancel_after_the_first_write_restores_it ... ok
+test rename_apply::tests::an_unwritable_file_rolls_back_everything ... ok
+test hierarchy::navigation::dependencies::tests::a_listed_include_edited_past_the_cache_budget_invalidates_the_trace ... ok
+test rename_apply::tests::a_failed_write_restores_every_sha256_and_names_the_file ... ok
+test batch::tests::a_missing_binary_fails_the_pass_with_its_stage_and_tool ... ok
+test rename_apply::tests::a_cancel_before_the_first_write_changes_nothing ... ok
+test rename_index::tests::a_hierarchically_referenced_symbol_is_refused_wholesale ... ok
+test rename_index::tests::a_missing_project_directory_is_path_io_not_a_missing_binary ... ok
+test rename_apply::tests::a_preview_is_grouped_per_absolute_file_with_before_and_after ... ok
+test rename_index::tests::a_connected_port_is_refused_wholesale ... ok
+test rename_apply::tests::a_dry_run_writes_nothing ... ok
+test rename_index::tests::a_conflicting_new_name_names_the_declaration ... ok
+test hierarchy::tests::streamed_navigation_matches_the_small_whole_document_graph ... ok
+test rename_apply::tests::a_cancel_leaves_every_file_sha256_unchanged ... ok
+test rename_apply::tests::negative_controls_keep_their_sha256_after_apply ... ok
+test rename_apply::tests::a_file_that_changed_under_the_plan_is_refused ... ok
+test rename_index::tests::an_empty_file_set_is_an_explicit_no_project ... ok
+test rename_index::tests::a_relative_file_path_runs_the_child_in_a_real_directory ... ok
+test rename_index::tests::a_package_constant_reaches_its_references_in_other_files ... ok
+test rename_index::tests::a_parameter_rename_is_refused_as_unsupported ... ok
+test rename_index::tests::a_string_and_a_comment_in_an_indexed_file_are_not_occurrences ... ok
+test rename_index::tests::failure_classes_keep_binary_missing_apart_from_path_io ... ok
+test rename_index::tests::identifier_validation_matches_systemverilog ... ok
+test rename_index::tests::a_keyword_is_never_nameable ... ok
+test rename_index::tests::a_signal_in_named_and_positional_connections_renames_by_identity ... ok
+test rename_index::tests::a_name_outside_the_project_is_not_nameable ... ok
+test rename_apply::tests::apply_rewrites_every_occurrence_and_verifies ... ok
+test rename_index::tests::the_line_table_maps_byte_columns ... ok
+test rename_index::tests::a_unique_parameter_and_instance_resolve ... ok
+test rename_apply::tests::the_renamed_project_still_parses_after_apply ... ok
+test rename_index::tests::comments_and_strings_are_not_occurrences ... ok
+test rename_index::tests::an_instance_rename_is_refused_wholesale ... ok
+test rename_index::tests::same_name_is_an_explicit_noop ... ok
+test rename_index::tests::a_unique_signal_resolves_to_exactly_one_declaration ... ok
+test service::tests::failure_user_messages_are_actionable ... ok
+test rename_index::tests::same_name_globals_in_other_modules_are_ambiguous_never_renamed ... ok
+test service::tests::std_summary_messages_are_short ... ok
+test service::tests::stream_capture_truncates_at_the_limit ... ok
+test tests::a_too_deep_design_names_the_measured_depth_and_the_cap ... ok
+test tests::missing_output_message_names_the_first_non_empty_stderr_line ... ok
+test tests::an_ast_json_overflow_never_blames_lint_diagnostics ... ok
+test tests::missing_output_message_without_stderr_keeps_the_short_form ... ok
+test tests::the_lint_output_cap_keeps_its_diagnostic_wording ... ok
+test tests::missing_output_message_names_the_signal_that_killed_the_tool ... ok
+test tool_paths::tests::multi_directory_file_sets_resolve_each_file_correctly ... ok
+test tool_paths::tests::boundary_rules_are_total ... ok
+test rename_index::tests::an_illegal_new_name_is_rejected ... ok
+test tool_paths::tests::byte_columns_convert_to_utf16_units ... ok
+test tool_paths::tests::relative_paths_resolve_against_the_tool_directory ... ok
+test rename_index::tests::spike_print_hit_lists ... ok
+test rename_index::tests::the_fixture_indexes_the_three_symbol_classes ... ok
+test rename_index::tests::the_plan_counts_every_occurrence_and_renders_before_after ... ok
+test rename_index::tests::every_measured_unresolvable_category_is_refused_whole ... ok
+test rename_index::tests::two_hundred_files_index_and_plan_within_budget ... ok
+test hierarchy::navigation::trace::tests::width_is_global_and_the_257th_distinct_row_is_the_first_omission ... ok
+test hierarchy::navigation::trace::tests::direct_and_chain_share_first_layer_order_and_the_257th_sentinel ... ok
+test hierarchy::navigation::ast::tests::irrelevant_statements_in_the_traced_scope_do_not_use_retained_budget ... ok
+test hierarchy::navigation::trace::columns::tests::ten_million_blank_lines_keep_exact_utf16_tail ... ok
+
+test result: ok. 137 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.88s
+
+     Running tests/catalog.rs (target/rust-gates/debug/deps/catalog-0a7a94c8f58cd1d0)
+
+running 50 tests
+test a_losing_file_that_also_declares_a_package_is_kept ... ok
+test a_losing_file_that_also_declares_a_unique_module_is_kept_and_only_warned ... ok
+test a_module_defined_only_outside_the_file_list_is_excluded_and_summarised ... ok
+test a_repeat_inside_one_file_is_never_shadowed ... ok
+test a_duplicate_module_is_adopted_from_the_first_file_of_the_file_set ... ok
+test a_losing_file_with_no_other_module_is_published_as_shadowed ... ok
+test an_included_definition_never_becomes_the_module_location ... ok
+test a_symlinked_root_spelling_is_still_inside_the_file_set ... ok
+test a_project_without_duplicates_publishes_no_shadowed_file ... ok
+test a_1201_file_tree_is_catalogued_completely ... ok
+test a_catalog_failure_never_blames_lint_diagnostics ... ok
+test bodies_without_a_declaration_are_totally_ordered_by_address_and_reported ... ok
+test a_chain_just_below_the_nesting_cap_completes_on_the_walk_thread ... ok
+test many_shadowed_files_are_counted_and_listed_up_to_three_then_folded ... ok
+test a_chain_just_past_serde_json_s_default_guard_is_catalogued ... ok
+test ninety_six_same_file_declarations_produce_no_duplicate_warning ... ok
+test one_hundred_distinct_files_are_folded_to_three_plus_more ... ok
+test positioned_bodies_without_a_declaration_in_one_file_are_silent ... ok
+test a_cjk_prefix_does_not_shift_the_reported_column ... ok
+test a_document_above_the_nesting_cap_is_refused_with_its_depth ... ok
+test the_1176_file_design_yields_a_full_catalog ... ignored, needs VEDIT_U9A_BIGDIR (a generated 1176-file project whose AST JSON is > 256 MiB)
+test the_boundary_depth_design_below_the_default_guard_is_catalogued ... ignored, needs VEDIT_U9D_BOUNDARY_DIR (the generated ~42-deep chain project)
+test the_captured_ast_yields_the_module_catalog ... ok
+test the_duplicate_resolution_is_reproducible ... ok
+test a_document_over_the_size_threshold_is_warned_not_rejected ... ok
+test the_file_set_order_decides_not_the_map_iteration_order ... ok
+test a_duplicate_the_document_does_not_show_is_still_reported ... ok
+test a_file_set_that_shares_no_path_with_the_document_excludes_every_module ... ok
+test a_non_zero_exit_with_usable_json_keeps_the_duplicate_warning ... ok
+test a_symlinked_compilation_unit_keeps_the_file_set_spelling ... ok
+test the_top_selects_a_segment_of_a_real_scale_design ... ignored, needs VEDIT_U9A_BIGDIR + VEDIT_U9A_TOP
+test three_declarations_in_one_file_plus_one_elsewhere_name_the_file_once ... ok
+test two_definitions_in_one_file_are_ordered_by_position ... ok
+test two_distinct_files_keep_the_b2_sentence_byte_identical ... ok
+test without_a_file_set_every_definition_is_still_collected ... ok
+test an_explicit_top_selects_the_hierarchy_and_reports_what_it_leaves_out ... ok
+test a_same_file_duplicate_does_not_reach_the_summary_even_when_slang_reports_it ... ok
+test an_over_budget_document_degrades_to_a_warning_not_a_failure ... ok
+test an_unknown_top_is_a_named_error_not_an_empty_tree ... ok
+test auto_still_catalogues_every_root ... ok
+test exact_tree_uses_the_adopted_definition_without_losing_the_parent_site ... ok
+test generate_instances_collapse_to_one_edge_per_site ... ok
+test multiple_specializations_of_a_parameterized_module_merge_their_child_edges ... ok
+test project_catalog_and_hierarchy_respect_cross_file_macro_order ... ok
+test sources_in_subdirectories_get_the_real_absolute_path ... ok
+test the_exclusion_reaches_the_catalog_summary_end_to_end ... ok
+test the_product_path_publishes_the_shadowed_file_with_its_sentence ... ok
+test the_real_slang_binary_matches_the_hand_written_catalog ... ok
+test the_real_slang_binary_resolves_a_duplicate_module_deterministically ... ok
+test the_streamed_catalog_matches_the_whole_string_parse ... ok
+
+test result: ok. 47 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 1.72s
+
+     Running tests/engine_batch.rs (target/rust-gates/debug/deps/engine_batch-7a489e7c970fb4da)
+
+running 14 tests
+test a_real_diagnostics_flood_is_streamed_and_reported ... ignored, needs VEDIT_U9B_FLOOD_FILE (the generated 28 MB diagnostics flood)
+test a_batch_reports_progress_and_finishes_over_the_whole_set ... ok
+test a_crashed_engine_is_a_named_error_row_not_a_clean_verdict ... ok
+test a_failed_file_is_named_with_its_reason_and_the_other_files_still_report ... ok
+test a_failed_project_pass_falls_back_to_per_file_and_names_the_reason ... ok
+test a_finding_outside_the_project_set_falls_back_instead_of_naming_a_stranger ... ok
+test a_slang_batch_lints_the_project_in_one_single_unit_invocation ... ok
+test a_warning_flood_is_deduped_and_never_fails_the_pass ... ok
+test an_unattributable_finding_falls_back_instead_of_guessing_a_file ... ok
+test cancel_stops_the_pass_and_no_later_file_is_linted ... ok
+test the_pass_count_bound_drops_but_reports_and_never_fails ... ok
+test the_slang_argv_carries_the_project_include_dirs_and_defines ... ok
+test the_verible_batch_stays_per_file ... ok
+test the_verible_engine_parses_findings_and_records_its_tool ... ok
+
+test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
+     Running tests/fake_binary.rs (target/rust-gates/debug/deps/fake_binary-96776a44a2789c16)
+
+running 15 tests
+test tool_child_environment_probe ... ok
+test a_diagnostics_flood_is_bounded_by_count_and_never_fails_the_file ... ok
+test a_new_run_cancels_the_previous_one ... ok
+test cancel_kills_and_reaps_the_child ... ok
+test clean_file_is_a_success_with_no_diagnostics ... ok
+test diagnostics_are_parsed_and_converted_to_utf16_positions ... ok
+test executable_with_a_missing_interpreter_is_a_spawn_failure ... ok
+test identical_findings_collapse_and_the_total_stays_truthful ... ok
+test malformed_json_is_a_typed_failure ... ok
+test missing_binary_lists_every_attempt ... ok
+test non_executable_binary_is_not_found ... ok
+test nonzero_exit_without_json_reports_stderr ... ok
+test report_captures_stderr_of_a_successful_run ... ok
+test timeout_kills_and_reaps_the_child ... ok
+test tool_child_environment_is_sanitized ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/hierarchy.rs (target/rust-gates/debug/deps/hierarchy-2ca8beb6b5c1d2d9)
+
+running 17 tests
+test the_driven_and_loaded_signal_carries_exact_positions ... ok
+test the_captured_ast_json_yields_the_elaborated_hierarchy ... ok
+test a_child_that_dies_without_output_reports_its_stderr_line ... ok
+test generate_constructs_and_instance_arrays_are_walked ... ok
+test every_design_root_is_elaborated_not_only_the_first ... ok
+test ports_inside_a_generate_block_reach_the_parent_signal ... ok
+test a_nonzero_exit_with_a_parseable_ast_json_is_a_normal_result ... ok
+test an_oversized_project_sets_the_warning_instead_of_failing_silently ... ok
+test editor_trace_keeps_late_selectable_wire_past_the_old_graph_budget ... ok
+test a_hanging_elaboration_times_out_and_is_reaped ... ok
+test navigation_elaborates_a_command_line_larger_than_exec_allows ... ok
+test navigation_finds_both_directions_in_a_deep_elaborated_design ... ok
+test navigation_keeps_large_procedural_traces_and_aliased_ports ... ok
+test navigation_traces_through_a_large_elaborated_project has been running for over 60 seconds
+test the_elaboration_command_passes_the_files_include_dirs_and_defines has been running for over 60 seconds
+test the_real_tool_elaborates_every_root_and_generate_instantiation has been running for over 60 seconds
+test the_real_tool_produces_the_same_hierarchy_within_the_bounds has been running for over 60 seconds
+test navigation_traces_through_a_large_elaborated_project ... ok
+test the_elaboration_command_passes_the_files_include_dirs_and_defines ... ok
+test the_real_tool_elaborates_every_root_and_generate_instantiation ... ok
+test the_real_tool_produces_the_same_hierarchy_within_the_bounds ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 103.25s
+
+     Running tests/library_semantics.rs (target/rust-gates/debug/deps/library_semantics-4b687ea69d5c83aa)
+
+running 1 test
+test lib_files_and_lib_dirs_load_on_demand_and_respect_primary_precedence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/real_slang.rs (target/rust-gates/debug/deps/real_slang-2583668dcf85c167)
+
+running 8 tests
+test real_slang_calibration_set_matches_independent_utf16_positions ... ok
+test real_slang_reports_undeclared_identifier_exactly ... ok
+test real_slang_implicit_net_has_no_ranges_but_keeps_its_location ... ok
+test real_slang_binary_attempts_are_recorded_even_on_success ... ok
+test real_slang_clean_file_has_no_diagnostics ... ok
+test real_slang_unicode_columns_map_to_utf16_positions ... ok
+test real_slang_project_pass_resolves_a_relative_include_from_the_files_own_directory ... ok
+test real_slang_one_project_pass_sees_a_macro_defined_in_an_earlier_file ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/real_tools.rs (target/rust-gates/debug/deps/real_tools-f4063292ef910886)
+
+running 3 tests
+test verible_lint_findings_are_parsed_from_the_real_tool ... FAILED
+test a_diagnostic_names_the_real_absolute_file ... ok
+test slang_really_receives_the_include_dirs_and_defines ... ok
+
+failures:
+
+---- verible_lint_findings_are_parsed_from_the_real_tool stdout ----
+
+thread 'verible_lint_findings_are_parsed_from_the_real_tool' (13846) panicked at crates/vd-deeplint/tests/real_tools.rs:43:5:
+missing /vedit-build/crates/vd-deeplint/../../.mpd/recon/verible/bin/verible-verilog-lint — set VEDIT_VERIBLE_BIN_DIR or run `bash scripts/fetch-verible.sh`
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    verible_lint_findings_are_parsed_from_the_real_tool
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p vd-deeplint --test real_tools`

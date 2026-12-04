@@ -293,7 +293,7 @@ auto_discover = true
 
 `Show Driver Chain` 和 `Show Load Chain` 展开多级分支。按 Enter、双击或点 `Jump to Source` 可打开选中节点的源码位置。结果窗口会保留，便于在同一工程里切换文件后继续选其他节点。关闭窗口、开始下一次追踪或切换工程时会清除旧结果。结果对应当时已保存的文件，修改文件后可重新追踪。
 
-追踪在后台读取已保存的 HDL，覆盖普通赋值、过程赋值与模块端口连接。位选和片选可能归到基础信号，环路会在结果中标出。结果树最多 32 层、512 行。Slang 展开的默认超时是 30 秒。AST 按流式读取，保留的 AST 数据和连接图各有 256 MiB 的预算。缓存最多监视 4,000 个路径，无法完整监视工程依赖时，每次追踪会重新展开工程。如果分析期间检测到输入文件发生变化，状态栏会提示重新追踪。
+追踪在后台读取已保存的 HDL，覆盖普通赋值、过程赋值与模块端口连接。位选和片选可能归到基础信号，环路会在结果中标出。直接查询最多显示 256 个端点。连接链最多展开 10 跳，某一跳超过 10 个端点时会显示该跳最多 256 个端点并停止展开。Slang 展开的默认超时是 30 秒。AST 按流式读取，追踪索引暂存在磁盘。缓存最多监视 4,000 个路径，无法完整监视工程依赖时，每次追踪会重新展开工程。如果分析期间检测到输入文件发生变化，状态栏会提示重新追踪。
 
 新配置的 Verilog/SystemVerilog 语义后端默认为 `slang-server`。已有的显式后端选择会保留；缺少首选服务时，在状态栏可查看实际启用的后端及原因。信号追踪另调用 slang CLI。
 
@@ -465,7 +465,7 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 | 查看驱动链 | `Shift+F7` |
 | 查看负载链 | `Shift+F9` |
 
-在 `Edit → Preferences → Shortcuts` 中可分别改这四个键位。`Show Driver Chain` 和 `Show Load Chain` 按分支展开连接。每一跳列出信号从哪里来、流向哪里，可跳到对应源码。拖动表头分界线可看清较长的实例路径；接口表和模块树也支持拖动列宽。循环有明确标记，树最多显示 512 行、32 层。追踪使用 slang 编译器和保存后的工程文件，支持常见端口与赋值，按信号而非位级精度追踪。
+在 `Edit → Preferences → Shortcuts` 中可分别改这四个键位。`Show Driver Chain` 和 `Show Load Chain` 按分支展开连接。每一跳列出信号从哪里来、流向哪里，可跳到对应源码。拖动表头分界线可看清较长的实例路径；接口表和模块树也支持拖动列宽。每条链最多展开 10 跳。某一跳有超过 10 个端点时，该跳显示最多 256 个端点，并提示停止原因。跳到端点后可从该处继续追踪。循环有明确标记。追踪使用 slang 编译器和保存后的工程文件，覆盖常见端口与赋值，精度为信号级。
 
 #### 工程级重命名（`Rename Symbol in Project…`）
 
@@ -841,35 +841,35 @@ VHDL 走**独立的一条 lane**，不碰 verible / slang：
 
 ### A.1 下载、校验与启动
 
-从 [VEdit 0.6.1 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.6.1) 下载所需的 Linux x86_64 格式及同版本的 `SHA256SUMS`。把文件放在同一目录。以下示例校验 AppImage，下载其他格式时把 `asset` 改成对应文件名。输出应为该文件的 `OK`。下载全部三种格式时，直接运行 `sha256sum --check --strict SHA256SUMS`。
+从 [VEdit 0.6.2 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.6.2) 下载所需的 Linux x86_64 格式及同版本的 `SHA256SUMS`。把文件放在同一目录。以下示例校验 AppImage，下载其他格式时把 `asset` 改成对应文件名。输出应为该文件的 `OK`。下载全部三种格式时，直接运行 `sha256sum --check --strict SHA256SUMS`。
 
 ```sh
-asset=VEdit-0.6.1-x86_64.AppImage
+asset=VEdit-0.6.2-x86_64.AppImage
 awk -v asset="$asset" '$2 == asset' SHA256SUMS | sha256sum --check
 ```
 
 **AppImage**。直接运行需要 FUSE（`libfuse2`）。没有 FUSE 时使用下方的解包运行命令。
 
 ```sh
-chmod +x VEdit-0.6.1-x86_64.AppImage
-./VEdit-0.6.1-x86_64.AppImage path/to/top.sv
-./VEdit-0.6.1-x86_64.AppImage --appimage-extract-and-run path/to/top.sv
+chmod +x VEdit-0.6.2-x86_64.AppImage
+./VEdit-0.6.2-x86_64.AppImage path/to/top.sv
+./VEdit-0.6.2-x86_64.AppImage --appimage-extract-and-run path/to/top.sv
 ```
 
 **`.tar.gz` 目录包**。解开后从目录外运行 `AppRun`，保留整个目录供后续使用。
 
 ```sh
-tar -xzf vedit-0.6.1-linux-x86_64.tar.gz
-./vedit-0.6.1-linux-x86_64/AppRun path/to/top.sv
+tar -xzf vedit-0.6.2-linux-x86_64.tar.gz
+./vedit-0.6.2-linux-x86_64/AppRun path/to/top.sv
 ```
 
 **`.run` 自解压包**。直接运行会临时解包并启动，程序退出后清理临时目录。也可以用 `--extract` 将包解到指定的新目录，保留文件供后续启动。新目录的父目录须已存在。
 
 ```sh
-chmod +x VEdit-0.6.1-x86_64.run
-./VEdit-0.6.1-x86_64.run path/to/top.sv
-./VEdit-0.6.1-x86_64.run --extract ./vedit-install
-./vedit-install/vedit-0.6.1-linux-x86_64/AppRun path/to/top.sv
+chmod +x VEdit-0.6.2-x86_64.run
+./VEdit-0.6.2-x86_64.run path/to/top.sv
+./VEdit-0.6.2-x86_64.run --extract ./vedit-install
+./vedit-install/vedit-0.6.2-linux-x86_64/AppRun path/to/top.sv
 ```
 
 三个包使用同一 Qt6 应用、运行库、字体和 HDL、VHDL、Scala 工具（见[构建指南](BUILD.md) §7.3）。`.tar.gz` 和 `.run` 使用宿主机上的标准解压工具，无需 FUSE。三种格式的启动脚本都需要宿主机的 `/bin/sh`，终端使用设置中选定的系统 shell。要使用版本控制，请在宿主安装所需的 `git` 或 `svn`，详见附录 D。

@@ -1,0 +1,7 @@
+2026-12-04T09:11:40+08:00
+tar modes match staged AppDir
+run-payload modes match staged AppDir
+AppImage non-directory modes match staged AppDir; archived directory modes independently recorded in payload-replay.log.
+docs/images/vedit-workbench.png: OK
+evidence/release-0.6.2/gui/workbench.png: OK
+evidence/release-0.6.2/gui/about.png: OK
