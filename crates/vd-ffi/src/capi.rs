@@ -745,7 +745,7 @@ pub struct VdHierOptions {
     pub timeout_ms: u64,
     /// Oversize threshold for the instance count; 0 selects the default (10000).
     pub max_instances: usize,
-    /// Oversize threshold for the file count; 0 selects the default (1000).
+    /// File-count advisory threshold; 0 selects the default (10000).
     pub max_files: usize,
 }
 
@@ -910,7 +910,7 @@ pub struct VdCatalogOptions {
     /// still catalogued in full: this threshold only adds a size note to
     /// `VdModuleCatalog.warning`, it never fails the catalog.
     pub max_json_bytes: usize,
-    /// Oversize threshold for the file count; 0 selects the default (1000).
+    /// File-count advisory threshold; 0 selects the default (10000).
     pub max_files: usize,
     /// RM-17: top-level module NAME to elaborate from, or null = Auto.
     pub top: *const c_char,

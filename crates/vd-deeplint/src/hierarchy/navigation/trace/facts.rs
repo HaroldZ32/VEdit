@@ -142,6 +142,7 @@ impl<'a> TraceBuilder<'a> {
             store: Ok(store),
             elapsed_ms: elapsed_ms(elapsed),
             peak_rss_kb,
+            instance_count: None,
             warning,
             partial_diagnostic: None,
         })

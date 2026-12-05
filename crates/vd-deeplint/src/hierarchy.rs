@@ -55,8 +55,17 @@ pub use navigation::TraceIndex;
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
 /// Default cap for the `--ast-json` file.
 pub const DEFAULT_MAX_JSON_BYTES: usize = 256 * 1024 * 1024;
-/// Projects larger than this many files are reported as oversized (AC-3.5).
-pub const DEFAULT_MAX_FILES: usize = 1_000;
+/// Projects larger than this many files get a file-count advisory (AC-3.5).
+pub const DEFAULT_MAX_FILES: usize = 10_000;
+const FILE_COUNT_WARNING_PREFIX: &str = "the project has ";
+
+fn file_count_warning(count: usize, limit: usize) -> Option<String> {
+    (count > limit).then(|| {
+        format!(
+            "{FILE_COUNT_WARNING_PREFIX}{count} files (limit {limit}): elaboration may take longer than usual"
+        )
+    })
+}
 /// Designs with more instances than this are reported as oversized (AC-3.5).
 pub const DEFAULT_MAX_INSTANCES: usize = 10_000;
 /// How often the child is checked for exit / timeout. Elaboration runs are short
@@ -350,13 +359,14 @@ pub fn elaborate_trace(
             message: "the elaboration did not produce a signal trace snapshot".to_owned(),
         });
     };
-    let warning = report.warning.or_else(|| {
-        (instances > options.max_instances).then(|| format!(
-            "the design has {instances} instances (limit {}): signal trace indexing may take longer than usual",
-            options.max_instances
-        ))
-    });
-    index.set_run_info(report.elapsed, report.peak_rss_kb, warning, partial);
+    index.set_run_info(
+        report.elapsed,
+        report.peak_rss_kb,
+        instances,
+        report.warning,
+        options.max_instances,
+        partial,
+    );
     Ok((index, dependencies))
 }
 
@@ -569,13 +579,7 @@ fn elaborate_impl(
                 Ok(paths) => *dependencies = paths,
                 Err(failure) => report.failure = Some(failure),
             }
-            if files.len() > options.max_files {
-                report.warning = Some(format!(
-                    "the project has {} files (limit {}): elaboration may take longer than usual",
-                    files.len(),
-                    options.max_files
-                ));
-            }
+            report.warning = file_count_warning(files.len(), options.max_files);
         }
         report.elapsed = started.elapsed();
         return report;
@@ -609,19 +613,15 @@ fn elaborate_impl(
             }
             report.instances = design.instances;
             report.signals = design.signals;
-            if files.len() > options.max_files {
-                report.warning = Some(format!(
-                    "the project has {} files (limit {}): elaboration may take longer than usual",
-                    files.len(),
-                    options.max_files
-                ));
-            } else if report.instances.len() > options.max_instances {
-                report.warning = Some(format!(
-                    "the design has {} instances (limit {}): the module tree may be slow",
-                    report.instances.len(),
-                    options.max_instances
-                ));
-            }
+            report.warning = file_count_warning(files.len(), options.max_files).or_else(|| {
+                let instances = report.instances.len();
+                (instances > options.max_instances).then(|| {
+                    format!(
+                        "the design has {instances} instances (limit {}): the module tree may be slow",
+                        options.max_instances
+                    )
+                })
+            });
         }
         Err(failure) => report.failure = Some(failure),
     }

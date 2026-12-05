@@ -1,5 +1,9 @@
 use super::HierarchyReport;
-use crate::{hierarchy::Endpoint, tool_paths::check_cancelled, LintFailure};
+use crate::{
+    hierarchy::{file_count_warning, Endpoint, HierarchyOptions, FILE_COUNT_WARNING_PREFIX},
+    tool_paths::check_cancelled,
+    LintFailure,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -18,11 +22,18 @@ use spool::Spool;
 
 type Site = (PathBuf, u32, u32);
 
+fn instance_count_warning(count: usize, limit: usize) -> Option<String> {
+    (count > limit).then(|| {
+        format!("the design has {count} instances (limit {limit}): signal trace indexing may take longer than usual")
+    })
+}
+
 /// Read-only disk index of one elaboration, owned by the trace job.
 pub struct TraceIndex {
     store: Result<Spool, LintFailure>,
     elapsed_ms: u64,
     peak_rss_kb: u64,
+    instance_count: Option<usize>,
     warning: Option<String>,
     partial_diagnostic: Option<String>,
 }
@@ -31,6 +42,8 @@ pub struct TraceIndex {
 struct SavedTrace {
     elapsed_ms: u64,
     peak_rss_kb: u64,
+    #[serde(default)]
+    instance_count: Option<usize>,
     warning: Option<String>,
     metadata: Value,
 }
@@ -49,6 +62,7 @@ impl TraceIndex {
                 store: Ok(store),
                 elapsed_ms: saved.elapsed_ms,
                 peak_rss_kb: saved.peak_rss_kb,
+                instance_count: saved.instance_count,
                 warning: saved.warning,
                 partial_diagnostic: None,
             },
@@ -75,6 +89,7 @@ impl TraceIndex {
         let json = serde_json::to_vec(&SavedTrace {
             elapsed_ms: self.elapsed_ms,
             peak_rss_kb: self.peak_rss_kb,
+            instance_count: self.instance_count,
             warning: self.warning.clone(),
             metadata,
         })
@@ -82,6 +97,23 @@ impl TraceIndex {
         let store = self.store.as_ref().map_err(Clone::clone)?;
         self.store = Ok(store.save(path, &json, cancel, validate)?);
         Ok(())
+    }
+
+    /// Reapply the current advisories when reopening a saved index.
+    pub fn refresh_advisories(&mut self, files: usize, options: &HierarchyOptions) {
+        if let Some(file_warning) = file_count_warning(files, options.max_files) {
+            self.warning = Some(file_warning);
+        } else if let Some(instances) = self.instance_count {
+            self.warning = instance_count_warning(instances, options.max_instances);
+        } else if self
+            .warning()
+            .is_some_and(|warning| warning.starts_with(FILE_COUNT_WARNING_PREFIX))
+        {
+            self.warning = Some(
+                "Refresh the project to check the instance count for this saved signal trace."
+                    .to_owned(),
+            );
+        }
     }
 
     /// The elaboration's advisory warning, recorded with the snapshot.
@@ -107,6 +139,7 @@ impl TraceIndex {
                 store: Err(failure),
                 elapsed_ms,
                 peak_rss_kb,
+                instance_count: None,
                 warning,
                 partial_diagnostic: None,
             }
@@ -144,12 +177,15 @@ impl TraceIndex {
         &mut self,
         elapsed: Duration,
         peak_rss_kb: u64,
-        warning: Option<String>,
+        instances: usize,
+        file_warning: Option<String>,
+        instance_limit: usize,
         partial_diagnostic: Option<String>,
     ) {
         self.elapsed_ms = facts::elapsed_ms(elapsed);
         self.peak_rss_kb = peak_rss_kb;
-        self.warning = warning;
+        self.instance_count = Some(instances);
+        self.warning = file_warning.or_else(|| instance_count_warning(instances, instance_limit));
         self.partial_diagnostic = partial_diagnostic;
     }
 

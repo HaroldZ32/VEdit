@@ -632,7 +632,7 @@ typedef struct VdCatalogOptions {
    */
   size_t max_json_bytes;
   /*
-   Oversize threshold for the file count; 0 selects the default (1000).
+   File-count advisory threshold; 0 selects the default (10000).
    */
   size_t max_files;
   /*
@@ -1083,7 +1083,7 @@ typedef struct VdHierOptions {
    */
   size_t max_instances;
   /*
-   Oversize threshold for the file count; 0 selects the default (1000).
+   File-count advisory threshold; 0 selects the default (10000).
    */
   size_t max_files;
 } VdHierOptions;

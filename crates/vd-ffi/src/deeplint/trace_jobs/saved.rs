@@ -58,7 +58,7 @@ fn open_previous(
     options: &Preparation,
     cancel: &AtomicBool,
 ) -> Result<Option<Previous>, LintFailure> {
-    let (index, mut metadata) = match TraceIndex::open_saved(&options.cache, cancel) {
+    let (mut index, mut metadata) = match TraceIndex::open_saved(&options.cache, cancel) {
         Ok(opened) => opened,
         Err(LintFailure::Cancelled) => return Err(LintFailure::Cancelled),
         Err(_) => return Ok(None),
@@ -71,11 +71,14 @@ fn open_previous(
         InputSnapshot::from_json(metadata["inputs"].take()),
     );
     Ok(match parsed {
-        (Some(identity), Ok(snapshot)) => Some(Previous {
-            index,
-            identity,
-            snapshot,
-        }),
+        (Some(identity), Ok(snapshot)) => {
+            index.refresh_advisories(request.files.len(), &request.options);
+            Some(Previous {
+                index,
+                identity,
+                snapshot,
+            })
+        }
         _ => None,
     })
 }
