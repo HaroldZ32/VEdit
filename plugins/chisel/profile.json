@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "chisel",
+  "name": "Chisel",
+  "detect": ["org.chipsalliance", "chisel"],
+  "seed": "seed",
+  "cacheKey": "cache-key",
+  "example": "example",
+  "commonFiles": "common-files.sha256",
+  "tool": {
+    "path": "tools/firtool",
+    "environment": "CHISEL_FIRTOOL_PATH",
+    "value": "directory"
+  }
+}

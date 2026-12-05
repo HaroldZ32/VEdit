@@ -1,9 +1,13 @@
 #include <vedit/plugin_v1.h>
 
+#include "profile.h"
+
 #include <unistd.h>
 
+#include <algorithm>
 #include <array>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -18,7 +22,8 @@ enum class RunState { Idle, Running, Stopping };
 
 constexpr std::string_view RunCommand = "run";
 constexpr std::string_view StopCommand = "stop";
-constexpr std::array OfflineEnvironment{"COURSIER_MODE=offline"};
+constexpr std::array OfflineEnvironment{"COURSIER_MODE=offline", "VEDIT_SCALA_SBT_PROFILE=",
+                                        "VEDIT_SCALA_PROFILE_ROOT=", "VEDIT_SCALA_PROFILE_DESCRIPTOR="};
 
 struct ScalaPlugin {
     const VeditHostV1 &host;
@@ -74,9 +79,63 @@ void output(const ScalaPlugin &plugin, const char *text)
     plugin.host.write_output(plugin.host.context, text);
 }
 
-template <std::size_t N>
+std::vector<vedit::scala::Profile> activeProfiles(const ScalaPlugin &plugin)
+{
+    std::vector<vedit::scala::Profile> profiles;
+#ifdef VEDIT_HOST_V1_RESOURCES_SIZE
+    if (plugin.host.struct_size >= VEDIT_HOST_V1_RESOURCES_SIZE
+        && plugin.host.visit_resources != nullptr) {
+        const auto callback = [](void *data, const char *id, const char *root,
+                                 const char *descriptor) noexcept {
+            if (id == nullptr || root == nullptr || descriptor == nullptr) {
+                return;
+            }
+            try {
+                if (auto profile = vedit::scala::loadProfile(id, root, descriptor)) {
+                    auto &matches = *static_cast<std::vector<vedit::scala::Profile> *>(data);
+                    matches.push_back(std::move(*profile));
+                }
+            } catch (...) {
+                // A failed provider must not prevent other active profiles from resolving.
+            }
+        };
+        if (plugin.host.visit_resources(plugin.host.context, "scala.profile", callback, &profiles)
+            != VEDIT_PLUGIN_OK) {
+            profiles.clear();
+        }
+    }
+#else
+    (void)plugin;
+#endif
+    return profiles;
+}
+
+std::optional<std::string> requestedProfile(const fs::path &project)
+{
+    const auto marker = project / ".vedit-scala-profile";
+    if (!regularFile(marker)) {
+        return {};
+    }
+    std::ifstream file(marker);
+    std::string name(130, '\0');
+    file.read(name.data(), static_cast<std::streamsize>(name.size()));
+    if (!file.eof()) {
+        return std::string{};
+    }
+    name.resize(static_cast<std::size_t>(file.gcount()));
+    if (name.ends_with('\n')) {
+        name.pop_back();
+    }
+    if (name.ends_with('\r')) {
+        name.pop_back();
+    }
+    return name;
+}
+
+template <std::size_t N, std::size_t E>
 void startRun(ScalaPlugin &plugin, std::string_view tool, const std::string &project,
-              const std::array<const char *, N> &args)
+              const std::array<const char *, N> &args,
+              const std::array<const char *, E> &environment)
 {
     const fs::path program = plugin.root / "bin" / tool;
     if (!regularFile(program) || ::access(program.c_str(), X_OK) != 0) {
@@ -88,7 +147,7 @@ void startRun(ScalaPlugin &plugin, std::string_view tool, const std::string &pro
     const std::string path = program.string();
     const VeditPluginProcessV1 process{
         sizeof(VeditPluginProcessV1), path.c_str(), project.c_str(), args.data(), args.size(),
-        OfflineEnvironment.data(), OfflineEnvironment.size(),
+        environment.data(), environment.size(),
     };
     const std::string message = "\n[scala] Running " + std::string(tool) + " offline.\n";
     output(plugin, message.c_str());
@@ -97,6 +156,54 @@ void startRun(ScalaPlugin &plugin, std::string_view tool, const std::string &pro
         plugin.run = RunState::Idle;
         output(plugin, "[scala] The host rejected the run request.\n");
     }
+}
+
+void runSbt(ScalaPlugin &plugin, const std::string &project)
+{
+    constexpr std::array args{"-Dsbt.offline=true", "run"};
+    const auto requested = requestedProfile(project);
+    if (requested && !vedit::scala::validProfileId(*requested)) {
+        output(plugin, "\n[scala] .vedit-scala-profile must contain one provider ID.\n");
+        return;
+    }
+    auto profiles = activeProfiles(plugin);
+    const auto literals = requested || profiles.empty() ? std::set<std::string>{}
+        : vedit::scala::sbtStrings(fs::path(project) / "build.sbt");
+    std::erase_if(profiles, [&](const vedit::scala::Profile &profile) {
+        if (requested) {
+            return profile.id != *requested;
+        }
+        return profile.markers.empty() || !std::ranges::all_of(profile.markers, [&](const auto &marker) {
+            return literals.contains(marker);
+        });
+    });
+    if (profiles.empty()) {
+        if (requested) {
+            const auto message = "\n[scala] No valid active profile for " + *requested + ". Check its VEdit plugin installation.\n";
+            output(plugin, message.c_str());
+            return;
+        }
+        startRun(plugin, "sbt", project, args, OfflineEnvironment);
+        return;
+    }
+    if (profiles.size() > 1) {
+        std::ranges::sort(profiles, {}, &vedit::scala::Profile::id);
+        std::string message = "\n[scala] Multiple offline profiles match:";
+        for (const auto &profile : profiles) {
+            message += " " + profile.id;
+        }
+        message += ". Select one in .vedit-scala-profile.\n";
+        output(plugin, message.c_str());
+        return;
+    }
+    const auto &profile = profiles.front();
+    const auto idEnv = "VEDIT_SCALA_SBT_PROFILE=" + profile.id;
+    const auto rootEnv = "VEDIT_SCALA_PROFILE_ROOT=" + profile.root.native();
+    const auto descriptorEnv = "VEDIT_SCALA_PROFILE_DESCRIPTOR=" + profile.descriptor.native();
+    const std::array environment{OfflineEnvironment[0], idEnv.c_str(), rootEnv.c_str(), descriptorEnv.c_str()};
+    const auto message = "\n[scala] Using offline profile " + profile.id + ".\n";
+    output(plugin, message.c_str());
+    startRun(plugin, "sbt", project, args, environment);
 }
 
 void runProject(ScalaPlugin &plugin, const char *projectRoot)
@@ -113,12 +220,12 @@ void runProject(ScalaPlugin &plugin, const char *projectRoot)
     const std::string project = fs::absolute(projectRoot).string();
     switch (projectKind(project)) {
     case ProjectKind::Sbt:
-        startRun(plugin, "sbt", project, std::array{"-Dsbt.offline=true", "run"});
+        runSbt(plugin, project);
         break;
     case ProjectKind::ScalaCli:
         startRun(plugin, "scala-cli", project,
                  std::array{"run", "--offline", "--server=false", "--jvm", "system",
-                            project.c_str()});
+                            project.c_str()}, OfflineEnvironment);
         break;
     case ProjectKind::Unknown:
         output(plugin, "\n[scala] No Scala project here. Add build.sbt, project.scala or a Scala source file.\n");

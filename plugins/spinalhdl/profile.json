@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "spinalhdl",
+  "name": "SpinalHDL",
+  "detect": ["com.github.spinalhdl"],
+  "seed": "seed",
+  "cacheKey": "cache-key",
+  "example": "example",
+  "commonFiles": "common-files.sha256"
+}

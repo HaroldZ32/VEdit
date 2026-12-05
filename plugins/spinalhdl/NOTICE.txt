@@ -1,0 +1,6 @@
+Vedit SpinalHDL 1.15.1 plugin for Linux x86_64
+
+SpinalHDL is distributed under LGPL-3.0. See licenses/ for LGPL and GPL terms.
+SpinalHDL sources: https://github.com/SpinalHDL/SpinalHDL/tree/29acb00d94a438b959655fc7db981ac734c2d27c
+The packaged Maven cache carries metadata for its upstream coordinates.
+This project uses the common Scala toolchain in the VEdit Scala plugin.
