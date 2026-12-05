@@ -2,6 +2,7 @@
 #include "command_registry.h"
 #include "diagnostics_controller.h"
 #include "diagnostics_integration.h"
+#include "diagnostics_panel.h"
 #include "editor_area.h"
 #include "editor_provider.h"
 #include "ktexteditor_provider.h"
@@ -543,6 +544,8 @@ int main(int argc, char **argv)
     const QString scopedBridge = root + u"/rtl/scoped_bridge.sv"_s;
     const QString variant = root + u"/rtl/variant.sv"_s;
     const QString driver = root + u"/rtl/variant_driver.sv"_s;
+    const QString oversized = root + u"/rtl/oversized.sv"_s;
+    const QByteArray oversizedName(270, 'x');
     const QString filelist = root + u"/sources.f"_s;
     const QByteArray literalInstance = "  alternate via_literal (.correct(1'b0));\n";
     const QByteArray macroParentText =
@@ -584,9 +587,12 @@ int main(int argc, char **argv)
                                "    original u_child (.correct(1'b0));\n"
                                "  end\nendmodule\n")
         || !writeFile(driver, "module variant_driver; variant #(.USE_ALTERNATE(0)) u_variant (); endmodule\n")
+        || !writeFile(oversized, "module " + oversizedName + ";\n"
+                                "  logic visible_signal;\n"
+                                "  missing_from_oversized u_missing ();\nendmodule\n")
         || !writeFile(filelist, "rtl/top.sv\nrtl/original.sv\nlib/alternate.sv\nrtl/macro_parent.sv\n"
                               "rtl/scoped_parent.sv\nrtl/scoped_bridge.sv\nrtl/variant.sv\nrtl/variant_driver.sv\n"
-                              "+incdir+rtl+include\n")
+                              "rtl/oversized.sv\n+incdir+rtl+include\n")
         || !writeFile(state + u"/settings.toml"_s, "\"tools.lsp_backend\" = \"slang\"\n")) {
         std::puts("FAIL: fixture creation");
         return 1;
@@ -657,6 +663,19 @@ int main(int argc, char **argv)
             && QFileInfo(definition->compilationUnit).canonicalFilePath() == alternateOwner
             && controller->fileSetReport().files.contains(original);
     });
+    const auto *outlinePanel = shell.findChild<diagnostics::DiagnosticsPanel *>();
+    const bool oversizedAliasIsolated = waitFor([&] {
+        return tree->catalog().find(QString::fromLatin1(oversizedName)) != nullptr
+            && shell.property("vedit.diagnostics.slangCompilationFiles").toStringList().contains(top)
+            && outlinePanel != nullptr && outlinePanel->outlineRowCount() > 0
+            && diagnosticsText().contains(u"genuinely_missing");
+    });
+    std::printf("OVERSIZED-ALIAS-ISOLATED pass=%d outline_rows=%d reason='%s' rows=[%s]\n",
+                oversizedAliasIsolated, outlinePanel ? outlinePanel->outlineRowCount() : 0,
+                qPrintable(controller->realtimeReason()), qPrintable(diagnosticsText()));
+    if (!oversizedAliasIsolated) {
+        return 1;
+    }
     const bool initial = expectWidth("AFTER-IMPORT", u"only_undefined_width"_s);
     const bool added = addDefine(shell, u"PROJECT_WIDTH=2"_s);
     const bool importedMacro = expectWidth("ADDED", u"only_width_two"_s);
@@ -886,10 +905,27 @@ int main(int argc, char **argv)
     const bool macroOverride = project_macro_fixture::run(
         shell, *model, *controller, state, writeFile,
         [](auto predicate) { return waitFor(predicate); }, addDefine, removeDefine);
+
+    const QString oversizedFilelist = root + u"/oversized.f"_s;
+    const QStringList previousFilelists = model->filelists();
+    const bool removedFilelists = std::all_of(previousFilelists.cbegin(), previousFilelists.cend(),
+        [&](const QString &entry) { return model->removeFilelist(entry); });
+    const bool openedOversized = removedFilelists && writeFile(oversizedFilelist, "rtl/oversized.sv\n")
+        && model->importFilelists({oversizedFilelist}, &error) && pane->openFile(oversized, &error);
+    const bool allAliasesUnavailable = openedOversized && waitFor([&] {
+        const auto rows = controller->lowerRowsForFile(oversized);
+        return controller->analyzeFileName() == oversized
+            && outlinePanel->statusText().contains(u"The Slang project library could not be prepared")
+            && std::any_of(rows.cbegin(), rows.cend(), [](const auto &row) {
+                return row.message.contains(u"missing_from_oversized");
+            });
+    });
+    std::printf("ALL-ALIASES-UNAVAILABLE pass=%d status='%s'\n", allAliasesUnavailable,
+                qPrintable(outlinePanel->statusText()));
     return initial && added && catalogReady && importedMacro && changed && changedMacro
             && removed && removedMacro && dirtySyntaxKeptChild && childResolved && fresh
             && ifdefPortsResolved && restoredEdited && reopened && scopedTreeReady
             && siblingResolved && restoredAuto && variantResolved && emptyCleared && oversizedCleared
             && inactiveEditCleared && inactiveCloseCleared && keptMacroOwner && manualOnly
-            && macroOverride ? 0 : 1;
+            && macroOverride && allAliasesUnavailable ? 0 : 1;
 }

@@ -701,6 +701,9 @@ QString DiagnosticsController::realtimeReason() const
                    "VEdit", "the language server session failed — %1")
             .arg(detail);
     }
+    if (realtimeSlangLibraryUnavailable_ && usesProjectSlangBuild()) {
+        return QCoreApplication::translate("VEdit", "The Slang project library could not be prepared");
+    }
     // AC-2: the server produced neither diagnostics nor symbols for this file.
     // That is "not analysed", never "0 problems"; name the likely causes.
     if (serverSilent()) {

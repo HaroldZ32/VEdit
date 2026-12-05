@@ -192,12 +192,14 @@ public:
     bool usesSlangBackend() const;
     bool usesProjectSlangBuild() const;
     void setRealtimeSlangScope(const QStringList &files, const QStringList &inheritedDefines,
-                               const QStringList &units, std::shared_ptr<QTemporaryDir> library)
+                               const QStringList &units, std::shared_ptr<QTemporaryDir> library,
+                               bool lookupUnavailable)
     {
         realtimeSlangFiles_ = files;
         realtimeSlangDefines_ = inheritedDefines;
         realtimeSlangUnits_ = units;
         realtimeSlangLibrary_ = std::move(library);
+        realtimeSlangLibraryUnavailable_ = lookupUnavailable;
     }
     /// batch-20261118 AC-5: the REQUEST scope - the active document's one-level
     /// closure. The session may still cover the union of the open documents
@@ -635,6 +637,7 @@ private:
     QStringList runningSlangUnits_;
     std::shared_ptr<QTemporaryDir> realtimeSlangLibrary_;
     std::shared_ptr<QTemporaryDir> runningSlangLibrary_;
+    bool realtimeSlangLibraryUnavailable_ = false;
     /// G1-a/G1-c: false = the active document is analysed alone; the session
     /// above must not be widened with it. `true` by default (see the setter).
     bool activeDocumentInSession_ = true;
