@@ -194,6 +194,9 @@ int main(int argc, char **argv)
         return Choice::OpenOnly;
     });
     QString error;
+    check("e2e.plugin-open-accepted", shell.openPaths({listA}, &error, vedit::app::FileOpenMode::OpenOnly), error);
+    check("e2e.plugin-open-no-import-prompt", openOnlyAsked == 0 && shell.projectRoot().isEmpty()
+          && !model->hasProject() && activePath() == QFileInfo(listA).absoluteFilePath());
     check("e2e.open-only-accepted", shell.openPaths({listA}, &error), error);
     // Let ANY expansion the open may have started settle before reading the
     // answer: the file set arrives asynchronously, so a bare read right after

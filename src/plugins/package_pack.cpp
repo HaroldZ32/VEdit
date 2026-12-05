@@ -156,9 +156,6 @@ bool packPlugin(const QString &source, const QString &output, int compression, Q
     if (!parsePluginManifest(input.read(MaxManifestBytes + 1), {}, &manifest, error)) {
         return false;
     }
-    if (manifest.legacy) {
-        return fail(error, QStringLiteral(".vepk packaging requires manifest schema 2"));
-    }
     ArchiveTree tree;
     if (!collect(sourceDir, manifest.id, tree, error) || !tree.validate(manifest, error)) {
         return false;

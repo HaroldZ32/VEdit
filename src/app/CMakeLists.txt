@@ -93,15 +93,20 @@ endif()
 add_executable(vedit-app main.cpp startup_welcome.cpp ${VEDIT_APP_THEME_RESOURCES})
 target_link_libraries(vedit-app PRIVATE vedit_app_shell)
 
+add_subdirectory("${PROJECT_SOURCE_DIR}/protocol" "${CMAKE_CURRENT_BINARY_DIR}/plugin-wire")
 add_library(vedit_plugin_host STATIC
-  plugins/plugin_controls.cpp
   plugins/plugin_discovery.cpp
+  plugins/plugin_endpoint.cpp
+  plugins/plugin_endpoint_rpc.cpp
   plugins/plugin_host.cpp
-  plugins/plugin_instance.cpp
   plugins/plugin_process.cpp
-  plugins/plugin_process_group.cpp)
-target_include_directories(vedit_plugin_host PUBLIC "${PROJECT_SOURCE_DIR}/include")
-target_link_libraries(vedit_plugin_host PUBLIC vedit_app_shell vedit_plugin_package PRIVATE vedit_terminal vd_ffi)
+  plugins/plugin_process_group.cpp
+  plugin_services/plugin_controls.cpp
+  plugin_services/plugin_editor.cpp
+  plugin_services/plugin_services.cpp
+  plugin_services/plugin_tool_job.cpp)
+target_link_libraries(vedit_plugin_host PUBLIC vedit_app_shell vedit_plugin_package
+  PRIVATE KF6::TextEditor vedit_plugin_wire vedit_terminal vd_ffi)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$")
   add_executable(vedit-plugin-exec-bin plugins/plugin_exec.c)
@@ -282,42 +287,24 @@ endif()
 
 find_package(Qt6 QUIET COMPONENTS Test)
 if(TARGET Qt6::Test AND TARGET vedit_editor_core)
-  foreach(fixture IN ITEMS alpha beta wrong)
-    set(fixture_target "vedit-plugin-fixture-${fixture}")
-    add_library(${fixture_target} MODULE plugins/plugin_host_fixture.cpp)
-    target_include_directories(${fixture_target} PRIVATE "${PROJECT_SOURCE_DIR}/include")
-    set(fixture_abi 1)
-    if(fixture STREQUAL "wrong")
-      set(fixture_abi 2)
-    endif()
-    target_compile_definitions(${fixture_target} PRIVATE
-      VEDIT_TEST_PLUGIN_ID="${fixture}" VEDIT_TEST_PLUGIN_ABI=${fixture_abi})
-  endforeach()
-  add_executable(vedit-plugin-host-tests plugins/plugin_host_test.cpp ${VEDIT_APP_THEME_RESOURCES})
+  add_executable(vedit-plugin-endpoint-fixture plugins/plugin_endpoint_fixture.cpp)
+  target_link_libraries(vedit-plugin-endpoint-fixture PRIVATE Qt6::Core)
+
+  add_executable(vedit-plugin-host-tests plugins/plugin_endpoint_test.cpp ${VEDIT_APP_THEME_RESOURCES})
   target_link_libraries(vedit-plugin-host-tests PRIVATE
     vedit_plugin_host vedit_terminal vedit_editor_core KF6::TextEditor Qt6::Test)
+  add_dependencies(vedit-plugin-host-tests vedit-plugin-endpoint-fixture)
   add_test(NAME vedit-plugin-host-tests COMMAND vedit-plugin-host-tests
-    $<TARGET_FILE:vedit-plugin-fixture-alpha> $<TARGET_FILE:vedit-plugin-fixture-beta>
-    $<TARGET_FILE:vedit-plugin-fixture-wrong>)
-  add_dependencies(vedit-plugin-host-tests
-    vedit-plugin-fixture-alpha vedit-plugin-fixture-beta vedit-plugin-fixture-wrong)
+    $<TARGET_FILE:vedit-plugin-endpoint-fixture>)
   set_tests_properties(vedit-plugin-host-tests PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
 
-  add_library(vedit-plugin-fixture-qt-tree MODULE
-    "${PROJECT_SOURCE_DIR}/plugins/examples/qt-tree/plugin.cpp")
-  target_include_directories(vedit-plugin-fixture-qt-tree PRIVATE "${PROJECT_SOURCE_DIR}/include")
-  target_link_libraries(vedit-plugin-fixture-qt-tree PRIVATE Qt6::Widgets)
-  set_target_properties(vedit-plugin-fixture-qt-tree PROPERTIES
-    CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
-  add_executable(vedit-plugin-native-panel-tests plugins/plugin_native_panel_test.cpp
-    ${VEDIT_APP_THEME_RESOURCES})
-  target_link_libraries(vedit-plugin-native-panel-tests PRIVATE
-    vedit_plugin_host vedit_editor_core KF6::TextEditor Qt6::Test)
-  add_dependencies(vedit-plugin-native-panel-tests vedit-plugin-fixture-qt-tree)
-  add_test(NAME vedit-plugin-native-panel-tests COMMAND vedit-plugin-native-panel-tests
-    $<TARGET_FILE:vedit-plugin-fixture-qt-tree>)
-  set_tests_properties(vedit-plugin-native-panel-tests PROPERTIES
+  add_executable(vedit-plugin-service-tests plugin_services/plugin_service_test.cpp ${VEDIT_APP_THEME_RESOURCES})
+  target_include_directories(vedit-plugin-service-tests PRIVATE "../editor/kernel")
+  target_link_libraries(vedit-plugin-service-tests PRIVATE
+    vedit_plugin_host vedit_terminal vedit_editor_core KF6::TextEditor Qt6::Test)
+  add_test(NAME vedit-plugin-service-tests COMMAND vedit-plugin-service-tests)
+  set_tests_properties(vedit-plugin-service-tests PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
 endif()
 if(TARGET vedit_workspace_signal_trace AND TARGET vedit_editor_core AND TARGET Qt6::Test)

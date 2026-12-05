@@ -2,36 +2,42 @@
 
 #include "package_manifest.h"
 
-#include <vedit/plugin_v1.h>
+#include "plugin_services.h"
 
 #include <QMap>
 #include <QObject>
-
-#include <memory>
-#include <vector>
+#include <QSet>
 
 namespace vedit::app {
 
 class ApplicationShell;
-class PluginInstance;
+class PluginEndpoint;
 
 class PluginHost final : public QObject {
 public:
     explicit PluginHost(ApplicationShell &shell);
     ~PluginHost() override;
-
     void discover();
-    void sendInitialContext();
-    void visitResources(const QString &provider, const QStringList &key,
-                        VeditPluginResourceVisitorV1 visitor, void *data) const;
+    void shutdown(std::function<void()> done);
 
 private:
-    bool activate(const plugins::PluginManifest &manifest);
+    void advance();
+    void startEndpoint(const plugins::PluginManifest &manifest);
+    void endpointClosed(const QString &id, const QString &reason);
+    void endpointFinished(const QString &id);
+    void dispatch(const plugins::PluginManifest &manifest, const QString &method,
+                  const QJsonObject &params, plugins::PluginServices::Reply reply,
+                  plugins::PluginServices::Reject reject);
 
-    ApplicationShell &shell_;
+    plugins::PluginServices services_;
+    QList<plugins::PluginManifest> ordered_;
     QMap<QString, plugins::PluginManifest> active_;
-    std::vector<std::unique_ptr<PluginInstance>> plugins_;
-    bool observing_ = false;
+    QMap<QString, PluginEndpoint *> endpoints_;
+    QSet<QString> failed_;
+    std::function<void()> shutdownDone_;
+    bool discovered_ = false;
+    bool contextSent_ = false;
+    bool stopping_ = false;
 };
 
 } // namespace vedit::app

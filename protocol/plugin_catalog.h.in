@@ -1,0 +1,7 @@
+#pragma once
+
+namespace vedit::plugins::wire {
+
+inline constexpr char catalogJson[] = R"vedit_wire(@VEDIT_PLUGIN_CATALOG@)vedit_wire";
+
+} // namespace vedit::plugins::wire

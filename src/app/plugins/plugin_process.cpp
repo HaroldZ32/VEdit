@@ -55,63 +55,25 @@ QString resolveProgram(const QString &program, const QString &cwd, const QProces
 
 } // namespace
 
-PluginProcess::PluginProcess(Output output, Exited exited)
-    : output_(std::move(output)), exited_(std::move(exited))
+bool preparePluginProcess(QProcess &process, const QString &program, const QString &cwd,
+                          QStringList args, const QJsonObject &overrides, QString *error)
 {
-    process_.setStandardInputFile(QProcess::nullDevice());
-    process_.setProcessChannelMode(QProcess::MergedChannels);
-    QObject::connect(&process_, &QProcess::readyReadStandardOutput, &process_, [this] {
-        output_(process_.readAllStandardOutput());
-    });
-    QObject::connect(&process_, &QProcess::started, &process_, [this] {
-        if (cancelled_) {
-            killGroup();
-        }
-    });
-    QObject::connect(&process_, &QProcess::finished, &process_,
-                     [this](int code, QProcess::ExitStatus status) {
-        finish(cancelled_ || status != QProcess::NormalExit ? VEDIT_PLUGIN_ERROR : code);
-    });
-    QObject::connect(&process_, &QProcess::errorOccurred, &process_, [this](QProcess::ProcessError error) {
-        if (error == QProcess::FailedToStart) {
-            finish(VEDIT_PLUGIN_ERROR);
-        }
-    });
-}
-
-int32_t PluginProcess::start(const VeditPluginProcessV1 *request)
-{
-    if (running_ || request == nullptr || request->struct_size < sizeof(*request) ||
-        request->program == nullptr || *request->program == '\0' ||
-        (request->argc != 0 && request->argv == nullptr) ||
-        (request->environment_count != 0 && request->environment == nullptr)) {
-        return VEDIT_PLUGIN_ERROR;
-    }
-    QStringList args;
-    for (uint32_t i = 0; i < request->argc; ++i) {
-        if (request->argv[i] == nullptr) {
-            return VEDIT_PLUGIN_ERROR;
-        }
-        args.append(QString::fromUtf8(request->argv[i]));
-    }
-    const QString cwd = QString::fromUtf8(request->working_directory);
     auto environment = hostEnvironment(cwd);
-    for (uint32_t i = 0; i < request->environment_count; ++i) {
-        const QString entry = QString::fromUtf8(request->environment[i]);
-        const qsizetype equals = entry.indexOf(QLatin1Char('='));
-        if (equals <= 0) {
-            return VEDIT_PLUGIN_ERROR;
-        }
-        environment.insert(entry.left(equals), entry.mid(equals + 1));
+    for (auto variable = overrides.constBegin(); variable != overrides.constEnd(); ++variable) {
+        environment.insert(variable.key(), variable.value().toString());
     }
-    const QString program = resolveProgram(QString::fromUtf8(request->program), cwd, environment);
-    const QString helper = qEnvironmentVariable("VEDIT_PLUGIN_EXEC");
+    const auto executable = resolveProgram(program, cwd, environment);
+    const QFileInfo file(executable);
+    if (!file.isFile() || !file.isExecutable()) {
+        *error = QStringLiteral("program unavailable or not executable");
+        return false;
+    }
+    const auto helper = qEnvironmentVariable("VEDIT_PLUGIN_EXEC");
     if (!helper.isEmpty()) {
         const QFileInfo helperFile(helper);
         if (!helperFile.isAbsolute() || !helperFile.isFile() || !helperFile.isExecutable()) {
-            output_(QByteArrayLiteral("vedit-plugin-exec: VEdit runtime helper is unavailable\n"));
-            exited_(VEDIT_PLUGIN_ERROR);
-            return VEDIT_PLUGIN_OK;
+            *error = QStringLiteral("VEdit private runtime launcher is unavailable");
+            return false;
         }
         for (const auto &key : environment.keys()) {
             if (key.startsWith(QStringLiteral("LD_"))) {
@@ -121,65 +83,14 @@ int32_t PluginProcess::start(const VeditPluginProcessV1 *request)
         environment.remove(QStringLiteral("LOCPATH"));
         environment.remove(QStringLiteral("GLIBC_TUNABLES"));
         environment.insert(QStringLiteral("VEDIT_PLUGIN_EXEC"), helper);
-        args.prepend(program);
+        args.prepend(executable);
         args.prepend(QStringLiteral("--"));
     }
-    if (program.isEmpty() || !group_.prepare(process_)) {
-        exited_(VEDIT_PLUGIN_ERROR);
-        return VEDIT_PLUGIN_OK;
-    }
-    running_ = true;
-    cancelled_ = false;
-    process_.setProcessEnvironment(environment);
-    process_.setWorkingDirectory(cwd);
-    process_.start(helper.isEmpty() ? program : helper, args, QIODevice::ReadOnly);
-    return VEDIT_PLUGIN_OK;
-}
-
-int32_t PluginProcess::cancel()
-{
-    if (!running_) {
-        return VEDIT_PLUGIN_ERROR;
-    }
-    cancelled_ = true;
-    if (process_.state() == QProcess::Running) {
-        killGroup();
-    }
-    return VEDIT_PLUGIN_OK;
-}
-
-void PluginProcess::shutdown()
-{
-    QObject::disconnect(&process_, nullptr, &process_, nullptr);
-    if (process_.state() == QProcess::Starting) {
-        process_.waitForStarted(1000);
-    }
-    if (process_.state() == QProcess::Starting) {
-        // The wrapper may not have joined its group yet.
-        process_.kill();
-    } else if (process_.state() == QProcess::Running) {
-        killGroup();
-    }
-    if (process_.state() != QProcess::NotRunning) {
-        process_.waitForFinished(1000);
-    }
-    group_.release();
-    running_ = false;
-}
-
-void PluginProcess::killGroup()
-{
-    if (!group_.signal()) {
-        process_.kill();
-    }
-}
-
-void PluginProcess::finish(int32_t status)
-{
-    group_.release();
-    output_(process_.readAllStandardOutput());
-    running_ = false;
-    exited_(status);
+    process.setProgram(helper.isEmpty() ? executable : helper);
+    process.setArguments(std::move(args));
+    process.setWorkingDirectory(cwd);
+    process.setProcessEnvironment(environment);
+    return true;
 }
 
 void appendPluginOutput(ApplicationShell &shell, const QByteArray &bytes, char &previousByte)

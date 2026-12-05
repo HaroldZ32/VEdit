@@ -64,7 +64,7 @@ public:
     // Creates and inserts the dock on first request; later calls return the
     // existing dock. Returns nullptr for an unknown id, before a window is known,
     // or when the spec has no factory (AC-1.6: an unowned panel does not render).
-    QDockWidget *insert(const QString &id, QMainWindow *window);
+    QDockWidget *insert(const QString &id, QMainWindow *window, bool restoreSavedState = false);
     QDockWidget *dock(const QString &id) const;
     bool isInserted(const QString &id) const;
     bool isVisible(const QString &id) const;

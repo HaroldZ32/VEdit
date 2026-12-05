@@ -24,8 +24,7 @@ PluginGraph resolvePluginGraph(const QList<PluginManifest> &candidates)
         for (const auto &dependency : plugin.dependencies) {
             const auto provider = byId.constFind(dependency.id);
             if (provider == byId.cend() || provider->version != dependency.version) {
-                const auto found = provider == byId.cend() ? QStringLiteral("absent") :
-                    provider->legacy ? QStringLiteral("legacy, version unavailable") : provider->version;
+                const auto found = provider == byId.cend() ? QStringLiteral("absent") : provider->version;
                 graph.rejected.insert(plugin.id, QStringLiteral("requires %1 %2 (found %3)")
                     .arg(dependency.id, dependency.version, found));
                 break;

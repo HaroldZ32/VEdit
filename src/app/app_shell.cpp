@@ -195,8 +195,8 @@ ApplicationShell::ApplicationShell(ShellOptions options, QWidget *parent)
     // Open, the CLI, the Files tree, Ctrl+P, a search jump, a project-panel
     // double click) ends in EditorPane::openFile, so this callback is the ONE
     // place the lane-agnostic fileOpened() signal is raised.
-    editorArea_->setOnFileOpened([this](const QString &absolutePath) {
-        emit fileOpened(absolutePath);
+    editorArea_->setOnFileOpened([this](const QString &absolutePath, FileOpenMode mode) {
+        emit fileOpened(absolutePath, mode);
     });
     editorArea_->setOnDocumentSaved([this](const QString &absolutePath, bool) {
         emit documentSaved(absolutePath);
@@ -334,9 +334,7 @@ void ApplicationShell::startSession()
     if (editorArea_->paneCount() == 0) {
         editorArea_->ensurePane();
     }
-    syncDockPanelCommands();
-    syncPanelToggleStates();
-    buildMenuBar();
+    refreshExtensionMenus();
     if (qEnvironmentVariableIsSet("VEDIT_UI_PROBE")) {
         QTimer::singleShot(2500, this, [this]() { logUiProbe(); });
     }
@@ -397,7 +395,7 @@ CommandRegistry *ApplicationShell::commands() const
     return commands_.get();
 }
 
-bool ApplicationShell::openPaths(const QStringList &paths, QString *error)
+bool ApplicationShell::openPaths(const QStringList &paths, QString *error, FileOpenMode mode)
 {
     if (paths.isEmpty()) {
         return true;
@@ -442,7 +440,7 @@ bool ApplicationShell::openPaths(const QStringList &paths, QString *error)
             return false;
         }
         QString paneError;
-        if (!pane->openFile(absolutePaths.at(i), &paneError)) {
+        if (!pane->openFile(absolutePaths.at(i), &paneError, mode)) {
             if (error != nullptr) {
                 *error = paneError.isEmpty()
                              ? QCoreApplication::translate("VEdit", "cannot open %1").arg(absolutePaths.at(i))
@@ -1271,6 +1269,11 @@ void ApplicationShell::buildMenuBar()
         }
     }
 
+    for (QAction *action : menuBar()->actions()) {
+        if (QMenu *menu = action->menu(); menu != nullptr && menu->parent() == menuBar()) {
+            menu->deleteLater();
+        }
+    }
     menuBar()->clear();
     for (const QString &menuId : ordered) {
         QString label = commands_->menuLabel(menuId);
@@ -1594,9 +1597,18 @@ void ApplicationShell::applyPanelsFromSession(const QStringList &insertedPanels)
     for (const QString &id : insertedPanels) {
         if (panels_->contains(id)) {
             panels_->insert(id, this);
+        } else if (id.startsWith(QStringLiteral("plugin."))) {
+            deferredExtensionPanels_.append(id);
         } else {
             addDiagnostic(QCoreApplication::translate("VEdit", "session mentions unknown panel '%1'").arg(id));
         }
+    }
+}
+
+void ApplicationShell::restoreExtensionPanel(const QString &id)
+{
+    if (deferredExtensionPanels_.removeAll(id) > 0) {
+        panels_->insert(id, this, true);
     }
 }
 
@@ -1883,6 +1895,7 @@ void ApplicationShell::applyScriptedThemeSwitch(const QString &id)
 
 bool ApplicationShell::restoreSession(QString *error)
 {
+    deferredExtensionPanels_.clear();
     // UI-Mosaic T3: the archive is read as ONE raw object so the `uiTheme` key
     // can be taken without changing SessionStore's typed contract. Every other
     // field still goes through SessionState::fromJson(), so tolerance for a v1
@@ -2205,12 +2218,18 @@ void ApplicationShell::syncPanelToggleStates()
     }
 }
 
+void ApplicationShell::refreshExtensionMenus()
+{
+    syncDockPanelCommands();
+    syncPanelToggleStates();
+    buildMenuBar();
+}
+
 void ApplicationShell::syncDockPanelCommands()
 {
     if (commands_ == nullptr || panels_ == nullptr) {
         return;
     }
-    bool added = false;
 
     // (1) A panel a LANE registered after this constructor (the module tree): the
     // fixed View list in registerCommands() only covers the five built-ins, so
@@ -2240,7 +2259,6 @@ void ApplicationShell::syncDockPanelCommands()
             }
             updateStatusBar();
         });
-        added = true;
     }
 
     // (2) A dock the shell owns but PanelRegistry does not (the project lane
@@ -2312,14 +2330,6 @@ void ApplicationShell::syncDockPanelCommands()
         if (QAction *action = commands_->action(commandId)) {
             action->setChecked(dock->isVisible());
         }
-        added = true;
-    }
-
-    if (added) {
-        // The menu bar was materialised from the constructor-time command list;
-        // a command added later only becomes a menu item after a rebuild (the
-        // registry stores specs, buildMenuBar() turns them into menus).
-        buildMenuBar();
     }
 }
 

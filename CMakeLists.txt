@@ -122,7 +122,7 @@ foreach(lane_dir IN LISTS VEDIT_LANE_DIRECTORIES)
   endif()
 endforeach()
 
-# The external Scala module is an explicit build target for its own package.
+# The standalone Scala executable is an explicit target for its own package.
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/plugins/scala/CMakeLists.txt")
   add_subdirectory(plugins/scala EXCLUDE_FROM_ALL)
 endif()

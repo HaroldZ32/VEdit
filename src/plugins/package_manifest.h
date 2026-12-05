@@ -20,11 +20,10 @@ struct PluginManifest {
     QString id;
     QString name;
     QString root;
-    QString library;
+    QString entrypoint;
     QString version;
     QMap<QString, QString> contributions;
     QList<PluginDependency> dependencies;
-    bool legacy = false;
 };
 
 QString defaultInstallRoot();
@@ -35,5 +34,6 @@ bool parsePluginManifest(const QByteArray &bytes, const QString &id, PluginManif
 bool readPluginManifest(const QString &root, const QString &id, PluginManifest *result,
                         QString *error);
 QString pluginResource(const QString &root, const QString &relative);
+QString pluginExecutable(const QString &root, const QString &relative);
 
 } // namespace vedit::plugins

@@ -186,7 +186,7 @@ void PanelRegistry::setVisibilityListener(
     visibilityListener_ = std::move(listener);
 }
 
-QDockWidget *PanelRegistry::insert(const QString &id, QMainWindow *window)
+QDockWidget *PanelRegistry::insert(const QString &id, QMainWindow *window, bool restoreSavedState)
 {
     if (window != nullptr) {
         window_ = window;
@@ -224,7 +224,9 @@ QDockWidget *PanelRegistry::insert(const QString &id, QMainWindow *window)
     dock->setAllowedAreas(Qt::AllDockWidgetAreas);
     dock->setWidget(content);
     applyCardChrome(dock);
-    window_->addDockWidget(spec.area, dock);
+    if (!restoreSavedState || !window_->restoreDockWidget(dock)) {
+        window_->addDockWidget(spec.area, dock);
+    }
     docks_.insert(spec.id, dock);
     // T129: a dock's own X button hides it without touching the menu action;
     // mirror every visibility change back to the shell's action.

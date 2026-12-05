@@ -11,8 +11,9 @@ public:
     PluginProcessGroup(const PluginProcessGroup &) = delete;
     PluginProcessGroup &operator=(const PluginProcessGroup &) = delete;
 
-    bool prepare(QProcess &process);
+    bool prepare(QProcess &process, int stdoutFd = -1);
     bool signal();
+    bool terminate();
     void release();
 
 private:

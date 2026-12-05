@@ -55,6 +55,9 @@ void reap(pid_t child)
             ::close(fd);
         }
     }
+    // Stay as the group anchor during graceful termination. EOF or SIGKILL
+    // still guarantees teardown if the editor goes away.
+    ::signal(SIGTERM, SIG_IGN);
     char byte;
     while (::read(STDIN_FILENO, &byte, 1) < 0 && errno == EINTR) {
     }
@@ -71,7 +74,7 @@ PluginProcessGroup::~PluginProcessGroup()
     release();
 }
 
-bool PluginProcessGroup::prepare(QProcess &process)
+bool PluginProcessGroup::prepare(QProcess &process, int stdoutFd)
 {
 #ifdef Q_OS_UNIX
     if (leader_ > 0) {
@@ -98,13 +101,17 @@ bool PluginProcessGroup::prepare(QProcess &process)
     }
     leader_ = leader;
     lifeline_ = fds[1];
-    process.setChildProcessModifier([leader, &process] {
+    process.setChildProcessModifier([leader, stdoutFd, &process] {
         if (::setpgid(0, leader) != 0) {
             process.failChildProcessModifier("setpgid", errno);
+        }
+        if (stdoutFd >= 0 && ::dup2(stdoutFd, STDOUT_FILENO) < 0) {
+            process.failChildProcessModifier("dup2 stdout", errno);
         }
     });
 #else
     Q_UNUSED(process);
+    Q_UNUSED(stdoutFd);
 #endif
     return true;
 }
@@ -113,6 +120,15 @@ bool PluginProcessGroup::signal()
 {
 #ifdef Q_OS_UNIX
     return leader_ > 0 && ::kill(-leader_, SIGKILL) == 0;
+#else
+    return false;
+#endif
+}
+
+bool PluginProcessGroup::terminate()
+{
+#ifdef Q_OS_UNIX
+    return leader_ > 0 && ::kill(-leader_, SIGTERM) == 0;
 #else
     return false;
 #endif

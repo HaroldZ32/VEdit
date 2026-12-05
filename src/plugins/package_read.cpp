@@ -161,9 +161,6 @@ bool readPluginPackage(const QString &path, const QString &stagingDirectory,
     if (!parsePluginManifest(*json, manifestRoot, manifest, error)) {
         return false;
     }
-    if (manifest->legacy) {
-        return fail(error, QStringLiteral(".vepk packages require manifest schema 2"));
-    }
     return tree.validate(*manifest, error) &&
         (stagingDirectory.isEmpty() || finalizeStagedTree(stagingDirectory, tree, error));
 }

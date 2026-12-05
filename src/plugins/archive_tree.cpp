@@ -125,8 +125,13 @@ bool ArchiveTree::validate(const PluginManifest &manifest, QString *error) const
             .arg(key, relative);
         return false;
     };
-    if (!validateResource(QStringLiteral("library"), manifest.library)) {
-        return false;
+    if (!manifest.entrypoint.isEmpty()) {
+        const auto executable = entries_.constFind(resolve(prefix + manifest.entrypoint, root));
+        if (executable == entries_.cend() || executable->kind != Kind::File || !executable->executable) {
+            *error = QStringLiteral("entrypoint must resolve to a contained executable regular file: %1")
+                .arg(manifest.entrypoint);
+            return false;
+        }
     }
     for (auto resource = manifest.contributions.cbegin(); resource != manifest.contributions.cend(); ++resource) {
         if (!validateResource(resource.key(), resource.value())) {

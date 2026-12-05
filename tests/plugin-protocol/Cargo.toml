@@ -1,0 +1,21 @@
+[package]
+name = "vedit-protocol-rust-peer"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[[bin]]
+name = "vedit-protocol-rust-peer"
+path = "rust_peer.rs"
+
+[dependencies]
+serde_json = "=1.0.154"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"

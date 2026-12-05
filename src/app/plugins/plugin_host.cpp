@@ -1,135 +1,198 @@
 #include "plugin_host.h"
 
-#include "app_shell.h"
-#include "editor_area.h"
 #include "package_graph.h"
 #include "plugin_discovery.h"
-#include "plugin_instance.h"
+#include "plugin_endpoint.h"
+#include "plugin_wire.h"
+
+#include <QJsonArray>
+#include <QPointer>
 
 #include <algorithm>
+#include <utility>
 
 namespace vedit::app {
+namespace {
 
-QString activePluginFile(const ApplicationShell &shell)
+bool dependsOn(const plugins::PluginManifest &manifest, const QString &id)
 {
-    const auto *pane = shell.editorArea()->activePane();
-    return pane ? pane->currentFilePath() : QString();
+    return std::any_of(manifest.dependencies.cbegin(), manifest.dependencies.cend(),
+                       [&id](const auto &dependency) { return dependency.id == id; });
 }
 
-PluginHost::PluginHost(ApplicationShell &shell) : shell_(shell) {}
+QJsonObject resource(const plugins::PluginManifest &manifest, const QString &key)
+{
+    const auto path = plugins::pluginResource(manifest.root, manifest.contributions.value(key));
+    if (path.isEmpty()) {
+        return {};
+    }
+    return {{"pluginId", manifest.id}, {"pluginRoot", manifest.root}, {"path", path}};
+}
+
+} // namespace
+
+PluginHost::PluginHost(ApplicationShell &shell) : services_(shell) {}
 
 PluginHost::~PluginHost()
 {
-    QObject::disconnect(&shell_, nullptr, this, nullptr);
-    while (!plugins_.empty()) {
-        plugins_.pop_back();
+    for (auto it = endpoints_.cbegin(); it != endpoints_.cend(); ++it) {
+        services_.detach(it.key());
+        delete it.value();
     }
 }
 
 void PluginHost::discover()
 {
-    const auto candidates = discoverPluginManifests();
-    const auto graph = plugins::resolvePluginGraph(candidates);
+    if (discovered_ || stopping_) {
+        return;
+    }
+    discovered_ = true;
+    auto graph = plugins::resolvePluginGraph(discoverPluginManifests());
     for (auto it = graph.rejected.cbegin(); it != graph.rejected.cend(); ++it) {
         qWarning("PLUGIN rejected id=%s reason=%s", qPrintable(it.key()), qPrintable(it.value()));
     }
-    for (const auto &manifest : graph.ordered) {
+    ordered_ = std::move(graph.ordered);
+    advance();
+}
+
+void PluginHost::advance()
+{
+    if (stopping_) {
+        return;
+    }
+    bool settled = true;
+    for (const auto &manifest : ordered_) {
+        if (failed_.contains(manifest.id)) {
+            continue;
+        }
+        const auto unavailable = std::find_if(manifest.dependencies.cbegin(), manifest.dependencies.cend(),
+            [this](const auto &dependency) { return failed_.contains(dependency.id); });
+        if (unavailable != manifest.dependencies.cend()) {
+            failed_.insert(manifest.id);
+            active_.remove(manifest.id);
+            if (auto *endpoint = endpoints_.value(manifest.id)) {
+                endpoint->stop();
+            }
+            qWarning("PLUGIN rejected id=%s reason=dependency %s unavailable",
+                     qPrintable(manifest.id), qPrintable(unavailable->id));
+            continue;
+        }
         if (active_.contains(manifest.id)) {
             continue;
         }
-        if (manifest.legacy) {
-            // Unversioned installations used the first provider that started successfully.
-            for (const auto &candidate : candidates) {
-                if (candidate.legacy && candidate.id == manifest.id && activate(candidate)) {
-                    break;
-                }
+        const auto waiting = std::any_of(manifest.dependencies.cbegin(), manifest.dependencies.cend(),
+            [this](const auto &dependency) { return !active_.contains(dependency.id); });
+        if (!waiting && !endpoints_.contains(manifest.id)) {
+            if (manifest.entrypoint.isEmpty()) {
+                active_.insert(manifest.id, manifest);
+                qInfo("PLUGIN loaded id=%s kind=resources", qPrintable(manifest.id));
+                continue;
             }
-        } else {
-            activate(manifest);
+            startEndpoint(manifest);
         }
+        settled = false;
+    }
+    if (settled && !contextSent_) {
+        contextSent_ = true;
+        services_.sendInitialContext();
     }
 }
 
-bool PluginHost::activate(const plugins::PluginManifest &manifest)
+void PluginHost::startEndpoint(const plugins::PluginManifest &manifest)
 {
-    for (const auto &dep : manifest.dependencies) {
-        if (!active_.contains(dep.id)) {
-            qWarning("PLUGIN rejected id=%s reason=dependency %s did not activate",
-                     qPrintable(manifest.id), qPrintable(dep.id));
-            return false;
+    const auto id = manifest.id;
+    auto *endpoint = new PluginEndpoint(manifest, {
+        [this, manifest](const QString &method, const QJsonObject &params,
+                         plugins::PluginServices::Reply reply, plugins::PluginServices::Reject reject) {
+            dispatch(manifest, method, params, std::move(reply), std::move(reject));
+        },
+        [this, manifest] {
+            active_.insert(manifest.id, manifest);
+            qInfo("PLUGIN loaded id=%s kind=protocol", qPrintable(manifest.id));
+            services_.activate(manifest.id);
+            advance();
+        },
+        [this, id](const QString &reason) { endpointClosed(id, reason); },
+        [this, id] { endpointFinished(id); }
+    }, this);
+    endpoints_.insert(id, endpoint);
+    const QPointer<PluginEndpoint> session(endpoint);
+    services_.attach(id, manifest.root, [session](const QString &method, const QJsonObject &params) {
+        if (session) {
+            session->notify(method, params);
         }
-    }
-    if (manifest.library.isEmpty()) {
-        qInfo("PLUGIN loaded id=%s kind=resources", qPrintable(manifest.id));
-    } else {
-        auto instance = std::make_unique<PluginInstance>(shell_, *this, manifest);
-        if (!instance->load()) {
-            return false;
-        }
-        plugins_.push_back(std::move(instance));
-        qInfo("PLUGIN loaded id=%s", qPrintable(manifest.id));
-    }
-    active_.insert(manifest.id, manifest);
-    return true;
+    });
+    QTimer::singleShot(0, endpoint, [endpoint] { endpoint->start(); });
 }
 
-void PluginHost::visitResources(const QString &provider, const QStringList &key,
-                                VeditPluginResourceVisitorV1 visitor, void *data) const
+void PluginHost::endpointClosed(const QString &id, const QString &reason)
 {
-    const auto resourceKey = key.join(QLatin1Char('.'));
-    for (const auto &manifest : active_) {
-        const auto fromProvider = [&provider](const auto &dep) { return dep.id == provider; };
-        if (std::none_of(manifest.dependencies.cbegin(), manifest.dependencies.cend(), fromProvider)) {
-            continue;
-        }
-        const auto relative = manifest.contributions.constFind(resourceKey);
-        if (relative == manifest.contributions.cend()) {
-            continue;
-        }
-        const QString path = plugins::pluginResource(manifest.root, relative.value());
-        if (path.isEmpty()) {
-            qWarning("PLUGIN ignoring unavailable resource id=%s key=%s", qPrintable(manifest.id),
-                     qPrintable(resourceKey));
-            continue;
-        }
-        const QByteArray id = manifest.id.toUtf8();
-        const QByteArray root = manifest.root.toUtf8();
-        const QByteArray resource = path.toUtf8();
-        visitor(data, id.constData(), root.constData(), resource.constData());
+    active_.remove(id);
+    services_.detach(id);
+    if (!reason.isEmpty()) {
+        qWarning("PLUGIN stopped id=%s reason=%s", qPrintable(id), qPrintable(reason));
+        failed_.insert(id);
+        advance();
     }
 }
 
-void PluginHost::sendInitialContext()
+void PluginHost::endpointFinished(const QString &id)
 {
-    if (observing_ || plugins_.empty()) {
+    if (auto *endpoint = endpoints_.take(id)) {
+        endpoint->deleteLater();
+    }
+    if (endpoints_.isEmpty() && shutdownDone_) {
+        std::exchange(shutdownDone_, {})();
+    }
+}
+
+void PluginHost::shutdown(std::function<void()> done)
+{
+    stopping_ = true;
+    if (endpoints_.isEmpty()) {
+        done();
         return;
     }
-    observing_ = true;
-    connect(&shell_, &ApplicationShell::projectRootChanged, this, [this] {
-        for (const auto &plugin : plugins_) {
-            plugin->enqueue(VEDIT_PLUGIN_EVENT_PROJECT_CHANGED);
+    shutdownDone_ = std::move(done);
+    for (auto entry = ordered_.crbegin(); entry != ordered_.crend(); ++entry) {
+        if (auto *endpoint = endpoints_.value(entry->id)) {
+            endpoint->stop();
         }
-    });
-    connect(&shell_, &ApplicationShell::activeEditorChanged, this,
-            [this, last = activePluginFile(shell_)]() mutable {
-        const QString file = activePluginFile(shell_);
-        if (last == file) {
-            return;
-        }
-        last = file;
-        for (const auto &plugin : plugins_) {
-            plugin->enqueue(VEDIT_PLUGIN_EVENT_ACTIVE_FILE_CHANGED);
-        }
-    });
-    connect(&shell_, &ApplicationShell::documentSaved, this, [this](const QString &path) {
-        for (const auto &plugin : plugins_) {
-            plugin->enqueue(VEDIT_PLUGIN_EVENT_DOCUMENT_SAVED, {}, {}, path);
-        }
-    });
-    for (const auto &plugin : plugins_) {
-        plugin->enqueue(VEDIT_PLUGIN_EVENT_PROJECT_CHANGED);
-        plugin->enqueue(VEDIT_PLUGIN_EVENT_ACTIVE_FILE_CHANGED);
     }
+}
+
+void PluginHost::dispatch(const plugins::PluginManifest &manifest, const QString &method,
+                          const QJsonObject &params, plugins::PluginServices::Reply reply,
+                          plugins::PluginServices::Reject reject)
+{
+    if (method == QStringLiteral("resource.resolve")) {
+        const auto id = params.value("pluginId").toString();
+        const auto key = params.value("key").toString();
+        const auto dependency = active_.constFind(id);
+        const auto resolved = id == manifest.id ? resource(manifest, key) :
+            dependency != active_.cend() && dependsOn(manifest, id) ? resource(dependency.value(), key) : QJsonObject{};
+        if (resolved.isEmpty()) {
+            reject(plugins::wire::errorCode(u"notFound"), QStringLiteral("resource unavailable"));
+        } else {
+            reply(resolved);
+        }
+        return;
+    }
+    if (method == QStringLiteral("resource.list")) {
+        const auto key = params.value("key").toString();
+        QJsonArray resources;
+        for (const auto &entry : std::as_const(active_)) {
+            if (dependsOn(entry, manifest.id)) {
+                const auto contribution = resource(entry, key);
+                if (!contribution.isEmpty()) {
+                    resources.append(contribution);
+                }
+            }
+        }
+        reply(QJsonObject{{"resources", resources}});
+        return;
+    }
+    services_.dispatch(manifest.id, method, params, std::move(reply), std::move(reject));
 }
 
 } // namespace vedit::app

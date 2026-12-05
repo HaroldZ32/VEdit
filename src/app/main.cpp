@@ -62,6 +62,7 @@
 #include <QDir>
 #include <QDockWidget>
 #include <QElapsedTimer>
+#include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QIcon>
@@ -2439,9 +2440,8 @@ int main(int argc, char **argv)
     shell.panels()->setFactory(QStringLiteral("terminal"),
                                vedit::terminal::terminalPanelFactory());
     vedit::app::PluginHost plugins(shell);
-    plugins.discover();
     shell.startSession();
-    plugins.sendInitialContext();
+    plugins.discover();
     startupTrace(startupTimer, "session-started");
     if (qEnvironmentVariableIsSet("VEDIT_STARTUP_TRACE")) {
         std::printf("WORKBENCH-TRACE topmost=%d\n",
@@ -2468,5 +2468,16 @@ int main(int argc, char **argv)
     vedit::app::afterFirstWorkbenchPaint(&shell, openRequestedFiles);
     shell.show();
     startupTrace(startupTimer, "window-shown");
-    return app.exec();
+    const int exitCode = app.exec();
+    QEventLoop pluginShutdown;
+    QTimer::singleShot(1000, &pluginShutdown, &QEventLoop::quit);
+    bool stopped = false;
+    plugins.shutdown([&] {
+        stopped = true;
+        pluginShutdown.quit();
+    });
+    if (!stopped) {
+        pluginShutdown.exec();
+    }
+    return exitCode;
 }

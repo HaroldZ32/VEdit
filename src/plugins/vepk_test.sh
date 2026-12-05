@@ -24,12 +24,28 @@ reject() {
 manifest() {
     local directory=$1 id=$2 version=$3 dependencies=$4 extra=$5
     mkdir -p "$directory"
-    printf '{"schema":2,"name":"%s","id":"%s","version":"%s","target":"linux-x86_64","runtime":"vedit-linux-x86_64-v1","abi":1,"dependencies":%s%s}\n' \
+    printf '{"schema":2,"name":"%s","id":"%s","version":"%s","target":"linux-x86_64","runtime":"vedit-linux-x86_64-v1","dependencies":%s%s}\n' \
         "$id" "$id" "$version" "$dependencies" "$extra" > "$directory/plugin.json"
 }
 
-manifest base-src scala 1.0.0 '[]' ',"library":"libprovider.so"'
-printf 'pretend shared library\n' > base-src/libprovider.so
+for entry in omitted empty nested; do
+    case "$entry" in
+        omitted) extra='' ;;
+        empty) extra=',"contributions":{}' ;;
+        nested) extra=',"contributions":{"one":{},"two":{"three":{}}}' ;;
+    esac
+    manifest "empty-src/$entry" "$entry" 1.0.0 '[]' "$extra"
+    printf 'unreferenced file\n' > "empty-src/$entry/asset"
+    reject 'requires entrypoint or at least one resource contribution' "$cli" pack "empty-src/$entry" rejected.vepk
+    tar -cf - -C empty-src "$entry" | xz > "$entry.vepk"
+    reject 'requires entrypoint or at least one resource contribution' "$cli" validate "$entry.vepk"
+    reject 'requires entrypoint or at least one resource contribution' "$cli" --root "$tmp/empty-install" install "$entry.vepk"
+    [[ ! -e "empty-install/$entry" ]]
+done
+
+manifest base-src scala 1.0.0 '[]' ',"entrypoint":"entry.sh","contributions":{"optional":{}}'
+printf '#!/bin/sh\nexit 0\n' > base-src/entry.sh
+chmod 0755 base-src/entry.sh
 mkdir -p base-src/legal/java.base base-src/legal/java.compiler base-src/bin
 printf 'jdk-license\n' > base-src/legal/java.base/LICENSE
 ln -s ../java.base/LICENSE base-src/legal/java.compiler/LICENSE
@@ -44,6 +60,23 @@ cmp base.vepk base-again.vepk
 "$cli" inspect base.vepk > manifest.json
 cmp base-src/plugin.json manifest.json
 PATH= "$cli" validate base.vepk
+
+manifest entry-modes executable 1.0.0 '[]' ',"entrypoint":"link"'
+mkdir entry-modes/bin
+printf '#!/bin/sh\nexit 0\n' > entry-modes/bin/run
+ln -s bin/run entry-modes/link
+reject 'contained executable regular file' "$cli" pack entry-modes refused.vepk
+chmod 0755 entry-modes/bin/run
+"$cli" pack entry-modes executable.vepk
+"$cli" --root "$tmp/entry-store" install executable.vepk
+[[ -x entry-store/executable/link ]]
+chmod 0644 entry-store/executable/bin/run
+tar -cf - -C entry-store executable | xz > nonexecutable.vepk
+reject 'contained executable regular file' "$cli" validate nonexecutable.vepk
+manifest absolute-entry executable 1.0.0 '[]' ',"entrypoint":"/bin/sh"'
+reject 'package-relative path' "$cli" pack absolute-entry refused.vepk
+manifest native-fields native 1.0.0 '[]' ',"library":"plugin.so","abi":1'
+reject 'native plugin manifest fields' "$cli" pack native-fields refused.vepk
 
 manifest extension-src chisel 1.0.0 '[{"id":"scala","version":"1.0.0"}]' \
     ',"contributions":{"scala":{"profile":"profile.json"}}'
@@ -60,14 +93,15 @@ cmp store/scala/legal/java.compiler/LICENSE base-src/legal/java.base/LICENSE
 cmp "store/scala/$long_name" "base-src/$long_name"
 reject 'requires scala 1.0.0' "$cli" --root "$tmp/store" remove scala
 
-manifest new-src scala 2.0.0 '[]' ',"library":"libprovider.so"'
-printf 'updated library\n' > new-src/libprovider.so
+manifest new-src scala 2.0.0 '[]' ',"entrypoint":"entry.sh"'
+printf '#!/bin/sh\nexit 1\n' > new-src/entry.sh
+chmod 0755 new-src/entry.sh
 "$cli" pack new-src update.vepk
 reject 'requires scala 1.0.0 (found 2.0.0)' "$cli" --root "$tmp/store" replace update.vepk
-cmp base-src/libprovider.so store/scala/libprovider.so
+cmp base-src/entry.sh store/scala/entry.sh
 "$cli" --root "$tmp/store" remove chisel
 "$cli" --root "$tmp/store" replace update.vepk
-cmp new-src/libprovider.so store/scala/libprovider.so
+cmp new-src/entry.sh store/scala/entry.sh
 "$cli" --root "$tmp/store" remove scala
 [[ ! -e store/scala && ! -e store/chisel ]]
 mkdir -p unmanaged/scala
@@ -80,12 +114,12 @@ export VEDIT_HOST_XDG_DATA_HOME="$tmp/xdg"
 mkdir -p xdg/vedit/plugins/scala
 printf '{"id":"scala","name":"Scala","abi":1,"library":"old.so"}\n' > xdg/vedit/plugins/scala/plugin.json
 printf 'legacy library\n' > xdg/vedit/plugins/scala/old.so
-reject 'legacy, version unavailable' "$cli" install extension.vepk
+reject 'requires scala 1.0.0 (found absent)' "$cli" install extension.vepk
 "$cli" replace base.vepk
 "$cli" install extension.vepk
 [[ ! -e xdg/vedit/plugins/scala/old.so && -f xdg/vedit/plugins/chisel/profile.json ]]
 
-manifest malformed/scala scala 1.0.0 '[]' ''
+manifest malformed/scala scala 1.0.0 '[]' ',"contributions":{"metadata":"plugin.json"}'
 ln -s ../../sentinel malformed/scala/jump
 printf 'outside package\n' > sentinel
 reject 'escaping, dangling, or cyclic symbolic link' "$cli" pack malformed/scala rejected.vepk
@@ -95,7 +129,7 @@ reject 'escaping, dangling, or cyclic symbolic link' "$cli" --root "$tmp/store" 
 
 tar --transform='s#^base-src/plugin.json$#scala/../plugin.json#' -cf - base-src | xz > traversal.vepk
 reject 'invalid archive path' "$cli" validate traversal.vepk
-manifest hardlink/scala scala 1.0.0 '[]' ''
+manifest hardlink/scala scala 1.0.0 '[]' ',"contributions":{"metadata":"plugin.json"}'
 ln hardlink/scala/plugin.json hardlink/scala/alias
 # Order the hardlink after its data to force a tar hardlink entry.
 tar --no-recursion -cf - -C hardlink scala scala/plugin.json scala/alias | xz > hardlink.vepk
@@ -104,7 +138,7 @@ cp base.vepk truncated.vepk
 truncate -s -6 truncated.vepk
 reject 'XZ stream' "$cli" validate truncated.vepk
 reject 'XZ stream' "$cli" replace truncated.vepk
-cmp base-src/libprovider.so xdg/vedit/plugins/scala/libprovider.so
+cmp base-src/entry.sh xdg/vedit/plugins/scala/entry.sh
 cat base.vepk base.vepk > concatenated.vepk
 reject 'trailing bytes after the XZ stream' "$cli" validate concatenated.vepk
 xz -dc base.vepk | xz --check=none > no-check.vepk
@@ -116,6 +150,7 @@ mkdir -p generic-src/assets
 printf 'colors\n' > generic-src/assets/colors.txt
 printf 'notes\n' > generic-src/notes.txt
 "$cli" pack generic-src palette.vepk
+"$cli" validate palette.vepk
 "$cli" --root "$tmp/generic" install palette.vepk
 cmp generic-src/assets/colors.txt generic/palette/assets/colors.txt
 cmp generic-src/notes.txt generic/palette/notes.txt
@@ -125,7 +160,7 @@ manifest resource-bad/palette palette 1.0.0 '[]' \
 reject 'editor.render.palette' "$cli" pack resource-bad/palette invalid.vepk
 tar -cf - -C resource-bad palette | xz > missing-resource.vepk
 reject 'editor.render.palette' "$cli" validate missing-resource.vepk
-manifest resource-consumer fixture 1.0.0 '[{"id":"palette","version":"1.0.0"}]' ''
+manifest resource-consumer fixture 1.0.0 '[{"id":"palette","version":"1.0.0"}]' ',"contributions":{"metadata":"plugin.json"}'
 "$cli" pack resource-consumer resource-consumer.vepk
 reject 'fixture: requires palette 1.0.0 (found absent)' \
     "$cli" --root "$tmp/resource-bad" install resource-consumer.vepk
@@ -137,10 +172,10 @@ manifest resource-key palette 1.0.0 '[]' ',"contributions":{"editor.palette":"as
 reject 'invalid contribution key' "$cli" pack resource-key invalid.vepk
 manifest resource-escape palette 1.0.0 '[]' ',"contributions":{"editor":{"palette":"../sentinel"}}'
 reject 'editor.palette' "$cli" pack resource-escape invalid.vepk
-manifest cycle/first first 1.0.0 '[{"id":"second","version":"1.0.0"}]' ''
-manifest cycle/second second 1.0.0 '[{"id":"first","version":"1.0.0"}]' ''
+manifest cycle/first first 1.0.0 '[{"id":"second","version":"1.0.0"}]' ',"contributions":{"metadata":"plugin.json"}'
+manifest cycle/second second 1.0.0 '[{"id":"first","version":"1.0.0"}]' ',"contributions":{"metadata":"plugin.json"}'
 "$cli" --root "$tmp/cycle" install base.vepk
-[[ -f cycle/scala/libprovider.so ]]
+[[ -f cycle/scala/entry.sh ]]
 "$cli" pack cycle/first first.vepk
 reject 'dependency cycle' "$cli" --root "$tmp/cycle" replace first.vepk
 export VEDIT_HOST_XDG_DATA_HOME="$tmp/two-roots/xdg"
@@ -148,22 +183,22 @@ export VEDIT_PLUGIN_PATH="$tmp/two-roots/external"
 managed="$VEDIT_HOST_XDG_DATA_HOME/vedit/plugins"
 mkdir -p "$VEDIT_PLUGIN_PATH/chisel"
 cp extension-src/plugin.json extension-src/profile.json "$VEDIT_PLUGIN_PATH/chisel/"
-manifest "$VEDIT_PLUGIN_PATH/preexisting" preexisting 1.0.0 '[{"id":"absent","version":"1.0.0"}]' ''
+manifest "$VEDIT_PLUGIN_PATH/preexisting" preexisting 1.0.0 '[{"id":"absent","version":"1.0.0"}]' ',"contributions":{"metadata":"plugin.json"}'
 "$cli" install base.vepk
 reject 'chisel: requires scala 1.0.0 (found absent)' "$cli" remove scala
 reject 'chisel: requires scala 1.0.0 (found 2.0.0)' "$cli" replace update.vepk
-cmp base-src/libprovider.so "$managed/scala/libprovider.so"
+cmp base-src/entry.sh "$managed/scala/entry.sh"
 
 # Explicit roots ignore external catalogs even when they name the default path.
 "$cli" --root "$managed" replace update.vepk
-cmp new-src/libprovider.so "$managed/scala/libprovider.so"
+cmp new-src/entry.sh "$managed/scala/entry.sh"
 "$cli" replace base.vepk
 
 # A higher-precedence provider supplies Scala even after a managed mutation.
 "$cli" --root "$VEDIT_PLUGIN_PATH" install base.vepk
 "$cli" replace update.vepk
 "$cli" remove scala
-[[ ! -e "$managed/scala" && -f "$VEDIT_PLUGIN_PATH/scala/libprovider.so" ]]
+[[ ! -e "$managed/scala" && -f "$VEDIT_PLUGIN_PATH/scala/entry.sh" ]]
 
 "$cli" install base.vepk
 "$cli" --root "$VEDIT_PLUGIN_PATH" remove chisel
@@ -173,6 +208,6 @@ cp extension-src/plugin.json extension-src/profile.json "$VEDIT_PLUGIN_PATH/chis
 ln -s "$managed" "$tmp/two-roots/managed-alias"
 export VEDIT_PLUGIN_PATH="$tmp/two-roots/managed-alias:$VEDIT_PLUGIN_PATH"
 reject 'chisel: requires scala 1.0.0 (found 2.0.0)' "$cli" remove scala
-cmp base-src/libprovider.so "$managed/scala/libprovider.so"
+cmp base-src/entry.sh "$managed/scala/entry.sh"
 
-printf 'PASS .vepk reproducibility, metadata, paths, links, dependency checks, and install lifecycle\n'
+printf 'PASS .vepk reproducibility, executable manifests, paths, links, dependency checks, and install lifecycle\n'

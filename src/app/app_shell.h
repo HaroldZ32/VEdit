@@ -10,6 +10,7 @@
 //
 // The shell never includes KTextEditor: it stays buildable and testable while
 // the editor lane is in flight.
+#include "file_open_mode.h"
 #include "i18n.h"
 
 #include <QMainWindow>
@@ -88,7 +89,8 @@ public:
     // (future) recent files. Validates every path before mutating the layout;
     // first file opens in the active pane, each additional file gets a new
     // horizontal split. Returns false with a human-readable *error.
-    bool openPaths(const QStringList &paths, QString *error = nullptr);
+    bool openPaths(const QStringList &paths, QString *error = nullptr,
+                   FileOpenMode mode = FileOpenMode::Interactive);
     // T137 test seam: the default opens QFileDialog; the headless shell
     // selfcheck injects a provider so the File -> Open action itself is
     // exercised without a modal dialog. Clearing it restores QFileDialog.
@@ -228,6 +230,8 @@ public:
     // asked for it to wait until every panel factory is registered. Idempotent:
     // a second call is a no-op, so a deferred shell can never restore twice.
     void startSession();
+    void refreshExtensionMenus();
+    void restoreExtensionPanel(const QString &id);
 
     // Batch 20261110 (AC-1.1): the About dialog's body, as product text — the
     // product name, the build version the application entry point publishes, a
@@ -262,12 +266,9 @@ signals:
     // open — File > Open and the CLI (openPaths), the Files tree double click,
     // Ctrl+P, a search jump and a project-panel double click all go through
     // EditorPane::openFile, which is where this signal is raised. The path is
-    // absolute (the open key); a lane decides what an extension means, so the
-    // shell never learns a panel or a project. The project lane uses it to
-    // import a `.f` / `.F` filelist as the project; which extensions count is
-    // decided by isFilelistPath() in src/common/file_dialog_filters.h — `f`,
-    // case-insensitive, so a `.flist` is not a filelist.
-    void fileOpened(const QString &absolutePath);
+    // absolute (the open key). The project lane offers `.f` import for
+    // interactive opens only; plugin opens still notify the other observers.
+    void fileOpened(const QString &absolutePath, vedit::app::FileOpenMode mode);
 
     // Emitted when the active regular editor view or its file path changes.
     void activeEditorChanged();
@@ -406,6 +407,7 @@ private:
     // (AC-8.1); hidden while the active document is clean (AC-8.2).
     QLabel *statusDirty_ = nullptr;
     QStringList diagnostics_;
+    QStringList deferredExtensionPanels_;
     std::function<void()> preferencesOpener_;
     // UI-Mosaic R1/F1: installed by the product entry point (src/app/main.cpp)
     // because the settings lane depends on this library, not the other way round.

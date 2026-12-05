@@ -1,0 +1,13 @@
+[
+  {"id":"status","type":"label","text":"Ready"},
+  {"id":"ping","type":"button","text":"Ping"},
+  {"id":"input","type":"input","text":"Review input"},
+  {"id":"hierarchy","type":"tree","columns":["Name","Kind"],"rows":[
+    {"id":"top","cells":["Top","module"],"children":[{"id":"child","cells":["Child","instance"]}]}
+  ]},
+  {"id":"table","type":"table","columns":["Name","Kind"],"rows":[{"id":"sample","cells":["Sample","signal"]}]},
+  {"id":"run","type":"button","text":"Run Probe"},
+  {"id":"run-long","type":"button","text":"Run Long Probe"},
+  {"id":"stop","type":"button","text":"Stop Probe"},
+  {"id":"edit","type":"button","text":"Edit Fixture"}
+]

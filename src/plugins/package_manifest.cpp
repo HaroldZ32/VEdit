@@ -9,6 +9,7 @@
 #include <QRegularExpression>
 
 #include <algorithm>
+#include <sys/stat.h>
 #include <QSet>
 
 namespace vedit::plugins {
@@ -140,35 +141,30 @@ bool parsePluginManifest(const QByteArray &bytes, const QString &id, PluginManif
         manifest.name.trimmed().isEmpty() || manifest.name.contains(QChar::Null)) {
         return fail(error, QStringLiteral("invalid manifest ID or name"));
     }
-    if (json.value("abi").toInt() != 1) {
-        return fail(error, QStringLiteral("unsupported plugin ABI (expected 1)"));
+    if (json.value("schema").toInt() != 2) {
+        return fail(error, QStringLiteral("unsupported manifest schema (expected 2)"));
     }
-    manifest.library = json.value("library").toString();
-    if (json.contains("library") && !validPackagePath(manifest.library)) {
-        return fail(error, QStringLiteral("library must be a package-relative path"));
+    if (json.contains("library") || json.contains("abi")) {
+        return fail(error, QStringLiteral("native plugin manifest fields library and abi are unsupported"));
     }
-    manifest.legacy = !json.contains("schema");
-    if (manifest.legacy) {
-        if (manifest.library.isEmpty() || json.contains("version") || json.contains("target") ||
-            json.contains("runtime") || json.contains("dependencies") || json.contains("contributions")) {
-            return fail(error, QStringLiteral("schema is required for package fields"));
-        }
-    } else {
-        if (json.value("schema").toInt() != 2) {
-            return fail(error, QStringLiteral("unsupported manifest schema (expected 2)"));
-        }
-        manifest.version = json.value("version").toString();
-        if (!validVersion(manifest.version)) {
-            return fail(error, QStringLiteral("version must be canonical MAJOR.MINOR.PATCH"));
-        }
-        if (json.value("target").toString() != QLatin1String(PackageTarget) ||
-            json.value("runtime").toString() != QLatin1String(PackageRuntime)) {
-            return fail(error, QStringLiteral("unsupported package target or runtime"));
-        }
-        if (!readDependencies(json.value("dependencies"), manifest, error) ||
-            !readContributions(json.value("contributions"), manifest, error)) {
-            return false;
-        }
+    manifest.entrypoint = json.value("entrypoint").toString();
+    if (json.contains("entrypoint") && !validPackagePath(manifest.entrypoint)) {
+        return fail(error, QStringLiteral("entrypoint must be a package-relative path"));
+    }
+    manifest.version = json.value("version").toString();
+    if (!validVersion(manifest.version)) {
+        return fail(error, QStringLiteral("version must be canonical MAJOR.MINOR.PATCH"));
+    }
+    if (json.value("target").toString() != QLatin1String(PackageTarget) ||
+        json.value("runtime").toString() != QLatin1String(PackageRuntime)) {
+        return fail(error, QStringLiteral("unsupported package target or runtime"));
+    }
+    if (!readDependencies(json.value("dependencies"), manifest, error) ||
+        !readContributions(json.value("contributions"), manifest, error)) {
+        return false;
+    }
+    if (manifest.entrypoint.isEmpty() && manifest.contributions.isEmpty()) {
+        return fail(error, QStringLiteral("manifest requires entrypoint or at least one resource contribution"));
     }
     *result = std::move(manifest);
     return true;
@@ -182,6 +178,21 @@ QString pluginResource(const QString &root, const QString &relative)
     const QFileInfo file(QDir(root).filePath(relative));
     const auto canonical = file.canonicalFilePath();
     return file.isFile() && canonical.startsWith(root + QLatin1Char('/')) ? canonical : QString{};
+}
+
+QString pluginExecutable(const QString &root, const QString &relative)
+{
+    if (QFileInfo(root).canonicalFilePath() != root) {
+        return {};
+    }
+    const auto executable = pluginResource(root, relative);
+    struct stat info{};
+    if (executable.isEmpty() || !QFileInfo(executable).isExecutable() ||
+        ::stat(QFile::encodeName(executable).constData(), &info) != 0 ||
+        !S_ISREG(info.st_mode) || (info.st_mode & (S_ISUID | S_ISGID))) {
+        return {};
+    }
+    return executable;
 }
 
 bool readPluginManifest(const QString &root, const QString &id, PluginManifest *result,
@@ -202,11 +213,8 @@ bool readPluginManifest(const QString &root, const QString &id, PluginManifest *
         return false;
     }
     manifest.root = canonical;
-    if (!manifest.library.isEmpty()) {
-        manifest.library = pluginResource(canonical, manifest.library);
-        if (manifest.library.isEmpty()) {
-            return fail(error, QStringLiteral("library missing or outside plugin directory"));
-        }
+    if (!manifest.entrypoint.isEmpty() && pluginExecutable(canonical, manifest.entrypoint).isEmpty()) {
+        return fail(error, QStringLiteral("entrypoint must resolve to an executable regular file inside the plugin directory"));
     }
     for (auto resource = manifest.contributions.cbegin(); resource != manifest.contributions.cend(); ++resource) {
         if (pluginResource(canonical, resource.value()).isEmpty()) {
