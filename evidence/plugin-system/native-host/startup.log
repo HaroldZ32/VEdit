@@ -1,0 +1,19 @@
+33a7677f23b3869316f73a60dd714d71eefb1c87fd25f6711af652c122c1686e  /out/gui/qt/src/app/vedit-app
+PLUGIN loaded id=qt-tree
+NATIVE-STARTUP PASS ready
+factory
+widget-destroy
+stop
+unload
+PLUGIN rejected id=qt-tree reason=start failed (-1)
+NATIVE-STARTUP PASS start-fail
+factory
+widget-destroy
+stop
+unload
+PLUGIN rejected id=qt-tree reason=invalid registration
+NATIVE-STARTUP PASS factory-fail
+factory
+widget-destroy
+stop
+unload

@@ -1,0 +1,10 @@
+glibc 2.17
+/package/app/bin/vd-app: OK
+PLUGIN loaded id=cpp-panel
+PLUGIN loaded id=qt-tree
+PLUGIN loaded id=rust-panel
+factory
+widget-destroy
+stop
+unload
+packaged host exit=0

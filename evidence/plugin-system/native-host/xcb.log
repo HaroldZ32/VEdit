@@ -1,0 +1,56 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+QT-PANEL CASE rendered
+QT-PANEL PASS install native provider
+PLUGIN loaded id=qt-tree
+kf.sonnet.core: Sonnet: No speller backends available!
+PLUGIN loaded id=qt-tree
+PLUGIN rejected id=qt-tree reason=start failed (-1)
+PLUGIN rejected id=qt-tree reason=invalid registration
+QT-PANEL PASS native widget staged before visibility
+QT-PANEL PASS opened a real editor buffer
+QT-PANEL PASS native dock listed in View menu
+QT-PANEL PASS View opens the visible plugin-owned tree
+QT-PANEL PASS native widget provides hierarchy data
+QT-PANEL PASS tree collapses with the keyboard
+QT-PANEL PASS tree expands with the keyboard
+QT-PANEL PASS click selects a native tree row
+QT-PANEL PASS plugin command reopens the same native tree
+QT-PANEL PASS captured visible native dock
+QT-PANEL PASS shutdown revokes native dock and actions
+factory
+select-u_uart
+show
+widget-destroy
+stop
+unload
+QT-PANEL PASS destroys native widget before stop and unload
+QT-PANEL CASE unopened
+QT-PANEL PASS install native provider
+QT-PANEL PASS native widget staged before visibility
+QT-PANEL PASS shutdown revokes native dock and actions
+factory
+widget-destroy
+stop
+unload
+QT-PANEL PASS destroys native widget before stop and unload
+QT-PANEL CASE start-fail
+QT-PANEL PASS install native provider
+QT-PANEL PASS failed native registration leaves no actions or dock
+QT-PANEL PASS shutdown revokes native dock and actions
+factory
+widget-destroy
+stop
+unload
+QT-PANEL PASS destroys native widget before stop and unload
+QT-PANEL CASE factory-fail
+QT-PANEL PASS install native provider
+QT-PANEL PASS failed native registration leaves no actions or dock
+QT-PANEL PASS shutdown revokes native dock and actions
+factory
+widget-destroy
+stop
+unload
+QT-PANEL PASS destroys native widget before stop and unload

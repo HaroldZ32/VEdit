@@ -1,0 +1,23 @@
+target/qt6-build/src/app/vedit-app: OK
+/vedit-output/package-base/src/packaging/runtime/assets/diffutils/diff.bin: OK
+/vedit-output/package-base/src/packaging/runtime/assets/diffutils/GPL-3.0.txt: OK
+/vedit-output/package-base/src/packaging/runtime/assets/diffutils/diffutils-3.3-5.el7.src.rpm: OK
+PACKAGE VEdit-0.6.3-x86_64.AppImage 170732024 bytes
+PACKAGE VEdit-0.6.3-x86_64.run 207942375 bytes
+PACKAGE vedit-0.6.3-linux-x86_64.tar.gz 207941076 bytes
+VEdit-0.6.3-x86_64.AppImage: OK
+VEdit-0.6.3-x86_64.run: OK
+vedit-0.6.3-linux-x86_64.tar.gz: OK
+CHECK PASS  base AppDir carries Scala syntax and excludes the optional Scala plugin and toolchain
+CHECK PASS  tar.gz matches AppDir contents and links
+CHECK PASS  tar.gz starts VEdit without FUSE or installed plugins
+CHECK PASS  .run matches AppDir contents and links
+CHECK PASS  .run starts VEdit without FUSE or installed plugins
+CHECK PASS  .run forwards arguments, preserves exit 2 and cleans up temporary extracts
+CHECK PASS  AppImage matches AppDir contents and links
+CHECK PASS  AppImage starts VEdit without FUSE or installed plugins
+Extracted vd-app SHA-256: OK
+VEdit-0.6.3-x86_64.AppImage	170732024	sha256:82747eca15f256f5fd59664c8154f3edcd3bc6fec5102f03c67b946fbb78eaac
+VEdit-0.6.3-x86_64.run	207942375	sha256:bfb7a8c3c511ee3c6fdb4769212cfd1d1f96a3d31f2e52fb996275cc64250e5e
+vedit-0.6.3-linux-x86_64.tar.gz	207941076	sha256:931601fa72531d412adeb48fe43a56589f548bebf770ce1a3e718b6beb313bf8
+SHA256SUMS	281	sha256:7bfd2cf796a988dea19999ba0c473b412a67e60e3676b76de79f9ec959925c4a

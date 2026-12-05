@@ -1,0 +1,12 @@
++ ctest --test-dir /out/gui/qt --output-on-failure --no-tests=error -R '^(vedit-app-ffi-abi-selftest|vedit-app-syntax-startup|vedit-app-shell-selftest)$'
+Test project /out/gui/qt
+    Start  1: vedit-app-syntax-startup
+1/3 Test  #1: vedit-app-syntax-startup .........   Passed    3.57 sec
+    Start 12: vedit-app-ffi-abi-selftest
+2/3 Test #12: vedit-app-ffi-abi-selftest .......   Passed    0.07 sec
+    Start 13: vedit-app-shell-selftest
+3/3 Test #13: vedit-app-shell-selftest .........   Passed    3.55 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   7.20 sec

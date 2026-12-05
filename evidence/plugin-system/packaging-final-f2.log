@@ -1,0 +1,4 @@
+whitelist: Markdown,Scala,SystemVerilog,Tcl,VHDL,Verilog
+fixtures: host_xml=402 user_xml=1 shadow_xml=1
+== summary: pass=50 fail=0 ==
+F2-ISOLATION PASS

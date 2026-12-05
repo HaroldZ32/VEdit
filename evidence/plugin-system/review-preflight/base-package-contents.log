@@ -1,0 +1,35 @@
+VEdit-0.6.3-x86_64.AppImage: OK
+VEdit-0.6.3-x86_64.run: OK
+vedit-0.6.3-linux-x86_64.tar.gz: OK
+170740216 ./VEdit-0.6.3-x86_64.AppImage
+207929186 ./VEdit-0.6.3-x86_64.run
+207927887 ./vedit-0.6.3-linux-x86_64.tar.gz
+8a60f3d1b2553e50ce08c863f34850c60e913a2ce7b31fab522f78da09127c99  ./VEdit-0.6.3-x86_64.AppImage
+2a04ba27e552fdece5e9cf647c1d2a127dbb92d61983b423388b8ea353a81d5a  ./VEdit-0.6.3-x86_64.run
+a8b6e1261a6b3bc8271f59ca171751e9d9ad87de3c7fe5bda0a8b2ff108b7c56  ./vedit-0.6.3-linux-x86_64.tar.gz
+2a020a420f0aa0b061fee57694b3328165921c6c628c650f5889520810c795ed  /vedit-output/package-base/base-extracted/bin/vd-app
+2a020a420f0aa0b061fee57694b3328165921c6c628c650f5889520810c795ed  /vedit-output/package-base/AppDir/bin/vd-app
+usr/lib/vhdl/python/lib/python3.12/site-packages/vsg
+usr/lib/vhdl/ghdl
+usr/lib/vhdl/ghdl/lib/ghdl
+usr/lib/vhdl/ghdl/include/ghdl
+usr/lib/vhdl/ghdl/bin/ghdl
+usr/lib/vhdl/bin/vhdl_ls
+usr/lib/lsp/slang-server
+bin/vsg
+bin/vhdl_ls
+bin/verible-verilog-ls
+bin/slang-server
+bin/slang
+bin/ghdl
+HDL tool paths: 13
+vedit-0.6.3-linux-x86_64/AppRun
+vedit-0.6.3-linux-x86_64/bin/ghdl
+vedit-0.6.3-linux-x86_64/bin/slang
+vedit-0.6.3-linux-x86_64/bin/slang-server
+vedit-0.6.3-linux-x86_64/bin/vhdl_ls
+vedit-0.6.3-linux-x86_64/bin/vsg
+vedit-0.6.3-linux-x86_64/usr/lib/lsp/slang-server
+vedit-0.6.3-linux-x86_64/usr/lib/vhdl/bin/vhdl_ls
+vedit-0.6.3-linux-x86_64/usr/lib/vhdl/ghdl/bin/ghdl
+base launch and HDL paths: 9

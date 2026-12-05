@@ -1,0 +1,15 @@
+/package/app/bin/vd-app: OK
+/scala-archive/data/vedit/plugins/scala/libvedit_scala.so: OK
+mount /package options=ro,relatime
+mount /scala-archive options=ro,relatime
+actual base GUI exit=0 scala-provider=absent
+PLUGIN loaded id=scala
+VEDIT_FINAL_SCALA_OK
+VEDIT_FINAL_SCALA_WAITING
+    106       7 ld-linux-x86-64 Sl
+    200     106 bash            Ss+
+    334     106 ld-linux-x86-64 S
+    335     106 java            Sl
+    106       7 ld-linux-x86-64 Sl
+    200     106 bash            Ss+
+packaged GUI Run and Stop complete, editor exit=0

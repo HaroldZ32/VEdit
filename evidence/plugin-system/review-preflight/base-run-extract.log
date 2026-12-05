@@ -1,0 +1,7 @@
++ /package/release/VEdit-0.6.3-x86_64.run --extract /tmp/run-dir
++ find /tmp/run-dir -type f -name vd-app -exec sha256sum '{}' +
+2a020a420f0aa0b061fee57694b3328165921c6c628c650f5889520810c795ed  /tmp/run-dir/vedit-0.6.3-linux-x86_64/bin/vd-app
++ find /tmp/run-dir -printf '%P\n'
++ grep -E '(^|/)(scala|sbt|scala-cli|libvedit_scala\.so)(/|$)'
++ printf 'self-extracting base contents exclude Scala\n'
+self-extracting base contents exclude Scala

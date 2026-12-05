@@ -1,0 +1,28 @@
+/out/gui/qt/src/app/vedit-app: OK
+/out/verify-t6.Mh9Rr4/pinned-host/vedit-app: OK
+
+start-fail exit=0
++ env LANG=C.UTF-8 HOME=/out/verify-t6.Mh9Rr4/pinned-start-fail.RjN0jL XDG_RUNTIME_DIR=/out/verify-t6.Mh9Rr4/pinned-start-fail.RjN0jL/runtime XDG_CONFIG_HOME=/out/verify-t6.Mh9Rr4/pinned-start-fail.RjN0jL/config XDG_DATA_HOME=/out/verify-t6.Mh9Rr4/pinned-start-fail.RjN0jL/data VEDIT_NO_ENV_AUTOCAPTURE=1 VEDIT_PLUGIN_PATH=/out/verify-t6.Mh9Rr4/install VEDIT_QT_TREE_TRACE=/out/verify-t6.Mh9Rr4/pinned-start-fail.RjN0jL/lifecycle.log VEDIT_QT_TREE_MODE=start-fail QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a /out/verify-t6.Mh9Rr4/pinned-host/vedit-app --state-dir /out/verify-t6.Mh9Rr4/pinned-start-fail.RjN0jL/state --no-session-restore --hold 800
+PLUGIN loaded id=cpp-panel
+PLUGIN rejected id=qt-tree reason=start failed (-1)
+PLUGIN loaded id=rust-panel
+factory
+widget-destroy
+stop
+unload
+
+factory-fail exit=0
++ env LANG=C.UTF-8 HOME=/out/verify-t6.Mh9Rr4/pinned-factory-fail.dYvzNQ XDG_RUNTIME_DIR=/out/verify-t6.Mh9Rr4/pinned-factory-fail.dYvzNQ/runtime XDG_CONFIG_HOME=/out/verify-t6.Mh9Rr4/pinned-factory-fail.dYvzNQ/config XDG_DATA_HOME=/out/verify-t6.Mh9Rr4/pinned-factory-fail.dYvzNQ/data VEDIT_NO_ENV_AUTOCAPTURE=1 VEDIT_PLUGIN_PATH=/out/verify-t6.Mh9Rr4/install VEDIT_QT_TREE_TRACE=/out/verify-t6.Mh9Rr4/pinned-factory-fail.dYvzNQ/lifecycle.log VEDIT_QT_TREE_MODE=factory-fail QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a /out/verify-t6.Mh9Rr4/pinned-host/vedit-app --state-dir /out/verify-t6.Mh9Rr4/pinned-factory-fail.dYvzNQ/state --no-session-restore --hold 800
+PLUGIN loaded id=cpp-panel
+PLUGIN rejected id=qt-tree reason=invalid registration
+PLUGIN loaded id=rust-panel
+factory
+widget-destroy
+stop
+unload
+
+wrong-abi exit=0
++ env LANG=C.UTF-8 HOME=/out/verify-t6.Mh9Rr4/pinned-wrong-abi.QrMH8k XDG_RUNTIME_DIR=/out/verify-t6.Mh9Rr4/pinned-wrong-abi.QrMH8k/runtime XDG_CONFIG_HOME=/out/verify-t6.Mh9Rr4/pinned-wrong-abi.QrMH8k/config XDG_DATA_HOME=/out/verify-t6.Mh9Rr4/pinned-wrong-abi.QrMH8k/data VEDIT_NO_ENV_AUTOCAPTURE=1 VEDIT_PLUGIN_PATH=/out/verify-t6.Mh9Rr4/native-abi-unsupported VEDIT_QT_TREE_TRACE=/out/verify-t6.Mh9Rr4/pinned-wrong-abi.QrMH8k/lifecycle.log VEDIT_QT_TREE_MODE=wrong-abi QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a /out/verify-t6.Mh9Rr4/pinned-host/vedit-app --state-dir /out/verify-t6.Mh9Rr4/pinned-wrong-abi.QrMH8k/state --no-session-restore --hold 800
+PLUGIN rejected id=qt-tree reason=unsupported manifest ABI
+no lifecycle file, including no DSO unload marker
+33a7677f23b3869316f73a60dd714d71eefb1c87fd25f6711af652c122c1686e  /out/verify-t6.Mh9Rr4/pinned-host/vedit-app

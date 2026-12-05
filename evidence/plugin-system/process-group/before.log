@@ -1,0 +1,87 @@
+UpdateCTestConfiguration  from :/out/gui/qt/DartConfiguration.tcl
+Test project /out/gui/qt
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 14
+    Start 14: vedit-plugin-host-tests
+
+14: Test command: /out/gui/qt/src/app/vedit-plugin-host-tests "/out/gui/qt/src/app/libvedit-plugin-fixture-alpha.so" "/out/gui/qt/src/app/libvedit-plugin-fixture-beta.so" "/out/gui/qt/src/app/libvedit-plugin-fixture-wrong.so"
+14: Working Directory: /out/gui/qt/src/app
+14: Environment variables: 
+14:  QT_QPA_PLATFORM=offscreen
+14: Test timeout computed to be: 30
+14: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+14: Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+14: If this causes problems, reconfigure your locale. See the locale(1) manual
+14: for more information.
+14: PLUGIN rejected id=alpha reason=unsupported manifest ABI
+14: PLUGIN rejected id=alpha reason=library missing or outside plugin directory
+14: PLUGIN rejected id=wrong reason=invalid ABI descriptor
+14: PLUGIN rejected id=alpha reason=invalid registration
+14: PLUGIN loaded id=alpha
+14: PLUGIN duplicate id=alpha ignored
+14: PLUGIN loaded id=beta
+14: kf.sonnet.core: Sonnet: No speller backends available!
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: PLUGIN-TEST PASS absent plugins leave the registry empty
+14: PLUGIN-TEST PASS fixture installed
+14: PLUGIN-TEST PASS fixture installed
+14: PLUGIN-TEST PASS fixture installed
+14: PLUGIN-TEST PASS rollback marker requested
+14: PLUGIN-TEST PASS fixture installed
+14: PLUGIN-TEST PASS fixture installed
+14: PLUGIN-TEST PASS fixture installed
+14: PLUGIN-TEST PASS fixture installed
+14: PLUGIN-TEST PASS manifest ABI refused before start
+14: PLUGIN-TEST PASS descriptor ABI refused before start
+14: PLUGIN-TEST PASS escaping library refused
+14: PLUGIN-TEST PASS rejected start stopped and rolled back
+14: PLUGIN-TEST PASS first successful provider and independent default root loaded
+14: PLUGIN-TEST PASS command registered in Project menu
+14: PLUGIN-TEST PASS command shows real read-only text dock
+14: PLUGIN-TEST PASS View menu reopens plugin dock
+14: PLUGIN-TEST PASS button emits panel-scoped event
+14: PLUGIN-TEST PASS input submits copied UTF-8
+14: PLUGIN-TEST PASS same local IDs are isolated
+14: PLUGIN-TEST PASS workspace change reaches both plugins
+14: PLUGIN-TEST PASS opened actual editor file
+14: PLUGIN-TEST PASS active editor file event
+14: PLUGIN-TEST PASS saved editor file
+14: PLUGIN-TEST PASS successful document save event
+14: PLUGIN-TEST PASS process receives cwd and environment and reports exit status
+14: PLUGIN-TEST PASS process streams stdout with literal argv
+14: PLUGIN-TEST PASS process streams stderr
+14: PLUGIN-TEST PASS failed registration output did not leak
+14: PLUGIN-TEST PASS process cancellation reports negative status
+14: PLUGIN-TEST PASS independent plugin descendant started
+14: PLUGIN-TEST PASS wrapper exit status preserved
+14: PLUGIN-TEST FAIL wrapper exit output preserved
+14: PLUGIN-TEST FAIL wrapper exit kills its same-group descendant
+14: PLUGIN-TEST PASS wrapper exit leaves independent plugin running
+14: PLUGIN-TEST PASS plugin cancellation descendant started
+14: PLUGIN-TEST PASS cancellation kills the same-group descendant
+14: PLUGIN-TEST PASS cancellation leaves independent plugin running
+14: PLUGIN-TEST PASS plugin shutdown kills its remaining descendant
+14: PLUGIN-TEST PASS successful starts stopped before unloading
+14: PLUGIN-TEST PASS action and widget revoked at shutdown
+1/1 Test #14: vedit-plugin-host-tests ..........***Failed    3.58 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   3.58 sec
+
+The following tests FAILED:
+	 14 - vedit-plugin-host-tests (Failed)
+Errors while running CTest
+Output from these tests are in: /out/gui/qt/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

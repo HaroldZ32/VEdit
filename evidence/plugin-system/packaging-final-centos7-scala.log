@@ -1,0 +1,10 @@
+STARTUP launch-ready
+STARTUP launch-ready
+PLUGIN loaded id=scala
+openjdk version "21.0.13" 2026-10-20 LTS
+Scala CLI version: 1.18.0
+SCALA_PLUGIN_OFFLINE_OK
+SCALA_PLUGIN_OFFLINE_OK
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+CHISEL-OK width=8 rtl=rtl/Counter.sv
+CHECK PASS  standalone Scala toolchain and examples on read-only installs without network

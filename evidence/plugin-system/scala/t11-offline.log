@@ -1,0 +1,71 @@
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: $WORKTREE/target/scala-offline.67eKhl/build
+[ 50%] Building CXX object CMakeFiles/vedit_scala.dir/scala_plugin.cpp.o
+[100%] Linking CXX shared module libvedit_scala.so
+[100%] Built target vedit_scala
+glibc 2.43
+x86_64
+
+[scala] No Scala run is active.
+
+[scala] Running scala-cli offline.
+
+[scala] A Scala run is already active. Stop it first.
+The `--offline` option is experimental
+Please bear in mind that non-ideal user experience should be expected.
+If you encounter any bugs or have feedback to share, make sure to reach out to the maintenance team at https://github.com/VirtusLab/scala-cli
+VEDIT_CLI_OFFLINE_OK
+
+[scala] Run exited with code 0.
+PROBE PASS scala-cli
+
+[scala] No Scala run is active.
+
+[scala] Running sbt offline.
+
+[scala] A Scala run is already active. Stop it first.
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /runtime/sbt project/project
+[info] loading settings for project sbt-project from build.sbt...
+[info] set current project to sbt-project (in build file:/runtime/sbt%20project/)
+[info] compiling 2 Scala sources to /runtime/sbt project/target/scala-2.13/classes ...
+[info] done compiling
+[info] running Hello 
+VEDIT_SBT_OFFLINE_OK
+[success] Total time: 2 s, completed Dec 5, 2026, 3:18:16 AM
+
+[scala] Run exited with code 0.
+PROBE PASS sbt
+
+[scala] No Scala run is active.
+
+[scala] Running scala-cli offline.
+
+[scala] A Scala run is already active. Stop it first.
+
+[scala] Cancelling the Scala run.
+
+[scala] Scala run cancelled.
+PROBE PASS scala-cli cancel
+
+[scala] No Scala run is active.
+
+[scala] No Scala project here. Add build.sbt, project.scala or a Scala source file.
+PROBE PASS unknown
+
+[scala] No Scala run is active.
+
+[scala] Cannot run: missing executable /probe/missing/bin/scala-cli. Install the Scala plugin with its offline payload.
+PROBE PASS missing
+PASS writable-caches-outside-read-only-plugin
+VEDIT_CLI_OFFLINE_OK
+VEDIT_SBT_OFFLINE_OK
+8105f6bce45f453b8ab95b9cbd82e487a5b4843bacdf932f9c7c553520940a65  $WORKTREE/target/scala-offline.67eKhl/scala/libvedit_scala.so
+Probe log $WORKTREE/target/scala-offline.67eKhl/run.log
