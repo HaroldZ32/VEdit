@@ -1,0 +1,14 @@
+   Compiling zmij v1.0.23
+   Compiling serde_core v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.19
+   Compiling vedit-protocol-rust-peer v0.1.0 (/review/worktree/tests/plugin-protocol)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.66s
+PASS /review/worktree/target/author-compiled-check.VuBb8ef7/vedit-plugin-template/plugin/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown
+Package: /review/worktree/target/author-compiled-check.VuBb8ef7/vedit-plugin-template/dist/packages/hello-panel.vepk
+hello-panel/
+hello-panel/bin/
+hello-panel/bin/plugin
+hello-panel/plugin.json
+PASS compiled replacement checked and packed at the unchanged bin/plugin entrypoint

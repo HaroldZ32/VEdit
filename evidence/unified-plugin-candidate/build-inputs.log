@@ -1,0 +1,25 @@
+head=9bbe082240ffac77207744dc358810fa6564be52
+vedit-build:local sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0
+vedit-qt6-build:vepk-candidate-20261205 sha256:eef5d09cf639998ef7d3834fc8f9d41e71f1f947be1afa2f673e14b07fca1050
+docker.m.daocloud.io/library/centos:7 sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+ed768f3c574db166e6a976bd4acb1effcb7bc039fa1b6dd74d95f17cae00a7f1  target/release/libvd_ffi.a
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  build/slang/out/slang
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  target/slang-server/out/slang-server
+aac288a16e508d529e9ae275daf4e3766fe4309a68c2b93ed16083d252785fa6  target/ksh-selfbuild/F2/install/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6
+b0a7b1ae948ca82e9d73a8a93e3844e4b2daa1db59df1f1eb5e1050260828473  .mpd/recon/verible/bin/verible-verilog-format
+b9d56f9a180c33fb57f601174586c81348422ca28e27632074106c130d673b29  .mpd/recon/verible/bin/verible-verilog-lint
+07bf6b456dae27815cc1d6f9952beb232a5d4b3242c5e11a417028b64e67b845  .mpd/recon/verible/bin/verible-verilog-ls
+vedit-scala-1.0.0-linux-x86_64.vepk: OK
+vedit-spinalhdl-1.0.0-linux-x86_64.vepk: OK
+vedit-chisel-1.0.0-linux-x86_64.vepk: OK
+vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz: OK
+vedit-plugin-template-0.6.3-linux-x86_64.tar.gz: OK
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  938G  506G  385G  57% /review/main-checkout
+tmpfs            15G     0   15G   0% /tmp
+500M	target/cargo-home
+2.5G	target/debug
+543M	target/release
+6.0G	target/qt6-build
+1.6G	target/slang-server
+238M	packaging/runtime/out/vhdl-payload

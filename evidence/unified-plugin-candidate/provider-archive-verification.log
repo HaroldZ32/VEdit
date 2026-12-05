@@ -1,0 +1,9 @@
+01808814b22dfb257424a109fd4aaecd3cde17e9dd5c407ceea99ca1f8fa9aea  protocol/v1.json
+91024368 target/unified-plugin-final/vedit-chisel-1.0.0-linux-x86_64.vepk
+677446300 target/unified-plugin-final/vedit-scala-1.0.0-linux-x86_64.vepk
+108439404 target/unified-plugin-final/vedit-spinalhdl-1.0.0-linux-x86_64.vepk
+vedit-scala-1.0.0-linux-x86_64.vepk: OK
+vedit-spinalhdl-1.0.0-linux-x86_64.vepk: OK
+vedit-chisel-1.0.0-linux-x86_64.vepk: OK
+vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz: OK
+vedit-plugin-template-0.6.3-linux-x86_64.tar.gz: OK

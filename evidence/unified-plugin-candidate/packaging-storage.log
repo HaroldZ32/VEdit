@@ -1,0 +1,11 @@
+7b2ff3fe668222220bea62456aacd85400b0dcc15fa0f84fa238cd51d5a6e220  target/unified-plugin-logs/release-sources.snapshot
+267871727 target/unified-plugin-final/vedit-0.6.3-linux-x86_64.tar.gz
+220076536 target/unified-plugin-final/VEdit-0.6.3-x86_64.AppImage
+267873026 target/unified-plugin-final/VEdit-0.6.3-x86_64.run
+6.4G	target/qt6-build
+1.3G	target/scala-protocol-stage
+655M	packaging/runtime/out/AppDir
+655M	packaging/runtime/out/centos7-appdir
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  938G  511G  380G  58% /review/main-checkout
+tmpfs            15G     0   15G   0% /tmp

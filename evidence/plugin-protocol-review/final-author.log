@@ -1,0 +1,17 @@
+# gate plugin-protocol-author cmd: "env -C .mpd/worktrees/plugin-system VEDIT_REVIEW_MODE=author bash evidence/plugin-protocol-review/run-local.sh target/unified-plugin-final" program: "env" argv: ["-C",".mpd/worktrees/plugin-system","VEDIT_REVIEW_MODE=author","bash","evidence/plugin-protocol-review/run-local.sh","target/unified-plugin-final"]
+Raw GUI and wire evidence /review/worktree/evidence/plugin-protocol-review/runs/author.8YQJgy6s
+a5338d7b6f2f6546b30fea6b3278b48a3859c57d801227d0738dee7986073286  /review/worktree/target/unified-plugin-final/VEdit-0.6.3-x86_64.AppImage
+803375c2ffe8c753b471244d9f699d21b7795354fbe72779689d050208a4895f  /review/worktree/target/unified-plugin-final/vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz
+4991bf6300ff20e8d34f6c0ef247e6dbf09053b897119b03640170eb7aaabf3c  /review/worktree/target/unified-plugin-final/vedit-plugin-template-0.6.3-linux-x86_64.tar.gz
+PASS /review/worktree/target/vedit-protocol-review.p62k0oOA/author-checkout/vedit-plugin-template/plugin/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown
+Package: /review/worktree/target/vedit-protocol-review.p62k0oOA/author-checkout/vedit-plugin-template/dist/packages/hello-panel.vepk
+X11 Project menu selected Show Hello Panel
+PLUGIN loaded id=hello-panel kind=protocol
+vedit-vepk: unsupported manifest schema (expected 2)
+vedit-vepk: native plugin manifest fields library and abi are unsupported
+vedit-vepk: manifest requires entrypoint or at least one resource contribution
+PLUGIN rejected id=legacy-old-schema reason=unsupported manifest schema (expected 2)
+PLUGIN rejected id=legacy-native-schema reason=native plugin manifest fields library and abi are unsupported
+PLUGIN rejected id=empty-contract reason=manifest requires entrypoint or at least one resource contribution
+PASS packaged CLI and live discovery reject empty manifests and both native manifest forms before opening their DSO
+PASS the clean author archive built and installed its sole template and opened its real editor dock

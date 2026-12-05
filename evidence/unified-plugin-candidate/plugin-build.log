@@ -1,0 +1,25 @@
+/review/worktree/target/unified-plugin-provider-release/vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz
+/review/worktree/target/unified-plugin-provider-release/vedit-plugin-template-0.6.3-linux-x86_64.tar.gz
+
+real	5m19.484s
+user	5m15.059s
+sys	0m1.023s
+1093902340	/review/worktree/target/scala-protocol-stage/scala
+PACKAGE /review/worktree/target/unified-plugin-provider-release/vedit-scala-1.0.0-linux-x86_64.vepk 677446300 bytes
+
+real	0m36.618s
+user	0m36.026s
+sys	0m0.163s
+118924042	/review/worktree/target/scala-protocol-stage/spinalhdl
+PACKAGE /review/worktree/target/unified-plugin-provider-release/vedit-spinalhdl-1.0.0-linux-x86_64.vepk 108439404 bytes
+
+real	0m39.835s
+user	0m39.137s
+sys	0m0.165s
+144287496	/review/worktree/target/scala-protocol-stage/chisel
+PACKAGE /review/worktree/target/unified-plugin-provider-release/vedit-chisel-1.0.0-linux-x86_64.vepk 91024368 bytes
+vedit-scala-1.0.0-linux-x86_64.vepk: OK
+vedit-spinalhdl-1.0.0-linux-x86_64.vepk: OK
+vedit-chisel-1.0.0-linux-x86_64.vepk: OK
+vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz: OK
+vedit-plugin-template-0.6.3-linux-x86_64.tar.gz: OK

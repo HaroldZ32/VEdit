@@ -1,0 +1,123 @@
+vedit-scala-1.0.0-linux-x86_64.vepk: OK
+vedit-spinalhdl-1.0.0-linux-x86_64.vepk: OK
+vedit-chisel-1.0.0-linux-x86_64.vepk: OK
+vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz: OK
+vedit-plugin-template-0.6.3-linux-x86_64.tar.gz: OK
+host glibc 2.17 x86_64 7.0.0-43-generic
+STARTUP-TRACE t_ms=136 wall_ms=1796462087656 launch-ready
+vedit-vepk: spinalhdl: requires scala 1.0.0 (found absent)
+vedit-vepk: chisel: requires scala 1.0.0 (found absent)
+vedit-vepk: plugin scala already exists, use replace
+STARTUP-TRACE t_ms=117 wall_ms=1796462114471 launch-ready
+34:PLUGIN loaded id=scala kind=protocol
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+openjdk version "21.0.13" 2026-10-20 LTS
+OpenJDK Runtime Environment Temurin-21.0.13+9 (build 21.0.13+9-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13+9 (build 21.0.13+9-LTS, mixed mode, sharing)
+Warning: Only java properties are supported in JAVA_OPTS and JDK_JAVA_OPTIONS environment variables. Other options are ignored: -XX:+UseSerialGC, -Xms32m, -Xmx384m
+The `--offline` option is experimental
+Please bear in mind that non-ideal user experience should be expected.
+If you encounter any bugs or have feedback to share, make sure to reach out to the maintenance team at https://github.com/VirtusLab/scala-cli
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+SCALA-CLI-OFFLINE-OK
+SCALA-CLI-OFFLINE-OK
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/scala-sbt/project
+[info] loading settings for project scala-sbt from build.sbt...
+[info] set current project to vedit-scala-example (in build file:/tmp/scala-sbt/)
+[info] compiling 1 Scala source to /tmp/scala-sbt/target/scala-2.13/classes ...
+[info] done compiling
+[info] running Hello 
+SCALA-SBT-OK
+[success] Total time: 1 s, completed Dec 5, 2026, 9:15:21 AM
+SCALA-SBT-OK
+STARTUP-TRACE t_ms=117 wall_ms=1796462123443 launch-ready
+34:PLUGIN loaded id=scala kind=protocol
+35:PLUGIN loaded id=spinalhdl kind=resources
+SCALA-EXAMPLE name=spinalhdl work=/tmp/rtl-spinalhdl.MpxhsKzd/spinalhdl.4LHO9F
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/rtl-spinalhdl.MpxhsKzd/spinalhdl.4LHO9F/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to spinalhdl-counter (in build file:/tmp/rtl-spinalhdl.MpxhsKzd/spinalhdl.4LHO9F/)
+[info] compiling 1 Scala source to /tmp/rtl-spinalhdl.MpxhsKzd/spinalhdl.4LHO9F/target/scala-2.13/classes ...
+[warn] 1 deprecation (since 2.13.3); re-run with -deprecation for details
+[warn] one warning found
+[info] done compiling
+[info] running CounterMain 
+[Runtime] SpinalHDL v1.15.1    git head : 29acb00d94a438b959655fc7db981ac734c2d27c
+[Runtime] JVM max memory : 371.3MiB
+[Runtime] Current date : 2026.12.05 09:15:33
+[Progress] at 0.000 : Elaborate components
+[Progress] at 0.277 : Checks and transforms
+[Progress] at 0.311 : Generate Verilog to rtl
+[Done] at 0.361
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+[success] Total time: 2 s, completed Dec 5, 2026, 9:15:34 AM
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+/tmp/rtl-spinalhdl.MpxhsKzd/spinalhdl.4LHO9F/rtl/Counter.v
+vedit-vepk: spinalhdl: requires scala 1.0.0 (found absent)
+vedit-vepk: spinalhdl: requires scala 1.0.0 (found 2.0.0)
+STARTUP-TRACE t_ms=116 wall_ms=1796462136526 launch-ready
+34:PLUGIN loaded id=scala kind=protocol
+35:PLUGIN loaded id=chisel kind=resources
+SCALA-EXAMPLE name=chisel work=/tmp/rtl-chisel.MW1CeMVu/chisel.yr2UaY
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/rtl-chisel.MW1CeMVu/chisel.yr2UaY/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to chisel-counter (in build file:/tmp/rtl-chisel.MW1CeMVu/chisel.yr2UaY/)
+[info] compiling 1 Scala source to /tmp/rtl-chisel.MW1CeMVu/chisel.yr2UaY/target/scala-2.13/classes ...
+[info] done compiling
+[info] running CounterMain 
+CHISEL-OK width=8 rtl=rtl/Counter.sv
+[success] Total time: 2 s, completed Dec 5, 2026, 9:15:47 AM
+CHISEL-OK width=8 rtl=rtl/Counter.sv
+/tmp/rtl-chisel.MW1CeMVu/chisel.yr2UaY/rtl/Counter.sv
+STARTUP-TRACE t_ms=117 wall_ms=1796462150131 launch-ready
+34:PLUGIN loaded id=scala kind=protocol
+35:PLUGIN loaded id=chisel kind=resources
+36:PLUGIN loaded id=spinalhdl kind=resources
+SCALA-EXAMPLE name=spinalhdl work=/tmp/rtl-spinalhdl.ZqJ3GBcs/spinalhdl.XNViBG
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/rtl-spinalhdl.ZqJ3GBcs/spinalhdl.XNViBG/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to spinalhdl-counter (in build file:/tmp/rtl-spinalhdl.ZqJ3GBcs/spinalhdl.XNViBG/)
+[info] compiling 1 Scala source to /tmp/rtl-spinalhdl.ZqJ3GBcs/spinalhdl.XNViBG/target/scala-2.13/classes ...
+[warn] 1 deprecation (since 2.13.3); re-run with -deprecation for details
+[warn] one warning found
+[info] done compiling
+[info] running CounterMain 
+[Runtime] SpinalHDL v1.15.1    git head : 29acb00d94a438b959655fc7db981ac734c2d27c
+[Runtime] JVM max memory : 371.3MiB
+[Runtime] Current date : 2026.12.05 09:16:00
+[Progress] at 0.000 : Elaborate components
+[Progress] at 0.272 : Checks and transforms
+[Progress] at 0.306 : Generate Verilog to rtl
+[Done] at 0.357
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+[success] Total time: 2 s, completed Dec 5, 2026, 9:16:01 AM
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+/tmp/rtl-spinalhdl.ZqJ3GBcs/spinalhdl.XNViBG/rtl/Counter.v
+SCALA-EXAMPLE name=chisel work=/tmp/rtl-chisel.YslWWgYH/chisel.a9n7K0
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/rtl-chisel.YslWWgYH/chisel.a9n7K0/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to chisel-counter (in build file:/tmp/rtl-chisel.YslWWgYH/chisel.a9n7K0/)
+[info] compiling 1 Scala source to /tmp/rtl-chisel.YslWWgYH/chisel.a9n7K0/target/scala-2.13/classes ...
+[info] done compiling
+[info] running CounterMain 
+CHISEL-OK width=8 rtl=rtl/Counter.sv
+[success] Total time: 2 s, completed Dec 5, 2026, 9:16:12 AM
+CHISEL-OK width=8 rtl=rtl/Counter.sv
+/tmp/rtl-chisel.YslWWgYH/chisel.a9n7K0/rtl/Counter.sv
+STARTUP-TRACE t_ms=109 wall_ms=1796462172943 launch-ready

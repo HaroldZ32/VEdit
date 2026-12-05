@@ -1,0 +1,41 @@
+/review/worktree/target/unified-plugin-provider-release/vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz
+/review/worktree/target/unified-plugin-provider-release/vedit-plugin-template-0.6.3-linux-x86_64.tar.gz
+vedit-plugin-sdk/
+vedit-plugin-sdk/LICENSE
+vedit-plugin-sdk/check.py
+vedit-plugin-sdk/docs/
+vedit-plugin-sdk/docs/PLUGIN_DEVELOPMENT.md
+vedit-plugin-sdk/docs/PLUGIN_PACKAGE.md
+vedit-plugin-sdk/docs/PLUGIN_PROTOCOL.md
+vedit-plugin-sdk/protocol/
+vedit-plugin-sdk/protocol/v1.json
+vedit-plugin-sdk/python/
+vedit-plugin-sdk/python/vedit.py
+sdk catalog and all three docs match source
+vedit-plugin-template/
+vedit-plugin-template/.gitignore
+vedit-plugin-template/Dockerfile
+vedit-plugin-template/LICENSE
+vedit-plugin-template/README.md
+vedit-plugin-template/build.sh
+vedit-plugin-template/check.py
+vedit-plugin-template/docker-test.sh
+vedit-plugin-template/docs/
+vedit-plugin-template/docs/PLUGIN_DEVELOPMENT.md
+vedit-plugin-template/docs/PLUGIN_PACKAGE.md
+vedit-plugin-template/docs/PLUGIN_PROTOCOL.md
+vedit-plugin-template/gui-test.sh
+vedit-plugin-template/plugin/
+vedit-plugin-template/plugin/bin/
+vedit-plugin-template/plugin/bin/plugin
+vedit-plugin-template/plugin/bin/vedit.py
+vedit-plugin-template/plugin/plugin.json
+vedit-plugin-template/protocol/
+vedit-plugin-template/protocol/v1.json
+template catalog and all three docs match source
+6a6045abc06c70fd5975111765b7d963d3994a58bbed060e73221835a829cd3e  protocol/v1.json
+vedit-scala-1.0.0-linux-x86_64.vepk: OK
+vedit-spinalhdl-1.0.0-linux-x86_64.vepk: OK
+vedit-chisel-1.0.0-linux-x86_64.vepk: OK
+vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz: OK
+vedit-plugin-template-0.6.3-linux-x86_64.tar.gz: OK

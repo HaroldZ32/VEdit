@@ -1,0 +1,99 @@
+Unable to find image 'centos@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4' locally
+docker.io/library/centos@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4: Pulling from library/centos
+Digest: sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+Status: Downloaded newer image for centos@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+STAGED PROVIDER HOST glibc 2.17 x86_64
+{"id":1,"jsonrpc":"2.0","result":null}
+Warning: Only java properties are supported in JAVA_OPTS and JDK_JAVA_OPTIONS environment variables. Other options are ignored: -XX:+UseSerialGC, -Xms32m, -Xmx384m
+The `--offline` option is experimental
+Please bear in mind that non-ideal user experience should be expected.
+If you encounter any bugs or have feedback to share, make sure to reach out to the maintenance team at https://github.com/VirtusLab/scala-cli
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+SCALA-CLI-OK
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/vedit-scala-offline.dl0lHm/sbt/project
+[info] loading settings for project sbt from build.sbt...
+[info] set current project to vedit-scala-example (in build file:/tmp/vedit-scala-offline.dl0lHm/sbt/)
+[info] compiling 1 Scala source to /tmp/vedit-scala-offline.dl0lHm/sbt/target/scala-2.13/classes ...
+[info] done compiling
+[info] running Hello 
+SCALA-SBT-OK
+[success] Total time: 1 s, completed Dec 5, 2026, 8:38:27 AM
+metals 1.6.9
+OFFLINE PASS mode=scala
+SCALA-EXAMPLE name=spinalhdl work=/tmp/vedit-scala-offline.UNF1PD/examples/spinalhdl.dRHrcm
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/vedit-scala-offline.UNF1PD/examples/spinalhdl.dRHrcm/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to spinalhdl-counter (in build file:/tmp/vedit-scala-offline.UNF1PD/examples/spinalhdl.dRHrcm/)
+[info] compiling 1 Scala source to /tmp/vedit-scala-offline.UNF1PD/examples/spinalhdl.dRHrcm/target/scala-2.13/classes ...
+[warn] 1 deprecation (since 2.13.3); re-run with -deprecation for details
+[warn] one warning found
+[info] done compiling
+[info] running CounterMain 
+[Runtime] SpinalHDL v1.15.1    git head : 29acb00d94a438b959655fc7db981ac734c2d27c
+[Runtime] JVM max memory : 371.3MiB
+[Runtime] Current date : 2026.12.05 08:38:38
+[Progress] at 0.000 : Elaborate components
+[Progress] at 0.289 : Checks and transforms
+[Progress] at 0.323 : Generate Verilog to rtl
+[Done] at 0.374
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+[success] Total time: 3 s, completed Dec 5, 2026, 8:38:39 AM
+OFFLINE RTL id=spinalhdl ea9e003d9c4fe12d64fb33b81e4c05d89893ddaa1bc21a75186300d9c00370fd  /tmp/vedit-scala-offline.UNF1PD/examples/spinalhdl.dRHrcm/rtl/Counter.v
+OFFLINE PASS mode=spinalhdl
+SCALA-EXAMPLE name=chisel work=/tmp/vedit-scala-offline.U9JDQk/examples/chisel.HI06sZ
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/vedit-scala-offline.U9JDQk/examples/chisel.HI06sZ/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to chisel-counter (in build file:/tmp/vedit-scala-offline.U9JDQk/examples/chisel.HI06sZ/)
+[info] compiling 1 Scala source to /tmp/vedit-scala-offline.U9JDQk/examples/chisel.HI06sZ/target/scala-2.13/classes ...
+[info] done compiling
+[info] running CounterMain 
+CHISEL-OK width=8 rtl=rtl/Counter.sv
+[success] Total time: 3 s, completed Dec 5, 2026, 8:38:50 AM
+OFFLINE RTL id=chisel 8aa7ac939b568822a1df70783247ea7bc70ea043951ac74c8427a53625ce8c28  /tmp/vedit-scala-offline.U9JDQk/examples/chisel.HI06sZ/rtl/Counter.sv
+OFFLINE PASS mode=chisel
+SCALA-EXAMPLE name=spinalhdl work=/tmp/vedit-scala-offline.W11Gsp/examples/spinalhdl.ZOkSHm
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/vedit-scala-offline.W11Gsp/examples/spinalhdl.ZOkSHm/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to spinalhdl-counter (in build file:/tmp/vedit-scala-offline.W11Gsp/examples/spinalhdl.ZOkSHm/)
+[info] compiling 1 Scala source to /tmp/vedit-scala-offline.W11Gsp/examples/spinalhdl.ZOkSHm/target/scala-2.13/classes ...
+[warn] 1 deprecation (since 2.13.3); re-run with -deprecation for details
+[warn] one warning found
+[info] done compiling
+[info] running CounterMain 
+[Runtime] SpinalHDL v1.15.1    git head : 29acb00d94a438b959655fc7db981ac734c2d27c
+[Runtime] JVM max memory : 371.3MiB
+[Runtime] Current date : 2026.12.05 08:39:01
+[Progress] at 0.000 : Elaborate components
+[Progress] at 0.162 : Checks and transforms
+[Progress] at 0.201 : Generate Verilog to rtl
+[Done] at 0.253
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+[success] Total time: 3 s, completed Dec 5, 2026, 8:39:01 AM
+OFFLINE RTL id=spinalhdl ea9e003d9c4fe12d64fb33b81e4c05d89893ddaa1bc21a75186300d9c00370fd  /tmp/vedit-scala-offline.W11Gsp/examples/spinalhdl.ZOkSHm/rtl/Counter.v
+SCALA-EXAMPLE name=chisel work=/tmp/vedit-scala-offline.W11Gsp/examples/chisel.LLWxCK
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 21.0.13)
+[info] loading project definition from /tmp/vedit-scala-offline.W11Gsp/examples/chisel.LLWxCK/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to chisel-counter (in build file:/tmp/vedit-scala-offline.W11Gsp/examples/chisel.LLWxCK/)
+[info] compiling 1 Scala source to /tmp/vedit-scala-offline.W11Gsp/examples/chisel.LLWxCK/target/scala-2.13/classes ...
+[info] done compiling
+[info] running CounterMain 
+CHISEL-OK width=8 rtl=rtl/Counter.sv
+[success] Total time: 3 s, completed Dec 5, 2026, 8:39:12 AM
+OFFLINE RTL id=chisel 8aa7ac939b568822a1df70783247ea7bc70ea043951ac74c8427a53625ce8c28  /tmp/vedit-scala-offline.W11Gsp/examples/chisel.LLWxCK/rtl/Counter.sv
+OFFLINE PASS mode=combined

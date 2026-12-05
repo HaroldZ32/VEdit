@@ -1,0 +1,9 @@
+PASS omitted
+PASS empty
+PASS nested empty
+PASS nested resource with empty siblings
+PASS executable with empty contributions
+PASS invalid entrypoint with a resource
+PASS plugins/scala/plugin.json
+PASS plugins/spinalhdl/plugin.json
+PASS plugins/chisel/plugin.json

@@ -1,0 +1,28 @@
+{"kind": "editor.projectChanged", "projectRoot": null}
+{"kind": "editor.activeChanged", "path": "/review/worktree/target/vedit-protocol-review.AvHUUki9/protocol-python/fixture.sv"}
+{"kind": "command", "id": "show"}
+{"kind": "control", "id": "ping", "value": null}
+{"kind": "control", "id": "input", "value": "review"}
+{"kind": "control", "id": "hierarchy", "value": "top"}
+{"kind": "control", "id": "hierarchy", "value": "child"}
+{"kind": "control", "id": "table", "value": "sample"}
+{"kind": "control", "id": "run", "value": null}
+{"kind": "tool.started", "id": "10947a3c-1648-40d9-a258-45467375e4a3"}
+{"kind": "tool.output", "id": "10947a3c-1648-40d9-a258-45467375e4a3", "stream": "stdout", "text": "peer stdout\n"}
+{"kind": "tool.output", "id": "10947a3c-1648-40d9-a258-45467375e4a3", "stream": "stderr", "text": "peer stderr\n"}
+{"kind": "tool.exited", "exitCode": 0, "id": "10947a3c-1648-40d9-a258-45467375e4a3", "status": "exited"}
+{"kind": "control", "id": "run-long", "value": null}
+{"kind": "tool.started", "id": "1b5416bd-fdaa-4ec6-8658-6121b88753c4"}
+{"kind": "tool.output", "id": "1b5416bd-fdaa-4ec6-8658-6121b88753c4", "stream": "stdout", "text": "peer waiting\n"}
+{"kind": "control", "id": "stop", "value": null}
+{"kind": "tool.stop.accepted"}
+{"kind": "tool.exited", "exitCode": null, "id": "1b5416bd-fdaa-4ec6-8658-6121b88753c4", "status": "cancelled"}
+{"kind": "control", "id": "edit", "value": null}
+{"kind": "editor.context", "activePath": "/review/worktree/target/vedit-protocol-review.AvHUUki9/protocol-python/fixture.sv", "projectRoot": null}
+{"kind": "editor.getSelection", "range": {"end": {"column": 1, "line": 0}, "start": {"column": 0, "line": 0}}, "text": "A"}
+{"kind": "editor.replaceSelection"}
+{"kind": "editor.getText", "text": "😀"}
+{"kind": "editor.replaceText.conflict", "code": -32002}
+{"kind": "editor.replaceText"}
+{"kind": "editor.open"}
+{"kind": "editor.saved", "path": "/review/worktree/target/vedit-protocol-review.AvHUUki9/protocol-python/fixture.sv"}

@@ -1,0 +1,35 @@
+vedit-scala-1.0.0-linux-x86_64.vepk: OK
+vedit-spinalhdl-1.0.0-linux-x86_64.vepk: OK
+vedit-chisel-1.0.0-linux-x86_64.vepk: OK
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /work/target/scala-protocol-stage/.scala-peer.d3ri41
+[ 16%] Building CXX object CMakeFiles/vedit_scala_profile.dir/profile.cpp.o
+[ 16%] Built target vedit_scala_profile
+[ 33%] Building CXX object CMakeFiles/vedit-scala-profile-config.dir/profile_config.cpp.o
+[ 50%] Building CXX object CMakeFiles/vedit-scala.dir/scala_plugin.cpp.o
+[ 66%] Linking CXX executable vedit-scala-profile-config
+[ 66%] Built target vedit-scala-profile-config
+[ 83%] Building CXX object CMakeFiles/vedit-scala.dir/project_run.cpp.o
+[100%] Linking CXX executable vedit-scala
+[100%] Built target vedit-scala
+Test project /work/target/scala-protocol-stage/.scala-peer.d3ri41
+    Start 1: vedit-scala-protocol
+1/2 Test #1: vedit-scala-protocol .............   Passed    0.05 sec
+    Start 2: vedit-scala-profile-launcher
+2/2 Test #2: vedit-scala-profile-launcher .....   Passed    0.10 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.15 sec
+  Machine:                           Advanced Micro Devices X86-64
+  Machine:                           Advanced Micro Devices X86-64
+STAGED id=scala bytes=1093902340
+STAGED id=spinalhdl bytes=118924042
+STAGED id=chisel bytes=144287496
