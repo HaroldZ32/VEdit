@@ -207,6 +207,9 @@ close_editor() {
 start_offline_container() {
     local image=${VEDIT_REVIEW_IMAGE:-docker.m.daocloud.io/library/centos:7}
     local auth=${XAUTHORITY:?xvfb-run must provide an Xauthority file}
+    local plugins_writable=${1:-false}
+    local plugin_mount="type=bind,src=$root,dst=$root"
+    if [[ $plugins_writable == false ]]; then plugin_mount+=,readonly; fi
     local display_number=${DISPLAY#:}
     [[ $display_number =~ ^[0-9]+$ ]]
     local display_socket="/tmp/.X11-unix/X$display_number"
@@ -225,18 +228,18 @@ start_offline_container() {
     container=$(docker run --rm --detach --pull never --network none \
         --hostname "$(hostname)" --mount "type=bind,src=$scratch,dst=$scratch" \
         --mount "type=bind,src=$scratch/squashfs-root,dst=$scratch/squashfs-root,readonly" \
-        --mount "type=bind,src=$root,dst=$root,readonly" \
+        --mount "$plugin_mount" \
         --mount "type=bind,src=$scratch/xcb,dst=/tmp/.X11-unix,readonly" \
         --env DISPLAY --env "XAUTHORITY=$scratch/review.xauth" --env QT_QPA_PLATFORM \
         --env VEDIT_NO_ENV_AUTOCAPTURE --env VEDIT_STARTUP_TRACE \
         --entrypoint /bin/sleep "$image" infinity)
     [[ $(docker inspect --format '{{.HostConfig.NetworkMode}}' "$container") == none ]]
     docker inspect --format '{{json .Mounts}}' "$container" |
-        jq -e --arg app "$scratch/squashfs-root" --arg plugins "$root" '
+        jq -e --arg app "$scratch/squashfs-root" --arg plugins "$root" --argjson writable "$plugins_writable" '
             any(.[]; .Destination == $app and (.RW | not)) and
-            any(.[]; .Destination == $plugins and (.RW | not))' >/dev/null
+            any(.[]; .Destination == $plugins and .RW == $writable)' >/dev/null
     docker inspect --format 'Offline Docker image {{.Image}} with network {{.HostConfig.NetworkMode}}' "$container"
-    printf '%s\n' 'AppDir and installed plugin binds are read-only'
+    printf 'AppDir bind is read-only; isolated plugin root writable=%s\n' "$plugins_writable"
     docker exec "$container" getconf GNU_LIBC_VERSION
     container_runtime=$(docker exec "$container" mktemp -d /tmp/vedit-review.XXXXXXXX)
     [[ $container_runtime == /tmp/vedit-review.???????? ]]
@@ -398,6 +401,7 @@ case "$mode" in
     smoke|offline-smoke) smoke ;;
     peers) peer_checks ;;
     author) author_checks ;;
+    centos-author) centos_author_checks ;;
     transport) transport_checks ;;
     scala) prepare_scala; scala_run; hdl_checks ;;
     hdl) prepare_scala; hdl_checks ;;

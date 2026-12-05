@@ -189,6 +189,52 @@ C
     echo 'PASS packaged CLI and live discovery reject empty manifests and both native manifest forms before opening their DSO'
 }
 
+centos_author_checks() {
+    local template work_dir="$scratch/centos-template"
+    template=$(single "$artifacts"/vedit-plugin-template-*-linux-x86_64.tar.gz)
+    sha256sum "$template"
+    profile centos-author
+    mkdir -- "$work_dir"
+    tar -xzf "$template" -C "$work_dir"
+    work_dir+=/vedit-plugin-template
+    start_offline_container true
+    docker exec -e HOME -e XDG_DATA_HOME -e XDG_CONFIG_HOME -e XDG_CACHE_HOME \
+        "$container" /bin/bash -c '
+        set -euo pipefail
+        app=$1
+        sources=$2
+        package="$sources/hello-panel.vepk"
+        printf "System python "; python --version 2>&1
+        if command -v python3 >/dev/null; then exit 2; fi
+        printf "System python3 absent with standard PATH\n"
+        "$app" --vepk pack "$sources/plugin" "$package"
+        "$app" --vepk validate "$package"
+        "$app" --vepk install "$package"
+        /bin/sh -n "$XDG_DATA_HOME/vedit/plugins/hello-panel/bin/plugin"
+        sha256sum "$package"
+        echo "PASS CentOS 7 AppRun pack, validate, install and installed entrypoint syntax"
+        ' sh "$app" "$work_dir"
+    start centos-author
+    project_action 'Show Hello Panel'
+    locate 'Panel opened' >/dev/null
+    click 'Say Hello'
+    locate 'Hello from VEdit' >/dev/null
+    cp -- "$scratch/screen.png" "$scratch/centos-hello-panel.proof.png"
+    grep -F 'PLUGIN loaded id=hello-panel' "$scratch/centos-author.editor.log"
+    docker exec "$container" /bin/sh -c '
+        for maps in /proc/[0-9]*/maps; do
+            if grep -Fq "$1" "$maps" 2>/dev/null; then
+                pid=${maps%/maps}
+                printf "PASS live Hello Panel PID %s maps %s\n" "${pid##*/}" "$1"
+                exit 0
+            fi
+        done
+        exit 1
+    ' sh "$scratch/squashfs-root/usr/lib/vhdl/python/bin/python3.12"
+    close_editor
+    echo 'PASS CentOS 7 GUI switched from Panel opened to Hello from VEdit and exited normally'
+}
+
 author_checks() {
     local sdk template work_dir="$scratch/author-checkout"
     sdk=$(single "$artifacts"/vedit-plugin-sdk-*-linux-x86_64.tar.gz)

@@ -1,5 +1,11 @@
 # Independent VEdit plugin protocol verification
 
+## Corrected author archives
+
+The corrected template packed and installed on clean CentOS 7. In the same network-disabled container, the real X11 editor opened Hello Panel and **Say Hello** changed its visible text to `Hello from VEdit`. The live peer used AppDir Python 3.12.8. The [corrected release receipt](final-template-refresh.md) lists the current archive hashes, final checksum receipt, and focused GUI gate. [CentOS 7 GUI log](final-template-centos7-gui.log)
+
+## Original full verification
+
 **PASS** on source `0a4eff36eb049db5b085148f16aba3bd2c1cd10f` and the original Linux x86-64 candidate. All eight entries in its checksum manifest passed `sha256sum --check --strict`. The SDK and template were refreshed later and independently verified against the same AppImage. [Original release sums](../unified-plugin-candidate/pre-author-refresh.SHA256SUMS) · [Original checksum output](final-checksums.log) · [Refreshed author verification](final-template-refresh.md)
 
 | Scope | Final observation |
@@ -35,6 +41,7 @@ The named `plugin-protocol-author` verification gate runs the author mode. The o
 
 ```sh
 VEDIT_REVIEW_MODE=author bash evidence/plugin-protocol-review/run-local.sh target/unified-plugin-final
+VEDIT_REVIEW_MODE=centos-author bash evidence/plugin-protocol-review/run-local.sh target/unified-plugin-final
 VEDIT_REVIEW_MODE=peers bash evidence/plugin-protocol-review/run-local.sh target/unified-plugin-final
 VEDIT_REVIEW_MODE=transport bash evidence/plugin-protocol-review/run-local.sh target/unified-plugin-final
 VEDIT_REVIEW_MODE=scala bash evidence/plugin-protocol-review/run-local.sh target/unified-plugin-final
@@ -43,10 +50,11 @@ VEDIT_REVIEW_MODE=scala bash evidence/plugin-protocol-review/run-local.sh target
 | Mode | Observations required |
 | --- | --- |
 | `author` | A fresh standalone template builds and installs through the release. Both archives carry the canonical catalog. The Project command opens the template dock, and the button changes its visible text. Both native manifest forms fail packaging and discovery before opening their shared library. |
+| `centos-author` | The released AppRun packs, validates, and installs the corrected template on clean, offline CentOS 7. The live X11 editor shows the updated Hello Panel text while its peer uses AppDir Python. |
 | `peers` | Python and Rust package separately, install separately, and produce the same normalized trace for the same Project action, button, input, tree, table, editor and tool actions. The disk file changes only after an X11 save, and a stale expected-text write returns a conflict. |
 | `transport` | Fragmented and coalesced requests preserve correlation. Parse, unknown-method, phase and invalid-parameter errors use their documented codes. An oversize frame, EOF and a startup timeout end the failed sessions. A physical crash action removes the owned command and processes. A cooperative close sends shutdown and leaves no live child. |
 | `scala` | The packaged editor runs Scala offline, shows its stdout, and cancels a second run with a live JVM. SpinalHDL and Chisel generate golden RTL in separate installs and with both extensions installed. |
 
-The runner extracts the supplied AppImage once per invocation and uses actual xcb windows under Xvfb. X11 input selects commands and operates the editor. The host needs Xvfb, a C compiler with X11 headers and libXtst, FFmpeg, Tesseract and jq. Peer staging also needs the cached Cargo dependencies. For Scala, `socat` relays the local X11 socket to a cached CentOS 7 Docker container. The application and installed plugins are read-only in that container, which uses Docker's `none` network. The runner isolates user state, removes its scratch directory on exit and saves small raw logs, JSONL traces and screenshots under `runs/`.
+The runner extracts the supplied AppImage once per invocation and uses actual xcb windows under Xvfb. X11 input selects commands and operates the editor. The host needs Xvfb, a C compiler with X11 headers and libXtst, FFmpeg, Tesseract and jq. Peer staging also needs the cached Cargo dependencies. For the offline author and Scala modes, `socat` relays the local X11 socket to a cached CentOS 7 Docker container using Docker's `none` network. The AppDir is read-only in both modes. The Scala mode also mounts the installed plugins read-only, and the author mode packs and installs into its isolated writable plugin root. The runner isolates user state, removes its scratch directory on exit and saves small raw logs, JSONL traces and screenshots under `runs/`.
 
 The offline-container setup was calibrated in CentOS 7 with glibc 2.17 against the earlier AppImage `2a0a5b9b0d369184434a9d0a202aa39912f26a6bee4e7cb8b9220b52716f42b9`. It opened the Project menu, selected and replaced a character in an actual buffer, saved to disk and closed normally. Release verification uses the AppImage and package hashes printed by each mode.
