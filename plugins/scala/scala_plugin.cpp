@@ -8,6 +8,7 @@
 #include <array>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -137,6 +138,9 @@ void startRun(ScalaPlugin &plugin, std::string_view tool, const std::string &pro
               const std::array<const char *, N> &args,
               const std::array<const char *, E> &environment)
 {
+    static_assert(N <= std::numeric_limits<uint32_t>::max());
+    static_assert(E <= std::numeric_limits<uint32_t>::max());
+
     const fs::path program = plugin.root / "bin" / tool;
     if (!regularFile(program) || ::access(program.c_str(), X_OK) != 0) {
         const std::string message = "\n[scala] Cannot run: missing executable " + program.string()
@@ -146,8 +150,9 @@ void startRun(ScalaPlugin &plugin, std::string_view tool, const std::string &pro
     }
     const std::string path = program.string();
     const VeditPluginProcessV1 process{
-        sizeof(VeditPluginProcessV1), path.c_str(), project.c_str(), args.data(), args.size(),
-        environment.data(), environment.size(),
+        sizeof(VeditPluginProcessV1), path.c_str(), project.c_str(), args.data(),
+        static_cast<uint32_t>(args.size()), environment.data(),
+        static_cast<uint32_t>(environment.size()),
     };
     const std::string message = "\n[scala] Running " + std::string(tool) + " offline.\n";
     output(plugin, message.c_str());
