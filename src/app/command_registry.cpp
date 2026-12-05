@@ -239,6 +239,21 @@ QAction *CommandRegistry::add(CommandSpec spec)
     return action;
 }
 
+void CommandRegistry::remove(const QString &id)
+{
+    const auto found = entries_.find(id);
+    if (found == entries_.end()) {
+        return;
+    }
+    const Entry entry = found.value();
+    entries_.erase(found);
+    order_.removeAll(id);
+    if (actionsInMenu(entry.spec.menu).isEmpty()) {
+        menus_.removeAll(entry.spec.menu);
+    }
+    delete entry.action;
+}
+
 QAction *CommandRegistry::action(const QString &id) const
 {
     const auto it = entries_.constFind(id);

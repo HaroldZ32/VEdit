@@ -198,6 +198,9 @@ ApplicationShell::ApplicationShell(ShellOptions options, QWidget *parent)
     editorArea_->setOnFileOpened([this](const QString &absolutePath) {
         emit fileOpened(absolutePath);
     });
+    editorArea_->setOnDocumentSaved([this](const QString &absolutePath, bool) {
+        emit documentSaved(absolutePath);
+    });
     // UI-Mosaic T3: the editor area is the main card. The plain central widget
     // carries a narrow canvas margin and the QFrame#veditCard
     // inside is what the stylesheet paints with surface/border/radius tokens.

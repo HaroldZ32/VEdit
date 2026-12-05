@@ -1,0 +1,6 @@
+{
+  "id": "rust-panel",
+  "name": "Rust Panel Example",
+  "abi": 1,
+  "library": "libvedit_rust_panel.so"
+}

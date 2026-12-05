@@ -271,6 +271,7 @@ signals:
 
     // Emitted when the active regular editor view or its file path changes.
     void activeEditorChanged();
+    void documentSaved(const QString &absolutePath);
 
 protected:
     void closeEvent(QCloseEvent *event) override;

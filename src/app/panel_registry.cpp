@@ -120,6 +120,16 @@ void PanelRegistry::addPanel(PanelSpec spec)
     specs_.insert(panelId, std::move(spec));
 }
 
+void PanelRegistry::removePanel(const QString &id)
+{
+    specs_.remove(id);
+    order_.removeAll(id);
+    if (auto *panel = docks_.take(id)) {
+        panel->blockSignals(true);
+        delete panel;
+    }
+}
+
 bool PanelRegistry::contains(const QString &id) const
 {
     return specs_.contains(id);

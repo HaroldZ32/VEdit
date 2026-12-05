@@ -92,6 +92,20 @@ endif()
 
 add_executable(vedit-app main.cpp startup_welcome.cpp ${VEDIT_APP_THEME_RESOURCES})
 target_link_libraries(vedit-app PRIVATE vedit_app_shell)
+
+add_library(vedit_plugin_host STATIC
+  plugins/plugin_controls.cpp
+  plugins/plugin_discovery.cpp
+  plugins/plugin_host.cpp
+  plugins/plugin_instance.cpp
+  plugins/plugin_process.cpp
+  plugins/plugin_process_group.cpp)
+target_include_directories(vedit_plugin_host PRIVATE "${PROJECT_SOURCE_DIR}/include")
+target_link_libraries(vedit_plugin_host PUBLIC vedit_app_shell PRIVATE vedit_terminal vd_ffi)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(vedit_plugin_host PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+target_link_libraries(vedit-app PRIVATE vedit_plugin_host)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   # `-rdynamic` lets backtrace_symbols_fd() print function names in a crash
   # report instead of bare addresses (T117).
@@ -210,9 +224,9 @@ set_tests_properties(vedit-app-shell-selftest PROPERTIES
 # Batch 20261110: the new workspace lanes of this batch. A lane is only wired
 # when its directory AND its <lane>/<lane>_integration.cpp exist (the guard below),
 # so landing this list before the lane directories is safe: `rename`, `vhdl`
-# and `scala` appear in the build the moment their own task lands them.
+# appear in the build the moment their own task lands them.
 set(VEDIT_WORKSPACE_LANES jump filetree palette search project module_tree diagnostics vcs settings
-                          rename vhdl scala signal_trace)
+                          rename vhdl signal_trace)
 foreach(lane IN LISTS VEDIT_WORKSPACE_LANES)
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../workspace/${lane}/CMakeLists.txt")
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../workspace/${lane}"
@@ -259,6 +273,45 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../workspace/integration.cpp")
 endif()
 
 find_package(Qt6 QUIET COMPONENTS Test)
+if(TARGET Qt6::Test AND TARGET vedit_editor_core)
+  foreach(fixture IN ITEMS alpha beta wrong)
+    set(fixture_target "vedit-plugin-fixture-${fixture}")
+    add_library(${fixture_target} MODULE plugins/plugin_host_fixture.cpp)
+    target_include_directories(${fixture_target} PRIVATE "${PROJECT_SOURCE_DIR}/include")
+    set(fixture_abi 1)
+    if(fixture STREQUAL "wrong")
+      set(fixture_abi 2)
+    endif()
+    target_compile_definitions(${fixture_target} PRIVATE
+      VEDIT_TEST_PLUGIN_ID="${fixture}" VEDIT_TEST_PLUGIN_ABI=${fixture_abi})
+  endforeach()
+  add_executable(vedit-plugin-host-tests plugins/plugin_host_test.cpp ${VEDIT_APP_THEME_RESOURCES})
+  target_link_libraries(vedit-plugin-host-tests PRIVATE
+    vedit_plugin_host vedit_terminal vedit_editor_core KF6::TextEditor Qt6::Test)
+  add_test(NAME vedit-plugin-host-tests COMMAND vedit-plugin-host-tests
+    $<TARGET_FILE:vedit-plugin-fixture-alpha> $<TARGET_FILE:vedit-plugin-fixture-beta>
+    $<TARGET_FILE:vedit-plugin-fixture-wrong>)
+  add_dependencies(vedit-plugin-host-tests
+    vedit-plugin-fixture-alpha vedit-plugin-fixture-beta vedit-plugin-fixture-wrong)
+  set_tests_properties(vedit-plugin-host-tests PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
+
+  add_library(vedit-plugin-fixture-qt-tree MODULE
+    "${PROJECT_SOURCE_DIR}/plugins/examples/qt-tree/plugin.cpp")
+  target_include_directories(vedit-plugin-fixture-qt-tree PRIVATE "${PROJECT_SOURCE_DIR}/include")
+  target_link_libraries(vedit-plugin-fixture-qt-tree PRIVATE Qt6::Widgets)
+  set_target_properties(vedit-plugin-fixture-qt-tree PROPERTIES
+    CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+  add_executable(vedit-plugin-native-panel-tests plugins/plugin_native_panel_test.cpp
+    ${VEDIT_APP_THEME_RESOURCES})
+  target_link_libraries(vedit-plugin-native-panel-tests PRIVATE
+    vedit_plugin_host vedit_editor_core KF6::TextEditor Qt6::Test)
+  add_dependencies(vedit-plugin-native-panel-tests vedit-plugin-fixture-qt-tree)
+  add_test(NAME vedit-plugin-native-panel-tests COMMAND vedit-plugin-native-panel-tests
+    $<TARGET_FILE:vedit-plugin-fixture-qt-tree>)
+  set_tests_properties(vedit-plugin-native-panel-tests PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
+endif()
 if(TARGET vedit_workspace_signal_trace AND TARGET vedit_editor_core AND TARGET Qt6::Test)
   set(trace_fixture "${CMAKE_SOURCE_DIR}/tests/fixtures/signal_trace")
   add_executable(vedit-signal-trace-selftest signal_trace_selftest.cpp)

@@ -122,6 +122,11 @@ foreach(lane_dir IN LISTS VEDIT_LANE_DIRECTORIES)
   endif()
 endforeach()
 
+# The external Scala module is an explicit build target for its own package.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/plugins/scala/CMakeLists.txt")
+  add_subdirectory(plugins/scala EXCLUDE_FROM_ALL)
+endif()
+
 # --- Application shell (owned by the app-shell lane, T13) -------------------
 # The build base must not contain src/app, but must pick it up automatically
 # once that lane lands, so the app lane never has to edit this file.

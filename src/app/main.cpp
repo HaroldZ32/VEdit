@@ -20,6 +20,7 @@
 #include "../workspace/diagnostics/slang_backend.h"
 #include "../workspace/diagnostics/toolchain.h"
 #include "panel_registry.h"
+#include "plugins/plugin_host.h"
 #include "path_display.h"
 #include "startup_welcome.h"
 #include "terminal_panel.h"
@@ -2437,7 +2438,10 @@ int main(int argc, char **argv)
     // an empty factory; the widget lives in the terminal lane.
     shell.panels()->setFactory(QStringLiteral("terminal"),
                                vedit::terminal::terminalPanelFactory());
+    vedit::app::PluginHost plugins(shell);
+    plugins.discover();
     shell.startSession();
+    plugins.sendInitialContext();
     startupTrace(startupTimer, "session-started");
     if (qEnvironmentVariableIsSet("VEDIT_STARTUP_TRACE")) {
         std::printf("WORKBENCH-TRACE topmost=%d\n",

@@ -43,6 +43,7 @@ public:
     static void applyCardChrome(QDockWidget *dock);
 
     void addPanel(PanelSpec spec);
+    void removePanel(const QString &id);
     bool contains(const QString &id) const;
     // AC-1.3 (batch 1b): the registered title, so the shell can build a View-menu
     // toggle for a panel a lane registered AFTER the shell constructor (module

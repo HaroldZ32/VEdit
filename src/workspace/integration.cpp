@@ -46,9 +46,6 @@
 #if defined(VEDIT_WORKSPACE_HAVE_VHDL)
 #include "vhdl/vhdl_integration.h"
 #endif
-#if defined(VEDIT_WORKSPACE_HAVE_SCALA)
-#include "scala/scala_integration.h"
-#endif
 #if defined(VEDIT_WORKSPACE_HAVE_SIGNAL_TRACE)
 #include "signal_trace/signal_trace_integration.h"
 #endif
@@ -107,17 +104,12 @@ void installPanels(vedit::app::ApplicationShell &shell, const IntegrationOptions
 #if defined(VEDIT_WORKSPACE_HAVE_SETTINGS)
     installSettings(shell, options);
 #endif
-    // Batch 20261110: the new lanes install last. `rename` consumes the project
-    // model (installed above) and the editor; `vhdl` and `scala` are independent
-    // of the other lanes and of each other.
+    // The rename lane consumes the project model installed above and the editor.
 #if defined(VEDIT_WORKSPACE_HAVE_RENAME)
     installRename(shell, options);
 #endif
 #if defined(VEDIT_WORKSPACE_HAVE_VHDL)
     installVhdl(shell, options);
-#endif
-#if defined(VEDIT_WORKSPACE_HAVE_SCALA)
-    installScala(shell, options);
 #endif
 #if defined(VEDIT_WORKSPACE_HAVE_SIGNAL_TRACE)
     installSignalTrace(shell, options);

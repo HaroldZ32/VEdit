@@ -1,0 +1,6 @@
+{
+  "id": "scala",
+  "name": "Scala",
+  "abi": 1,
+  "library": "libvedit_scala.so"
+}
