@@ -16,13 +16,14 @@ struct Calls {
     std::string visible;
     std::string activity;
     std::string output;
+    unsigned resourceQueries = 0;
 };
 
-bool exercise(const VeditPluginV1 &plugin, bool rust)
+bool exercise(const VeditPluginV1 &plugin, bool rust, uint32_t hostSize)
 {
     Calls calls;
     const VeditHostV1 host{
-        VEDIT_PLUGIN_ABI_V1, VEDIT_HOST_V1_CORE_SIZE, &calls,
+        VEDIT_PLUGIN_ABI_V1, hostSize, &calls,
         [](void *context, const char *id, const char *) -> int32_t {
             static_cast<Calls *>(context)->commands.emplace_back(id);
             return VEDIT_PLUGIN_OK;
@@ -49,6 +50,14 @@ bool exercise(const VeditPluginV1 &plugin, bool rust)
             static_cast<Calls *>(context)->output += text;
             return VEDIT_PLUGIN_OK;
         },
+        nullptr,
+        [](void *context, const char *key, VeditPluginResourceVisitorV1 visit, void *data) -> int32_t {
+            if (std::string_view(key) != "panel.help" || !visit)
+                return VEDIT_PLUGIN_ERROR;
+            ++static_cast<Calls *>(context)->resourceQueries;
+            visit(data, "sample", "/plugins/sample", "/plugins/sample/help.txt");
+            return VEDIT_PLUGIN_OK;
+        },
     };
     void *state = nullptr;
     if (plugin.start(&host, "/plugins/example", &state) != VEDIT_PLUGIN_OK)
@@ -64,6 +73,11 @@ bool exercise(const VeditPluginV1 &plugin, bool rust)
         && calls.panels == std::vector<std::string>{"status"} && calls.controls == expectedControls
         && calls.visible == "status"
         && calls.activity == (rust ? "Rust command invoked" : "C++ command invoked");
+    const bool resources = hostSize >= VEDIT_HOST_V1_RESOURCES_SIZE;
+    const std::string resourceOutput = resources ? "sample\n/plugins/sample\n/plugins/sample/help.txt\n" : "";
+    const auto commandOutput = resourceOutput + (rust ? "Rust command invoked\n" : "");
+    const bool resourcesOk = calls.resourceQueries == (resources ? 1U : 0U)
+        && calls.output == commandOutput;
 
     bool editorOk = true;
     if (rust) {
@@ -84,11 +98,11 @@ bool exercise(const VeditPluginV1 &plugin, bool rust)
         event.text = "/hdl/top.sv";
         plugin.event(state, &event);
         editorOk = editorOk && calls.activity == "Rust saved file: /hdl/top.sv"
-            && calls.output == "Rust command invoked\nRust note: signal α\n"
-                               "Rust active file: /hdl/top.sv\nRust saved file: /hdl/top.sv\n";
+            && calls.output == commandOutput + "Rust note: signal α\n"
+                                               "Rust active file: /hdl/top.sv\nRust saved file: /hdl/top.sv\n";
     }
     plugin.stop(state);
-    return commandOk && editorOk;
+    return commandOk && resourcesOk && editorOk;
 }
 
 bool check(const char *path, std::string_view id)
@@ -103,10 +117,13 @@ bool check(const char *path, std::string_view id)
     const bool valid = plugin && plugin->abi_version == VEDIT_PLUGIN_ABI_V1
         && plugin->struct_size >= sizeof(VeditPluginV1) && plugin->id && plugin->id == id
         && plugin->start && plugin->event && plugin->stop;
-    const bool passed = valid && exercise(*plugin, id == "rust-panel");
+    const bool rust = id == "rust-panel";
+    const bool prefix = valid && exercise(*plugin, rust, VEDIT_HOST_V1_CORE_SIZE);
+    const bool resources = valid && exercise(*plugin, rust, VEDIT_HOST_V1_RESOURCES_SIZE);
     const bool closed = dlclose(library) == 0;
-    std::cout << id << (passed && closed ? " PASS\n" : " FAIL\n");
-    return passed && closed;
+    std::cout << id << (prefix && resources ? " resources PASS\n" : " resources FAIL\n");
+    std::cout << id << (prefix && resources && closed ? " PASS\n" : " FAIL\n");
+    return prefix && resources && closed;
 }
 
 } // namespace

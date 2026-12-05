@@ -3,6 +3,8 @@ use core::ffi::c_void;
 use super::*;
 use crate::{EventKind, PluginResult, Process, QtWidgetFactory, raw::RawProcess};
 
+mod resources;
+
 #[derive(Default)]
 struct Calls {
     started: bool,

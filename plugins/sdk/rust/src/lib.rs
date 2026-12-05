@@ -6,12 +6,14 @@ mod bridge;
 mod event;
 mod host;
 mod raw;
+mod resources;
 
 #[doc(hidden)]
 pub use bridge::Descriptor;
 pub use event::{Event, EventKind};
 pub use host::{Control, Host, HostError, Process};
 pub use raw::QtWidgetFactory;
+pub use resources::Resource;
 
 /// Errors from plugin code. The SDK reports them through the host output service.
 pub type PluginResult<T> = Result<T, Box<dyn std::error::Error>>;

@@ -82,3 +82,19 @@ pub(crate) struct RawHostWithQt {
 
 pub(crate) const QT_PANEL_SIZE: u32 =
     (core::mem::offset_of!(RawHostWithQt, add_qt_panel) + size_of::<Option<AddQtPanel>>()) as u32;
+
+pub(crate) type ResourceVisitor =
+    unsafe extern "C" fn(*mut c_void, *const c_char, *const c_char, *const c_char);
+
+pub(crate) type VisitResources =
+    unsafe extern "C" fn(*mut c_void, *const c_char, ResourceVisitor, *mut c_void) -> i32;
+
+#[repr(C)]
+pub(crate) struct RawHostWithResources {
+    pub qt: RawHostWithQt,
+    pub visit_resources: Option<VisitResources>,
+}
+
+pub(crate) const RESOURCES_SIZE: u32 =
+    (core::mem::offset_of!(RawHostWithResources, visit_resources)
+        + size_of::<Option<VisitResources>>()) as u32;

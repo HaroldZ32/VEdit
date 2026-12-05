@@ -3,7 +3,10 @@ use core::{
     ptr,
 };
 
-use crate::raw::{AddQtPanel, OK, QtWidgetFactory, RawHost, RawProcess, struct_size};
+use crate::{
+    raw::{AddQtPanel, OK, QtWidgetFactory, RawHost, RawProcess, VisitResources, struct_size},
+    resources::{self, Resource},
+};
 
 /// Errors returned by the synchronous host services.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -52,7 +55,11 @@ pub struct Process<'a> {
 
 /// Host services for the current GUI-thread callback.
 #[derive(Debug)]
-pub struct Host<'a>(pub(crate) &'a RawHost, pub(crate) Option<AddQtPanel>);
+pub struct Host<'a>(
+    pub(crate) &'a RawHost,
+    pub(crate) Option<AddQtPanel>,
+    pub(crate) Option<VisitResources>,
+);
 
 fn status(code: i32) -> Result<(), HostError> {
     match code {
@@ -109,6 +116,30 @@ impl Host<'_> {
                 user_data,
             )
         })
+    }
+
+    /// Check for the optional resource enumeration service.
+    pub const fn supports_resources(&self) -> bool {
+        self.2.is_some()
+    }
+
+    /// Visit active direct dependents' contributed files for a dotted key.
+    /// The host visits in plugin-ID order. Copy fields needed after a visit.
+    /// An empty result succeeds, and prefix-only hosts return `HostError::Unavailable`.
+    ///
+    /// ```compile_fail
+    /// # fn example(host: &vedit_plugin_sdk::Host<'_>) {
+    /// let mut saved = None;
+    /// host.visit_resources(c"editor.palette", |resource| saved = Some(resource.path));
+    /// # }
+    /// ```
+    pub fn visit_resources<F>(&self, key: &CStr, visitor: F) -> Result<(), HostError>
+    where
+        F: for<'a> FnMut(Resource<'a>),
+    {
+        let callback = self.2.ok_or(HostError::Unavailable)?;
+        // SAFETY: the bridge read the slot from the host that owns this live context.
+        status(unsafe { resources::visit(callback, self.0.context, key, visitor) })
     }
 
     /// Add a control to a dock registered by this plugin.

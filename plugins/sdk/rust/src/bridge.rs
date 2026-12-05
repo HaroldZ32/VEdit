@@ -10,8 +10,8 @@ use std::{
 use crate::{
     Event, Host, Plugin,
     raw::{
-        ABI_VERSION, AddQtPanel, ERROR, Header, OK, QT_PANEL_SIZE, RawEvent, RawHost,
-        RawHostWithQt, struct_size,
+        ABI_VERSION, AddQtPanel, ERROR, Header, OK, QT_PANEL_SIZE, RESOURCES_SIZE, RawEvent,
+        RawHost, RawHostWithQt, RawHostWithResources, VisitResources, struct_size,
     },
 };
 
@@ -46,6 +46,7 @@ impl Descriptor {
 struct Instance<P> {
     host: RawHost,
     add_qt_panel: Option<AddQtPanel>,
+    visit_resources: Option<VisitResources>,
     plugin: P,
 }
 
@@ -83,16 +84,24 @@ unsafe extern "C" fn start<P: Plugin>(
     } else {
         None
     };
+    let visit_resources = if header.struct_size >= RESOURCES_SIZE {
+        let extended = host.cast::<RawHostWithResources>();
+        // SAFETY: the advertised size covers this initialized optional function pointer.
+        unsafe { (&raw const (*extended).visit_resources).read() }
+    } else {
+        None
+    };
     // SAFETY: the accepted size covers the initialized v1 core table and its alignment.
     let host = unsafe { host.read() };
     // SAFETY: the host lends the NUL-terminated plugin path until start returns.
     let plugin_root = unsafe { CStr::from_ptr(plugin_root) };
-    let services = Host(&host, add_qt_panel);
+    let services = Host(&host, add_qt_panel, visit_resources);
     let started = catch_unwind(AssertUnwindSafe(|| {
         match P::start(&services, plugin_root) {
             Ok(plugin) => Some(Box::new(Instance {
                 host,
                 add_qt_panel,
+                visit_resources,
                 plugin,
             })),
             Err(error) => {
@@ -129,7 +138,11 @@ unsafe extern "C" fn event<P: Plugin>(state: *mut c_void, raw_event: *const RawE
     let Some(instance) = (unsafe { state.cast::<Instance<P>>().as_mut() }) else {
         return;
     };
-    let services = Host(&instance.host, instance.add_qt_panel);
+    let services = Host(
+        &instance.host,
+        instance.add_qt_panel,
+        instance.visit_resources,
+    );
     if catch_unwind(AssertUnwindSafe(|| {
         if let Err(error) = instance.plugin.event(&services, event) {
             report(&services, &error.to_string());
@@ -148,9 +161,11 @@ unsafe extern "C" fn stop<P: Plugin>(state: *mut c_void) {
     // SAFETY: the host stops each successful instance once after all its event callbacks.
     let instance = unsafe { Box::from_raw(state.cast::<Instance<P>>()) };
     if catch_unwind(AssertUnwindSafe(|| {
-        instance
-            .plugin
-            .stop(&Host(&instance.host, instance.add_qt_panel))
+        instance.plugin.stop(&Host(
+            &instance.host,
+            instance.add_qt_panel,
+            instance.visit_resources,
+        ))
     }))
     .is_err()
     {

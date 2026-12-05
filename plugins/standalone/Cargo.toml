@@ -1,0 +1,22 @@
+[package]
+name = "vedit-rust-panel"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+path = "rust-panel/src/lib.rs"
+
+[dependencies]
+vedit-plugin-sdk = { path = "vedit-plugin-sdk/rust" }
+
+[workspace]
+resolver = "3"
+exclude = ["vedit-plugin-sdk/rust"]
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
