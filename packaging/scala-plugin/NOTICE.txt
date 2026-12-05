@@ -1,0 +1,9 @@
+VEdit Scala plugin for Linux x86_64
+
+The native Scala provider is part of VEdit and ships under the terms in LICENSE.
+The toolchain includes Eclipse Temurin OpenJDK, scala-cli, sbt, Coursier,
+Scala, Metals and Bloop. The licenses directory carries their license texts
+and the Temurin source reference. The JDK also carries its upstream legal
+directory. The prewarmed repositories retain cached dependency metadata and
+artifacts, with component coordinates recorded in usr/lib/scala/PAYLOAD.env,
+usr/lib/scala/METALS-PAYLOAD.txt and usr/lib/scala/PREWARM-SCALA.txt.

@@ -368,9 +368,7 @@ VEdit 使用目标机提供的 Git、Subversion 与 shell。打包时检查 AppD
 
 ## 11. Qt6 产品线：离线 Scala 工具链（JDK21 / scala-cli / sbt / Metals，T12）
 
-**整包离线**：JDK 21、scala-cli、sbt（含预热 boot/ivy/coursier 缓存）、Bloop、Metals 与两个
-Scala 版本（2.13.12 / 2.13.18）的 mtags 全部安装到 AppDir，运行时**零网络**
-（验证在 `--network none` 容器内跑通，见 `evidence/batch-20261110/scala-pack/`）。
+可选 Scala 插件提供 JDK 21、scala-cli、sbt、Bloop、Metals 和预热缓存。下表中的路径相对于独立归档中的 `scala/` 目录。
 
 | 组件 | 版本 | 许可 | 来源（固定方式） | 分发形态 |
 |---|---|---|---|---|
@@ -383,21 +381,9 @@ Scala 版本（2.13.12 / 2.13.18）的 mtags 全部安装到 AppDir，运行时*
 | **mtags**（编译器桥） | `2.13.12 → 1.5.1`，`2.13.18 → 1.6.9` | **Apache-2.0** | `MTAGS_LEGACY_COORD` / `MTAGS_MAIN_COORD`（按 Scala 版本分别发布，见 `scripts/versions-scala.env` 注释） | 同上 |
 | **Scala 标准库/编译器**（随缓存） | `2.13.18` / `2.13.12` | **Apache-2.0** | 构建期由 sbt / scala-cli 解析进预热缓存 | `usr/lib/scala/{sbt-home,scala-cli-cache}/` |
 
-- **缓存与守护目录全部重定向到 AppDir**：`bin/sbt` 用 `SBT_OPTS` 把
-  `sbt.boot.directory` / `sbt.ivy.home` / `sbt.coursier.home` / `sbt.global.base` 指到
-  `usr/lib/scala/sbt-home/`，并置 `COURSIER_CACHE` + `COURSIER_MODE=offline`；`bin/scala-cli`
-  与 `bin/metals` 同样把 `COURSIER_CACHE` 指进 AppDir。验证中故意用一个**不存在的 `$HOME`**
-  跑 sbt，`$HOME` 不会被创建（写路径没有泄漏到宿主）。
-- **无 Bloop 守护依赖**：`bin/scala-cli` 不强制 Bloop 服务器；离线冒烟用
-  `scala-cli --power run --server=false --offline`。`bin/sbt` 以 `-batch --java-home` 直接驱动
-  随包 JDK。
-- **许可全文随包**：`usr/share/doc/vedit/licenses/{temurin-GPL-2.0,temurin-Classpath-Exception,
-  scala-cli-Apache-2.0,sbt-Apache-2.0,coursier-Apache-2.0,metals-Apache-2.0,bloop-Apache-2.0,
-  scala-Apache-2.0}.txt`（GPL/CE 文本取自 JDK 自带的 `legal/`，Apache 文本为
-  `packaging/runtime/assets/licenses/Apache-2.0.txt`）。
-- **源码可得性（GPLv2+CE §3 的对应做法）**：`usr/share/doc/vedit/licenses/scala-sources-offer.txt`
-  记录 Temurin/OpenJDK 21.0.13+9 的源码取得方式（同一 release 页的 source tree，至少三年），
-  并随 `usr/lib/scala/SOURCES.txt` 一起分发；其余组件均为 Apache-2.0，按 §4 只需附许可文本。
+- Scala CLI、sbt 和 Metals 各自将预热缓存复制到用户的 `$XDG_CACHE_HOME/vedit/scala/`。插件归档可只读安装。
+- Scala CLI 离线冒烟运行 `scala-cli run --server=false --offline`。`bin/sbt` 用 `-batch --java-home` 直接驱动插件的 JDK。
+- 独立归档附有 `LICENSE`、`NOTICE.txt` 和 `licenses/`。Temurin 的许可与 Classpath Exception 来自 JDK 的 `legal/`。`licenses/Temurin-sources.txt` 记录了对应的 Temurin 源码标签和获取地址。
 - **符号/加载器基线**：`eclipse temurin` 的 ELF 全部 ≤ `GLIBC_2.15`，scala-cli 与 cs 为静态
   原生镜像；sbt 自带的 `sbtn` 客户端（`GLIBC_2.34`，且本产品不使用）被**移除**而不是随包
   带一个在 CentOS 7 上无法启动的二进制。逐文件 `readelf -V` 报告见

@@ -116,10 +116,15 @@ release_assets() (
     "VEdit-$release_version-x86_64.run"
     "vedit-$release_version-linux-x86_64.tar.gz"
   )
+  case "${2:-base}" in
+    base) ;;
+    with-scala) packages+=("vedit-scala-plugin-$release_version-linux-x86_64.tar.gz") ;;
+    *) echo "Unknown release asset set: $2" >&2; return 2 ;;
+  esac
   shopt -s dotglob nullglob
   local files=(*)
-  if [[ ${#files[@]} -ne 4 ]]; then
-    printf 'Expected exactly three packages and SHA256SUMS in %s\n' "$PWD" >&2
+  if (( ${#files[@]} != ${#packages[@]} + 1 )); then
+    printf 'Expected exactly %s packages and SHA256SUMS in %s\n' "${#packages[@]}" "$PWD" >&2
     return 1
   fi
   local sizes=()
@@ -167,8 +172,6 @@ package() {
   source build/slang/versions.env
   # shellcheck source=versions-vhdl.env
   source scripts/versions-vhdl.env
-  # shellcheck source=versions-scala.env
-  source scripts/versions-scala.env
 
   local release_version out appimage extracted manifest_sha256
   release_version=$(version)
@@ -220,13 +223,8 @@ package() {
       run_version "vhdl_ls $6" /app/bin/vhdl_ls --version
       run_version "GHDL $7" /app/bin/ghdl --version
       run_version "$8" /app/bin/vsg --version
-      run_version "$9" /app/bin/scala-cli version --offline
-      run_version "${10}" /app/bin/java -version
-      timeout 300 /app/bin/scala-example spinalhdl
-      timeout 300 /app/bin/scala-example chisel
     ' _ "$release_version" "$SLANG_VERSION" "$slang_server_version" "$VERIBLE_VERSION" \
-      "$DIFFUTILS_VERSION" \
-      "$VHDL_LS_VERSION" "$GHDL_VERSION" "$VSG_VERSION" "$SCALA_CLI_VERSION" "${SCALA_JDK_VERSION%_*}" \
+      "$DIFFUTILS_VERSION" "$VHDL_LS_VERSION" "$GHDL_VERSION" "$VSG_VERSION" \
       2>&1 | tee "$VEDIT_PACK_EVIDENCE/80-delivered-tools.log"
 
   release_assets "$out/release" | tee "$VEDIT_PACK_EVIDENCE/81-release-assets.tsv"
@@ -243,6 +241,6 @@ case "${1:-}" in
   qt) qt_build; qt_gates ;;
   f2) f2_inputs ;;
   package) package ;;
-  release-assets) release_assets "${2:-}" ;;
-  *) echo 'Usage: bash scripts/ci-qt6.sh {version|rust-gates|prepare-qt|qt|qt-build|qt-tests|f2|package|release-assets DIR}' >&2; exit 2 ;;
+  release-assets) release_assets "${2:-}" "${3:-}" ;;
+  *) echo 'Usage: bash scripts/ci-qt6.sh {version|rust-gates|prepare-qt|qt|qt-build|qt-tests|f2|package|release-assets DIR [with-scala]}' >&2; exit 2 ;;
 esac

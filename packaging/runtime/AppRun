@@ -99,6 +99,17 @@ export QML2_IMPORT_PATH="$APPDIR/qml"
 # Never append /usr/share or keep $HOME/.local/share: both were measured to leak
 # host/user definitions (FORM-DECISION §1: f2-xdgdirs-only -> 2 defs, f2-override
 # -> 402 defs). Setting only one of the two variables is NOT enough.
+# A settings restart can reenter AppRun with XDG_DATA_HOME already isolated.
+case "${VEDIT_HOST_XDG_DATA_HOME:-}" in
+    /*) ;;
+    *)
+        case "${XDG_DATA_HOME:-}" in
+            /*) VEDIT_HOST_XDG_DATA_HOME="$XDG_DATA_HOME" ;;
+            *) VEDIT_HOST_XDG_DATA_HOME="${HOME:-/nonexistent}/.local/share" ;;
+        esac
+        ;;
+esac
+export VEDIT_HOST_XDG_DATA_HOME
 export XDG_DATA_DIRS="$APPDIR/usr/share"
 export XDG_DATA_HOME="$APPDIR/usr/share"
 export VEDIT_SYNTAX_DIR="$APPDIR/usr/share/org.kde.syntax-highlighting"

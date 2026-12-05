@@ -6,6 +6,11 @@ on:
   push:
     branches: [dev]
   workflow_dispatch:
+    inputs:
+      scala-plugin:
+        description: Build and verify the optional offline Scala plugin
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,3 +25,4 @@ jobs:
     uses: ./.github/workflows/image.yml
     with:
       package: ${{ github.event_name == 'workflow_dispatch' || github.base_ref == 'main' }}
+      scala-plugin: ${{ github.base_ref == 'main' || inputs.scala-plugin == true }}
