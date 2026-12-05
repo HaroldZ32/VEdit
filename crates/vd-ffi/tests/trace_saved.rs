@@ -109,6 +109,11 @@ impl Job<'_> {
         })
     }
 
+    fn preparation_with_context(&self, context: &str) -> std::io::Result<Value> {
+        self.preparation()
+            .map_err(|status| std::io::Error::other(format!("{context}: status {status}")))
+    }
+
     fn query(&self, root: &Path, direction: u32) -> Value {
         let path = c_path(&root.join("top.sv"));
         self.poll(|out| {
@@ -254,7 +259,7 @@ fn cached_trace_uses_current_file_count_advisory_without_rebuilding() -> std::io
 
     let service = Service::new();
     let legacy = service.prepare_with_file_limit(&root, &cache, &slang, false, 1);
-    let status = legacy.preparation().expect("prepare with lower file limit");
+    let status = legacy.preparation_with_context("prepare with lower file limit")?;
     assert_eq!(status["cached"], false);
     assert_eq!(
         status["warning"],
@@ -266,7 +271,7 @@ fn cached_trace_uses_current_file_count_advisory_without_rebuilding() -> std::io
 
     let snapshot = fs::read(&cache)?;
     let reopened = service.prepare(&root, &cache, &root.join("missing-slang"), false);
-    let status = reopened.preparation().expect("reopen without slang");
+    let status = reopened.preparation_with_context("reopen without slang")?;
     assert_eq!(status["cached"], true);
     assert_eq!(status["stale"], false);
     assert_eq!(status["warning"], Value::Null);
@@ -282,15 +287,18 @@ fn remove_saved_instance_count(path: &Path) -> std::io::Result<Vec<u8>> {
     let saved = fs::read(path)?;
     assert_eq!(&saved[..8], b"VDTRACE2");
     let header_len = 32;
-    let metadata_len = usize::try_from(u64::from_le_bytes(saved[8..16].try_into().unwrap()))
-        .map_err(std::io::Error::other)?;
+    let metadata_len_bytes = saved
+        .get(8..16)
+        .and_then(<[u8]>::first_chunk)
+        .ok_or_else(|| std::io::Error::other("saved trace lacks the metadata length field"))?;
+    let metadata_len =
+        usize::try_from(u64::from_le_bytes(*metadata_len_bytes)).map_err(std::io::Error::other)?;
     let payload = header_len + metadata_len;
     let mut metadata: Value = serde_json::from_slice(&saved[header_len..payload])?;
-    assert!(metadata
+    let object = metadata
         .as_object_mut()
-        .unwrap()
-        .remove("instance_count")
-        .is_some());
+        .ok_or_else(|| std::io::Error::other("saved trace metadata is not a JSON object"))?;
+    assert!(object.remove("instance_count").is_some());
     let metadata = serde_json::to_vec(&metadata)?;
 
     let mut legacy = saved[..header_len].to_vec();
@@ -333,14 +341,16 @@ fn legacy_trace_keeps_its_fast_path_until_explicit_refresh() -> std::io::Result<
     let instance_warning =
         "the design has 10003 instances (limit 10000): signal trace indexing may take longer than usual";
     let original = service.prepare_with_file_limit(&root, &cache, &slang, false, 1);
-    assert_eq!(original.preparation().unwrap()["warning"], old_file_warning);
+    let status =
+        original.preparation_with_context("prepare original trace with lower file limit")?;
+    assert_eq!(status["warning"], old_file_warning);
     let roots = original.query(&root, 0)["roots"].clone();
     assert_eq!(roots[0]["children"][0]["from"], "top.u0.q");
     drop(original);
 
     let failed_compiler = Path::new("/bin/false");
     let counted = service.prepare(&root, &cache, failed_compiler, false);
-    let status = counted.preparation().unwrap();
+    let status = counted.preparation_with_context("reopen trace with saved instance count")?;
     assert_eq!(status["cached"], true);
     assert_eq!(status["warning"], instance_warning);
     assert_eq!(counted.query(&root, 0)["warning"], instance_warning);
@@ -348,7 +358,7 @@ fn legacy_trace_keeps_its_fast_path_until_explicit_refresh() -> std::io::Result<
 
     let legacy = remove_saved_instance_count(&cache)?;
     let same_limit = service.prepare_with_file_limit(&root, &cache, failed_compiler, false, 1);
-    let status = same_limit.preparation().unwrap();
+    let status = same_limit.preparation_with_context("reopen legacy trace with same file limit")?;
     assert_eq!(status["cached"], true);
     assert_eq!(status["stale"], false);
     assert_eq!(status["warning"], old_file_warning);
@@ -365,7 +375,7 @@ fn legacy_trace_keeps_its_fast_path_until_explicit_refresh() -> std::io::Result<
     let refresh_notice =
         "Refresh the project to check the instance count for this saved signal trace.";
     let cached = service.prepare(&root, &cache, &compiler_probe, false);
-    let status = cached.preparation().unwrap();
+    let status = cached.preparation_with_context("reopen legacy trace with default file limit")?;
     assert_eq!(status["cached"], true);
     assert_eq!(status["stale"], false);
     assert_eq!(status["replacementError"], Value::Null);
@@ -382,7 +392,7 @@ fn legacy_trace_keeps_its_fast_path_until_explicit_refresh() -> std::io::Result<
         format!("{}\n// Saved source changed.\n", fs::read_to_string(&leaf)?),
     )?;
     let stale = service.prepare(&root, &cache, &compiler_probe, false);
-    let status = stale.preparation().unwrap();
+    let status = stale.preparation_with_context("reopen legacy trace after saved source change")?;
     assert_eq!(status["cached"], true);
     assert_eq!(status["stale"], true);
     assert_eq!(status["replacementError"], Value::Null);
@@ -393,7 +403,7 @@ fn legacy_trace_keeps_its_fast_path_until_explicit_refresh() -> std::io::Result<
     drop(stale);
 
     let rebuilt = service.prepare(&root, &cache, &slang, true);
-    let status = rebuilt.preparation().unwrap();
+    let status = rebuilt.preparation_with_context("explicitly refresh legacy trace")?;
     assert_eq!(status["cached"], false);
     assert_eq!(status["stale"], false);
     assert_eq!(status["warning"], instance_warning);
@@ -402,7 +412,7 @@ fn legacy_trace_keeps_its_fast_path_until_explicit_refresh() -> std::io::Result<
 
     let migrated = fs::read(&cache)?;
     let reopened = service.prepare(&root, &cache, failed_compiler, false);
-    let status = reopened.preparation().unwrap();
+    let status = reopened.preparation_with_context("reopen refreshed trace without slang")?;
     assert_eq!(status["cached"], true);
     assert_eq!(status["stale"], false);
     assert_eq!(status["warning"], instance_warning);
