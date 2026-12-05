@@ -981,8 +981,10 @@ private:
         const bool projectMember = hasFilelist_ && activeJoins && !projectCompilationFiles_.isEmpty();
         controller_->setRealtimeProjectIndex(projectMember ? projectIndex_ : QStringList{},
                                              projectMember ? projectCompilationFiles_ : QStringList{});
+        const auto *context = !slangScope.files.isEmpty() && projectContext_ ? &*projectContext_ : nullptr;
         controller_->setRealtimeSlangScope(slangScope.files, slangScope.inheritedDefines,
-            slangScope.unitFiles, !slangScope.files.isEmpty() && projectContext_ ? projectContext_->library : nullptr);
+            slangScope.unitFiles, context ? context->library : nullptr,
+            context && context->lookupUnavailable);
         shell_->setProperty("vedit.diagnostics.slangCompilationFiles", slangScope.files);
         shell_->setProperty("vedit.diagnostics.realtimeFileSet", analysisSet);
         shell_->setProperty("vedit.diagnostics.sessionFileSet", sessionSet);
@@ -1155,8 +1157,7 @@ private:
 #endif
                 }
             }
-            if (projectContext && projectContext->library && !snapshot.text.isEmpty()
-                && snapshot.disk.size <= kCapBytes) {
+            if (projectContext && !snapshot.text.isEmpty() && snapshot.disk.size <= kCapBytes) {
                 namespace scope = diagnostics::realtime_scope;
                 QStringList direct{path};
                 for (const QString &child : snapshot.closure.value_or(savedChildren)) {

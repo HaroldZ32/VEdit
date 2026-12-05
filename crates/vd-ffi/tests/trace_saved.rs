@@ -18,6 +18,15 @@ fn c_path(path: &Path) -> CString {
         .unwrap_or_else(|error| panic!("invalid C fixture path {path:?}: {error}"))
 }
 
+// Saved trace tests share the process-wide worker's four job slots.
+static TRACE_WORKER: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn serial_trace_test() -> std::sync::MutexGuard<'static, ()> {
+    TRACE_WORKER
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 struct Service(*mut VdService);
 
 impl Service {
@@ -28,6 +37,17 @@ impl Service {
     }
 
     fn prepare(&self, root: &Path, cache: &Path, slang: &Path, force: bool) -> Job<'_> {
+        self.prepare_with_file_limit(root, cache, slang, force, 0)
+    }
+
+    fn prepare_with_file_limit(
+        &self,
+        root: &Path,
+        cache: &Path,
+        slang: &Path,
+        force: bool,
+        max_files: usize,
+    ) -> Job<'_> {
         let root_c = c_path(root);
         let cache_c = c_path(cache);
         let slang_c = c_path(slang);
@@ -49,7 +69,7 @@ impl Service {
             defines: list(),
             timeout_ms: 0,
             max_instances: 0,
-            max_files: 0,
+            max_files,
         };
         // SAFETY: all borrowed C inputs live through the enqueue operation.
         let id = unsafe {
@@ -87,6 +107,11 @@ impl Job<'_> {
             // SAFETY: the service, job and one writable out pointer are live.
             unsafe { vd_hier_trace_prepare_poll(self.service.0, self.id, out) }
         })
+    }
+
+    fn preparation_with_context(&self, context: &str) -> std::io::Result<Value> {
+        self.preparation()
+            .map_err(|status| std::io::Error::other(format!("{context}: status {status}")))
     }
 
     fn query(&self, root: &Path, direction: u32) -> Value {
@@ -151,6 +176,7 @@ impl Drop for Job<'_> {
 fn failed_compiler_with_a_usable_ast_leaves_a_good_cache_unchanged() -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
 
+    let _worker = serial_trace_test();
     let space = tempfile::tempdir()?;
     let root = space.path().join("partial-project");
     fs::create_dir(&root)?;
@@ -213,7 +239,194 @@ fn failed_compiler_with_a_usable_ast_leaves_a_good_cache_unchanged() -> std::io:
 }
 
 #[test]
+fn cached_trace_uses_current_file_count_advisory_without_rebuilding() -> std::io::Result<()> {
+    let _worker = serial_trace_test();
+    let space = tempfile::tempdir()?;
+    let root = space.path().canonicalize()?;
+    let cache = root.join("state/trace.v1");
+    let slang = std::env::var_os("VEDIT_SLANG").map_or_else(
+        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../build/slang/out/slang"),
+        PathBuf::from,
+    );
+    fs::write(
+        root.join("leaf.sv"),
+        include_str!("../../../tests/fixtures/signal_trace/leaf.sv"),
+    )?;
+    fs::write(
+        root.join("top.sv"),
+        include_str!("../../../tests/fixtures/signal_trace/top.sv"),
+    )?;
+
+    let service = Service::new();
+    let legacy = service.prepare_with_file_limit(&root, &cache, &slang, false, 1);
+    let status = legacy.preparation_with_context("prepare with lower file limit")?;
+    assert_eq!(status["cached"], false);
+    assert_eq!(
+        status["warning"],
+        "the project has 2 files (limit 1): elaboration may take longer than usual"
+    );
+    let original = legacy.query(&root, 0);
+    assert_eq!(original["warning"], status["warning"]);
+    drop(legacy);
+
+    let snapshot = fs::read(&cache)?;
+    let reopened = service.prepare(&root, &cache, &root.join("missing-slang"), false);
+    let status = reopened.preparation_with_context("reopen without slang")?;
+    assert_eq!(status["cached"], true);
+    assert_eq!(status["stale"], false);
+    assert_eq!(status["warning"], Value::Null);
+    let answer = reopened.query(&root, 0);
+    assert_eq!(answer["warning"], Value::Null);
+    assert_eq!(answer["roots"], original["roots"]);
+    assert_eq!(fs::read(&cache)?, snapshot);
+    Ok(())
+}
+
+// Recreate a pre-counter snapshot inside the unchanged VDTRACE2 envelope.
+fn remove_saved_instance_count(path: &Path) -> std::io::Result<Vec<u8>> {
+    let saved = fs::read(path)?;
+    assert_eq!(&saved[..8], b"VDTRACE2");
+    let header_len = 32;
+    let metadata_len_bytes = saved
+        .get(8..16)
+        .and_then(<[u8]>::first_chunk)
+        .ok_or_else(|| std::io::Error::other("saved trace lacks the metadata length field"))?;
+    let metadata_len =
+        usize::try_from(u64::from_le_bytes(*metadata_len_bytes)).map_err(std::io::Error::other)?;
+    let payload = header_len + metadata_len;
+    let mut metadata: Value = serde_json::from_slice(&saved[header_len..payload])?;
+    let object = metadata
+        .as_object_mut()
+        .ok_or_else(|| std::io::Error::other("saved trace metadata is not a JSON object"))?;
+    assert!(object.remove("instance_count").is_some());
+    let metadata = serde_json::to_vec(&metadata)?;
+
+    let mut legacy = saved[..header_len].to_vec();
+    let new_metadata_len = u64::try_from(metadata.len()).map_err(std::io::Error::other)?;
+    legacy[8..16].copy_from_slice(&new_metadata_len.to_le_bytes());
+    legacy.extend(metadata);
+    legacy.extend_from_slice(&saved[payload..saved.len() - 8]);
+    let checksum = legacy.iter().fold(0xcbf2_9ce4_8422_2325u64, |hash, &byte| {
+        (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+    });
+    legacy.extend(checksum.to_le_bytes());
+    fs::write(path, &legacy)?;
+    Ok(legacy)
+}
+
+#[cfg(unix)]
+#[test]
+fn legacy_trace_keeps_its_fast_path_until_explicit_refresh() -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt as _;
+
+    let _worker = serial_trace_test();
+    let space = tempfile::tempdir()?;
+    let root = space.path().canonicalize()?;
+    let cache = root.join("state/trace.v1");
+    let slang = std::env::var_os("VEDIT_SLANG").map_or_else(
+        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../build/slang/out/slang"),
+        PathBuf::from,
+    );
+    fs::write(
+        root.join("top.sv"),
+        "module top(input wire a);\n  wire traced;\n  leaf u0(a, traced);\n  empty spare [0:10000] ();\nendmodule\n",
+    )?;
+    fs::write(
+        root.join("leaf.sv"),
+        "module leaf(input wire a, output wire q); assign q = a; endmodule\nmodule empty; endmodule\n",
+    )?;
+    let service = Service::new();
+    let old_file_warning =
+        "the project has 2 files (limit 1): elaboration may take longer than usual";
+    let instance_warning =
+        "the design has 10003 instances (limit 10000): signal trace indexing may take longer than usual";
+    let original = service.prepare_with_file_limit(&root, &cache, &slang, false, 1);
+    let status =
+        original.preparation_with_context("prepare original trace with lower file limit")?;
+    assert_eq!(status["warning"], old_file_warning);
+    let roots = original.query(&root, 0)["roots"].clone();
+    assert_eq!(roots[0]["children"][0]["from"], "top.u0.q");
+    drop(original);
+
+    let failed_compiler = Path::new("/bin/false");
+    let counted = service.prepare(&root, &cache, failed_compiler, false);
+    let status = counted.preparation_with_context("reopen trace with saved instance count")?;
+    assert_eq!(status["cached"], true);
+    assert_eq!(status["warning"], instance_warning);
+    assert_eq!(counted.query(&root, 0)["warning"], instance_warning);
+    drop(counted);
+
+    let legacy = remove_saved_instance_count(&cache)?;
+    let same_limit = service.prepare_with_file_limit(&root, &cache, failed_compiler, false, 1);
+    let status = same_limit.preparation_with_context("reopen legacy trace with same file limit")?;
+    assert_eq!(status["cached"], true);
+    assert_eq!(status["stale"], false);
+    assert_eq!(status["warning"], old_file_warning);
+    assert_eq!(fs::read(&cache)?, legacy);
+    drop(same_limit);
+
+    let compiler_probe = root.join("slang-probe");
+    let invocation = root.join("slang-invoked");
+    fs::write(
+        &compiler_probe,
+        "#!/bin/sh\n: > \"${0%/*}/slang-invoked\"\nexit 81\n",
+    )?;
+    fs::set_permissions(&compiler_probe, fs::Permissions::from_mode(0o700))?;
+    let refresh_notice =
+        "Refresh the project to check the instance count for this saved signal trace.";
+    let cached = service.prepare(&root, &cache, &compiler_probe, false);
+    let status = cached.preparation_with_context("reopen legacy trace with default file limit")?;
+    assert_eq!(status["cached"], true);
+    assert_eq!(status["stale"], false);
+    assert_eq!(status["replacementError"], Value::Null);
+    assert_eq!(status["warning"], refresh_notice);
+    let answer = cached.query(&root, 0);
+    assert_eq!(answer["warning"], refresh_notice);
+    assert_eq!(answer["roots"], roots);
+    assert_eq!(fs::read(&cache)?, legacy);
+    drop(cached);
+
+    let leaf = root.join("leaf.sv");
+    fs::write(
+        &leaf,
+        format!("{}\n// Saved source changed.\n", fs::read_to_string(&leaf)?),
+    )?;
+    let stale = service.prepare(&root, &cache, &compiler_probe, false);
+    let status = stale.preparation_with_context("reopen legacy trace after saved source change")?;
+    assert_eq!(status["cached"], true);
+    assert_eq!(status["stale"], true);
+    assert_eq!(status["replacementError"], Value::Null);
+    assert_eq!(status["warning"], refresh_notice);
+    assert_eq!(stale.query(&root, 0)["roots"], roots);
+    assert_eq!(fs::read(&cache)?, legacy);
+    assert!(!invocation.exists(), "reopening should not invoke slang");
+    drop(stale);
+
+    let rebuilt = service.prepare(&root, &cache, &slang, true);
+    let status = rebuilt.preparation_with_context("explicitly refresh legacy trace")?;
+    assert_eq!(status["cached"], false);
+    assert_eq!(status["stale"], false);
+    assert_eq!(status["warning"], instance_warning);
+    assert_eq!(rebuilt.query(&root, 0)["roots"], roots);
+    drop(rebuilt);
+
+    let migrated = fs::read(&cache)?;
+    let reopened = service.prepare(&root, &cache, failed_compiler, false);
+    let status = reopened.preparation_with_context("reopen refreshed trace without slang")?;
+    assert_eq!(status["cached"], true);
+    assert_eq!(status["stale"], false);
+    assert_eq!(status["warning"], instance_warning);
+    let answer = reopened.query(&root, 0);
+    assert_eq!(answer["warning"], instance_warning);
+    assert_eq!(answer["roots"], roots);
+    assert_eq!(fs::read(&cache)?, migrated);
+    println!("legacy trace reopened without Slang; explicit refresh recovered: {instance_warning}");
+    Ok(())
+}
+
+#[test]
 fn saved_trace_round_trips_refreshes_and_survives_failed_replacement() -> std::io::Result<()> {
+    let _worker = serial_trace_test();
     let space = tempfile::tempdir()?;
     let root = space.path().join("project");
     fs::create_dir(&root)?;
