@@ -366,9 +366,11 @@ VEdit 使用目标机提供的 Git、Subversion 与 shell。打包时检查 AppD
 - **可复现与验证**：`sha256sum` 逐件校验、`PAYLOAD.env` 记录每个 pin、AppDir 内版本探针与
   `--network none` 干净环境运行日志见 `evidence/batch-20261110/vhdl-pack/`。
 
-## 11. Qt6 产品线：离线 Scala 工具链（JDK21 / scala-cli / sbt / Metals，T12）
+## 13. Qt6 产品线：插件管理器与离线 Scala 工具链
 
-可选 Scala 插件提供 JDK 21、scala-cli、sbt、Bloop、Metals 和预热缓存。下表中的路径相对于独立归档中的 `scala/` 目录。
+基础包的 `vedit-vepk` 使用发行版 libarchive 和 liblzma，许可和上游版权记录随 AppDir 分发于 `usr/share/doc/vedit/licenses/libarchive.txt` 及 `liblzma.txt`。运行版本可查 `RUNTIME-NOTICES.txt` 和构建镜像软件包快照。
+
+可选 Scala `.vepk` 提供共用 JDK 21、scala-cli、sbt、Bloop、Metals 和普通 Scala 工程的预热缓存。下表中的路径相对于归档中的 `scala/`。SpinalHDL 和 Chisel 以各自的 `.vepk` 分发，由插件自己的 `NOTICE.txt` 和 `licenses/` 列出组件及许可。
 
 | 组件 | 版本 | 许可 | 来源（固定方式） | 分发形态 |
 |---|---|---|---|---|
@@ -380,6 +382,7 @@ VEdit 使用目标机提供的 Git、Subversion 与 shell。打包时检查 AppD
 | **Bloop**（构建服务器） | `1.5.18` | **Apache-2.0** | `BLOOP_COORD`（`ch.epfl.scala:bloop-frontend_2.12:1.5.18`） | 同上（随包 coursier 缓存） |
 | **mtags**（编译器桥） | `2.13.12 → 1.5.1`，`2.13.18 → 1.6.9` | **Apache-2.0** | `MTAGS_LEGACY_COORD` / `MTAGS_MAIN_COORD`（按 Scala 版本分别发布，见 `scripts/versions-scala.env` 注释） | 同上 |
 | **Scala 标准库/编译器**（随缓存） | `2.13.18` / `2.13.12` | **Apache-2.0** | 构建期由 sbt / scala-cli 解析进预热缓存 | `usr/lib/scala/{sbt-home,scala-cli-cache}/` |
+| **PicoJSON** | `1.3.0` | **BSD-2-Clause** | `plugins/scala/third_party/picojson/` | Scala 插件内的描述文件解析器，许可见 `licenses/PicoJSON-BSD-2-Clause.txt` |
 
 - Scala CLI、sbt 和 Metals 各自将预热缓存复制到用户的 `$XDG_CACHE_HOME/vedit/scala/`。插件归档可只读安装。
 - Scala CLI 离线冒烟运行 `scala-cli run --server=false --offline`。`bin/sbt` 用 `-batch --java-home` 直接驱动插件的 JDK。

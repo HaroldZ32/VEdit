@@ -789,13 +789,13 @@ VHDL 走**独立的一条 lane**，不碰 verible / slang：
 
 ### 9.5 Scala 工程（运行与离线边界）
 
-安装[可选 Scala 插件](#a3-安装或卸载-scala-插件)并重启后，在 `Project` 菜单选择 `Run Scala Project`。命令 `plugin.scala.run` 和 `plugin.scala.stop` 可在 `Preferences → Shortcuts` 配置。基础包本身支持 Scala 和 sbt 文件的语法高亮。
+安装[可选 Scala 插件](#a3-安装更新或卸载插件)并重启后，在 `Project` 菜单选择 `Run Scala Project`。命令 `plugin.scala.run` 和 `plugin.scala.stop` 可在 `Preferences → Shortcuts` 配置。基础包本身支持 Scala 和 sbt 文件的语法高亮。
 
 - 工程根有 `build.sbt` 时，运行插件自带的 `sbt`，使用预热缓存。
 - 有 `project.scala`、`scala-cli.conf` 或 Scala 源文件时，用插件自带的 `scala-cli` 离线运行。
 - 缺少匹配的工程文件时，Scala 面板给出提示。运行输出和退出状态可在终端查看。使用 `Project → Stop Scala Run` 取消任务。
 
-插件自带 JDK、scala-cli、sbt、Metals、Bloop、Coursier 和两套预热示例。用插件目录里的 `bin/scala-example spinalhdl` 或 `bin/scala-example chisel` 将示例复制到可写位置并生成 `Counter.v` 或 `Counter.sv`。要在 VEdit 中运行同样依赖的工程，可在启动前将 `VEDIT_SCALA_SBT_PROFILE` 设为 `spinalhdl` 或 `chisel`，从而使用对应的独立缓存。默认使用通用 sbt 缓存。缓存按插件包版本在 `$XDG_CACHE_HOME/vedit/scala/`（缺省 `~/.cache/vedit/scala/`）逐项初始化。缺少预热依赖时，查看输出中的坐标和插件内的 `usr/lib/scala/PREWARM-SCALA.txt`。
+Scala 插件带共用 JDK、scala-cli、sbt、Metals、Bloop、Coursier 和普通 Scala 工程的预热缓存。SpinalHDL 与 Chisel 各有独立插件和示例，分别生成 `Counter.v` 与 `Counter.sv`。运行 `build.sbt` 时，VEdit 根据工程声明的依赖选择已安装的扩展及其预热缓存。普通 Scala 工程使用通用缓存。缓存按插件包版本在 `$XDG_CACHE_HOME/vedit/scala/`（缺省 `~/.cache/vedit/scala/`）初始化。遇到缺少的预热依赖时，终端会报告坐标。
 
 `bin/metals` 可从插件目录启动 Metals；编辑器提供 Scala 运行功能，Metals LSP 的悬停、跳转等交互尚未接入。随包缓存的版本见[构建指南](BUILD.md) §7.3。
 
@@ -870,28 +870,23 @@ bash scripts/build-qt.sh              # 构建 + 测试
 
 也可用 `bash scripts/build-qt.sh --no-test` 跳过 Qt 测试，Rust 构建仍需要先准备固定版本的 `slang`。产物是 `target/qt6-build/src/app/vedit-app`。在另一台机器直接运行它需要 KF6/Qt6 运行库、`libtree-sitter` 0.25 与 Qt 平台插件，版本与包名见[构建指南](BUILD.md)。
 
-### A.3 安装或卸载 Scala 插件
+### A.3 安装、更新或卸载插件
 
-从提供独立插件的 VEdit 发布页下载同版本的 `vedit-scala-plugin-<ver>-linux-x86_64.tar.gz` 和 `SHA256SUMS`。替换下方的 `VERSION` 后，在下载目录执行。VEdit 会在下次启动时加载它。
+从 Linux x86_64 的 VEdit 发布页下载需要的 `.vepk` 和 `SHA256SUMS`。Scala 可单独使用。SpinalHDL 和 Chisel 各自依赖清单指定版本的 Scala，安装顺序为先 Scala 再选用的扩展。下方以三个插件版本均为 `1.0.0` 为例。请先关闭 VEdit，并按下载页提供的文件名核对校验值。
 
 ```sh
-(
-  set -eu
-  version=VERSION
-  archive="vedit-scala-plugin-$version-linux-x86_64.tar.gz"
-  awk -v asset="$archive" '$2 == asset' SHA256SUMS | sha256sum --check --strict
-  plugins="${XDG_DATA_HOME:-$HOME/.local/share}/vedit/plugins"
-  mkdir -p "$plugins"
-  staging=$(mktemp -d "$plugins/.scala-stage.XXXXXX")
-  trap 'rm -rf -- "$staging"' EXIT
-  tar --no-same-owner -xzf "$archive" -C "$staging"
-  mv -T -- "$staging/scala" "$plugins/scala"
-)
+for id in scala spinalhdl chisel; do
+  archive="vedit-$id-1.0.0-linux-x86_64.vepk"
+  awk -v asset="$archive" '$2 == asset' SHA256SUMS | sha256sum --check --strict || exit
+  ./AppRun --vepk install "$archive" || exit
+done
 ```
 
-安装后的插件清单位于 `$XDG_DATA_HOME/vedit/plugins/scala/plugin.json`，缺省为 `~/.local/share/vedit/plugins/scala/plugin.json`。安装目录独立于 AppImage 挂载点、`.tar.gz` 解包目录和 `.run` 临时目录。`VEDIT_PLUGIN_PATH` 可指定额外的绝对搜索根目录，使用冒号分隔，按从左到右的顺序优先于用户目录。每个搜索目录直接包含 `scala/`。只安装来源可信的插件，原生库以当前用户权限在编辑器进程中执行。
+`AppRun` 位于解包后的基础包顶层。也可在 `.AppImage` 或 `.run` 文件名后直接加 `--vepk`。AppImage 在无 FUSE 的环境可先加 `--appimage-extract-and-run`。`AppRun --vepk inspect PACKAGE` 查看清单，`AppRun --vepk validate PACKAGE` 检查归档。
 
-升级或卸载时先退出 VEdit，再把 `scala/` 移出所有插件搜索目录。升级可在移出旧目录后重新执行安装步骤。卸载后可以单独清理 Scala 的用户缓存。首次运行需要为所用工具的可写缓存预留空间。
+安装根默认为 `$XDG_DATA_HOME/vedit/plugins`，缺省使用 `~/.local/share/vedit/plugins`。在 `install`、`replace` 或 `remove` 前加 `--root /绝对/目录` 可选择另一个安装根。`VEDIT_PLUGIN_PATH` 是额外启动搜索路径，使用冒号分隔绝对目录，优先于用户目录。每个根目录下直接放置以插件 ID 命名的目录。原生插件随编辑器进程运行，请安装来源可信的归档。
+
+退出 VEdit 后用 `AppRun --vepk replace PACKAGE` 更新同 ID 插件或迁移原有解包安装，用 `AppRun --vepk remove ID` 卸载。仍被扩展依赖的 Scala 需先卸载对应扩展。替换失败会保留原版本。安装、更新或卸载后重新启动 VEdit。首次运行需要可写的用户缓存和工程目录。
 
 ## 附录 B 配置文件与位置
 

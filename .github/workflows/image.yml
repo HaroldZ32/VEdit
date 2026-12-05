@@ -6,7 +6,7 @@ on:
       package:
         type: boolean
         required: true
-      scala-plugin:
+      plugins:
         type: boolean
         default: false
     outputs:
@@ -14,10 +14,10 @@ on:
         value: ${{ jobs.package.outputs.artifact-ids }}
       manifest-sha256:
         value: ${{ jobs.package.outputs.manifest-sha256 }}
-      scala-artifact-id:
-        value: ${{ jobs.scala.outputs.artifact-id }}
-      scala-sha256:
-        value: ${{ jobs.scala.outputs.sha256 }}
+      plugin-artifact-id:
+        value: ${{ jobs.plugins.outputs.artifact-id }}
+      plugin-manifest-sha256:
+        value: ${{ jobs.plugins.outputs.manifest-sha256 }}
 
 permissions:
   contents: read
@@ -196,15 +196,15 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  scala:
-    name: Build and verify optional Scala plugin
-    if: inputs.package && inputs.scala-plugin
+  plugins:
+    name: Build and verify Scala, SpinalHDL, Chisel and plugin SDK
+    if: inputs.package && inputs.plugins
     needs: package
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
-      sha256: ${{ steps.pack.outputs.sha256 }}
+      manifest-sha256: ${{ steps.pack.outputs.manifest-sha256 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -216,41 +216,48 @@ jobs:
           artifact-ids: ${{ needs.package.outputs.appimage-id }}
           path: ${{ runner.temp }}/base
           merge-multiple: true
-      - name: Build and verify the Scala archive with the base AppImage
+      - name: Build and verify optional releases against the base AppImage
         id: pack
         run: |
-          mkdir -p "$VEDIT_CI_LOG_DIR/scala" "$RUNNER_TEMP/scala-release"
+          logs="$VEDIT_CI_LOG_DIR/plugins"
+          release="$RUNNER_TEMP/plugin-release"
+          mkdir -p "$logs" "$release" "$RUNNER_TEMP/standalone-template"
           version=$(bash scripts/ci-qt6.sh version)
-          archive="vedit-scala-plugin-$version-linux-x86_64.tar.gz"
-          module="$RUNNER_TEMP/scala-module"
-          cmake -S plugins/scala -B "$module" -DCMAKE_BUILD_TYPE=Release
-          cmake --build "$module" --target vedit_scala --parallel 3
-          ROOT="$GITHUB_WORKSPACE" bash packaging/runtime/build-scala-payload.sh \
-            2>&1 | tee "$VEDIT_CI_LOG_DIR/scala/payload.log"
-          bash packaging/scala-plugin/build.sh "$module" packaging/runtime/out/scala-payload \
-            "$RUNNER_TEMP/scala-release" "$version" | tee "$VEDIT_CI_LOG_DIR/scala/package.log"
-          (
-            cd "$RUNNER_TEMP/base"
-            chmod +x "VEdit-$version-x86_64.AppImage"
-            "./VEdit-$version-x86_64.AppImage" --appimage-extract >/dev/null
-          )
-          bash packaging/scala-plugin/verify.sh "$RUNNER_TEMP/scala-release/$archive" \
-            "$RUNNER_TEMP/base/squashfs-root" 2>&1 | tee "$VEDIT_CI_LOG_DIR/scala/verify.log"
-          printf 'archive=%s\nsha256=%s\n' "$archive" "$(cut -c1-64 "$RUNNER_TEMP/scala-release/SHA256SUMS")" >> "$GITHUB_OUTPUT"
-      - name: Save verified Scala archive
+          appimage="$RUNNER_TEMP/base/VEdit-$version-x86_64.AppImage"
+          chmod +x "$appimage"
+          (cd "$RUNNER_TEMP/base" && "$appimage" --appimage-extract >/dev/null)
+          appdir="$RUNNER_TEMP/base/squashfs-root"
+          bash packaging/plugins/build-release.sh "$appdir" "$release" "$version" \
+            2>&1 | tee "$logs/package.log"
+          export VEDIT_CENTOS_PROBE_IMAGE="$SLANG_BUILD_IMAGE"
+          docker pull "$VEDIT_CENTOS_PROBE_IMAGE"
+          bash packaging/plugins/verify-release.sh "$appdir" "$release" \
+            2>&1 | tee "$logs/verify.log"
+          tar -xzf "$release/vedit-plugin-template-$version-linux-x86_64.tar.gz" \
+            -C "$RUNNER_TEMP/standalone-template"
+          bash "$RUNNER_TEMP/standalone-template/vedit-plugin-template/docker-test.sh" \
+            "$release/vedit-plugin-sdk-$version-linux-x86_64.tar.gz" "$appimage" \
+            2>&1 | tee "$logs/template.log"
+          for file in "$release"/*; do
+            size=$(stat -c %s "$file")
+            printf '%s %s bytes\n' "${file##*/}" "$size"
+            test "$size" -lt 2147483648
+          done
+          printf 'manifest-sha256=%s\n' "$(sha256sum "$release/SHA256SUMS.plugins" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Save verified plugin and developer archives
         id: upload
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: scala-plugin-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/scala-release/${{ steps.pack.outputs.archive }}
+          name: plugin-release-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/plugin-release/
           compression-level: 0
           if-no-files-found: error
           retention-days: 7
-      - name: Save Scala packaging logs
+      - name: Save plugin packaging logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: scala-packaging-logs-${{ github.run_attempt }}
-          path: target/ci-logs/scala/
+          name: plugin-packaging-logs-${{ github.run_attempt }}
+          path: target/ci-logs/plugins/
           if-no-files-found: ignore
           retention-days: 7

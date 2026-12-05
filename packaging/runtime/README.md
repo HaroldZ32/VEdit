@@ -24,7 +24,7 @@ bash packaging/runtime/build.sh
 
 构建先检查 AppDir 的许可、自检和 F2 隔离，再校验三个包的内容、版本和无 FUSE 启动。`.run` 额外检查参数转发、失败退出码及临时目录清理。
 AppImage 解包后再运行自检、隔离和 CentOS 7 用户态探针。`--no-centos-probe` 仅用于跳过本地容器探针，完整发布验证需要运行该探针。
-基础包保留 Scala 语法高亮。Scala 运行插件和离线工具链用独立归档交付，构建步骤见[构建指南](../../docs/BUILD.md#可选-scala-插件)。
+基础包保留 Scala 语法高亮。Scala、SpinalHDL 和 Chisel 使用独立 `.vepk` 交付，构建和验证步骤见[构建指南](../../docs/BUILD.md#可选-scalaspinalhdl-和-chisel-插件)。SDK 和独立模板的使用见[插件开发指南](../../docs/PLUGIN_DEVELOPMENT.md)。
 
 日志默认写到 `target/runtime-pack-evidence/`，可通过 `VEDIT_PACK_EVIDENCE` 指定目录。`50-release-packages.log` 记录打包过程，
 `62-verify-release-packages.log` 记录三种格式的检查，`60-selfcheck-appimage.log`、`61-f2-isolation-appimage.log` 和
@@ -79,6 +79,8 @@ AppImage 解包后再运行自检、隔离和 CentOS 7 用户态探针。`--no-c
 - **`LD_LIBRARY_PATH` 只在 exec 前导出**：提前导出会让宿主工具（`cat`/`sed`/`grep`）用宿主 loader 加载我们的 glibc 而失败（CentOS 7 实测 `GLIBC_2.35 not found`），从而让守卫读到空白名单、假 PASS；
 - `AppRun` 将启动时导出的 `PATH`（包括空值）保存到 `VEDIT_HOST_PATH`，设定 `APPDIR`，再为应用添加包内 `bin`。终端和版本控制使用过滤后的宿主机路径。重启应用时会恢复原来的 `PATH`，并移除上一挂载目录的私有库路径。CentOS 7 探针验证没有 Git / SVN 的工作台启动。
 - `AppRun` 覆写语法用的 `XDG_DATA_HOME` 前，将原用户数据目录保存在 `VEDIT_HOST_XDG_DATA_HOME`，供原生插件查找。
+- `AppRun --vepk` 使用私有 loader 启动 `bin/vedit-vepk`，可以从命令行检查或安装 `.vepk`，包括无图形会话的宿主。
+- `bin/vedit-plugin-exec` 为插件子进程提供版本化运行时，在包内 loader 和库路径下运行动态 ELF。宿主 shell 和版本控制继续使用宿主环境。
 - `AppRun --selfcheck` 额外传 `--ksh-selfbuild --expect-kshlib-prefix --expect-libc-prefix`。
 
 ## 复现性

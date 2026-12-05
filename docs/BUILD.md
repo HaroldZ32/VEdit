@@ -22,10 +22,10 @@
 
 ```sh
 sudo apt update
-sudo apt install ca-certificates git build-essential cmake ninja-build pkg-config \
+sudo apt install ca-certificates curl git build-essential cmake ninja-build pkg-config python3 \
   qt6-base-dev qt6-declarative-dev qt6-speech-dev qt6-svg-dev \
   libkf6coreaddons-dev libkf6config-dev libkf6syntaxhighlighting-dev \
-  libkf6texteditor-dev libtree-sitter-dev
+  libkf6texteditor-dev libtree-sitter-dev libarchive-dev liblzma-dev
 ```
 
 需要编译中文翻译时另装 `qt6-tools-dev`。其他 Linux 发行版可使用同一套 Qt/KF 开发组件，
@@ -186,7 +186,7 @@ docker run --rm -v "$PWD:/vedit-build" -w /vedit-build vedit-qt6-build:local \
 bash packaging/runtime/build.sh
 ```
 
-Actions 的基础包作业从对应任务取得 F2、Qt6 和 slang 输入，并构建 VHDL 输入。Scala 插件作业可单独启用。
+Actions 的基础包作业从对应任务取得 F2、Qt6 和 slang 输入，并构建 VHDL 输入。三个可选插件和 SDK 有独立作业。
 
 从同一个暂存 AppDir 生成三种格式。发布文件在 `packaging/runtime/out/release/`：
 
@@ -204,24 +204,19 @@ Actions 的基础包作业从对应任务取得 F2、Qt6 和 slang 输入，并�
 应用和窗口冒烟程序的版本一致。打包从工作区版本派生文件名和桌面文件的 `X-AppImage-Version`。
 从源码运行 `target/qt6-build/src/app/vedit-app --version`，或解包后运行 `./AppRun --version`。两者都应显示 `vedit-app 0.6.3`，与 `Help → About VEdit` 中的版本一致。主窗口标题显示 `VEdit` 和当前文件或工作区。
 
-#### 可选 Scala 插件
+#### 可选 Scala、SpinalHDL 和 Chisel 插件
 
-在 Linux x86_64 上用支持 C++20 的编译器和 CMake 3.25 以上独立构建模块。预热步骤需要联网获取锁定输入；后续打包可以使用已有的预热目录。
+在 Linux x86_64 上使用支持 C++20 的编译器和 CMake 3.25 以上。构建时各插件的 `build.sh` 预热锁定的依赖。已有预热输入时，可以按各插件的构建说明暂存 `scala/`、`spinalhdl/`、`chisel/` 三个独立目录，再将其父目录作为第四个参数传给打包脚本。编辑器打包完成后运行：
 
 ```sh
 version=$(bash scripts/ci-qt6.sh version)
-cmake -S plugins/scala -B target/scala-plugin -DCMAKE_BUILD_TYPE=Release
-cmake --build target/scala-plugin --target vedit_scala
-ROOT="$PWD" bash packaging/runtime/build-scala-payload.sh
-mkdir -p packaging/runtime/out/scala-release
-bash packaging/scala-plugin/build.sh target/scala-plugin packaging/runtime/out/scala-payload \
-  packaging/runtime/out/scala-release "$version"
-bash packaging/scala-plugin/verify.sh \
-  "packaging/runtime/out/scala-release/vedit-scala-plugin-$version-linux-x86_64.tar.gz" \
-  packaging/runtime/out/centos7-appdir
+appdir=packaging/runtime/out/centos7-appdir
+plugin_release=$(mktemp -d "$PWD/target/plugin-release.XXXXXXXX")
+bash packaging/plugins/build-release.sh "$appdir" "$plugin_release" "$version"
+bash packaging/plugins/verify-release.sh "$appdir" "$plugin_release"
 ```
 
-插件目录中的 `SHA256SUMS` 只记录插件压缩包。发布工作流校验两个作业的产物后生成合并清单。用户安装步骤见[用户手册](USER_GUIDE.md#a3-安装或卸载-scala-插件)。开发原生插件请参考[插件 API](PLUGIN_API.md)。
+插件作业生成三个 `.vepk`、独立的 SDK 和模板归档以及 `SHA256SUMS.plugins`。`.vepk` 的文件名使用各插件清单的版本。SDK 和模板归档使用编辑器版本。`.vepk` 默认采用单流 XZ preset 8；本地内存有限时可设 `VEDIT_VEPK_XZ_PRESET=6`，并在构建记录中注明。发布作业校验两份清单后生成统一的 `SHA256SUMS`。安装步骤见[用户手册](USER_GUIDE.md#a3-安装更新或卸载插件)，原生插件的独立开发与 Docker 测试见[插件 API](PLUGIN_API.md)。
 
 ### 7.2 旧版 GTK 产物（不是 Qt 交付物）
 
@@ -246,7 +241,7 @@ bash packaging/tarball/build.sh           # 旧 vd-app 的 tar.gz + 自解压 .r
 ### 7.3 交付物随包的外部工具
 
 下表记录基础包和可选插件提供的外部工具。`packaging/runtime/assemble-appdir.sh` 将 HDL 工具及 GNU diff
-加入三个基础包。`packaging/scala-plugin/build.sh` 将 Scala 工具加入独立插件。组装时检查所需条目。
+加入三个基础包。Scala 插件提供共用 JDK 和 Scala 工具，SpinalHDL 和 Chisel 插件各带自身的预热依赖。组装时检查所需条目。
 版本台账见 `scripts/versions.env`、`scripts/versions-qt.env`、`scripts/versions-scala.env` 与
 `packaging/runtime/out/*-payload/PAYLOAD.env`。
 
@@ -273,7 +268,7 @@ HDL 工具的运行时解析顺序为 **bundled → local checkout → PATH → 
 
 ### 7.4 运行期离线验证
 
-基础包作业从本次 AppImage 解包，在 `docker run --network none` 的 CentOS 7 环境中检查 HDL 工具版本和 C ABI。Scala 插件作业一次校验空用户目录下的基础包启动，再将同一 AppDir 和外部 Scala 插件只读挂载，验证用户目录发现、Scala CLI 离线运行以及两个 sbt 示例的 RTL 输出。运行日志分别保存于打包和 Scala 作业。
+基础包作业从本次 AppImage 解包，在 `docker run --network none` 的 CentOS 7 环境中检查 HDL 工具版本、插件管理器和 C ABI。插件作业只读挂载同一 AppDir 与归档，验证空目录启动、安装依赖、失败更新保留原插件，以及 Scala CLI、普通 sbt 与两种 RTL 示例的离线运行。还用独立模板和 SDK 验证原生插件。运行日志保存在打包和插件作业。
 
 ### 7.5 C ABI 的加法增长与重建要求（以 `VdRenameOptions` 为例）
 
@@ -380,9 +375,9 @@ VHDL 的三条工具缺失文案与 Scala 的随包解析细节见 `docs/USER_GU
 
 | 工作流 | 触发 | 做什么 |
 |---|---|---|
-| `ci.yml` | PR → `dev`/`main`、push → `dev`、手动 | Rust、Qt6 和文档门禁。目标为 `main` 的 PR 和手动运行增加发布包验证 |
-| `image.yml` | 被调用 | 构建 Rust、Qt6 和三种基础包，另有可选 Scala 插件验证作业 |
-| `release.yml` | push `v*` tag、手动 | 构建并验证三种基础包和独立 Scala 插件。符合要求的 tag 推送触发 GitHub Release 发布 |
+| `ci.yml` | PR → `dev`/`main`、push → `dev`、手动 | Rust、Qt6、插件 CTest 和文档门禁。目标为 `main` 的 PR 验证全部发布包，手动可用 `plugins` 选项验证插件及 SDK |
+| `image.yml` | 被调用 | 构建 Rust、Qt6 和三种基础包，独立作业验证三种 `.vepk`、SDK 和独立模板 |
+| `release.yml` | push `v*` tag、手动 | 完整打包、验证并汇总校验清单。符合要求的 tag 推送触发 GitHub Release 发布 |
 
 操作步骤和发布条件见[发布指南](RELEASING.md) §6。以下脚本选项用于本地旧 GTK3 构建，允许复用已有镜像：
 
