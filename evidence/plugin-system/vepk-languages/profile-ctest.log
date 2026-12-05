@@ -1,0 +1,19 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /work/profile-module
+Test project /work/profile-module
+    Start 1: vedit-scala-core-abi
+1/2 Test #1: vedit-scala-core-abi .............   Passed    0.00 sec
+    Start 2: vedit-scala-profile-launcher
+2/2 Test #2: vedit-scala-profile-launcher .....   Passed    0.10 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.11 sec
+/src/plugins/scala/tests/fixtures/neutral-hdl/state/offline-snapshot
+fixture-1
+
+/src/plugins/scala/tests/fixtures/neutral-hdl/samples/counter
+NEUTRAL_TOOL_PATH
+/src/plugins/scala/tests/fixtures/neutral-hdl/native/neutral-tool
+ok

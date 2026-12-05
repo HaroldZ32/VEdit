@@ -1,0 +1,81 @@
+Plugin developer image sha256:ac2503666e107dd58b61bca71f1eff9c3729524aff319790d388792e2ac855f7
+Standalone project /tmp/project
+596572739867cba1d2f54e0609f391ea911edc9a398fbadc6971f54744f4415e  /release
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/project/dist/cmake
+[ 25%] Building CXX object CMakeFiles/vedit_cpp_panel.dir/cpp-panel/plugin.cpp.o
+[ 50%] Linking CXX shared library libvedit_cpp_panel.so
+[ 50%] Built target vedit_cpp_panel
+[ 75%] Building CXX object CMakeFiles/abi-smoke.dir/vedit-plugin-sdk/tests/abi_smoke.cpp.o
+[100%] Linking CXX executable abi-smoke
+[100%] Built target abi-smoke
+   Compiling vedit-plugin-sdk v0.1.0 (/tmp/project/vedit-plugin-sdk/rust)
+   Compiling vedit-rust-panel v0.1.0 (/tmp/project)
+    Finished `release` profile [optimized] target(s) in 0.64s
+cpp-panel PASS
+rust-panel PASS
+{
+  "schema": 2,
+  "id": "cpp-panel",
+  "name": "C++ Panel Example",
+  "version": "1.0.0",
+  "target": "linux-x86_64",
+  "runtime": "vedit-linux-x86_64-v1",
+  "abi": 1,
+  "dependencies": [],
+  "library": "libvedit_cpp_panel.so"
+}
+{
+  "schema": 2,
+  "id": "rust-panel",
+  "name": "Rust Panel Example",
+  "version": "1.0.0",
+  "target": "linux-x86_64",
+  "runtime": "vedit-linux-x86_64-v1",
+  "abi": 1,
+  "dependencies": [],
+  "library": "libvedit_rust_panel.so"
+}
+Installed cpp-panel
+Installed rust-panel
+b6a3bdc4f616217f57ba014c6e056cc2273a832ac889f74f51043def1ddde5f1  /tmp/squashfs-root/bin/vd-app
+C++ Plugin displayed command invoked
+Rust Plugin displayed command invoked
+Rust Plugin displayed button clicked
+Native packaged VEdit exited successfully
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/usr/bin/svn version=1.14.5 source=path git_source=path svn_source=path
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/tmp/squashfs-root/bin/slang-server engine=/tmp/squashfs-root/bin/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:bundled verible-format:bundled verible-lint:bundled missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/home/config/VEdit/vedit-app/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+PLUGIN loaded id=cpp-panel
+PLUGIN loaded id=rust-panel
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=871,260 100x40
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+RENAME-GATE enabled=0 reason='Rename needs an open project folder (the index is engineering-wide).' documents=1 project-files=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=4
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'

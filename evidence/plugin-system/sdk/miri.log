@@ -1,0 +1,79 @@
+info: auto-self-update mode set to disable
+warn: no toolchain installed and no default toolchain set
+help: run 'rustup default stable' to download the latest stable release of Rust and set it as your default toolchain.
+info: syncing channel updates for nightly-x86_64-unknown-linux-gnu
+info: latest update on 2026-12-05 for version 1.102.0-nightly (61893d563 2026-12-04)
+info: downloading 5 components
+
+  nightly-x86_64-unknown-linux-gnu installed - rustc 1.102.0-nightly (61893d563 2026-12-04)
+
+info: default toolchain set to nightly-x86_64-unknown-linux-gnu
++ cargo +nightly miri test --locked --offline --manifest-path plugins/Cargo.toml -p vedit-plugin-sdk
+Preparing a sysroot for Miri (target: x86_64-unknown-linux-gnu)... done
+   Compiling vedit-plugin-sdk v0.1.0 ($WORKTREE/plugins/sdk/rust)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/tmp/vedit-sdk-miri.aolJ66/target/miri/x86_64-unknown-linux-gnu/debug/build/vedit-plugin-sdk/99fcb88c3b3241fe/out/vedit_plugin_sdk-99fcb88c3b3241fe)
+
+running 2 tests
+test bridge::tests::an_undersized_host_table_is_rejected_before_reading_its_tail ... ok
+test bridge::tests::lifecycle_and_process_arguments_cross_the_ffi_bridge ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+   Doc-tests vedit_plugin_sdk
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ MIRIFLAGS='-Zmiri-strict-provenance -Zmiri-symbolic-alignment-check -Zmiri-backtrace=full'
++ cargo +nightly miri test --locked --offline --manifest-path plugins/Cargo.toml -p vedit-plugin-sdk
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (/tmp/vedit-sdk-miri.aolJ66/target/miri/x86_64-unknown-linux-gnu/debug/build/vedit-plugin-sdk/99fcb88c3b3241fe/out/vedit_plugin_sdk-99fcb88c3b3241fe)
+
+running 2 tests
+test bridge::tests::an_undersized_host_table_is_rejected_before_reading_its_tail ... ok
+test bridge::tests::lifecycle_and_process_arguments_cross_the_ffi_bridge ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+   Doc-tests vedit_plugin_sdk
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ MIRIFLAGS='-Zmiri-strict-provenance -Zmiri-symbolic-alignment-check -Zmiri-preemption-rate=0.1 -Zmiri-backtrace=full -Zmiri-disable-isolation'
++ cargo +nightly miri test --locked --offline --manifest-path plugins/Cargo.toml -p vedit-plugin-sdk
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (/tmp/vedit-sdk-miri.aolJ66/target/miri/x86_64-unknown-linux-gnu/debug/build/vedit-plugin-sdk/99fcb88c3b3241fe/out/vedit_plugin_sdk-99fcb88c3b3241fe)
+
+running 2 tests
+test bridge::tests::an_undersized_host_table_is_rejected_before_reading_its_tail ... ok
+test bridge::tests::lifecycle_and_process_arguments_cross_the_ffi_bridge ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+   Doc-tests vedit_plugin_sdk
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ MIRIFLAGS='-Zmiri-tree-borrows -Zmiri-strict-provenance -Zmiri-symbolic-alignment-check -Zmiri-preemption-rate=0.1 -Zmiri-backtrace=full -Zmiri-disable-isolation'
++ cargo +nightly miri test --locked --offline --manifest-path plugins/Cargo.toml -p vedit-plugin-sdk
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (/tmp/vedit-sdk-miri.aolJ66/target/miri/x86_64-unknown-linux-gnu/debug/build/vedit-plugin-sdk/99fcb88c3b3241fe/out/vedit_plugin_sdk-99fcb88c3b3241fe)
+
+running 2 tests
+test bridge::tests::an_undersized_host_table_is_rejected_before_reading_its_tail ... ok
+test bridge::tests::lifecycle_and_process_arguments_cross_the_ffi_bridge ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+   Doc-tests vedit_plugin_sdk
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

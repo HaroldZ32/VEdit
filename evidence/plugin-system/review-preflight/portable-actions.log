@@ -1,0 +1,34 @@
++ /out/verify-t6.Mh9Rr4/x11-probe click 1055 464
++ sleep .2
++ /out/verify-t6.Mh9Rr4/x11-probe capture /out/verify-t6.Mh9Rr4/portable-rust-button.png
++ /out/verify-t6.Mh9Rr4/x11-probe click 921 503
++ for key in r e v i e w
++ /out/verify-t6.Mh9Rr4/x11-probe chord r
++ for key in r e v i e w
++ /out/verify-t6.Mh9Rr4/x11-probe chord e
++ for key in r e v i e w
++ /out/verify-t6.Mh9Rr4/x11-probe chord v
++ for key in r e v i e w
++ /out/verify-t6.Mh9Rr4/x11-probe chord i
++ for key in r e v i e w
++ /out/verify-t6.Mh9Rr4/x11-probe chord e
++ for key in r e v i e w
++ /out/verify-t6.Mh9Rr4/x11-probe chord w
++ /out/verify-t6.Mh9Rr4/x11-probe chord Return
++ sleep .2
++ /out/verify-t6.Mh9Rr4/x11-probe capture /out/verify-t6.Mh9Rr4/portable-rust-input.png
++ /out/verify-t6.Mh9Rr4/x11-probe click 548 92
++ /out/verify-t6.Mh9Rr4/x11-probe chord Control_L End
++ /out/verify-t6.Mh9Rr4/x11-probe chord slash
++ /out/verify-t6.Mh9Rr4/x11-probe chord slash
++ /out/verify-t6.Mh9Rr4/x11-probe chord Control_L s
++ sleep .5
++ grep -Fx '// ' /out/verify-t6.Mh9Rr4/project/fixture.sv
++ grep -Fx // /out/verify-t6.Mh9Rr4/project/fixture.sv
+//
++ /out/verify-t6.Mh9Rr4/x11-probe capture /out/verify-t6.Mh9Rr4/portable-rust-save.png
++ /out/verify-t6.Mh9Rr4/x11-probe click 201 10
++ sleep .2
++ /out/verify-t6.Mh9Rr4/x11-probe click 256 367
++ sleep .2
++ /out/verify-t6.Mh9Rr4/x11-probe capture /out/verify-t6.Mh9Rr4/portable-cpp-dock.png

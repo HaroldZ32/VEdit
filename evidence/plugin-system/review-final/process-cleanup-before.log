@@ -1,0 +1,11 @@
+33a7677f23b3869316f73a60dd714d71eefb1c87fd25f6711af652c122c1686e  /out/verify-t6.Mh9Rr4/pinned-host/vedit-app
+25e983d9f2ab6f5ca3201530ac37f07e4a879fa1123f9751c8ab49f8d4eab32e  /out/verify-t6.Mh9Rr4/process-review/install/review-process/review-process.so
+PLUGIN loaded id=review-process
+start-process 0
+wrapper-exit 0
+wrapper pid=10225 child pid=10227
+same child after wrapper exit:
+  10227       1   10225 S    vedit-review-t6-child 25
+same child after editor exit:
+  10227       1   10225 S    vedit-review-t6-child 25
+REPRODUCED: live child survived from wrapper process group after editor exit

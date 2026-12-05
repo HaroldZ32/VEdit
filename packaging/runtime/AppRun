@@ -10,6 +10,7 @@
 #      that every loaded definition is on the whitelist and fails closed.
 #
 # Usage: AppRun [--selfcheck] [--] [args]
+#        AppRun --vepk <command> [args]
 set -u
 
 # A host shell may initialize an unset PATH locally. Only save the value when
@@ -24,6 +25,18 @@ export PATH=/usr/bin:/bin
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 APPDIR="$HERE"
 export APPDIR
+
+if [ "${1:-}" = "--vepk" ]; then
+    shift
+    [ -x "$APPDIR/bin/vedit-vepk" ] || { echo "AppRun: package manager missing" >&2; exit 1; }
+    exec /usr/bin/env -u LD_LIBRARY_PATH -u LD_PRELOAD -u LD_AUDIT \
+        LOCPATH="$APPDIR/usr/lib/locale" LANG=C.UTF-8 LC_ALL=C.UTF-8 \
+        "$APPDIR/ld-linux-x86-64.so.2" --inhibit-cache --library-path "$APPDIR/lib" \
+        "$APPDIR/bin/vedit-vepk" "$@"
+fi
+if [ -x "$APPDIR/bin/vedit-plugin-exec" ]; then
+    export VEDIT_PLUGIN_EXEC="$APPDIR/bin/vedit-plugin-exec"
+fi
 
 # The pinned type2 runtime consumes --appimage-extract-and-run. Preserve that
 # mode for a restart from its appimage_extracted_<32 hex digits> directory.
@@ -99,6 +112,17 @@ export QML2_IMPORT_PATH="$APPDIR/qml"
 # Never append /usr/share or keep $HOME/.local/share: both were measured to leak
 # host/user definitions (FORM-DECISION §1: f2-xdgdirs-only -> 2 defs, f2-override
 # -> 402 defs). Setting only one of the two variables is NOT enough.
+# A settings restart can reenter AppRun with XDG_DATA_HOME already isolated.
+case "${VEDIT_HOST_XDG_DATA_HOME:-}" in
+    /*) ;;
+    *)
+        case "${XDG_DATA_HOME:-}" in
+            /*) VEDIT_HOST_XDG_DATA_HOME="$XDG_DATA_HOME" ;;
+            *) VEDIT_HOST_XDG_DATA_HOME="${HOME:-/nonexistent}/.local/share" ;;
+        esac
+        ;;
+esac
+export VEDIT_HOST_XDG_DATA_HOME
 export XDG_DATA_DIRS="$APPDIR/usr/share"
 export XDG_DATA_HOME="$APPDIR/usr/share"
 export VEDIT_SYNTAX_DIR="$APPDIR/usr/share/org.kde.syntax-highlighting"

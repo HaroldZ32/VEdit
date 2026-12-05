@@ -1,0 +1,15 @@
++ c++ -std=c++17 -fPIC -fvisibility=hidden -shared -I include plugins/examples/cpp-panel/plugin.cpp -o /out/verify-t6.Mh9Rr4/libvedit_cpp_panel.so
++ CARGO_TARGET_DIR=/out/verify-t6.Mh9Rr4/cargo
++ cargo build --locked --offline --manifest-path plugins/Cargo.toml -p vedit-rust-panel
+   Compiling vedit-plugin-sdk v0.1.0 (/project/.mpd/worktrees/plugin-system/plugins/sdk/rust)
+   Compiling vedit-rust-panel v0.1.0 (/project/.mpd/worktrees/plugin-system/plugins/examples/rust-panel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
++ install -Dm644 plugins/examples/cpp-panel/plugin.json /out/verify-t6.Mh9Rr4/install/cpp-panel/plugin.json
++ install -Dm644 /out/verify-t6.Mh9Rr4/libvedit_cpp_panel.so /out/verify-t6.Mh9Rr4/install/cpp-panel/libvedit_cpp_panel.so
++ install -Dm644 plugins/examples/rust-panel/plugin.json /out/verify-t6.Mh9Rr4/install/rust-panel/plugin.json
++ install -Dm644 /out/verify-t6.Mh9Rr4/cargo/debug/libvedit_rust_panel.so /out/verify-t6.Mh9Rr4/install/rust-panel/libvedit_rust_panel.so
++ sha256sum /out/verify-t6.Mh9Rr4/install/cpp-panel/plugin.json /out/verify-t6.Mh9Rr4/install/rust-panel/plugin.json /out/verify-t6.Mh9Rr4/install/cpp-panel/libvedit_cpp_panel.so /out/verify-t6.Mh9Rr4/install/rust-panel/libvedit_rust_panel.so
+ca9e195d7420a9e32ae61714e00eeb0ba285da7ccbfb67d57b585dafcd4cbe3e  /out/verify-t6.Mh9Rr4/install/cpp-panel/plugin.json
+f8ab04b904b5745acb773737caaf00f49f8ce41a4b41fd2b3401a552c4bee11d  /out/verify-t6.Mh9Rr4/install/rust-panel/plugin.json
+b4908687d09512904d472ab15a46c93635e847c6920a4fe6ce7cf9124f146dcc  /out/verify-t6.Mh9Rr4/install/cpp-panel/libvedit_cpp_panel.so
+2fb60fb3e1bfd05aa37c5539b2fa726de7b35d676b722d06816a88ac7842b339  /out/verify-t6.Mh9Rr4/install/rust-panel/libvedit_rust_panel.so

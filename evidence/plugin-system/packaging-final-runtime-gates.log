@@ -1,0 +1,5 @@
+== summary: pass=9 fail=0 expected_red=0 ==
+DELIVERY_BLOCKED=no
+APP-SHELL-SELFTEST ok=1 checks=325 failures=0
+APPRUN-ENV-PROBE ok=1 checks=14 failures=0
+SELFCHECK PASS

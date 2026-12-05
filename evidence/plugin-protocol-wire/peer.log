@@ -1,0 +1,6 @@
+PASS target/protocol-t2-proof/protocol-python/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown
+PASS target/protocol-t2-proof/protocol-python/bin/plugin CRLF/version rejection, out-of-order startup error, oversized frame, UTF-16 edit and conflict recovery
+PASS target/protocol-t2-proof/protocol-rust/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown
+PASS target/protocol-t2-proof/protocol-rust/bin/plugin CRLF/version rejection, out-of-order startup error, oversized frame, UTF-16 edit and conflict recovery
+    Checking vedit-protocol-rust-peer v0.1.0 (/review/worktree/tests/plugin-protocol)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.18s

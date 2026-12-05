@@ -1,0 +1,15 @@
+Test project /vedit-build/target/qt6-build
+    Start 12: vedit-vepk-cli
+1/5 Test #12: vedit-vepk-cli ...................   Passed    0.84 sec
+    Start 13: vedit-vepk-archive-tree
+2/5 Test #13: vedit-vepk-archive-tree ..........   Passed    0.14 sec
+    Start 16: vedit-plugin-host-tests
+3/5 Test #16: vedit-plugin-host-tests ..........   Passed    6.20 sec
+    Start 17: vedit-plugin-service-tests
+4/5 Test #17: vedit-plugin-service-tests .......   Passed    0.42 sec
+    Start 45: vedit-plugin-wire-catalog
+5/5 Test #45: vedit-plugin-wire-catalog ........   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   7.62 sec

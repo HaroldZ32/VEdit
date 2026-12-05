@@ -1,0 +1,52 @@
+Owned scratch before cleanup
+500M	/review/worktree/target/cargo-home
+4.0K	/review/worktree/target/home
+2.5G	/review/worktree/target/debug
+543M	/review/worktree/target/release
+6.4G	/review/worktree/target/qt6-build
+1.6G	/review/worktree/target/slang-server
+13M	/review/worktree/target/ksh-selfbuild
+132K	/review/worktree/target/unified-plugin-template-check
+837M	/review/worktree/target/unified-plugin-provider-release
+296K	/review/worktree/target/unified-plugin-build.log
+7.7M	/review/worktree/target/unified-plugin-logs
+2.3G	/review/worktree/packaging/runtime/out
+9.1M	/review/worktree/build/slang/out/slang
+4.1M	/review/worktree/.mpd/recon/verible/bin/verible-verilog-format
+4.6M	/review/worktree/.mpd/recon/verible/bin/verible-verilog-lint
+6.1M	/review/worktree/.mpd/recon/verible/bin/verible-verilog-ls
+15G	total
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  938G  510G  380G  58% /review/main-checkout
+tmpfs            15G     0   15G   0% /tmp
+Removing verified worktree scratch paths
+/review/worktree/target/cargo-home
+/review/worktree/target/home
+/review/worktree/target/debug
+/review/worktree/target/release
+/review/worktree/target/qt6-build
+/review/worktree/target/slang-server
+/review/worktree/target/ksh-selfbuild
+/review/worktree/target/unified-plugin-template-check
+/review/worktree/target/unified-plugin-provider-release
+/review/worktree/target/unified-plugin-build.log
+/review/worktree/target/unified-plugin-logs
+/review/worktree/packaging/runtime/out
+/review/worktree/build/slang/out/slang
+/review/worktree/.mpd/recon/verible/bin/verible-verilog-format
+/review/worktree/.mpd/recon/verible/bin/verible-verilog-lint
+/review/worktree/.mpd/recon/verible/bin/verible-verilog-ls
+Retained release assets
+1.6G	target/unified-plugin-final
+1001M	target/vepk-final-20261205
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  938G  497G  393G  56% /review/main-checkout
+tmpfs            15G     0   15G   0% /tmp
+VEdit-0.6.3-x86_64.AppImage: OK
+VEdit-0.6.3-x86_64.run: OK
+vedit-0.6.3-linux-x86_64.tar.gz: OK
+vedit-scala-1.0.0-linux-x86_64.vepk: OK
+vedit-spinalhdl-1.0.0-linux-x86_64.vepk: OK
+vedit-chisel-1.0.0-linux-x86_64.vepk: OK
+vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz: OK
+vedit-plugin-template-0.6.3-linux-x86_64.tar.gz: OK

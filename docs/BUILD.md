@@ -14,7 +14,7 @@
 
 - Linux 开发机使用发行版开发包和 Rust 工具链（§2）。首次安装或下载 Cargo 依赖需要联网。
 - CI、发布打包和旧 GTK3 构建使用 Docker（rootless 设置见 `scripts/lib.sh`）。发布版本命令和文档门禁需要 Python 3.11 或更新版本。
-- 安排磁盘空间时计入 Cargo/CMake 构建树。发布构建还需要容器镜像与缓存、解包的 Scala 工具链、打包暂存和三份压缩产物。
+- 安排磁盘空间时计入 Cargo/CMake 构建树。基础包构建还需要容器镜像、打包暂存和三份压缩产物。单独构建 Scala 插件时，另计预热缓存、暂存树和插件压缩包。
 
 ## 2. 在 Linux 上开发 Qt6 产品
 
@@ -22,10 +22,10 @@
 
 ```sh
 sudo apt update
-sudo apt install ca-certificates git build-essential cmake ninja-build pkg-config \
+sudo apt install ca-certificates curl git build-essential cmake ninja-build pkg-config python3 \
   qt6-base-dev qt6-declarative-dev qt6-speech-dev qt6-svg-dev \
   libkf6coreaddons-dev libkf6config-dev libkf6syntaxhighlighting-dev \
-  libkf6texteditor-dev libtree-sitter-dev
+  libkf6texteditor-dev libtree-sitter-dev libarchive-dev liblzma-dev
 ```
 
 需要编译中文翻译时另装 `qt6-tools-dev`。其他 Linux 发行版可使用同一套 Qt/KF 开发组件，
@@ -183,11 +183,10 @@ bash build/slang/build.sh
 bash scripts/build-ksh-selfbuild.sh --form F2
 docker run --rm -v "$PWD:/vedit-build" -w /vedit-build vedit-qt6-build:local \
   bash packaging/runtime/build-vhdl-payload.sh
-ROOT="$PWD" bash packaging/runtime/build-scala-payload.sh
 bash packaging/runtime/build.sh
 ```
 
-Actions 从对应构建任务取得 F2、Qt6 和预热的 Scala 输入。它在打包任务中构建 VHDL 输入。
+Actions 的基础包作业从对应任务取得 F2、Qt6 和 slang 输入，并构建 VHDL 输入。三个可选插件和 SDK 有独立作业。
 
 从同一个暂存 AppDir 生成三种格式。发布文件在 `packaging/runtime/out/release/`：
 
@@ -204,6 +203,20 @@ Actions 从对应构建任务取得 F2、Qt6 和预热的 Scala 输入。它在�
 **版本号**为 **0.6.3**。`Cargo.toml` 的工作区版本必须与 `Cargo.lock`、根目录和终端的 CMake 项目版本、
 应用和窗口冒烟程序的版本一致。打包从工作区版本派生文件名和桌面文件的 `X-AppImage-Version`。
 从源码运行 `target/qt6-build/src/app/vedit-app --version`，或解包后运行 `./AppRun --version`。两者都应显示 `vedit-app 0.6.3`，与 `Help → About VEdit` 中的版本一致。主窗口标题显示 `VEdit` 和当前文件或工作区。
+
+#### 可选 Scala、SpinalHDL 和 Chisel 插件
+
+Scala 插件通过标准输入和标准输出与编辑器通信，SpinalHDL 和 Chisel 插件向 Scala 插件提供构建配置资源。全新构建时各插件的 `build.sh` 预热锁定的依赖。已有预热输入时，可以将暂存的 `scala/`、`spinalhdl/`、`chisel/` 三个目录的父目录作为第四个参数传给打包脚本。也可以传入 `--reuse-archives DIR`，从包含三个旧版 `.vepk` 和 `SHA256SUMS.plugins` 的目录复用工具链载荷。编辑器打包完成后运行：
+
+```sh
+version=$(bash scripts/ci-qt6.sh version)
+appdir=packaging/runtime/out/centos7-appdir
+plugin_release=$(mktemp -d "$PWD/target/plugin-release.XXXXXXXX")
+bash packaging/plugins/build-release.sh "$appdir" "$plugin_release" "$version"
+bash packaging/plugins/verify-release.sh "$appdir" "$plugin_release"
+```
+
+插件作业生成三个 `.vepk`、独立的 SDK 和模板归档以及 `SHA256SUMS.plugins`。`.vepk` 的文件名使用各插件清单的版本。SDK 和模板归档使用编辑器版本。`.vepk` 默认采用单流 XZ preset 8；本地内存有限时可设 `VEDIT_VEPK_XZ_PRESET=6`，并在构建记录中注明。发布作业校验两份清单后生成统一的 `SHA256SUMS`。安装步骤见[用户手册](USER_GUIDE.md#a3-安装更新或卸载插件)，独立插件开发和 Docker 测试见[插件开发指南](PLUGIN_DEVELOPMENT.md)。
 
 ### 7.2 旧版 GTK 产物（不是 Qt 交付物）
 
@@ -227,10 +240,9 @@ bash packaging/tarball/build.sh           # 旧 vd-app 的 tar.gz + 自解压 .r
 
 ### 7.3 交付物随包的外部工具
 
-三个 Qt6 发布包除 Qt/KF6/KTextEditor/KSyntaxHighlighting/tree-sitter、字体和中文翻译外，还提供下列
-**外部工具**。每个都由 `packaging/runtime/assemble-appdir.sh` 安装；组装的必检清单（`REQUIRED_*`
-与自检）缺少条目时**硬失败**，不会悄悄产出一个缺工具的包。版本台账见
-`scripts/versions.env`、`scripts/versions-qt.env`、`scripts/versions-scala.env` 与
+下表记录基础包和可选插件提供的外部工具。`packaging/runtime/assemble-appdir.sh` 将 HDL 工具及 GNU diff
+加入三个基础包。Scala 插件提供共用 JDK 和 Scala 工具，SpinalHDL 和 Chisel 插件各带自身的预热依赖。组装时检查所需条目。
+版本台账见 `scripts/versions.env`、`scripts/versions-qt.env`、`scripts/versions-scala.env` 与
 `packaging/runtime/out/*-payload/PAYLOAD.env`。
 
 | 工具 | 版本（实测） | 用途 | 证据 |
@@ -249,29 +261,14 @@ bash packaging/tarball/build.sh           # 旧 vd-app 的 tar.gz + 自解压 .r
 | Bloop | 1.5.18（sbt）/ 2.1.2（scala-cli BSP） | Metals 的构建服务器 | `evidence/batch-20261110c/scala/metals-matrix.md` |
 | 预置缓存 | SpinalHDL 1.15.1 / Scala 2.13.12；Chisel 7.16.0 / Scala 2.13.18 + firtool | 两个示例的离线构建 | `evidence/batch-20261110c/scala/03-cache-manifest.txt`、`scala-payload/` |
 
-上述 HDL / Scala 工具的运行时解析顺序为 **bundled → local checkout → PATH → env**（工具各自的 env 名见 §10.1、
-`docs/USER_GUIDE.md` 附录 B）；工具缺失时产品给**一条**可操作的状态行，不按文件重复报错。
+HDL 工具的运行时解析顺序为 **bundled → local checkout → PATH → env**（见 §10.1）。Scala 插件从安装目录的 `bin/` 启动自带工具。
 文件比较优先使用包内的私有 GNU `diff`，源码构建从 `PATH` 查找 GNU diffutils。
 
 集成终端和版本控制使用宿主机上已安装的 shell。Git 和 SVN 客户端也由宿主机提供。打包门禁检查 AppDir 文件，并在空 `PATH` 下启动实际产品。真实 SVN 测试可用 `VEDIT_SVN_BIN` 和 `VEDIT_SVNADMIN` 指向测试环境中已安装的客户端和夹具工具。
 
 ### 7.4 运行期离线验证
 
-发布流水线从本次 AppImage 解包，在 `docker run --network none` 的 CentOS 7 环境中检查工具版本、
-运行 C ABI 自检并生成两个 Scala 示例的 RTL。下面是此前批次用只读挂载与 `strace` 采集的观测：
-
-- 两个 Scala 示例（`bin/scala-example spinalhdl|chisel`）：只读挂载 + `--network none` 下
-  `EXIT=0`，分别产出 `Counter.v` / `Counter.sv`；两套预置 home 互不污染（污染计数为 0）。
-  证据：`evidence/batch-20261110c/scala-payload/01-appimage-offline.log`。
-- Metals 出厂 wrapper（`bin/metals`）：真实 LSP 会话在只读 AppDir + `--network none` 下
-  `initialized=True`、BSP 连接 7.25 s、编译 2.9 s、6 次 `publishDiagnostics`；
-  `Error downloading=0`、`Read-only file system=0`、**外部 TCP 443/80 = 0**。
-  证据：`evidence/batch-20261110c/scala-metals-launch/01-launch-session.log`。
-- **诚实边界**：`strace` 仍记录到 DNS（UDP 53）尝试，全部 `ENETUNREACH`（scala-cli 的
-  `api.github.com` 提交探测与 JVM 的本机名查询）。因此本仓库**不声称“零系统调用”**；
-  要真正零尝试需要 BSP 层的 `--offline`，该 argv 由 Metals 的 scala-cli 集成生成，不归本仓库控制。
-  矩阵与审计见 `evidence/batch-20261110c/scala/05-network-audit.md`、
-  `evidence/batch-20261110c/scala/metals-matrix.md` §A–§D。
+基础包作业从本次 AppImage 解包，在 `docker run --network none` 的 CentOS 7 环境中检查 HDL 工具版本、插件管理器和 C ABI。插件作业只读挂载同一 AppDir 与归档，验证空目录启动、安装依赖、失败更新保留原插件，以及 Scala CLI、普通 sbt 与两种 RTL 示例的离线运行。插件作业还在断网容器中通过 Xvfb 运行独立模板，验证与同一 AppImage 的协议交互。运行日志保存在打包和插件作业。
 
 ### 7.5 C ABI 的加法增长与重建要求（以 `VdRenameOptions` 为例）
 
@@ -342,9 +339,9 @@ cargo metadata --format-version 1 --all-features > meta.json
 | `verible-verilog-ls` / `slang` 找不到 | 运行期按 **随包 → 本地取 → PATH → env** 解析（见 §10.1）；裸构建里先跑 `bash scripts/fetch-verible.sh` 与 `bash build/slang/build.sh`，或用 `VEDIT_VERIBLE_LS` / `VEDIT_SLANG` 指定 |
 | `--selftest all` 失败在 `lsp` 的 definition 检查 | 运行目录里没有 fixtures：设置 `VEDIT_SELFTEST_FIXTURES=<share>/vedit/testdata` |
 
-### 10.1 运行期工具链发现（Qt 产品：Verilog / VHDL / Scala：随包 / 本地取 / env）
+### 10.1 运行期 HDL 工具链发现（Qt 产品）
 
-`vedit-app` 的 HDL 与 Scala 功能通过**同一个解析器**查找外部工具
+`vedit-app` 通过工具链解析器查找 HDL 工具
 （`src/workspace/diagnostics/toolchain.cpp`），顺序固定为
 **bundled → local checkout → PATH → env**，并把结果打印出来：
 
@@ -353,7 +350,6 @@ cargo metadata --format-version 1 --all-features > meta.json
   missing=[...] local=[...]`；
 - VHDL：`vhdl_ls`、`ghdl`、`vsg`（+ 随包 CPython）——`VHDL-TOOLCHAIN source=vhdl_ls:… ghdl:…
   vsg:… missing=[...]`；
-- Scala：`java`、`scala-cli`、`sbt`、`metals`——同一 `TOOLCHAIN` 行尾的 `scala source=…`；
 
 1. **随包（bundled）**：把二进制放进 `vd-app` 同目录的 `bin/`（AppDir/AppImage
    形态；打包后不需要任何额外配置）。
@@ -367,8 +363,6 @@ cargo metadata --format-version 1 --all-features > meta.json
    `scripts/fetch-verible.sh`）后自动探测上述产物，**不需要设置任何环境变量**。
 3. **env 指定**：`VEDIT_VERIBLE_LS`、`VEDIT_SLANG`、`VEDIT_VHDL_LS`、`VEDIT_GHDL`、
    `VEDIT_VSG`（诊断类工具都支持 `_DIR` 形式指向目录）。
-   Scala 的 `java` / `scala-cli` / `sbt` / `metals` 走**同一个解析器**（bundled → local
-   checkout → PATH；设置页暂无它们的路径字段），本批次不声称它们接受 `VEDIT_*` 覆盖。
 
 版本控制另用宿主机的有效 `PATH`，找不到时读取 `VEDIT_GIT` / `VEDIT_SVN` 中的绝对路径。诊断行 `VCS-TOOLCHAIN` 记录 `path`、`env` 或 `missing`。
 
@@ -381,9 +375,9 @@ VHDL 的三条工具缺失文案与 Scala 的随包解析细节见 `docs/USER_GU
 
 | 工作流 | 触发 | 做什么 |
 |---|---|---|
-| `ci.yml` | PR → `dev`/`main`、push → `dev`、手动 | Rust、Qt6 和文档门禁。目标为 `main` 的 PR 和手动运行增加发布包验证 |
-| `image.yml` | 被调用 | 分开构建 Rust、Qt6 和 Scala 输入，打包时验证 Qt6 发布文件 |
-| `release.yml` | push `v*` tag、手动 | 构建并验证三种发布包。符合要求的 tag 推送触发 GitHub Release 发布 |
+| `ci.yml` | PR → `dev`/`main`、push → `dev`、手动 | Rust、Qt6、插件 CTest 和文档门禁。目标为 `main` 的 PR 验证全部发布包，手动可用 `plugins` 选项验证插件及 SDK |
+| `image.yml` | 被调用 | 构建 Rust、Qt6 和三种基础包，独立作业验证三种 `.vepk`、SDK 和独立模板 |
+| `release.yml` | push `v*` tag、手动 | 完整打包、验证并汇总校验清单。符合要求的 tag 推送触发 GitHub Release 发布 |
 
 操作步骤和发布条件见[发布指南](RELEASING.md) §6。以下脚本选项用于本地旧 GTK3 构建，允许复用已有镜像：
 

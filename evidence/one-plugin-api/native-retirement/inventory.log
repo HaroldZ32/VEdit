@@ -1,0 +1,38 @@
+Workspace base 9bbe082240ffac77207744dc358810fa6564be52
+PASS all 21 obsolete tracked paths removed
+PASS internal vd-ffi crate and C ABI header match HEAD
+PASS no active tracked references to the removed author API
+/review/worktree/target/native-retirement.1x3rsXUc/archives/vedit-plugin-sdk-0.6.3-retirement-linux-x86_64.tar.gz
+/review/worktree/target/native-retirement.1x3rsXUc/archives/vedit-plugin-template-0.6.3-retirement-linux-x86_64.tar.gz
+vedit-plugin-sdk/
+vedit-plugin-sdk/LICENSE
+vedit-plugin-sdk/check.py
+vedit-plugin-sdk/docs/
+vedit-plugin-sdk/docs/PLUGIN_DEVELOPMENT.md
+vedit-plugin-sdk/docs/PLUGIN_PACKAGE.md
+vedit-plugin-sdk/docs/PLUGIN_PROTOCOL.md
+vedit-plugin-sdk/protocol/
+vedit-plugin-sdk/protocol/v1.json
+vedit-plugin-sdk/python/
+vedit-plugin-sdk/python/vedit.py
+vedit-plugin-template/
+vedit-plugin-template/.gitignore
+vedit-plugin-template/Dockerfile
+vedit-plugin-template/LICENSE
+vedit-plugin-template/README.md
+vedit-plugin-template/build.sh
+vedit-plugin-template/check.py
+vedit-plugin-template/docker-test.sh
+vedit-plugin-template/docs/
+vedit-plugin-template/docs/PLUGIN_DEVELOPMENT.md
+vedit-plugin-template/docs/PLUGIN_PACKAGE.md
+vedit-plugin-template/docs/PLUGIN_PROTOCOL.md
+vedit-plugin-template/gui-test.sh
+vedit-plugin-template/plugin/
+vedit-plugin-template/plugin/bin/
+vedit-plugin-template/plugin/bin/plugin
+vedit-plugin-template/plugin/bin/vedit.py
+vedit-plugin-template/plugin/plugin.json
+vedit-plugin-template/protocol/
+vedit-plugin-template/protocol/v1.json
+PASS rebuilt SDK and template have only the protocol author workflow

@@ -1,0 +1,20 @@
+2a0a5b9b0d369184434a9d0a202aa39912f26a6bee4e7cb8b9220b52716f42b9  /candidate/VEdit-0.6.3-x86_64.AppImage
+HOST glibc 2.17 x86_64 7.0.0-43-generic
+NET lo
+6047e031e3063ce1b30033a95e0b7c10ffe325256d8e2bdcc74c2e52b90948c4  /tmp/squashfs-root/bin/vedit-plugin-exec
+MATCH earlier runtime witness bin/vedit-plugin-exec
+c0b20d6e1ced12abfe0b1ef2b5b68017950beaaea3df69eb6949d73e0ecf7b40  /tmp/squashfs-root/ld-linux-x86-64.so.2
+MATCH earlier runtime witness ld-linux-x86-64.so.2
+9941dc28e68bc5fd788d9cd024c69e68c791d63799e7538a97b6040dd9f50fb6  /tmp/squashfs-root/lib/libc.so.6
+MATCH earlier runtime witness lib/libc.so.6
+124a5bcab91a53051fecd711b10c58115e45451176071d2483b12ef3b53ccf1a  first.vepk
+124a5bcab91a53051fecd711b10c58115e45451176071d2483b12ef3b53ccf1a  second.vepk
+REFUSED pack: vedit-vepk: manifest resource editor.palette is missing or is not a contained regular file: assets/missing.txt 
+REFUSED validate: vedit-vepk: invalid or truncated XZ stream, missing checksum, or decoder limit exceeded (code 10) 
+{"schema":2,"id":"review-base","name":"Review fixture","version":"1.0.0","target":"linux-x86_64","runtime":"vedit-linux-x86_64-v1","abi":1,"dependencies":[],"contributions":{"editor":{"palette":"palette.txt"}}}
+PLUGIN loaded id=review-base kind=resources
+PLUGIN loaded id=review-external kind=resources
+STARTUP-TRACE t_ms=134 wall_ms=1796445753972 launch-ready
+REFUSED replace: vedit-vepk: review-external: requires review-base 1.0.0 (found 2.0.0) 
+REFUSED remove: vedit-vepk: review-external: requires review-base 1.0.0 (found absent) 
+PASS final AppImage package transactions, generic contributions and protected external dependants

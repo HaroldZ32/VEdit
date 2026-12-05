@@ -1,0 +1,45 @@
+Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+If this causes problems, reconfigure your locale. See the locale(1) manual
+for more information.
+PLUGIN rejected id=alpha reason=unsupported manifest ABI
+PLUGIN rejected id=alpha reason=library missing or outside plugin directory
+PLUGIN rejected id=wrong reason=invalid ABI descriptor
+PLUGIN rejected id=alpha reason=invalid registration
+PLUGIN loaded id=alpha
+PLUGIN duplicate id=alpha ignored
+PLUGIN loaded id=beta
+kf.sonnet.core: Sonnet: No speller backends available!
+PLUGIN-TEST PASS absent plugins leave the registry empty
+PLUGIN-TEST PASS fixture installed
+PLUGIN-TEST PASS fixture installed
+PLUGIN-TEST PASS fixture installed
+PLUGIN-TEST PASS rollback marker requested
+PLUGIN-TEST PASS fixture installed
+PLUGIN-TEST PASS fixture installed
+PLUGIN-TEST PASS fixture installed
+PLUGIN-TEST PASS fixture installed
+PLUGIN-TEST PASS manifest ABI refused before start
+PLUGIN-TEST PASS descriptor ABI refused before start
+PLUGIN-TEST PASS escaping library refused
+PLUGIN-TEST PASS rejected start stopped and rolled back
+PLUGIN-TEST PASS first successful provider and independent default root loaded
+PLUGIN-TEST PASS command registered in Project menu
+PLUGIN-TEST PASS command shows real read-only text dock
+PLUGIN-TEST PASS View menu reopens plugin dock
+PLUGIN-TEST PASS button emits panel-scoped event
+PLUGIN-TEST PASS input submits copied UTF-8
+PLUGIN-TEST PASS same local IDs are isolated
+PLUGIN-TEST PASS workspace change reaches both plugins
+PLUGIN-TEST PASS opened actual editor file
+PLUGIN-TEST PASS active editor file event
+PLUGIN-TEST PASS saved editor file
+PLUGIN-TEST PASS successful document save event
+PLUGIN-TEST PASS captured rendered workbench
+PLUGIN-TEST PASS process receives cwd and environment and reports exit status
+PLUGIN-TEST PASS process streams stdout with literal argv
+PLUGIN-TEST PASS process streams stderr
+PLUGIN-TEST PASS failed registration output did not leak
+PLUGIN-TEST PASS process cancellation reports negative status
+PLUGIN-TEST PASS successful starts stopped before unloading
+PLUGIN-TEST PASS action and widget revoked at shutdown

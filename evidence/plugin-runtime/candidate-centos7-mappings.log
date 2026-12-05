@@ -1,0 +1,32 @@
+596572739867cba1d2f54e0609f391ea911edc9a398fbadc6971f54744f4415e  <worktree>/target/vepk-candidate-20261205/VEdit-0.6.3-x86_64.AppImage
+614cf6f0ce133b83ed0b62a0aa9e21dc6a09323da6e0fcc416d760a472d146a5  <project-root>/packaging/runtime/out/scala-payload/prewarm-homes/chisel/firtool-cache/1.160.0/bin/firtool
+HOST glibc 2.17; kernel 7.0.0-43-generic
+/fixture/relative tool/probe: /lib64/libc.so.6: version `GLIBC_2.34' not found (required by /fixture/relative tool/probe)
+MAPS parent pid=11 glibc=2.43 local=42
+781011bd4000-781011bd5000 r--p 00000000 103:02 4070262                   /fixture/candidate-runtime/squashfs-root/ld-linux-x86-64.so.2
+781011800000-781011828000 r--p 00000000 103:02 4070471                   /fixture/candidate-runtime/squashfs-root/lib/libc.so.6
+MAPS native-grandchild pid=13 glibc=2.43 local=42
+750fcaf92000-750fcaf93000 r--p 00000000 103:02 4070262                   /fixture/candidate-runtime/squashfs-root/ld-linux-x86-64.so.2
+750fcac00000-750fcac28000 r--p 00000000 103:02 4070471                   /fixture/candidate-runtime/squashfs-root/lib/libc.so.6
+781011bc0000-781011bc1000 r--p 00000000 103:02 3989802                   /fixture/relative tool/libmapping-probe.so
+750fcaf7e000-750fcaf7f000 r--p 00000000 103:02 3989802                   /fixture/relative tool/libmapping-probe.so
+74450cdf5000-74450cfb9000 r-xp 00000000 00:8f 944379                     /usr/lib64/libc-2.17.so
+MAPS script-grandchild pid=29 glibc=2.43 local=42
+72e13f039000-72e13f03a000 r--p 00000000 103:02 4070262                   /fixture/candidate-runtime/squashfs-root/ld-linux-x86-64.so.2
+72e13ee00000-72e13ee28000 r--p 00000000 103:02 4070471                   /fixture/candidate-runtime/squashfs-root/lib/libc.so.6
+static probe OK
+MAPS java pid=43 java.home=/jdk
+7b9569a32000-7b9569a33000 r--p 00000000 103:02 4070262                   /fixture/candidate-runtime/squashfs-root/ld-linux-x86-64.so.2
+7b9569600000-7b9569628000 r--p 00000000 103:02 4070471                   /fixture/candidate-runtime/squashfs-root/lib/libc.so.6
+7b9568000000-7b956944d000 r-xp 00000000 103:02 4194660                   /jdk/lib/server/libjvm.so
+MAPS java-grandchild pid=63 glibc=2.43 local=42
+7d3f686dc000-7d3f686dd000 r--p 00000000 103:02 4070262                   /fixture/candidate-runtime/squashfs-root/ld-linux-x86-64.so.2
+7d3f68400000-7d3f68428000 r--p 00000000 103:02 4070471                   /fixture/candidate-runtime/squashfs-root/lib/libc.so.6
+LLVM (http://llvm.org/):
+  LLVM version 24.0.0git
+  Optimized build.
+CIRCT firtool-1.160.0
+00400000-00401000 r--p 00000000 103:02 4365012                           /firtool/firtool
+firtool ran as a static executable without a mapped loader or shared libc.
+vedit-plugin-exec: expected an absolute executable path
+Runtime mapping checks passed.

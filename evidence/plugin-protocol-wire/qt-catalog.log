@@ -1,0 +1,11 @@
+[1/4] Building CXX object plugin-wire/CMakeFiles/vedit_plugin_wire.dir/plugin_wire.cpp.o
+[2/4] Building CXX object plugin-wire/CMakeFiles/vedit-plugin-wire-catalog-test.dir/plugin_wire_test.cpp.o
+[3/4] Linking CXX static library plugin-wire/libvedit_plugin_wire.a
+[4/4] Linking CXX executable plugin-wire/vedit-plugin-wire-catalog-test
+Test project /tmp/build
+    Start 1: vedit-plugin-wire-catalog
+1/1 Test #1: vedit-plugin-wire-catalog ........   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec

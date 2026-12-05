@@ -1,0 +1,22 @@
+SHA256SUMS: OK
+VEdit-0.6.3-x86_64.AppImage: OK
+VEdit-0.6.3-x86_64.run: OK
+vedit-0.6.3-linux-x86_64.tar.gz: OK
+vedit-scala-1.0.0-linux-x86_64.vepk: OK
+vedit-spinalhdl-1.0.0-linux-x86_64.vepk: OK
+vedit-chisel-1.0.0-linux-x86_64.vepk: OK
+vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz: OK
+vedit-plugin-template-0.6.3-linux-x86_64.tar.gz: OK
+a5338d7b6f2f6546b30fea6b3278b48a3859c57d801227d0738dee7986073286  VEdit-0.6.3-x86_64.AppImage
+bcd84efff3a533c07dfc225046f0d6c582415ea8da85e70398a7ab9a8dc4cdee  vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz
+a6b7ce0a23652426923373fa40206ebe15c662c21f4e4d294c77e22f6ed1cd5b  vedit-plugin-template-0.6.3-linux-x86_64.tar.gz
+8d8b6c8ab3b19235a3efa02dab30adfa70060dba46622466daa34723e357b0a4  dist/packages/hello-panel.vepk
+Cached runtime image sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+Runtime glibc glibc 2.17
+System python Python 2.7.5
+System python3 absent with standard PATH
+PASS AppRun validate/install and installed POSIX shell entrypoint syntax
+STARTUP-TRACE t_ms=133 wall_ms=1796463610890 launch-ready
+PLUGIN loaded id=hello-panel kind=protocol
+PASS live hello-panel PID 61 maps /review/squashfs-root/usr/lib/vhdl/python/bin/python3.12
+Shipped launcher version Python 3.12.8

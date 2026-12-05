@@ -1,0 +1,12 @@
+b470614175dac97f3a527ccd07c0c87dcfaa746d3d278b2d66bf77d8808c8df0  /review/worktree/target/qt6-build/src/plugins/vedit-vepk
+{
+  "schema": 2,
+  "id": "hello-panel",
+  "name": "Hello Panel",
+  "version": "1.0.0",
+  "target": "linux-x86_64",
+  "runtime": "vedit-linux-x86_64-v1",
+  "dependencies": [],
+  "entrypoint": "bin/plugin"
+}
+Package validated, installed, and preserved executable entrypoint

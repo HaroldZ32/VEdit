@@ -629,8 +629,8 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 | `Project` | `Rename Symbol...` | `F2` | LSP 重命名（当前文件） |
 | `Project` | `Rename Symbol in Project...` | `Ctrl+Shift+F2` | 工程级重命名（slang AST，先预览再应用）；`F2` 已被 LSP 重命名占用，故用此别名 |
 | `Project` | `Waive Diagnostic...` | `Ctrl+Alt+W` | 把选中的诊断写进 waiver（双引擎，见 6.7） |
-| `Project` | `Run Scala Project` | 无默认键位 | 按工程形态离线运行 Scala（见 9.5） |
-| `Project` | `Stop Scala Run` | 无默认键位 | 取消运行并杀掉进程树 |
+| `Project` | `Run Scala Project` | 无默认键位 | Scala 插件按工程形态离线运行 Scala（见 9.5） |
+| `Project` | `Stop Scala Run` | 无默认键位 | Scala 插件取消运行并终止进程树 |
 | `Project` | `Format Document` | `Ctrl+Shift+F` | 格式化当前文档（Verilog→verible；VHDL→VSG。备用默认：`Alt+Shift+F`） |
 | `Project` | `Show Hover` | 无默认键位 | 显示悬停信息 |
 | `Project` | `Show Backend Capabilities` | 无默认键位 | 显示后端能力 |
@@ -789,31 +789,15 @@ VHDL 走**独立的一条 lane**，不碰 verible / slang：
 
 ### 9.5 Scala 工程（运行与离线边界）
 
-**运行**：`Project → Run Scala Project`（命令 `scala.run`，**没有默认快捷键**，可在 `Preferences → Shortcuts` 自己绑）按工程形态选型：
+安装[可选 Scala 插件](#a3-安装更新或卸载插件)并重启后，在 `Project` 菜单选择 `Run Scala Project`。命令 `plugin.scala.run` 和 `plugin.scala.stop` 可在 `Preferences → Shortcuts` 配置。基础包本身支持 Scala 和 sbt 文件的语法高亮。
 
-- 工程根有 `build.sbt` → `sbt -Dsbt.offline=true run`；
-- 有 `project.scala` / `scala-cli.conf` / `.scala` 源文件 → `scala-cli run --offline --server=false --jvm system <工程根>`；
-- 两者都没有 → **明确报错**（提示加 `build.sbt` 或 Scala 源文件），不会猜一个语言静默运行。
+- 工程根有 `build.sbt` 时，运行插件自带的 `sbt`，使用预热缓存。
+- 有 `project.scala`、`scala-cli.conf` 或 Scala 源文件时，用插件自带的 `scala-cli` 离线运行。
+- 终端显示运行输出、退出状态与缺少工程文件时的提示。使用 `Project → Stop Scala Run` 取消任务。
 
-运行细节：输出进**现有的 Terminal 面板**（带 `[scala]` 前缀），退出码可见；`Project → Stop Scala Run` 取消并**杀掉进程树**；运行是异步 job，界面不冻；不打开 debug 会话。工具解析与其它 lane 相同：**随包 → 本地 → PATH**；`scala-cli` 缺失时会显示相应工具名。发布包已包含这些工具。
+Scala 插件带共用 JDK、scala-cli、sbt、Metals、Bloop、Coursier 和普通 Scala 工程的预热缓存。SpinalHDL 与 Chisel 各有独立插件和示例，分别生成 `Counter.v` 与 `Counter.sv`。运行 `build.sbt` 时，VEdit 根据工程声明的依赖选择已安装的扩展及其预热缓存。普通 Scala 工程使用通用缓存。缓存按插件包版本在 `$XDG_CACHE_HOME/vedit/scala/`（缺省 `~/.cache/vedit/scala/`）初始化。遇到缺少的预热依赖时，终端会报告坐标。
 
-**离线**（交付物随包 JDK / scala-cli / sbt / Metals / Bloop / coursier 与两套预置缓存）：
-
-- 随包示例 `bin/scala-example <spinalhdl|chisel>` 在**只读挂载 + `--network none`** 下跑通两个示例（SpinalHDL 生成 `Counter.v`、Chisel 生成 `Counter.sv`）；两套 cache 互不污染（各自的清单与污染检查在证据里）。
-- 运行期**没有成功的外网访问**：实测外部 TCP 443/80 = **0**。诚实的边界：仍能看到 DNS（UDP 53）尝试，全部 `ENETUNREACH`（scala-cli 的 Scala 提交探测 `api.github.com` 与 JVM 的本机名查询）；**不声称“零系统调用”**——要真正零尝试需要 BSP 层的 `--offline`（该 argv 由 Metals 的 scala-cli 集成生成，不在本仓库控制范围）。
-- 需要**未随包预热**的依赖时：离线会**点名缺失的坐标**（不是静默失败）；预热说明见随包的 `usr/lib/scala/PREWARM-SCALA.txt`。
-
-**Metals 的结论（T20，更新口径）**——旧说法“Metals 启动时联网”是**错的**，不得再用：
-
-> 首次启动 `metals --version` 之类的诊断命令会尝试抓取 Maven 索引；离线时会显式报一行 `Could not check supported Scala versions, returning list available at release` 并回退到随包的发布版 Scala 列表（exit 0）。编辑器里的 Metals 会话不发起该请求：编译与诊断在完全断网下可用。
-
-因此本版本对 Scala/Metals 的表述分三档：
-
-- **已验证离线可用**（有断网日志）：Metals LSP `initialize` 完成、Metals ↔ scala-cli BSP 连接、build import、Scala 2.13.18 工程编译、6 次 `publishDiagnostics`、`metals --version` 回退 exit 0、Scala 3 默认工程 `scala-cli compile --offline`、`scala-cli run` 演示；
-- **确证离线不可用**：`metals --version` 的**实时 Maven 索引导航**（解析在线 HTML，没有可预载的缓存键；发布版列表回退就是它的随包行为）；**未随包缓存的新依赖解析**（会点名缺失坐标）；
-- **未验证**（既不算可用、也不算不可用）：Metals 的 hover / 定义 / 引用 / 重命名（服务器声明了这些能力，本批次未端到端驱动）、SpinalHDL 2.13.12 工程的 Metals BSP 路径、Scala 3 工程的 Metals BSP、Metals + sbt BSP、debug adapter / worksheet / scalafix。
-
-**产品里的 Scala 编辑支持**：本版本提供 `scala.run` 运行 lane；**不声称**编辑器内的 Metals LSP 会话（hover / 定义等）已经接线。证据：`evidence/batch-20261110c/scala/`、`scala-run/`、`scala-payload/`、`scala-metals-launch/`。
+`bin/metals` 可从插件目录启动 Metals；编辑器提供 Scala 运行功能，Metals LSP 的悬停、跳转等交互尚未接入。随包缓存的版本见[构建指南](BUILD.md) §7.3。
 
 ## 10. 已知限制
 
@@ -831,7 +815,7 @@ VHDL 走**独立的一条 lane**，不碰 verible / slang：
 12. **FIM 预览长度**。预览会根据可用空间显示建议的首行；按 `Tab` 可插入完整内容。
 13. **HDL 高亮按源文本识别**。宏展开生成的模块名或例化名可能沿用普通标识符的样式。
 14. **VHDL 只覆盖诊断 / 合并 lint / 格式化**：hover、跳转定义、outline、重命名、debug、全工程 elaborate 本版本没有产品入口；会话按磁盘内容打开、未接 `didChange`（未保存的修改不会推送）；默认只生成单库映射，多库工程请自备 `vhdl_ls.toml`。见 9.4。
-15. **Scala：运行 lane 之外的编辑器能力未接线**：Metals 随包、离线会话经实测可用，但编辑器内**没有** Metals LSP 会话（hover/定义等未接）；离线仍会尝试 DNS（全部失败，`ENETUNREACH`），**不声称零系统调用**；未预热依赖会点名缺失坐标。见 9.5。
+15. **Scala**。可选插件提供工程运行及独立的 Metals 启动器。编辑器内的 Metals 悬停、定义等 LSP 操作尚未接入。见 9.5。
 16. **环境变量导入的边界**：手工捕获默认存项目层（项目覆盖全局）；**启动自动采集**写 global 层、只取 shell 改变过的变量，`VEDIT_NO_ENV_AUTOCAPTURE=1` 可关闭。秘密形状名字在手工页默认掩码、未显式 reveal 时不落盘，但**自动采集会把 shell 改变过的密钥形状变量一并写入 global 层**并交给 LSP、终端、版本控制和工具链子进程；不想这样就用上面的开关或只用手工捕获。捕获按 shell 语法“最后赋值胜出”，内置 shell 家族（含 csh / tcsh / fish）都用 `env -0` 的 NUL 输出，值里含换行也能完整捕获（只有自定义程序输出换行分隔时才会被拆开并给警告）；目标机没装的 shell 家族会显式报错。见 8.10。
 17. **环境变量候选清单是「打开 Preferences 时的工程快照」**：对话框开着的时候工程又展开了一次，需要重新打开 Preferences 才能看到新的引用集合。工程 filelist 不引用任何变量时清单为空并写明原因，而不是退回「全量列出」。见 8.10。
 18. **设置文件里的非法值**。载入层用默认值替换非法值并显示警告。完整警告在诊断徽标的悬停提示与 `Preferences → Diagnostics` 中。见 6.6 / 8.9。
@@ -841,7 +825,7 @@ VHDL 走**独立的一条 lane**，不碰 verible / slang：
 
 ### A.1 下载、校验与启动
 
-从 [VEdit 0.6.3 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.6.3) 下载所需的 Linux x86_64 格式及同版本的 `SHA256SUMS`。把文件放在同一目录。以下示例校验 AppImage，下载其他格式时把 `asset` 改成对应文件名。输出应为该文件的 `OK`。下载全部三种格式时，直接运行 `sha256sum --check --strict SHA256SUMS`。
+从 [VEdit 0.6.3 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.6.3) 下载所需的 Linux x86_64 格式及同版本的 `SHA256SUMS`。把文件放在同一目录。以下示例校验 AppImage，下载其他格式时把 `asset` 改成对应文件名。输出应为该文件的 `OK`。下载校验清单中列出的所有文件后，可运行 `sha256sum --check --strict SHA256SUMS`。
 
 ```sh
 asset=VEdit-0.6.3-x86_64.AppImage
@@ -872,7 +856,7 @@ chmod +x VEdit-0.6.3-x86_64.run
 ./vedit-install/vedit-0.6.3-linux-x86_64/AppRun path/to/top.sv
 ```
 
-三个包使用同一 Qt6 应用、运行库、字体和 HDL、VHDL、Scala 工具（见[构建指南](BUILD.md) §7.3）。`.tar.gz` 和 `.run` 使用宿主机上的标准解压工具，无需 FUSE。三种格式的启动脚本都需要宿主机的 `/bin/sh`，终端使用设置中选定的系统 shell。要使用版本控制，请在宿主安装所需的 `git` 或 `svn`，详见附录 D。
+三个基础包使用同一 Qt6 应用、运行库、字体和 HDL 工具（见[构建指南](BUILD.md) §7.3）。`.tar.gz` 和 `.run` 使用宿主机上的标准解压工具，无需 FUSE。三种格式的启动脚本都需要宿主机的 `/bin/sh`，终端使用设置中选定的系统 shell。要使用版本控制，请在宿主安装所需的 `git` 或 `svn`，详见附录 D。
 
 目标平台为 CentOS 7.9 x86_64 用户态（glibc 2.17）及更新的 Linux。发布流程中的 CentOS 7 容器使用 runner 的内核。CentOS 7 自带 3.10 内核的机器或虚拟机需单独验证。
 
@@ -885,6 +869,24 @@ bash scripts/build-qt.sh              # 构建 + 测试
 ```
 
 也可用 `bash scripts/build-qt.sh --no-test` 跳过 Qt 测试，Rust 构建仍需要先准备固定版本的 `slang`。产物是 `target/qt6-build/src/app/vedit-app`。在另一台机器直接运行它需要 KF6/Qt6 运行库、`libtree-sitter` 0.25 与 Qt 平台插件，版本与包名见[构建指南](BUILD.md)。
+
+### A.3 安装、更新或卸载插件
+
+从 Linux x86_64 的 VEdit 发布页下载需要的 `.vepk` 和 `SHA256SUMS`。Scala 可单独使用。SpinalHDL 和 Chisel 各自依赖清单指定版本的 Scala，安装顺序为先 Scala 再选用的扩展。下方以三个插件版本均为 `1.0.0` 为例。请先关闭 VEdit，并按下载页提供的文件名核对校验值。
+
+```sh
+for id in scala spinalhdl chisel; do
+  archive="vedit-$id-1.0.0-linux-x86_64.vepk"
+  awk -v asset="$archive" '$2 == asset' SHA256SUMS | sha256sum --check --strict || exit
+  ./AppRun --vepk install "$archive" || exit
+done
+```
+
+`AppRun` 位于解包后的基础包顶层。也可在 `.AppImage` 或 `.run` 文件名后直接加 `--vepk`。AppImage 在无 FUSE 的环境可先加 `--appimage-extract-and-run`。`AppRun --vepk inspect PACKAGE` 查看清单，`AppRun --vepk validate PACKAGE` 检查归档。
+
+安装根默认为 `$XDG_DATA_HOME/vedit/plugins`，缺省使用 `~/.local/share/vedit/plugins`。在 `install`、`replace` 或 `remove` 前加 `--root /绝对/目录` 可选择另一个安装根。`VEDIT_PLUGIN_PATH` 是额外启动搜索路径，使用冒号分隔绝对目录，优先于用户目录。每个根目录下直接放置以插件 ID 命名的目录。带入口程序的插件在独立进程运行，通过标准输入和标准输出与编辑器通信。请安装来源可信的归档。
+
+退出 VEdit 后用 `AppRun --vepk replace PACKAGE` 更新同 ID 插件，用 `AppRun --vepk remove ID` 卸载。仍被扩展依赖的 Scala 需先卸载对应扩展。替换失败会保留原版本。安装、更新或卸载后重新启动 VEdit。首次运行需要可写的用户缓存和工程目录。
 
 ## 附录 B 配置文件与位置
 
@@ -932,8 +934,8 @@ vedit-app --no-session-restore    # 忽略上次会话，干净启动
 | 状态栏诊断徽标显示 `…→… · reason=tool-missing` / `select-failed` / `unknown-value` | 看徽标的悬停提示：它给出人话原因与修复路径；`reason=ok` 只表示请求已生效，设置文件的非法值另以 ` · ⚠ N` 表示（6.6、8.9） |
 | VHDL 文件没有诊断 / 面板为空 | 看状态栏 `vhdl_ls · …` 与 lane 的一行状态：`vhdl_ls` / `ghdl` / `vsg` 缺失会点名；工程根没有 `vhdl_ls.toml` 时 lane 会生成默认单库配置，写不了会明确报错（9.4） |
 | 打开 VHDL 工程后根目录多出 `vhdl_ls.toml` | 这是 lane 生成的默认单库映射；你可以编辑它，产品不会覆盖已有文件（9.4） |
-| `Run Scala Project` 报找不到工具链 | `scala-cli` / `sbt` / `java` 按 **随包 → 本地 → PATH** 解析；使用包含 JDK、scala-cli 和 sbt 的发布包，或把工具放进 `PATH` / 产品 `bin/`（9.5） |
-| Scala 离线运行报缺少某个依赖坐标 | 该依赖不在随包预热缓存里；按随包 `usr/lib/scala/PREWARM-SCALA.txt` 预热，错误里会点名缺失的坐标（9.5） |
+| 没有 `Run Scala Project` 或报找不到工具链 | 安装匹配版本的 Scala 插件后重启。核对插件目录中的清单、入口程序和 `bin/` 启动脚本（9.5、附录 A.3） |
+| Scala 离线运行报缺少某个依赖坐标 | 该依赖不在随包预热缓存里；参照插件内的 `usr/lib/scala/PREWARM-SCALA.txt`，错误里会点名缺失的坐标（9.5） |
 | `Environment` 页捕获失败 | 页面警告会给出 shell 退出码与 stderr 尾；shell 起不来 / 超时 / 取消都是“什么都没改”，重试即可（8.10） |
 | 导入的环境变量没生效 | 先**重启程序**（变量只在启动时读取一次）。确认变量保存在正确的层（默认项目层，项目根要填对）。应用范围见 8.10。 |
 | `Outline` 面板一直为空 | 看面板顶部状态行：没有打开文件、后端缺失、工程目录未打开都会给出原因 |

@@ -1,0 +1,23 @@
+Test project /vedit-build/target/qt6-build
+    Start  2: vedit-m0-smoke
+1/9 Test  #2: vedit-m0-smoke ...................   Passed    0.10 sec
+    Start 12: vedit-vepk-cli
+2/9 Test #12: vedit-vepk-cli ...................   Passed    0.95 sec
+    Start 13: vedit-vepk-archive-tree
+3/9 Test #13: vedit-vepk-archive-tree ..........   Passed    0.14 sec
+    Start 14: vedit-app-ffi-abi-selftest
+4/9 Test #14: vedit-app-ffi-abi-selftest .......   Passed    0.07 sec
+    Start 15: vedit-app-shell-selftest
+5/9 Test #15: vedit-app-shell-selftest .........   Passed    3.27 sec
+    Start 16: vedit-plugin-host-tests
+6/9 Test #16: vedit-plugin-host-tests ..........   Passed    7.33 sec
+    Start 17: vedit-plugin-service-tests
+7/9 Test #17: vedit-plugin-service-tests .......   Passed    0.65 sec
+    Start 45: vedit-plugin-wire-catalog
+8/9 Test #45: vedit-plugin-wire-catalog ........   Passed    0.01 sec
+    Start 71: vedit-filelist-open-e2e
+9/9 Test #71: vedit-filelist-open-e2e ..........   Passed    0.84 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =  13.37 sec

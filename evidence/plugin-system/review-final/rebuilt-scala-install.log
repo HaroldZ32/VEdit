@@ -1,0 +1,18 @@
+glibc 2.17
+package mount options=ro,relatime
+/downloads/vedit-scala-plugin-0.6.3-linux-x86_64.tar.gz: OK
+/package/app/bin/vd-app: OK
+archive members under scala/: 10505
+absent exit=0
+1068 /tmp/xdg-data/vedit/plugins/scala/LICENSE
+565 /tmp/xdg-data/vedit/plugins/scala/NOTICE.txt
+85 /tmp/xdg-data/vedit/plugins/scala/plugin.json
+234 /tmp/xdg-data/vedit/plugins/scala/licenses/Temurin-sources.txt
+1514 /tmp/xdg-data/vedit/plugins/scala/licenses/temurin-Classpath-Exception.txt
+749 /tmp/xdg-data/vedit/plugins/scala/usr/lib/scala/PAYLOAD.env
+10971 /tmp/xdg-data/vedit/plugins/scala/usr/lib/scala/METALS-PAYLOAD.txt
+1907 /tmp/xdg-data/vedit/plugins/scala/usr/lib/scala/PREWARM-SCALA.txt
+/tmp/xdg-data/vedit/plugins/scala/libvedit_scala.so: OK
+installed exit=0
+PLUGIN loaded id=scala
+removed exit=0

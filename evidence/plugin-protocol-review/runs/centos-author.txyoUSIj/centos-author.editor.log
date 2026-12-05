@@ -1,0 +1,43 @@
+AppRun: locale 'unset' (ANSI_X3.4-1968) -> 'C.UTF-8' (bundled UTF-8 fallback)
+STARTUP-TRACE t_ms=0 wall_ms=1796463940610 main-entry
+STARTUP-TRACE t_ms=19 wall_ms=1796463940629 qt-init-done
+STARTUP-TRACE t_ms=22 wall_ms=1796463940632 settings-ready
+STARTUP-TRACE t_ms=22 wall_ms=1796463940633 crash-install-done
+STARTUP-TRACE t_ms=25 wall_ms=1796463940636 shell-constructed
+STARTUP-TRACE t_ms=0 wall_ms=1796463940659 main-entry
+WELCOME-TRACE frame=1 elapsed_ms=1 phase=0.000 animated=1
+WELCOME-TRACE window=4194311 topmost=1 accepts_focus=0
+VCS-TOOLCHAIN git=<missing> version=<missing> svn=<missing> version=<missing> source=missing git_source=missing svn_source=missing
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/review/worktree/target/vedit-protocol-review.NWI6fjpj/squashfs-root/bin/slang-server engine=/review/worktree/target/vedit-protocol-review.NWI6fjpj/squashfs-root/bin/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:bundled verible-format:bundled verible-lint:bundled missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /review/worktree/target/vedit-protocol-review.NWI6fjpj/state-centos-author/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+STARTUP-TRACE t_ms=72 wall_ms=1796463940683 panels-installed
+WELCOME-TRACE frame=2 elapsed_ms=31 phase=0.004 animated=1
+WELCOME-TRACE frame=3 elapsed_ms=63 phase=0.015 animated=1
+STARTUP-TRACE t_ms=149 wall_ms=1796463940760 session-started
+WORKBENCH-TRACE topmost=0
+WELCOME-TRACE frame=4 elapsed_ms=95 phase=0.034 animated=1
+STARTUP-TRACE t_ms=157 wall_ms=1796463940768 window-shown
+WELCOME-TRACE frame=5 elapsed_ms=127 phase=0.061 animated=1
+WELCOME-TRACE frame=6 elapsed_ms=159 phase=0.094 animated=1
+STARTUP-TRACE t_ms=225 wall_ms=1796463940836 launch-ready
+PLUGIN loaded id=hello-panel kind=protocol
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=871,502 100x40
+PLUGIN stderr id=hello-panel /bin/sh: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8) /bin/sh: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8) /bin/sh: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8) 

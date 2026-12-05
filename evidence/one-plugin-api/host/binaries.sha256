@@ -1,0 +1,7 @@
+9bbe082240ffac77207744dc358810fa6564be52
+b470614175dac97f3a527ccd07c0c87dcfaa746d3d278b2d66bf77d8808c8df0  target/qt6-build/src/plugins/vedit-vepk
+5faf940e913c7954e067a7034670062f5e2f5b9b36a0903dc80c8e2bb2170ac5  target/qt6-build/src/app/plugin-wire/vedit-plugin-wire-catalog-test
+6003a55ea59b42ae1034c162e27f5cffeca966a439a8348e101531225c5299f1  target/qt6-build/src/app/vedit-plugin-host-tests
+8cc58cbd9a62c08d538a7547e39726c21a23ce4e95302022183b02c3efc8931f  target/qt6-build/src/app/vedit-plugin-endpoint-fixture
+66f9e75a9d563c81fe68cf7fe6f315dc504b415e6b0e616b5e4aba7dff9235a8  target/qt6-build/src/app/vedit-app
+1f4e270729c1560583357d65b3483c8600357bd1bec027ebebedf384b82bd410  target/qt6-build/src/app/vedit-plugin-exec.bin

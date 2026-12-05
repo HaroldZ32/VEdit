@@ -1,0 +1,8 @@
+Vedit Chisel 7.16.0 plugin for Linux x86_64
+
+Chisel is distributed under Apache-2.0. The packaged CIRCT firtool is
+provided under Apache-2.0 with LLVM exceptions. See licenses/ for both texts.
+Chisel sources: https://github.com/chipsalliance/chisel/tree/v7.16.0
+CIRCT sources: https://github.com/llvm/circt/tree/firtool-1.160.0
+The packaged Maven cache carries metadata for its upstream coordinates.
+This project uses the common Scala toolchain in the VEdit Scala plugin.

@@ -1,0 +1,12 @@
+Raw GUI and wire evidence /review/worktree/evidence/plugin-protocol-review/runs/scala.dir5bopp
+a5338d7b6f2f6546b30fea6b3278b48a3859c57d801227d0738dee7986073286  /review/worktree/target/unified-plugin-final/VEdit-0.6.3-x86_64.AppImage
+Offline Docker image sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4 with network none
+AppDir and installed plugin binds are read-only
+glibc 2.17
+546d5202e7bbf539ca56919fc30553a404217ebca271749d7b70904234c62df5  /review/worktree/target/unified-plugin-final/vedit-scala-1.0.0-linux-x86_64.vepk
+X11 Project menu selected Run Scala Project
+VEDIT_REVIEW_SCALA_OK
+X11 Project menu selected Run Scala Project
+X11 Project menu selected Stop Scala Run
+PLUGIN loaded id=scala kind=protocol
+PASS packaged GUI ran Scala offline and stopped JVM PID 208

@@ -1,0 +1,9 @@
+glibc 2.17
+package mount options=ro,relatime
+vedit-scala-plugin-0.6.3-linux-x86_64.tar.gz: OK
+before-install exit=0
+8105f6bce45f453b8ab95b9cbd82e487a5b4843bacdf932f9c7c553520940a65  /tmp/xdg-data/vedit/plugins/scala/libvedit_scala.so
+2a020a420f0aa0b061fee57694b3328165921c6c628c650f5889520810c795ed  /package/app/bin/vd-app
+after-install exit=0
+PLUGIN loaded id=scala
+after-removal exit=0

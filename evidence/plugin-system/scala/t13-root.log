@@ -1,0 +1,11 @@
+Before: ctest --test-dir /out/gui/qt -N
+  Test  #12: vedit-scala-core-abi
+Total Tests: 113
+
+After: ctest --test-dir /out/t13-standalone-root -N
+Total Tests: 112
+Scala ABI registration absent
+
+After: cmake --build /out/t13-standalone-root --target help
+vedit_scala: phony
+Scala ABI test target absent

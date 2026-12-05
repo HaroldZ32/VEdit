@@ -1,0 +1,5 @@
+2a020a420f0aa0b061fee57694b3328165921c6c628c650f5889520810c795ed  /out/gui/qt/src/app/vedit-app
+cwd=/out/verify-t6.Mh9Rr4/project, VEDIT_PLUGIN_PATH=.
+editor exit=0
+PLUGIN ignored relative install root
+relative root did not load the project-local plugin

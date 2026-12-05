@@ -1,0 +1,8 @@
+Hello Panel: start with packaged VEdit or use build.sh check
+PASS /review/worktree/target/author-dev-check.MreRPBum/vedit-plugin-template/plugin/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown
+Plugin developer image sha256:ac2503666e107dd58b61bca71f1eff9c3729524aff319790d388792e2ac855f7
+Standalone project /tmp/project
+PASS /tmp/project/plugin/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown
+/review/worktree/target/author-dev-check.MreRPBum/second/vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz
+/review/worktree/target/author-dev-check.MreRPBum/second/vedit-plugin-template-0.6.3-linux-x86_64.tar.gz
+PASS both developer archives rebuilt byte-for-byte

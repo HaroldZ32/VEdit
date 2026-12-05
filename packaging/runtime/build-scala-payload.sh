@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Build the OFFLINE Scala payload that packaging/runtime/assemble-appdir.sh
-# installs into the AppDir (T12 / AC-7.1, 7.2, 7.4, 7.11 packaging half):
+# Build a combined offline toolchain seed and separate HDL prewarm homes:
 #
 #   JDK 21 (Temurin)          — GPLv2 + Classpath Exception, glibc 2.17+ build
 #   scala-cli                 — the STATIC native image (no glibc requirement)
@@ -10,7 +9,7 @@
 #                               offline resolver whose cache ships
 #   Metals payload            — metals_2.13 + Bloop + mtags for 2.13.12 and
 #                               2.13.18, resolved ONCE at build time into a
-#                               coursier cache that travels with the AppDir
+#                               coursier cache that travels with the plugin
 #   two example toolchains    — SpinalHDL 1.15.1 (Scala 2.13.12) and Chisel
 #                               7.16.0 (Scala 2.13.18 + firtool), each warmed
 #                               into its OWN home tree so the two can never
@@ -23,8 +22,8 @@
 #     bash packaging/runtime/build-scala-payload.sh
 #
 # Every input is pinned (scripts/versions-scala.env) and its sha256 verified; the
-# result is a self-contained tree under packaging/runtime/out/scala-payload/ that
-# the assembler copies without fetching anything.
+# result is a self-contained tree under packaging/runtime/out/scala-payload/.
+# Each prewarm-homes/<profile> can seed the matching provider build with --seed.
 set -euo pipefail
 
 ROOT=${ROOT:-/vedit-build}
@@ -564,12 +563,12 @@ install -m 0644 "$LICENCES/Apache-2.0.txt" "$OUT/licenses/scala-Apache-2.0.txt"
 # --- source offer (GPLv2+CE requires one) ------------------------------------
 cat > "$OUT/SOURCES.txt" <<SRC
 # Source offer for the GPLv2 + Classpath Exception component (Temurin JDK 21).
-# The AppDir ships binaries only; the corresponding sources are the upstream
+# The plugin ships binaries; the corresponding sources are the upstream
 # OpenJDK/Temurin source releases named below, available for at least three
 # years from the URLs on the same page as the binary.
 JDK=${SCALA_JDK_VERSION}
 JDK_BINARY_URL=${SCALA_JDK_URL}
-JDK_SOURCE_URL=https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13_9.tar.gz
+JDK_SOURCE_URL=https://github.com/adoptium/jdk21u/tree/jdk-${SCALA_JDK_VERSION/_/+}
 JDK_SOURCE_OFFER="the Temurin/OpenJDK 21 source tree at the tag of this release (jdk-21.0.13+9), obtainable from Adoptium/OpenJDK for at least three years"
 SRC
 

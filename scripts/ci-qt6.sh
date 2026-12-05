@@ -101,6 +101,8 @@ f2_inputs() {
   run_in_qt6_container bash scripts/build-ksh-selfbuild-in-container.sh F2
   tar --zstd -cf "${RUNNER_TEMP:?}/qt6.tar.zst" \
     target/qt6-build/src/app/vedit-app \
+    target/qt6-build/src/plugins/vedit-vepk \
+    target/qt6-build/src/app/vedit-plugin-exec.bin \
     target/qt6-build/cmake/smoke/vedit-ksh-env-probe \
     target/qt6-build/src/app/translations/vedit_zh_CN.qm \
     target/qt6-build/src/app/translations/qtbase_zh_CN.qm \
@@ -116,10 +118,20 @@ release_assets() (
     "VEdit-$release_version-x86_64.run"
     "vedit-$release_version-linux-x86_64.tar.gz"
   )
+  case "${2:-base}" in
+    base) ;;
+    with-plugins)
+      local optional_names optional_packages
+      optional_names=$(bash "$ROOT/packaging/plugins/release-assets.sh" "$release_version")
+      mapfile -t optional_packages <<< "$optional_names"
+      packages+=("${optional_packages[@]}")
+      ;;
+    *) echo "Unknown release asset set: $2" >&2; return 2 ;;
+  esac
   shopt -s dotglob nullglob
   local files=(*)
-  if [[ ${#files[@]} -ne 4 ]]; then
-    printf 'Expected exactly three packages and SHA256SUMS in %s\n' "$PWD" >&2
+  if (( ${#files[@]} != ${#packages[@]} + 1 )); then
+    printf 'Expected exactly %s packages and SHA256SUMS in %s\n' "${#packages[@]}" "$PWD" >&2
     return 1
   fi
   local sizes=()
@@ -167,8 +179,6 @@ package() {
   source build/slang/versions.env
   # shellcheck source=versions-vhdl.env
   source scripts/versions-vhdl.env
-  # shellcheck source=versions-scala.env
-  source scripts/versions-scala.env
 
   local release_version out appimage extracted manifest_sha256
   release_version=$(version)
@@ -184,6 +194,8 @@ package() {
   slang_server_version=$("$extracted/bin/slang-server" --version)
   [[ "$slang_server_version" == "slang-server version ${SLANG_SERVER_VERSION}+"*-vedit.* ]]
   cmp target/qt6-build/src/app/vedit-app "$extracted/bin/vd-app"
+  cmp target/qt6-build/src/plugins/vedit-vepk "$extracted/bin/vedit-vepk"
+  cmp target/qt6-build/src/app/vedit-plugin-exec.bin "$extracted/bin/vedit-plugin-exec.bin"
   cmp target/qt6-build/cmake/smoke/vedit-ksh-env-probe "$extracted/bin/vedit-ksh-env-probe"
   cmp target/ksh-selfbuild/F2/install/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6 \
     "$extracted/lib/libKF6SyntaxHighlighting.so.6"
@@ -211,6 +223,8 @@ package() {
       }
       test "$(getconf GNU_LIBC_VERSION)" = "glibc 2.17"
       test "$(/app/AppRun --version)" = "vedit-app $1"
+      /app/bin/vedit-plugin-exec -- /app/bin/vedit-vepk --help
+      /app/AppRun --vepk --help
       /app/AppRun --selfcheck-ffi /source/crates/vd-ffi/tests/fixtures/project
       run_version "slang version $2" /app/bin/slang --version
       test "$(/app/bin/slang-server --version)" = "$3"
@@ -220,13 +234,8 @@ package() {
       run_version "vhdl_ls $6" /app/bin/vhdl_ls --version
       run_version "GHDL $7" /app/bin/ghdl --version
       run_version "$8" /app/bin/vsg --version
-      run_version "$9" /app/bin/scala-cli version --offline
-      run_version "${10}" /app/bin/java -version
-      timeout 300 /app/bin/scala-example spinalhdl
-      timeout 300 /app/bin/scala-example chisel
     ' _ "$release_version" "$SLANG_VERSION" "$slang_server_version" "$VERIBLE_VERSION" \
-      "$DIFFUTILS_VERSION" \
-      "$VHDL_LS_VERSION" "$GHDL_VERSION" "$VSG_VERSION" "$SCALA_CLI_VERSION" "${SCALA_JDK_VERSION%_*}" \
+      "$DIFFUTILS_VERSION" "$VHDL_LS_VERSION" "$GHDL_VERSION" "$VSG_VERSION" \
       2>&1 | tee "$VEDIT_PACK_EVIDENCE/80-delivered-tools.log"
 
   release_assets "$out/release" | tee "$VEDIT_PACK_EVIDENCE/81-release-assets.tsv"
@@ -243,6 +252,6 @@ case "${1:-}" in
   qt) qt_build; qt_gates ;;
   f2) f2_inputs ;;
   package) package ;;
-  release-assets) release_assets "${2:-}" ;;
-  *) echo 'Usage: bash scripts/ci-qt6.sh {version|rust-gates|prepare-qt|qt|qt-build|qt-tests|f2|package|release-assets DIR}' >&2; exit 2 ;;
+  release-assets) release_assets "${2:-}" "${3:-}" ;;
+  *) echo 'Usage: bash scripts/ci-qt6.sh {version|rust-gates|prepare-qt|qt|qt-build|qt-tests|f2|package|release-assets DIR [with-plugins]}' >&2; exit 2 ;;
 esac

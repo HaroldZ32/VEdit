@@ -1,0 +1,15 @@
+Baseline before shared root discovery:
+$ ctest --test-dir /tmp/vepk-t9/build -R '^vedit-vepk-cli$' --output-on-failure
+1/1 Test #1: vedit-vepk-cli ...................***Failed    0.70 sec
+Command unexpectedly succeeded: /tmp/vepk-t9/build/src/plugins/vedit-vepk remove scala
+
+Repaired CLI, built with -Wall -Wextra -Wpedantic -Werror:
+$ cmake --build /tmp/vepk-t9/build --target vedit-vepk vedit-vepk-archive-tree-test -j2
+$ ctest --test-dir /tmp/vepk-t9/build -R '^vedit-vepk-' --output-on-failure
+    Start 1: vedit-vepk-cli
+1/2 Test #1: vedit-vepk-cli ...................   Passed    0.77 sec
+    Start 2: vedit-vepk-archive-tree
+2/2 Test #2: vedit-vepk-archive-tree ..........   Passed    0.20 sec
+
+100% tests passed, 0 tests failed out of 2
+Total Test time (real) =   0.98 sec

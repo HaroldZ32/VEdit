@@ -39,6 +39,16 @@ WORK=$(mktemp -d "$(dirname -- "$EXTRACTED")/.verify-release.XXXXXX")
 trap 'rm -rf -- "$WORK"' EXIT
 mkdir "$WORK/home" "$WORK/tmp" "$WORK/tar"
 
+for unexpected in bin/{java,scala-cli,sbt,metals,scala-example} usr/lib/scala usr/share/vedit/{scala-toolchain.txt,plugins}; do
+  if [ -e "$APPDIR/$unexpected" ] || [ -L "$APPDIR/$unexpected" ]; then
+    echo "ERROR: optional plugin artifact in base AppDir: $unexpected" >&2
+    exit 1
+  fi
+done
+test -z "$(find "$APPDIR" \( -name vedit-scala -o -name libvedit_scala.so -o -name 'scala-compiler-*.jar' \) -print -quit)"
+test -s "$APPDIR/usr/share/org.kde.syntax-highlighting/syntax/vedit-scala.xml"
+echo 'CHECK PASS  base AppDir carries Scala syntax and excludes the optional Scala plugin and toolchain'
+
 payload_modes() {
   local root=$1
   shift
@@ -81,7 +91,11 @@ startup() {
   }
   grep -F 'launch-ready' "$WORK/startup.log"
   grep -F 'VCS-TOOLCHAIN ' "$WORK/startup.log"
-  echo "CHECK PASS  $label starts VEdit without FUSE"
+  if grep -F 'PLUGIN loaded id=' "$WORK/startup.log"; then
+    echo "ERROR: unexpected plugin with a clean home: $label" >&2
+    return 1
+  fi
+  echo "CHECK PASS  $label starts VEdit without FUSE or installed plugins"
 }
 
 tar --no-same-owner --same-permissions -xzf "$OUT/$TARBALL" -C "$WORK/tar"

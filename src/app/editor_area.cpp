@@ -1237,7 +1237,7 @@ bool EditorPane::editorActionEnabled(const QStringList &objectNames) const
     return true;
 }
 
-bool EditorPane::openFile(const QString &absolutePath, QString *error)
+bool EditorPane::openFile(const QString &absolutePath, QString *error, FileOpenMode mode)
 {    if (provider_ == nullptr) {
         if (error != nullptr) {
             *error = QCoreApplication::translate("VEdit", "open: the pane has no editor provider");
@@ -1256,7 +1256,7 @@ bool EditorPane::openFile(const QString &absolutePath, QString *error)
         // Its handler is idempotent, so focusing an already-open tab may fire
         // the signal without any user-visible duplicate.
         if (onFileOpened_ != nullptr) {
-            onFileOpened_(absolute);
+            onFileOpened_(absolute, mode);
         }
         return true;
     }
@@ -1302,7 +1302,7 @@ bool EditorPane::openFile(const QString &absolutePath, QString *error)
     // FIX 2: the ONE notification every open surface reaches (see the header).
     // Emitted last, so a receiver already reads the new active tab and path.
     if (onFileOpened_ != nullptr) {
-        onFileOpened_(absolute);
+        onFileOpened_(absolute, mode);
     }
     return true;
 }
@@ -1727,7 +1727,7 @@ void EditorPane::setOnStateChanged(std::function<void()> callback)
     onStateChanged_ = std::move(callback);
 }
 
-void EditorPane::setOnFileOpened(std::function<void(const QString &)> callback)
+void EditorPane::setOnFileOpened(std::function<void(const QString &, FileOpenMode)> callback)
 {
     onFileOpened_ = std::move(callback);
 }
@@ -3248,7 +3248,7 @@ void EditorArea::setOnStateChanged(std::function<void()> callback)
     }
 }
 
-void EditorArea::setOnFileOpened(std::function<void(const QString &)> callback)
+void EditorArea::setOnFileOpened(std::function<void(const QString &, FileOpenMode)> callback)
 {
     onFileOpened_ = std::move(callback);
     const auto all = panes();

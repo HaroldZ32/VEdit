@@ -1,0 +1,5 @@
+C11 header and optional-tail assertions: exit=0
+2a020a420f0aa0b061fee57694b3328165921c6c628c650f5889520810c795ed  /out/gui/qt/src/app/vedit-app
+PLUGIN loaded id=cpp-panel
+PLUGIN rejected id=qt-tree reason=start failed (-1)
+PLUGIN loaded id=rust-panel

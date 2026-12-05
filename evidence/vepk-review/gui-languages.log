@@ -1,0 +1,13 @@
+2a0a5b9b0d369184434a9d0a202aa39912f26a6bee4e7cb8b9220b52716f42b9  /artifacts/VEdit-0.6.3-x86_64.AppImage
+CLICK Project → Run Scala Project
+GUI Run started Scala JVM PID 140
+CLICK Project → Stop Scala Run
+GUI Stop terminated Scala JVM PID 140
+PLUGIN loaded id=scala
+CLICK Project → Run Scala Project
+ea9e003d9c4fe12d64fb33b81e4c05d89893ddaa1bc21a75186300d9c00370fd  /tmp/vedit-language-review.zw8CKg/project-spinalhdl/rtl/Counter.v
+PLUGIN loaded id=spinalhdl kind=resources
+CLICK Project → Run Scala Project
+8aa7ac939b568822a1df70783247ea7bc70ea043951ac74c8427a53625ce8c28  /tmp/vedit-language-review.zw8CKg/project-chisel/rtl/Counter.sv
+PLUGIN loaded id=chisel kind=resources
+PASS native xcb editor Run, Stop and both offline RTL providers

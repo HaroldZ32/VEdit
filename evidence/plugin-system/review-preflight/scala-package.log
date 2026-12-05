@@ -1,0 +1,21 @@
++ sha256sum --check --strict SHA256SUMS
+vedit-scala-plugin-0.6.3-linux-x86_64.tar.gz: OK
++ stat -c '%s %n' vedit-scala-plugin-0.6.3-linux-x86_64.tar.gz
+1254729869 vedit-scala-plugin-0.6.3-linux-x86_64.tar.gz
++ tar -tzf vedit-scala-plugin-0.6.3-linux-x86_64.tar.gz
++ cut -d / -f 1 /out/verify-t6.Mh9Rr4/scala-package.list
++ sort
++ uniq -c
+  10505 scala
++ awk '/^scala\/(plugin\.json|libvedit_scala\.so|bin\/[^/]+|usr\/lib\/scala\/(licenses\/[^/]+|jdk\/bin\/java|sbt\/bin\/sbt))$/ {print}' /out/verify-t6.Mh9Rr4/scala-package.list
+scala/bin/java
+scala/bin/metals
+scala/bin/sbt
+scala/bin/scala-cli
+scala/bin/scala-example
+scala/libvedit_scala.so
+scala/plugin.json
+scala/usr/lib/scala/jdk/bin/java
+scala/usr/lib/scala/sbt/bin/sbt
++ wc -l /out/verify-t6.Mh9Rr4/scala-package.list
+10505 /out/verify-t6.Mh9Rr4/scala-package.list

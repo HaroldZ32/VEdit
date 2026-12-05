@@ -1,0 +1,66 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /work/profile-module
+[ 14%] Building CXX object CMakeFiles/vedit_scala_profile.dir/profile.cpp.o
+[ 14%] Built target vedit_scala_profile
+[ 28%] Building CXX object CMakeFiles/vedit_scala.dir/scala_plugin.cpp.o
+[ 42%] Linking CXX shared module libvedit_scala.so
+[ 42%] Built target vedit_scala
+[ 57%] Building CXX object CMakeFiles/vedit-scala-profile-config.dir/profile_config.cpp.o
+[ 71%] Linking CXX executable vedit-scala-profile-config
+[ 71%] Built target vedit-scala-profile-config
+[ 85%] Building CXX object CMakeFiles/vedit-scala-abi-test.dir/tests/core_abi_test.cpp.o
+[100%] Linking CXX executable vedit-scala-abi-test
+[100%] Built target vedit-scala-abi-test
+UpdateCTestConfiguration  from :/work/profile-module/DartConfiguration.tcl
+Test project /work/profile-module
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: vedit-scala-core-abi
+
+1: Test command: /work/profile-module/vedit-scala-abi-test "/work/profile-module/libvedit_scala.so" "/src/plugins/scala/tests/fixtures"
+1: Working Directory: /work/profile-module
+1: Test timeout computed to be: 10000000
+1: Scala profiles base=1 neutral=1 comments=1 contained=1 missing=1 explicit=1
+1: Scala host table original=1 truncated-rejected=1 extended=1
+1/1 Test #1: vedit-scala-core-abi .............   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+Installed dispatch spinalhdl=1 chisel=1 sorted-ambiguity=1
+Scala profiles base=1 neutral=1 comments=1 contained=1 missing=1 explicit=1
+Scala host table original=1 truncated-rejected=1 extended=1
+/work/plugins/spinalhdl/seed
+d865503b370584d5
+/work/plugins/spinalhdl/common-files.sha256
+/work/plugins/spinalhdl/example
+
+
+ok
+/work/plugins/chisel/seed
+f2a7a07d2eeb6acb
+/work/plugins/chisel/common-files.sha256
+/work/plugins/chisel/example
+CHISEL_FIRTOOL_PATH
+/work/plugins/chisel/tools
+ok
+/src/plugins/scala/tests/fixtures/neutral-hdl/state/offline-snapshot
+fixture-1
+
+/src/plugins/scala/tests/fixtures/neutral-hdl/samples/counter
+NEUTRAL_TOOL_PATH
+/src/plugins/scala/tests/fixtures/neutral-hdl/native/neutral-tool
+ok
+1cf2fc5a6ff0ae500cfd5f6f31db200f485ab67737d2019bf65b740b4b05965d  /work/plugins/scala/libvedit_scala.so
+2d083ea27553a6ead708fa9863ff8cccd73d31b8b97d18df47a42afa1498603f  /work/plugins/scala/usr/lib/scala/profile-config
+774dffa330705837a6da3af8eaa48bcf9686274954e7a3882391c6b7cd1b33db  /work/plugins/spinalhdl/profile.json
+c2f0005b8a0b171c421039091b18330c2fb08aa3a52fe3d9290ed1c95e2c4271  /work/plugins/chisel/profile.json
+144287508	/work/plugins/chisel
+1093834106	/work/plugins/scala
+118924054	/work/plugins/spinalhdl
