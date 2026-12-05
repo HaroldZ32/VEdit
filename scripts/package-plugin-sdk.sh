@@ -31,6 +31,7 @@ install -Dm644 "$template_source/plugin/bin/vedit.py" "$sdk/python/vedit.py"
 install -Dm644 "$template_source/plugin/bin/vedit.py" "$template/plugin/bin/vedit.py"
 install -Dm644 "$template_source/plugin/plugin.json" "$template/plugin/plugin.json"
 install -Dm755 "$template_source/plugin/bin/plugin" "$template/plugin/bin/plugin"
+install -Dm644 "$template_source/plugin/bin/plugin.py" "$template/plugin/bin/plugin.py"
 install -Dm644 "$template_source/gitignore" "$template/.gitignore"
 cp "$template_source/"{Dockerfile,README.md,build.sh,docker-test.sh,gui-test.sh} "$template/"
 

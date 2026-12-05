@@ -1,6 +1,6 @@
 # VEdit plugin template
 
-The template contains one plugin that adds a command and an interactive dock. It runs with Python 3.10 or later on Linux x86_64, using the standard library. Download the matching VEdit release and verify both downloads against its `SHA256SUMS`.
+The template contains one plugin that adds a command and an interactive dock. When installed in the matching Linux x86_64 release, it uses VEdit's bundled Python. The local `check` and `pack` commands use Python 3.10 or later on the development machine. Verify both downloads against the release's `SHA256SUMS`.
 
 ## Check, package, and install
 
@@ -30,4 +30,4 @@ The test uses only the local image, extracted template and local editor artifact
 
 ## Start your plugin
 
-Set the ID, name and version in `plugin/plugin.json`. Edit `plugin/bin/plugin` to register your command and handle events with `vedit.call` and `vedit.on`. For a compiled language, put your executable at the same path and use the same manifest and `pack` command. Update the sample check and GUI script when your plugin's behavior changes. The [development guide](docs/PLUGIN_DEVELOPMENT.md) shows the same calls in Python, C++ and Rust. The [protocol reference](docs/PLUGIN_PROTOCOL.md) and [method catalog](protocol/v1.json) describe the editor services.
+Set the ID, name and version in `plugin/plugin.json`. Edit `plugin/bin/plugin.py` to register your command and handle events with `vedit.call` and `vedit.on`. The `plugin/bin/plugin` launcher uses the Python wrapper beside VEdit's `VEDIT_PLUGIN_EXEC` runtime launcher. `build.sh check` runs the same entrypoint with local Python. For a compiled plugin, replace `plugin/bin/plugin` with your executable, remove `plugin.py` and `vedit.py` from that directory, and keep the same manifest entrypoint and commands. Update the sample check and GUI script when your plugin's behavior changes. The [development guide](docs/PLUGIN_DEVELOPMENT.md) shows the same calls in Python, C++ and Rust. The [protocol reference](docs/PLUGIN_PROTOCOL.md) and [method catalog](protocol/v1.json) describe the editor services.

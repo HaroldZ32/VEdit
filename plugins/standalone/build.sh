@@ -15,7 +15,8 @@ case ${1-}:$# in
             checker=$project/../../tests/plugin-protocol/check.py
             catalog=$project/../../protocol/v1.json
         fi
-        exec python3 "$checker" --catalog "$catalog" --peer "$project/plugin/bin/plugin"
+        exec env -u VEDIT_PLUGIN_EXEC VEDIT_TEMPLATE_DEV_CHECK=1 \
+            python3 "$checker" --catalog "$catalog" --peer "$project/plugin/bin/plugin"
         ;;
     pack:2)
         editor=$(realpath -e -- "$2")
