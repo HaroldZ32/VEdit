@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if (( $# < 3 || $# > 4 )); then
-  echo "Usage: $0 APPDIR EMPTY_OUTPUT_DIR EDITOR_VERSION [STAGED_PLUGIN_ROOTS]" >&2
+if (( $# < 3 || $# > 5 )) || [[ $# == 5 && $4 != --reuse-archives ]]; then
+  echo "Usage: $0 APPDIR EMPTY_OUTPUT_DIR EDITOR_VERSION [STAGED_PLUGIN_ROOTS | --reuse-archives PREVIOUS_PLUGIN_RELEASE]" >&2
   exit 2
 fi
 
@@ -22,20 +22,26 @@ fi
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/vedit-plugin-build.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
-staged=${4:-"$work/plugins"}
+staged="$work/plugins"
 plugin_names=$(plugin_release_names)
 mapfile -t archives <<< "$plugin_names"
 mapfile -t sdk_archives < <(sdk_release_names "$version")
 
+case $# in
+  3)
+    mkdir -p "$staged"
+    bash "$ROOT/plugins/scala/build.sh" --out "$staged"
+    for id in spinalhdl chisel; do
+      bash "$ROOT/plugins/$id/build.sh" --scala "$staged/scala" --out "$staged"
+    done
+    ;;
+  4) staged=$(realpath -e -- "$4") ;;
+  5)
+    mkdir -p "$staged"
+    bash "$HERE/stage-reused.sh" "$5" "$staged"
+    ;;
+esac
 bash "$ROOT/scripts/package-plugin-sdk.sh" "$version" "$out"
-if (( $# == 3 )); then
-  mkdir -p "$staged" "$work/sdk"
-  tar -xzf "$out/${sdk_archives[0]}" -C "$work/sdk"
-  bash "$ROOT/plugins/scala/build.sh" --sdk "$work/sdk/vedit-plugin-sdk" --out "$staged"
-  for id in spinalhdl chisel; do
-    bash "$ROOT/plugins/$id/build.sh" --scala "$staged/scala" --out "$staged"
-  done
-fi
 
 for archive in "${archives[@]}"; do
   id=${archive#vedit-}

@@ -92,6 +92,7 @@ test ! -e "$spinal" && test ! -e "$chisel"
 vepk install "/artifacts/$1"
 reject install "/artifacts/$1"
 readonly_plugins "$scala"
+test -x "$scala/bin/vedit-scala"
 startup scala-only scala
 "$scala/bin/java" -version
 mkdir /tmp/scala-cli
@@ -113,15 +114,17 @@ startup scala-spinalhdl scala spinalhdl
 rtl spinalhdl "$spinal" Counter.v 'SPINALHDL-OK width=8'
 reject remove scala
 
-mkdir -p /tmp/update/scala
+mkdir -p /tmp/update/scala/bin
 cat > /tmp/update/scala/plugin.json <<'MANIFEST'
-{"schema":2,"id":"scala","name":"Scala","version":"2.0.0","target":"linux-x86_64","runtime":"vedit-linux-x86_64-v1","abi":1,"dependencies":[]}
+{"schema":2,"id":"scala","name":"Scala","version":"2.0.0","target":"linux-x86_64","runtime":"vedit-linux-x86_64-v1","dependencies":[],"entrypoint":"bin/scala"}
 MANIFEST
+printf '#!/bin/sh\nexit 0\n' > /tmp/update/scala/bin/scala
+chmod 0755 /tmp/update/scala/bin/scala
 vepk pack /tmp/update/scala /tmp/scala-update.vepk
-before=$(sha256sum -- "$scala/plugin.json" "$scala/libvedit_scala.so")
+before=$(sha256sum -- "$scala/plugin.json" "$scala/bin/vedit-scala")
 chmod -R u+w -- "$scala"
 reject replace /tmp/scala-update.vepk
-test "$before" = "$(sha256sum -- "$scala/plugin.json" "$scala/libvedit_scala.so")"
+test "$before" = "$(sha256sum -- "$scala/plugin.json" "$scala/bin/vedit-scala")"
 readonly_plugins "$scala"
 chmod -R u+w -- "$spinal"
 vepk remove spinalhdl

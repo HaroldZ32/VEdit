@@ -78,7 +78,7 @@ AppImage 解包后再运行自检、隔离和 CentOS 7 用户态探针。`--no-c
 - `QT_PLUGIN_PATH`/`QT_QPA_PLATFORM_PLUGIN_PATH`/`XDG_*`/`VEDIT_SYNTAX_DIR`/`FONTCONFIG_FILE` 全部指向包内；
 - **`LD_LIBRARY_PATH` 只在 exec 前导出**：提前导出会让宿主工具（`cat`/`sed`/`grep`）用宿主 loader 加载我们的 glibc 而失败（CentOS 7 实测 `GLIBC_2.35 not found`），从而让守卫读到空白名单、假 PASS；
 - `AppRun` 将启动时导出的 `PATH`（包括空值）保存到 `VEDIT_HOST_PATH`，设定 `APPDIR`，再为应用添加包内 `bin`。终端和版本控制使用过滤后的宿主机路径。重启应用时会恢复原来的 `PATH`，并移除上一挂载目录的私有库路径。CentOS 7 探针验证没有 Git / SVN 的工作台启动。
-- `AppRun` 覆写语法用的 `XDG_DATA_HOME` 前，将原用户数据目录保存在 `VEDIT_HOST_XDG_DATA_HOME`，供原生插件查找。
+- `AppRun` 覆写语法用的 `XDG_DATA_HOME` 前，将原用户数据目录保存在 `VEDIT_HOST_XDG_DATA_HOME`，供应用发现已安装的插件。
 - `AppRun --vepk` 使用私有 loader 启动 `bin/vedit-vepk`，可以从命令行检查或安装 `.vepk`，包括无图形会话的宿主。
 - `bin/vedit-plugin-exec` 为插件子进程提供版本化运行时，在包内 loader 和库路径下运行动态 ELF。宿主 shell 和版本控制继续使用宿主环境。
 - `AppRun --selfcheck` 额外传 `--ksh-selfbuild --expect-kshlib-prefix --expect-libc-prefix`。

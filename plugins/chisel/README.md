@@ -1,6 +1,6 @@
 # VEdit Chisel provider
 
-Copy this directory to a standalone repository. The build requires Bash and standard Linux build utilities, plus the unpacked Scala 1.0.0 plugin built for VEdit. It uses the versioned build recipe carried by that declared dependency. This provider supplies Chisel 7.16.0 with Scala 2.13.18, the Chisel compiler plugin, and a pinned native firtool.
+Copy this directory to a standalone repository. The build requires Bash and standard Linux build utilities, plus the unpacked Scala 1.0.0 plugin built for VEdit. It uses the versioned build recipe carried by that declared dependency. The `.vepk` makes its `scala.profile` contribution available to Scala through the VEdit plugin protocol. This provider supplies Chisel 7.16.0 with Scala 2.13.18, the Chisel compiler plugin, and a pinned native firtool.
 
 ```bash
 bash build.sh --scala /path/to/stage/scala --out /path/to/stage \

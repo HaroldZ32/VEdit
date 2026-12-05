@@ -1,6 +1,6 @@
 # VEdit SpinalHDL provider
 
-Copy this directory to a standalone repository. The build requires Bash and standard Linux build utilities, plus the unpacked Scala 1.0.0 plugin built for VEdit. It uses the versioned build recipe carried by that declared dependency. This provider supplies SpinalHDL 1.15.1 with Scala 2.13.12 and an sbt counter example.
+Copy this directory to a standalone repository. The build requires Bash and standard Linux build utilities, plus the unpacked Scala 1.0.0 plugin built for VEdit. It uses the versioned build recipe carried by that declared dependency. The `.vepk` makes its `scala.profile` contribution available to Scala through the VEdit plugin protocol. This provider supplies SpinalHDL 1.15.1 with Scala 2.13.12 and an sbt counter example.
 
 ```bash
 bash build.sh --scala /path/to/stage/scala --out /path/to/stage \

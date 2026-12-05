@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the offline toolchain consumed by packaging/scala-plugin/build.sh:
+# Build a combined offline toolchain seed and separate HDL prewarm homes:
 #
 #   JDK 21 (Temurin)          — GPLv2 + Classpath Exception, glibc 2.17+ build
 #   scala-cli                 — the STATIC native image (no glibc requirement)
@@ -22,8 +22,8 @@
 #     bash packaging/runtime/build-scala-payload.sh
 #
 # Every input is pinned (scripts/versions-scala.env) and its sha256 verified; the
-# result is a self-contained tree under packaging/runtime/out/scala-payload/ that
-# the standalone plugin packer copies without fetching anything.
+# result is a self-contained tree under packaging/runtime/out/scala-payload/.
+# Each prewarm-homes/<profile> can seed the matching provider build with --seed.
 set -euo pipefail
 
 ROOT=${ROOT:-/vedit-build}

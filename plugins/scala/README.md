@@ -1,14 +1,13 @@
 # VEdit Scala provider
 
-This directory is the complete source project for the Linux x86-64 Scala provider. Copy the directory to a standalone repository and use the VEdit Plugin SDK and `vedit-vepk` from the same VEdit release. The native module requires CMake 3.25 and a C++20 compiler. The build host needs Bash, coreutils, binutils, curl, gzip and tar. Toolchain versions are pinned in `versions.env`.
+This directory is the complete Linux x86-64 Scala provider source project. Copy it to a standalone repository and use `vedit-vepk` from the matching VEdit release. The JSON-RPC executable and profile reader build with CMake 3.25 and a C++20 compiler. The build also uses Bash, coreutils, binutils, curl, gzip and tar. `versions.env` pins the offline toolchain.
 
 ```bash
-bash build.sh --sdk /path/to/vedit-plugin-sdk \
-  --cache /path/to/downloads --out /path/to/stage \
+bash build.sh --cache /path/to/downloads --out /path/to/stage \
   --vepk /path/to/vedit-vepk
 ```
 
-The first build downloads and prewarms the Scala toolchain. Pass `--payload /path/to/scala-payload` to build offline from an existing compatible prewarm. The supplied payload must carry the pinned versions in `PAYLOAD.env`. The recipe validates those pins and picks only base toolchain data from an older combined cache. To build the native module and profile reader separately, configure with `cmake -S . -B build -DVEDIT_PLUGIN_SDK=/path/to/vedit-plugin-sdk`, then run `cmake --build build`. Supply that directory with `--module build`.
+The first build downloads and prewarms the Scala toolchain. Pass `--payload /path/to/scala-payload` to build offline from a compatible seed created by `build-payload.sh`. The recipe checks the pins in `PAYLOAD.env` and stages the base toolchain. To build and test just the entrypoint and profile reader, run `cmake -S . -B build`, `cmake --build build` and `ctest --test-dir build --output-on-failure`.
 
 The stage contains `scala/` and, when `--vepk` is present, `scala.vepk`. On a build host where the release executable needs VEdit’s private runtime, omit `--vepk` and run `AppRun --vepk pack /path/to/stage/scala /path/to/scala.vepk`. Install with `AppRun --vepk install /path/to/scala.vepk` and restart VEdit.
 
@@ -18,7 +17,7 @@ The installed root holds immutable seeds. Each run uses versioned writable cache
 
 ## Additional sbt providers
 
-An extension declares its exact Scala dependency and sets `contributions.scala.profile` in `plugin.json` to a package-relative JSON descriptor. VEdit passes the descriptor only for active dependencies of the Scala provider. The descriptor contains `schema` (`1`), `id` (the extension ID), `detect` (an array of required quoted literals in the root `build.sbt`), `seed` (the directory holding its offline sbt snapshot), and `cacheKey` (a file containing one lowercase cache key). Empty `detect` allows manual selection. Optional `commonFiles` is a SHA-256 manifest of shared files in the Scala seed, and `example` is a directory copied by `bin/scala-example`.
+An extension declares its exact Scala dependency and sets `contributions.scala.profile` in `plugin.json` to a package-relative JSON descriptor. At run time Scala calls `resource.list` to discover `scala.profile` contributions from active packages that directly depend on Scala. The descriptor contains `schema` (`1`), `id` (the extension ID), `detect` (an array of required quoted literals in the root `build.sbt`), `seed` (the directory holding its offline sbt snapshot), and `cacheKey` (a file containing one lowercase cache key). Empty `detect` allows manual selection. Optional `commonFiles` is a SHA-256 manifest of shared files in the Scala seed, and `example` is a directory copied by `bin/scala-example`.
 
 An optional `tool` object declares a package-relative executable `path`, an `environment` variable ending in `_PATH`, and `value` (`file` or `directory`). The sbt launcher sets that variable to the executable or its parent directory. Launchers for dynamic plugin tools should invoke `VEDIT_PLUGIN_EXEC` when supplied by VEdit. All descriptor resources must resolve inside the contributing plugin’s root.
 

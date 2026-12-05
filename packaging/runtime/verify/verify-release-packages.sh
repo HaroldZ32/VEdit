@@ -45,7 +45,7 @@ for unexpected in bin/{java,scala-cli,sbt,metals,scala-example} usr/lib/scala us
     exit 1
   fi
 done
-test -z "$(find "$APPDIR" \( -name libvedit_scala.so -o -name 'scala-compiler-*.jar' \) -print -quit)"
+test -z "$(find "$APPDIR" \( -name vedit-scala -o -name libvedit_scala.so -o -name 'scala-compiler-*.jar' \) -print -quit)"
 test -s "$APPDIR/usr/share/org.kde.syntax-highlighting/syntax/vedit-scala.xml"
 echo 'CHECK PASS  base AppDir carries Scala syntax and excludes the optional Scala plugin and toolchain'
 
