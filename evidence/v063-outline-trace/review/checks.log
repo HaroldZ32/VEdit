@@ -1,0 +1,74 @@
+Published AppImage
+vedit-app 0.6.3
+SHA256 cde1eabd15e5afe7c023fa201b378a121a1427d2fd09f3a6e0c4207e68c1e2d3 (matched release manifest)
+slang-server 0.3.1+2ad996f-vedit.9ca1b597c400
+slang 12.1.0+0
+
+Baseline Outline regression (new test on pre-fix Qt)
+Exit 1
+OVERSIZED-ALIAS-ISOLATED pass=0 outline_rows=0 reason='The Slang project library could not be prepared' rows=[]
+
+Baseline catalog boundary (new test on v0.6.3 tag, disjoint Cargo target)
+
+Exit 101
+042525727b9367690cfca29d21ce858520ec1a3d
+  left: Some("the project has 1173 files (limit 1000): the module tree may be slow")
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 50 filtered out; finished in 0.06s
+
+Final candidate and build
+
+Source 73bbf62ed69dc48ba69739c215f8d11dcfa9dff4
+
+Host entry command: bash scripts/build-qt.sh --host --no-test
+FATAL: native build needs 'ninja'; see docs/BUILD.md §2 for install commands.
+Scoped cached Qt container build: exit 0
+450a88136cfbec84a375e951e9cc06d91c17679421ad125035fd2e809cacf083  target/qt6-v063-verify/src/app/vedit-app
+1b138ee3c0a2440eb8974be7f8433ecfeadef86c354191fc4ba0e6c3574c2fc2  /vedit-ffi/libvd_ffi.a
+
+Final Qt CTest, initial serial suite (exit 8)
+ 1/13 Test #12: vedit-app-ffi-abi-selftest ...............   Passed    0.12 sec
+14: FAIL new shortcut triggers the same chain in the live editor
+14: rebind triggers=0 enabled=1 effective=Ctrl+Shift+F9 shell-active=1 status=
+14: FAIL switching projects dismisses the displayed chooser
+ 2/13 Test #14: vedit-signal-trace-selftest ..............***Failed   14.70 sec
+ 3/13 Test #15: vedit-signal-trace-oversize-selftest .....   Passed    8.20 sec
+ 4/13 Test #16: vedit-signal-trace-deep-selftest .........   Passed    8.68 sec
+ 5/13 Test #17: vedit-signal-trace-many-files-selftest ...   Passed    8.73 sec
+ 6/13 Test #18: vedit-signal-trace-uncached-selftest .....   Passed   12.49 sec
+ 7/13 Test #19: vedit-signal-trace-partial-selftest ......   Passed    0.96 sec
+ 8/13 Test #64: vedit-workspace-search-selftest ..........   Passed   12.89 sec
+ 9/13 Test #80: vedit-diagnostics-product-seam ...........   Passed   10.34 sec
+10/13 Test #85: vedit-realtime-depth-switch-e2e ..........   Passed    6.06 sec
+11/13 Test #86: vedit-slang-build-context-e2e ............   Passed    0.13 sec
+96: OVERSIZED-ALIAS-ISOLATED pass=1 outline_rows=6 reason='' rows=[unknown module 'genuinely_missing'|use of undeclared identifier 'only_undefined_width']
+96: ALL-ALIASES-UNAVAILABLE pass=1 status='oversized.sv — The Slang project library could not be prepared'
+12/13 Test #96: vedit-realtime-context-e2e ...............   Passed   21.46 sec
+13/13 Test #97: vedit-realtime-hierarchy-e2e .............   Passed    4.31 sec
+92% tests passed, 1 tests failed out of 13
+
+Unchanged binary, isolated retry of vedit-signal-trace-selftest (exit 0)
+14: PASS new shortcut triggers the same chain in the live editor
+14: PASS switching projects dismisses the displayed chooser
+14: failures=0
+100% tests passed, 0 tests failed out of 1
+
+Final Cargo catalog and saved-trace checks with bundled Slang (both commands exit 0)
+1173 files: last module, driver and load found; catalog=None trace=None
+10000 files: last module, driver and load found; catalog=None trace=None
+10001 files: last module, driver and load found; catalog=Some("the project has 10001 files (limit 10000): the module tree may be slow") trace=Some("the project has 10001 files (limit 10000): elaboration may take longer than usual")
+test default_file_advisory_allows_large_catalog_and_trace_inputs ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 50 filtered out; finished in 2.68s
+test cached_trace_uses_current_file_count_advisory_without_rebuilding ... ok
+test failed_compiler_with_a_usable_ast_leaves_a_good_cache_unchanged ... ok
+legacy trace reopened without Slang; explicit refresh recovered: the design has 10003 instances (limit 10000): signal trace indexing may take longer than usual
+test legacy_trace_keeps_its_fast_path_until_explicit_refresh ... ok
+test saved_trace_round_trips_refreshes_and_survives_failed_replacement ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.44s
+
+Final native candidate captures (xcb, Xvfb, XTest)
+
+Mixed imported project: active.sv, 2 files, one filelist, genuine unknown-module diagnostic.
+
+All-long imported project: active.sv, 1 file, one filelist, degraded lookup message and genuine unknown-module diagnostic.
+
+Large imported project: 1173 files, F7 on first led to leaf.sv, the last input.
