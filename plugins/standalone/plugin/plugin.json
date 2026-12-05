@@ -1,11 +1,10 @@
 {
   "schema": 2,
-  "id": "cpp-panel",
-  "name": "C++ Panel Example",
+  "id": "hello-panel",
+  "name": "Hello Panel",
   "version": "1.0.0",
   "target": "linux-x86_64",
   "runtime": "vedit-linux-x86_64-v1",
-  "abi": 1,
   "dependencies": [],
-  "library": "libvedit_cpp_panel.so"
+  "entrypoint": "bin/plugin"
 }

@@ -206,7 +206,7 @@ Actions 的基础包作业从对应任务取得 F2、Qt6 和 slang 输入，并�
 
 #### 可选 Scala、SpinalHDL 和 Chisel 插件
 
-在 Linux x86_64 上使用支持 C++20 的编译器和 CMake 3.25 以上。构建时各插件的 `build.sh` 预热锁定的依赖。已有预热输入时，可以按各插件的构建说明暂存 `scala/`、`spinalhdl/`、`chisel/` 三个独立目录，再将其父目录作为第四个参数传给打包脚本。编辑器打包完成后运行：
+Scala 插件通过标准输入和标准输出与编辑器通信，SpinalHDL 和 Chisel 插件向 Scala 插件提供构建配置资源。全新构建时各插件的 `build.sh` 预热锁定的依赖。已有预热输入时，可以将暂存的 `scala/`、`spinalhdl/`、`chisel/` 三个目录的父目录作为第四个参数传给打包脚本。也可以传入 `--reuse-archives DIR`，从包含三个旧版 `.vepk` 和 `SHA256SUMS.plugins` 的目录复用工具链载荷。编辑器打包完成后运行：
 
 ```sh
 version=$(bash scripts/ci-qt6.sh version)
@@ -216,7 +216,7 @@ bash packaging/plugins/build-release.sh "$appdir" "$plugin_release" "$version"
 bash packaging/plugins/verify-release.sh "$appdir" "$plugin_release"
 ```
 
-插件作业生成三个 `.vepk`、独立的 SDK 和模板归档以及 `SHA256SUMS.plugins`。`.vepk` 的文件名使用各插件清单的版本。SDK 和模板归档使用编辑器版本。`.vepk` 默认采用单流 XZ preset 8；本地内存有限时可设 `VEDIT_VEPK_XZ_PRESET=6`，并在构建记录中注明。发布作业校验两份清单后生成统一的 `SHA256SUMS`。安装步骤见[用户手册](USER_GUIDE.md#a3-安装更新或卸载插件)，原生插件的独立开发与 Docker 测试见[插件 API](PLUGIN_API.md)。
+插件作业生成三个 `.vepk`、独立的 SDK 和模板归档以及 `SHA256SUMS.plugins`。`.vepk` 的文件名使用各插件清单的版本。SDK 和模板归档使用编辑器版本。`.vepk` 默认采用单流 XZ preset 8；本地内存有限时可设 `VEDIT_VEPK_XZ_PRESET=6`，并在构建记录中注明。发布作业校验两份清单后生成统一的 `SHA256SUMS`。安装步骤见[用户手册](USER_GUIDE.md#a3-安装更新或卸载插件)，独立插件开发和 Docker 测试见[插件开发指南](PLUGIN_DEVELOPMENT.md)。
 
 ### 7.2 旧版 GTK 产物（不是 Qt 交付物）
 
@@ -268,7 +268,7 @@ HDL 工具的运行时解析顺序为 **bundled → local checkout → PATH → 
 
 ### 7.4 运行期离线验证
 
-基础包作业从本次 AppImage 解包，在 `docker run --network none` 的 CentOS 7 环境中检查 HDL 工具版本、插件管理器和 C ABI。插件作业只读挂载同一 AppDir 与归档，验证空目录启动、安装依赖、失败更新保留原插件，以及 Scala CLI、普通 sbt 与两种 RTL 示例的离线运行。还用独立模板和 SDK 验证原生插件。运行日志保存在打包和插件作业。
+基础包作业从本次 AppImage 解包，在 `docker run --network none` 的 CentOS 7 环境中检查 HDL 工具版本、插件管理器和 C ABI。插件作业只读挂载同一 AppDir 与归档，验证空目录启动、安装依赖、失败更新保留原插件，以及 Scala CLI、普通 sbt 与两种 RTL 示例的离线运行。插件作业还在断网容器中通过 Xvfb 运行独立模板，验证与同一 AppImage 的协议交互。运行日志保存在打包和插件作业。
 
 ### 7.5 C ABI 的加法增长与重建要求（以 `VdRenameOptions` 为例）
 

@@ -237,9 +237,10 @@ jobs:
             2>&1 | tee "$logs/verify.log"
           tar -xzf "$release/vedit-plugin-template-$version-linux-x86_64.tar.gz" \
             -C "$RUNNER_TEMP/standalone-template"
-          bash "$RUNNER_TEMP/standalone-template/vedit-plugin-template/docker-test.sh" \
-            "$release/vedit-plugin-sdk-$version-linux-x86_64.tar.gz" "$appimage" \
-            2>&1 | tee "$logs/template.log"
+          template="$RUNNER_TEMP/standalone-template/vedit-plugin-template"
+          docker build --platform linux/amd64 -t vedit-plugin-dev:standalone "$template" \
+            2>&1 | tee "$logs/template-image.log"
+          bash "$template/docker-test.sh" "$appimage" 2>&1 | tee "$logs/template.log"
           for file in "$release"/*; do
             size=$(stat -c %s "$file")
             printf '%s %s bytes\n' "${file##*/}" "$size"

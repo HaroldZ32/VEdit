@@ -88,8 +88,8 @@ git push origin "refs/tags/v$version"
 | `vedit-scala-<plugin-ver>-linux-x86_64.vepk` | 可选基础 Scala 工具链，可单独安装 |
 | `vedit-spinalhdl-<plugin-ver>-linux-x86_64.vepk` | 可选 SpinalHDL 扩展，依赖 Scala |
 | `vedit-chisel-<plugin-ver>-linux-x86_64.vepk` | 可选 Chisel 扩展，依赖 Scala |
-| `vedit-plugin-sdk-<ver>-linux-x86_64.tar.gz` | C ABI 头文件、构建和 ABI 检查工具 |
-| `vedit-plugin-template-<ver>-linux-x86_64.tar.gz` | 可独立使用的 C++ 和 Rust 插件模板及 Docker 验证入口 |
+| `vedit-plugin-sdk-<ver>-linux-x86_64.tar.gz` | 协议目录、插件开发文档和辅助代码 |
+| `vedit-plugin-template-<ver>-linux-x86_64.tar.gz` | 独立插件模板和 Docker 验证入口 |
 | `SHA256SUMS` | 八个包各一条 SHA-256 记录 |
 
 三个基础包来自同一个 Qt6 AppDir，包含相同的应用、私有运行时和 HDL 工具。Git、Subversion 和终端 shell 使用宿主机版本。可选插件用 `AppRun --vepk install` 安装，文件名版本取自各插件清单。分别构建和验证插件见[构建指南](BUILD.md#可选-scalaspinalhdl-和-chisel-插件)。

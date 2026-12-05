@@ -30,27 +30,26 @@ Close the editor before installing, replacing or removing a plugin. Install and 
 
 ## Manifest schema 2
 
-The archive has a single top-level directory named after the plugin ID and contains a regular `plugin.json` immediately inside it. A native Scala package uses this manifest.
+The archive has a single top-level directory named after the plugin ID and contains a regular `plugin.json` immediately inside it. A package that starts the Hello Panel plugin uses this manifest.
 
 ```json
 {
   "schema": 2,
-  "id": "scala",
-  "name": "Scala",
+  "id": "hello-panel",
+  "name": "Hello Panel",
   "version": "1.0.0",
   "target": "linux-x86_64",
   "runtime": "vedit-linux-x86_64-v1",
-  "abi": 1,
   "dependencies": [],
-  "library": "libvedit_scala.so"
+  "entrypoint": "bin/plugin"
 }
 ```
 
 IDs match `[a-z0-9][a-z0-9_-]{0,127}`. Versions are canonical `MAJOR.MINOR.PATCH` with up to nine digits per component. `dependencies` is an array of objects containing `id` and `version`. Dependencies require exact versions, and the editor activates dependencies before their dependants. `spinalhdl` and `chisel` both start at `1.0.0` and require `scala` `1.0.0`.
 
-Omit `library` for a contribution-only plugin. A native library provides `vedit_plugin_query_v1` and receives its own installed root. The optional `contributions` object maps resource names to package-relative file paths. Nested objects form dotted lookup keys. For example, `{"scala":{"profile":"profile.json"}}` declares `scala.profile`, and `{"editor":{"palette":"assets/colors.txt"}}` declares `editor.palette`. Each key component must be nonempty and contain neither dots nor control characters. A full dotted key can use up to 1,024 UTF-8 bytes. Every resource and native library must resolve to a regular file within its owning package. See [Plugin API](PLUGIN_API.md) for the ABI and runtime services.
+`entrypoint` names a package-relative executable file. VEdit starts it in the package root and exchanges requests and events over stdin and stdout. In a contribution-only package, omit `entrypoint` and declare at least one resource file in `contributions`. Executable plugins can declare contributions as well.
 
-VEdit can still load an unpacked legacy native plugin with a four-field `id`, `name`, `abi`, `library` manifest. A legacy plugin has no package version and cannot satisfy a schema 2 dependency. Use `replace` with a schema 2 package for the same ID to migrate it. Creating a `.vepk` requires schema 2.
+The `contributions` object maps resource names to package-relative files. Nested objects form dotted lookup keys. For example, `{"scala":{"profile":"profile.json"}}` declares `scala.profile`, and `{"editor":{"palette":"assets/colors.txt"}}` declares `editor.palette`. Each key component must be nonempty and contain neither dots nor control characters. A full dotted key can use up to 1,024 UTF-8 bytes. Every entrypoint and resource must resolve to a regular file within its owning package. See the [plugin protocol](PLUGIN_PROTOCOL.md) for lifecycle and runtime services.
 
 ## Archive format
 

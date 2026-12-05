@@ -793,7 +793,7 @@ VHDL 走**独立的一条 lane**，不碰 verible / slang：
 
 - 工程根有 `build.sbt` 时，运行插件自带的 `sbt`，使用预热缓存。
 - 有 `project.scala`、`scala-cli.conf` 或 Scala 源文件时，用插件自带的 `scala-cli` 离线运行。
-- 缺少匹配的工程文件时，Scala 面板给出提示。运行输出和退出状态可在终端查看。使用 `Project → Stop Scala Run` 取消任务。
+- 终端显示运行输出、退出状态与缺少工程文件时的提示。使用 `Project → Stop Scala Run` 取消任务。
 
 Scala 插件带共用 JDK、scala-cli、sbt、Metals、Bloop、Coursier 和普通 Scala 工程的预热缓存。SpinalHDL 与 Chisel 各有独立插件和示例，分别生成 `Counter.v` 与 `Counter.sv`。运行 `build.sbt` 时，VEdit 根据工程声明的依赖选择已安装的扩展及其预热缓存。普通 Scala 工程使用通用缓存。缓存按插件包版本在 `$XDG_CACHE_HOME/vedit/scala/`（缺省 `~/.cache/vedit/scala/`）初始化。遇到缺少的预热依赖时，终端会报告坐标。
 
@@ -884,9 +884,9 @@ done
 
 `AppRun` 位于解包后的基础包顶层。也可在 `.AppImage` 或 `.run` 文件名后直接加 `--vepk`。AppImage 在无 FUSE 的环境可先加 `--appimage-extract-and-run`。`AppRun --vepk inspect PACKAGE` 查看清单，`AppRun --vepk validate PACKAGE` 检查归档。
 
-安装根默认为 `$XDG_DATA_HOME/vedit/plugins`，缺省使用 `~/.local/share/vedit/plugins`。在 `install`、`replace` 或 `remove` 前加 `--root /绝对/目录` 可选择另一个安装根。`VEDIT_PLUGIN_PATH` 是额外启动搜索路径，使用冒号分隔绝对目录，优先于用户目录。每个根目录下直接放置以插件 ID 命名的目录。原生插件随编辑器进程运行，请安装来源可信的归档。
+安装根默认为 `$XDG_DATA_HOME/vedit/plugins`，缺省使用 `~/.local/share/vedit/plugins`。在 `install`、`replace` 或 `remove` 前加 `--root /绝对/目录` 可选择另一个安装根。`VEDIT_PLUGIN_PATH` 是额外启动搜索路径，使用冒号分隔绝对目录，优先于用户目录。每个根目录下直接放置以插件 ID 命名的目录。带入口程序的插件在独立进程运行，通过标准输入和标准输出与编辑器通信。请安装来源可信的归档。
 
-退出 VEdit 后用 `AppRun --vepk replace PACKAGE` 更新同 ID 插件或迁移原有解包安装，用 `AppRun --vepk remove ID` 卸载。仍被扩展依赖的 Scala 需先卸载对应扩展。替换失败会保留原版本。安装、更新或卸载后重新启动 VEdit。首次运行需要可写的用户缓存和工程目录。
+退出 VEdit 后用 `AppRun --vepk replace PACKAGE` 更新同 ID 插件，用 `AppRun --vepk remove ID` 卸载。仍被扩展依赖的 Scala 需先卸载对应扩展。替换失败会保留原版本。安装、更新或卸载后重新启动 VEdit。首次运行需要可写的用户缓存和工程目录。
 
 ## 附录 B 配置文件与位置
 
@@ -934,7 +934,7 @@ vedit-app --no-session-restore    # 忽略上次会话，干净启动
 | 状态栏诊断徽标显示 `…→… · reason=tool-missing` / `select-failed` / `unknown-value` | 看徽标的悬停提示：它给出人话原因与修复路径；`reason=ok` 只表示请求已生效，设置文件的非法值另以 ` · ⚠ N` 表示（6.6、8.9） |
 | VHDL 文件没有诊断 / 面板为空 | 看状态栏 `vhdl_ls · …` 与 lane 的一行状态：`vhdl_ls` / `ghdl` / `vsg` 缺失会点名；工程根没有 `vhdl_ls.toml` 时 lane 会生成默认单库配置，写不了会明确报错（9.4） |
 | 打开 VHDL 工程后根目录多出 `vhdl_ls.toml` | 这是 lane 生成的默认单库映射；你可以编辑它，产品不会覆盖已有文件（9.4） |
-| 没有 `Run Scala Project` 或报找不到工具链 | 安装匹配版本的 Scala 插件后重启。核对插件目录中的清单、原生库和 `bin/` 启动脚本（9.5、附录 A.3） |
+| 没有 `Run Scala Project` 或报找不到工具链 | 安装匹配版本的 Scala 插件后重启。核对插件目录中的清单、入口程序和 `bin/` 启动脚本（9.5、附录 A.3） |
 | Scala 离线运行报缺少某个依赖坐标 | 该依赖不在随包预热缓存里；参照插件内的 `usr/lib/scala/PREWARM-SCALA.txt`，错误里会点名缺失的坐标（9.5） |
 | `Environment` 页捕获失败 | 页面警告会给出 shell 退出码与 stderr 尾；shell 起不来 / 超时 / 取消都是“什么都没改”，重试即可（8.10） |
 | 导入的环境变量没生效 | 先**重启程序**（变量只在启动时读取一次）。确认变量保存在正确的层（默认项目层，项目根要填对）。应用范围见 8.10。 |

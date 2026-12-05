@@ -1,45 +1,33 @@
 # VEdit plugin template
 
-Build Linux x86_64 `.vepk` packages for an independent C++ or Rust plugin. The two starters use the same VEdit C ABI and register commands in the editor's Project menu.
+The template contains one plugin that adds a command and an interactive dock. It runs with Python 3.10 or later on Linux x86_64, using the standard library. Download the matching VEdit release and verify both downloads against its `SHA256SUMS`.
 
-## Build and check
+## Check, package, and install
 
-Get the matching `vedit-plugin-sdk-<version>-linux-x86_64.tar.gz` and VEdit release from the same release as this template. Verify the downloaded files with that release's `SHA256SUMS`.
+Run these commands from the extracted template. The AppImage must have its execute bit set. An AppDir works too. Pass its directory to `pack` and use its `AppRun` for install and launch.
 
-From the extracted template directory, run the following. Local builds use CMake 3.16+, a C++17 compiler, and Rust/Cargo 1.85+ with the Linux x86_64 target. The C++ example only uses the VEdit header. The Rust example uses the SDK crate in the extracted SDK and builds offline.
-
-```bash
-version=0.6.3
-tar -xzf "/path/to/vedit-plugin-sdk-$version-linux-x86_64.tar.gz"
+```sh
+editor=/absolute/path/to/VEdit.AppImage
+chmod +x "$editor"
 bash build.sh check
+bash build.sh pack "$editor"
+"$editor" --appimage-extract-and-run --vepk install dist/packages/hello-panel.vepk
+"$editor" --appimage-extract-and-run
 ```
 
-`check` builds both sample libraries and loads them through the SDK's ABI fixture. The fixture exercises the exported descriptor, commands, panels and resource callbacks using both the original host prefix and the extended resource table. In the editor, both sample commands list any `panel.help` files contributed by active direct dependents. The staged plugin directories are `dist/stage/cpp-panel` and `dist/stage/rust-panel`.
+`check` sends the shared command and dock scenario to `plugin/bin/plugin`. `pack` runs the editor's package writer and validator on the `plugin/` directory. In VEdit, choose **Project → Show Hello Panel** and click **Say Hello**. The status changes to **Hello from VEdit**. Enter text in the input field and press Enter for a personalized greeting. Close VEdit before installing, replacing or removing a package.
 
-## Package and install
+## Use a local Docker image
 
-Use an extracted VEdit AppDir from the same release. For an AppImage, run `./VEdit-<version>-x86_64.AppImage --appimage-extract` from a writable directory to create `squashfs-root`. The tarball release already includes `AppRun` in its top-level application directory.
+Prepare the test image once with the supplied Dockerfile, which uses a digest-pinned Ubuntu base and signed package repositories. On offline machines, load a copy of the prepared image with `docker load`. Set `VEDIT_PLUGIN_DEV_IMAGE` to use a different prepared image.
 
-```bash
-bash build.sh pack /absolute/path/to/AppDir
-/absolute/path/to/AppDir/AppRun --vepk install dist/packages/cpp-panel.vepk
-/absolute/path/to/AppDir/AppRun --vepk install dist/packages/rust-panel.vepk
-/absolute/path/to/AppDir/AppRun
+```sh
+docker build --platform linux/amd64 -t vedit-plugin-dev:standalone .
+bash docker-test.sh "$editor"
 ```
 
-`pack` checks each `.vepk` with the release's installer, then prints the exact validated manifest. Close VEdit before installing or replacing packages. In VEdit, use **Project → Show C++ Panel** and **Project → Show Rust Panel** to open the two docks. The Rust panel also has an **Acknowledge** button and a text input that submits with Enter. Use `AppRun --vepk remove cpp-panel` and `AppRun --vepk remove rust-panel` to uninstall.
+The test uses only the local image, extracted template and local editor artifact. It mounts the inputs read-only, creates fresh install state in tmpfs and disables networking. It checks the protocol, installs the single package and exercises the command and button in VEdit on Xvfb. Use `bash docker-test.sh --build-only` to run the protocol check without the editor artifact.
 
-## Verify in Docker
+## Start your plugin
 
-From the extracted template directory, supply the SDK archive and a locally downloaded executable AppImage or extracted AppDir. Docker builds the developer image from the digest-pinned Ubuntu base in `Dockerfile` and installs build and X11 test tools from Ubuntu's signed package repositories. On CI, cache the resulting developer image by digest and set `VEDIT_PLUGIN_DEV_IMAGE` to use a local image with the same tools. With that override, the script uses the local image and performs no pull or build.
-
-```bash
-bash docker-test.sh "/absolute/path/to/vedit-plugin-sdk-$version-linux-x86_64.tar.gz" \
-    "/absolute/path/to/VEdit-$version-x86_64.AppImage"
-```
-
-Docker mounts only this template, the SDK archive, and the release input, all read-only. A fresh checkout and XDG install state are created in container tmpfs. The test uses `--network none` and a read-only container filesystem. It builds both languages, checks the ABI and package manifests, installs both packages, and starts the packaged editor under Xvfb using the xcb backend. X11 input opens both docks and clicks the Rust button. Screen text confirms the command and button callbacks. Use `--build-only` as the second argument to exercise the compiler and ABI fixture without a release input.
-
-## Start your own plugin
-
-Keep the sample for your language and give the plugin a unique ID in both `plugin.json` and the exported ABI descriptor. Keep the package root directory name equal to that ID. Adjust the library target, manifest `library`, and staging in `build.sh` together. The combined ABI fixture and native GUI driver test these two starters. When you turn a starter into a product, update those checks to cover its own commands and panels. Read `vedit-plugin-sdk/docs/PLUGIN_API.md` for ABI ownership and lifecycle, optional Qt panels, `.vepk` metadata and subprocess runtime behavior.
+Set the ID, name and version in `plugin/plugin.json`. Edit `plugin/bin/plugin` to register your command and handle events with `vedit.call` and `vedit.on`. For a compiled language, put your executable at the same path and use the same manifest and `pack` command. Update the sample check and GUI script when your plugin's behavior changes. The [development guide](docs/PLUGIN_DEVELOPMENT.md) shows the same calls in Python, C++ and Rust. The [protocol reference](docs/PLUGIN_PROTOCOL.md) and [method catalog](protocol/v1.json) describe the editor services.

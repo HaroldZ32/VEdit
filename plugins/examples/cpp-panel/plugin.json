@@ -1,6 +1,0 @@
-{
-  "id": "cpp-panel",
-  "name": "C++ Panel Example",
-  "abi": 1,
-  "library": "libvedit_cpp_panel.so"
-}

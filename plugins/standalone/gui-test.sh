@@ -17,6 +17,10 @@ cleanup() {
         wait "$pid" 2>/dev/null || true
     fi
     cat editor.log
+    if [[ $work == /* && $(realpath -e -- "$work") == "$work" && -f $work/editor.log ]]; then
+        cd /
+        rm -rf -- "${work:?}"
+    fi
     exit "$status"
 }
 trap cleanup EXIT
@@ -69,22 +73,15 @@ expect_panel_text() {
 }
 
 click Project 26
-click 'Show C++ Panel'
-expect_panel_text 'C++ Plugin' 'command invoked'
-click Project 26
-click 'Show Rust Panel'
-expect_panel_text 'Rust Plugin' 'command invoked'
-click 'Acknowledge'
-expect_panel_text 'Rust Plugin' 'button clicked'
-
-for id in cpp-panel rust-panel; do
-    grep -Fq "PLUGIN loaded id=$id" editor.log
-done
+click 'Show Hello Panel'
+expect_panel_text 'Hello Panel' 'Panel opened'
+click 'Say Hello'
+expect_panel_text 'Hello Panel' 'Hello from VEdit'
 xdotool key ctrl+q
 for attempt in {1..40}; do
     if ! kill -0 "$pid" 2>/dev/null; then
         wait "$pid"
-        echo 'Native packaged VEdit exited successfully'
+        echo 'Packaged VEdit exited successfully'
         exit 0
     fi
     sleep 0.25

@@ -3,6 +3,6 @@ FROM ${BASE_IMAGE}
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      build-essential cargo cmake fonts-dejavu-core imagemagick tesseract-ocr \
-      tesseract-ocr-eng xauth xdotool xvfb \
+      fonts-dejavu-core imagemagick python3 tesseract-ocr tesseract-ocr-eng \
+      xauth xdotool xvfb \
  && rm -rf /var/lib/apt/lists/*

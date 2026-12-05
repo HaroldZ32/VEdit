@@ -7,55 +7,46 @@ if [[ $(uname -s)-$(uname -m) != Linux-x86_64 ]]; then
     exit 2
 fi
 
-case ${1-} in
-    build|check|pack) verb=$1; shift ;;
-    *) echo "Usage: $0 {build|check|pack EDITOR_APPDIR}" >&2; exit 2 ;;
-esac
-if { [[ $verb == pack ]] && [[ $# != 1 ]]; } || { [[ $verb != pack ]] && [[ $# != 0 ]]; }; then
-    echo "Usage: $0 {build|check|pack EDITOR_APPDIR}" >&2
-    exit 2
-fi
-
-sdk=$project/vedit-plugin-sdk
-if [[ ! -f $sdk/include/vedit/plugin_v1.h || ! -f $sdk/rust/Cargo.toml ]]; then
-    echo "Extract the VEdit SDK into $project first" >&2
-    exit 2
-fi
-dist=$project/dist
-cpp=$dist/stage/cpp-panel
-rust=$dist/stage/rust-panel
-
-build() {
-    cmake -S "$project" -B "$dist/cmake" -DCMAKE_BUILD_TYPE=Release -DVEDIT_SDK="$sdk"
-    cmake --build "$dist/cmake"
-    cargo build --locked --offline --release --manifest-path "$project/Cargo.toml" --target-dir "$dist/cargo"
-    install -Dm644 "$project/cpp-panel/plugin.json" "$cpp/plugin.json"
-    install -Dm644 "$project/rust-panel/plugin.json" "$rust/plugin.json"
-    install -Dm755 "$dist/cmake/libvedit_cpp_panel.so" "$cpp/libvedit_cpp_panel.so"
-    install -Dm755 "$dist/cargo/release/libvedit_rust_panel.so" "$rust/libvedit_rust_panel.so"
-}
-
-check() {
-    "$dist/cmake/abi-smoke" "$cpp/libvedit_cpp_panel.so" "$rust/libvedit_rust_panel.so"
-}
-
-case $verb in
-    build) build ;;
-    check) build; check ;;
-    pack)
-        app=$(realpath -- "$1")
-        if [[ ! -x $app/AppRun ]]; then
-            echo "VEdit AppRun is missing from $app" >&2
+case ${1-}:$# in
+    check:1)
+        checker=$project/check.py
+        catalog=$project/protocol/v1.json
+        if [[ ! -f $checker ]]; then
+            checker=$project/../../tests/plugin-protocol/check.py
+            catalog=$project/../../protocol/v1.json
+        fi
+        exec python3 "$checker" --catalog "$catalog" --peer "$project/plugin/bin/plugin"
+        ;;
+    pack:2)
+        editor=$(realpath -e -- "$2")
+        if [[ -d $editor && -x $editor/AppRun ]]; then
+            launch=("$editor/AppRun")
+        elif [[ -f $editor && -x $editor ]]; then
+            launch=("$editor" --appimage-extract-and-run)
+        else
+            echo "Expected an executable AppImage or an AppDir: $editor" >&2
             exit 2
         fi
-        build
-        check
-        mkdir -p "$dist/packages"
-        for id in cpp-panel rust-panel; do
-            package=$dist/packages/$id.vepk
-            "$app/AppRun" --vepk pack "$dist/stage/$id" "$package"
-            "$app/AppRun" --vepk validate "$package"
-            "$app/AppRun" --vepk inspect "$package"
-        done
+        id=$(python3 - "$project/plugin/plugin.json" <<'PY'
+import json
+import re
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as manifest:
+    plugin_id = json.load(manifest).get("id")
+if not isinstance(plugin_id, str) or re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,127}", plugin_id) is None:
+    sys.exit("Invalid ID in plugin/plugin.json")
+print(plugin_id)
+PY
+        )
+        mkdir -p "$project/dist/packages"
+        package=$project/dist/packages/$id.vepk
+        "${launch[@]}" --vepk pack "$project/plugin" "$package"
+        "${launch[@]}" --vepk validate "$package"
+        printf 'Package: %s\n' "$package"
+        ;;
+    *)
+        echo "Usage: $0 {check|pack EDITOR}" >&2
+        exit 2
         ;;
 esac
