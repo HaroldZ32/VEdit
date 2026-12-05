@@ -1,0 +1,22 @@
+Plugin developer image sha256:034435365a6058b53c77b554ca37de887f88705c3729a07dddb57c1e8bb677de
+Standalone project /tmp/project
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/project/dist/cmake
+[ 25%] Building CXX object CMakeFiles/vedit_cpp_panel.dir/cpp-panel/plugin.cpp.o
+[ 50%] Building CXX object CMakeFiles/abi-smoke.dir/vedit-plugin-sdk/tests/abi_smoke.cpp.o
+[ 75%] Linking CXX shared library libvedit_cpp_panel.so
+[ 75%] Built target vedit_cpp_panel
+[100%] Linking CXX executable abi-smoke
+[100%] Built target abi-smoke
+   Compiling vedit-plugin-sdk v0.1.0 (/tmp/project/vedit-plugin-sdk/rust)
+   Compiling vedit-rust-panel v0.1.0 (/tmp/project)
+    Finished `release` profile [optimized] target(s) in 0.68s
+cpp-panel PASS
+rust-panel PASS

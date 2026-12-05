@@ -1,0 +1,171 @@
+UpdateCTestConfiguration  from :/out/vepk-t3-root/DartConfiguration.tcl
+Test project /out/vepk-t3-root
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 15
+    Start 15: vedit-plugin-host-tests
+
+15: Test command: /out/vepk-t3-root/src/app/vedit-plugin-host-tests "/out/vepk-t3-root/src/app/libvedit-plugin-fixture-alpha.so" "/out/vepk-t3-root/src/app/libvedit-plugin-fixture-beta.so" "/out/vepk-t3-root/src/app/libvedit-plugin-fixture-wrong.so"
+15: Working Directory: /out/vepk-t3-root/src/app
+15: Environment variables: 
+15:  QT_QPA_PLATFORM=offscreen
+15: Test timeout computed to be: 30
+15: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+15: Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+15: If this causes problems, reconfigure your locale. See the locale(1) manual
+15: for more information.
+15: PLUGIN rejected id=alpha reason=unsupported plugin ABI (expected 1)
+15: PLUGIN rejected id=alpha reason=library missing or outside plugin directory
+15: PLUGIN rejected id=alpha reason=invalid registration
+15: PLUGIN loaded id=alpha
+15: PLUGIN loaded id=beta
+15: PLUGIN rejected id=wrong reason=invalid ABI descriptor
+15: kf.sonnet.core: Sonnet: No speller backends available!
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support propagateSizeHints()
+15: PLUGIN rejected id=unsupported reason=unsupported package target or runtime
+15: PLUGIN rejected id=missing reason=requires absent 1.0.0 (found absent)
+15: PLUGIN loaded id=beta
+15: PLUGIN loaded id=alpha
+15: PLUGIN loaded id=profile kind=resources
+15: PLUGIN loaded id=unrelated kind=resources
+15: PLUGIN rejected id=unsupported reason=unsupported package target or runtime
+15: PLUGIN rejected id=missing reason=requires absent 1.0.0 (found absent)
+15: PLUGIN rejected id=beta reason=invalid registration
+15: PLUGIN rejected id=alpha reason=dependency beta did not activate
+15: PLUGIN rejected id=profile reason=dependency beta did not activate
+15: PLUGIN rejected id=unrelated reason=dependency alpha did not activate
+15: PLUGIN-TEST PASS absent plugins leave the registry empty
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS rollback marker requested
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS manifest ABI refused before start
+15: PLUGIN-TEST PASS descriptor ABI refused before start
+15: PLUGIN-TEST PASS escaping library refused
+15: PLUGIN-TEST PASS rejected start stopped and rolled back
+15: PLUGIN-TEST PASS first successful provider and independent default root loaded
+15: PLUGIN-TEST PASS command registered in Project menu
+15: PLUGIN-TEST PASS command shows real read-only text dock
+15: PLUGIN-TEST PASS View menu reopens plugin dock
+15: PLUGIN-TEST PASS button emits panel-scoped event
+15: PLUGIN-TEST PASS input submits copied UTF-8
+15: PLUGIN-TEST PASS same local IDs are isolated
+15: PLUGIN-TEST PASS workspace change reaches both plugins
+15: PLUGIN-TEST PASS opened actual editor file
+15: PLUGIN-TEST PASS active editor file event
+15: PLUGIN-TEST PASS saved editor file
+15: PLUGIN-TEST PASS successful document save event
+15: PLUGIN-TEST PASS process receives cwd and environment and reports exit status
+15: PLUGIN-TEST PASS process streams stdout with literal argv
+15: PLUGIN-TEST PASS process streams stderr
+15: PLUGIN-TEST PASS failed registration output did not leak
+15: PLUGIN-TEST PASS process cancellation reports negative status
+15: PLUGIN-TEST PASS independent plugin descendant started
+15: PLUGIN-TEST PASS wrapper exit status preserved
+15: PLUGIN-TEST PASS wrapper exit output preserved
+15: PLUGIN-TEST PASS wrapper exit kills its same-group descendant
+15: PLUGIN-TEST PASS wrapper exit leaves independent plugin running
+15: PLUGIN-TEST PASS plugin cancellation descendant started
+15: PLUGIN-TEST PASS cancellation kills the same-group descendant
+15: PLUGIN-TEST PASS cancellation leaves independent plugin running
+15: PLUGIN-TEST PASS plugin shutdown kills its remaining descendant
+15: PLUGIN-TEST PASS successful starts stopped before unloading
+15: PLUGIN-TEST PASS action and widget revoked at shutdown
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS installed versioned graph fixtures
+15: PLUGIN-TEST PASS dependency activates before alphabetically earlier consumer
+15: PLUGIN-TEST PASS resource lookup sees only active direct dependents
+15: PLUGIN-TEST PASS provider failure requested
+15: PLUGIN-TEST PASS failed native provider disables pinned dependents without legacy fallback
+1/2 Test #15: vedit-plugin-host-tests ...........   Passed    0.55 sec
+test 16
+    Start 16: vedit-plugin-native-panel-tests
+
+16: Test command: /out/vepk-t3-root/src/app/vedit-plugin-native-panel-tests "/out/vepk-t3-root/src/app/libvedit-plugin-fixture-qt-tree.so"
+16: Working Directory: /out/vepk-t3-root/src/app
+16: Environment variables: 
+16:  QT_QPA_PLATFORM=offscreen
+16: Test timeout computed to be: 30
+16: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+16: Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+16: If this causes problems, reconfigure your locale. See the locale(1) manual
+16: for more information.
+16: PLUGIN loaded id=qt-tree
+16: kf.sonnet.core: Sonnet: No speller backends available!
+16: This plugin does not support propagateSizeHints()
+16: This plugin does not support propagateSizeHints()
+16: This plugin does not support propagateSizeHints()
+16: This plugin does not support propagateSizeHints()
+16: PLUGIN loaded id=qt-tree
+16: PLUGIN rejected id=qt-tree reason=start failed (-1)
+16: PLUGIN rejected id=qt-tree reason=invalid registration
+16: QT-PANEL CASE rendered
+16: QT-PANEL PASS install native provider
+16: QT-PANEL PASS native widget staged before visibility
+16: QT-PANEL PASS opened a real editor buffer
+16: QT-PANEL PASS native dock listed in View menu
+16: QT-PANEL PASS View opens the visible plugin-owned tree
+16: QT-PANEL PASS native widget provides hierarchy data
+16: QT-PANEL PASS tree collapses with the keyboard
+16: QT-PANEL PASS tree expands with the keyboard
+16: QT-PANEL PASS click selects a native tree row
+16: QT-PANEL PASS plugin command reopens the same native tree
+16: QT-PANEL PASS shutdown revokes native dock and actions
+16: factory
+16: select-u_uart
+16: show
+16: widget-destroy
+16: stop
+16: unload
+16: QT-PANEL PASS destroys native widget before stop and unload
+16: QT-PANEL CASE unopened
+16: QT-PANEL PASS install native provider
+16: QT-PANEL PASS native widget staged before visibility
+16: QT-PANEL PASS shutdown revokes native dock and actions
+16: factory
+16: widget-destroy
+16: stop
+16: unload
+16: QT-PANEL PASS destroys native widget before stop and unload
+16: QT-PANEL CASE start-fail
+16: QT-PANEL PASS install native provider
+16: QT-PANEL PASS failed native registration leaves no actions or dock
+16: QT-PANEL PASS shutdown revokes native dock and actions
+16: factory
+16: widget-destroy
+16: stop
+16: unload
+16: QT-PANEL PASS destroys native widget before stop and unload
+16: QT-PANEL CASE factory-fail
+16: QT-PANEL PASS install native provider
+16: QT-PANEL PASS failed native registration leaves no actions or dock
+16: QT-PANEL PASS shutdown revokes native dock and actions
+16: factory
+16: widget-destroy
+16: stop
+16: unload
+16: QT-PANEL PASS destroys native widget before stop and unload
+2/2 Test #16: vedit-plugin-native-panel-tests ...   Passed    0.31 sec
+
+The following tests passed:
+	vedit-plugin-host-tests
+	vedit-plugin-native-panel-tests
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.87 sec

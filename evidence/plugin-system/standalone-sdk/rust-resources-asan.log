@@ -1,0 +1,12 @@
+   Compiling vedit-plugin-sdk v0.1.0 (<worktree>/plugins/sdk/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (target/plugin-standalone-T5/t12-asan/x86_64-unknown-linux-gnu/debug/deps/vedit_plugin_sdk-8401467f90a0ac87)
+
+running 4 tests
+test bridge::tests::an_undersized_host_table_is_rejected_before_reading_its_tail ... ok
+test bridge::tests::qt_service_requires_a_complete_non_null_tail ... ok
+test bridge::tests::lifecycle_and_process_arguments_cross_the_ffi_bridge ... ok
+test bridge::tests::resources::resource_service_respects_short_tables_and_borrows_callback_fields ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

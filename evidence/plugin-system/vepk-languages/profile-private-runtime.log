@@ -1,0 +1,14 @@
+/work/plugins/spinalhdl/seed
+d865503b370584d5
+/work/plugins/spinalhdl/common-files.sha256
+/work/plugins/spinalhdl/example
+
+
+ok
+/work/plugins/chisel/seed
+f2a7a07d2eeb6acb
+/work/plugins/chisel/common-files.sha256
+/work/plugins/chisel/example
+CHISEL_FIRTOOL_PATH
+/work/plugins/chisel/tools
+ok

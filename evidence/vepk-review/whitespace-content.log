@@ -1,0 +1,27 @@
+2a0a5b9b0d369184434a9d0a202aa39912f26a6bee4e7cb8b9220b52716f42b9  /release input/VEdit-0.6.3-x86_64.AppImage
+HOST glibc 2.17 x86_64 7.0.0-43-generic
+  "id": "scala",
+1094031826	/tmp/space fixture/user data/vedit/plugins/scala
+  "id": "spinalhdl",
+  "dependencies": [{"id": "scala", "version": "1.0.0"}],
+118936014	/tmp/space fixture/user data/vedit/plugins/spinalhdl
+  "id": "chisel",
+  "dependencies": [{"id": "scala", "version": "1.0.0"}],
+144297328	/tmp/space fixture/user data/vedit/plugins/chisel
+PAYLOAD scala spinal-jars=0 chisel-jars=0 firtool=0
+PAYLOAD spinalhdl spinal-jars=5 chisel-jars=0 firtool=0
+PAYLOAD chisel spinal-jars=0 chisel-jars=2 firtool=1
+STARTUP-TRACE t_ms=121 wall_ms=1796447039023 launch-ready
+PLUGIN loaded id=scala
+PLUGIN loaded id=chisel kind=resources
+PLUGIN loaded id=spinalhdl kind=resources
+VCS-TOOLCHAIN git=/tmp/space fixture/host commands/git version=2.99.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+glibc 2.17: unset
+Warning: Only java properties are supported in JAVA_OPTS and JDK_JAVA_OPTIONS environment variables. Other options are ignored: -XX:+UseSerialGC, -Xms32m, -Xmx384m
+The `--offline` option is experimental
+Please bear in mind that non-ideal user experience should be expected.
+If you encounter any bugs or have feedback to share, make sure to reach out to the maintenance team at https://github.com/VirtusLab/scala-cli
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m
+SCALA-PATH-WITH-SPACES-OK
+PASS withheld network, empty host PATH for package operations, whitespace paths, payload isolation and host tool environment

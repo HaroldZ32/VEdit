@@ -1,0 +1,18 @@
+$ cmake --build /out/vepk-t3-root --target vedit-plugin-host-tests -j1
+$ ctest --test-dir /out/vepk-t3-root -R '^vedit-plugin-host-tests$' --output-on-failure -V
+
+16: PLUGIN rejected id=bad-palette reason=contribution editor.missing missing or outside plugin directory: missing.txt
+16: PLUGIN loaded id=beta
+16: PLUGIN loaded id=alpha
+16: PLUGIN loaded id=palette kind=resources
+16: PLUGIN loaded id=profile kind=resources
+16: PLUGIN loaded id=unrelated kind=resources
+16: PLUGIN-TEST PASS installed generic resource fixtures
+16: PLUGIN-TEST PASS installed versioned graph fixtures
+16: PLUGIN-TEST PASS dependency activates before alphabetically earlier consumer
+16: PLUGIN-TEST PASS resource lookup sees only active direct dependents
+16: PLUGIN-TEST PASS generic resource lookup sees a valid file and rejects an incomplete contributor
+1/1 Test #16: vedit-plugin-host-tests ..........   Passed    0.56 sec
+
+100% tests passed, 0 tests failed out of 1
+Total Test time (real) =   0.56 sec

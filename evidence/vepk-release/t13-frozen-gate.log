@@ -1,0 +1,20 @@
+Gate ev-20261205T052201-d62539
+Verdict rec-20261205T052409-354f74 PASS
+vedit-scala-1.0.0-linux-x86_64.vepk: OK
+vedit-spinalhdl-1.0.0-linux-x86_64.vepk: OK
+vedit-chisel-1.0.0-linux-x86_64.vepk: OK
+vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz: OK
+vedit-plugin-template-0.6.3-linux-x86_64.tar.gz: OK
+host glibc 2.17 x86_64 7.0.0-43-generic
+SCALA-CLI-OFFLINE-OK
+SCALA-CLI-OFFLINE-OK
+SCALA-SBT-OK
+SCALA-SBT-OK
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+CHISEL-OK width=8 rtl=rtl/Counter.sv
+CHISEL-OK width=8 rtl=rtl/Counter.sv
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+SPINALHDL-OK width=8 rtl=rtl/Counter.v
+CHISEL-OK width=8 rtl=rtl/Counter.sv
+CHISEL-OK width=8 rtl=rtl/Counter.sv
