@@ -1,16 +1,9 @@
 #pragma once
 
-#include <QList>
-#include <QString>
+#include "package_manifest.h"
 
 namespace vedit::app {
 
-struct PluginManifest {
-    QString id;
-    QString root;
-    QString library;
-};
-
-QList<PluginManifest> discoverPluginManifests();
+QList<plugins::PluginManifest> discoverPluginManifests();
 
 } // namespace vedit::app

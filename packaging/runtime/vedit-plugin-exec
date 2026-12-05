@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -lt 2 ] || [ "$1" != -- ]; then
+    printf '%s\n' 'Usage: vedit-plugin-exec -- /absolute/program [args...]' >&2
+    exit 2
+fi
+case "$2" in
+    /*) ;;
+    *) printf '%s\n' 'vedit-plugin-exec: expected an absolute executable path' >&2; exit 2 ;;
+esac
+case "$0" in
+    */*) bindir=${0%/*} ;;
+    *) bindir=. ;;
+esac
+appdir=$(CDPATH= cd -P -- "$bindir/.." && pwd -P)
+loader=$appdir/ld-linux-x86-64.so.2
+helper=$appdir/bin/vedit-plugin-exec.bin
+if [ ! -x "$loader" ] || [ ! -x "$helper" ] || [ ! -d "$appdir/lib" ]; then
+    printf '%s\n' 'vedit-plugin-exec: incomplete VEdit runtime' >&2
+    exit 126
+fi
+unset LD_LIBRARY_PATH LD_PRELOAD LD_AUDIT LD_DEBUG LD_DEBUG_OUTPUT LD_PROFILE \
+    LD_TRACE_LOADED_OBJECTS LD_BIND_NOT GLIBC_TUNABLES LOCPATH
+export VEDIT_PLUGIN_EXEC="$appdir/bin/vedit-plugin-exec"
+exec "$loader" --inhibit-cache --library-path "$appdir/lib" "$helper" "$loader" "$appdir/lib" "$@"

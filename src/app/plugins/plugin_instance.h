@@ -1,6 +1,6 @@
 #pragma once
 
-#include "plugin_discovery.h"
+#include "package_manifest.h"
 #include "plugin_process.h"
 
 #include <QLibrary>
@@ -15,6 +15,7 @@
 namespace vedit::app {
 
 class ApplicationShell;
+class PluginHost;
 
 struct PluginCommand {
     QString id;
@@ -48,7 +49,7 @@ struct PluginEvent {
 
 class PluginInstance final : public QObject {
 public:
-    PluginInstance(ApplicationShell &shell, PluginManifest manifest);
+    PluginInstance(ApplicationShell &shell, const PluginHost &owner, plugins::PluginManifest manifest);
     ~PluginInstance() override;
 
     bool load();
@@ -69,6 +70,8 @@ private:
     static int32_t startProcess(void *context, const VeditPluginProcessV1 *request);
     static int32_t stopProcess(void *context);
     static int32_t writeOutput(void *context, const char *text);
+    static int32_t visitResources(void *context, const char *key,
+                                  VeditPluginResourceVisitorV1 visitor, void *data);
 
     bool allowsUi() const;
     int32_t invalidRegistration();
@@ -80,7 +83,8 @@ private:
     QWidget *createPanel(PluginPanel &panel);
 
     ApplicationShell &shell_;
-    PluginManifest manifest_;
+    const PluginHost &owner_;
+    plugins::PluginManifest manifest_;
     QLibrary library_;
     VeditHostV1 host_;
     const VeditPluginV1 *api_ = nullptr;

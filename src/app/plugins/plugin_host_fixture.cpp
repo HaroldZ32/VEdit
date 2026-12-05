@@ -31,6 +31,16 @@ bool hasFile(const State &state, const char *name)
     return false;
 }
 
+void visitResource(void *data, const char *id, const char *root, const char *resource)
+{
+    const auto &state = *static_cast<const State *>(data);
+    if (std::string(resource) == std::string(root) + "/profile.json") {
+        marker(state, (std::string("resource-") + id).c_str());
+    } else if (std::string(resource) == std::string(root) + "/palette.txt") {
+        marker(state, (std::string("palette-") + id).c_str());
+    }
+}
+
 int32_t start(const VeditHostV1 *host, const char *root, void **out)
 {
     auto state = std::make_unique<State>(State{host, root});
@@ -42,6 +52,7 @@ int32_t start(const VeditHostV1 *host, const char *root, void **out)
         host->add_command(ctx, "hold-child", "Hold child " VEDIT_TEST_PLUGIN_ID) ||
         host->add_command(ctx, "stop-child", "Stop child " VEDIT_TEST_PLUGIN_ID) ||
         host->add_command(ctx, "cancel", "Cancel " VEDIT_TEST_PLUGIN_ID) ||
+        host->add_command(ctx, "resources", "Visit resources " VEDIT_TEST_PLUGIN_ID) ||
         host->add_panel(ctx, panel, "Plugin " VEDIT_TEST_PLUGIN_ID) ||
         host->add_control(ctx, panel, "label", VEDIT_PLUGIN_CONTROL_LABEL, "Send a note") ||
         host->add_control(ctx, panel, "note", VEDIT_PLUGIN_CONTROL_INPUT, "") ||
@@ -92,6 +103,10 @@ void event(void *raw, const VeditPluginEventV1 *event)
         } else if (std::strcmp(event->id, "stop-child") == 0) {
             host->stop_process(ctx);
             message = "Cancellation requested";
+        } else if (std::strcmp(event->id, "resources") == 0 &&
+                   host->struct_size >= VEDIT_HOST_V1_RESOURCES_SIZE && host->visit_resources) {
+            host->visit_resources(ctx, "scala.profile", visitResource, raw);
+            host->visit_resources(ctx, "editor.palette", visitResource, raw);
         } else if (std::strcmp(event->id, "cancel") == 0) {
             const char *args[]{"15"};
             const VeditPluginProcessV1 process{sizeof(process), "/usr/bin/sleep", state.root.c_str(),

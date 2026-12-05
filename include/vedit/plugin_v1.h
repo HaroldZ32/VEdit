@@ -63,6 +63,11 @@ typedef void *(*VeditPluginQtWidgetFactoryV1)(void *user_data, void *parent_widg
 typedef int32_t (*VeditHostAddQtPanelV1)(void *context, const char *id, const char *title,
                                        VeditPluginQtWidgetFactoryV1 factory, void *user_data);
 
+typedef void (*VeditPluginResourceVisitorV1)(void *user_data, const char *id,
+                                             const char *plugin_root, const char *resource_path);
+typedef int32_t (*VeditHostVisitResourcesV1)(void *context, const char *key,
+                                             VeditPluginResourceVisitorV1 visitor, void *user_data);
+
 typedef struct VeditHostV1 {
     uint32_t abi_version;
     uint32_t struct_size;
@@ -79,13 +84,16 @@ typedef struct VeditHostV1 {
     int32_t (*write_output)(void *context, const char *text);
 #ifdef __cplusplus
     VeditHostAddQtPanelV1 add_qt_panel = nullptr;
+    VeditHostVisitResourcesV1 visit_resources = nullptr;
 #else
     VeditHostAddQtPanelV1 add_qt_panel;
+    VeditHostVisitResourcesV1 visit_resources;
 #endif
 } VeditHostV1;
 
 #define VEDIT_HOST_V1_CORE_SIZE offsetof(VeditHostV1, add_qt_panel)
 #define VEDIT_HOST_V1_QT_PANEL_SIZE (VEDIT_HOST_V1_CORE_SIZE + sizeof(VeditHostAddQtPanelV1))
+#define VEDIT_HOST_V1_RESOURCES_SIZE (offsetof(VeditHostV1, visit_resources) + sizeof(VeditHostVisitResourcesV1))
 
 typedef struct VeditPluginV1 {
     uint32_t abi_version;

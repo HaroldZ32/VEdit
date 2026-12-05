@@ -100,8 +100,16 @@ add_library(vedit_plugin_host STATIC
   plugins/plugin_instance.cpp
   plugins/plugin_process.cpp
   plugins/plugin_process_group.cpp)
-target_include_directories(vedit_plugin_host PRIVATE "${PROJECT_SOURCE_DIR}/include")
-target_link_libraries(vedit_plugin_host PUBLIC vedit_app_shell PRIVATE vedit_terminal vd_ffi)
+target_include_directories(vedit_plugin_host PUBLIC "${PROJECT_SOURCE_DIR}/include")
+target_link_libraries(vedit_plugin_host PUBLIC vedit_app_shell vedit_plugin_package PRIVATE vedit_terminal vd_ffi)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$")
+  add_executable(vedit-plugin-exec-bin plugins/plugin_exec.c)
+  set_target_properties(vedit-plugin-exec-bin PROPERTIES OUTPUT_NAME "vedit-plugin-exec.bin")
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(vedit-plugin-exec-bin PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+endif()
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(vedit_plugin_host PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()

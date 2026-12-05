@@ -10,6 +10,7 @@
 #      that every loaded definition is on the whitelist and fails closed.
 #
 # Usage: AppRun [--selfcheck] [--] [args]
+#        AppRun --vepk <command> [args]
 set -u
 
 # A host shell may initialize an unset PATH locally. Only save the value when
@@ -24,6 +25,18 @@ export PATH=/usr/bin:/bin
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 APPDIR="$HERE"
 export APPDIR
+
+if [ "${1:-}" = "--vepk" ]; then
+    shift
+    [ -x "$APPDIR/bin/vedit-vepk" ] || { echo "AppRun: package manager missing" >&2; exit 1; }
+    exec /usr/bin/env -u LD_LIBRARY_PATH -u LD_PRELOAD -u LD_AUDIT \
+        LOCPATH="$APPDIR/usr/lib/locale" LANG=C.UTF-8 LC_ALL=C.UTF-8 \
+        "$APPDIR/ld-linux-x86-64.so.2" --inhibit-cache --library-path "$APPDIR/lib" \
+        "$APPDIR/bin/vedit-vepk" "$@"
+fi
+if [ -x "$APPDIR/bin/vedit-plugin-exec" ]; then
+    export VEDIT_PLUGIN_EXEC="$APPDIR/bin/vedit-plugin-exec"
+fi
 
 # The pinned type2 runtime consumes --appimage-extract-and-run. Preserve that
 # mode for a restart from its appimage_extracted_<32 hex digits> directory.

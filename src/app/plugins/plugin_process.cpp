@@ -105,6 +105,25 @@ int32_t PluginProcess::start(const VeditPluginProcessV1 *request)
         environment.insert(entry.left(equals), entry.mid(equals + 1));
     }
     const QString program = resolveProgram(QString::fromUtf8(request->program), cwd, environment);
+    const QString helper = qEnvironmentVariable("VEDIT_PLUGIN_EXEC");
+    if (!helper.isEmpty()) {
+        const QFileInfo helperFile(helper);
+        if (!helperFile.isAbsolute() || !helperFile.isFile() || !helperFile.isExecutable()) {
+            output_(QByteArrayLiteral("vedit-plugin-exec: VEdit runtime helper is unavailable\n"));
+            exited_(VEDIT_PLUGIN_ERROR);
+            return VEDIT_PLUGIN_OK;
+        }
+        for (const auto &key : environment.keys()) {
+            if (key.startsWith(QStringLiteral("LD_"))) {
+                environment.remove(key);
+            }
+        }
+        environment.remove(QStringLiteral("LOCPATH"));
+        environment.remove(QStringLiteral("GLIBC_TUNABLES"));
+        environment.insert(QStringLiteral("VEDIT_PLUGIN_EXEC"), helper);
+        args.prepend(program);
+        args.prepend(QStringLiteral("--"));
+    }
     if (program.isEmpty() || !group_.prepare(process_)) {
         exited_(VEDIT_PLUGIN_ERROR);
         return VEDIT_PLUGIN_OK;
@@ -113,7 +132,7 @@ int32_t PluginProcess::start(const VeditPluginProcessV1 *request)
     cancelled_ = false;
     process_.setProcessEnvironment(environment);
     process_.setWorkingDirectory(cwd);
-    process_.start(program, args, QIODevice::ReadOnly);
+    process_.start(helper.isEmpty() ? program : helper, args, QIODevice::ReadOnly);
     return VEDIT_PLUGIN_OK;
 }
 

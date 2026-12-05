@@ -14,7 +14,7 @@ Each install root contains an immediate subdirectory for each plugin. Its name m
     assets/                 # Optional plugin-private resources
 ```
 
-The manifest requires four fields.
+The editor still accepts the legacy unpacked native manifest with four fields. New `.vepk` packages use a schema 2 manifest.
 
 ```json
 {
@@ -25,7 +25,9 @@ The manifest requires four fields.
 }
 ```
 
-`id` matches `[a-z0-9][a-z0-9_-]*`. `name` is the display name. `abi` is an integer. `library` is a relative path that resolves within the plugin directory. The editor scans the colon-separated roots in `VEDIT_PLUGIN_PATH` in order, then `$XDG_DATA_HOME/vedit/plugins`, with `~/.local/share/vedit/plugins` as the default when `XDG_DATA_HOME` is unset or empty. It uses the first provider of each ID that loads successfully and reports invalid plugins and duplicates. Projects supply context to plugins through events. Install or remove a plugin directory while the editor is closed, then start VEdit to pick up the change.
+`id` matches `[a-z0-9][a-z0-9_-]*`. `name` is the display name. `abi` is an integer. `library` is a relative path that resolves within the plugin directory. The editor scans the colon-separated roots in `VEDIT_PLUGIN_PATH` in order, then the user plugin directory. It uses the first absolute base among `VEDIT_HOST_XDG_DATA_HOME`, `XDG_DATA_HOME`, and `~/.local/share`, with `/vedit/plugins` appended.
+
+Schema 2 requires `version`, `target: "linux-x86_64"`, `runtime: "vedit-linux-x86_64-v1"` and a `dependencies` array of `{ "id": "name", "version": "1.0.0" }` entries. An empty array declares no dependencies. The first valid candidate for each ID determines the version and dependency graph. A native plugin starts after its dependencies activate. The editor reports missing or incompatible dependencies, dependency cycles, and native startup failures and disables affected dependents. For legacy IDs the editor falls through to later legacy candidates if the first fails to start. Legacy manifests have no package version for exact dependency matching. Close and restart VEdit when installing, replacing or removing a package. See [standalone plugin development](PLUGIN_DEVELOPMENT.md) for the downloadable SDK and template.
 
 ## Library entry point and ownership
 
@@ -36,6 +38,12 @@ C and C++ authors include [plugin_v1.h](../include/vedit/plugin_v1.h) and export
 All host services and plugin callbacks run on the GUI thread. The host calls a plugin serially and delivers events after the current callback returns. Keep callbacks short and use the process service for long-running tools. Return errors across the C ABI as status codes and catch language exceptions or panics within the library.
 
 All ABI strings are borrowed NUL-terminated UTF-8. The host copies plugin-supplied inputs during service calls. Copy any host event data or resource path you need after a callback. The host table and its opaque `context` stay valid through `stop`; calls are subject to the current lifecycle phase. Plugin state stays owned by the library. `stop` runs once for each successful start and also runs when a failed start returns non-null state. The host revokes remaining callbacks and cleans up UI and processes before releasing the library.
+
+## Resource contributions
+
+Schema 2 packages can omit `library` and contribute resources to a declared dependency through `contributions`. Nested objects define dotted lookup keys, with a package-relative file path at each leaf. For example, `"contributions": { "scala": { "profile": "profile.json" } }` declares `scala.profile`. The package utility and the host check that every declared resource resolves to a regular file inside the contributing plugin's directory. See [Plugin packages](PLUGIN_PACKAGE.md) for the manifest rules.
+
+An ABI v1 provider checks `struct_size >= VEDIT_HOST_V1_RESOURCES_SIZE` and a non-null `visit_resources` before calling `visit_resources(context, "scala.profile", visitor, user_data)`. The host calls the visitor synchronously for each active plugin that depends directly on the caller and declares a file for the dotted key, in plugin-ID order. The visitor receives the contributing ID, its canonical absolute root, and the canonical absolute file path. These three strings last for the duration of the visitor call. An empty result returns `VEDIT_PLUGIN_OK`. Query from a project or command event after startup to see activated dependents.
 
 ## Commands, docks, and events
 
@@ -66,9 +74,23 @@ Native Qt widgets require the same machine architecture and a compatible Qt6 and
 
 ## Asynchronous output
 
-Use `start_process` and `stop_process` from event callbacks. Each plugin can own one active process. Supply the executable and working directory as separate strings, `argv` as an array of `argc` arguments excluding the executable, and optional `KEY=VALUE` overrides as a second counted array. The host starts the executable directly with these arguments and its effective host environment. The strings and arrays are needed only until the call returns. For a zero count the corresponding array pointer may be null.
+Use `start_process` and `stop_process` from event callbacks. Each plugin can own one active process. Supply the executable and working directory as separate strings, `argv` as an array of `argc` arguments excluding the executable, and optional `KEY=VALUE` overrides as a second counted array. The host resolves the executable using the effective host environment and starts it through the packaged runtime when available. The strings and arrays are needed only until the call returns. For a zero count the corresponding array pointer may be null.
 
 The return status reports whether the host accepted the request. Process stdout and stderr flow to the editor's output surface, and the process eventually delivers `PROCESS_EXITED`. The event uses a negative status for a launch failure, crash, or cancellation. A plugin can use `write_output` for its own messages independently of process output.
+
+## Packaged Linux process runtime
+
+`vedit-linux-x86_64-v1` supplies the AppDir's private glibc loader, glibc family, C++ runtime and the Qt libraries used by the native host. Packaged `start_process` sets `VEDIT_PLUGIN_EXEC` to the absolute launcher path. The same entry point is available to shell, C++ and Rust subprocesses. Pass argv as separate arguments, preserving cwd, stdio and the process group.
+
+```sh
+"$VEDIT_PLUGIN_EXEC" -- /absolute/path/to/tool "$@"
+```
+
+Use the launcher at each dynamic descendant boundary. For example a shell launching Java uses the helper on the real Java ELF, and a Java or Scala tool starting an executable should use a wrapper that calls the helper. A host development build provides the system runtime and may leave `VEDIT_PLUGIN_EXEC` unset. In that case development wrappers can invoke their payload directly.
+
+The helper recognizes standard GNU glibc dynamically linked x86-64 ELF executables and uses the bundled loader on the original executable path. ELF `$ORIGIN` continues to resolve beside that payload. Loader mode changes what `/proc/self/exe` identifies, so a tool locating its assets must support `argv[0]`, an explicit asset path or its own validated wrapper. Shebang scripts use their host interpreter and static x86-64 ELF runs directly. The launch removes `LD_*`, `GLIBC_TUNABLES`, and `LOCPATH` overrides and supplies the AppDir libraries through the loader's own argument. General VEdit shell, terminal and VCS use the host tool environment.
+
+The launcher runs as the current user and uses the running Linux kernel and x86-64 CPU. Plugin-specific syscall, CPU and device requirements still apply. Compatibility testing in CentOS 7 userspace on a current Linux kernel exercises old userspace compatibility. Dependencies outside the AppDir must be supplied by the plugin or be compatible on the target. Use package-relative ELF runpaths for plugin-private libraries and keep caches and generated files in writable user locations.
 
 ## Build the examples on Linux
 

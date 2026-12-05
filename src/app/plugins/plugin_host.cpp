@@ -2,9 +2,11 @@
 
 #include "app_shell.h"
 #include "editor_area.h"
+#include "package_graph.h"
+#include "plugin_discovery.h"
 #include "plugin_instance.h"
 
-#include <QSet>
+#include <algorithm>
 
 namespace vedit::app {
 
@@ -26,19 +28,74 @@ PluginHost::~PluginHost()
 
 void PluginHost::discover()
 {
-    QSet<QString> loaded;
-    for (auto manifest : discoverPluginManifests()) {
-        const QString id = manifest.id;
-        if (loaded.contains(id)) {
-            qWarning("PLUGIN duplicate id=%s ignored", qPrintable(id));
+    const auto candidates = discoverPluginManifests();
+    const auto graph = plugins::resolvePluginGraph(candidates);
+    for (auto it = graph.rejected.cbegin(); it != graph.rejected.cend(); ++it) {
+        qWarning("PLUGIN rejected id=%s reason=%s", qPrintable(it.key()), qPrintable(it.value()));
+    }
+    for (const auto &manifest : graph.ordered) {
+        if (active_.contains(manifest.id)) {
             continue;
         }
-        auto instance = std::make_unique<PluginInstance>(shell_, std::move(manifest));
-        if (instance->load()) {
-            loaded.insert(id);
-            plugins_.push_back(std::move(instance));
-            qInfo("PLUGIN loaded id=%s", qPrintable(id));
+        if (manifest.legacy) {
+            // Unversioned installations used the first provider that started successfully.
+            for (const auto &candidate : candidates) {
+                if (candidate.legacy && candidate.id == manifest.id && activate(candidate)) {
+                    break;
+                }
+            }
+        } else {
+            activate(manifest);
         }
+    }
+}
+
+bool PluginHost::activate(const plugins::PluginManifest &manifest)
+{
+    for (const auto &dep : manifest.dependencies) {
+        if (!active_.contains(dep.id)) {
+            qWarning("PLUGIN rejected id=%s reason=dependency %s did not activate",
+                     qPrintable(manifest.id), qPrintable(dep.id));
+            return false;
+        }
+    }
+    if (manifest.library.isEmpty()) {
+        qInfo("PLUGIN loaded id=%s kind=resources", qPrintable(manifest.id));
+    } else {
+        auto instance = std::make_unique<PluginInstance>(shell_, *this, manifest);
+        if (!instance->load()) {
+            return false;
+        }
+        plugins_.push_back(std::move(instance));
+        qInfo("PLUGIN loaded id=%s", qPrintable(manifest.id));
+    }
+    active_.insert(manifest.id, manifest);
+    return true;
+}
+
+void PluginHost::visitResources(const QString &provider, const QStringList &key,
+                                VeditPluginResourceVisitorV1 visitor, void *data) const
+{
+    const auto resourceKey = key.join(QLatin1Char('.'));
+    for (const auto &manifest : active_) {
+        const auto fromProvider = [&provider](const auto &dep) { return dep.id == provider; };
+        if (std::none_of(manifest.dependencies.cbegin(), manifest.dependencies.cend(), fromProvider)) {
+            continue;
+        }
+        const auto relative = manifest.contributions.constFind(resourceKey);
+        if (relative == manifest.contributions.cend()) {
+            continue;
+        }
+        const QString path = plugins::pluginResource(manifest.root, relative.value());
+        if (path.isEmpty()) {
+            qWarning("PLUGIN ignoring unavailable resource id=%s key=%s", qPrintable(manifest.id),
+                     qPrintable(resourceKey));
+            continue;
+        }
+        const QByteArray id = manifest.id.toUtf8();
+        const QByteArray root = manifest.root.toUtf8();
+        const QByteArray resource = path.toUtf8();
+        visitor(data, id.constData(), root.constData(), resource.constData());
     }
 }
 

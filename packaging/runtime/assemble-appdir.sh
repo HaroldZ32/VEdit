@@ -24,8 +24,11 @@ set -euo pipefail
 
 ROOT=${ROOT:-/vedit-build}
 VERSION=$(awk -F'"' '/^version = / {print $2; exit}' "$ROOT/Cargo.toml" 2>/dev/null || echo "0.0.0")
-APP="$ROOT/target/qt6-build/src/app/vedit-app"
-PROBE_TOOL="$ROOT/target/qt6-build/cmake/smoke/vedit-ksh-env-probe"
+QT_BUILD=${VEDIT_PACKAGE_QT_BUILD:-"$ROOT/target/qt6-build"}
+APP="$QT_BUILD/src/app/vedit-app"
+PROBE_TOOL="$QT_BUILD/cmake/smoke/vedit-ksh-env-probe"
+VEPK_TOOL="$QT_BUILD/src/plugins/vedit-vepk"
+PLUGIN_EXEC="$QT_BUILD/src/app/vedit-plugin-exec.bin"
 KSH_F2=""
 OUT="$ROOT/packaging/runtime/out/AppDir"
 WHITELIST="$ROOT/resources/syntax"
@@ -51,6 +54,9 @@ done
 [ -d "$KSH_F2" ] || { echo "ERROR: F2 install tree missing: $KSH_F2 (run scripts/build-ksh-selfbuild.sh with KSH_FORM=F2)" >&2; exit 1; }
 [ -x "$APP" ] || { echo "ERROR: product binary missing: $APP (run bash scripts/build-qt.sh)" >&2; exit 1; }
 [ -x "$PROBE_TOOL" ] || { echo "ERROR: env probe missing: $PROBE_TOOL" >&2; exit 1; }
+for tool in "$VEPK_TOOL" "$PLUGIN_EXEC"; do
+  [ -x "$tool" ] || { echo "ERROR: plugin tool missing: $tool" >&2; exit 1; }
+done
 [ -d "$WHITELIST" ] || { echo "ERROR: whitelist dir missing: $WHITELIST" >&2; exit 1; }
 
 # Pins for the bundled external toolchain (T82). Sourced, never guessed.
@@ -120,6 +126,9 @@ mkdir -p "$OUT"/{bin,lib,plugins/platforms,plugins/xcbglintegrations,plugins/kf6
 # `bin/vd-app` (the M0 smoke binary is no longer part of the AppDir).
 install -m 0755 "$APP" "$OUT/bin/vd-app"
 install -m 0755 "$PROBE_TOOL" "$OUT/bin/vedit-ksh-env-probe"
+install -m 0755 "$VEPK_TOOL" "$OUT/bin/vedit-vepk"
+install -m 0755 "$PLUGIN_EXEC" "$OUT/bin/vedit-plugin-exec.bin"
+install -m 0755 "$ROOT/packaging/runtime/vedit-plugin-exec" "$OUT/bin/vedit-plugin-exec"
 log "vd-app: $(sha256sum "$APP" | cut -d' ' -f1)  probe: $(sha256sum "$PROBE_TOOL" | cut -d' ' -f1)"
 
 # T18 i18n: the compiled .qm lives in <build>/translations next to the binary and
@@ -168,7 +177,8 @@ install -m 0644 "$(readlink -f "$F2LIB")" "$OUT/lib/libKF6SyntaxHighlighting.so.
 # the DISTRO library (the build image has it installed), and an unmarked copy_dep
 # would silently overwrite the self-built library with the distro one.
 COPIED[libKF6SyntaxHighlighting.so.6]=1
-for root in "$OUT/bin/vd-app" "$OUT/bin/vedit-ksh-env-probe" "$OUT/lib/libKF6SyntaxHighlighting.so.6" \
+for root in "$OUT/bin/vd-app" "$OUT/bin/vedit-ksh-env-probe" "$OUT/bin/vedit-vepk" \
+            "$OUT/bin/vedit-plugin-exec.bin" "$OUT/lib/libKF6SyntaxHighlighting.so.6" \
             "$OUT/plugins/kf6/parts/katepart.so" "$OUT"/plugins/platforms/*.so "$OUT"/plugins/xcbglintegrations/*.so; do
   [ -e "$root" ] || continue
   while read -r dep; do copy_dep "$dep"; done < <(closure "$root")
@@ -196,6 +206,21 @@ done < <(closure "$(readlink -f /usr/lib/x86_64-linux-gnu/libc.so.6)")
 for g in libc.so.6 libm.so.6 libpthread.so.0 libdl.so.2 librt.so.1 libresolv.so.2 libutil.so.1 libanl.so.1 libmvec.so.1; do
   src=$(readlink -f "/usr/lib/x86_64-linux-gnu/$g" 2>/dev/null || true)
   [ -n "$src" ] && [ -f "$src" ] && copy_dep "$src"
+done
+
+for lib in libarchive.so.13 liblzma.so.5 libstdc++.so.6; do
+  [ -f "$OUT/lib/$lib" ] || { echo "ERROR: plugin runtime library missing: $lib" >&2; exit 1; }
+done
+for tool in vedit-vepk vedit-plugin-exec.bin; do
+  dependencies=$(env -u LD_LIBRARY_PATH -u LD_PRELOAD -u LD_AUDIT \
+    "$OUT/ld-linux-x86-64.so.2" --inhibit-cache --library-path "$OUT/lib" --list "$OUT/bin/$tool")
+  printf '%s\n' "$dependencies"
+  while IFS= read -r dependency; do
+    case "$dependency" in
+      "$OUT"/lib/*|"$OUT/ld-linux-x86-64.so.2") ;;
+      *) echo "ERROR: $tool dependency resolves outside AppDir: $dependency" >&2; exit 1 ;;
+    esac
+  done < <(sed -n 's/^.* => \(.*\) (0x[0-9a-fA-F]*)$/\1/p' <<< "$dependencies")
 done
 
 # --- 5. whitelist syntax definitions (C5) ------------------------------------
@@ -560,6 +585,8 @@ log "delivery invariants: vd-app + Qt platform plugins + toolchain + whitelist p
 # --- 8. manifest + notices ---------------------------------------------------
 install -D -m 0644 "$ROOT/packaging/runtime/assets/licenses/appimage-type2-runtime.txt" \
   "$OUT/usr/share/doc/vedit/licenses/appimage-type2-runtime.txt"
+install -m 0644 /usr/share/doc/libarchive13t64/copyright "$OUT/usr/share/doc/vedit/licenses/libarchive.txt"
+install -m 0644 /usr/share/doc/liblzma5/copyright "$OUT/usr/share/doc/vedit/licenses/liblzma.txt"
 {
   echo "# VEdit private runtime manifest (F2)"
   echo "# form=F2 qrc_syntax=OFF no_standard_paths=OFF"
@@ -580,6 +607,9 @@ install -D -m 0644 "$ROOT/packaging/runtime/assets/licenses/appimage-type2-runti
   echo "KF6 (KTextEditor)    $(dpkg-query -W -f='${Version}' libkf6texteditor-dev 2>/dev/null)  LGPL-2.1-or-later"
   echo "tree-sitter          $(dpkg-query -W -f='${Version}' libtree-sitter-dev 2>/dev/null)  MIT"
   echo "glibc                $(dpkg-query -W -f='${Version}' libc6 2>/dev/null)  LGPL-2.1-or-later"
+  echo "Plugin runtime       vedit-linux-x86_64-v1; bin/vedit-plugin-exec starts plugin children"
+  echo "Plugin installer     bin/vedit-vepk; libarchive $(dpkg-query -W -f='${Version}' libarchive13t64), liblzma $(dpkg-query -W -f='${Version}' liblzma5)"
+  echo "  licence texts: usr/share/doc/vedit/licenses/{libarchive,liblzma}.txt"
   echo "DejaVu fonts         $(dpkg-query -W -f='${Version}' fonts-dejavu-core 2>/dev/null)  Bitstream Vera + public domain"
   echo
   echo "The integrated terminal and version-control panel use host shells, Git and Subversion."

@@ -3,6 +3,7 @@
 #include "app_shell.h"
 #include "command_registry.h"
 #include "panel_registry.h"
+#include "plugin_host.h"
 
 #include <QMetaObject>
 #include <QRegularExpression>
@@ -22,10 +23,11 @@ bool validLocalId(const QString &id)
 
 } // namespace
 
-PluginInstance::PluginInstance(ApplicationShell &shell, PluginManifest manifest)
-    : shell_(shell), manifest_(std::move(manifest)), library_(manifest_.library),
+PluginInstance::PluginInstance(ApplicationShell &shell, const PluginHost &owner,
+                               plugins::PluginManifest manifest)
+    : shell_(shell), owner_(owner), manifest_(std::move(manifest)), library_(manifest_.library),
       host_{VEDIT_PLUGIN_ABI_V1, sizeof(VeditHostV1), this, addCommand, addPanel, addControl,
-            setControlText, showPanel, startProcess, stopProcess, writeOutput, addQtPanel},
+            setControlText, showPanel, startProcess, stopProcess, writeOutput, addQtPanel, visitResources},
       process_([this](const QByteArray &bytes) { appendPluginOutput(shell_, bytes, previousOutputByte_); },
                [this](int32_t status) { enqueue(VEDIT_PLUGIN_EVENT_PROCESS_EXITED, {}, {}, {}, status); })
 {
@@ -290,6 +292,21 @@ int32_t PluginInstance::writeOutput(void *context, const char *text)
     } else {
         appendPluginOutput(self.shell_, QByteArray(text), self.previousOutputByte_);
     }
+    return VEDIT_PLUGIN_OK;
+}
+
+int32_t PluginInstance::visitResources(void *context, const char *key,
+                                       VeditPluginResourceVisitorV1 visitor, void *data)
+{
+    const auto &self = *static_cast<PluginInstance *>(context);
+    if (!self.allowsUi() || !key || !visitor) {
+        return VEDIT_PLUGIN_ERROR;
+    }
+    const auto parts = QString::fromUtf8(key).split(QLatin1Char('.'));
+    if (parts.contains(QString())) {
+        return VEDIT_PLUGIN_ERROR;
+    }
+    self.owner_.visitResources(self.manifest_.id, parts, visitor, data);
     return VEDIT_PLUGIN_OK;
 }
 

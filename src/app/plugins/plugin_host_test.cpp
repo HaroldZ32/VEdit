@@ -13,6 +13,7 @@
 #include <QDir>
 #include <QDockWidget>
 #include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLineEdit>
@@ -52,6 +53,34 @@ QString provider(const QString &path, const QString &id, const QString &library,
         (symlink ? QFile::link(library, root + '/' + relative) : QFile::copy(library, root + '/' + relative)) &&
         put(root + QStringLiteral("/plugin.json"), QJsonDocument(manifest).toJson()));
     return root;
+}
+
+bool versionedManifest(const QString &root, const QString &id, const QString &dependency,
+                       bool native, const QString &runtime = QStringLiteral("vedit-linux-x86_64-v1"),
+                       QJsonObject contributions = {})
+{
+    QJsonArray dependencies;
+    if (!dependency.isEmpty()) {
+        dependencies.append(QJsonObject{{"id", dependency}, {"version", "1.0.0"}});
+    }
+    QJsonObject manifest{{"id", id}, {"name", id}, {"abi", 1}, {"schema", 2},
+                         {"version", "1.0.0"}, {"target", "linux-x86_64"},
+                         {"runtime", runtime}, {"dependencies", dependencies}};
+    if (native) {
+        manifest.insert("library", "provider.so");
+    } else {
+        if (!QDir().mkpath(root)) {
+            return false;
+        }
+        if (contributions.isEmpty()) {
+            contributions = QJsonObject{{"scala", QJsonObject{{"profile", "profile.json"}}}};
+            if (!put(root + QStringLiteral("/profile.json"), "{}")) {
+                return false;
+            }
+        }
+        manifest.insert("contributions", contributions);
+    }
+    return put(root + QStringLiteral("/plugin.json"), QJsonDocument(manifest).toJson());
 }
 
 QString text(QPlainTextEdit *widget)
@@ -279,5 +308,45 @@ int main(int argc, char **argv)
     check("action and widget revoked at shutdown", !pluginAction && !pluginDock &&
         !shell.panels()->contains(QStringLiteral("plugin.alpha.status")) &&
         shell.commands()->action(QStringLiteral("view.panel.plugin.alpha.status")) == nullptr);
+    const QString versioned = scratch.filePath(QStringLiteral("versioned"));
+    const auto alphaV2 = provider(versioned, QStringLiteral("alpha"), QString::fromLocal8Bit(argv[1]));
+    const auto betaV2 = provider(versioned, QStringLiteral("beta"), QString::fromLocal8Bit(argv[2]));
+    const auto runtime = QStringLiteral("vedit-linux-x86_64-v1");
+    const auto palette = versioned + QStringLiteral("/palette");
+    const auto badPalette = versioned + QStringLiteral("/bad-palette");
+    const QJsonObject paletteResource{{"editor", QJsonObject{{"palette", "palette.txt"}}}};
+    const QJsonObject incompleteResources{{"editor", QJsonObject{{"palette", "palette.txt"},
+                                                                    {"missing", "missing.txt"}}}};
+    check("installed generic resource fixtures",
+          versionedManifest(palette, "palette", "beta", false, runtime, paletteResource) &&
+          put(palette + QStringLiteral("/palette.txt"), "colors") &&
+          versionedManifest(badPalette, "bad-palette", "beta", false, runtime, incompleteResources) &&
+          put(badPalette + QStringLiteral("/palette.txt"), "colors"));
+    check("installed versioned graph fixtures", versionedManifest(alphaV2, "alpha", "beta", true) &&
+        versionedManifest(betaV2, "beta", {}, true) &&
+        versionedManifest(versioned + "/profile", "profile", "beta", false) &&
+        versionedManifest(versioned + "/unrelated", "unrelated", "alpha", false) &&
+        versionedManifest(versioned + "/unsupported", "unsupported", "beta", false, "old-runtime") &&
+        versionedManifest(versioned + "/missing", "missing", "absent", false));
+    qputenv("VEDIT_PLUGIN_PATH", versioned.toUtf8());
+    {
+        PluginHost host(shell);
+        host.discover();
+        check("dependency activates before alphabetically earlier consumer", command(shell, "alpha.show") &&
+            command(shell, "beta.show"));
+        trigger(shell, "beta.resources");
+        check("resource lookup sees only active direct dependents", QFile::exists(betaV2 + "/resource-profile") &&
+            !QFile::exists(betaV2 + "/resource-unrelated") && !QFile::exists(betaV2 + "/resource-unsupported") &&
+            !QFile::exists(betaV2 + "/resource-missing"));
+        check("generic resource lookup sees a valid file and rejects an incomplete contributor",
+              QFile::exists(betaV2 + "/palette-palette") && !QFile::exists(betaV2 + "/palette-bad-palette"));
+    }
+    check("provider failure requested", put(betaV2 + "/reject", {}));
+    {
+        PluginHost host(shell);
+        host.discover();
+        check("failed native provider disables pinned dependents without legacy fallback",
+            !command(shell, "alpha.show") && !command(shell, "beta.show"));
+    }
     return failures == 0 ? 0 : 1;
 }
