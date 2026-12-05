@@ -19,6 +19,16 @@ int32_t start(const VeditHostV1 *host, const char *, void **state)
     return VEDIT_PLUGIN_OK;
 }
 
+void writeResource(void *data, const char *id, const char *root, const char *path)
+{
+    const auto *host = static_cast<const VeditHostV1 *>(data);
+    const char *fields[]{id, root, path};
+    for (const auto *field : fields) {
+        host->write_output(host->context, field);
+        host->write_output(host->context, "\n");
+    }
+}
+
 void event(void *state, const VeditPluginEventV1 *event)
 {
     if (event->struct_size < sizeof(*event) || event->kind != VEDIT_PLUGIN_EVENT_COMMAND ||
@@ -28,6 +38,9 @@ void event(void *state, const VeditPluginEventV1 *event)
     const auto *host = static_cast<const VeditHostV1 *>(state);
     host->show_panel(host->context, "status");
     host->set_control_text(host->context, "status", "activity", "C++ command invoked");
+    if (host->struct_size >= VEDIT_HOST_V1_RESOURCES_SIZE && host->visit_resources && host->write_output) {
+        host->visit_resources(host->context, "panel.help", writeResource, state);
+    }
 }
 
 void stop(void *) {}

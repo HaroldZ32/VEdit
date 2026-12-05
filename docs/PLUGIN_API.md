@@ -45,6 +45,8 @@ Schema 2 packages can omit `library` and contribute resources to a declared depe
 
 An ABI v1 provider checks `struct_size >= VEDIT_HOST_V1_RESOURCES_SIZE` and a non-null `visit_resources` before calling `visit_resources(context, "scala.profile", visitor, user_data)`. The host calls the visitor synchronously for each active plugin that depends directly on the caller and declares a file for the dotted key, in plugin-ID order. The visitor receives the contributing ID, its canonical absolute root, and the canonical absolute file path. These three strings last for the duration of the visitor call. An empty result returns `VEDIT_PLUGIN_OK`. Query from a project or command event after startup to see activated dependents.
 
+Rust authors can use `Host::supports_resources()` and `Host::visit_resources(c"editor.palette", |resource| paths.push(resource.path.to_owned()))`. The safe visitor receives a `Resource` with borrowed `id`, `plugin_root` and `path` fields. Copy any field needed later. A host with an older or missing resource slot returns `HostError::Unavailable`. An available service with no matching resources returns `Ok(())` without invoking the visitor.
+
 ## Commands, docks, and events
 
 Register commands, docks and controls through `add_command`, `add_panel` and `add_control` during `start`. IDs are local to the plugin and match `[A-Za-z0-9][A-Za-z0-9_.-]*`. A control ID is scoped to its panel. Registration takes effect as a unit on successful start. The host rolls back registrations from a rejected start.

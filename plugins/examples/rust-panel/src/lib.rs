@@ -1,11 +1,30 @@
 use std::ffi::{CStr, CString};
 
-use vedit_plugin_sdk::{Control, Event, EventKind, Host, Plugin, PluginResult, export_plugin};
+use vedit_plugin_sdk::{
+    Control, Event, EventKind, Host, HostError, Plugin, PluginResult, export_plugin,
+};
 
 const PANEL: &CStr = c"status";
 const ACTIVITY: &CStr = c"activity";
 
 struct RustPanel;
+
+fn write_resources(host: &Host<'_>) -> Result<(), HostError> {
+    if !host.supports_resources() {
+        return Ok(());
+    }
+    let mut output = Ok(());
+    host.visit_resources(c"panel.help", |resource| {
+        output = output.and_then(|()| {
+            for field in [resource.id, resource.plugin_root, resource.path] {
+                host.write_output(field)?;
+                host.write_output(c"\n")?;
+            }
+            Ok(())
+        });
+    })?;
+    output
+}
 
 impl Plugin for RustPanel {
     fn start(host: &Host<'_>, _plugin_root: &CStr) -> PluginResult<Self> {
@@ -21,6 +40,7 @@ impl Plugin for RustPanel {
         let message = match (event.kind, event.panel_id, event.id) {
             (EventKind::Command, _, "show") => {
                 host.show_panel(PANEL)?;
+                write_resources(host)?;
                 String::from("Rust command invoked")
             }
             (EventKind::Control, "status", "ack") => String::from("Rust button clicked"),
