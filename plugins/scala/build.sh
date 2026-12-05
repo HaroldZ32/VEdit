@@ -59,6 +59,7 @@ install -m 0644 "$payload/licenses/"*.txt "$here/licenses/Apache-2.0.txt" "$plug
 install -m 0644 "$payload/"{PAYLOAD.env,METALS-PAYLOAD.txt,SOURCES.txt} "$lib/"
 printf '%s\n' "$METALS_COORD" > "$lib/metals-coordinate"
 repository=$(sed -n 's/^MAVEN_REPOSITORY=//p' "$payload/PAYLOAD.env")
+# Seeds predating repository metadata used repo1 in their URL-keyed caches.
 printf '%s\n' "${repository:-https://repo1.maven.org/maven2}" > "$lib/maven-repository"
 cp -a --reflink=auto -- "$payload/"{jdk,scala-cli,sbt,cs,sbt-home,scala-cli-cache,coursier-cache} "$lib/"
 find "$lib" -type f \( -name '*.log' -o -name '*.lock' -o -name 'sbt.boot.lock' \) -delete
@@ -73,6 +74,7 @@ for tool in java scala-cli sbt metals scala-example; do
   install -m 0755 "$here/run-tool.sh" "$plugin/bin/$tool"
 done
 install -m 0755 "$here/build-sbt-extension.sh" "$lib/build-sbt-extension.sh"
+install -m 0644 "$here/prewarm.sh" "$lib/prewarm.sh"
 install -m 0755 "$module/vedit-scala-profile-config" "$lib/profile-config"
 install -m 0644 "$here/third_party/picojson/LICENSE" "$plugin/licenses/PicoJSON-BSD-2-Clause.txt"
 cp -a -- "$here/example" "$plugin/example"

@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+source "$here/prewarm.sh"
+
 provider=$(realpath -e -- "$1")
 profile=$2
 compiler=$3
@@ -33,20 +36,25 @@ trap 'rm -rf -- "${stage:?}"' EXIT
 
 author_example() {
   local work=$1 home=$2
-  mkdir -p -- "$work" "$home/home"
+  local repositories="$home/global/repositories_force"
+  mkdir -p -- "$work" "$home/home" "$home/global"
   cp -a -- "$provider/example/." "$work/"
-  printf '[repositories]\nlocal\nmaven-central: %s\n' "$(cat "$lib/maven-repository")" > "$stage/repositories"
   (
     cd -- "$work"
     unset COURSIER_MODE VEDIT_SCALA_PROFILE_ROOT VEDIT_SCALA_SBT_PROFILE VEDIT_SCALA_PROFILE_DESCRIPTOR
     export JAVA_HOME="$lib/jdk" PATH="$lib/jdk/bin:$PATH"
     export HOME="$home/home" COURSIER_CACHE="$home/coursier"
+    # Reuse the repository recorded by the Scala seed, including its mirror.
+    COURSIER_REPOSITORIES=$(cat "$lib/maven-repository")
+    export COURSIER_REPOSITORIES
+    sbt_repositories > "$repositories"
     if [ -n "${VEDIT_SBT_TOOL_NAME:-}" ]; then
       unset "${VEDIT_SBT_TOOL_PATH_ENV:?}"
       export "${VEDIT_SBT_TOOL_CACHE_ENV:?}=$home/${VEDIT_SBT_TOOL_SEED:?}"
     fi
-    "$lib/sbt/bin/sbt" -batch --java-home "$JAVA_HOME" \
-      -Dsbt.offline=false -Dsbt.override.build.repos=true "-Dsbt.repository.config=$stage/repositories" \
+    run_prewarm "$profile sbt prewarm" "$stage/prewarm.log" \
+      "$lib/sbt/bin/sbt" -batch --java-home "$JAVA_HOME" \
+      -Dsbt.offline=false -Dsbt.override.build.repos=true "-Dsbt.repository.config=$repositories" \
       "-Duser.home=$HOME" "-Dsbt.boot.directory=$home/boot" "-Dsbt.ivy.home=$home/ivy" \
       "-Dsbt.coursier.home=$home/coursier" "-Dsbt.global.base=$home/global" run
   )

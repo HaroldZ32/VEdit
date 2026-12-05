@@ -15,12 +15,13 @@ fi
 LICENCES="$here/licenses"
 log() { printf '[scala-payload] %s\n' "$*"; }
 source "$here/versions.env"
+source "$here/prewarm.sh"
 mkdir -p "$CACHE" "$OUT" "$OUT/licenses"
 # sbt's Unix socket must live in a writable, short path independent of the host
 # session and the potentially long workspace path.
 XDG_RUNTIME_DIR=$(mktemp -d "${TMPDIR:-/tmp}/vedit-scala.XXXXXX")
 export XDG_RUNTIME_DIR
-export COURSIER_REPOSITORIES="${VEDIT_MAVEN_REPOSITORY:-https://repo1.maven.org/maven2}"
+export COURSIER_REPOSITORIES="${VEDIT_MAVEN_REPOSITORY:-https://repo.maven.apache.org/maven2}"
 export COURSIER_JVM_CACHE="$CACHE/jvm"
 trap 'rm -rf -- "$XDG_RUNTIME_DIR"' EXIT
 export XDG_CACHE_HOME="$CACHE/host-cache" XDG_CONFIG_HOME="$CACHE/host-config"
@@ -93,29 +94,33 @@ export PATH="$OUT/jdk/bin:$PATH"
 # AppDir wrappers set at run time (`SBT_OPTS` + `-Dsbt.boot.directory` ...).
 SBT_HOME="$OUT/sbt-home"
 PREWARM="$CACHE/prewarm-sbt"
+SBT_REPOSITORIES="$SBT_HOME/global/repositories_force"
+# Coursier's cache keys include the repository URL. Rewarm on a mirror change.
+if ! cmp -s "$SBT_REPOSITORIES" <(sbt_repositories); then
+  rm -f -- "$OUT"/{sbt-home/.prewarmed,scala-cli-cache/.prewarmed,scala-cli-cache/.scala3-prewarmed,coursier-cache/.prewarmed,coursier-cache/.gaps-preloaded}
+fi
 if [ -f "$SBT_HOME/.prewarmed" ]; then
   log "sbt homes already prewarmed at $SBT_HOME"
 else
   rm -rf "$SBT_HOME" "$PREWARM"
-  mkdir -p "$SBT_HOME/home" "$PREWARM/project" "$PREWARM/src/main/scala"
+  mkdir -p "$SBT_HOME/home" "$SBT_HOME/global" "$PREWARM/project" "$PREWARM/src/main/scala"
   printf 'sbt.version=%s\n' "$SBT_VERSION" > "$PREWARM/project/build.properties"
   printf 'scalaVersion := "%s"\n' "$SCALA_MAIN_VERSION" > "$PREWARM/build.sbt"
   printf 'object Hello { def main(args: Array[String]): Unit = println("hello") }\n' \
     > "$PREWARM/src/main/scala/Hello.scala"
-  printf '[repositories]\nlocal\nmaven-central: %s\n' "$COURSIER_REPOSITORIES" > "$PREWARM/repositories"
-  log "prewarming sbt (boot/ivy/coursier) — one online run, then offline forever"
-  ( cd "$PREWARM" && HOME="$SBT_HOME/home" COURSIER_CACHE="$SBT_HOME/coursier" \
+  # The launcher's repositories_force also keeps offline sbt on the seeded URL.
+  sbt_repositories > "$SBT_REPOSITORIES"
+  log "prewarming sbt (boot/ivy/coursier)"
+  ( cd "$PREWARM"
+    export HOME="$SBT_HOME/home" COURSIER_CACHE="$SBT_HOME/coursier"
+    run_prewarm "sbt prewarm" "$SBT_HOME/prewarm.log" \
       "$OUT/sbt/bin/sbt" -batch -Duser.home="$SBT_HOME/home" \
       -Dsbt.boot.directory="$SBT_HOME/boot" \
       -Dsbt.ivy.home="$SBT_HOME/ivy" \
       -Dsbt.coursier.home="$SBT_HOME/coursier" \
       -Dsbt.global.base="$SBT_HOME/global" \
-      -Dsbt.override.build.repos=true "-Dsbt.repository.config=$PREWARM/repositories" \
-      "compile" > "$SBT_HOME/prewarm.log" 2>&1 ) || {
-    echo "ERROR: sbt prewarm failed (log: $SBT_HOME/prewarm.log)" >&2
-    tail -30 "$SBT_HOME/prewarm.log" >&2
-    exit 1
-  }
+      -Dsbt.override.build.repos=true "-Dsbt.repository.config=$SBT_REPOSITORIES" compile
+  )
   : > "$SBT_HOME/.prewarmed"
   log "sbt homes consumed: $(du -sh "$SBT_HOME" | cut -f1)"
 fi
@@ -134,13 +139,11 @@ else
   printf '//> using scala %s\n' "$SCALA_MAIN_VERSION" \
     > "$CACHE/prewarm-scala-cli/project.scala"
   log "prewarming scala-cli cache (one online compile)"
-  ( cd "$CACHE/prewarm-scala-cli" && COURSIER_CACHE="$SCALA_CLI_CACHE" \
-    "$OUT/scala-cli/scala-cli" compile --server=false --jvm system . ) \
-      > "$SCALA_CLI_CACHE/prewarm.log" 2>&1 || {
-    echo "ERROR: scala-cli prewarm failed (log: $SCALA_CLI_CACHE/prewarm.log)" >&2
-    tail -30 "$SCALA_CLI_CACHE/prewarm.log" >&2
-    exit 1
-  }
+  ( cd "$CACHE/prewarm-scala-cli"
+    export COURSIER_CACHE="$SCALA_CLI_CACHE"
+    run_prewarm "scala-cli prewarm" "$SCALA_CLI_CACHE/prewarm.log" \
+      "$OUT/scala-cli/scala-cli" compile --server=false --jvm system .
+  )
   : > "$SCALA_CLI_CACHE/.prewarmed"
   log "scala-cli cache consumed: $(du -sh "$SCALA_CLI_CACHE" | cut -f1)"
 fi
@@ -153,28 +156,18 @@ else
   rm -rf "$CS_CACHE"
   mkdir -p "$CS_CACHE"
   export COURSIER_CACHE="$CS_CACHE"
-  log "resolving the Metals payload (one online fetch)"
-  # `--no-default` would leave NO repository (it removes Maven Central too); the
-  # payload must come from one explicit, deterministic repository.
-  "$OUT/cs/cs" fetch --repository "$COURSIER_REPOSITORIES" \
-      "$METALS_COORD" "$BLOOP_COORD" "$MTAGS_MAIN_COORD" "$MTAGS_LEGACY_COORD" \
-      > "$CS_CACHE/fetch.log" 2>&1 || {
-    echo "ERROR: coursier fetch failed (log: $CS_CACHE/fetch.log)" >&2
-    tail -30 "$CS_CACHE/fetch.log" >&2
-    exit 1
-  }
+  log "resolving the Metals payload"
+  run_prewarm "coursier fetch" "$CS_CACHE/fetch.log" \
+    "$OUT/cs/cs" fetch --repository "$COURSIER_REPOSITORIES" \
+      "$METALS_COORD" "$BLOOP_COORD" "$MTAGS_MAIN_COORD" "$MTAGS_LEGACY_COORD"
   # `cs fetch` resolves the classpath; `cs launch` (the exact command the AppDir
   # wrapper runs) resolves what a LAUNCH needs, and the two graphs can ask for
   # different versions of the same artifact (observed: unroll-annotation 0.3.0
   # vs 0.1.12). Prewarming the launch itself is what makes the shipped cache
   # sufficient — without it the offline launch fails on that missing pom.
   log "prewarming the Metals launcher exactly as bin/metals runs it"
-  COURSIER_CACHE="$CS_CACHE" "$OUT/cs/cs" launch --repository "$COURSIER_REPOSITORIES" \
-      "$METALS_COORD" -- --version > "$CS_CACHE/launch.log" 2>&1 || {
-    echo "ERROR: Metals launcher prewarm failed (log: $CS_CACHE/launch.log)" >&2
-    tail -30 "$CS_CACHE/launch.log" >&2
-    exit 1
-  }
+  run_prewarm "Metals launcher prewarm" "$CS_CACHE/launch.log" \
+    "$OUT/cs/cs" launch --repository "$COURSIER_REPOSITORIES" "$METALS_COORD" -- --version
   # And prove the SAME cache answers with no network, at build time.
   COURSIER_CACHE="$CS_CACHE" COURSIER_MODE=offline "$OUT/cs/cs" launch \
       --repository "$COURSIER_REPOSITORIES" "$METALS_COORD" -- --version \
@@ -248,20 +241,10 @@ else
   GAP_CACHE="$CACHE/preload-gaps"
   rm -rf "$GAP_CACHE"
   mkdir -p "$GAP_CACHE"
-  {
-    COURSIER_CACHE="$GAP_CACHE" "$OUT/cs/cs" fetch --repository "$COURSIER_REPOSITORIES" \
-        "${GAP_COORDS[@]}" > "$CS_CACHE/preload-gaps.log" 2>&1 || {
-      echo "ERROR: gap preload failed (log: $CS_CACHE/preload-gaps.log)" >&2
-      tail -30 "$CS_CACHE/preload-gaps.log" >&2
-      exit 1
-    }
-    COURSIER_CACHE="$GAP_CACHE" "$OUT/cs/cs" fetch --repository "$COURSIER_REPOSITORIES" --intransitive \
-        "${GAP_RUNTIME_COORDS[@]}" >> "$CS_CACHE/preload-gaps.log" 2>&1 || {
-      echo "ERROR: gap runtime preload failed (log: $CS_CACHE/preload-gaps.log)" >&2
-      tail -30 "$CS_CACHE/preload-gaps.log" >&2
-      exit 1
-    }
-  }
+  COURSIER_CACHE="$GAP_CACHE" run_prewarm "gap preload" "$CS_CACHE/preload-gaps.log" \
+    "$OUT/cs/cs" fetch --repository "$COURSIER_REPOSITORIES" "${GAP_COORDS[@]}"
+  COURSIER_CACHE="$GAP_CACHE" run_prewarm "gap runtime preload" "$CS_CACHE/preload-gaps-runtime.log" \
+    "$OUT/cs/cs" fetch --repository "$COURSIER_REPOSITORIES" --intransitive "${GAP_RUNTIME_COORDS[@]}"
   # Same URL-keyed layout as the shipped cache, so a plain merge is safe.
   ( cd "$GAP_CACHE" && tar cf - . ) | ( cd "$CS_CACHE" && tar xf - )
   : > "$CS_CACHE/.gaps-preloaded"
@@ -281,13 +264,11 @@ else
 object Hello3 { def main(args: Array[String]): Unit = println("hello3") }
 SCALA
   log "prewarming the scala-cli Scala-3 default (one online compile)"
-  ( cd "$CACHE/prewarm-scala-cli3" && COURSIER_CACHE="$SCALA_CLI_CACHE" \
-    "$OUT/scala-cli/scala-cli" compile --server=false --jvm system . ) \
-      > "$SCALA_CLI_CACHE/prewarm-scala3.log" 2>&1 || {
-    echo "ERROR: scala-cli Scala-3 prewarm failed (log: $SCALA_CLI_CACHE/prewarm-scala3.log)" >&2
-    tail -30 "$SCALA_CLI_CACHE/prewarm-scala3.log" >&2
-    exit 1
-  }
+  ( cd "$CACHE/prewarm-scala-cli3"
+    export COURSIER_CACHE="$SCALA_CLI_CACHE"
+    run_prewarm "scala-cli Scala-3 prewarm" "$SCALA_CLI_CACHE/prewarm-scala3.log" \
+      "$OUT/scala-cli/scala-cli" compile --server=false --jvm system .
+  )
   : > "$SCALA_CLI_CACHE/.scala3-prewarmed"
 fi
 

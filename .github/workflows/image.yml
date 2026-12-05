@@ -218,6 +218,8 @@ jobs:
           merge-multiple: true
       - name: Build and verify optional releases against the base AppImage
         id: pack
+        env:
+          VEDIT_MAVEN_REPOSITORY: ${{ vars.VEDIT_MAVEN_REPOSITORY }}
         run: |
           logs="$VEDIT_CI_LOG_DIR/plugins"
           release="$RUNNER_TEMP/plugin-release"
