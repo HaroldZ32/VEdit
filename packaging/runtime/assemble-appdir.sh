@@ -225,21 +225,12 @@ done
 
 # --- 5. whitelist syntax definitions (C5) ------------------------------------
 DATA_ROOT="$OUT/usr/share/org.kde.syntax-highlighting"
-for x in "$WHITELIST"/*.xml; do
-  [ -e "$x" ] || continue
-  install -m 0644 "$x" "$DATA_ROOT/syntax/$(basename "$x")"
-done
-# A3 + T17: the six definitions the product needs MUST ship. AppRun narrows
-# XDG_DATA_DIRS to the AppDir, so a definition that is absent here has no
-# fallback at all: the editor would render that language uncoloured with no
-# error. Packaging therefore fails instead of degrading silently.
-# `.sdc` / `.xdc` need no definition of their own: the product's extension table
-# maps them to the Tcl definition shipped below.
+# AppRun limits syntax discovery to the AppDir. Ship all five definitions.
+# The editor uses the Tcl definition for .sdc and .xdc files as well.
 REQUIRED_SYNTAX=(vedit-verilog.xml vedit-systemverilog.xml vedit-vhdl.xml
-                 vedit-markdown.xml vedit-tcl.xml vedit-scala.xml)
+                 vedit-markdown.xml vedit-tcl.xml)
 for required in "${REQUIRED_SYNTAX[@]}"; do
-  [ -f "$DATA_ROOT/syntax/$required" ] ||
-    { echo "ERROR: required syntax definition not installed: $required (A3)" >&2; exit 1; }
+  install -m 0644 "$WHITELIST/$required" "$DATA_ROOT/syntax/$required"
 done
 # T84/T110: AppRun exports VEDIT_SYNTAX_DIR as the DATA ROOT and the product's
 # shared syntax-directory helper probes <root>/syntax, so ONE copy under

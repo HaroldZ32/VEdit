@@ -59,7 +59,6 @@ jobs:
     uses: ./.github/workflows/image.yml
     with:
       package: true
-      plugins: true
 
   publish:
     name: Publish verified packages and SHA256SUMS
@@ -80,7 +79,7 @@ jobs:
         run: df -h "$RUNNER_TEMP"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          artifact-ids: ${{ needs.build.outputs.artifact-ids }},${{ needs.build.outputs.plugin-artifact-id }}
+          artifact-ids: ${{ needs.build.outputs.artifact-ids }}
           path: ${{ runner.temp }}/vedit-release
           merge-multiple: true
       - name: Check transferred names, sizes and checksums
@@ -88,22 +87,17 @@ jobs:
         env:
           RELEASE_DIR: ${{ runner.temp }}/vedit-release
           MANIFEST_SHA256: ${{ needs.build.outputs.manifest-sha256 }}
-          PLUGINS_SHA256: ${{ needs.build.outputs.plugin-manifest-sha256 }}
         run: |
           set -euo pipefail
           df -h "$RUNNER_TEMP"
           test "$(bash scripts/ci-qt6.sh version)" = "$VERSION"
-          [[ "$MANIFEST_SHA256" =~ ^[a-f0-9]{64}$ && "$PLUGINS_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$MANIFEST_SHA256" =~ ^[a-f0-9]{64}$ ]]
           (
             cd "$RELEASE_DIR"
-            printf '%s  SHA256SUMS\n%s  SHA256SUMS.plugins\n' "$MANIFEST_SHA256" "$PLUGINS_SHA256" |
-              sha256sum --check --strict
-            sha256sum --check --strict SHA256SUMS.plugins
-            cat SHA256SUMS.plugins >> SHA256SUMS
-            rm -- SHA256SUMS.plugins
+            printf '%s  SHA256SUMS\n' "$MANIFEST_SHA256" | sha256sum --check --strict
           )
           asset_metadata="$RUNNER_TEMP/vedit-release-assets.tsv"
-          bash scripts/ci-qt6.sh release-assets "$RELEASE_DIR" with-plugins > "$asset_metadata"
+          bash scripts/ci-qt6.sh release-assets "$RELEASE_DIR" > "$asset_metadata"
           LC_ALL=C sort -o "$asset_metadata" "$asset_metadata"
           cat "$asset_metadata"
       - name: Check every uploaded asset before publishing the draft

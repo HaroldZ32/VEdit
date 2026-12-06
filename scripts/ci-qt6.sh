@@ -109,25 +109,28 @@ f2_inputs() {
     target/ksh-selfbuild/F2/install/lib
 }
 
+core_package_names() {
+  printf '%s\n' "VEdit-$1-x86_64.AppImage" "VEdit-$1-x86_64.run" \
+    "vedit-$1-linux-x86_64.tar.gz"
+}
+
+sdk_package_names() {
+  printf '%s\n' "vedit-plugin-sdk-$1-linux-x86_64.tar.gz" \
+    "vedit-plugin-template-$1-linux-x86_64.tar.gz"
+}
+
 release_assets() (
-  local release_version name path bytes checksums checksum
+  local release_version
   release_version=$(version)
   cd -P -- "${1:?release directory required}"
-  local packages=(
-    "VEdit-$release_version-x86_64.AppImage"
-    "VEdit-$release_version-x86_64.run"
-    "vedit-$release_version-linux-x86_64.tar.gz"
-  )
-  case "${2:-base}" in
-    base) ;;
-    with-plugins)
-      local optional_names optional_packages
-      optional_names=$(bash "$ROOT/packaging/plugins/release-assets.sh" "$release_version")
-      mapfile -t optional_packages <<< "$optional_names"
-      packages+=("${optional_packages[@]}")
-      ;;
-    *) echo "Unknown release asset set: $2" >&2; return 2 ;;
-  esac
+  local packages
+  mapfile -t packages < <(core_package_names "$release_version"; sdk_package_names "$release_version")
+  asset_metadata "${packages[@]}"
+)
+
+asset_metadata() {
+  local packages=("$@")
+  local name path bytes checksums checksum
   shopt -s dotglob nullglob
   local files=(*)
   if (( ${#files[@]} != ${#packages[@]} + 1 )); then
@@ -150,13 +153,48 @@ release_assets() (
   done
 
   checksums=$(sha256sum -- "${packages[@]}")
-  diff -u --label expected --label SHA256SUMS <(printf '%s\n' "$checksums") SHA256SUMS >&2
+  diff -u --label expected --label SHA256SUMS <(printf '%s\n' "$checksums") SHA256SUMS >&2 || return 1
   checksums+=$'\n'$(sha256sum -- SHA256SUMS)
   local i=0
   while read -r checksum name; do
     printf '%s\t%s\tsha256:%s\n' "$name" "${sizes[i]}" "$checksum"
     i=$((i + 1))
   done <<< "$checksums"
+}
+
+author_assets() (
+  local release_version work appimage sdk template
+  release_version=$(version)
+  cd -P -- "${1:?release directory required}"
+  local core_packages author_packages
+  mapfile -t core_packages < <(core_package_names "$release_version")
+  mapfile -t author_packages < <(sdk_package_names "$release_version")
+  asset_metadata "${core_packages[@]}" > /dev/null
+  appimage="$PWD/${core_packages[0]}"
+  test -x "$appimage"
+
+  work=$(mktemp -d -- "$PWD/.vedit-author-release.XXXXXXXX")
+  trap 'if [[ $work == "$PWD/".vedit-author-release.* && $(realpath -e -- "$work") == "$work" ]]; then rm -rf -- "${work:?}"; fi' EXIT
+  bash "$ROOT/scripts/package-plugin-sdk.sh" "$release_version" "$work"
+  tar -xzf "$work/${author_packages[0]}" -C "$work"
+  tar -xzf "$work/${author_packages[1]}" -C "$work"
+  sdk="$work/vedit-plugin-sdk"
+  template="$work/vedit-plugin-template"
+  cmp "$sdk/python/vedit.py" "$template/plugin/bin/vedit.py"
+  env -u VEDIT_PLUGIN_EXEC VEDIT_TEMPLATE_DEV_CHECK=1 python3 "$sdk/check.py" \
+    --catalog "$sdk/protocol/v1.json" --docs "$sdk/docs/PLUGIN_PROTOCOL.md" \
+    --peer "$template/plugin/bin/plugin"
+  if [[ -z ${VEDIT_PLUGIN_DEV_IMAGE:-} ]]; then
+    docker build --platform linux/amd64 -t vedit-plugin-dev:standalone "$template"
+  fi
+  bash "$template/docker-test.sh" "$appimage"
+
+  cp -- SHA256SUMS "$work/SHA256SUMS"
+  (cd "$work" && sha256sum -- "${author_packages[@]}") >> "$work/SHA256SUMS"
+  install -m 0644 -- "$work/${author_packages[0]}" "$work/${author_packages[1]}" .
+  test "$(realpath -e -- "$work/SHA256SUMS")" = "$work/SHA256SUMS"
+  test "$(realpath -e -- SHA256SUMS)" = "$PWD/SHA256SUMS"
+  mv -T -- "$work/SHA256SUMS" "$PWD/SHA256SUMS"
 )
 
 package() {
@@ -238,7 +276,8 @@ package() {
       "$DIFFUTILS_VERSION" "$VHDL_LS_VERSION" "$GHDL_VERSION" "$VSG_VERSION" \
       2>&1 | tee "$VEDIT_PACK_EVIDENCE/80-delivered-tools.log"
 
-  release_assets "$out/release" | tee "$VEDIT_PACK_EVIDENCE/81-release-assets.tsv"
+  author_assets "$out/release" 2>&1 | tee "$VEDIT_PACK_EVIDENCE/81-plugin-author.log"
+  release_assets "$out/release" | tee "$VEDIT_PACK_EVIDENCE/82-release-assets.tsv"
   manifest_sha256=$(sha256sum "$out/release/SHA256SUMS" | cut -d' ' -f1)
   printf 'version=%s\nmanifest-sha256=%s\n' "$release_version" "$manifest_sha256" >> "${GITHUB_OUTPUT:?}"
 }
@@ -252,6 +291,7 @@ case "${1:-}" in
   qt) qt_build; qt_gates ;;
   f2) f2_inputs ;;
   package) package ;;
-  release-assets) release_assets "${2:-}" "${3:-}" ;;
-  *) echo 'Usage: bash scripts/ci-qt6.sh {version|rust-gates|prepare-qt|qt|qt-build|qt-tests|f2|package|release-assets DIR [with-plugins]}' >&2; exit 2 ;;
+  author-assets) [[ $# == 2 ]] && author_assets "$2" ;;
+  release-assets) [[ $# == 2 ]] && release_assets "$2" ;;
+  *) echo 'Usage: bash scripts/ci-qt6.sh {version|rust-gates|prepare-qt|qt|qt-build|qt-tests|f2|package|author-assets DIR|release-assets DIR}' >&2; exit 2 ;;
 esac

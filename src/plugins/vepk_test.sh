@@ -43,12 +43,12 @@ for entry in omitted empty nested; do
     [[ ! -e "empty-install/$entry" ]]
 done
 
-manifest base-src scala 1.0.0 '[]' ',"entrypoint":"entry.sh","contributions":{"optional":{}}'
+manifest base-src demo-base 1.0.0 '[]' ',"entrypoint":"entry.sh","contributions":{"optional":{}}'
 printf '#!/bin/sh\nexit 0\n' > base-src/entry.sh
 chmod 0755 base-src/entry.sh
-mkdir -p base-src/legal/java.base base-src/legal/java.compiler base-src/bin
-printf 'jdk-license\n' > base-src/legal/java.base/LICENSE
-ln -s ../java.base/LICENSE base-src/legal/java.compiler/LICENSE
+mkdir -p base-src/legal/module.core base-src/legal/module.tools base-src/bin
+printf 'fixture-license\n' > base-src/legal/module.core/LICENSE
+ln -s ../module.core/LICENSE base-src/legal/module.tools/LICENSE
 printf '#!/bin/sh\nexit 0\n' > base-src/bin/tool
 chmod 6755 base-src/bin/tool
 long_name=$(printf '%0140d' 0)
@@ -78,67 +78,67 @@ reject 'package-relative path' "$cli" pack absolute-entry refused.vepk
 manifest native-fields native 1.0.0 '[]' ',"library":"plugin.so","abi":1'
 reject 'native plugin manifest fields' "$cli" pack native-fields refused.vepk
 
-manifest extension-src chisel 1.0.0 '[{"id":"scala","version":"1.0.0"}]' \
-    ',"contributions":{"scala":{"profile":"profile.json"}}'
+manifest extension-src demo-extension 1.0.0 '[{"id":"demo-base","version":"1.0.0"}]' \
+    ',"contributions":{"demo-base":{"profile":"profile.json"}}'
 printf '{}\n' > extension-src/profile.json
 "$cli" pack extension-src extension.vepk
 "$cli" --root "$tmp/store" install base.vepk
 reject 'already exists' "$cli" --root "$tmp/store" install base.vepk
-reject 'requires scala 1.0.0' "$cli" --root "$tmp/orphan" install extension.vepk
-[[ ! -e orphan/chisel ]]
+reject 'requires demo-base 1.0.0' "$cli" --root "$tmp/orphan" install extension.vepk
+[[ ! -e orphan/demo-extension ]]
 "$cli" --root "$tmp/store" install extension.vepk
-[[ -L store/scala/legal/java.compiler/LICENSE ]]
-cmp store/scala/legal/java.compiler/LICENSE base-src/legal/java.base/LICENSE
-[[ -x store/scala/bin/tool && ! -u store/scala/bin/tool && ! -g store/scala/bin/tool ]]
-cmp "store/scala/$long_name" "base-src/$long_name"
-reject 'requires scala 1.0.0' "$cli" --root "$tmp/store" remove scala
+[[ -L store/demo-base/legal/module.tools/LICENSE ]]
+cmp store/demo-base/legal/module.tools/LICENSE base-src/legal/module.core/LICENSE
+[[ -x store/demo-base/bin/tool && ! -u store/demo-base/bin/tool && ! -g store/demo-base/bin/tool ]]
+cmp "store/demo-base/$long_name" "base-src/$long_name"
+reject 'requires demo-base 1.0.0' "$cli" --root "$tmp/store" remove demo-base
 
-manifest new-src scala 2.0.0 '[]' ',"entrypoint":"entry.sh"'
+manifest new-src demo-base 2.0.0 '[]' ',"entrypoint":"entry.sh"'
 printf '#!/bin/sh\nexit 1\n' > new-src/entry.sh
 chmod 0755 new-src/entry.sh
 "$cli" pack new-src update.vepk
-reject 'requires scala 1.0.0 (found 2.0.0)' "$cli" --root "$tmp/store" replace update.vepk
-cmp base-src/entry.sh store/scala/entry.sh
-"$cli" --root "$tmp/store" remove chisel
+reject 'requires demo-base 1.0.0 (found 2.0.0)' "$cli" --root "$tmp/store" replace update.vepk
+cmp base-src/entry.sh store/demo-base/entry.sh
+"$cli" --root "$tmp/store" remove demo-extension
 "$cli" --root "$tmp/store" replace update.vepk
-cmp new-src/entry.sh store/scala/entry.sh
-"$cli" --root "$tmp/store" remove scala
-[[ ! -e store/scala && ! -e store/chisel ]]
-mkdir -p unmanaged/scala
-printf 'unmanaged data\n' > unmanaged/scala/untouched
-reject 'matching manifest' "$cli" --root "$tmp/unmanaged" remove scala
+cmp new-src/entry.sh store/demo-base/entry.sh
+"$cli" --root "$tmp/store" remove demo-base
+[[ ! -e store/demo-base && ! -e store/demo-extension ]]
+mkdir -p unmanaged/demo-base
+printf 'unmanaged data\n' > unmanaged/demo-base/untouched
+reject 'matching manifest' "$cli" --root "$tmp/unmanaged" remove demo-base
 reject 'matching manifest' "$cli" --root "$tmp/unmanaged" replace update.vepk
-[[ $(cat unmanaged/scala/untouched) == 'unmanaged data' ]]
+[[ $(cat unmanaged/demo-base/untouched) == 'unmanaged data' ]]
 
 export VEDIT_HOST_XDG_DATA_HOME="$tmp/xdg"
-mkdir -p xdg/vedit/plugins/scala
-printf '{"id":"scala","name":"Scala","abi":1,"library":"old.so"}\n' > xdg/vedit/plugins/scala/plugin.json
-printf 'legacy library\n' > xdg/vedit/plugins/scala/old.so
-reject 'requires scala 1.0.0 (found absent)' "$cli" install extension.vepk
+mkdir -p xdg/vedit/plugins/demo-base
+printf '{"id":"demo-base","name":"Demo base","abi":1,"library":"old.so"}\n' > xdg/vedit/plugins/demo-base/plugin.json
+printf 'legacy library\n' > xdg/vedit/plugins/demo-base/old.so
+reject 'requires demo-base 1.0.0 (found absent)' "$cli" install extension.vepk
 "$cli" replace base.vepk
 "$cli" install extension.vepk
-[[ ! -e xdg/vedit/plugins/scala/old.so && -f xdg/vedit/plugins/chisel/profile.json ]]
+[[ ! -e xdg/vedit/plugins/demo-base/old.so && -f xdg/vedit/plugins/demo-extension/profile.json ]]
 
-manifest malformed/scala scala 1.0.0 '[]' ',"contributions":{"metadata":"plugin.json"}'
-ln -s ../../sentinel malformed/scala/jump
+manifest malformed/demo-base demo-base 1.0.0 '[]' ',"contributions":{"metadata":"plugin.json"}'
+ln -s ../../sentinel malformed/demo-base/jump
 printf 'outside package\n' > sentinel
-reject 'escaping, dangling, or cyclic symbolic link' "$cli" pack malformed/scala rejected.vepk
-tar -cf - -C malformed scala | xz > escape.vepk
+reject 'escaping, dangling, or cyclic symbolic link' "$cli" pack malformed/demo-base rejected.vepk
+tar -cf - -C malformed demo-base | xz > escape.vepk
 reject 'escaping, dangling, or cyclic symbolic link' "$cli" --root "$tmp/store" install escape.vepk
-[[ ! -e store/scala && $(cat sentinel) == 'outside package' ]]
+[[ ! -e store/demo-base && $(cat sentinel) == 'outside package' ]]
 
-tar --transform='s#^base-src/plugin.json$#scala/../plugin.json#' -cf - base-src | xz > traversal.vepk
+tar --transform='s#^base-src/plugin.json$#demo-base/../plugin.json#' -cf - base-src | xz > traversal.vepk
 reject 'invalid archive path' "$cli" validate traversal.vepk
-manifest hardlink/scala scala 1.0.0 '[]' ',"contributions":{"metadata":"plugin.json"}'
-ln hardlink/scala/plugin.json hardlink/scala/alias
+manifest hardlink/demo-base demo-base 1.0.0 '[]' ',"contributions":{"metadata":"plugin.json"}'
+ln hardlink/demo-base/plugin.json hardlink/demo-base/alias
 # Order the hardlink after its data to force a tar hardlink entry.
-tar --no-recursion -cf - -C hardlink scala scala/plugin.json scala/alias | xz > hardlink.vepk
+tar --no-recursion -cf - -C hardlink demo-base demo-base/plugin.json demo-base/alias | xz > hardlink.vepk
 reject 'unsupported or malformed tar entry' "$cli" validate hardlink.vepk
 cp base.vepk truncated.vepk
 truncate -s -6 truncated.vepk
 reject 'XZ stream' "$cli" validate truncated.vepk
 reject 'XZ stream' "$cli" replace truncated.vepk
-cmp base-src/entry.sh xdg/vedit/plugins/scala/entry.sh
+cmp base-src/entry.sh xdg/vedit/plugins/demo-base/entry.sh
 cat base.vepk base.vepk > concatenated.vepk
 reject 'trailing bytes after the XZ stream' "$cli" validate concatenated.vepk
 xz -dc base.vepk | xz --check=none > no-check.vepk
@@ -175,39 +175,39 @@ reject 'editor.palette' "$cli" pack resource-escape invalid.vepk
 manifest cycle/first first 1.0.0 '[{"id":"second","version":"1.0.0"}]' ',"contributions":{"metadata":"plugin.json"}'
 manifest cycle/second second 1.0.0 '[{"id":"first","version":"1.0.0"}]' ',"contributions":{"metadata":"plugin.json"}'
 "$cli" --root "$tmp/cycle" install base.vepk
-[[ -f cycle/scala/entry.sh ]]
+[[ -f cycle/demo-base/entry.sh ]]
 "$cli" pack cycle/first first.vepk
 reject 'dependency cycle' "$cli" --root "$tmp/cycle" replace first.vepk
 export VEDIT_HOST_XDG_DATA_HOME="$tmp/two-roots/xdg"
 export VEDIT_PLUGIN_PATH="$tmp/two-roots/external"
 managed="$VEDIT_HOST_XDG_DATA_HOME/vedit/plugins"
-mkdir -p "$VEDIT_PLUGIN_PATH/chisel"
-cp extension-src/plugin.json extension-src/profile.json "$VEDIT_PLUGIN_PATH/chisel/"
+mkdir -p "$VEDIT_PLUGIN_PATH/demo-extension"
+cp extension-src/plugin.json extension-src/profile.json "$VEDIT_PLUGIN_PATH/demo-extension/"
 manifest "$VEDIT_PLUGIN_PATH/preexisting" preexisting 1.0.0 '[{"id":"absent","version":"1.0.0"}]' ',"contributions":{"metadata":"plugin.json"}'
 "$cli" install base.vepk
-reject 'chisel: requires scala 1.0.0 (found absent)' "$cli" remove scala
-reject 'chisel: requires scala 1.0.0 (found 2.0.0)' "$cli" replace update.vepk
-cmp base-src/entry.sh "$managed/scala/entry.sh"
+reject 'demo-extension: requires demo-base 1.0.0 (found absent)' "$cli" remove demo-base
+reject 'demo-extension: requires demo-base 1.0.0 (found 2.0.0)' "$cli" replace update.vepk
+cmp base-src/entry.sh "$managed/demo-base/entry.sh"
 
 # Explicit roots ignore external catalogs even when they name the default path.
 "$cli" --root "$managed" replace update.vepk
-cmp new-src/entry.sh "$managed/scala/entry.sh"
+cmp new-src/entry.sh "$managed/demo-base/entry.sh"
 "$cli" replace base.vepk
 
-# A higher-precedence provider supplies Scala even after a managed mutation.
+# A higher-precedence provider supplies Demo base even after a managed mutation.
 "$cli" --root "$VEDIT_PLUGIN_PATH" install base.vepk
 "$cli" replace update.vepk
-"$cli" remove scala
-[[ ! -e "$managed/scala" && -f "$VEDIT_PLUGIN_PATH/scala/entry.sh" ]]
+"$cli" remove demo-base
+[[ ! -e "$managed/demo-base" && -f "$VEDIT_PLUGIN_PATH/demo-base/entry.sh" ]]
 
 "$cli" install base.vepk
-"$cli" --root "$VEDIT_PLUGIN_PATH" remove chisel
+"$cli" --root "$VEDIT_PLUGIN_PATH" remove demo-extension
 "$cli" --root "$VEDIT_PLUGIN_PATH" replace update.vepk
-mkdir -p "$VEDIT_PLUGIN_PATH/chisel"
-cp extension-src/plugin.json extension-src/profile.json "$VEDIT_PLUGIN_PATH/chisel/"
+mkdir -p "$VEDIT_PLUGIN_PATH/demo-extension"
+cp extension-src/plugin.json extension-src/profile.json "$VEDIT_PLUGIN_PATH/demo-extension/"
 ln -s "$managed" "$tmp/two-roots/managed-alias"
 export VEDIT_PLUGIN_PATH="$tmp/two-roots/managed-alias:$VEDIT_PLUGIN_PATH"
-reject 'chisel: requires scala 1.0.0 (found 2.0.0)' "$cli" remove scala
-cmp base-src/entry.sh "$managed/scala/entry.sh"
+reject 'demo-extension: requires demo-base 1.0.0 (found 2.0.0)' "$cli" remove demo-base
+cmp base-src/entry.sh "$managed/demo-base/entry.sh"
 
 printf 'PASS .vepk reproducibility, executable manifests, paths, links, dependency checks, and install lifecycle\n'

@@ -39,15 +39,16 @@ WORK=$(mktemp -d "$(dirname -- "$EXTRACTED")/.verify-release.XXXXXX")
 trap 'rm -rf -- "$WORK"' EXIT
 mkdir "$WORK/home" "$WORK/tmp" "$WORK/tar"
 
-for unexpected in bin/{java,scala-cli,sbt,metals,scala-example} usr/lib/scala usr/share/vedit/{scala-toolchain.txt,plugins}; do
-  if [ -e "$APPDIR/$unexpected" ] || [ -L "$APPDIR/$unexpected" ]; then
-    echo "ERROR: optional plugin artifact in base AppDir: $unexpected" >&2
-    exit 1
-  fi
+syntax_dir="$APPDIR/usr/share/org.kde.syntax-highlighting/syntax"
+expected_syntax=(vedit-markdown.xml vedit-systemverilog.xml vedit-tcl.xml
+                 vedit-verilog.xml vedit-vhdl.xml)
+find "$syntax_dir" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort |
+  diff -u <(printf '%s\n' "${expected_syntax[@]}") -
+for definition in "${expected_syntax[@]}"; do
+  test -f "$syntax_dir/$definition" && test ! -L "$syntax_dir/$definition" && test -s "$syntax_dir/$definition" || exit 1
 done
-test -z "$(find "$APPDIR" \( -name vedit-scala -o -name libvedit_scala.so -o -name 'scala-compiler-*.jar' \) -print -quit)"
-test -s "$APPDIR/usr/share/org.kde.syntax-highlighting/syntax/vedit-scala.xml"
-echo 'CHECK PASS  base AppDir carries Scala syntax and excludes the optional Scala plugin and toolchain'
+test ! -e "$APPDIR/usr/share/vedit/plugins" && test ! -L "$APPDIR/usr/share/vedit/plugins" || exit 1
+echo 'CHECK PASS  base AppDir has exactly five syntax definitions and no installed plugins'
 
 payload_modes() {
   local root=$1

@@ -6,18 +6,11 @@ on:
       package:
         type: boolean
         required: true
-      plugins:
-        type: boolean
-        default: false
     outputs:
       artifact-ids:
         value: ${{ jobs.package.outputs.artifact-ids }}
       manifest-sha256:
         value: ${{ jobs.package.outputs.manifest-sha256 }}
-      plugin-artifact-id:
-        value: ${{ jobs.plugins.outputs.artifact-id }}
-      plugin-manifest-sha256:
-        value: ${{ jobs.plugins.outputs.manifest-sha256 }}
 
 permissions:
   contents: read
@@ -122,16 +115,15 @@ jobs:
           retention-days: 7
 
   package:
-    name: Qt6 release packages and CentOS 7 verification
+    name: Qt6 release packages and plugin author tools
     needs: [slang, qt]
     if: inputs.package
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     outputs:
       artifact-ids: >-
-        ${{ steps.appimage.outputs.artifact-id }},${{ steps.tarball.outputs.artifact-id }},${{ steps.installer.outputs.artifact-id }},${{ steps.manifest.outputs.artifact-id }}
+        ${{ steps.appimage.outputs.artifact-id }},${{ steps.tarball.outputs.artifact-id }},${{ steps.installer.outputs.artifact-id }},${{ steps.sdk.outputs.artifact-id }},${{ steps.template.outputs.artifact-id }},${{ steps.manifest.outputs.artifact-id }}
       manifest-sha256: ${{ steps.pack.outputs.manifest-sha256 }}
-      appimage-id: ${{ steps.appimage.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -142,7 +134,9 @@ jobs:
           artifact-ids: ${{ needs.slang.outputs.artifact-id }},${{ needs.qt.outputs.artifact-id }}
           path: ${{ runner.temp }}
           merge-multiple: true
-      - name: Build and verify all three formats
+      - name: Verify the exact release asset contract
+        run: bash scripts/ci/check-release-assets.sh
+      - name: Build and verify three editor formats, SDK and template
         id: pack
         run: |
           df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
@@ -179,6 +173,24 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 7
+      - name: Save verified plugin SDK
+        id: sdk
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: qt6-plugin-sdk-${{ github.sha }}-${{ github.run_attempt }}
+          path: packaging/runtime/out/release/vedit-plugin-sdk-${{ steps.pack.outputs.version }}-linux-x86_64.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save verified standalone plugin template
+        id: template
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: qt6-plugin-template-${{ github.sha }}-${{ github.run_attempt }}
+          path: packaging/runtime/out/release/vedit-plugin-template-${{ steps.pack.outputs.version }}-linux-x86_64.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
       - name: Save release checksums
         id: manifest
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -193,74 +205,5 @@ jobs:
         with:
           name: qt6-packaging-logs-${{ github.run_attempt }}
           path: target/ci-logs/
-          if-no-files-found: ignore
-          retention-days: 7
-
-  plugins:
-    name: Build and verify Scala, SpinalHDL, Chisel and plugin SDK
-    if: inputs.package && inputs.plugins
-    needs: package
-    runs-on: ubuntu-24.04
-    timeout-minutes: 150
-    outputs:
-      artifact-id: ${{ steps.upload.outputs.artifact-id }}
-      manifest-sha256: ${{ steps.pack.outputs.manifest-sha256 }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Download verified base AppImage for integration testing
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          artifact-ids: ${{ needs.package.outputs.appimage-id }}
-          path: ${{ runner.temp }}/base
-          merge-multiple: true
-      - name: Build and verify optional releases against the base AppImage
-        id: pack
-        env:
-          VEDIT_MAVEN_REPOSITORY: ${{ vars.VEDIT_MAVEN_REPOSITORY }}
-        run: |
-          logs="$VEDIT_CI_LOG_DIR/plugins"
-          release="$RUNNER_TEMP/plugin-release"
-          mkdir -p "$logs" "$release" "$RUNNER_TEMP/standalone-template"
-          version=$(bash scripts/ci-qt6.sh version)
-          appimage="$RUNNER_TEMP/base/VEdit-$version-x86_64.AppImage"
-          chmod +x "$appimage"
-          (cd "$RUNNER_TEMP/base" && "$appimage" --appimage-extract >/dev/null)
-          appdir="$RUNNER_TEMP/base/squashfs-root"
-          bash packaging/plugins/build-release.sh "$appdir" "$release" "$version" \
-            2>&1 | tee "$logs/package.log"
-          export VEDIT_CENTOS_PROBE_IMAGE="$SLANG_BUILD_IMAGE"
-          docker pull "$VEDIT_CENTOS_PROBE_IMAGE"
-          bash packaging/plugins/verify-release.sh "$appdir" "$release" \
-            2>&1 | tee "$logs/verify.log"
-          tar -xzf "$release/vedit-plugin-template-$version-linux-x86_64.tar.gz" \
-            -C "$RUNNER_TEMP/standalone-template"
-          template="$RUNNER_TEMP/standalone-template/vedit-plugin-template"
-          docker build --platform linux/amd64 -t vedit-plugin-dev:standalone "$template" \
-            2>&1 | tee "$logs/template-image.log"
-          bash "$template/docker-test.sh" "$appimage" 2>&1 | tee "$logs/template.log"
-          for file in "$release"/*; do
-            size=$(stat -c %s "$file")
-            printf '%s %s bytes\n' "${file##*/}" "$size"
-            test "$size" -lt 2147483648
-          done
-          printf 'manifest-sha256=%s\n' "$(sha256sum "$release/SHA256SUMS.plugins" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - name: Save verified plugin and developer archives
-        id: upload
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: plugin-release-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/plugin-release/
-          compression-level: 0
-          if-no-files-found: error
-          retention-days: 7
-      - name: Save plugin packaging logs
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: plugin-packaging-logs-${{ github.run_attempt }}
-          path: target/ci-logs/plugins/
           if-no-files-found: ignore
           retention-days: 7
