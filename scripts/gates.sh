@@ -15,6 +15,8 @@ set -euo pipefail
 
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+# shellcheck source=lib-build-jobs.sh
+source "$ROOT/scripts/lib-build-jobs.sh"
 load_versions
 
 EVID="$ROOT/build/evidence"
@@ -60,12 +62,12 @@ gate_fmt() {
 
 gate_clippy() {
   echo "[gate] cargo clippy --workspace --all-targets -- -D warnings"
-  ( cd "$ROOT" && cargo clippy --workspace --all-targets -- -D warnings )
+  ( cd "$ROOT" && vedit_cargo_compile clippy --workspace --all-targets -- -D warnings )
 }
 
 gate_test() {
   echo "[gate] cargo test --workspace"
-  ( cd "$ROOT" && cargo test --workspace )
+  ( cd "$ROOT" && vedit_cargo_test --workspace )
 }
 
 run_all_gates() {

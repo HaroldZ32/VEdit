@@ -30,6 +30,8 @@ die() { log "FATAL: $*"; exit 1; }
 MIRROR="${CENTOS_VAULT_BASE:?CENTOS_VAULT_BASE is empty}"
 
 WORK=/work
+# shellcheck source=../../../scripts/lib-build-jobs.sh
+source /vedit-source/lib-build-jobs.sh
 EV=$WORK/evidence
 CACHE=$WORK/cache
 BUILD=/build
@@ -130,8 +132,7 @@ tar xzf "$python_tgz" -C "$BUILD"
   cd "$BUILD/Python-$PYTHON_VERSION"
   ./configure --prefix=/opt/python3 --without-ensurepip >"$EV/02b-python-build.log" 2>&1 \
     || die "CPython configure failed (log: evidence/02b-python-build.log)"
-  make -j"$(nproc)" >>"$EV/02b-python-build.log" 2>&1 \
-    || die "CPython build failed (log: evidence/02b-python-build.log)"
+  vedit_make_build >>"$EV/02b-python-build.log" 2>&1
   make install >>"$EV/02b-python-build.log" 2>&1 \
     || die "CPython install failed (log: evidence/02b-python-build.log)"
 )
@@ -234,9 +235,8 @@ t3=$(date +%s)
 } | tee "$EV/05-deps.txt"
 
 # --------------------------------------------------------------------- build --
-log "building target slang_driver with -j$(nproc)"
-"$CMAKE" --build "$OBJ" --target slang_driver -j"$(nproc)" 2>&1 | tee "$EV/06-build.log" \
-  || die "build failed (log: evidence/06-build.log)"
+log "building target slang_driver"
+vedit_cmake_build "$CMAKE" "$OBJ" --target slang_driver 2>&1 | tee "$EV/06-build.log"
 t4=$(date +%s)
 
 built=$(find "$OBJ" -maxdepth 3 -type f -name slang -perm -u+x | sed -n '1p')

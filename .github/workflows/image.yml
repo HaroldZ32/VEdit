@@ -24,7 +24,7 @@ defaults:
 # preserve symlinks and executable bits.
 env:
   VEDIT_CI_LOG_DIR: target/ci-logs
-  VEDIT_QT6_BUILD_JOBS: '3'
+  VEDIT_BUILD_JOBS: ${{ vars.VEDIT_BUILD_JOBS }}
   VEDIT_CONTAINER_USER: '1'
   VEDIT_BASE_IMAGE: docker.io/library/centos
   CENTOS_VAULT_BASE: https://vault.centos.org/7.9.2009
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: build/slang/out/slang
-          key: qt6-slang-${{ runner.arch }}-${{ hashFiles('scripts/versions.env', 'build/slang/versions.env', 'build/slang/*.sh', 'build/slang/scripts/**', 'build/slang/patches/**') }}
+          key: qt6-slang-${{ runner.arch }}-${{ hashFiles('scripts/versions.env', 'build/slang/versions.env', 'build/slang/*.sh', 'build/slang/scripts/**', 'build/slang/patches/**', 'scripts/lib-build-jobs.sh') }}
       - name: Rebuild on cache miss and check the binary pin
         run: |
           export VEDIT_SLANG_EVIDENCE_DIR="$GITHUB_WORKSPACE/$VEDIT_CI_LOG_DIR/slang"
@@ -81,6 +81,10 @@ jobs:
           artifact-ids: ${{ needs.slang.outputs.artifact-id }}
           path: ${{ runner.temp }}
           merge-multiple: true
+      - name: Check parallel compilation and failure diagnostics
+        run: |
+          mkdir -p "$VEDIT_CI_LOG_DIR"
+          bash scripts/ci/check-build-jobs.sh 2>&1 | tee "$VEDIT_CI_LOG_DIR/build-jobs.log"
       - name: Build and check Rust services while preparing the Qt6 image
         run: |
           df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"

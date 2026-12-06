@@ -46,6 +46,8 @@ docker run --rm \
   -e CMAKE_VERSION -e CMAKE_URL -e CMAKE_SHA256 \
   -e PYTHON_VERSION -e PYTHON_URL -e PYTHON_SHA256 \
   -e CENTOS_VAULT_BASE \
+  -e VEDIT_BUILD_JOBS -e VEDIT_QT6_BUILD_JOBS -e CMAKE_BUILD_PARALLEL_LEVEL \
+  -v "$HERE/../../scripts/lib-build-jobs.sh:/vedit-source/lib-build-jobs.sh:ro" \
   -v "$HERE:/work" \
   -v "$EVID:/work/evidence" \
   -w /work \

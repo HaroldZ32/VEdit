@@ -1,0 +1,430 @@
+$ pwd -P
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070
+$ git rev-parse HEAD
+73042f63d2231f06f0c7114b26757a3d07197b0f
+$ VEDIT_CI_LOG_DIR=target/ci-review-logs VEDIT_QT6_BUILD_IMAGE_REF=vedit-qt6-build:parallel-070 bash scripts/ci-qt6.sh qt-build
+[qt6-image] building vedit-qt6-build:parallel-070 (stage qt6-build, base docker.m.daocloud.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c)
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.build
+#1 transferring dockerfile: 11.66kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.m.daocloud.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 38B done
+#4 DONE 0.0s
+
+#5 [qt6-build 1/5] FROM docker.m.daocloud.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c
+#5 resolve docker.m.daocloud.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c
+#5 resolve docker.m.daocloud.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c 0.0s done
+#5 DONE 0.0s
+
+#6 [qt6-build 2/5] RUN set -eux;     apt_install() {       DEBIAN_FRONTEND=noninteractive apt-get         -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30         -o Acquire::Retries=3 "$@";     };     apt_install -o APT::Update::Error-Mode=any update;     apt_install install -y --no-install-recommends ca-certificates;     sed -i 's|^URIs: http://|URIs: https://|' /etc/apt/sources.list.d/ubuntu.sources;     apt_install -o APT::Update::Error-Mode=any update;     apt_install install -y --no-install-recommends       libc6 build-essential pkg-config cmake ninja-build       git curl binutils file python3 libbz2-dev libffi-dev zlib1g-dev       qt6-base-dev qt6-base-dev-tools qt6-declarative-dev qt6-speech-dev       qt6-l10n-tools qt6-tools-dev extra-cmake-modules       libkf6config-dev libkf6coreaddons-dev libkf6parts-dev libkf6xmlgui-dev       libkf6syntaxhighlighting-dev libkf6syntaxhighlighting-data       libkf6texteditor-dev libkf6texteditor-data libkf6texteditor-katepart       libtree-sitter-dev libstdc++6 libgcc-s1 libfuse2t64       xvfb xauth fonts-dejavu-core libgl1-mesa-dri mesa-utils csh tcsh fish       libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0       libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0       libxcb-xkb1 libxkbcommon0;     rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [qt6-build 3/5] RUN set -eux;     apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any update;     DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3       install -y --no-install-recommends libarchive-dev liblzma-dev;     rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [qt6-build 4/5] RUN set -eux;     glibc=$(getconf GNU_LIBC_VERSION);     kernel_abi=$(readelf -n /usr/lib/x86_64-linux-gnu/libc.so.6 | awk '/OS: Linux, ABI:/ {print $NF}');     dpkg --compare-versions "${glibc#glibc }" ge "2.43" ||       { echo "FATAL: expected glibc >= 2.43; found $glibc" >&2; exit 1; };     if [ -z "$kernel_abi" ] || ! dpkg --compare-versions "$kernel_abi" le 3.10.0; then       echo "FATAL: libc must support the CentOS 7 kernel (3.10); Linux ABI note: ${kernel_abi:-missing}" >&2; exit 1;     fi;     mkdir -p /opt/vedit;     { echo "## image facts"; head -3 /etc/os-release;       echo "glibc: $(dpkg-query -W -f='${Version}' libc6)";       echo "Minimum supported kernel: $kernel_abi";       echo "qt6-base-dev: $(dpkg-query -W -f='${Version}' qt6-base-dev)";       echo "kf6-texteditor: $(dpkg-query -W -f='${Version}' libkf6texteditor-dev)";       echo "kf6-syntaxhighlighting: $(dpkg-query -W -f='${Version}' libkf6syntaxhighlighting-dev)";       echo "tree-sitter: $(pkg-config --modversion tree-sitter)";       echo "cmake: $(cmake --version | head -1)";       echo "g++: $(g++ --version | head -1)";     } | tee /opt/vedit/build-image.txt;     dpkg-query -W -f='${Package} ${Version} ${Architecture}\n' | sort > /opt/vedit/package-snapshot.txt
+#8 CACHED
+
+#9 [qt6-build 5/5] COPY Dockerfile.build /opt/vedit/qt6-build.recipe
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:333ed8702ceeb4bae12041701f0e246580ee06c1cd26bc61556c92112c33f833 done
+#10 exporting config sha256:d9bc173691ccae02ce1df3e678b2cee538d5e467ad64d82e790e3e12ebeb01a5 done
+#10 exporting attestation manifest sha256:9bdde8827d4af31c62f0154aa90293f470c9cd4848eaa556da4d00f367391bc7 0.0s done
+#10 exporting manifest list sha256:f056790c9a041381a51798b9d34ff0bd3daf9f6bf05a1b2631ebd3c09136d1e1
+#10 exporting manifest list sha256:f056790c9a041381a51798b9d34ff0bd3daf9f6bf05a1b2631ebd3c09136d1e1 0.1s done
+#10 naming to docker.io/library/vedit-qt6-build:parallel-070 done
+#10 unpacking to docker.io/library/vedit-qt6-build:parallel-070 done
+#10 DONE 0.2s
+[qt6] container facts
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+glibc: ldd (Ubuntu GLIBC 2.43-2ubuntu2.7) 2.43
+qt6-base-dev: 6.10.2+dfsg-7
+kf6-texteditor: 6.24.0-0ubuntu1
+kf6-syntaxhighlighting: 6.24.0-0ubuntu1
+tree-sitter (pkg-config): 0.25.9
+cmake: cmake version 4.2.3
+g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+## image facts
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+glibc: 2.43-2ubuntu2.7
+Minimum supported kernel: 3.2.0
+qt6-base-dev: 6.10.2+dfsg-7
+kf6-texteditor: 6.24.0-0ubuntu1
+kf6-syntaxhighlighting: 6.24.0-0ubuntu1
+tree-sitter: 0.25.9
+cmake: cmake version 4.2.3
+g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+[qt6] cmake configure (versions are requested EXACT from scripts/versions-qt.env)
+-- VEdit container version matrix (scripts/versions-qt.env):
+--   distro:            Ubuntu 26.04.1 LTS build image, glibc >= 2.43 (kernel baseline 3.2.0)
+--   Qt6:               6.10.2 (floor 6.5)
+--   KF6:               6.24.0 (floor 6.5, upstream needs Qt >= 6.8.0)
+--   KTextEditor:       6.24.0
+--   KSyntaxHighlighting: 6.24.0
+--   tree-sitter:       0.25.9
+-- Could NOT find Cups (missing: CUPS_LIBRARIES CUPS_INCLUDE_DIR) 
+--   Qt6: 6.10.2; KF6: CoreAddons 6.24.0, Config 6.24.0, TextEditor 6.24.0, SyntaxHighlighting 6.24.0
+--   tree-sitter: 0.25.9 at /usr/lib/x86_64-linux-gnu
+-- VEdit: Rust service layer vd-ffi -> /vedit-build/target/release/libvd_ffi.a
+-- VEdit: Rust C header           -> /vedit-build/crates/vd-ffi/include/vd_ffi.h
+-- VEdit: Qt/ABI compile-only guard enabled (in-tree header: /vedit-build/crates/vd-ffi/include/vd_ffi.h)
+-- VEdit: building lane directory src/syntax/provider
+-- VEdit: building lane directory src/syntax/kde
+-- syn-grammars: compiled grammar id='verilog' verilog=1 systemverilog=1
+-- VEdit: building lane directory src/syntax/grammars
+-- terminal: pty child receives the imported environment (vd_ffi)
+-- VEdit: building lane directory src/terminal
+-- VEdit: building lane directory src/syntax/overlay
+-- VEdit: vendored Qt standard-dialog translation wired: /vedit-build/src/app/../../translations/qtbase_zh_CN.qm
+-- VEdit: translations compiled -> /vedit-build/target/qt6-build/src/app/translations/vedit_zh_CN.qm;/vedit-build/target/qt6-build/src/app/translations/qtbase_zh_CN.qm
+-- VEdit edit-core: breadcrumb lane wired into the live editor (T94; T29 dropped the folding lib)
+-- VEdit FIM: Rust service layer linked (the Qt side never sends HTTP)
+-- VEdit edit-core: FIM inline-completion lane wired into the live editor (T104)
+-- VEdit edit-core: src/app EditorProvider seam found -> provider adapter built
+-- VEdit edit-core: find/replace bar selftest enabled (T13)
+-- VEdit edit-core: multi-cursor/editing selftest enabled (T14)
+-- VEdit edit-core: signatureHelp selftest enabled (T16)
+-- VEdit edit-core: undo/view-lifetime regression enabled (RM-5a)
+-- VEdit edit-core: status-listener lifetime probe enabled (batch-20261113 T3)
+-- VEdit: edit-core lane wired (vedit_editor_core); KTextEditor is the product editor
+-- VEdit: vedit-app links the Rust service layer (vd-ffi); ABI selftest registered
+-- VEdit: workspace lane 'jump' included
+-- VEdit file tree: Qt 6.10.2 (standalone=OFF)
+-- VEdit file tree: vedit_app_shell present -> installFileTree() is active
+-- VEdit: workspace lane 'filetree' included
+-- VEdit palette: edit-core provider assertions enabled in the integration selftest
+-- VEdit: workspace lane 'palette' included
+-- VEdit: workspace lane 'search' included
+-- VEdit project panel: Qt 6.10.2 (standalone=OFF)
+-- VEdit: workspace lane 'project' included
+-- VEdit: workspace lane 'module_tree' included
+-- VEdit: diagnostics lane links the Rust service layer (vd-ffi)
+-- VEdit: workspace lane 'diagnostics' included
+-- workspace-vcs: linking the vd-ffi VCS ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'vcs' included
+-- workspace-settings: linking the vd-ffi settings ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'settings' included
+-- VEdit: workspace lane 'rename' included
+-- VEdit: workspace lane 'vhdl' included
+-- VEdit: workspace lane 'signal_trace' included
+-- VEdit: workspace lane 'jump' wired (vedit_workspace_jump)
+-- VEdit: workspace lane 'filetree' wired (vedit_file_tree)
+-- VEdit: workspace lane 'palette' wired (vedit_workspace_palette)
+-- VEdit: workspace lane 'search' wired (vedit_workspace_search)
+-- VEdit: workspace lane 'project' wired (vedit_workspace_project)
+-- VEdit: workspace lane 'module_tree' wired (vedit_workspace_module_tree)
+-- VEdit: workspace lane 'diagnostics' wired (vedit_workspace_diagnostics)
+-- VEdit: workspace lane 'vcs' wired (vedit_workspace_vcs)
+-- VEdit: workspace lane 'settings' wired (vedit_workspace_settings)
+-- VEdit: workspace lane 'rename' wired (vedit_workspace_rename)
+-- VEdit: workspace lane 'vhdl' wired (vedit_workspace_vhdl)
+-- VEdit: workspace lane 'signal_trace' wired (vedit_workspace_signal_trace)
+-- VEdit: workspace integration enabled (src/workspace/integration.cpp)
+-- VEdit: editor pane mounts the breadcrumb lane's clickable Bar (T20/A-3)
+-- VEdit: split-pane activation test enabled (two panes, real KTextEditor)
+-- VEdit: shortcut key-path regression enabled (RM-5b)
+-- VEdit: disabled-look selftest covers the file-status dot (RM-7b/M2)
+-- VEdit: building src/app (application shell)
+-- syn-provider: baked grammar id='verilog' for /vedit-build/src/syntax/provider (owner: src/syntax/grammars)
+-- syn-product: vedit-app links the syntax stack (provider+kde+grammars, tree-sitter, KTextEditor, KSyntaxHighlighting) and its startup hook is asserted by ctest
+-- Configuring done (0.5s)
+-- Generating done (0.4s)
+-- Build files have been written to: /vedit-build/target/qt6-build
+[qt6] cmake build
+[compile] cmake jobs=4
+[1/94] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o
+[2/94] Building CXX object src/syntax/grammars/CMakeFiles/vedit_syntax_grammars.dir/bindings.cpp.o
+[3/94] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/grammar_binding.cpp.o
+[4/94] Linking CXX static library src/syntax/provider/libvedit_syntax_provider.a
+[5/94] Linking CXX static library src/syntax/grammars/libvedit_syntax_grammars.a
+[6/94] Building CXX object src/syntax/grammars/CMakeFiles/vedit_syn_grammars_tests.dir/tests/test_syn_grammars.cpp.o
+[7/94] Linking CXX executable src/syntax/provider/vedit_syntax_provider_tests
+[8/94] Linking CXX executable src/syntax/grammars/vedit_syn_grammars_tests
+[9/94] Building CXX object src/syntax/grammars/syntax-product/CMakeFiles/vedit_syntax_product.dir/syntax_product.cpp.o
+[10/94] Linking CXX static library src/syntax/grammars/syntax-product/libvedit_syntax_product.a
+[11/94] Linking CXX executable src/syntax/grammars/syntax-product/vedit_syntax_product_tests
+[12/94] Building CXX object src/syntax/overlay/CMakeFiles/vedit-syntax-overlay-selftest.dir/overlay_selftest.cpp.o
+[13/94] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/syntax_breadcrumb_source.cpp.o
+[14/94] Linking CXX static library src/app/editor-lane/breadcrumb-lane/libvedit_workspace_breadcrumb.a
+[15/94] Linking CXX executable src/syntax/overlay/vedit-syntax-overlay-selftest
+[16/94] Linking CXX executable src/app/vedit-plugin-host-tests
+[17/94] Linking CXX executable src/app/vedit-plugin-service-tests
+[18/94] Linking CXX executable src/app/vedit-app-crash-reporter-selftest
+[19/94] Linking CXX executable src/app/vedit-file-dialog-filters-selftest
+[20/94] Linking CXX executable src/app/vedit-app
+[21/94] Linking CXX executable src/app/vedit-app-i18n-selftest
+[22/94] Linking CXX executable src/app/vedit-signal-trace-selftest
+[23/94] Linking CXX executable src/app/vedit-app-ui-theme-selftest
+[24/94] Linking CXX executable src/app/vedit-dock-sizing-selftest
+[25/94] Linking CXX executable src/app/vedit-editor-area-selftest
+[26/94] Linking CXX executable src/app/vedit-file-compare-selftest
+[27/94] Linking CXX executable src/app/vedit-app-disabled-look-selftest
+[28/94] Linking CXX executable src/app/vedit-svn-workbench-selftest
+[29/94] Linking CXX executable src/app/vedit-app-ux-selftest
+[30/94] Linking CXX executable src/app/vedit-app-reset-layout-guard-selftest
+[31/94] Linking CXX executable src/app/vedit-editor-pane-activation-tests
+[32/94] Linking CXX executable src/app/vedit-shortcut-key-path-tests
+[33/94] Linking CXX executable src/app/vedit-editor-open-bench
+[34/94] Linking CXX executable src/app/vedit-app-batch-layout-selftest
+[35/94] Linking CXX executable src/app/vedit-editor-tab-drag-tests
+[36/94] Linking CXX executable src/app/editor-lane/vedit-edit-core-selftest
+[37/94] Linking CXX executable src/app/editor-lane/vedit-native-fold-tests
+[38/94] Linking CXX executable src/app/editor-lane/vedit-highlight-mode-selftest
+[39/94] Linking CXX executable src/app/editor-lane/find-bar-drag-probe
+[40/94] Linking CXX executable src/app/editor-lane/block-selection-xcb-probe
+[41/94] Linking CXX executable src/app/editor-lane/vedit-editor-column-layout-test
+[42/94] Linking CXX executable src/app/editor-lane/vedit-editor-find-replace-selftest
+[43/94] Linking CXX executable src/app/editor-lane/vedit-editor-multi-cursor-selftest
+[44/94] Linking CXX executable src/app/editor-lane/vedit-signature-help-selftest
+[45/94] Linking CXX executable src/app/editor-lane/vedit-fim-wiring-selftest
+[46/94] Linking CXX executable src/app/editor-lane/breadcrumb-lane/vedit-breadcrumb-tests
+[47/94] Linking CXX executable src/app/editor-lane/breadcrumb-lane/vedit-breadcrumb-click-tests
+[48/94] Linking CXX executable src/app/editor-lane/vedit-undo-view-lifetime-tests
+[49/94] Linking CXX executable src/app/editor-lane/status-listener-lifetime-probe
+[50/94] Linking CXX executable src/app/editor-lane/vedit-editor-language-tests
+[51/94] Linking CXX executable src/app/workspace-lane-palette/vedit-workspace-palette-selftest
+[52/94] Linking CXX executable src/app/workspace-lane-palette/vedit-workspace-palette-bench
+[53/94] Linking CXX executable src/app/workspace-lane-palette/vedit-workspace-palette-integration-selftest
+[54/94] Linking CXX executable src/app/workspace-lane-search/vedit-workspace-search-selftest
+[55/94] Linking CXX executable src/app/workspace-lane-search/vedit-search-replace-tests
+[56/94] Linking CXX executable src/app/workspace-lane-project/vedit-workspace-project-selftest
+[57/94] Linking CXX executable src/app/workspace-lane-project/vedit-project-variables-e2e
+[58/94] Linking CXX executable src/app/workspace-lane-project/vedit-filelist-open-e2e
+[59/94] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-selftest
+[60/94] Linking CXX executable src/app/workspace-lane-module_tree/vedit-project-lint-dock-test
+[61/94] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-catalog-test
+[62/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-workspace-diagnostics-selftest
+[63/94] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-lane-b-test
+[64/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-lint-orchestration-probe
+[65/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-toolchain-selftest
+[66/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-edit-jank-bench
+[67/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-verdict-retention-selftest
+[68/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-diagnostics-ffi-selftest
+[69/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-diagnostics-product-seam
+[70/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-active-watcher-cap-selftest
+[71/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-lint-experience-selftest
+[72/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-rename-e2e
+[73/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-project-lint-e2e
+[74/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-slang-build-context-e2e
+[75/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-depth-switch-e2e
+[76/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-b3-wiring-e2e
+[77/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-split-pane-mouse-e2e
+[78/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-rm2-project-switch-e2e
+[79/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-b3-repair-api-selftest
+[80/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-rm9-status-dots-e2e
+[81/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-rm17b-top-scope-e2e
+[82/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-verible-preprocess-hint-selftest
+[83/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-toolchain-ux-selftest
+[84/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-module-closure-e2e
+[85/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+[86/94] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-filelist-authority-e2e
+[87/94] Linking CXX executable src/app/workspace-lane-vcs/vedit-workspace-vcs-selftest
+[88/94] Linking CXX executable src/app/workspace-lane-vcs/vedit-svn-workspaces-selftest
+[89/94] Linking CXX executable src/app/workspace-lane-settings/vedit-workspace-settings-selftest
+[90/94] Linking CXX executable src/app/workspace-lane-vhdl/vedit-vhdl-lint-probe
+[91/94] Linking CXX executable src/app/workspace-lane-settings/vedit-host-shell-selftest
+[92/94] Linking CXX executable src/app/workspace-lane-rename/vedit-rename-ui-probe
+[93/94] Linking CXX executable src/app/workspace-lane-vhdl/vedit-vhdl-lane-probe
+[94/94] Linking CXX executable src/app/workspace-lane-vhdl/vedit-vhdl-format-probe
+[qt6] Rust C ABI symbols in vedit-app
+## file
+/vedit-build/target/qt6-build/src/app/vedit-app: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=a4d12a2dc04046e819f6a7dc9a5799b2a158e195, for GNU/Linux 3.2.0, with debug_info, not stripped
+## exported vd_* C ABI symbols (nm)
+00000000004b3b30 T vd_diagnostic_key
+00000000004b3c80 T vd_env_apply_selection
+00000000004b41b0 T vd_env_autocapture_start
+00000000004b4670 T vd_env_capture_cancel
+00000000004b46d0 T vd_env_capture_poll
+00000000004b4a30 T vd_env_capture_release
+00000000004b4a90 T vd_env_capture_result_free
+00000000004b4c50 T vd_env_capture_start
+00000000004b55d0 T vd_env_effective_snapshot
+00000000004b5840 T vd_env_selection_free
+00000000004b59d0 T vd_env_selection_load
+00000000004b5b00 T vd_env_selection_poll
+00000000004b5e20 T vd_env_selection_release
+00000000004b5e80 T vd_env_selection_save
+00000000004b6c20 T vd_env_snapshot_free
+00000000004b6d00 T vd_string_free
+00000000004c5b10 T vd_waiver_append_start
+00000000004c66e0 T vd_waiver_cancel
+00000000004c6740 T vd_waiver_generate_start
+00000000004c6fa0 T vd_waiver_poll
+00000000004c7270 T vd_waiver_register_start
+00000000004c7460 T vd_waiver_release
+00000000004c74c0 T vd_waiver_result_free
+00000000004d9020 T vd_fim_complete
+00000000004d9210 T vd_fim_detect
+00000000004da390 T vd_fim_detect_free
+00000000004da3c0 T vd_fim_poll
+00000000004da590 T vd_fim_result_free
+00000000004da5e0 T vd_fim_use_settings_store
+00000000004da770 T vd_project_expand
+00000000004dac90 T vd_project_info_free
+00000000004db290 T vd_project_parse
+00000000004db398 T vd_project_poll
+00000000004dbb70 T vd_rename_apply_poll
+00000000004dbdd0 T vd_rename_apply_result_free
+00000000004dbe20 T vd_rename_apply_start
+00000000004dc800 T vd_rename_cancel
+00000000004dc8d0 T vd_rename_index_free
+00000000004dc980 T vd_rename_index_poll
+00000000004dcc10 T vd_rename_index_start
+00000000004dd1a0 T vd_rename_plan_free
+00000000004dd460 T vd_rename_plan_poll
+00000000004dd8d0 T vd_rename_plan_start
+00000000004de410 T vd_rename_release
+00000000004f7910 T vd_settings_free
+00000000004f7a70 T vd_settings_load
+00000000004f7b80 T vd_settings_poll
+00000000004f7f40 T vd_settings_save
+00000000004f8450 T vd_vcs_diff_free
+00000000004f8500 T vd_vcs_diff_job
+00000000004f86e0 T vd_vcs_diff_poll
+00000000004f89b0 T vd_vcs_history_blame_job
+00000000004f8b90 T vd_vcs_history_commit_job
+00000000004f8d70 T vd_vcs_history_commits_job
+00000000004f8f90 T vd_vcs_history_compare_job
+00000000004f9280 T vd_vcs_history_file_job
+00000000004f9490 T vd_vcs_history_free
+00000000004f9a00 T vd_vcs_history_poll
+00000000004fa920 T vd_vcs_info_free
+00000000004fab80 T vd_vcs_info_job
+00000000004fac90 T vd_vcs_info_poll
+00000000004fb3e0 T vd_vcs_poll
+00000000004fb7f0 T vd_vcs_status
+00000000004fb900 T vd_vcs_status_free
+00000000004fba50 T vd_vcs_svn_previous_job
+00000000004fbc70 T vd_vcs_svn_remote_job
+00000000004fc160 T vd_vcs_svn_snapshot_job
+00000000004fc3f0 T vd_vcs_svn_working_job
+00000000004fc730 T vd_vcs_workspace_free
+00000000004fc8e0 T vd_vcs_workspace_poll
+00000000004fcc70 T vd_vcs_workspace_stashes_job
+00000000004fcd80 T vd_vcs_workspace_worktrees_job
+00000000004fce90 T vd_vcs_write_free
+00000000004fcf40 T vd_vcs_write_job
+00000000004fddf0 T vd_vcs_write_poll
+000000000050c748 T vd_abi_version
+000000000050c750 T vd_catalog_cancel
+000000000050c910 T vd_catalog_compilation_units_free
+000000000050c9d0 T vd_catalog_elaborated_tree_free
+000000000050cb10 T vd_catalog_poll
+000000000050db00 T vd_catalog_release
+000000000050dc50 T vd_catalog_start
+000000000050dc80 T vd_job_cancel
+000000000050df40 T vd_job_release
+000000000050e0d0 T vd_module_catalog_free
+000000000050e6b0 T vd_search_poll
+000000000050e990 T vd_search_query
+000000000050f140 T vd_search_results_free
+000000000050f220 T vd_search_tree_poll
+000000000050f620 T vd_search_tree_query
+000000000050fe00 T vd_search_tree_query_ex
+00000000005106d0 T vd_search_tree_query_files
+0000000000511240 T vd_service_create
+00000000005113e0 T vd_service_destroy
+0000000000511430 T vd_service_error
+00000000005353a0 T vd_lsp_backend_capabilities
+0000000000535420 T vd_lsp_capabilities_free
+00000000005355c0 T vd_lsp_command_line
+0000000000535f60 T vd_lsp_file_list_preview
+00000000005363c0 T vd_lsp_info_free
+0000000000536440 T vd_lsp_poll
+0000000000536680 T vd_lsp_request_poll
+0000000000536fc0 T vd_lsp_response_free
+00000000005374f0 T vd_lsp_session_build_ready
+0000000000537590 T vd_lsp_session_capabilities
+0000000000537680 T vd_lsp_session_change
+0000000000537950 T vd_lsp_session_command_line
+0000000000537a00 T vd_lsp_session_free
+0000000000537bb0 T vd_lsp_session_request
+0000000000538150 T vd_lsp_session_set_build_context
+0000000000538190 T vd_lsp_session_set_scoped_build_context
+0000000000538cf0 T vd_lsp_session_start
+0000000000538e70 T vd_lsp_session_status
+00000000005390f0 T vd_lsp_session_stop
+00000000005391a0 T vd_lsp_start
+00000000005394a0 T vd_lsp_status_free
+00000000005499e0 T vd_deeplint_batch_cancel
+0000000000549a50 T vd_deeplint_batch_poll
+0000000000549dd0 T vd_deeplint_batch_progress
+000000000054a0b0 T vd_deeplint_batch_release
+000000000054a220 T vd_deeplint_batch_start
+000000000054a260 T vd_deeplint_lint
+000000000054a7a0 T vd_deeplint_poll
+000000000054a940 T vd_deeplint_project_unit_start
+000000000054a960 T vd_diagnostics_free
+000000000054aad0 T vd_hier_poll
+000000000054b400 T vd_hier_release
+000000000054b590 T vd_hier_start
+000000000054b5f0 T vd_hier_trace_poll
+000000000054b610 T vd_hier_trace_poll_at_signal
+000000000054bab0 T vd_hier_trace_prepare
+000000000054bad0 T vd_hier_trace_prepare_poll
+000000000054c040 T vd_hier_trace_start
+000000000054c1a0 T vd_hierarchy_free
+000000000054c760 T vd_host_shell_choices
+000000000054c910 T vd_host_terminal_plan
+000000000054cbd0 T vd_host_use_settings_store
+000000000054cd90 T vd_host_vcs_probe
+000000000054d340 T vd_lint_batch_command_line
+000000000054d370 T vd_lint_command_line
+000000000054da30 T vd_lint_progress_free
+000000000054db00 T vd_lint_unsupported_knobs
+## count
+142
+## highest GLIBC symbol the product binary requires (the private runtime supplies 2.43)
+GLIBC_2.39
+## sha256
+e4279a5c469f0803562296f08fc74d986a3e7138bcc2802599adceee5fce7e79  /vedit-build/target/qt6-build/src/app/vedit-app
+[qt6] ELF facts (T11 must bundle a glibc that satisfies this floor)
+## file
+/vedit-build/target/qt6-build/cmake/smoke/vedit-m0-smoke: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=b09fd95b07cf7ee5838d511614ad14fd7d320b12, for GNU/Linux 3.2.0, with debug_info, not stripped
+## NEEDED
+ 0x0000000000000001 (NEEDED)             Shared library: [libKF6TextEditor.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libKF6SyntaxHighlighting.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Widgets.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libQt6Core.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libtree-sitter.so.0.25]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+## highest GLIBC symbol the binary itself requires (informational; the private runtime supplies it)
+GLIBC_2.34
+## libraries resolved at build time
+	libKF6TextEditor.so.6 => /usr/lib/x86_64-linux-gnu/libKF6TextEditor.so.6 (0x0000730d3a4ac000)
+	libKF6SyntaxHighlighting.so.6 => /usr/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6 (0x0000730d3a2c0000)
+	libQt6Core.so.6 => /usr/lib/x86_64-linux-gnu/libQt6Core.so.6 (0x0000730d3951b000)
+	libtree-sitter.so.0.25 => /usr/lib/x86_64-linux-gnu/libtree-sitter.so.0.25 (0x0000730d394ec000)
+	libstdc++.so.6 => /usr/lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000730d3924a000)
+	libc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (0x0000730d38ffb000)
+## sha256
+f6e31d0de4873b81bdcd268f7f863f458d0289cc7db0bc525ee6f3767187d789  /vedit-build/target/qt6-build/cmake/smoke/vedit-m0-smoke
+[qt6] --no-tests: ctest and the xcb smoke were not run
+qt_build_exit=0
+$ docker run --rm [candidate mount] vedit-qt6-build:parallel-070 ctest --test-dir target/qt6-build --output-on-failure --no-tests=error -R [two smoke tests]
+Test project /vedit-build/target/qt6-build
+CMake Error: Cannot open file for write: /vedit-build/target/qt6-build/Testing/Temporary/LastTest.log.tmp5d217
+CMake Error: : System Error: Permission denied
+Problem opening file: /vedit-build/target/qt6-build/Testing/Temporary/LastTest.log
+Cannot create log file: LastTest.log
+Errors while running CTest
+smoke_exit=8

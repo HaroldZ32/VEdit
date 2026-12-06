@@ -1,0 +1,215 @@
+$ pinned Rust container: cargo test --workspace --no-run
+[compile] cargo jobs=8
+   Compiling once_cell v1.21.4
+   Compiling memchr v2.8.3
+   Compiling linux-raw-sys v0.12.1
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling itoa v1.0.18
+   Compiling zmij v1.0.23
+   Compiling anyhow v1.0.104
+   Compiling winnow v0.5.40
+   Compiling syn v2.0.119
+   Compiling target-lexicon v0.12.16
+   Compiling rustix v1.1.6
+   Compiling pin-project-lite v0.2.17
+   Compiling futures-sink v0.3.34
+   Compiling futures-core v0.3.34
+   Compiling smallvec v1.16.4
+   Compiling pkg-config v0.3.34
+   Compiling version-compare v0.2.1
+   Compiling getrandom v0.4.3
+   Compiling cfg-expr v0.15.8
+   Compiling futures-io v0.3.34
+   Compiling futures-channel v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling zerofrom v0.1.8
+   Compiling futures-util v0.3.34
+   Compiling stable_deref_trait v1.2.1
+   Compiling yoke v0.8.4
+   Compiling bytes v1.12.1
+   Compiling zerovec v0.11.9
+   Compiling percent-encoding v2.3.2
+   Compiling litemap v0.8.3
+   Compiling utf_types v1.0.0
+   Compiling writeable v0.6.4
+   Compiling utf8_iter v1.1.0
+   Compiling tinystr v0.8.5
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling potential_utf v0.1.6
+   Compiling icu_locale_core v2.4.0
+   Compiling zerotrie v0.2.5
+   Compiling icu_collections v2.4.0
+   Compiling serde_spanned v1.1.2
+   Compiling toml_datetime v0.6.3
+   Compiling serde_spanned v0.6.9
+   Compiling toml_edit v0.20.2
+   Compiling icu_properties_data v2.4.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling tempfile v3.27.0
+   Compiling toml_datetime v1.1.2+spec-1.1.0
+   Compiling icu_provider v2.4.0
+   Compiling form_urlencoded v1.2.2
+   Compiling errno v0.3.14
+   Compiling toml v1.1.8+spec-1.1.0
+   Compiling signal-hook-registry v1.4.8
+   Compiling vd-deeplint v0.6.3 (/vedit-build/crates/vd-deeplint)
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling mio v1.2.4
+   Compiling tracing-core v0.1.36
+   Compiling bitflags v1.3.2
+   Compiling tokio v1.54.1
+   Compiling thiserror v2.0.21
+   Compiling futures v0.3.34
+   Compiling waitpid-any v0.3.0
+   Compiling tower-service v0.3.3
+   Compiling toml v0.8.2
+   Compiling tower-layer v0.3.3
+   Compiling log v0.4.34
+   Compiling system-deps v6.2.2
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling vd-config v0.6.3 (/vedit-build/crates/vd-config)
+   Compiling tracing-attributes v0.1.31
+   Compiling version_check v0.9.5
+   Compiling url v2.5.8
+   Compiling zeroize v1.9.1
+   Compiling rustls-pki-types v1.15.1
+   Compiling glib-sys v0.18.1
+   Compiling lsp-types v0.95.1
+   Compiling gobject-sys v0.18.0
+   Compiling vd-vcs v0.6.3 (/vedit-build/crates/vd-vcs)
+   Compiling getrandom v0.2.17
+   Compiling untrusted v0.9.0
+   Compiling ring v0.17.14
+   Compiling tracing v0.1.44
+   Compiling gio-sys v0.18.1
+   Compiling httparse v1.10.1
+   Compiling proc-macro-error-attr v1.0.4
+   Compiling http v1.5.0
+   Compiling base64 v0.23.1
+   Compiling tokio-util v0.7.20
+   Compiling rustls-webpki v0.103.16
+   Compiling syn v1.0.109
+   Compiling subtle v2.6.1
+   Compiling rustls v0.23.46
+   Compiling ureq-proto v0.6.5
+   Compiling webpki-roots v1.0.11
+   Compiling proc-macro-error v1.0.4
+   Compiling utf8-zero v0.8.1
+   Compiling thiserror v1.0.69
+   Compiling atk-sys v0.18.2
+   Compiling gdk-sys v0.18.2
+   Compiling thiserror-impl v1.0.69
+   Compiling proc-macro-crate v2.0.2
+   Compiling heck v0.4.1
+   Compiling gdk-pixbuf-sys v0.18.0
+   Compiling pango-sys v0.18.0
+   Compiling glib-macros v0.18.5
+   Compiling cairo-sys-rs v0.18.2
+   Compiling futures-executor v0.3.34
+   Compiling aho-corasick v1.1.5
+   Compiling regex-syntax v0.8.11
+   Compiling toml_datetime v0.7.5+spec-1.1.0
+   Compiling toml v0.9.12+spec-1.1.0
+   Compiling ureq v3.5.0
+   Compiling regex-automata v0.4.18
+   Compiling gtk-sys v0.18.2
+   Compiling gio v0.18.4
+   Compiling cbindgen v0.29.4
+   Compiling glib v0.18.5
+   Compiling vd-fim v0.6.3 (/vedit-build/crates/vd-fim)
+   Compiling async-lsp v0.2.4
+   Compiling autocfg v1.5.1
+   Compiling semver v1.0.28
+   Compiling memoffset v0.9.1
+   Compiling regex v1.13.1
+   Compiling rustc_version v0.4.1
+   Compiling vd-search v0.6.3 (/vedit-build/crates/vd-search)
+   Compiling vd-settings v0.6.3 (/vedit-build/crates/vd-settings)
+   Compiling field-offset v0.3.6
+   Compiling toml_edit v0.19.15
+   Compiling vd-lsp v0.6.3 (/vedit-build/crates/vd-lsp)
+   Compiling sourceview4-sys v0.5.0
+   Compiling gtk v0.18.2
+   Compiling vd-ffi v0.6.3 (/vedit-build/crates/vd-ffi)
+   Compiling proc-macro-crate v1.3.1
+   Compiling gtk3-macros v0.18.2
+   Compiling cairo-rs v0.18.5
+   Compiling atk v0.18.2
+   Compiling gdk-pixbuf v0.18.5
+   Compiling pango v0.18.3
+   Compiling gdk v0.18.2
+   Compiling sourceview4 v0.5.0
+   Compiling vd-syntax v0.6.3 (/vedit-build/crates/vd-syntax)
+   Compiling vd-editor v0.6.3 (/vedit-build/crates/vd-editor)
+   Compiling vd-app v0.6.3 (/vedit-build/crates/vd-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 42.31s
+  Executable unittests src/main.rs (target/debug/deps/vd_app-8a11eeeb053ff664)
+  Executable unittests src/lib.rs (target/debug/deps/vd_config-f78d50733e1b5a36)
+  Executable tests/config_behaviour.rs (target/debug/deps/config_behaviour-a780c228c30a155c)
+  Executable tests/env_autocapture.rs (target/debug/deps/env_autocapture-a932c4304a91d81b)
+  Executable tests/env_import.rs (target/debug/deps/env_import-2ead98bd490978a3)
+  Executable tests/env_seam.rs (target/debug/deps/env_seam-c3acf48dcccaf3b2)
+  Executable tests/file_set_contract.rs (target/debug/deps/file_set_contract-5aeb3b60b7d85176)
+  Executable tests/project_define_precedence.rs (target/debug/deps/project_define_precedence-f09d023137589374)
+  Executable tests/project_model_fixture.rs (target/debug/deps/project_model_fixture-037e0fa42e912151)
+  Executable tests/secret_discipline.rs (target/debug/deps/secret_discipline-d0448e48d7020d21)
+  Executable tests/tool_resolution.rs (target/debug/deps/tool_resolution-a8dcbb0fc7a4b2a0)
+  Executable unittests src/lib.rs (target/debug/deps/vd_deeplint-60fc88734ef53c7f)
+  Executable tests/catalog.rs (target/debug/deps/catalog-96ce432645ecb22d)
+  Executable tests/engine_batch.rs (target/debug/deps/engine_batch-b46809c5917e95ff)
+  Executable tests/fake_binary.rs (target/debug/deps/fake_binary-41f749301ccd4fa5)
+  Executable tests/hierarchy.rs (target/debug/deps/hierarchy-1ef109e462a8cf32)
+  Executable tests/library_semantics.rs (target/debug/deps/library_semantics-3d756bccfff97a9d)
+  Executable tests/real_slang.rs (target/debug/deps/real_slang-db65b9d696227a4e)
+  Executable tests/real_tools.rs (target/debug/deps/real_tools-5db12419f7aec2bb)
+  Executable tests/real_transport.rs (target/debug/deps/real_transport-a66bc891529a0309)
+  Executable tests/scale_gate.rs (target/debug/deps/scale_gate-0147daae773e50e7)
+  Executable tests/stream_memory.rs (target/debug/deps/stream_memory-3335ab95f8d0443d)
+  Executable tests/tool_order.rs (target/debug/deps/tool_order-a70e1e5101e549a7)
+  Executable unittests src/lib.rs (target/debug/deps/vd_editor-7a11ec771c848794)
+  Executable unittests src/lib.rs (target/debug/deps/vd_ffi-5d46c26495fac718)
+  Executable tests/abi.rs (target/debug/deps/abi-fd8e3dbf0832dcf6)
+  Executable tests/abi_batch.rs (target/debug/deps/abi_batch-a54423b8ea05e7c8)
+  Executable tests/build_context_no_filelist.rs (target/debug/deps/build_context_no_filelist-d2505c40dbb8fa36)
+  Executable tests/env_effective.rs (target/debug/deps/env_effective-45c97e1a8aab9184)
+  Executable tests/env_seam.rs (target/debug/deps/env_seam-2d0f040e314d66d0)
+  Executable tests/library_vy.rs (target/debug/deps/library_vy-79df1597fcd01836)
+  Executable tests/qt_abi_guard.rs (target/debug/deps/qt_abi_guard-4f7f516542adc619)
+  Executable tests/rename_include.rs (target/debug/deps/rename_include-e7ea15c0435aa005)
+  Executable tests/trace_saved.rs (target/debug/deps/trace_saved-c81ec2a93d921ba4)
+  Executable tests/ux_batch_2.rs (target/debug/deps/ux_batch_2-bf8cd09cf40d772f)
+  Executable unittests src/lib.rs (target/debug/deps/vd_fim-65fc3c5e7642f8e7)
+  Executable unittests src/bin/fim-probe.rs (target/debug/deps/fim_probe-5e0d6cb95e68af44)
+  Executable tests/default_off.rs (target/debug/deps/default_off-2888ac5799ac645c)
+  Executable unittests src/lib.rs (target/debug/deps/vd_lsp-6c0fd851563f748f)
+  Executable tests/backend_capabilities.rs (target/debug/deps/backend_capabilities-3d67002ebe02b089)
+  Executable tests/buffer_change.rs (target/debug/deps/buffer_change-a59cf64bb605bf76)
+  Executable tests/pipe_lifecycle.rs (target/debug/deps/pipe_lifecycle-b4999b85804eeeeb)
+  Executable tests/session_degradation.rs (target/debug/deps/session_degradation-63a98f22a8d0e781)
+  Executable tests/session_file_set.rs (target/debug/deps/session_file_set-f3e5d20ef2e1f0a8)
+  Executable tests/session_health.rs (target/debug/deps/session_health-a2874c00c8726d6c)
+  Executable tests/slang_build_context.rs (target/debug/deps/slang_build_context-33f9fd556fd63de0)
+  Executable tests/slang_project_context.rs (target/debug/deps/slang_project_context-ee097a7c30418fd9)
+  Executable tests/slang_standalone.rs (target/debug/deps/slang_standalone-de542658e8249a85)
+  Executable tests/verible_ls.rs (target/debug/deps/verible_ls-4356cdddbd403f86)
+  Executable unittests src/lib.rs (target/debug/deps/vd_search-3d837b03921cdf61)
+  Executable unittests src/lib.rs (target/debug/deps/vd_settings-f2460dc6d5c9e748)
+  Executable unittests src/lib.rs (target/debug/deps/vd_syntax-8e7d7e6657d92fe0)
+  Executable unittests src/bin/highlight-probe.rs (target/debug/deps/highlight_probe-d8b3bad7d87efd8c)
+  Executable unittests src/lib.rs (target/debug/deps/vd_vcs-16e60b5f39bab947)
+  Executable tests/compat.rs (target/debug/deps/compat-6de87517833e39b1)
+  Executable tests/history.rs (target/debug/deps/history-0df3165f0c878ae5)
+  Executable tests/host_execution.rs (target/debug/deps/host_execution-a740d60d4f2aab3a)
+  Executable tests/ops.rs (target/debug/deps/ops-ade3c8e69c05a03f)
+  Executable tests/readonly.rs (target/debug/deps/readonly-372a190753a39f2d)
+  Executable tests/svn_compare_e2e.rs (target/debug/deps/svn_compare_e2e-ec6f0555b7281c2e)
+  Executable tests/svn_e2e.rs (target/debug/deps/svn_e2e-ed85c64a2174ac4f)
+  Executable tests/toolchain.rs (target/debug/deps/toolchain-be22d3b6929fe3a3)
+  Executable tests/workspace.rs (target/debug/deps/workspace-e8e7d71d737af171)
+  Executable tests/worktree_e2e.rs (target/debug/deps/worktree_e2e-4bf7c0a49f8c7c66)
+  Executable tests/write.rs (target/debug/deps/write-8b862fe63c6f4fe7)

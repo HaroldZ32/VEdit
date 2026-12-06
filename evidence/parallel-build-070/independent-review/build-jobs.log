@@ -1,0 +1,121 @@
+$ pwd -P
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070
+$ git rev-parse HEAD
+73042f63d2231f06f0c7114b26757a3d07197b0f
+$ bash scripts/ci/check-build-jobs.sh
+Fixture logs: target/compile-jobs.I9lvUd
+Resource fixture: memory-limited=1 cpu-quota-limited=2
+[compile] VEDIT_BUILD_JOBS must be a positive job count (got 0)
+[compile] cmake jobs=4
+[ 28%] Building C object CMakeFiles/parts.dir/part4.c.o
+[ 28%] Building C object CMakeFiles/parts.dir/part1.c.o
+[ 42%] Building C object CMakeFiles/parts.dir/part2.c.o
+[ 57%] Building C object CMakeFiles/parts.dir/part3.c.o
+[ 71%] Building C object CMakeFiles/parts.dir/part6.c.o
+[ 85%] Building C object CMakeFiles/parts.dir/part5.c.o
+[100%] Linking C static library libparts.a
+[100%] Built target parts
+Real CMake default: jobs=4 measured simultaneous compiler processes=4
+[compile] cmake jobs=2
+[ 14%] Building C object CMakeFiles/parts.dir/part1.c.o
+[ 28%] Building C object CMakeFiles/parts.dir/part2.c.o
+Injected one compiler failure
+gmake[2]: *** [CMakeFiles/parts.dir/build.make:79: CMakeFiles/parts.dir/part1.c.o] Error 37
+gmake[2]: *** Waiting for unfinished jobs....
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/parts.dir/all] Error 2
+gmake: *** [Makefile:91: all] Error 2
+[compile] cmake exited 2. Replaying once with jobs=1 and verbose output.
+Change Dir: '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient'
+
+Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile -j1
+/usr/bin/cmake -S/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src -B/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient --check-build-system CMakeFiles/Makefile.cmake 0
+/usr/bin/cmake -E cmake_progress_start /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient/CMakeFiles /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient//CMakeFiles/progress.marks
+/usr/bin/gmake  -f CMakeFiles/Makefile2 all
+gmake[1]: Entering directory '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient'
+/usr/bin/gmake  -f CMakeFiles/parts.dir/build.make CMakeFiles/parts.dir/depend
+gmake[2]: Entering directory '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient'
+cd /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient && /usr/bin/cmake -E cmake_depends "Unix Makefiles" /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient/CMakeFiles/parts.dir/DependInfo.cmake "--color=" parts
+Dependencies file "CMakeFiles/parts.dir/part2.c.o.d" is newer than depends file "/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient/CMakeFiles/parts.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target parts
+gmake[2]: Leaving directory '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient'
+/usr/bin/gmake  -f CMakeFiles/parts.dir/build.make CMakeFiles/parts.dir/build
+gmake[2]: Entering directory '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient'
+[ 14%] Building C object CMakeFiles/parts.dir/part1.c.o
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part1.c.o -MF CMakeFiles/parts.dir/part1.c.o.d -o CMakeFiles/parts.dir/part1.c.o -c /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/part1.c
+[ 28%] Building C object CMakeFiles/parts.dir/part3.c.o
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part3.c.o -MF CMakeFiles/parts.dir/part3.c.o.d -o CMakeFiles/parts.dir/part3.c.o -c /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/part3.c
+[ 42%] Building C object CMakeFiles/parts.dir/part4.c.o
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part4.c.o -MF CMakeFiles/parts.dir/part4.c.o.d -o CMakeFiles/parts.dir/part4.c.o -c /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/part4.c
+[ 57%] Building C object CMakeFiles/parts.dir/part5.c.o
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part5.c.o -MF CMakeFiles/parts.dir/part5.c.o.d -o CMakeFiles/parts.dir/part5.c.o -c /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/part5.c
+[ 71%] Building C object CMakeFiles/parts.dir/part6.c.o
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part6.c.o -MF CMakeFiles/parts.dir/part6.c.o.d -o CMakeFiles/parts.dir/part6.c.o -c /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/part6.c
+[ 85%] Linking C static library libparts.a
+/usr/bin/cmake -P CMakeFiles/parts.dir/cmake_clean_target.cmake
+/usr/bin/cmake -E cmake_link_script CMakeFiles/parts.dir/link.txt --verbose=1
+/usr/bin/ar qc libparts.a CMakeFiles/parts.dir/part1.c.o CMakeFiles/parts.dir/part2.c.o CMakeFiles/parts.dir/part3.c.o CMakeFiles/parts.dir/part4.c.o CMakeFiles/parts.dir/part5.c.o CMakeFiles/parts.dir/part6.c.o
+/usr/bin/ranlib libparts.a
+gmake[2]: Leaving directory '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient'
+[100%] Built target parts
+gmake[1]: Leaving directory '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient'
+/usr/bin/cmake -E cmake_progress_start /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/transient/CMakeFiles 0
+
+[compile] cmake diagnostic exit=0; returning original exit=2
+[compile] cmake jobs=2
+Injected one compiler failure
+[compile] cmake diagnostic exit=0; returning original exit=2
+[compile] cmake jobs=2
+[ 14%] Building C object CMakeFiles/parts.dir/part2.c.o
+[ 28%] Building C object CMakeFiles/parts.dir/part1.c.o
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/part1.c:1:2: error: #error deliberate permanent compiler failure
+    1 | #error deliberate permanent compiler failure
+      |  ^~~~~
+gmake[2]: *** [CMakeFiles/parts.dir/build.make:79: CMakeFiles/parts.dir/part1.c.o] Error 1
+gmake[2]: *** Waiting for unfinished jobs....
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/parts.dir/all] Error 2
+gmake: *** [Makefile:91: all] Error 2
+[compile] cmake exited 2. Replaying once with jobs=1 and verbose output.
+Change Dir: '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent'
+
+Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile -j1
+/usr/bin/cmake -S/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src -B/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent --check-build-system CMakeFiles/Makefile.cmake 0
+/usr/bin/cmake -E cmake_progress_start /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent/CMakeFiles /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent//CMakeFiles/progress.marks
+/usr/bin/gmake  -f CMakeFiles/Makefile2 all
+gmake[1]: Entering directory '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent'
+/usr/bin/gmake  -f CMakeFiles/parts.dir/build.make CMakeFiles/parts.dir/depend
+gmake[2]: Entering directory '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent'
+cd /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent && /usr/bin/cmake -E cmake_depends "Unix Makefiles" /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent/CMakeFiles/parts.dir/DependInfo.cmake "--color=" parts
+Dependencies file "CMakeFiles/parts.dir/part1.c.o.d" is newer than depends file "/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent/CMakeFiles/parts.dir/compiler_depend.internal".
+Dependencies file "CMakeFiles/parts.dir/part2.c.o.d" is newer than depends file "/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent/CMakeFiles/parts.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target parts
+gmake[2]: Leaving directory '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent'
+/usr/bin/gmake  -f CMakeFiles/parts.dir/build.make CMakeFiles/parts.dir/build
+gmake[2]: Entering directory '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent'
+[ 14%] Building C object CMakeFiles/parts.dir/part1.c.o
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part1.c.o -MF CMakeFiles/parts.dir/part1.c.o.d -o CMakeFiles/parts.dir/part1.c.o -c /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/part1.c
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/src/part1.c:1:2: error: #error deliberate permanent compiler failure
+    1 | #error deliberate permanent compiler failure
+      |  ^~~~~
+gmake[2]: *** [CMakeFiles/parts.dir/build.make:79: CMakeFiles/parts.dir/part1.c.o] Error 1
+gmake[2]: Leaving directory '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent'
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/parts.dir/all] Error 2
+gmake[1]: Leaving directory '/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070/target/compile-jobs.I9lvUd/permanent'
+gmake: *** [Makefile:91: all] Error 2
+
+[compile] cmake diagnostic exit=2; returning original exit=2
+[compile] cmake diagnostic exit=2; returning original exit=2
+[compile] cargo jobs=5
+[compile] cargo exited 37. Replaying once with jobs=1 and verbose output.
+[compile] cargo diagnostic exit=0; returning original exit=37
+test --jobs 5 --no-run --workspace
+test --jobs 1 --verbose --no-run --workspace
+[compile] cargo jobs=2
+test --jobs 2 --no-run --workspace
+test --jobs 2 --workspace
+[compile] make jobs=3
+[compile] make exited 39. Replaying once with jobs=1 and verbose output.
+[compile] make diagnostic exit=0; returning original exit=39
+-j 3 all
+-j 1 V=1 VERBOSE=1 all
+Build jobs regression PASS
+exit=0

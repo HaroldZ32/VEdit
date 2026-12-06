@@ -1,0 +1,21 @@
+== candidate ==
+cd1f9ab111ac13176f8957bff6c8135b2405a1ad
+== status ==
+ M scripts/ci/check-build-jobs.sh
+ M scripts/lib-build-jobs.sh
+?? evidence/parallel-build-070/cache-repair/
+?? evidence/parallel-build-070/independent-repair-review/
+== diff stat ==
+ scripts/ci/check-build-jobs.sh | 69 ++++++++++++++++++++++++++++++++++--------
+ scripts/lib-build-jobs.sh      | 35 +++++++++++----------
+ 2 files changed, 76 insertions(+), 28 deletions(-)
+== diff check ==
+clean
+== bash -n ==
+OK scripts/lib-build-jobs.sh
+OK scripts/ci/check-build-jobs.sh
+== cold image ==
+image_id=sha256:ee82bfb6e302efd5ddca0f07137d024f5c99cb01fcd95ab0319ccf19a6f4c205
+image helper sha256=d5afb815f0820dce49967bbed7f28b3086680437480916a1895a5df76e4e13ff
+worktree helper sha256=d5afb815f0820dce49967bbed7f28b3086680437480916a1895a5df76e4e13ff
+gsv=4.6.1

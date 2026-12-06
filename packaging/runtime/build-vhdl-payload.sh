@@ -123,7 +123,15 @@ else
     cd "$src"
     CFLAGS="-O2 -std=gnu17" ./configure --prefix="$PY_PREFIX" \
       --without-ensurepip --disable-test-modules >/dev/null
-    make -j"$(nproc)" >/dev/null
+    # shellcheck source=../../scripts/lib-build-jobs.sh
+    source "$ROOT/scripts/lib-build-jobs.sh"
+    log_dir="$ROOT/${VEDIT_CI_LOG_DIR:-target/runtime-pack-evidence}/vhdl"
+    mkdir -p "$log_dir"
+    vedit_make_build > "$log_dir/python-build.log" 2>&1 || {
+      status=$?
+      tail -n 100 "$log_dir/python-build.log" >&2
+      exit "$status"
+    }
     make install >/dev/null
   )
   log "CPython $("$PY_PREFIX/bin/python3.12" --version 2>&1)"

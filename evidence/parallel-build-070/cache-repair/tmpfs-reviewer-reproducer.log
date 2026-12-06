@@ -1,0 +1,14 @@
+== before tmpfs fill ==
+memory.max=1610612736
+memory.current=3866624
+swap.max=0
+new jobs (64 MiB budget): 7
+== after 416 MiB tmpfs ==
+memory.max=1610612736
+memory.current=441774080
+swap.max=0
+file 436314112
+shmem 436207616
+inactive_file 0
+old cd1f9ab jobs: 7
+fixed jobs:       1

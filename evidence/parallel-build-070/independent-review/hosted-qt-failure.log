@@ -1,0 +1,176 @@
+$ PATH=<review overlay>:$PATH VEDIT_CI_LOG_DIR=target/ci-review-failure-logs VEDIT_QT6_BUILD_IMAGE_REF=vedit-qt6-build:parallel-070 VEDIT_QT6_BUILD_JOBS=2 bash scripts/ci-qt6.sh qt-build
+The Docker wrapper adds one read-only bind mount over a test translation unit and forwards every other argument.
+[qt6-image] building vedit-qt6-build:parallel-070 (stage qt6-build, base docker.m.daocloud.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c)
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.build
+#1 transferring dockerfile: 11.66kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.m.daocloud.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c
+#2 DONE 2.4s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 11.66kB done
+#4 DONE 0.0s
+
+#5 [qt6-build 1/5] FROM docker.m.daocloud.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c
+#5 resolve docker.m.daocloud.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c 0.0s done
+#5 DONE 0.0s
+
+#6 [qt6-build 2/5] RUN set -eux;     apt_install() {       DEBIAN_FRONTEND=noninteractive apt-get         -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30         -o Acquire::Retries=3 "$@";     };     apt_install -o APT::Update::Error-Mode=any update;     apt_install install -y --no-install-recommends ca-certificates;     sed -i 's|^URIs: http://|URIs: https://|' /etc/apt/sources.list.d/ubuntu.sources;     apt_install -o APT::Update::Error-Mode=any update;     apt_install install -y --no-install-recommends       libc6 build-essential pkg-config cmake ninja-build       git curl binutils file python3 libbz2-dev libffi-dev zlib1g-dev       qt6-base-dev qt6-base-dev-tools qt6-declarative-dev qt6-speech-dev       qt6-l10n-tools qt6-tools-dev extra-cmake-modules       libkf6config-dev libkf6coreaddons-dev libkf6parts-dev libkf6xmlgui-dev       libkf6syntaxhighlighting-dev libkf6syntaxhighlighting-data       libkf6texteditor-dev libkf6texteditor-data libkf6texteditor-katepart       libtree-sitter-dev libstdc++6 libgcc-s1 libfuse2t64       xvfb xauth fonts-dejavu-core libgl1-mesa-dri mesa-utils csh tcsh fish       libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0       libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0       libxcb-xkb1 libxkbcommon0;     rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [qt6-build 3/5] RUN set -eux;     apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any update;     DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3       install -y --no-install-recommends libarchive-dev liblzma-dev;     rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [qt6-build 4/5] RUN set -eux;     glibc=$(getconf GNU_LIBC_VERSION);     kernel_abi=$(readelf -n /usr/lib/x86_64-linux-gnu/libc.so.6 | awk '/OS: Linux, ABI:/ {print $NF}');     dpkg --compare-versions "${glibc#glibc }" ge "2.43" ||       { echo "FATAL: expected glibc >= 2.43; found $glibc" >&2; exit 1; };     if [ -z "$kernel_abi" ] || ! dpkg --compare-versions "$kernel_abi" le 3.10.0; then       echo "FATAL: libc must support the CentOS 7 kernel (3.10); Linux ABI note: ${kernel_abi:-missing}" >&2; exit 1;     fi;     mkdir -p /opt/vedit;     { echo "## image facts"; head -3 /etc/os-release;       echo "glibc: $(dpkg-query -W -f='${Version}' libc6)";       echo "Minimum supported kernel: $kernel_abi";       echo "qt6-base-dev: $(dpkg-query -W -f='${Version}' qt6-base-dev)";       echo "kf6-texteditor: $(dpkg-query -W -f='${Version}' libkf6texteditor-dev)";       echo "kf6-syntaxhighlighting: $(dpkg-query -W -f='${Version}' libkf6syntaxhighlighting-dev)";       echo "tree-sitter: $(pkg-config --modversion tree-sitter)";       echo "cmake: $(cmake --version | head -1)";       echo "g++: $(g++ --version | head -1)";     } | tee /opt/vedit/build-image.txt;     dpkg-query -W -f='${Package} ${Version} ${Architecture}\n' | sort > /opt/vedit/package-snapshot.txt
+#8 CACHED
+
+#9 [qt6-build 5/5] COPY Dockerfile.build /opt/vedit/qt6-build.recipe
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:333ed8702ceeb4bae12041701f0e246580ee06c1cd26bc61556c92112c33f833 done
+#10 exporting config sha256:d9bc173691ccae02ce1df3e678b2cee538d5e467ad64d82e790e3e12ebeb01a5 done
+#10 exporting attestation manifest sha256:4907cb0832daf01423a4f7893e6f8f2744b42cef236881c8e09b153e51690530
+#10 exporting attestation manifest sha256:4907cb0832daf01423a4f7893e6f8f2744b42cef236881c8e09b153e51690530 0.0s done
+#10 exporting manifest list sha256:058216b49092e3ff56483d1dacfb865551ed4c703917770fa2c49cd2fee0ca64 0.0s done
+#10 naming to docker.io/library/vedit-qt6-build:parallel-070 done
+#10 unpacking to docker.io/library/vedit-qt6-build:parallel-070 done
+#10 DONE 0.2s
+[qt6] container facts
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+glibc: ldd (Ubuntu GLIBC 2.43-2ubuntu2.7) 2.43
+qt6-base-dev: 6.10.2+dfsg-7
+kf6-texteditor: 6.24.0-0ubuntu1
+kf6-syntaxhighlighting: 6.24.0-0ubuntu1
+tree-sitter (pkg-config): 0.25.9
+cmake: cmake version 4.2.3
+g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+## image facts
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+glibc: 2.43-2ubuntu2.7
+Minimum supported kernel: 3.2.0
+qt6-base-dev: 6.10.2+dfsg-7
+kf6-texteditor: 6.24.0-0ubuntu1
+kf6-syntaxhighlighting: 6.24.0-0ubuntu1
+tree-sitter: 0.25.9
+cmake: cmake version 4.2.3
+g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+[qt6] cmake configure (versions are requested EXACT from scripts/versions-qt.env)
+-- VEdit container version matrix (scripts/versions-qt.env):
+--   distro:            Ubuntu 26.04.1 LTS build image, glibc >= 2.43 (kernel baseline 3.2.0)
+--   Qt6:               6.10.2 (floor 6.5)
+--   KF6:               6.24.0 (floor 6.5, upstream needs Qt >= 6.8.0)
+--   KTextEditor:       6.24.0
+--   KSyntaxHighlighting: 6.24.0
+--   tree-sitter:       0.25.9
+-- Could NOT find Cups (missing: CUPS_LIBRARIES CUPS_INCLUDE_DIR) 
+--   Qt6: 6.10.2; KF6: CoreAddons 6.24.0, Config 6.24.0, TextEditor 6.24.0, SyntaxHighlighting 6.24.0
+--   tree-sitter: 0.25.9 at /usr/lib/x86_64-linux-gnu
+-- VEdit: Rust service layer vd-ffi -> /vedit-build/target/release/libvd_ffi.a
+-- VEdit: Rust C header           -> /vedit-build/crates/vd-ffi/include/vd_ffi.h
+-- VEdit: Qt/ABI compile-only guard enabled (in-tree header: /vedit-build/crates/vd-ffi/include/vd_ffi.h)
+-- VEdit: building lane directory src/syntax/provider
+-- VEdit: building lane directory src/syntax/kde
+-- syn-grammars: compiled grammar id='verilog' verilog=1 systemverilog=1
+-- VEdit: building lane directory src/syntax/grammars
+-- terminal: pty child receives the imported environment (vd_ffi)
+-- VEdit: building lane directory src/terminal
+-- VEdit: building lane directory src/syntax/overlay
+-- VEdit: vendored Qt standard-dialog translation wired: /vedit-build/src/app/../../translations/qtbase_zh_CN.qm
+-- VEdit: translations compiled -> /vedit-build/target/qt6-build/src/app/translations/vedit_zh_CN.qm;/vedit-build/target/qt6-build/src/app/translations/qtbase_zh_CN.qm
+-- VEdit edit-core: breadcrumb lane wired into the live editor (T94; T29 dropped the folding lib)
+-- VEdit FIM: Rust service layer linked (the Qt side never sends HTTP)
+-- VEdit edit-core: FIM inline-completion lane wired into the live editor (T104)
+-- VEdit edit-core: src/app EditorProvider seam found -> provider adapter built
+-- VEdit edit-core: find/replace bar selftest enabled (T13)
+-- VEdit edit-core: multi-cursor/editing selftest enabled (T14)
+-- VEdit edit-core: signatureHelp selftest enabled (T16)
+-- VEdit edit-core: undo/view-lifetime regression enabled (RM-5a)
+-- VEdit edit-core: status-listener lifetime probe enabled (batch-20261113 T3)
+-- VEdit: edit-core lane wired (vedit_editor_core); KTextEditor is the product editor
+-- VEdit: vedit-app links the Rust service layer (vd-ffi); ABI selftest registered
+-- VEdit: workspace lane 'jump' included
+-- VEdit file tree: Qt 6.10.2 (standalone=OFF)
+-- VEdit file tree: vedit_app_shell present -> installFileTree() is active
+-- VEdit: workspace lane 'filetree' included
+-- VEdit palette: edit-core provider assertions enabled in the integration selftest
+-- VEdit: workspace lane 'palette' included
+-- VEdit: workspace lane 'search' included
+-- VEdit project panel: Qt 6.10.2 (standalone=OFF)
+-- VEdit: workspace lane 'project' included
+-- VEdit: workspace lane 'module_tree' included
+-- VEdit: diagnostics lane links the Rust service layer (vd-ffi)
+-- VEdit: workspace lane 'diagnostics' included
+-- workspace-vcs: linking the vd-ffi VCS ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'vcs' included
+-- workspace-settings: linking the vd-ffi settings ABI (/vedit-build/target/release/libvd_ffi.a)
+-- VEdit: workspace lane 'settings' included
+-- VEdit: workspace lane 'rename' included
+-- VEdit: workspace lane 'vhdl' included
+-- VEdit: workspace lane 'signal_trace' included
+-- VEdit: workspace lane 'jump' wired (vedit_workspace_jump)
+-- VEdit: workspace lane 'filetree' wired (vedit_file_tree)
+-- VEdit: workspace lane 'palette' wired (vedit_workspace_palette)
+-- VEdit: workspace lane 'search' wired (vedit_workspace_search)
+-- VEdit: workspace lane 'project' wired (vedit_workspace_project)
+-- VEdit: workspace lane 'module_tree' wired (vedit_workspace_module_tree)
+-- VEdit: workspace lane 'diagnostics' wired (vedit_workspace_diagnostics)
+-- VEdit: workspace lane 'vcs' wired (vedit_workspace_vcs)
+-- VEdit: workspace lane 'settings' wired (vedit_workspace_settings)
+-- VEdit: workspace lane 'rename' wired (vedit_workspace_rename)
+-- VEdit: workspace lane 'vhdl' wired (vedit_workspace_vhdl)
+-- VEdit: workspace lane 'signal_trace' wired (vedit_workspace_signal_trace)
+-- VEdit: workspace integration enabled (src/workspace/integration.cpp)
+-- VEdit: editor pane mounts the breadcrumb lane's clickable Bar (T20/A-3)
+-- VEdit: split-pane activation test enabled (two panes, real KTextEditor)
+-- VEdit: shortcut key-path regression enabled (RM-5b)
+-- VEdit: disabled-look selftest covers the file-status dot (RM-7b/M2)
+-- VEdit: building src/app (application shell)
+-- syn-provider: baked grammar id='verilog' for /vedit-build/src/syntax/provider (owner: src/syntax/grammars)
+-- syn-product: vedit-app links the syntax stack (provider+kde+grammars, tree-sitter, KTextEditor, KSyntaxHighlighting) and its startup hook is asserted by ctest
+-- Configuring done (0.9s)
+-- Generating done (0.9s)
+-- Build files have been written to: /vedit-build/target/qt6-build
+[qt6] cmake build
+[compile] cmake jobs=2
+[1/94] Building CXX object src/syntax/grammars/CMakeFiles/vedit_syntax_grammars.dir/bindings.cpp.o
+[2/94] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/grammar_binding.cpp.o
+[3/94] Linking CXX static library src/syntax/provider/libvedit_syntax_provider.a
+[4/94] Linking CXX static library src/syntax/grammars/libvedit_syntax_grammars.a
+[5/94] Building CXX object src/syntax/grammars/syntax-product/CMakeFiles/vedit_syntax_product.dir/syntax_product.cpp.o
+[6/94] Linking CXX static library src/syntax/grammars/syntax-product/libvedit_syntax_product.a
+[7/94] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o
+FAILED: [code=1] src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o 
+/usr/bin/c++ -DVEDIT_EXPECT_COMPILED_GRAMMAR=\"verilog\" -DVEDIT_EXPECT_TREE_SITTER=\"ON\" -I/vedit-build/target/qt6-build/src/syntax/provider/generated -I/vedit-build/src/syntax/provider/tests/fixture -I/vedit-build/src/syntax/provider -Wall -Wextra -O2 -g -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -MD -MT src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o -MF src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o.d -o src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o -c /vedit-build/src/syntax/provider/tests/fixture/fixture_binding.cpp
+/vedit-build/src/syntax/provider/tests/fixture/fixture_binding.cpp:1:2: error: #error T3 controlled persistent compiler failure
+    1 | #error T3 controlled persistent compiler failure
+      |  ^~~~~
+[8/94] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/syntax_breadcrumb_source.cpp.o
+ninja: build stopped: subcommand failed.
+[compile] cmake exited 1. Replaying once with jobs=1 and verbose output.
+Change Dir: '/vedit-build/target/qt6-build'
+
+Run Build Command(s): /usr/bin/ninja -v -j 1
+[1/87] : && /usr/bin/cmake -E rm -f src/app/editor-lane/breadcrumb-lane/libvedit_workspace_breadcrumb.a && /usr/bin/ar qc src/app/editor-lane/breadcrumb-lane/libvedit_workspace_breadcrumb.a  src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/vedit_workspace_breadcrumb_autogen/mocs_compilation.cpp.o src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/breadcrumb_model.cpp.o src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/breadcrumb_bar.cpp.o src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/syntax_breadcrumb_source.cpp.o && /usr/bin/ranlib src/app/editor-lane/breadcrumb-lane/libvedit_workspace_breadcrumb.a && :
+[2/87] /usr/bin/c++ -DVEDIT_EXPECT_COMPILED_GRAMMAR=\"verilog\" -DVEDIT_EXPECT_TREE_SITTER=\"ON\" -I/vedit-build/target/qt6-build/src/syntax/provider/generated -I/vedit-build/src/syntax/provider/tests/fixture -I/vedit-build/src/syntax/provider -Wall -Wextra -O2 -g -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -MD -MT src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o -MF src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o.d -o src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o -c /vedit-build/src/syntax/provider/tests/fixture/fixture_binding.cpp
+FAILED: [code=1] src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o 
+/usr/bin/c++ -DVEDIT_EXPECT_COMPILED_GRAMMAR=\"verilog\" -DVEDIT_EXPECT_TREE_SITTER=\"ON\" -I/vedit-build/target/qt6-build/src/syntax/provider/generated -I/vedit-build/src/syntax/provider/tests/fixture -I/vedit-build/src/syntax/provider -Wall -Wextra -O2 -g -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Werror -MD -MT src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o -MF src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o.d -o src/syntax/provider/CMakeFiles/vedit_syntax_provider_tests.dir/tests/fixture/fixture_binding.cpp.o -c /vedit-build/src/syntax/provider/tests/fixture/fixture_binding.cpp
+/vedit-build/src/syntax/provider/tests/fixture/fixture_binding.cpp:1:2: error: #error T3 controlled persistent compiler failure
+    1 | #error T3 controlled persistent compiler failure
+      |  ^~~~~
+ninja: build stopped: subcommand failed.
+
+[compile] cmake diagnostic exit=1; returning original exit=1
+hosted_qt_exit=1

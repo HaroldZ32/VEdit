@@ -1,0 +1,14 @@
+# Docker build context for scripts/docker/Dockerfile.build.
+#
+# Both image builders pass the repository root as the build context because the
+# rust-build stage copies scripts/lib-build-jobs.sh (the shared compile-job
+# policy). This allowlist keeps the context to exactly the files the Dockerfile
+# reads, so product sources, target/, evidence/ and .git are never sent.
+*
+!scripts
+scripts/*
+!scripts/lib-build-jobs.sh
+!scripts/docker
+scripts/docker/*
+!scripts/docker/Dockerfile.build
+!scripts/docker/vault.repo.in

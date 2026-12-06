@@ -1,0 +1,5 @@
+== 10 GiB ancestor cap, 8 GiB current, 7 GiB shmem, 3 GiB/CMake job ==
+stat: anon 1073741824 file 7516192768 shmem 7516192768 inactive_file 0 
+old cd1f9ab: 2
+fixed:       1
+control 600 MiB (expect 2 on 8 CPU): 2

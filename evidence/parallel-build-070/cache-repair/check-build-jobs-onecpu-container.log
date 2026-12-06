@@ -1,0 +1,163 @@
+Fixture logs: target/compile-jobs.IyQx1g
+Resource fixture: memory-limited=1 cpu-quota-limited=1
+[compile] VEDIT_BUILD_JOBS must be a positive job count (got 0)
+Resource fixture: swap-disabled tmpfs (7 before the conservative fix)
+Resource fixture: ancestor cap with 7 GiB unswappable shmem (2 before the conservative fix)
+Resource fixture: v1 conservative inactive memory, sentinel and clamp
+[compile] cmake jobs=1
+[ 25%] Building C object CMakeFiles/parts.dir/part1.c.o
+[ 50%] Building C object CMakeFiles/parts.dir/part2.c.o
+[ 75%] Building C object CMakeFiles/parts.dir/part3.c.o
+[100%] Linking C static library libparts.a
+[100%] Built target parts
+Real CMake default: jobs=1 measured simultaneous compiler processes=1
+[compile] cmake jobs=2
+[ 50%] Building C object CMakeFiles/parts.dir/part2.c.o
+[ 50%] Building C object CMakeFiles/parts.dir/part1.c.o
+Injected one compiler failure
+gmake[2]: *** [CMakeFiles/parts.dir/build.make:79: CMakeFiles/parts.dir/part1.c.o] Error 37
+gmake[2]: *** Waiting for unfinished jobs....
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/parts.dir/all] Error 2
+gmake: *** [Makefile:91: all] Error 2
+[compile] cmake exited 2. Replaying once with jobs=1 and verbose output.
+Change Dir: '/vedit-build/target/compile-jobs.IyQx1g/transient'
+
+Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile -j1
+/usr/bin/cmake -S/vedit-build/target/compile-jobs.IyQx1g/src -B/vedit-build/target/compile-jobs.IyQx1g/transient --check-build-system CMakeFiles/Makefile.cmake 0
+/usr/bin/cmake -E cmake_progress_start /vedit-build/target/compile-jobs.IyQx1g/transient/CMakeFiles /vedit-build/target/compile-jobs.IyQx1g/transient//CMakeFiles/progress.marks
+/usr/bin/gmake  -f CMakeFiles/Makefile2 all
+gmake[1]: Entering directory '/vedit-build/target/compile-jobs.IyQx1g/transient'
+/usr/bin/gmake  -f CMakeFiles/parts.dir/build.make CMakeFiles/parts.dir/depend
+gmake[2]: Entering directory '/vedit-build/target/compile-jobs.IyQx1g/transient'
+cd /vedit-build/target/compile-jobs.IyQx1g/transient && /usr/bin/cmake -E cmake_depends "Unix Makefiles" /vedit-build/target/compile-jobs.IyQx1g/src /vedit-build/target/compile-jobs.IyQx1g/src /vedit-build/target/compile-jobs.IyQx1g/transient /vedit-build/target/compile-jobs.IyQx1g/transient /vedit-build/target/compile-jobs.IyQx1g/transient/CMakeFiles/parts.dir/DependInfo.cmake "--color=" parts
+Dependencies file "CMakeFiles/parts.dir/part2.c.o.d" is newer than depends file "/vedit-build/target/compile-jobs.IyQx1g/transient/CMakeFiles/parts.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target parts
+gmake[2]: Leaving directory '/vedit-build/target/compile-jobs.IyQx1g/transient'
+/usr/bin/gmake  -f CMakeFiles/parts.dir/build.make CMakeFiles/parts.dir/build
+gmake[2]: Entering directory '/vedit-build/target/compile-jobs.IyQx1g/transient'
+[ 25%] Building C object CMakeFiles/parts.dir/part1.c.o
+/vedit-build/target/compile-jobs.IyQx1g/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part1.c.o -MF CMakeFiles/parts.dir/part1.c.o.d -o CMakeFiles/parts.dir/part1.c.o -c /vedit-build/target/compile-jobs.IyQx1g/src/part1.c
+[ 50%] Building C object CMakeFiles/parts.dir/part3.c.o
+/vedit-build/target/compile-jobs.IyQx1g/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part3.c.o -MF CMakeFiles/parts.dir/part3.c.o.d -o CMakeFiles/parts.dir/part3.c.o -c /vedit-build/target/compile-jobs.IyQx1g/src/part3.c
+[ 75%] Linking C static library libparts.a
+/usr/bin/cmake -P CMakeFiles/parts.dir/cmake_clean_target.cmake
+/usr/bin/cmake -E cmake_link_script CMakeFiles/parts.dir/link.txt --verbose=1
+/usr/bin/ar qc libparts.a CMakeFiles/parts.dir/part1.c.o CMakeFiles/parts.dir/part2.c.o CMakeFiles/parts.dir/part3.c.o
+/usr/bin/ranlib libparts.a
+gmake[2]: Leaving directory '/vedit-build/target/compile-jobs.IyQx1g/transient'
+[100%] Built target parts
+gmake[1]: Leaving directory '/vedit-build/target/compile-jobs.IyQx1g/transient'
+/usr/bin/cmake -E cmake_progress_start /vedit-build/target/compile-jobs.IyQx1g/transient/CMakeFiles 0
+
+[compile] cmake diagnostic exit=0; returning original exit=2
+[compile] cmake jobs=2
+Injected one compiler failure
+[compile] cmake diagnostic exit=0; returning original exit=2
+[compile] cmake jobs=2
+[ 50%] Building C object CMakeFiles/parts.dir/part1.c.o
+[ 50%] Building C object CMakeFiles/parts.dir/part2.c.o
+/vedit-build/target/compile-jobs.IyQx1g/src/part1.c:1:2: error: #error deliberate permanent compiler failure
+    1 | #error deliberate permanent compiler failure
+      |  ^~~~~
+gmake[2]: *** [CMakeFiles/parts.dir/build.make:79: CMakeFiles/parts.dir/part1.c.o] Error 1
+gmake[2]: *** Waiting for unfinished jobs....
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/parts.dir/all] Error 2
+gmake: *** [Makefile:91: all] Error 2
+[compile] cmake exited 2. Replaying once with jobs=1 and verbose output.
+Change Dir: '/vedit-build/target/compile-jobs.IyQx1g/permanent'
+
+Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile -j1
+/usr/bin/cmake -S/vedit-build/target/compile-jobs.IyQx1g/src -B/vedit-build/target/compile-jobs.IyQx1g/permanent --check-build-system CMakeFiles/Makefile.cmake 0
+/usr/bin/cmake -E cmake_progress_start /vedit-build/target/compile-jobs.IyQx1g/permanent/CMakeFiles /vedit-build/target/compile-jobs.IyQx1g/permanent//CMakeFiles/progress.marks
+/usr/bin/gmake  -f CMakeFiles/Makefile2 all
+gmake[1]: Entering directory '/vedit-build/target/compile-jobs.IyQx1g/permanent'
+/usr/bin/gmake  -f CMakeFiles/parts.dir/build.make CMakeFiles/parts.dir/depend
+gmake[2]: Entering directory '/vedit-build/target/compile-jobs.IyQx1g/permanent'
+cd /vedit-build/target/compile-jobs.IyQx1g/permanent && /usr/bin/cmake -E cmake_depends "Unix Makefiles" /vedit-build/target/compile-jobs.IyQx1g/src /vedit-build/target/compile-jobs.IyQx1g/src /vedit-build/target/compile-jobs.IyQx1g/permanent /vedit-build/target/compile-jobs.IyQx1g/permanent /vedit-build/target/compile-jobs.IyQx1g/permanent/CMakeFiles/parts.dir/DependInfo.cmake "--color=" parts
+Dependencies file "CMakeFiles/parts.dir/part1.c.o.d" is newer than depends file "/vedit-build/target/compile-jobs.IyQx1g/permanent/CMakeFiles/parts.dir/compiler_depend.internal".
+Dependencies file "CMakeFiles/parts.dir/part2.c.o.d" is newer than depends file "/vedit-build/target/compile-jobs.IyQx1g/permanent/CMakeFiles/parts.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target parts
+gmake[2]: Leaving directory '/vedit-build/target/compile-jobs.IyQx1g/permanent'
+/usr/bin/gmake  -f CMakeFiles/parts.dir/build.make CMakeFiles/parts.dir/build
+gmake[2]: Entering directory '/vedit-build/target/compile-jobs.IyQx1g/permanent'
+[ 25%] Building C object CMakeFiles/parts.dir/part1.c.o
+/vedit-build/target/compile-jobs.IyQx1g/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part1.c.o -MF CMakeFiles/parts.dir/part1.c.o.d -o CMakeFiles/parts.dir/part1.c.o -c /vedit-build/target/compile-jobs.IyQx1g/src/part1.c
+/vedit-build/target/compile-jobs.IyQx1g/src/part1.c:1:2: error: #error deliberate permanent compiler failure
+    1 | #error deliberate permanent compiler failure
+      |  ^~~~~
+gmake[2]: *** [CMakeFiles/parts.dir/build.make:79: CMakeFiles/parts.dir/part1.c.o] Error 1
+gmake[2]: Leaving directory '/vedit-build/target/compile-jobs.IyQx1g/permanent'
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/parts.dir/all] Error 2
+gmake[1]: Leaving directory '/vedit-build/target/compile-jobs.IyQx1g/permanent'
+gmake: *** [Makefile:91: all] Error 2
+
+[compile] cmake diagnostic exit=2; returning original exit=2
+[compile] cmake diagnostic exit=2; returning original exit=2
+[compile] cargo jobs=5
+[compile] cargo exited 37. Replaying once with jobs=1 and verbose output.
+[compile] cargo diagnostic exit=0; returning original exit=37
+test --jobs 5 --no-run --workspace
+test --jobs 1 --verbose --no-run --workspace
+[compile] cargo jobs=2
+test --jobs 2 --no-run --workspace
+test --jobs 2 --workspace
+[compile] make jobs=3
+[compile] make exited 39. Replaying once with jobs=1 and verbose output.
+[compile] make diagnostic exit=0; returning original exit=39
+-j 3 all
+-j 1 V=1 VERBOSE=1 all
+[compile] ninja jobs=3
+[compile] ninja exited 41. Replaying once with jobs=1 and verbose output.
+[compile] ninja diagnostic exit=0; returning original exit=41
+-j 3 -C fixture
+-j 1 -v -C fixture
+[compile] ninja jobs=1
+ninja: Entering directory `ninja/default'
+[1/3] CC out1.o
+[2/3] CC out2.o
+[3/3] CC out3.o
+Real Ninja default: jobs=1 measured simultaneous compiler processes=1
+[compile] ninja jobs=2
+ninja: Entering directory `ninja/transient'
+[1/3] CC out2.o
+FAILED: [code=37] out2.o 
+/vedit-build/target/compile-jobs.IyQx1g/ninja/compile.sh out2.o
+Injected one compiler failure
+[2/3] CC out1.o
+ninja: build stopped: subcommand failed.
+[compile] ninja exited 37. Replaying once with jobs=1 and verbose output.
+ninja: Entering directory `ninja/transient'
+[1/2] /vedit-build/target/compile-jobs.IyQx1g/ninja/compile.sh out2.o
+[2/2] /vedit-build/target/compile-jobs.IyQx1g/ninja/compile.sh out3.o
+[compile] ninja diagnostic exit=0; returning original exit=37
+[compile] ninja jobs=2
+Injected one compiler failure
+[compile] ninja diagnostic exit=0; returning original exit=37
+[compile] ninja jobs=2
+ninja: Entering directory `ninja/permanent'
+[1/3] CC out1.o
+FAILED: [code=37] out1.o 
+/vedit-build/target/compile-jobs.IyQx1g/ninja/compile.sh out1.o
+Permanent compiler failure
+[2/3] CC out2.o
+FAILED: [code=37] out2.o 
+/vedit-build/target/compile-jobs.IyQx1g/ninja/compile.sh out2.o
+Permanent compiler failure
+ninja: build stopped: subcommand failed.
+[compile] ninja exited 37. Replaying once with jobs=1 and verbose output.
+ninja: Entering directory `ninja/permanent'
+[1/3] /vedit-build/target/compile-jobs.IyQx1g/ninja/compile.sh out1.o
+FAILED: [code=37] out1.o 
+/vedit-build/target/compile-jobs.IyQx1g/ninja/compile.sh out1.o
+Permanent compiler failure
+ninja: build stopped: subcommand failed.
+[compile] ninja diagnostic exit=37; returning original exit=37
+[compile] ninja diagnostic exit=37; returning original exit=37
+[compile] VEDIT_QT6_BUILD_JOBS must be a positive job count (got 0)
+[image] building vedit-build:local from the pinned inputs
+[image] base image: docker.m.daocloud.io/library/centos@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+Docker Rust image call: forwarded overrides and root context
+[qt6-image] building vedit-qt6-build:local (stage qt6-build, base docker.m.daocloud.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c)
+Docker Qt image call: root context and recipe path
+SKIP: docker context probe (docker daemon unavailable)
+Build jobs regression PASS

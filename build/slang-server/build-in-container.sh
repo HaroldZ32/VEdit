@@ -38,7 +38,10 @@ cmake -S "$checkout" -B build -G Ninja \
     "-DFETCHCONTENT_SOURCE_DIR_FMT=$PWD/dependencies/fmt" \
     "-DFETCHCONTENT_SOURCE_DIR_BOOST_REGEX=$PWD/dependencies/boost-regex" \
     "-DFETCHCONTENT_SOURCE_DIR_TOMLPLUSPLUS=$PWD/dependencies/tomlplusplus"
-cmake --build build --parallel "${VEDIT_SLANG_SERVER_JOBS:-4}" --target slang_server
+# shellcheck source=../../scripts/lib-build-jobs.sh
+source /vedit-source/scripts/lib-build-jobs.sh
+VEDIT_QT6_BUILD_JOBS="${VEDIT_SLANG_SERVER_JOBS:-${VEDIT_QT6_BUILD_JOBS:-}}" \
+    vedit_cmake_build cmake build --target slang_server
 
 mkdir -p artifact/licenses
 install -m 0755 build/bin/slang-server artifact/slang-server

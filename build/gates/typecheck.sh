@@ -67,9 +67,11 @@ if [ ! -f "$ROOT/Cargo.toml" ]; then
 fi
 
 cd "$ROOT"
+# shellcheck source=../../scripts/lib-build-jobs.sh
+source "$ROOT/scripts/lib-build-jobs.sh"
 if cargo clippy --version >/dev/null 2>&1; then
   echo "[typecheck] Rust workspace: host toolchain works -> cargo clippy --workspace --all-targets -- -D warnings"
-  cargo clippy --workspace --all-targets -- -D warnings
+  vedit_cargo_compile clippy --workspace --all-targets -- -D warnings
   check_ffi_header_drift
   echo "[typecheck] PASS (host toolchain)"
   exit 0
@@ -115,10 +117,11 @@ run_in_build_container bash -lc '
   set -euo pipefail
   echo "[typecheck] container facts: $(head -1 /etc/centos-release) | $(rustc --version) | $(cargo --version)"
   cd /vedit-build
+  source scripts/lib-build-jobs.sh
   echo "[typecheck] cargo clean -p vd-ffi (invalidate the build-script fingerprint; cbindgen must rerun)"
   cargo clean -p vd-ffi
   echo "[typecheck] cargo clippy --workspace --all-targets -- -D warnings"
-  cargo clippy --workspace --all-targets -- -D warnings
+  vedit_cargo_compile clippy --workspace --all-targets -- -D warnings
 '
 check_ffi_header_drift
 echo "[typecheck] PASS (pinned image ${BUILD_IMAGE_TAG})"

@@ -1,0 +1,17 @@
+$ git rev-parse HEAD
+cd1f9ab111ac13176f8957bff6c8135b2405a1ad
+$ env -u VEDIT_QT6_BUILD_JOBS VEDIT_BUILD_JOBS=3 VEDIT_BUILD_IMAGE_REF=vedit-build:t11-cold-review bash -euo pipefail -c [source scripts/lib.sh; load_versions; build_build_image]
+cold_build_exit=0
+#6 CACHED
+#13 2.735 GtkSourceView 4.6.1 (4)
+#13 2.770 [compile] ninja jobs=3
+#13 2.772 ninja: Entering directory `build'
+#13 8.839 [compile] ninja jobs=3
+#13 8.840 ninja: Entering directory `build'
+$ docker image inspect vedit-build:t11-cold-review
+sha256:38fec13e78ac10c6ca1cef705feffdcc9c88ac157036b4dafab4eed5b02f1a10
+$ sha256sum scripts/lib-build-jobs.sh
+d2ec269448f256134ccc20fad67223c525341f5c68e810c53e08803459d02588  scripts/lib-build-jobs.sh
+$ docker run --rm vedit-build:t11-cold-review bash -c [helper hash and GtkSourceView pkg-config]
+d2ec269448f256134ccc20fad67223c525341f5c68e810c53e08803459d02588  /opt/vedit/lib-build-jobs.sh
+4.6.1

@@ -1,0 +1,36 @@
+== candidate HEAD ==
+73042f63d2231f06f0c7114b26757a3d07197b0f
+== status ==
+ M scripts/ci/check-build-jobs.sh
+ M scripts/docker/Dockerfile.build
+ M scripts/lib-build-jobs.sh
+ M scripts/lib-qt.sh
+ M scripts/lib.sh
+?? .dockerignore
+?? evidence/parallel-build-070/independent-review/
+?? evidence/parallel-build-070/repair/
+== diff stat ==
+ scripts/ci/check-build-jobs.sh  | 200 ++++++++++++++++++++++++++++++++++++++++
+ scripts/docker/Dockerfile.build |  24 ++++-
+ scripts/lib-build-jobs.sh       |  58 +++++++++++-
+ scripts/lib-qt.sh               |   5 +-
+ scripts/lib.sh                  |   8 +-
+ 5 files changed, 284 insertions(+), 11 deletions(-)
+== diff check ==
+clean
+== bash -n ==
+OK scripts/lib-build-jobs.sh
+OK scripts/lib.sh
+OK scripts/lib-qt.sh
+OK scripts/ci/check-build-jobs.sh
+== evidence files ==
+total 168
+-rw------- 1 haroldzhao haroldzhao  5681 Dec  7 00:39 README.md
+-rw-rw-r-- 1 haroldzhao haroldzhao   231 Dec  7 00:37 cgroup-live.log
+-rw-rw-r-- 1 haroldzhao haroldzhao   809 Dec  7 00:41 change-scope-and-syntax.log
+-rw-rw-r-- 1 haroldzhao haroldzhao 12888 Dec  7 00:41 check-build-jobs-host.log
+-rw-rw-r-- 1 haroldzhao haroldzhao 12356 Dec  7 00:41 check-build-jobs-qt6-container.log
+-rw-rw-r-- 1 haroldzhao haroldzhao   645 Dec  7 00:41 cold-image-key-lines.log
+-rw-rw-r-- 1 haroldzhao haroldzhao 55260 Dec  7 00:41 cold-rust-image-build.log
+-rw-rw-r-- 1 haroldzhao haroldzhao 55448 Dec  7 00:41 cold-rust-image-console.log
+-rw-rw-r-- 1 haroldzhao haroldzhao   109 Dec  7 00:41 reviewer-headroom-recheck.log

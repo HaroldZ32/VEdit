@@ -1,0 +1,13 @@
+== image ==
+image_id=sha256:9dd31a1d1b3a230873fbcd4a90bffd39b63b877f8a172e5f2bcc6a2342a43297 created=2026-12-07T00:41:24.633045557+08:00
+== helper hash (image vs worktree) ==
+image:    d2ec269448f256134ccc20fad67223c525341f5c68e810c53e08803459d02588
+worktree: d2ec269448f256134ccc20fad67223c525341f5c68e810c53e08803459d02588
+== gsv ==
+4.6.1
+== key cold-build lines ==
+43:#12 [rust-build  8/10] COPY scripts/lib-build-jobs.sh /opt/vedit/lib-build-jobs.sh
+174:#13 2.449 [compile] ninja jobs=2
+316:#13 11.01 [compile] ninja jobs=2
+554:#15 naming to docker.io/library/vedit-build:t9-cold
+555:#15 naming to docker.io/library/vedit-build:t9-cold done

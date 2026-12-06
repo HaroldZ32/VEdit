@@ -1,0 +1,20 @@
+$ pwd -P
+$ git rev-parse HEAD
+$ bash scripts/ci/check-build-jobs.sh
+Fixture logs: target/compile-jobs.gulFpj
+Resource fixture: memory-limited=1 cpu-quota-limited=2
+[compile] VEDIT_BUILD_JOBS must be a positive job count (got 0)
+Resource fixture: v1/v2 remaining memory, cache and ancestor limits
+Real CMake default: jobs=4 measured simultaneous compiler processes=4
+SKIP: real Ninja fixture (ninja not installed; hosted runner and build images provide it)
+Docker context probe PASS: allowlist provides helper, recipe and vault.repo.in
+Docker context negative PASS: excluded product file is not in the context
+Build jobs regression PASS
+policy_exit=0
+$ bash build/gates/docs.sh
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.6.3
+docs_exit=0
+$ git diff --check 73042f6 HEAD
+repair_diff_exit=2
+Whole diff whitespace warnings are confined to evidence files. Source diff check exited 0.

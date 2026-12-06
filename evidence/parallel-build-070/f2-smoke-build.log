@@ -1,0 +1,2 @@
+[compile] cmake jobs=4
+ninja: no work to do.

@@ -1,0 +1,16 @@
+# Parallel build verification
+
+These checks ran in the `parallel-070` worktree based on `origin/dev` at `8dbaf9ac30e5a1b1e92ef1d03776cfa84677dbd6`. The builder image IDs, visible CPUs, sampled memory and Rust archive hash are in [build-inputs.txt](build-inputs.txt).
+
+| Path | Command | Observed result |
+|---|---|---|
+| Hosted Qt6 build | `VEDIT_CI_LOG_DIR=target/ci-logs VEDIT_QT6_BUILD_IMAGE_REF=vedit-qt6-build:parallel-070 bash scripts/ci-qt6.sh qt-build` | Exit 0, 628 Ninja steps with four jobs. Five samples during the build each found four active `cc1plus` processes. [Build](qt-build.log) · [Process samples](qt-compiler-processes.txt) · [App ABI and SHA-256](qt-rust-abi.txt) |
+| Qt6 and Rust ABI smoke tests | `ctest --test-dir target/qt6-build --output-on-failure --no-tests=error -R '^(vedit-m0-smoke\|vedit-app-ffi-abi-selftest)$'` in the pinned Qt6 container | Both tests passed. [CTest output](qt-smoke.log) |
+| Hosted release F2 inputs | `VEDIT_CI_LOG_DIR=target/ci-logs VEDIT_QT6_BUILD_IMAGE_REF=vedit-qt6-build:parallel-070 RUNNER_TEMP="$PWD/target/ci-runner" bash scripts/ci-qt6.sh f2` | Exit 0, all 168 KSyntaxHighlighting build steps, then the probe build. Both selected four jobs. The G2/G3, ABI and whitelist checks passed, and the script produced the package input archive. [Library build](f2-build.log) · [Probe build](f2-smoke-build.log) · [Result and archive SHA-256](f2-result.txt) |
+| Rust release and test compile | `vedit_cargo_compile build --locked -p vd-ffi --release` and `vedit_cargo_test --locked -p vd-settings` in the pinned Rust container | Both compiles selected eight jobs. The release archive was produced. All 30 unit tests and one doctest passed. [Cargo output](pinned-rust.log) |
+| Rust workspace test compilation | `vedit_cargo_compile test --workspace --no-run` in the pinned Rust container | Exit 0. Cargo selected eight jobs and produced 65 test executables. [Workspace compile output](workspace-test-compile.log) |
+| Hosted Rust gate | `VEDIT_CI_LOG_DIR=target/ci-logs bash scripts/ci-qt6.sh rust-gates` | Exit 0. Formatting passed and pinned Clippy selected seven jobs. [Gate output](pinned-rust-gates.log) |
+| Parallelism and failure regression | `bash scripts/ci/check-build-jobs.sh` | The CMake fixture compiled with four concurrent jobs. The memory fixture limited compilation to one job, and the CPU quota fixture to two. An injected compile failure replayed once with one verbose job, successfully linked, and still returned 2. A persistent failure also returned 2. Cargo and Make test doubles checked the exact replay flags and preserved the original exit statuses. A Cargo runtime test failure returned 38 after one execution. [Regression output](build-jobs.log) |
+| Documentation gate | `bash build/gates/docs.sh` | Exit 0. [Gate output](docs-gate.log) |
+
+The first Qt configure attempt used an older local image tag that lacked LibArchive development files. The image built from the worktree's pinned Dockerfile contained those dependencies and completed the hosted compile path. Qt and F2 checks ran locally through the entry points used by GitHub Actions. They cover the full Qt compile, two selected CTests and F2 release inputs. The full hosted CTest job and final installer production were outside this run.
