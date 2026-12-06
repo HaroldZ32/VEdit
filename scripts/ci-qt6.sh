@@ -20,8 +20,11 @@ rust_gates() {
   source scripts/lib.sh
   load_versions
   run_in_build_container cargo fmt --all -- --check
-  run_in_build_container cargo clippy --locked --all-targets \
-    -p vd-ffi -p vd-search -p vd-settings -p vd-vcs -- -D warnings
+  run_in_build_container bash -ec '
+    source scripts/lib-build-jobs.sh
+    vedit_cargo_compile clippy --locked --all-targets \
+      -p vd-ffi -p vd-search -p vd-settings -p vd-vcs -- -D warnings
+  '
 }
 
 qt_image() {
@@ -53,7 +56,8 @@ prepare_qt_build() {
   echo "[ci] Qt6 image preparation exited $image_status $(date -u +%FT%TZ)"
   wait "$rust_pid" || rust_status=$?
   printf '[ci] Rust services and C ABI exited %s\n' "$rust_status"
-  (( image_status == 0 && rust_status == 0 ))
+  if ((rust_status != 0)); then return "$rust_status"; fi
+  return "$image_status"
 }
 
 qt_test_gates() {

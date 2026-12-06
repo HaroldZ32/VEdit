@@ -120,15 +120,14 @@ run_in_qt6_container() {
   if ! docker info --format '{{json .SecurityOptions}}' 2>/dev/null | grep -q '"name=rootless"'; then
     user_args=(--user "$(id -u):$(id -g)")
   fi
-  # Forward the compile-parallelism cap: the container script reads it and falls
-  # back to 4 when unset. Without this -e the host override never reaches the build.
+  # An unset override lets the compiler select jobs from container resources.
   docker run --rm "${user_args[@]}" \
     -v "$ROOT":/vedit-build \
     -w /vedit-build \
     -e HOME=/tmp \
     -e XDG_RUNTIME_DIR=/tmp/xdg-runtime \
     -e LANG=C.UTF-8 \
-    -e VEDIT_QT6_BUILD_JOBS \
+    -e VEDIT_BUILD_JOBS -e VEDIT_QT6_BUILD_JOBS -e CMAKE_BUILD_PARALLEL_LEVEL \
     -e VEDIT_CI_LOG_DIR \
     "$QT_BUILD_IMAGE_TAG" "$@"
 }

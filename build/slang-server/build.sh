@@ -15,7 +15,7 @@ recipe_key() {
     fi
     sha256sum "$recipe/build.sh" "$recipe/build-in-container.sh" "$recipe/sources.lock" \
         "$recipe/boost-license.txt" "${patches[@]}" scripts/versions-qt.env \
-        scripts/docker/Dockerfile.build |
+        scripts/lib-build-jobs.sh scripts/docker/Dockerfile.build |
         sha256sum | cut -d' ' -f1
 }
 
@@ -71,6 +71,7 @@ if ! docker info --format '{{json .SecurityOptions}}' 2>/dev/null | grep -q 'nam
 fi
 docker run --rm --network none "${user_args[@]}" \
     -e HOME=/tmp -e VEDIT_SLANG_SERVER_JOBS \
+    -e VEDIT_BUILD_JOBS -e VEDIT_QT6_BUILD_JOBS -e CMAKE_BUILD_PARALLEL_LEVEL \
     -v "$ROOT:/vedit-source:ro" -v "$build_dir:/vedit-output" \
     -v "$work/cache:/vedit-output/cache:ro" "$image_id" \
     bash /vedit-source/build/slang-server/build-in-container.sh 2>&1 | tee "$build_dir/build.log"

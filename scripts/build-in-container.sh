@@ -74,7 +74,9 @@ echo "== cargo build --release --workspace =="
 # The workspace is mounted at /vedit-build in the pinned image; remap it to a
 # neutral /build prefix instead of a no-op.
 export RUSTFLAGS="${RUSTFLAGS:-} ${RELEASE_RUSTFLAGS:?RELEASE_RUSTFLAGS is defined in scripts/versions.env}"
-cargo build --release --workspace 2>&1 | tee "$EVID/06-cargo-build.log"
+# shellcheck source=lib-build-jobs.sh
+source "$ROOT/scripts/lib-build-jobs.sh"
+vedit_cargo_compile build --release --workspace 2>&1 | tee "$EVID/06-cargo-build.log"
 
 BIN="$ROOT/target/release/vd-app"
 if [ ! -x "$BIN" ]; then

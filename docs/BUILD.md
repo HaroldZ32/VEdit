@@ -51,7 +51,7 @@ target/qt6-host-build/src/app/vedit-app
 
 `--host` 使用锁定的 Cargo 依赖构建 Rust FFI 库，再调用 CMake 和 Ninja 编译 Qt 应用。
 默认运行 Qt/KF6 与应用 Rust C ABI 两项离屏 CTest，无需 Docker、快照源或 HDL 工具。
-想只编译可加 `--no-test`。用 `VEDIT_QT6_BUILD_JOBS=2` 可减少并行编译的内存开销。
+想只编译可加 `--no-test`。编译任务数按可用 CPU 和内存自动选择，见 §12.2。
 CMake 找不到依赖时，按报错补齐对应组件的**开发包**。已安装在其他前缀的库可通过
 `CMAKE_PREFIX_PATH` 和 `PKG_CONFIG_PATH` 告知 CMake 和 pkg-config。
 
@@ -64,7 +64,7 @@ CMake 找不到依赖时，按报错补齐对应组件的**开发包**。已安�
 ```sh
 sudo apt install xvfb xauth subversion qt6-tools-dev qt6-l10n-tools
 bash scripts/build-qt.sh --host --no-test
-cmake --build target/qt6-host-build --parallel 4
+bash -c 'source scripts/lib-build-jobs.sh; vedit_cmake_build cmake target/qt6-host-build'
 ctest --test-dir target/qt6-host-build --verbose --no-tests=error
 bash build/gates/lrelease.sh
 ```
@@ -424,6 +424,20 @@ bash scripts/build-qt.sh              # Rust 构建与测试 → Qt 构建、CTe
 ```
 
 Rust 服务层测试需要 `build/slang/out/slang`，`--no-test` 只跳过 Qt 的测试。CI 从固定的 slang 构建任务获取并校验同一产物。
+
+宿主构建、测试门禁和 GitHub Actions 的构建脚本按可用 CPU 与内存选择编译任务数。
+自动计算遵守进程可用 CPU 和 Linux cgroup 配额，预留 1 GiB 内存，并为每个 CMake 任务预算
+3 GiB、每个 Cargo 或 Make 任务预算 1.5 GiB，最低使用一个任务。限制更严格的容器使用更小的值。
+参与打包的 F2、slang-server 和 VHDL 依赖编译也使用这一规则。
+
+用正整数 `VEDIT_BUILD_JOBS=2` 覆盖自动计算。Actions 可通过同名仓库变量覆盖。更具体的变量优先：
+Cargo 读取 `CARGO_BUILD_JOBS`，然后读取 `VEDIT_QT6_BUILD_JOBS`。CMake 先读取
+`VEDIT_QT6_BUILD_JOBS`，再读取 `CMAKE_BUILD_PARALLEL_LEVEL`。Make 读取 `VEDIT_QT6_BUILD_JOBS`。
+slang-server 优先使用自己的 `VEDIT_SLANG_SERVER_JOBS`。编译日志记录实际选择的任务数。
+
+编译失败时，只将失败的编译命令用一个任务和详细输出重跑一次。重跑沿用已有构建配置并用于诊断，
+原命令的非零退出状态仍使构建失败，即使重跑成功。Cargo 测试先编译测试目标，再执行一次测试。
+本地可运行 `bash scripts/ci/check-build-jobs.sh` 验证任务数和失败处理。
 
 **产物路径：`target/qt6-build/src/app/vedit-app`**（CMake 构建树 `target/qt6-build/` 已被 gitignore）。
 `bash scripts/build.sh` 是旧 Rust/GTK3 产品，只写 `target/release/vd-app`，不产出 `vedit-app`。

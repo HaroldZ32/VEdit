@@ -274,6 +274,7 @@ run_in_build_container() {
     -e SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-}" \
     -e NO_AT_BRIDGE=1 \
     -e VEDIT_CI_LOG_DIR \
+    -e VEDIT_BUILD_JOBS -e VEDIT_QT6_BUILD_JOBS -e CARGO_BUILD_JOBS \
     -v "$ROOT:/vedit-build" \
     -w /vedit-build \
     "$BUILD_IMAGE_TAG" "$@"
