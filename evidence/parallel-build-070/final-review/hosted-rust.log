@@ -1,0 +1,5 @@
+ad71a840055fd25c16840ba4b13500df6e50eca1
+$ env -u CARGO_BUILD_JOBS -u VEDIT_QT6_BUILD_JOBS -u VEDIT_BUILD_JOBS VEDIT_BUILD_IMAGE_REF=vedit-build:t12-cache VEDIT_CI_LOG_DIR=target/t14-ci-logs bash scripts/ci-qt6.sh rust-gates
+[compile] cargo jobs=8
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s
+exit=0

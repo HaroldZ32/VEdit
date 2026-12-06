@@ -1,0 +1,15 @@
+ad71a840055fd25c16840ba4b13500df6e50eca1
+$ git diff --exit-code cd1f9ab HEAD -- [cold image and hosted orchestration]
+Cold image recipe and hosted orchestration unchanged from cd1f9ab
+$ docker image inspect vedit-build:t12-cache
+sha256:ee82bfb6e302efd5ddca0f07137d024f5c99cb01fcd95ab0319ccf19a6f4c205
+$ docker run --rm [exact cold image] sha256sum /opt/vedit/lib-build-jobs.sh
+d5afb815f0820dce49967bbed7f28b3086680437480916a1895a5df76e4e13ff  /opt/vedit/lib-build-jobs.sh
+d5afb815f0820dce49967bbed7f28b3086680437480916a1895a5df76e4e13ff  scripts/lib-build-jobs.sh
+$ docker run --rm [exact cold image] pkg-config --modversion gtksourceview-4
+4.6.1
+$ bash build/gates/docs.sh
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.6.3
+$ git diff --check cd1f9ab HEAD -- . :^evidence
+exit=0

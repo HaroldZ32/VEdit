@@ -1,0 +1,38 @@
+ad71a840055fd25c16840ba4b13500df6e50eca1
+$ docker run --rm --cpus=8 -v "$PWD:/vedit-build" -w /vedit-build vedit-qt6-build:parallel-070 bash scripts/ci/check-build-jobs.sh
+multicore_exit=0
+Resource fixture: memory-limited=1 cpu-quota-limited=2
+Resource fixture: swap-disabled tmpfs (7 before the conservative fix)
+Resource fixture: ancestor cap with 7 GiB unswappable shmem (2 before the conservative fix)
+Resource fixture: v1 conservative inactive memory, sentinel and clamp
+Real CMake default: jobs=4 measured simultaneous compiler processes=4
+[compile] cmake exited 2. Replaying once with jobs=1 and verbose output.
+[compile] cmake diagnostic exit=0; returning original exit=2
+[compile] cmake diagnostic exit=0; returning original exit=2
+[compile] cmake exited 2. Replaying once with jobs=1 and verbose output.
+[compile] cmake diagnostic exit=2; returning original exit=2
+[compile] cmake diagnostic exit=2; returning original exit=2
+[compile] cargo exited 37. Replaying once with jobs=1 and verbose output.
+[compile] cargo diagnostic exit=0; returning original exit=37
+[compile] make exited 39. Replaying once with jobs=1 and verbose output.
+[compile] make diagnostic exit=0; returning original exit=39
+[compile] ninja jobs=3
+[compile] ninja exited 41. Replaying once with jobs=1 and verbose output.
+[compile] ninja diagnostic exit=0; returning original exit=41
+[compile] ninja jobs=8
+Real Ninja default: jobs=8 measured simultaneous compiler processes=8
+[compile] ninja jobs=2
+FAILED: [code=37] out2.o 
+[compile] ninja exited 37. Replaying once with jobs=1 and verbose output.
+[compile] ninja diagnostic exit=0; returning original exit=37
+[compile] ninja jobs=2
+[compile] ninja diagnostic exit=0; returning original exit=37
+[compile] ninja jobs=2
+FAILED: [code=37] out1.o 
+FAILED: [code=37] out2.o 
+[compile] ninja exited 37. Replaying once with jobs=1 and verbose output.
+FAILED: [code=37] out1.o 
+[compile] ninja diagnostic exit=37; returning original exit=37
+[compile] ninja diagnostic exit=37; returning original exit=37
+SKIP: docker context probe (docker daemon unavailable)
+Build jobs regression PASS
