@@ -1,0 +1,4 @@
+PASS repeated SDK and template archives are byte-identical
+e3dfcd4ceebd87d696dad0f2076ea9ea6174e42a0d0c289bed066eeffba264cd  vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz
+edeab0de9f2e2d1ed7d499206313b1fa2e20f13e1663ed9a0c1e08c4519ef75c  vedit-plugin-template-0.6.3-linux-x86_64.tar.gz
+PASS /tmp/vedit-sdk-check.H10jbZOQ/vedit-plugin-template/plugin/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown
