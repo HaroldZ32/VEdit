@@ -1,0 +1,5 @@
+Native xcb; Xvfb 1440x900x24 at 96 DPI; Simplified Chinese; Noto CJK
+16080eacaffae1ae254d1ae40ad704214dd5b6d28ae2eb22a5ef19f2aa0ab87e  docs/images/vedit-workbench.png
+7d9550c74fbee6d48aeb20e726a4b454258b3b7ebf26b6f02eb04b37e4c8ac2f  evidence/release-0.7.0/candidate/workbench.png
+f23a1512140f5b3e8f9c0d5a802a1fdca54c4ec94634ec5ee85452661caefdd9  evidence/release-0.7.0/candidate/about.png
+RA 0.7.0

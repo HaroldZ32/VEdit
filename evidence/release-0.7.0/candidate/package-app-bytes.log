@@ -1,0 +1,5 @@
+698777249c548657ea62e04ce08bf10f1bb56a73d8db5883d097d633076e044a  target/qt6-build/src/app/vedit-app
+698777249c548657ea62e04ce08bf10f1bb56a73d8db5883d097d633076e044a  packaging/runtime/out/centos7-appdir/bin/vd-app
+version=0.7.0
+manifest-sha256=3ebfda1b3c3c128dc2a20f6a00161bfc1df4e4493ceaac8660fc935b7c8fe016
+/dev/fuse absent on host

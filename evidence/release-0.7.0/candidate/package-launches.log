@@ -1,0 +1,28 @@
+VEdit-0.7.0-x86_64.AppImage: OK
+VEdit-0.7.0-x86_64.run: OK
+vedit-0.7.0-linux-x86_64.tar.gz: OK
+CHECK PASS  base AppDir has exactly five syntax definitions and no installed plugins
+CHECK PASS  tar.gz matches AppDir contents and links
+QThreadStorage: entry 1 destroyed before end of thread 0x55557fdd7b00
+QThreadStorage: entry 0 destroyed before end of thread 0x55557fdd7b00
+vedit-app 0.7.0
+STARTUP-TRACE t_ms=249 wall_ms=1796574937276 launch-ready
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+CHECK PASS  tar.gz starts VEdit without FUSE or installed plugins
+CHECK PASS  .run matches AppDir contents and links
+QThreadStorage: entry 1 destroyed before end of thread 0x5555636a7b10
+QThreadStorage: entry 0 destroyed before end of thread 0x5555636a7b10
+vedit-app 0.7.0
+STARTUP-TRACE t_ms=141 wall_ms=1796574945478 launch-ready
+VCS-TOOLCHAIN git=<missing> version=<missing> svn=<missing> version=<missing> source=missing git_source=missing svn_source=missing
+CHECK PASS  .run starts VEdit without FUSE or installed plugins
+FFI-ABI fixture=<worktree>/packaging/runtime/out/.release.auRaCY/.verify-release.3GERpq/missing fixture
+FFI-ABI-SELFTEST ok=0 reason=wrong-fixture
+CHECK PASS  .run forwards arguments, preserves exit 2 and cleans up temporary extracts
+CHECK PASS  AppImage matches AppDir contents and links
+QThreadStorage: entry 1 destroyed before end of thread 0x555571354af0
+QThreadStorage: entry 0 destroyed before end of thread 0x555571354af0
+vedit-app 0.7.0
+STARTUP-TRACE t_ms=155 wall_ms=1796574950779 launch-ready
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+CHECK PASS  AppImage starts VEdit without FUSE or installed plugins

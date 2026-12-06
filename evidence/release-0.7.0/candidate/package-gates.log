@@ -1,0 +1,84 @@
+image_id=sha256:058216b49092e3ff56483d1dacfb865551ed4c703917770fa2c49cd2fee0ca64 size=2549541080
+assemble exit=0
+assemble exit=0
+not-shipped exit=0
+CHECK PASS  no KDE systemverilog.xml / verilog.xml by sha256
+CHECK PASS  no file named systemverilog.xml / verilog.xml
+CHECK PASS  no syntax-bundled/ directory (F2 C5)
+CHECK PASS  active definitions == whitelist [Markdown,SystemVerilog,Tcl,VHDL,Verilog]
+CHECK PASS  library embeds no strict-GPL syntax definition
+CHECK PASS  no probe stamp
+CHECK PASS  packaged loader present
+CHECK PASS  packaged libc present
+CHECK PASS  no packaged Git, Subversion or shell executables
+selfcheck(appdir) exit=0
+CHECK PASS  apprun.syntax
+CHECK PASS  default.slang-bundled
+CHECK PASS  default.verible-bundled
+CHECK PASS  override.slang-preserved
+CHECK PASS  override.verible-preserved
+CHECK PASS  absent.slang-not-exported
+CHECK PASS  absent.verible-not-exported
+CHECK PASS  absent.slang-caller-preserved
+CHECK PASS  non-executable.slang-not-exported
+CHECK PASS  host-path.preserved-before-appdir-path
+CHECK PASS  host-path.empty-preserved
+CHECK PASS  host-path.unset-preserved
+CHECK PASS  appimage.normal-launch-does-not-force-extraction
+CHECK PASS  appimage.extracted-run-preserves-extraction-for-restart
+CHECK PASS  AppRun preserves caller tool overrides
+CHECK PASS  ksh_guard under LC_ALL=C (C locale)
+CHECK PASS  ksh_guard under LC_ALL=zh_CN.UTF-8 (non-C locale; A3 blocker 1)
+CHECK PASS  APP-SHELL-SELFTEST ok=1
+CHECK PASS  toolchain source=bundled, missing=[]
+CHECK PASS  our syntax definitions loaded (all five XMLs, order-insensitive)
+CHECK PASS  KTextEditor kernel
+CHECK PASS  native folding available and no auto-folds
+CHECK PASS  packaged CJK font present (19484784 bytes)
+CHECK PASS  packaged OFL text present and carries the copyright
+CHECK PASS  packaged loader in process maps
+CHECK PASS  no system loader in process maps
+CHECK PASS  packaged libc in process maps
+isolation(appdir) exit=0
+CHECK PASS  appdir: defs=5 (whitelist entries)
+CHECK PASS  appdir: names == whitelist [Markdown,SystemVerilog,Tcl,VHDL,Verilog]
+CHECK PASS  appdir: every whitelist name wins from /app/usr/share/org.kde.syntax-highlighting/syntax
+CHECK PASS  appdir: all 5 loaded definitions win from the AppDir
+CHECK PASS  appdir: HostLeakProbe invisible
+CHECK PASS  appdir: UserLeakProbe invisible
+CHECK PASS  appdir: vedit.desktop carries Icon=io.github.vedit.VEdit
+CHECK PASS  appdir: vedit.desktop carries StartupWMClass=io.github.vedit.VEdit
+CHECK PASS  appdir: icon artifact present: io.github.vedit.VEdit.png (34447 bytes)
+CHECK PASS  appdir: icon artifact present: .DirIcon (34447 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/16x16/apps/io.github.vedit.VEdit.png (629 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/24x24/apps/io.github.vedit.VEdit.png (1129 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/32x32/apps/io.github.vedit.VEdit.png (1946 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/48x48/apps/io.github.vedit.VEdit.png (3331 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/64x64/apps/io.github.vedit.VEdit.png (5073 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/128x128/apps/io.github.vedit.VEdit.png (12061 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/256x256/apps/io.github.vedit.VEdit.png (34447 bytes)
+CHECK PASS  appdir: icon artifact present: usr/share/icons/hicolor/512x512/apps/io.github.vedit.VEdit.png (122932 bytes)
+CHECK PASS  appdir: io.github.vedit.VEdit.png is a PNG (magic ok)
+CHECK PASS  appdir: .DirIcon is a PNG (magic ok)
+CHECK PASS  appdir-reverse: reverse control reproduces the host leak (defs=406 > whitelist 5)
+CHECK PASS  appdir-reverse-user: XDG_DATA_HOME=$HOME/.local/share makes the user definition visible (defs=6 > 5; UserLeakProbe=/root/.local/share/org.kde.syntax-highlighting/syntax/UserLeakProbe.xml)
+CHECK PASS  appdir-shadow: higher-version same-name host Tcl.xml wins when visible (/shadow/org.kde.syntax-highlighting/syntax/Tcl.xml)
+CHECK PASS  appdir-shadow: the winner-path assertion REPORTS the shadowed Tcl (offenders: Tcl=/shadow/org.kde.syntax-highlighting/syntax/Tcl.xml)
+CHECK PASS  appdir-shadow: shadow leaves the name set unchanged (defs=5) - why names alone are insufficient
+release packaging exit=0
+CHECK PASS  base AppDir has exactly five syntax definitions and no installed plugins
+CHECK PASS  tar.gz matches AppDir contents and links
+CHECK PASS  tar.gz starts VEdit without FUSE or installed plugins
+CHECK PASS  .run matches AppDir contents and links
+CHECK PASS  .run starts VEdit without FUSE or installed plugins
+FFI-ABI-SELFTEST ok=0 reason=wrong-fixture
+CHECK PASS  .run forwards arguments, preserves exit 2 and cleans up temporary extracts
+CHECK PASS  AppImage matches AppDir contents and links
+CHECK PASS  AppImage starts VEdit without FUSE or installed plugins
+selfcheck(appimage) exit=0
+isolation(appimage) exit=0
+CHECK PASS  CentOS 7 mechanism probe
+CHECK PASS  launches without host Git and Subversion
+BUILD: F2 runtime OK
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+4a64094586a15d491c09079da3735600410a69a912275c92c1d01b6b89d8310c  target/ci-runner/qt6.tar.zst

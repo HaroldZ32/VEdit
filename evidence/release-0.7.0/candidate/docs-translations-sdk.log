@@ -1,0 +1,14 @@
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.7.0
+Workspace version gate: 0.7.0
+[lrelease] /usr/lib/qt6/bin/lrelease /vedit-build/translations/vedit_zh_CN.ts -qm /tmp/tmp.jg0aaAdbMS/vedit_zh_CN.qm
+Updating '/tmp/tmp.jg0aaAdbMS/vedit_zh_CN.qm'...
+    Generated 1930 translation(s) (1930 finished and 0 unfinished)
+[lrelease] counts: 1930 translation(s) (1930 finished, 0 unfinished, 0 untranslated)
+[lrelease] qm: 212289 bytes sha256=8cf567e6c1fb1ab8f3765eb908df95775b59f5aa2c8c8e84eff2796f9dc073da
+[lrelease] PASS: 0 unfinished and 0 untranslated in /vedit-build/translations/vedit_zh_CN.ts
+<worktree>/target/candidate-sdk/vedit-plugin-sdk-0.7.0-linux-x86_64.tar.gz
+<worktree>/target/candidate-sdk/vedit-plugin-template-0.7.0-linux-x86_64.tar.gz
+PASS target/candidate-sdk/vedit-plugin-template/plugin/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown
+e3dfcd4ceebd87d696dad0f2076ea9ea6174e42a0d0c289bed066eeffba264cd  target/candidate-sdk/vedit-plugin-sdk-0.7.0-linux-x86_64.tar.gz
+edeab0de9f2e2d1ed7d499206313b1fa2e20f13e1663ed9a0c1e08c4519ef75c  target/candidate-sdk/vedit-plugin-template-0.7.0-linux-x86_64.tar.gz

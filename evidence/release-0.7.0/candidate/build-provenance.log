@@ -1,0 +1,22 @@
+Candidate 62d72ecadb95274a81cf4901109216611e9e5203
+Baseline 042525727b9367690cfca29d21ce858520ec1a3d
+Qt builder recipe 0fbcbf81bbc0f1a012de43e591e64f75bfc47882f3139617b0f89559dfc18c3a  scripts/docker/Dockerfile.build
+Hosted Rust preparation image_id=sha256:0798e93a6d3026424dfcda486014462298474a3e773e448e31856028f921a0e0
+Qt configured facts
+## image facts
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+glibc: 2.43-2ubuntu2.7
+Minimum supported kernel: 3.2.0
+qt6-base-dev: 6.10.2+dfsg-7
+kf6-texteditor: 6.24.0-0ubuntu1
+kf6-syntaxhighlighting: 6.24.0-0ubuntu1
+tree-sitter: 0.25.9
+cmake: cmake version 4.2.3
+g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+Qt SVN replay Candidate Qt image sha256:058216b49092e3ff56483d1dacfb865551ed4c703917770fa2c49cd2fee0ca64, explicit svn and svnadmin fixtures
+Slang Server checked build and builder
+<worktree>/target/slang-server/out/slang-server
+sha256:058216b49092e3ff56483d1dacfb865551ed4c703917770fa2c49cd2fee0ca64
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  target/slang-server/out/slang-server
