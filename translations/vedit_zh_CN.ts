@@ -5218,21 +5218,6 @@ root: %1</source>
         <translation>“%1”不是 NAME 或 NAME=VALUE（名称必须是标识符）</translation>
     </message>
     <message>
-        <location filename="../src/workspace/scala/scala_integration.cpp" line="104"/>
-        <source>%1 exited with code %2.</source>
-        <translation>%1 以代码 %2 退出。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_integration.cpp" line="109"/>
-        <source>%1 failed.</source>
-        <translation>%1 失败。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_integration.cpp" line="110"/>
-        <source>%1 failed: %2</source>
-        <translation>%1 失败：%2</translation>
-    </message>
-    <message>
         <location filename="../src/workspace/project/project_panel.cpp" line="493"/>
         <source>%1 is not a project entry (it comes from a filelist, vedit.toml or the tools page)</source>
         <translation>%1 不是工程条目（它来自 filelist、vedit.toml 或工具页面）</translation>
@@ -5243,29 +5228,9 @@ root: %1</source>
         <translation>%1 拒绝了所选内容</translation>
     </message>
     <message>
-        <location filename="../src/workspace/scala/scala_integration.cpp" line="116"/>
-        <source>%1 timed out; its process tree was killed.</source>
-        <translation>%1 超时；其进程树已被终止。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_integration.cpp" line="112"/>
-        <source>%1 was cancelled; its process tree was killed.</source>
-        <translation>%1 已取消；其进程树已被终止。</translation>
-    </message>
-    <message>
         <location filename="../src/workspace/rename/rename_preview.cpp" line="362"/>
         <source>%1: %2 - the apply job did not start, so nothing was written.</source>
         <translation>%1：%2 — 应用作业未启动，因此没有写入任何内容。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_integration.cpp" line="187"/>
-        <source>&amp;Run Scala Project</source>
-        <translation>运行 Scala 工程(&amp;R)</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_integration.cpp" line="199"/>
-        <source>&amp;Stop Scala Run</source>
-        <translation>停止 Scala 运行(&amp;S)</translation>
     </message>
     <message>
         <location filename="../src/workspace/diagnostics/diagnostics_integration.cpp" line="3898"/>
@@ -5683,31 +5648,6 @@ root: %1</source>
         <translation>“%1”不是 verible 规则 id（字母、数字、`_`、`-`）</translation>
     </message>
     <message>
-        <location filename="../src/workspace/scala/scala_run.cpp" line="220"/>
-        <source>a Scala run is already active.</source>
-        <translation>已有 Scala 运行在进行中。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_integration.cpp" line="130"/>
-        <source>a Scala run is already active; stop it first.</source>
-        <translation>已有 Scala 运行在进行中；请先停止它。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_integration.cpp" line="210"/>
-        <source>cancelling the run (the process tree is killed)…</source>
-        <translation>正在取消运行（进程树将被终止）…</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_run.cpp" line="239"/>
-        <source>cannot create the Rust service handle.</source>
-        <translation>无法创建 Rust 服务句柄。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_integration.cpp" line="140"/>
-        <source>cannot run: %1</source>
-        <translation>无法运行：%1</translation>
-    </message>
-    <message>
         <location filename="../src/workspace/rename/rename_preview.cpp" line="39"/>
         <source>instance name - the instance prefix of a hierarchical reference (`u_a.sig`) has no AST binding, so the rename would leave it behind</source>
         <translation>实例名——层次化引用（“u_a.sig”）的实例前缀没有 AST 绑定，重命名会把它留下未改</translation>
@@ -5748,21 +5688,6 @@ root: %1</source>
         <translation>第 %1 行：未知键“%2”——slang 会拒绝含未知键的豁免文件</translation>
     </message>
     <message>
-        <location filename="../src/workspace/scala/scala_run.cpp" line="149"/>
-        <source>no Scala project here: add build.sbt (sbt) or a Scala source file / project.scala (scala-cli).</source>
-        <translation>此处没有 Scala 工程：请添加 build.sbt（sbt）或 Scala 源文件 / project.scala（scala-cli）。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_integration.cpp" line="206"/>
-        <source>no Scala run is active.</source>
-        <translation>没有正在进行的 Scala 运行。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_run.cpp" line="118"/>
-        <source>no project is open: open a folder before running a Scala project.</source>
-        <translation>未打开工程：运行 Scala 工程前请先打开文件夹。</translation>
-    </message>
-    <message>
         <location filename="../src/workspace/diagnostics/diagnostics_integration.cpp" line="2193"/>
         <source>no waiver file is configured and there is no project root to create one in</source>
         <translation>未配置豁免文件，且没有可创建豁免的工程根目录</translation>
@@ -5771,11 +5696,6 @@ root: %1</source>
         <location filename="../src/workspace/diagnostics/waiver_actions.cpp" line="501"/>
         <source>no waiver job to poll</source>
         <translation>没有可轮询的豁免作业</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_integration.cpp" line="170"/>
-        <source>older output was dropped: the run produced more than the engine keeps.</source>
-        <translation>较早的输出已被丢弃：运行产生的输出超过了引擎保留的上限。</translation>
     </message>
     <message>
         <location filename="../src/workspace/rename/rename_preview.cpp" line="36"/>
@@ -5808,34 +5728,9 @@ root: %1</source>
         <translation>rolled back=1 — 所有已写入的文件都已逐字节恢复；没有重命名任何内容。</translation>
     </message>
     <message>
-        <location filename="../src/workspace/scala/scala_run.cpp" line="125"/>
-        <source>sbt project detected (build.sbt): running `sbt run` offline.</source>
-        <translation>检测到 sbt 工程（build.sbt）：正在离线运行 `sbt run`。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_run.cpp" line="168"/>
-        <source>sbt was not found: the Scala toolchain is missing. Point VEDIT_SBT at sbt (or put it on PATH).</source>
-        <translation>未找到 sbt：缺少 Scala 工具链。请用 VEDIT_SBT 指向 sbt（或把它加入 PATH）。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_run.cpp" line="134"/>
-        <source>scala-cli project detected (%1): running `scala-cli run` offline.</source>
-        <translation>检测到 scala-cli 工程（%1）：正在离线运行 `scala-cli run`。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_run.cpp" line="177"/>
-        <source>scala-cli was not found: the Scala toolchain is missing. Point VEDIT_SCALA_CLI at scala-cli (or put it on PATH).</source>
-        <translation>未找到 scala-cli：缺少 Scala 工具链。请用 VEDIT_SCALA_CLI 指向 scala-cli（或把它加入 PATH）。</translation>
-    </message>
-    <message>
         <location filename="../src/workspace/rename/rename_preview.cpp" line="45"/>
         <source>symbol reached through a hierarchical reference - `u_a.sig` binds only the leaf name, never the instance path</source>
         <translation>通过层次化引用访问的符号——`u_a.sig` 只绑定叶子名称，从不绑定实例路径</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_run.cpp" line="261"/>
-        <source>the Rust engine rejected the run request.</source>
-        <translation>Rust 引擎拒绝了运行请求。</translation>
     </message>
     <message>
         <location filename="../src/workspace/diagnostics/waiver_actions.cpp" line="474"/>
@@ -5898,16 +5793,6 @@ root: %1</source>
         <translation>重命名需要当前标识符和新标识符</translation>
     </message>
     <message>
-        <location filename="../src/workspace/scala/scala_run.cpp" line="317"/>
-        <source>the run job disappeared before it reached a state.</source>
-        <translation>运行作业在进入任何状态之前就消失了。</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_run.cpp" line="228"/>
-        <source>the run plan has no program.</source>
-        <translation>运行计划没有可执行程序。</translation>
-    </message>
-    <message>
         <location filename="../src/workspace/rename/rename_integration.cpp" line="490"/>
         <source>the service layer could not be created</source>
         <translation>无法创建服务层</translation>
@@ -5936,11 +5821,6 @@ root: %1</source>
         <location filename="../src/workspace/rename/rename_integration.cpp" line="547"/>
         <source>this build carries no service layer (vd-ffi)</source>
         <translation>此构建不含服务层（vd-ffi）</translation>
-    </message>
-    <message>
-        <location filename="../src/workspace/scala/scala_run.cpp" line="232"/>
-        <source>this build has no Rust service layer (vd-ffi): the Scala run cannot start.</source>
-        <translation>此构建不含 Rust 服务层（vd-ffi）：Scala 运行无法启动。</translation>
     </message>
     <message>
         <location filename="../src/workspace/diagnostics/waiver_actions.cpp" line="188"/>

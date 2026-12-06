@@ -31,9 +31,8 @@ use crate::provenance::ResolutionStage;
 
 /// A tool the product spawns at runtime.
 ///
-/// The classes the delivery ships today (Verible, slang) and the VHDL/Scala
-/// classes as their packs land: one class table keeps the resolution order,
-/// the env-var convention and the bundled layout identical for all of them.
+/// The class table defines the binary names and environment overrides for
+/// the Verilog, SystemVerilog and VHDL tools.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ToolClass {
@@ -53,14 +52,6 @@ pub enum ToolClass {
     Ghdl,
     /// `vsg` (VHDL Style Guide; the style half of the lint pair).
     Vsg,
-    /// `java` (the JDK launcher Metals runs on).
-    Java,
-    /// `scala-cli` (the Scala runner).
-    ScalaCli,
-    /// `sbt` (the build tool).
-    Sbt,
-    /// `metals` (the Scala language server launcher).
-    Metals,
 }
 
 impl ToolClass {
@@ -75,10 +66,6 @@ impl ToolClass {
             Self::VhdlLs => "vhdl_ls",
             Self::Ghdl => "ghdl",
             Self::Vsg => "vsg",
-            Self::Java => "java",
-            Self::ScalaCli => "scala-cli",
-            Self::Sbt => "sbt",
-            Self::Metals => "metals",
         }
     }
 
@@ -93,10 +80,6 @@ impl ToolClass {
             Self::VhdlLs => "VEDIT_VHDL_LS",
             Self::Ghdl => "VEDIT_GHDL",
             Self::Vsg => "VEDIT_VSG",
-            Self::Java => "VEDIT_JAVA",
-            Self::ScalaCli => "VEDIT_SCALA_CLI",
-            Self::Sbt => "VEDIT_SBT",
-            Self::Metals => "VEDIT_METALS",
         }
     }
 
@@ -126,7 +109,7 @@ impl ToolClass {
     }
 
     /// Every class, in a stable order (the matrix test walks this).
-    pub fn all() -> [Self; 12] {
+    pub fn all() -> [Self; 8] {
         [
             Self::VeribleLs,
             Self::VeribleFormat,
@@ -136,10 +119,6 @@ impl ToolClass {
             Self::VhdlLs,
             Self::Ghdl,
             Self::Vsg,
-            Self::Java,
-            Self::ScalaCli,
-            Self::Sbt,
-            Self::Metals,
         ]
     }
 }

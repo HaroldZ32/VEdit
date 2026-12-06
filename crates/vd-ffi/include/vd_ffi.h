@@ -90,7 +90,7 @@
 /*
  Error code: the operation is frozen in the C ABI but this build's engine
  layer does not implement it yet. The message names the lane that does
- (batch 20261110: `env-core`, `rename-core`, `scala-run`, `lint-engine`).
+ (batch 20261110: `env-core`, `rename-core`, `lint-engine`).
  */
 #define VD_ERR_UNIMPLEMENTED 8
 
@@ -2090,66 +2090,6 @@ typedef struct VdRenameApplyResult {
    */
   uint8_t verified;
 } VdRenameApplyResult;
-
-/*
- Inputs of one Scala run (borrowed for the duration of the call).
- */
-typedef struct VdScalaRunOptions {
-  /*
-   Project root the program runs in; null inherits this process's cwd.
-   */
-  const char *root;
-  /*
-   The complete argv; `items[0]` is the program. Required and never empty.
-   */
-  struct VdStringList argv;
-  /*
-   Extra `NAME=VALUE` entries applied on top of the sanitized child
-   environment; empty for none.
-   */
-  struct VdStringList env;
-  /*
-   Wall-clock budget in milliseconds; 0 runs until the program exits.
-   */
-  uint64_t timeout_ms;
-  /*
-   1 merges stderr into the streamed output; 0 (default) streams stdout only.
-   */
-  uint8_t merge_stderr;
-} VdScalaRunOptions;
-
-/*
- State and the NEW output of one Scala run.
- */
-typedef struct VdScalaRunStatus {
-  /*
-   0 running, 1 exited, 2 failed, 3 cancelled, 4 timed out.
-   */
-  int32_t state;
-  /*
-   The exit code when `state` is 1; `-1` otherwise.
-   */
-  int32_t exit_code;
-  /*
-   The output produced since the PREVIOUS poll of this job (never null; the
-   empty string when there was none). Append it to the terminal: the next
-   poll yields only the bytes after it, so nothing is delivered twice.
-   */
-  char *output;
-  /*
-   Length of `output` in bytes (UTF-8; invalid bytes are replaced).
-   */
-  size_t output_len;
-  /*
-   1 when the retained stream hit the engine's cap and older output was
-   dropped.
-   */
-  uint8_t truncated;
-  /*
-   The program that ran (`argv[0]`), or null before it starts.
-   */
-  char *tool;
-} VdScalaRunStatus;
 
 /*
  Options of one project (tree) search (ux-batch-2 A1).
@@ -4689,71 +4629,6 @@ void vd_rename_plan_free(struct VdRenamePlan *plan);
  freed yet.
  */
 void vd_rename_apply_result_free(struct VdRenameApplyResult *result);
-
-/*
- Start one Scala run.
-
- Returns the job id immediately (`0` when the arguments were rejected, with the
- reason readable through `vd_service_error`). Poll it with
- [`vd_scala_run_poll`]; cancel with [`vd_scala_run_cancel`]; release with
- [`vd_scala_run_release`]. The calling thread never spawns the child.
-
- # Safety
-
- `service` must be null or live; `options` must be null or readable for the
- duration of the call.
- */
-uint64_t vd_scala_run_start(struct VdService *service, const struct VdScalaRunOptions *options);
-
-/*
- Poll one run job.
-
- `VD_STATUS_PENDING` while the run can still produce output, `VD_STATUS_READY`
- once it reached a terminal state, or `POLL_MISUSE` for a null `out` or an
- unknown id. Either status fills `out` with the state and the output produced
- since the previous poll, so the caller appends it and keeps polling until
- `VD_STATUS_READY`.
-
- # Safety
-
- `service` must be null or live and `out` must be null or writable for one
- [`VdScalaRunStatus`].
- */
-int32_t vd_scala_run_poll(struct VdService *service, uint64_t job, struct VdScalaRunStatus *out);
-
-/*
- Cancel one run: the engine kills the child's process tree and the run reports
- `state = 3`. Returns `1` when the job was live, `0` when the id was unknown.
-
- # Safety
-
- `service` must be null or live; only null-safe access happens here.
- */
-int32_t vd_scala_run_cancel(struct VdService *service, uint64_t job);
-
-/*
- Drop one run job and its output without reporting an error.
-
- # Safety
-
- `service` must be null or live.
- */
-int32_t vd_scala_run_release(struct VdService *service, uint64_t job);
-
-/*
- Release a filled [`VdScalaRunStatus`]; null-safe. The output chunk is owned by
- the caller and is released here.
-
- # Safety
-
- `status` must be null or a struct filled by [`vd_scala_run_poll`] and not freed
- yet.
- */
-void vd_scala_run_status_free(struct VdScalaRunStatus *status);
-
-extern int32_t raw_setsid(void);
-
-extern int32_t raw_kill(int32_t pid, int32_t signal);
 
 /*
  Start a tree-search job (walk + match, T21).

@@ -5,7 +5,7 @@
 //   * the bundled definitions the private-path loader really loaded, and that
 //     the KDE definitions it must refuse are refused (C7/C11);
 //   * the editing kernel is linked and reachable (G2);
-//   * a Verilog / SystemVerilog document receives highlighting ATTRIBUTES from
+//   * Verilog, SystemVerilog and VHDL documents receive highlighting attributes from
 //     the repository (applied format ranges > 0) — the document-level fact the
 //     user-visible colours are made of. "Looks right" is not claimed here.
 #include "syntax_product.h"
@@ -112,12 +112,8 @@ int main(int argc, char **argv)
     check("data.own-verilog-xml", report.syntax_private_files.contains(QStringLiteral("vedit-verilog.xml")));
     check("data.own-systemverilog-xml",
           report.syntax_private_files.contains(QStringLiteral("vedit-systemverilog.xml")));
-    // T17: the Scala definition (batch 20261110b) is installed, parses, and
-    // resolves through the private loader. `own-xml=` only proves file presence;
-    // `definitions-ok=` (syntax_resolved_definitions) proves the loader could
-    // actually resolve a usable definition from it.
-    check("data.own-scala-xml", report.syntax_private_files.contains(QStringLiteral("vedit-scala.xml")));
-    check("data.scala-definition", report.syntax_resolved_definitions.contains(QStringLiteral("Scala")));
+    check("data.own-vhdl-xml", report.syntax_private_files.contains(QStringLiteral("vedit-vhdl.xml")));
+    check("data.vhdl-definition", report.syntax_resolved_definitions.contains(QStringLiteral("VHDL")));
     check("data.verilog-definition", report.verilog_definition);
     check("data.systemverilog-definition", report.systemverilog_definition);
     check("data.no-embargoed-definition", report.embargoed_definitions.isEmpty());
@@ -136,16 +132,11 @@ int main(int argc, char **argv)
     std::printf("HIGHLIGHT systemverilog format-ranges=%d\n", systemVerilogRanges);
     check("highlight.systemverilog-attributes", systemVerilogRanges > 0);
 
-    // T17 (Scala): the document-level fact the user-visible colours are made of,
-    // plus the winning file so the evidence itself states WHICH definition was
-    // measured (private loader -> our vedit-scala.xml; see AGENT.md §9).
-    const int scalaRanges = highlightedRanges(
-        QStringLiteral("object Main extends App {\n  val xs = List(1, 2, 3)\n"
-                       "  def inc(x: Int): Int = x + 1\n}\n"),
-        QStringLiteral("Scala"));
-    std::printf("HIGHLIGHT scala format-ranges=%d definition-file=%s\n", scalaRanges,
-                qPrintable(definitionFile(QStringLiteral("Scala"))));
-    check("highlight.scala-attributes", scalaRanges > 0);
+    const int vhdlRanges = highlightedRanges(
+        QStringLiteral("entity top is\nend entity top;\n"), QStringLiteral("VHDL"));
+    std::printf("HIGHLIGHT vhdl format-ranges=%d definition-file=%s\n", vhdlRanges,
+                qPrintable(definitionFile(QStringLiteral("VHDL"))));
+    check("highlight.vhdl-attributes", vhdlRanges > 0);
 
     if (!report.diagnostics.isEmpty()) {
         std::printf("DIAGNOSTICS %s\n", qPrintable(report.diagnostics.join(QStringLiteral(" | "))));
