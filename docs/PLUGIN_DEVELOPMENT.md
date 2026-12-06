@@ -34,32 +34,3 @@ C++ and Rust use the same `command.register`, `dock.create` and `dock.show` requ
 ```
 
 For Python, edit `plugin/bin/plugin.py` and use `plugin/bin/vedit.py` for the session. The template's `plugin/bin/plugin` launcher uses VEdit's bundled Python when installed, and `build.sh check` uses the Python on your development machine. For C++ or Rust, compile your program into an executable for Linux x86_64, use it to replace `plugin/bin/plugin`, and remove `plugin/bin/plugin.py` and `plugin/bin/vedit.py`. Build against a userspace compatible with your target machines or include the runtime files your entrypoint needs. Keep dependencies local for offline builds. Keep the same `plugin.json` entrypoint and run the same `check` and `pack` commands. The shared check expects the starter's `show` command and `hello` dock. Adapt the test scenario once you change them. See the [protocol reference](PLUGIN_PROTOCOL.md) and [method catalog](../protocol/v1.json) for the common lifecycle, operations and event shapes.
-
-## Move a language provider to its own repository
-
-Export the tracked files from each provider directory into a separate checkout. From the VEdit checkout at the desired revision, the following command creates three directories with each provider's files at its root.
-
-```bash
-provider_root=/absolute/path/to/independent-providers
-for provider in scala spinalhdl chisel; do
-    mkdir -p "$provider_root/$provider"
-    git archive "HEAD:plugins/$provider" | tar -x -C "$provider_root/$provider"
-done
-```
-
-Each provider uses its own `build.sh`, manifest and payload. The editor AppDir's `AppRun --vepk` can provide the packaging command through a wrapper on your `PATH`.
-
-```bash
-#!/usr/bin/env bash
-exec /absolute/path/to/AppDir/AppRun --vepk "$@"
-```
-
-Name the wrapper `vedit-vepk`, make it executable and add its directory to `PATH`. Provide its absolute path or use the native `vedit-vepk` executable from a compatible VEdit build. The commands below assume a verified Scala payload and previously prepared profile caches are available at the paths shown. Supply the payload and profile paths for offline builds.
-
-| Provider checkout | Command from its root |
-| --- | --- |
-| `plugins/scala` | `bash build.sh --vepk /path/to/vedit-vepk --out /path/to/output --payload /path/to/scala-payload` |
-| `plugins/spinalhdl` | `bash build.sh --scala /path/to/output/scala --vepk /path/to/vedit-vepk --out /path/to/output --seed /path/to/spinalhdl-seed` |
-| `plugins/chisel` | `bash build.sh --scala /path/to/output/scala --vepk /path/to/vedit-vepk --out /path/to/output --seed /path/to/chisel-seed` |
-
-Build and install Scala first. The staged Scala directory supplies the exact-version dependency for each extension. Install either extension or both with the same `vedit-vepk install` command. See the provider-specific READMEs for payload preparation and the [package reference](PLUGIN_PACKAGE.md) for installation details.

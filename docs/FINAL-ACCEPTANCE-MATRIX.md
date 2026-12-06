@@ -1,7 +1,7 @@
 <!-- 本文件是证据目录的公开镜像；权威版本与全部逐条证据指针在 evidence/final-acceptance-2/AC-MATRIX.md -->
 
 > 本页保留 2026-11-03 的验收判定，原始记录在 `evidence/final-acceptance-2/AC-MATRIX.md`，同目录 `gates/`
-> 存放当时的日志。下面另列 PR #20 的宿主工具检查。v0.4.1 的发布检查见[发布指南](RELEASING.md)。
+> 存放当时的日志。下面另列 PR #20 当时的宿主工具检查。现行交付与验证流程见[发布指南](RELEASING.md)。
 > 较早的 46-AC 矩阵见 [ACCEPTANCE-MATRIX.md](ACCEPTANCE-MATRIX.md)。
 
 # 最终验收矩阵 — cell `cell-20261103T123639841Z`（requirements rev3）

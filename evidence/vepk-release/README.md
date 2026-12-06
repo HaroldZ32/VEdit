@@ -1,5 +1,7 @@
 # Linux x86_64 plugin release candidate
 
+This 2026-12-05 receipt describes an earlier candidate. The [release guide](../../docs/RELEASING.md) describes the current packaging workflow.
+
 The candidate was built from the `feat/plugin-system` worktree based on `b3c15c201469fc5827e540eb1c645bcfbc493508` with the current uncommitted plugin changes. PR #56 passed pinned slang and Qt6 validation in run 47474757352. The release and older optional Scala jobs were skipped on that `dev` PR. [PR checks](https://github.com/HaroldZ32/VEdit/actions/runs/47474757352)
 
 ## Build inputs and local limits
@@ -55,9 +57,9 @@ The `libvedit_scala.so` contained in the Scala archive matched the final descrip
 
 The independent `verify-release.sh` retry passed with frozen evidence ID `ev-20261205T045413-b4876d`. It ran on CentOS 7 glibc 2.17, Linux x86_64 kernel `7.0.0-43-generic`, with no network and read-only AppImage and archives. The final release passed empty startup, missing dependency rejection, unsuccessful update and removal preservation, standalone Scala CLI and sbt, and both HDL profile combinations. SpinalHDL emitted `Counter.v` and Chisel emitted `Counter.sv`, each separately and with both installed. Combined startup loaded Scala, Chisel and SpinalHDL in that order. The first run was interrupted by an out-of-memory Docker service restart. The host artifacts survived and their checksums matched on retry. The independent final SDK replay also passed the native C++ and Rust ABI, package, install and real xcb editor checks.
 
-## Local delivery
+## Historical staging and verification
 
-The AppImage, three `.vepk` files, SDK and template are regular files under `target/vepk-final-20261205/`. `SHA256SUMS` covers these six files and `SHA256SUMS.plugins` covers the three plugins and two developer archives. `SHA256SUMS.release` covers all eight release assets. [Exact manifest digests](t13-receipts.log)
+The AppImage, three `.vepk` files, SDK and template were staged under `target/vepk-final-20261205/`. `SHA256SUMS` covers these six files and `SHA256SUMS.plugins` covers the three plugins and two developer archives. `SHA256SUMS.release` covers all eight release assets. [Exact manifest digests](t13-receipts.log)
 
 The Rust SDK resource visitor repair changed the two developer archives. A rerun of `scripts/package-plugin-sdk.sh` reproduced both revised files byte-for-byte. The AppImage, three `.vepk` files and both alternate base formats retained their original checksums. Superseded developer archives and manifests are preserved under `target/vepk-release-evidence/t13-superseded/`.
 
@@ -65,4 +67,4 @@ The independent frozen CentOS 7 gate passed again with the refreshed receipts. T
 
 BuildKit `docker buildx build --check` accepted the Dockerfile extracted from the refreshed template, resolved its pinned Ubuntu base and reported zero warnings. The independent native replay used the template's `VEDIT_PLUGIN_DEV_IMAGE` override. Local disk usage precluded a fresh install of the image layers. The hosted plugin job invokes `docker-test.sh` with the shipped Dockerfile and its default image input. [Dockerfile check](t13-template-dockerfile-check.log)
 
-After the Docker restart, metadata-preserving SquashFS extraction of the final AppImage and a rerun of `build-release-packages.sh` reproduced all three base package hashes above. The alternate formats are available in the live `vedit-vepk-delivery-final-20261205:/delivery` Docker tmpfs because the workspace disk has about 160 MiB free. A read-only, networkless CentOS 7 run executed both `.tar.gz` and `.run` through `--version` and `--vepk --help` successfully. Raw logs are `target/vepk-release-evidence/recovered-base-exact.log` and `target/vepk-release-evidence/final-alt-centos7.log`.
+After the Docker restart, metadata-preserving SquashFS extraction of the final AppImage and a rerun of `build-release-packages.sh` reproduced all three base package hashes above. The alternate formats were staged in the live `vedit-vepk-delivery-final-20261205:/delivery` Docker tmpfs because the workspace disk has about 160 MiB free. A read-only, networkless CentOS 7 run executed both `.tar.gz` and `.run` through `--version` and `--vepk --help` successfully. Raw logs are `target/vepk-release-evidence/recovered-base-exact.log` and `target/vepk-release-evidence/final-alt-centos7.log`.

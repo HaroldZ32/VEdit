@@ -2,11 +2,12 @@
 
 A `.vepk` is a checksummed tar.xz package for Linux x86_64. The VEdit release includes the package utility and the libraries it needs. Run it through the VEdit entry point on the target system.
 
+The [plugin template](PLUGIN_DEVELOPMENT.md) builds the `hello-panel.vepk` used below.
+
 ```sh
-./VEdit.AppImage --vepk inspect vedit-scala.vepk
-./VEdit.AppImage --vepk install vedit-scala.vepk
-./VEdit.AppImage --vepk install vedit-chisel.vepk
-./VEdit.AppImage --vepk remove chisel
+./VEdit.AppImage --vepk inspect hello-panel.vepk
+./VEdit.AppImage --vepk install hello-panel.vepk
+./VEdit.AppImage --vepk remove hello-panel
 ```
 
 An extracted AppDir, `.tar.gz` or `.run` release accepts the same `--vepk` arguments through its launcher. In a native development build, run `<qt-build>/src/plugins/vedit-vepk` directly. CMake exposes the `vedit-vepk` target. The tool uses Qt6 Core, libarchive and liblzma.
@@ -45,14 +46,14 @@ The archive has a single top-level directory named after the plugin ID and conta
 }
 ```
 
-IDs match `[a-z0-9][a-z0-9_-]{0,127}`. Versions are canonical `MAJOR.MINOR.PATCH` with up to nine digits per component. `dependencies` is an array of objects containing `id` and `version`. Dependencies require exact versions, and the editor activates dependencies before their dependants. `spinalhdl` and `chisel` both start at `1.0.0` and require `scala` `1.0.0`.
+IDs match `[a-z0-9][a-z0-9_-]{0,127}`. Versions are canonical `MAJOR.MINOR.PATCH` with up to nine digits per component. `dependencies` is an array of objects containing `id` and `version`. For example, `[{"id":"hello-panel","version":"1.0.0"}]` declares a dependency on Hello Panel at that exact version. The editor activates dependencies before their dependants.
 
 `entrypoint` names a package-relative executable file. VEdit starts it in the package root and exchanges requests and events over stdin and stdout. In a contribution-only package, omit `entrypoint` and declare at least one resource file in `contributions`. Executable plugins can declare contributions as well.
 
-The `contributions` object maps resource names to package-relative files. Nested objects form dotted lookup keys. For example, `{"scala":{"profile":"profile.json"}}` declares `scala.profile`, and `{"editor":{"palette":"assets/colors.txt"}}` declares `editor.palette`. Each key component must be nonempty and contain neither dots nor control characters. A full dotted key can use up to 1,024 UTF-8 bytes. Every entrypoint and resource must resolve to a regular file within its owning package. See the [plugin protocol](PLUGIN_PROTOCOL.md) for lifecycle and runtime services.
+The `contributions` object maps resource names to package-relative files. Nested objects form dotted lookup keys. For example, `{"editor":{"palette":"assets/colors.txt"}}` declares `editor.palette`. Each key component must be nonempty and contain neither dots nor control characters. A full dotted key can use up to 1,024 UTF-8 bytes. Every entrypoint and resource must resolve to a regular file within its owning package. See the [plugin protocol](PLUGIN_PROTOCOL.md) for lifecycle and runtime services.
 
 ## Archive format
 
 The writer uses PAX tar and single-threaded XZ LZMA2 compression. File order, timestamps, ownership and permissions are normalized. The archive preserves the distinction between executable and non-executable files. The pack preset defaults to 8. Developers can set `VEDIT_VEPK_XZ_PRESET` to a value from 6 to 9 to compare size and encoding time.
 
-Allowed entries are directories, regular files and relative symbolic links. A symbolic link may use `..` to reach a sibling directory within the same plugin, as the JDK license links do. Every chain must reach an existing entry within the plugin root. The archive must list directories explicitly, and entries beneath a symbolic link are refused. Duplicate paths, hardlinks, special files, escaping paths and cycles are refused. A package is limited to 200,000 entries, 4 GiB per file and 16 GiB of regular file data. XZ decoding uses a 128 MiB decoder memory limit and requires an integrity check. The package manager creates links only after validating the archive.
+Allowed entries are directories, regular files and relative symbolic links. A symbolic link may use `..` to reach a sibling directory within the same plugin. Every chain must reach an existing entry within the plugin root. The archive must list directories explicitly, and entries beneath a symbolic link are refused. Duplicate paths, hardlinks, special files, escaping paths and cycles are refused. A package is limited to 200,000 entries, 4 GiB per file and 16 GiB of regular file data. XZ decoding uses a 128 MiB decoder memory limit and requires an integrity check. The package manager creates links only after validating the archive.

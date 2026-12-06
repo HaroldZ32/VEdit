@@ -24,7 +24,7 @@ bash packaging/runtime/build.sh
 
 构建先检查 AppDir 的许可、自检和 F2 隔离，再校验三个包的内容、版本和无 FUSE 启动。`.run` 额外检查参数转发、失败退出码及临时目录清理。
 AppImage 解包后再运行自检、隔离和 CentOS 7 用户态探针。`--no-centos-probe` 仅用于跳过本地容器探针，完整发布验证需要运行该探针。
-基础包保留 Scala 语法高亮。Scala、SpinalHDL 和 Chisel 使用独立 `.vepk` 交付，构建和验证步骤见[构建指南](../../docs/BUILD.md#可选-scalaspinalhdl-和-chisel-插件)。SDK 和独立模板的使用见[插件开发指南](../../docs/PLUGIN_DEVELOPMENT.md)。
+基础包内置 Verilog、SystemVerilog、VHDL、Tcl 和 Markdown 的语法定义。发布打包流程运行 `bash scripts/ci-qt6.sh author-assets "$PWD/packaging/runtime/out/release"`，用同一个 AppImage 验证独立插件模板，并把 SDK 和模板加入发布校验清单。相关用法见[插件开发指南](../../docs/PLUGIN_DEVELOPMENT.md)。
 
 日志默认写到 `target/runtime-pack-evidence/`，可通过 `VEDIT_PACK_EVIDENCE` 指定目录。`50-release-packages.log` 记录打包过程，
 `62-verify-release-packages.log` 记录三种格式的检查，`60-selfcheck-appimage.log`、`61-f2-isolation-appimage.log` 和

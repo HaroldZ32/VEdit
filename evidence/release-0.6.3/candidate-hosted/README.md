@@ -1,6 +1,6 @@
 # VEdit 0.6.3 hosted release candidate
 
-[PR #53](https://github.com/HaroldZ32/VEdit/pull/53) targets `main` with head `2a2118422768fc4a732953926884a479f222d4ae`. The tested merge commit `62a05af9e9fd0288717b429a48bd962aa8936da5` has that head and base `53e03bf4a3fb666e8846801823e679e7c27bd698` as its parents. Its source tree matches the PR head. The [source and tree IDs](source.json), [Scala checkout](scala-checkout.log), and [Qt and package checkout logs](hosted.log) trace the tested code to [CI run 47308847078, attempt 1](https://github.com/HaroldZ32/VEdit/actions/runs/47308847078/attempts/1). The attempt finished successfully at 2026-12-04 10:24:32 UTC. [Attempt metadata](run.json) · [Jobs and steps](jobs.json)
+[PR #53](https://github.com/HaroldZ32/VEdit/pull/53) targets `main` with head `2a2118422768fc4a732953926884a479f222d4ae`. The tested merge commit `62a05af9e9fd0288717b429a48bd962aa8936da5` has that head and base `53e03bf4a3fb666e8846801823e679e7c27bd698` as its parents. Its source tree matches the PR head. The [source and tree IDs](source.json) and [Qt and package checkout logs](hosted.log) trace the tested code to [CI run 47308847078, attempt 1](https://github.com/HaroldZ32/VEdit/actions/runs/47308847078/attempts/1). The attempt finished successfully at 2026-12-04 10:24:32 UTC. [Attempt metadata](run.json) · [Jobs and steps](jobs.json)
 
 ## Hosted results
 

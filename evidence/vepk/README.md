@@ -1,5 +1,7 @@
 # VEdit `.vepk` verification
 
+## Historical package validation and compression measurements
+
 These runs used the `feat/plugin-system` worktree based at `b3c15c201469fc5827e540eb1c645bcfbc493508` with the package implementation in its working tree. The isolated build reused `vedit-review-native:pr52` with Ubuntu's `libarchive-dev` and `liblzma-dev`. CMake compiled the package target with GCC 15.2.0, Qt 6.10.2, libarchive 3.8.5 and liblzma 5.8.3 under `-Wall -Wextra -Wpedantic -Werror`.
 
 ```sh

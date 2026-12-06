@@ -4,8 +4,12 @@ shopt -s nullglob inherit_errexit
 
 harness=$(dirname -- "$(realpath -- "$0")")
 worktree=$(git -C "$harness" rev-parse --show-toplevel)
-artifacts=$(realpath -- "${1:?Usage: run-local.sh ARTIFACT_DIR}")
 mode=${VEDIT_REVIEW_MODE:-all}
+case "$mode" in
+    all|author|centos-author|peers|transport|smoke|offline-smoke) ;;
+    *) printf 'Unknown review mode: %s\n' "$mode" >&2; exit 2 ;;
+esac
+artifacts=$(realpath -- "${1:?Usage: run-local.sh ARTIFACT_DIR}")
 resolution=1440x900
 
 if [[ ${VEDIT_REVIEW_XVFB:-} != active ]]; then
@@ -13,6 +17,7 @@ if [[ ${VEDIT_REVIEW_XVFB:-} != active ]]; then
     exec xvfb-run -a -s "-screen 0 ${resolution}x24 -nolisten tcp" bash "$0" "$artifacts"
 fi
 
+mkdir -p -- "$worktree/target"
 scratch=$(mktemp -d "$worktree/target/vedit-protocol-review.XXXXXXXX")
 editor_pid=''
 container=''
@@ -53,7 +58,7 @@ cleanup() {
         local log
         for log in "$scratch"/*.editor.log; do
             printf '\n%s\n' "$(basename -- "$log")" >&2
-            awk '/PLUGIN|\[scala\]|error|Error/ {print}' "$log" >&2
+            awk '/PLUGIN|error|Error/ {print}' "$log" >&2
         done
     fi
     local resolved
@@ -80,7 +85,7 @@ single() {
 appimage=$(single "$artifacts"/VEdit-*-x86_64.AppImage)
 sha256sum "$appimage"
 if [[ $mode == all ]]; then
-    (cd "$artifacts" && sha256sum --check --strict SHA256SUMS)
+    bash "$worktree/scripts/ci-qt6.sh" release-assets "$artifacts"
 fi
 cd "$scratch"
 "$appimage" --appimage-extract > appimage-extract.log
@@ -112,7 +117,7 @@ start() {
     if [[ -n $container ]]; then
         command=(docker exec -e HOME -e XDG_DATA_HOME -e XDG_CONFIG_HOME -e XDG_CACHE_HOME
             -e XDG_STATE_HOME -e "XDG_RUNTIME_DIR=$container_runtime" -e VEDIT_PROTOCOL_TEST_TRACE
-            -e JDK_JAVA_OPTIONS "$container" "${command[@]}")
+            "$container" "${command[@]}")
     fi
     "${command[@]}" > "$scratch/$label.editor.log" 2>&1 &
     editor_pid=$!
@@ -245,128 +250,6 @@ start_offline_container() {
     [[ $container_runtime == /tmp/vedit-review.???????? ]]
 }
 
-scala_pid_live() {
-    docker exec "$container" sh -c 'read -r line 2>/dev/null < "/proc/$1/stat" || exit 1
-        state=${line##*) }; case "$state" in Z\ *) exit 1;; esac' sh "$1"
-}
-
-terminal_text() {
-    capture
-    ffmpeg -v error -nostdin -i "$scratch/screen.png" \
-        -vf 'crop=516:380:748:400,negate,scale=1548:-1' -threads 1 -f image2pipe -vcodec png - |
-        tesseract stdin stdout --psm 6 2>/dev/null
-}
-
-terminal_contains() {
-    local label=$1 deadline=$((SECONDS + 20)) text
-    while ((SECONDS < deadline)); do
-        assert_alive
-        text=$(terminal_text)
-        if [[ ${text,,} == *"${label,,}"* ]]; then return; fi
-        sleep 0.25
-    done
-    printf 'Visible Scala terminal text timed out: %s\n' "$label" >&2
-    return 1
-}
-
-install_language() {
-    local id=$1 artifact
-    artifact=$(single "$artifacts"/vedit-"$id"-*-linux-x86_64.vepk)
-    sha256sum "$artifact"
-    vepk install "$artifact"
-}
-
-hdl_run() {
-    local id=$1 mode_name=$2 expected=$3 suffix=$4
-    local project="$scratch/project-$id-$mode_name" output
-    local -x XDG_CACHE_HOME="$scratch/cache-$id-$mode_name"
-    mkdir -- "$XDG_CACHE_HOME"
-    cp -R -- "$root/$id/example" "$project"
-    chmod -R u+w -- "$project"
-    output="$project/rtl/Counter.$suffix"
-    [[ ! -e $output ]]
-    start "$id-$mode_name" --project "$project"
-    project_action 'Run Scala Project'
-    if ! await_file "$output" 190; then
-        terminal_text >&2
-        return 1
-    fi
-    printf '%s  %s\n' "$expected" "$output" | sha256sum --check --strict
-    grep -F "PLUGIN loaded id=$id" "$scratch/$id-$mode_name.editor.log"
-    if [[ $mode_name == combined ]]; then
-        grep -F 'PLUGIN loaded id=spinalhdl' "$scratch/$id-$mode_name.editor.log"
-        grep -F 'PLUGIN loaded id=chisel' "$scratch/$id-$mode_name.editor.log"
-    fi
-    close_editor
-    printf 'PASS packaged GUI emitted %s in %s mode\n' "$(basename -- "$output")" "$mode_name"
-}
-
-prepare_scala() {
-    profile scala
-    export JDK_JAVA_OPTIONS='-XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms32m -Xmx384m'
-    start_offline_container
-    install_language scala
-    [[ ! -e $root/scala/libvedit_scala.so ]]
-    [[ $(jq -r '.entrypoint | type' "$root/scala/plugin.json") == string ]]
-    chmod -R u-w -- "$root/scala"
-}
-
-scala_run() {
-    local project="$scratch/scala-project" pid_file scala_pid deadline
-    mkdir -- "$project"
-    pid_file="$project/runtime.pid"
-    printf '%s\n' '@main def main() = {' \
-        '  java.nio.file.Files.writeString(java.nio.file.Path.of("run.ok"), "VEDIT_REVIEW_SCALA_OK")' \
-        '  println("VEdit verification output")' '}' > "$project/Main.scala"
-    start scala --project "$project"
-    project_action 'Run Scala Project'
-    await_file "$project/run.ok" 100
-    grep -Fx 'VEDIT_REVIEW_SCALA_OK' "$project/run.ok"
-    terminal_contains 'VEdit verification output'
-    terminal_contains 'Run exited with code 0'
-    close_editor
-    printf '%s\n' '@main def main() = {' \
-        '  java.nio.file.Files.writeString(java.nio.file.Path.of("runtime.pid"), ProcessHandle.current().pid().toString)' \
-        '  println("VEDIT_REVIEW_SCALA_WAITING")' '  Thread.sleep(120000)' '}' > "$project/Main.scala"
-    start scala-stop --project "$project"
-    project_action 'Run Scala Project'
-    await_file "$pid_file" 100
-    scala_pid=$(< "$pid_file")
-    [[ $scala_pid =~ ^[1-9][0-9]*$ ]]
-    scala_pid_live "$scala_pid"
-    project_action 'Stop Scala Run'
-    deadline=$((SECONDS + 15))
-    while scala_pid_live "$scala_pid" && ((SECONDS < deadline)); do sleep 0.3; done
-    if scala_pid_live "$scala_pid"; then
-        echo 'The Scala JVM survived GUI Stop' >&2
-        return 1
-    fi
-    terminal_contains 'Scala run cancelled'
-    ffmpeg -v error -nostdin -i "$scratch/screen.png" \
-        -vf 'crop=516:72:748:708' -threads 1 "$scratch/scala-stop.proof.png"
-    grep -F 'PLUGIN loaded id=scala' "$scratch/scala-stop.editor.log"
-    close_editor
-    printf 'PASS packaged GUI ran Scala offline and stopped JVM PID %s\n' "$scala_pid"
-}
-
-hdl_checks() {
-    local spinal=ea9e003d9c4fe12d64fb33b81e4c05d89893ddaa1bc21a75186300d9c00370fd
-    local chisel=8aa7ac939b568822a1df70783247ea7bc70ea043951ac74c8427a53625ce8c28
-    install_language spinalhdl
-    chmod -R u-w -- "$root/spinalhdl"
-    hdl_run spinalhdl separate "$spinal" v
-    chmod -R u+w -- "$root/spinalhdl"
-    vepk remove spinalhdl
-    install_language chisel
-    chmod -R u-w -- "$root/chisel"
-    hdl_run chisel separate "$chisel" sv
-    install_language spinalhdl
-    chmod -R u-w -- "$root/spinalhdl"
-    hdl_run spinalhdl combined "$spinal" v
-    hdl_run chisel combined "$chisel" sv
-    chmod -R u+w -- "$root/scala" "$root/spinalhdl" "$root/chisel"
-}
-
 smoke() {
     profile smoke
     if [[ $mode == offline-smoke ]]; then start_offline_container; fi
@@ -403,8 +286,5 @@ case "$mode" in
     author) author_checks ;;
     centos-author) centos_author_checks ;;
     transport) transport_checks ;;
-    scala) prepare_scala; scala_run; hdl_checks ;;
-    hdl) prepare_scala; hdl_checks ;;
-    all) peer_checks; author_checks; transport_checks; prepare_scala; scala_run; hdl_checks ;;
-    *) printf 'Unknown review mode: %s\n' "$mode" >&2; exit 2 ;;
+    all) peer_checks; author_checks; transport_checks ;;
 esac

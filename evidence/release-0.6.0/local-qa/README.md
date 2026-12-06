@@ -14,7 +14,7 @@ The native capture review checked both PNGs and matched their hashes to the capt
 
 ## Final packages
 
-`bash packaging/runtime/build.sh` produced the three formats from one AppDir at `00a7304cb6c0910ff976d2ba3b1bb95f70812119`. `sha256sum --check --strict SHA256SUMS` passed after creation and during a separate replay. The release-assets gate counted exactly three regular packages and the manifest, with each file below 2 GiB. The local packages are under the isolated candidate's `packaging/runtime/out/release/`. [Run commands](run-pack-gate.sh) · [Packaging gate](00a7304-pack-gate.log) · [Independent checksum replay](package/84-independent-checksums.log)
+`bash packaging/runtime/build.sh` produced the three formats from one AppDir at `00a7304cb6c0910ff976d2ba3b1bb95f70812119`. `sha256sum --check --strict SHA256SUMS` passed after creation and during a separate replay. The release-assets gate counted exactly three regular packages and the manifest, with each file below 2 GiB. The local packages are under the isolated candidate's `packaging/runtime/out/release/`. The historical replay script is preserved in checkout `48886083d1432654fa88f04d91e72cb365c5f8a2`. [Packaging gate](00a7304-pack-gate.log) · [Independent checksum replay](package/84-independent-checksums.log)
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |

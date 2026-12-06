@@ -43,8 +43,10 @@ VEdit ships a Qt6/KF6 desktop application backed by Rust services.
   repositories. It checks upstream library versions and records installed
   package revisions. See [BUILD.md](docs/BUILD.md) §12 for the version policy.
 - Package the Qt6 product with `bash packaging/runtime/build.sh`. The AppImage,
-  `.tar.gz`, `.run` and shared `SHA256SUMS` are in `packaging/runtime/out/release/`.
-  Follow [RELEASING.md](docs/RELEASING.md) for promotion checks and publication.
+  `.tar.gz`, `.run` and their checksum file are in `packaging/runtime/out/release/`.
+  The final release checksum file covers those three formats, the SDK and the
+  standalone plugin template. Follow [RELEASING.md](docs/RELEASING.md) for checks
+  and publication.
 - Rust C ABI selfcheck of the product binary (T97): `target/qt6-build/src/app/vedit-app
   --selfcheck-ffi crates/vd-ffi/tests/fixtures/project` (offscreen:
   `QT_QPA_PLATFORM=offscreen`). `--selfcheck-ffi` asserts the **C ABI smoke

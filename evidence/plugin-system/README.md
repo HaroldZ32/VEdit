@@ -1,7 +1,9 @@
 # Plugin system evidence
 
-- Packaging and offline Scala installation include the final artifact sizes, SHA-256 manifest and read-only CentOS replay. [Packaging evidence](packaging-README.md)
-- SDK, host, Scala and process-cleanup evidence includes the implementation checks and reproduction commands. [SDK](sdk/README.md) · [Host](host/README.md) · [Native host](native-host/README.md) · [Scala](scala/README.md) · [Process cleanup](process-group/README.md)
+These 2026-12-05 records describe the earlier native-plugin candidate. Its dedicated provider receipts are available in checkout `48886083d1432654fa88f04d91e72cb365c5f8a2`.
+
+- Packaging checks recorded the earlier candidate’s sizes, SHA-256 manifest and read-only CentOS replay. [Packaging evidence](packaging-README.md)
+- SDK, host and process-cleanup evidence records the implementation checks. [SDK](sdk/README.md) · [Host](host/README.md) · [Native host](native-host/README.md) · [Process cleanup](process-group/README.md)
 - The independent verifier recorded early controls and the final packaged application checks. [Preflight](review-preflight/README.md) · [Final verification](review-final/)
 
 ## Normalization for sharing

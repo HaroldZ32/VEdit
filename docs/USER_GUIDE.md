@@ -14,7 +14,7 @@ VEdit 是面向 Verilog / SystemVerilog 的桌面编辑器。可以直接打开�
 6. 诊断：Lint、悬浮修复与文件状态点
 7. 代码导航与多光标
 8. 设置（首选项）
-9. 语言、VHDL 与 Scala（含显示）
+9. 界面语言、字体与 VHDL
 10. 已知限制
 附录 A 产物形态与安装
 附录 B 配置文件与位置
@@ -629,8 +629,6 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 | `Project` | `Rename Symbol...` | `F2` | LSP 重命名（当前文件） |
 | `Project` | `Rename Symbol in Project...` | `Ctrl+Shift+F2` | 工程级重命名（slang AST，先预览再应用）；`F2` 已被 LSP 重命名占用，故用此别名 |
 | `Project` | `Waive Diagnostic...` | `Ctrl+Alt+W` | 把选中的诊断写进 waiver（双引擎，见 6.7） |
-| `Project` | `Run Scala Project` | 无默认键位 | Scala 插件按工程形态离线运行 Scala（见 9.5） |
-| `Project` | `Stop Scala Run` | 无默认键位 | Scala 插件取消运行并终止进程树 |
 | `Project` | `Format Document` | `Ctrl+Shift+F` | 格式化当前文档（Verilog→verible；VHDL→VSG。备用默认：`Alt+Shift+F`） |
 | `Project` | `Show Hover` | 无默认键位 | 显示悬停信息 |
 | `Project` | `Show Backend Capabilities` | 无默认键位 | 显示后端能力 |
@@ -731,7 +729,7 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 
 ### 8.10 环境变量导入（`Environment`）
 
-第 7 页 `Environment` 有两个来源：**启动自动采集**与**手工捕获**。启动时若还没有自动采集标记（`<状态目录>/environment.auto.json`），产品会在后台识别 `$SHELL`（支持 bash / zsh / sh / ksh / fish / csh / tcsh）并捕获一次，只把 **shell 改变过**的变量写进 **global 层**（不覆盖你已经手工选过的名字）；`VEDIT_NO_ENV_AUTOCAPTURE=1` 可关闭。手工捕获仍然是「点 `Capture from shell`、勾选、`Apply`」的显式流程，只写你勾选的那些。无论哪条路径，**保存后重启 VEdit**，变量会到达：(a) 工程 filelist 的变量展开；(b) lint / catalog / hierarchy 的子进程（slang、verible-verilog-lint 等）；(c) 语言服务器（verible-verilog-ls / slang-server）的 LSP 子进程；(d) 集成终端的 PTY；(e) 诊断 / 大纲 / Scala 的 C++ 工具链解析；(f) Git / SVN 工具查找与子进程。它**不修改本程序自己的环境**，也**不会整包导入**。
+第 7 页 `Environment` 有两个来源：**启动自动采集**与**手工捕获**。启动时若还没有自动采集标记（`<状态目录>/environment.auto.json`），产品会在后台识别 `$SHELL`（支持 bash / zsh / sh / ksh / fish / csh / tcsh）并捕获一次，只把 **shell 改变过**的变量写进 **global 层**（不覆盖你已经手工选过的名字）；`VEDIT_NO_ENV_AUTOCAPTURE=1` 可关闭。手工捕获仍然是「点 `Capture from shell`、勾选、`Apply`」的显式流程，只写你勾选的那些。无论哪条路径，**保存后重启 VEdit**，变量会到达：(a) 工程 filelist 的变量展开；(b) lint / catalog / hierarchy 的子进程（slang、verible-verilog-lint 等）；(c) 语言服务器（verible-verilog-ls / slang-server）的 LSP 子进程；(d) 集成终端的 PTY；(e) 诊断及大纲的 C++ 工具链解析；(f) Git / SVN 工具查找与子进程。它**不修改本程序自己的环境**，也**不会整包导入**。
 
 集成终端与版本控制使用同一套宿主机环境。自动采集会把 shell 里改变过的变量（包括名字像密钥的变量）写进 global 层并交给上述子进程；如果不想这样，启动前设 `VEDIT_NO_ENV_AUTOCAPTURE=1`，或只用手工捕获并保持密钥未 reveal。
 
@@ -750,7 +748,7 @@ preprocessing error at "`MACRO" Error expanding macro identifier, might not be d
 - 目标机上没装的 shell 家族会以“起不来”的原因显式报错；测试里这类情况可以显式 SKIP，不会静默通过。
 - 证据：`evidence/batch-20261110c/env-ui/`（对话框、掩码、四类失败）、`evidence/batch-20261110c/env-apply/`（启动顺序与子进程环境 dump）。
 
-## 9. 语言、VHDL 与 Scala（含显示）
+## 9. 界面语言、字体与 VHDL
 
 ### 9.1 界面语言
 
@@ -787,18 +785,6 @@ VHDL 走**独立的一条 lane**，不碰 verible / slang：
 - **本版本未接的**：VHDL 的 hover / 跳转定义**菜单动作**（会话能力已在证据里实测，但没有产品级入口）、`didChange`（会话按磁盘内容打开，编辑器里未保存的修改不会推送）、outline / documentSymbol、VHDL 重命名、debug、全工程 elaborate。
 - 工具解析顺序与其它工具一致：**随包 → 本地 → PATH → env**；env 可用 `VEDIT_VHDL_LS` / `VEDIT_GHDL` / `VEDIT_VSG`（或 `_DIR` 形式）。证据：`evidence/batch-20261110c/vhdl/`。
 
-### 9.5 Scala 工程（运行与离线边界）
-
-安装[可选 Scala 插件](#a3-安装更新或卸载插件)并重启后，在 `Project` 菜单选择 `Run Scala Project`。命令 `plugin.scala.run` 和 `plugin.scala.stop` 可在 `Preferences → Shortcuts` 配置。基础包本身支持 Scala 和 sbt 文件的语法高亮。
-
-- 工程根有 `build.sbt` 时，运行插件自带的 `sbt`，使用预热缓存。
-- 有 `project.scala`、`scala-cli.conf` 或 Scala 源文件时，用插件自带的 `scala-cli` 离线运行。
-- 终端显示运行输出、退出状态与缺少工程文件时的提示。使用 `Project → Stop Scala Run` 取消任务。
-
-Scala 插件带共用 JDK、scala-cli、sbt、Metals、Bloop、Coursier 和普通 Scala 工程的预热缓存。SpinalHDL 与 Chisel 各有独立插件和示例，分别生成 `Counter.v` 与 `Counter.sv`。运行 `build.sbt` 时，VEdit 根据工程声明的依赖选择已安装的扩展及其预热缓存。普通 Scala 工程使用通用缓存。缓存按插件包版本在 `$XDG_CACHE_HOME/vedit/scala/`（缺省 `~/.cache/vedit/scala/`）初始化。遇到缺少的预热依赖时，终端会报告坐标。
-
-`bin/metals` 可从插件目录启动 Metals；编辑器提供 Scala 运行功能，Metals LSP 的悬停、跳转等交互尚未接入。随包缓存的版本见[构建指南](BUILD.md) §7.3。
-
 ## 10. 已知限制
 
 1. **重命名分两种范围**：`F2` 的 LSP 重命名只承诺服务端在**当前文件**里返回的编辑（语言服务器会话是文件作用域的）；`Ctrl+Shift+F2` 的工程级重命名覆盖整个工程文件集，但对 `parameter`/`constant`（含 `type dimensions`）、实例名、被例化连接引用的端口、层次化引用到达的符号**整体拒绝**，并且需要 `slang` 与工程文件集。带 `-I` / `-D` 的工程**已支持**（从项目环境取，见 7.1）；多文件写入是**回滚**而不是文件系统事务（两个文件之间崩溃不会回滚）。
@@ -815,11 +801,10 @@ Scala 插件带共用 JDK、scala-cli、sbt、Metals、Bloop、Coursier 和普�
 12. **FIM 预览长度**。预览会根据可用空间显示建议的首行；按 `Tab` 可插入完整内容。
 13. **HDL 高亮按源文本识别**。宏展开生成的模块名或例化名可能沿用普通标识符的样式。
 14. **VHDL 只覆盖诊断 / 合并 lint / 格式化**：hover、跳转定义、outline、重命名、debug、全工程 elaborate 本版本没有产品入口；会话按磁盘内容打开、未接 `didChange`（未保存的修改不会推送）；默认只生成单库映射，多库工程请自备 `vhdl_ls.toml`。见 9.4。
-15. **Scala**。可选插件提供工程运行及独立的 Metals 启动器。编辑器内的 Metals 悬停、定义等 LSP 操作尚未接入。见 9.5。
-16. **环境变量导入的边界**：手工捕获默认存项目层（项目覆盖全局）；**启动自动采集**写 global 层、只取 shell 改变过的变量，`VEDIT_NO_ENV_AUTOCAPTURE=1` 可关闭。秘密形状名字在手工页默认掩码、未显式 reveal 时不落盘，但**自动采集会把 shell 改变过的密钥形状变量一并写入 global 层**并交给 LSP、终端、版本控制和工具链子进程；不想这样就用上面的开关或只用手工捕获。捕获按 shell 语法“最后赋值胜出”，内置 shell 家族（含 csh / tcsh / fish）都用 `env -0` 的 NUL 输出，值里含换行也能完整捕获（只有自定义程序输出换行分隔时才会被拆开并给警告）；目标机没装的 shell 家族会显式报错。见 8.10。
-17. **环境变量候选清单是「打开 Preferences 时的工程快照」**：对话框开着的时候工程又展开了一次，需要重新打开 Preferences 才能看到新的引用集合。工程 filelist 不引用任何变量时清单为空并写明原因，而不是退回「全量列出」。见 8.10。
-18. **设置文件里的非法值**。载入层用默认值替换非法值并显示警告。完整警告在诊断徽标的悬停提示与 `Preferences → Diagnostics` 中。见 6.6 / 8.9。
-19. **语言服务器切换与预处理**。刚切换文件时，如果分析会话仍在准备，请稍后重试 `Ctrl`+点击。Verible 遇到无法展开的宏时可能只报第一处预处理错误，见 6.8。
+15. **环境变量导入的边界**：手工捕获默认存项目层（项目覆盖全局）；**启动自动采集**写 global 层、只取 shell 改变过的变量，`VEDIT_NO_ENV_AUTOCAPTURE=1` 可关闭。秘密形状名字在手工页默认掩码、未显式 reveal 时不落盘，但**自动采集会把 shell 改变过的密钥形状变量一并写入 global 层**并交给 LSP、终端、版本控制和工具链子进程；不想这样就用上面的开关或只用手工捕获。捕获按 shell 语法“最后赋值胜出”，内置 shell 家族（含 csh / tcsh / fish）都用 `env -0` 的 NUL 输出，值里含换行也能完整捕获（只有自定义程序输出换行分隔时才会被拆开并给警告）；目标机没装的 shell 家族会显式报错。见 8.10。
+16. **环境变量候选清单是「打开 Preferences 时的工程快照」**：对话框开着的时候工程又展开了一次，需要重新打开 Preferences 才能看到新的引用集合。工程 filelist 不引用任何变量时清单为空并写明原因，而不是退回「全量列出」。见 8.10。
+17. **设置文件里的非法值**。载入层用默认值替换非法值并显示警告。完整警告在诊断徽标的悬停提示与 `Preferences → Diagnostics` 中。见 6.6 / 8.9。
+18. **语言服务器切换与预处理**。刚切换文件时，如果分析会话仍在准备，请稍后重试 `Ctrl`+点击。Verible 遇到无法展开的宏时可能只报第一处预处理错误，见 6.8。
 
 ## 附录 A 产物形态与安装
 
@@ -872,21 +857,17 @@ bash scripts/build-qt.sh              # 构建 + 测试
 
 ### A.3 安装、更新或卸载插件
 
-从 Linux x86_64 的 VEdit 发布页下载需要的 `.vepk` 和 `SHA256SUMS`。Scala 可单独使用。SpinalHDL 和 Chisel 各自依赖清单指定版本的 Scala，安装顺序为先 Scala 再选用的扩展。下方以三个插件版本均为 `1.0.0` 为例。请先关闭 VEdit，并按下载页提供的文件名核对校验值。
+请从可信来源取得 `.vepk` 并核对提供的校验值。按照[插件开发指南](PLUGIN_DEVELOPMENT.md)打包独立模板，可得到下方示例使用的 `hello-panel.vepk`。如清单声明了依赖，先安装所需的精确版本。安装前请关闭 VEdit。
 
 ```sh
-for id in scala spinalhdl chisel; do
-  archive="vedit-$id-1.0.0-linux-x86_64.vepk"
-  awk -v asset="$archive" '$2 == asset' SHA256SUMS | sha256sum --check --strict || exit
-  ./AppRun --vepk install "$archive" || exit
-done
+./AppRun --vepk validate hello-panel.vepk && ./AppRun --vepk install hello-panel.vepk
 ```
 
 `AppRun` 位于解包后的基础包顶层。也可在 `.AppImage` 或 `.run` 文件名后直接加 `--vepk`。AppImage 在无 FUSE 的环境可先加 `--appimage-extract-and-run`。`AppRun --vepk inspect PACKAGE` 查看清单，`AppRun --vepk validate PACKAGE` 检查归档。
 
 安装根默认为 `$XDG_DATA_HOME/vedit/plugins`，缺省使用 `~/.local/share/vedit/plugins`。在 `install`、`replace` 或 `remove` 前加 `--root /绝对/目录` 可选择另一个安装根。`VEDIT_PLUGIN_PATH` 是额外启动搜索路径，使用冒号分隔绝对目录，优先于用户目录。每个根目录下直接放置以插件 ID 命名的目录。带入口程序的插件在独立进程运行，通过标准输入和标准输出与编辑器通信。请安装来源可信的归档。
 
-退出 VEdit 后用 `AppRun --vepk replace PACKAGE` 更新同 ID 插件，用 `AppRun --vepk remove ID` 卸载。仍被扩展依赖的 Scala 需先卸载对应扩展。替换失败会保留原版本。安装、更新或卸载后重新启动 VEdit。首次运行需要可写的用户缓存和工程目录。
+退出 VEdit 后用 `AppRun --vepk replace PACKAGE` 更新同 ID 插件，用 `AppRun --vepk remove ID` 卸载。卸载仍被其他插件依赖的包时，先卸载依赖它的插件。替换失败会保留原版本。安装、更新或卸载后重新启动 VEdit。完整用法见[插件归档参考](PLUGIN_PACKAGE.md)。
 
 ## 附录 B 配置文件与位置
 
@@ -934,8 +915,6 @@ vedit-app --no-session-restore    # 忽略上次会话，干净启动
 | 状态栏诊断徽标显示 `…→… · reason=tool-missing` / `select-failed` / `unknown-value` | 看徽标的悬停提示：它给出人话原因与修复路径；`reason=ok` 只表示请求已生效，设置文件的非法值另以 ` · ⚠ N` 表示（6.6、8.9） |
 | VHDL 文件没有诊断 / 面板为空 | 看状态栏 `vhdl_ls · …` 与 lane 的一行状态：`vhdl_ls` / `ghdl` / `vsg` 缺失会点名；工程根没有 `vhdl_ls.toml` 时 lane 会生成默认单库配置，写不了会明确报错（9.4） |
 | 打开 VHDL 工程后根目录多出 `vhdl_ls.toml` | 这是 lane 生成的默认单库映射；你可以编辑它，产品不会覆盖已有文件（9.4） |
-| 没有 `Run Scala Project` 或报找不到工具链 | 安装匹配版本的 Scala 插件后重启。核对插件目录中的清单、入口程序和 `bin/` 启动脚本（9.5、附录 A.3） |
-| Scala 离线运行报缺少某个依赖坐标 | 该依赖不在随包预热缓存里；参照插件内的 `usr/lib/scala/PREWARM-SCALA.txt`，错误里会点名缺失的坐标（9.5） |
 | `Environment` 页捕获失败 | 页面警告会给出 shell 退出码与 stderr 尾；shell 起不来 / 超时 / 取消都是“什么都没改”，重试即可（8.10） |
 | 导入的环境变量没生效 | 先**重启程序**（变量只在启动时读取一次）。确认变量保存在正确的层（默认项目层，项目根要填对）。应用范围见 8.10。 |
 | `Outline` 面板一直为空 | 看面板顶部状态行：没有打开文件、后端缺失、工程目录未打开都会给出原因 |
