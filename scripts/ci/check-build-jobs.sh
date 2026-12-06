@@ -29,12 +29,20 @@ status=0
 VEDIT_BUILD_JOBS=0 vedit_build_jobs 3072 || status=$?
 [[ "$status" == 2 ]]
 
-# Remaining cgroup memory: v2 current usage with reclaimable file cache, a
-# v2 limit-only fallback, an unlimited sentinel, and an ancestor's remainder.
+# Remaining cgroup memory is conservative: only inactive file pages that are
+# not shared memory are credited. Active file pages and tmpfs/shmem are not
+# reclaimable without swap, so they must not create headroom.
 printf '10737418240\n' > cgroup/memory.max
 printf '9663676416\n' > cgroup/memory.current
-printf 'anon 1073741824\nfile 8589934592\n' > cgroup/memory.stat
-[[ $(vedit_default_jobs 3072 proc cgroup) == 2 ]]
+printf 'anon 1073741824\nfile 9663676416\ninactive_file 8589934592\nshmem 0\n' > cgroup/memory.stat
+cache_expected=$((expected < 2 ? expected : 2))
+[[ $(vedit_default_jobs 3072 proc cgroup) == "$cache_expected" ]]
+# 7 of the 8 GiB inactive count is shmem/tmpfs: not reclaimable without swap.
+printf 'inactive_file 8589934592\nshmem 7516192768\n' > cgroup/memory.stat
+[[ $(vedit_default_jobs 3072 proc cgroup) == 1 ]]
+# No inactive field at all means zero deduction; file/total_cache is not credited.
+printf 'file 8589934592\n' > cgroup/memory.stat
+[[ $(vedit_default_jobs 3072 proc cgroup) == 1 ]]
 rm cgroup/memory.current
 [[ $(vedit_default_jobs 3072 proc cgroup) == "$expected" ]]
 printf 'max\n' > cgroup/memory.max
@@ -46,26 +54,63 @@ printf '2684354560\n' > cgroup/parent/memory.current
 printf 'anon 2684354560\n' > cgroup/parent/memory.stat
 [[ $(vedit_default_jobs 3072 proc cgroup) == 1 ]]
 
-# v1 remaining memory: memory.limit_in_bytes - memory.usage_in_bytes, with
-# total_cache subtracted, the unlimited sentinel ignored, and a clamp at one
-# job when the current usage exceeds the limit.
+# Reviewer tmpfs reproducer: a 1.5 GiB swap-disabled cgroup with a 416 MiB
+# tmpfs and a 64 MiB per-job budget. One job fits; 7 was the old overcommit.
+mkdir -p proc-tmpfs/self cgroup-tmpfs/job
+printf 'MemAvailable: 33554432 kB\n' > proc-tmpfs/meminfo
+printf '0::/job\n' > proc-tmpfs/self/cgroup
+printf '1610612736\n' > cgroup-tmpfs/job/memory.max
+printf '800000 100000\n' > cgroup-tmpfs/job/cpu.max
+printf '3244032\n' > cgroup-tmpfs/job/memory.current
+printf 'anon 585728\nfile 2658304\ninactive_file 0\n' > cgroup-tmpfs/job/memory.stat
+tmpfs_before=$(env -u OMP_NUM_THREADS -u OMP_THREAD_LIMIT nproc)
+if ((tmpfs_before > 7)); then tmpfs_before=7; fi
+[[ $(vedit_default_jobs 64 proc-tmpfs cgroup-tmpfs) == "$tmpfs_before" ]]
+printf '440991744\n' > cgroup-tmpfs/job/memory.current
+printf 'anon 585728\nfile 437620736\nshmem 436207616\nfile_dirty 4096\ninactive_file 1306624\n' > cgroup-tmpfs/job/memory.stat
+[[ $(vedit_default_jobs 64 proc-tmpfs cgroup-tmpfs) == 1 ]]
+printf 'Resource fixture: swap-disabled tmpfs (7 before the conservative fix)\n'
+
+# Reviewer ancestor reproducer: a 10 GiB cap with 8 GiB current and 7 GiB
+# unswappable shmem under the production 3 GiB/CMake-job budget. One job fits.
+mkdir -p proc-head/self cgroup-head/parent/job
+printf 'MemAvailable: 33554432 kB\n' > proc-head/meminfo
+printf '0::/parent/job\n' > proc-head/self/cgroup
+printf '800000 100000\n' > cgroup-head/parent/cpu.max
+printf '10737418240\n' > cgroup-head/parent/memory.max
+printf '8589934592\n' > cgroup-head/parent/memory.current
+printf 'anon 1073741824\nfile 7516192768\nshmem 7516192768\ninactive_file 0\n' > cgroup-head/parent/memory.stat
+[[ $(vedit_default_jobs 3072 proc-head cgroup-head) == 1 ]]
+printf '629145600\n' > cgroup-head/parent/memory.current
+printf 'anon 629145600\n' > cgroup-head/parent/memory.stat
+head_low=$((expected < 2 ? expected : 2))
+[[ $(vedit_default_jobs 3072 proc-head cgroup-head) == "$head_low" ]]
+printf 'Resource fixture: ancestor cap with 7 GiB unswappable shmem (2 before the conservative fix)\n'
+
+# v1 conservative credit: total_inactive_file minus total_shmem, zero deduction
+# when no inactive field exists, sentinel ignored and a one-job clamp.
 mkdir -p proc-v1/self cgroup-v1/memory/parent/job
 printf 'MemAvailable: 33554432 kB\n' > proc-v1/meminfo
 printf '4:memory:/parent/job\n' > proc-v1/self/cgroup
 v1dir=cgroup-v1/memory/parent/job
-printf '10737418240\n' > "$v1dir/memory.limit_in_bytes"
-printf '9663676416\n' > "$v1dir/memory.usage_in_bytes"
-printf 'cache 0\ntotal_cache 8589934592\n' > "$v1dir/memory.stat"
-[[ $(vedit_default_jobs 3072 proc-v1 cgroup-v1) == 2 ]]
-printf '9223372036854771712\n' > "$v1dir/memory.limit_in_bytes"
 v1_expected=$(env -u OMP_NUM_THREADS -u OMP_THREAD_LIMIT nproc)
 if ((v1_expected > 10)); then v1_expected=10; fi
+printf '10737418240\n' > "$v1dir/memory.limit_in_bytes"
+printf '9663676416\n' > "$v1dir/memory.usage_in_bytes"
+printf 'total_cache 9663676416\ntotal_inactive_file 8589934592\ntotal_shmem 0\n' > "$v1dir/memory.stat"
+v1_cache_expected=$((v1_expected < 2 ? v1_expected : 2))
+[[ $(vedit_default_jobs 3072 proc-v1 cgroup-v1) == "$v1_cache_expected" ]]
+printf 'total_cache 9663676416\ntotal_inactive_file 8589934592\ntotal_shmem 7516192768\n' > "$v1dir/memory.stat"
+[[ $(vedit_default_jobs 3072 proc-v1 cgroup-v1) == 1 ]]
+printf 'total_cache 9663676416\n' > "$v1dir/memory.stat"
+[[ $(vedit_default_jobs 3072 proc-v1 cgroup-v1) == 1 ]]
+printf '9223372036854771712\n' > "$v1dir/memory.limit_in_bytes"
 [[ $(vedit_default_jobs 3072 proc-v1 cgroup-v1) == "$v1_expected" ]]
 printf '10737418240\n' > "$v1dir/memory.limit_in_bytes"
 printf '16106127360\n' > "$v1dir/memory.usage_in_bytes"
 rm "$v1dir/memory.stat"
 [[ $(vedit_default_jobs 3072 proc-v1 cgroup-v1) == 1 ]]
-printf 'Resource fixture: v1/v2 remaining memory, cache and ancestor limits\n'
+printf 'Resource fixture: v1 conservative inactive memory, sentinel and clamp\n'
 
 mkdir src
 cat > src/CMakeLists.txt <<'CMAKE'

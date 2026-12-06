@@ -6,7 +6,7 @@ vedit_default_jobs() {
   local mib_per_job=$1
   local proc=${2:-/proc} cgroups=${3:-/sys/fs/cgroup}
   local cpus memory_kib controllers group dir quota period mount cpu_limit
-  local limit usage cache remaining
+  local limit usage inactive shmem deduction remaining
   cpus=$(env -u OMP_NUM_THREADS -u OMP_THREAD_LIMIT nproc 2>/dev/null ||
     getconf _NPROCESSORS_ONLN 2>/dev/null || printf '1\n')
   [[ "$cpus" =~ ^[1-9][0-9]*$ ]] || cpus=1
@@ -41,12 +41,14 @@ vedit_default_jobs() {
       # Memory: v2 (memory.max / memory.current) or v1 (memory.limit_in_bytes /
       # memory.usage_in_bytes). Both mount roots and ancestors are walked, so a
       # parent limit or a parent's current usage bounds the child as well.
-      # Remaining memory is the limit minus non-reclaimable usage: page cache
-      # (v2 `file`, v1 `total_cache`/`cache`) is reclaimable and is subtracted
-      # where the kernel exposes it. A v2 "max" or the v1 unlimited sentinel
-      # means the limit is ignored; a v1 sandbox falls back to the limit alone
-      # when no usage file is readable, and both fall back to /proc/meminfo.
-      limit= usage= cache= remaining=
+      # Only INACTIVE file pages that are not shared memory are credited as
+      # reclaimable: active file pages are not, and tmpfs/shmem pages cannot be
+      # reclaimed without swap, so the shmem count is subtracted from the
+      # inactive-file count (clamped at zero). If the kernel exposes no inactive
+      # field the credit is zero. A v2 "max" or the v1 unlimited sentinel means
+      # the limit is ignored; without a readable usage file only the limit is
+      # used, and with no cgroup file at all /proc/meminfo remains the fallback.
+      limit= usage= inactive= shmem= deduction= remaining=
       if [[ -r "$dir/memory.max" ]]; then
         read -r limit < "$dir/memory.max" || limit=
         [[ "$limit" == "max" ]] && limit=
@@ -63,17 +65,18 @@ vedit_default_jobs() {
           read -r usage < "$dir/memory.usage_in_bytes" || usage=
         fi
         if [[ -r "$dir/memory.stat" ]]; then
-          # Prefer v1 total_cache over its cache subset; v2 exposes `file`.
-          cache=$(awk '
-            $1 == "total_cache" { total = $2 }
-            $1 == "file" && file == "" { file = $2 }
-            $1 == "cache" && cache == "" { cache = $2 }
-            END { print (total != "" ? total : (file != "" ? file : cache)) }
-          ' "$dir/memory.stat" 2>/dev/null) || cache=
+          read -r inactive shmem < <(awk '
+            $1 == "inactive_file" || $1 == "total_inactive_file" { inactive = $2 }
+            $1 == "shmem" || $1 == "total_shmem" { shmem = $2 }
+            END { print (inactive == "" ? 0 : inactive), (shmem == "" ? 0 : shmem) }
+          ' "$dir/memory.stat" 2>/dev/null) || true
+          [[ "$inactive" =~ ^[0-9]+$ ]] || inactive=0
+          [[ "$shmem" =~ ^[0-9]+$ ]] || shmem=0
+          if ((inactive > shmem)); then deduction=$((inactive - shmem)); fi
         fi
         [[ "$usage" =~ ^[0-9]+$ ]] || usage=0
-        if [[ "$cache" =~ ^[0-9]+$ ]] && ((cache <= usage)); then
-          usage=$((usage - cache))
+        if ((deduction > 0)); then
+          if ((deduction >= usage)); then usage=0; else usage=$((usage - deduction)); fi
         fi
         ((usage < limit)) || usage=$limit
         remaining=$(((limit - usage) / 1024))
