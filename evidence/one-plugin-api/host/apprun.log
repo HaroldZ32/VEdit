@@ -1,0 +1,30 @@
+b212894ee2655a81dc5a8558f79ec0d4c7fcfc76933ba7ffa61a94c105cad984  /review/worktree/packaging/runtime/out/centos7-appdir/AppRun
+66f9e75a9d563c81fe68cf7fe6f315dc504b415e6b0e616b5e4aba7dff9235a8  /review/worktree/packaging/runtime/out/centos7-appdir/bin/vd-app
+1f4e270729c1560583357d65b3483c8600357bd1bec027ebebedf384b82bd410  /review/worktree/packaging/runtime/out/centos7-appdir/bin/vedit-plugin-exec.bin
+8cc58cbd9a62c08d538a7547e39726c21a23ce4e95302022183b02c3efc8931f  /review/worktree/target/qt6-build/src/app/vedit-plugin-endpoint-fixture
+AppRun: locale 'zh_CN.UTF-8' (UTF-8) -> 'C.UTF-8' (bundled UTF-8 fallback)
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/review/worktree/packaging/runtime/out/centos7-appdir/bin/slang-server engine=/review/worktree/packaging/runtime/out/centos7-appdir/bin/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:bundled verible-format:bundled verible-lint:bundled missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/vedit-apprun-plugin-smoke.OazUJF/state/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+This plugin does not support propagateSizeHints()
+PLUGIN loaded id=group kind=protocol
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=873,504 100x40
+PASS private runtime launched installed .vepk, sent shutdown, and reclaimed descendant

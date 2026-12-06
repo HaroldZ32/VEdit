@@ -1,0 +1,64 @@
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Found LibArchive: /usr/lib/x86_64-linux-gnu/libarchive.so (found version "3.8.5")
+-- Looking for lzma_auto_decoder in /usr/lib/x86_64-linux-gnu/liblzma.so
+-- Looking for lzma_auto_decoder in /usr/lib/x86_64-linux-gnu/liblzma.so - found
+-- Looking for lzma_easy_encoder in /usr/lib/x86_64-linux-gnu/liblzma.so
+-- Looking for lzma_easy_encoder in /usr/lib/x86_64-linux-gnu/liblzma.so - found
+-- Looking for lzma_lzma_preset in /usr/lib/x86_64-linux-gnu/liblzma.so
+-- Looking for lzma_lzma_preset in /usr/lib/x86_64-linux-gnu/liblzma.so - found
+-- Found LibLZMA: /usr/lib/x86_64-linux-gnu/liblzma.so (found version "5.8.3")
+-- Configuring done (0.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/vepk-build
+[1/14] Building CXX object plugins/CMakeFiles/vedit_plugin_package.dir/package_discovery.cpp.o
+[2/14] Building CXX object plugins/CMakeFiles/vedit_plugin_package.dir/package_manifest.cpp.o
+[3/14] Building CXX object plugins/CMakeFiles/vedit_plugin_package.dir/package_graph.cpp.o
+[4/14] Linking CXX static library plugins/libvedit_plugin_package.a
+[5/14] Building CXX object plugins/CMakeFiles/vedit-vepk.dir/vepk_main.cpp.o
+[6/14] Building CXX object plugins/CMakeFiles/vedit-vepk.dir/archive_tree.cpp.o
+[7/14] Building CXX object plugins/CMakeFiles/vedit-vepk.dir/package_install.cpp.o
+[8/14] Building CXX object plugins/CMakeFiles/vedit-vepk.dir/package_pack.cpp.o
+[9/14] Building CXX object plugins/CMakeFiles/vedit-vepk.dir/package_read.cpp.o
+[10/14] Building CXX object plugins/CMakeFiles/vedit-vepk-archive-tree-test.dir/archive_tree_test.cpp.o
+[11/14] Building CXX object plugins/CMakeFiles/vedit-vepk.dir/xz_input.cpp.o
+[12/14] Linking CXX executable plugins/vedit-vepk
+[13/14] Building CXX object plugins/CMakeFiles/vedit-vepk-archive-tree-test.dir/archive_tree.cpp.o
+[14/14] Linking CXX executable plugins/vedit-vepk-archive-tree-test
+UpdateCTestConfiguration  from :/tmp/vepk-build/DartConfiguration.tcl
+Test project /tmp/vepk-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: vedit-vepk-cli
+
+1: Test command: /usr/bin/bash "/source/src/plugins/vepk_test.sh" "/tmp/vepk-build/plugins/vedit-vepk"
+1: Working Directory: /tmp/vepk-build/plugins
+1: Test timeout computed to be: 10000000
+1: PASS .vepk reproducibility, executable manifests, paths, links, dependency checks, and install lifecycle
+1/2 Test #1: vedit-vepk-cli ...................   Passed    0.94 sec
+test 2
+    Start 2: vedit-vepk-archive-tree
+
+2: Test command: /tmp/vepk-build/plugins/vedit-vepk-archive-tree-test
+2: Working Directory: /tmp/vepk-build/plugins
+2: Test timeout computed to be: 10000000
+2/2 Test #2: vedit-vepk-archive-tree ..........   Passed    0.23 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   1.17 sec

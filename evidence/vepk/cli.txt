@@ -1,0 +1,15 @@
+$ cmake --build /work/build --target vedit-vepk -j3
+[1/2] Building CXX object src/plugins/CMakeFiles/vedit-vepk.dir/package_install.cpp.o
+[2/2] Linking CXX executable src/plugins/vedit-vepk
+
+$ docker exec -u 1000 -e LANG=C.UTF-8 vedit-vepk-format-t2 bash /src/src/plugins/vepk_test.sh /work/build/src/plugins/vedit-vepk
+PASS .vepk reproducibility, metadata, paths, links, dependency checks, and install lifecycle
+
+$ ctest --test-dir /work/build -R '^vedit-vepk-cli$' --output-on-failure
+Test project /work/build
+    Start 1: vedit-vepk-cli
+1/1 Test #1: vedit-vepk-cli ...................   Passed    0.51 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.52 sec

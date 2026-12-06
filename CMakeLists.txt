@@ -122,6 +122,8 @@ foreach(lane_dir IN LISTS VEDIT_LANE_DIRECTORIES)
   endif()
 endforeach()
 
+add_subdirectory(src/plugins)
+
 # --- Application shell (owned by the app-shell lane, T13) -------------------
 # The build base must not contain src/app, but must pick it up automatically
 # once that lane lands, so the app lane never has to edit this file.

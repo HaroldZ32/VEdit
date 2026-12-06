@@ -1,0 +1,28 @@
+VEdit-0.6.3-x86_64.AppImage: OK
+VEdit-0.6.3-x86_64.run: OK
+vedit-0.6.3-linux-x86_64.tar.gz: OK
+CHECK PASS  base AppDir carries Scala syntax and excludes the optional Scala plugin and toolchain
+CHECK PASS  tar.gz matches AppDir contents and links
+QThreadStorage: entry 1 destroyed before end of thread 0x55556053eb10
+QThreadStorage: entry 0 destroyed before end of thread 0x55556053eb10
+vedit-app 0.6.3
+STARTUP-TRACE t_ms=169 wall_ms=1796461150086 launch-ready
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+CHECK PASS  tar.gz starts VEdit without FUSE or installed plugins
+CHECK PASS  .run matches AppDir contents and links
+QThreadStorage: entry 1 destroyed before end of thread 0x555592433b20
+QThreadStorage: entry 0 destroyed before end of thread 0x555592433b20
+vedit-app 0.6.3
+STARTUP-TRACE t_ms=140 wall_ms=1796461158108 launch-ready
+VCS-TOOLCHAIN git=<missing> version=<missing> svn=<missing> version=<missing> source=missing git_source=missing svn_source=missing
+CHECK PASS  .run starts VEdit without FUSE or installed plugins
+FFI-ABI fixture=/review/worktree/packaging/runtime/out/.release.4WnGQR/.verify-release.h3zADi/missing fixture
+FFI-ABI-SELFTEST ok=0 reason=wrong-fixture
+CHECK PASS  .run forwards arguments, preserves exit 2 and cleans up temporary extracts
+CHECK PASS  AppImage matches AppDir contents and links
+QThreadStorage: entry 1 destroyed before end of thread 0x55558f4cab00
+QThreadStorage: entry 0 destroyed before end of thread 0x55558f4cab00
+vedit-app 0.6.3
+STARTUP-TRACE t_ms=122 wall_ms=1796461162985 launch-ready
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+CHECK PASS  AppImage starts VEdit without FUSE or installed plugins

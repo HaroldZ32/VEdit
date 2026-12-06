@@ -1,0 +1,12 @@
+151d0af544c47e82c6721ed212e9aa5338c78a22
+33a7677f23b3869316f73a60dd714d71eefb1c87fd25f6711af652c122c1686e  /out/gui/qt/src/app/vedit-app
+8105f6bce45f453b8ab95b9cbd82e487a5b4843bacdf932f9c7c553520940a65  /out/gui/qt/plugins/scala/libvedit_scala.so
+c18eb9e62421839597a18432dbff2135c8e4a8ade99919c0007127976e76d7bf  /out/gui/qt/src/app/vedit-plugin-host-tests
+441bb2543aa648774c7e7e012caaee136ccd9fb41a4b2d91aeb5b831277a08a4  /out/gui/qt/src/app/vedit-plugin-native-panel-tests
+3850b38a3b555c92e651509f2f2051c472f2dfc62e29c89311c199c80cda65e6  /out/gui/qt/plugins/scala/vedit-scala-abi-test
+  Test   #1: vedit-app-syntax-startup
+  Test  #12: vedit-scala-core-abi
+  Test  #13: vedit-app-ffi-abi-selftest
+  Test  #14: vedit-app-shell-selftest
+  Test  #15: vedit-plugin-host-tests
+  Test  #16: vedit-plugin-native-panel-tests

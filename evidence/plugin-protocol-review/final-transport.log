@@ -1,0 +1,8 @@
+Raw GUI and wire evidence /review/worktree/evidence/plugin-protocol-review/runs/transport.ZuT9q2P8
+a5338d7b6f2f6546b30fea6b3278b48a3859c57d801227d0738dee7986073286  /review/worktree/target/unified-plugin-final/VEdit-0.6.3-x86_64.AppImage
+PLUGIN loaded id=negative-errors kind=protocol
+X11 Project menu selected Show Crash Probe
+Before crash, peer-owned tool PID 1467 and child PID 1472 were live in process group 1466
+After crash, both the endpoint and its separately grouped tool and tool child had stopped
+{"kind":"shutdownReceived"}
+PASS split/coalesced RPC, invalid JSON, unknown/invalid request, oversize, EOF, startup timeout, crash rollback, and cooperative shutdown with descendant cleanup

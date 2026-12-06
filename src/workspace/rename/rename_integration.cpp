@@ -187,8 +187,7 @@ private:
 #endif // VEDIT_RENAME_HAVE_FFI
 
 /// The product-wide toolchain answer for `slang` (bundled > local > PATH > env,
-/// T12). The diagnostics lane owns the resolution order; this lane reuses it
-/// instead of growing a second one (same pattern as the Scala run lane).
+/// T12). Uses the same resolver as diagnostics.
 bool resolveSlang()
 {
 #if defined(VEDIT_RENAME_HAVE_TOOLCHAIN)

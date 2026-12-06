@@ -1,0 +1,54 @@
+CentOS Linux 7 9.2009.0.el7.centos
+glibc 2.17
+Host python3 absent from /usr/bin:/bin
+a5338d7b6f2f6546b30fea6b3278b48a3859c57d801227d0738dee7986073286  /VEdit.AppImage
+4991bf6300ff20e8d34f6c0ef247e6dbf09053b897119b03640170eb7aaabf3c  /old.tar.gz
+a6b7ce0a23652426923373fa40206ebe15c662c21f4e4d294c77e22f6ed1cd5b  /new.tar.gz
+{"packaged_python": "3.12.8"}
+tar: vedit-plugin-template/.gitignore: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/Dockerfile: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/LICENSE: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/README.md: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/build.sh: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/check.py: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/docker-test.sh: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/docs/PLUGIN_DEVELOPMENT.md: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/docs/PLUGIN_PACKAGE.md: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/docs/PLUGIN_PROTOCOL.md: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/docs: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/gui-test.sh: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/plugin/bin/plugin: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/plugin/bin/vedit.py: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/plugin/bin: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/plugin/plugin.json: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/plugin: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/protocol/v1.json: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/protocol: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template: implausibly old time stamp 1970-01-01 00:00:00
+Variant old
+PLUGIN stopped id=hello-panel reason=endpoint exited
+PLUGIN stderr id=hello-panel /bin/sh: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8) /usr/bin/env: python3: No such file or directory 
+tar: vedit-plugin-template/.gitignore: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/Dockerfile: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/LICENSE: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/README.md: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/build.sh: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/check.py: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/docker-test.sh: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/docs/PLUGIN_DEVELOPMENT.md: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/docs/PLUGIN_PACKAGE.md: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/docs/PLUGIN_PROTOCOL.md: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/docs: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/gui-test.sh: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/plugin/bin/plugin: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/plugin/bin/plugin.py: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/plugin/bin/vedit.py: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/plugin/bin: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/plugin/plugin.json: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/plugin: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/protocol/v1.json: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template/protocol: implausibly old time stamp 1970-01-01 00:00:00
+tar: vedit-plugin-template: implausibly old time stamp 1970-01-01 00:00:00
+Variant new
+PLUGIN loaded id=hello-panel kind=protocol
+PASS /tmp/new/home/data/vedit/plugins/hello-panel/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown

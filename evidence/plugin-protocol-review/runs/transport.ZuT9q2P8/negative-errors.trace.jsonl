@@ -1,0 +1,5 @@
+{"kind":"errorResponse","id":"split","code":-32601}
+{"kind":"errorResponse","id":null,"code":-32700}
+{"kind":"errorResponse","id":9007199254740991,"code":-32004}
+{"kind":"errorResponse","id":"bad-active","code":-32602}
+{"kind":"shutdownReceived"}

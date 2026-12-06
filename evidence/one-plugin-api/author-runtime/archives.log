@@ -1,0 +1,8 @@
+/review/worktree/target/unified-plugin-author-runtime/vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz
+/review/worktree/target/unified-plugin-author-runtime/vedit-plugin-template-0.6.3-linux-x86_64.tar.gz
+bcd84efff3a533c07dfc225046f0d6c582415ea8da85e70398a7ab9a8dc4cdee  vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz
+a6b7ce0a23652426923373fa40206ebe15c662c21f4e4d294c77e22f6ed1cd5b  vedit-plugin-template-0.6.3-linux-x86_64.tar.gz
+vedit-plugin-template/plugin/bin/
+vedit-plugin-template/plugin/bin/plugin
+vedit-plugin-template/plugin/bin/plugin.py
+vedit-plugin-template/plugin/bin/vedit.py

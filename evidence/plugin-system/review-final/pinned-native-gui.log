@@ -1,0 +1,64 @@
++ sha256sum --check --strict /out/verify-t6.Mh9Rr4/pinned-success.OhstMk/app.sha256
+/out/verify-t6.Mh9Rr4/pinned-host/vedit-app: OK
++ /out/verify-t6.Mh9Rr4/x11-probe focus
++ /out/verify-t6.Mh9Rr4/x11-probe click 201 10
++ sleep .2
++ /out/verify-t6.Mh9Rr4/x11-probe click 255 389
++ sleep .2
++ grep -Fx show /out/verify-t6.Mh9Rr4/pinned-success.OhstMk/lifecycle.log
+show
++ for i in 1 2 3
++ /out/verify-t6.Mh9Rr4/x11-probe click 1254 35
++ sleep .2
++ for i in 1 2 3
++ /out/verify-t6.Mh9Rr4/x11-probe click 1254 35
++ sleep .2
++ for i in 1 2 3
++ /out/verify-t6.Mh9Rr4/x11-probe click 1254 35
++ sleep .2
++ /out/verify-t6.Mh9Rr4/x11-probe click 1080 105
++ sleep .2
++ grep -Fx select-u_uart /out/verify-t6.Mh9Rr4/pinned-success.OhstMk/lifecycle.log
+select-u_uart
++ /out/verify-t6.Mh9Rr4/x11-probe capture /out/verify-t6.Mh9Rr4/pinned-uart-selected.png
++ /out/verify-t6.Mh9Rr4/x11-probe click 1022 87
++ sleep .2
++ /out/verify-t6.Mh9Rr4/x11-probe capture /out/verify-t6.Mh9Rr4/pinned-tree-collapsed.png
++ /out/verify-t6.Mh9Rr4/x11-probe click 1022 87
++ /out/verify-t6.Mh9Rr4/x11-probe click 201 10
++ sleep .2
++ /out/verify-t6.Mh9Rr4/x11-probe click 250 367
++ sleep .2
++ /out/verify-t6.Mh9Rr4/x11-probe click 201 10
++ sleep .2
++ /out/verify-t6.Mh9Rr4/x11-probe click 250 411
++ sleep .2
++ /out/verify-t6.Mh9Rr4/x11-probe capture /out/verify-t6.Mh9Rr4/pinned-native-and-portable.png
++ /out/verify-t6.Mh9Rr4/x11-probe chord Control_L q
+++ seq 30
++ for attempt in $(seq 30)
++ test -s /out/verify-t6.Mh9Rr4/pinned-success.OhstMk/exit-code
++ sleep .1
++ for attempt in $(seq 30)
++ test -s /out/verify-t6.Mh9Rr4/pinned-success.OhstMk/exit-code
++ break
++ grep -Fx 0 /out/verify-t6.Mh9Rr4/pinned-success.OhstMk/exit-code
+0
++ grep -E 'PLUGIN (loaded|rejected)' /out/verify-t6.Mh9Rr4/pinned-success.OhstMk/launch.log
+PLUGIN loaded id=cpp-panel
+PLUGIN loaded id=qt-tree
+PLUGIN loaded id=rust-panel
++ cmp /out/verify-t6.Mh9Rr4/pinned-success.OhstMk/lifecycle.log /dev/fd/63
+++ printf '%s\n' factory show select-u_uart widget-destroy stop unload
++ awk '{print}' /out/verify-t6.Mh9Rr4/pinned-success.OhstMk/lifecycle.log
+factory
+show
+select-u_uart
+widget-destroy
+stop
+unload
++ sha256sum /out/verify-t6.Mh9Rr4/pinned-host/vedit-app /out/verify-t6.Mh9Rr4/install/cpp-panel/libvedit_cpp_panel.so /out/verify-t6.Mh9Rr4/install/qt-tree/libvedit_qt_tree.so /out/verify-t6.Mh9Rr4/install/rust-panel/libvedit_rust_panel.so
+33a7677f23b3869316f73a60dd714d71eefb1c87fd25f6711af652c122c1686e  /out/verify-t6.Mh9Rr4/pinned-host/vedit-app
+b4908687d09512904d472ab15a46c93635e847c6920a4fe6ce7cf9124f146dcc  /out/verify-t6.Mh9Rr4/install/cpp-panel/libvedit_cpp_panel.so
+4f73074ceb98e79010e3e3cf67addd7ccd4e47331ce07e57edb4fb255f664c22  /out/verify-t6.Mh9Rr4/install/qt-tree/libvedit_qt_tree.so
+2fb60fb3e1bfd05aa37c5539b2fa726de7b35d676b722d06816a88ac7842b339  /out/verify-t6.Mh9Rr4/install/rust-panel/libvedit_rust_panel.so

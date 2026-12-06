@@ -123,8 +123,7 @@ BACKEND-SWITCHED backend=slang lint=verible-verilog-lint lsp=<path> engine=<path
 ## Workspace capabilities (batch 20261110c) — verified / proven unavailable / not verified
 
 The rows above answer "what can the selected LSP backend do". The rows below answer
-"what did this batch verify in the product". They use the **same three-state
-vocabulary** as the Metals matrix (AC-7.9 / AC-7.15): **verified** (a run exists and
+"what did this batch verify in the product". The three states are **verified** (a run exists and
 its log is cited), **proven unavailable** (a failure is logged and no shipped
 mitigation exists), **not verified** (advertised or plausible, nobody drove it end to
 end — neither claimed available nor called unavailable). A capability is never counted
@@ -152,57 +151,4 @@ marked `verified — available` (driven end to end; `available` is the user-faci
 | VHDL: `vhdl_ls.toml` priority, generated default mapping, explicit refusal | verified | user file wins and is never rewritten; generated single-library mapping; broken config refused with one reason, server keeps running; multi-library boundary recorded (not a whole-project elaborate) | `evidence/batch-20261110c/vhdl/02-config.log` |
 | VHDL: merged GHDL+VSG lint | verified | one row list, per-row `source`, documented severity map (unknown kept as 0), counted dedupe, clean file = 0 rows, tool refusal = explicit note | `evidence/batch-20261110c/vhdl/03-merged-lint.log` |
 | VHDL: `vsg --fix` formatting with GHDL gate | verified | temp copy → GHDL syntax gate → VSG `--fix` → GHDL re-check → one undoable buffer edit; never saves; failures are typed stages | `evidence/batch-20261110c/vhdl/04-format.log` |
-| Scala one-click run (sbt / scala-cli shapes) | verified | shape detection + argv (`sbt -Dsbt.offline=true run`; `scala-cli run --offline --server=false --jvm system <root>`), async stream, visible exit code, process-tree cancel, neither-shape explicit error | `evidence/batch-20261110c/scala/01-run.log`, `scala-run/README.md` |
-| Scala examples offline in the delivered form | verified | read-only AppDir + `--network none`: SpinalHDL → `Counter.v`, Chisel → `Counter.sv`, both exit 0; two prewarmed homes never mix | `evidence/batch-20261110c/scala-payload/README.md`, `01-appimage-offline.log` |
-| Metals LSP session offline (bundled launcher) | verified at wrapper/payload level | real session, read-only AppDir + `--network none`: initialized, BSP connected 7.25 s, compiled 2.9 s, 6 × `publishDiagnostics`, 0 external TCP 443/80 | `evidence/batch-20261110c/scala-metals-launch/README.md`, `01-launch-session.log` |
-| Metals in the EDITOR (LSP selection / hover / definition) | not verified / not claimed | the product's LSP selectors are `verible` / `slang` (+ `vhdl_ls` for VHDL); no product path starts a Metals session in this version | `docs/USER_GUIDE.md` §9.5; matrix §C |
-| Offline "zero network" | **bounded** | 0 successful external TCP (443/80), but DNS (UDP 53) attempts still occur, all `ENETUNREACH`; a literal zero-syscall claim needs BSP-level `--offline` and is **not** made | `evidence/batch-20261110c/scala/05-network-audit.md`, `scala-metals-launch/README.md` |
 | `vedit-rm9-status-dots-e2e` gate row | known flake (≈11%) | final-consistency surface asserted against a 400 ms poll; product behaviour is by design, test not edited | `evidence/batch-20261110c/gate-fixes/README.md` §2.3 |
-
-## Metals / Scala offline capability matrix (AC-7.9 / AC-7.14 / AC-7.15)
-
-Three states, never two-and-a-half: **verified offline** (a run in this batch or the
-spike did it, with a log), **proven unavailable** (a failure with a log, and no
-mitigation exists), **not verified** (the server advertises it, nobody drove it end to
-end — it is *neither* claimed available *nor* called unavailable). The full tables,
-including the per-point preload audit of the eight T20 gaps, are in
-`evidence/batch-20261110c/scala/metals-matrix.md` (this page mirrors its verdicts; the
-evidence file stays the source of truth).
-
-**A — verified offline** (evidence is a run, not a claim): Metals LSP `initialize`;
-Metals ↔ scala-cli BSP connection; build import; compile of a Scala 2.13.18 project;
-the diagnostics channel (6 × `publishDiagnostics`); `metals --version` returning the
-release-time list with exit 0; a Scala 3 default project via `scala-cli compile
---offline`; the `scala-cli run` demonstration; no `~/.metals` extraction needed.
-Evidence: `evidence/batch-20261110c/scala/04-metals.log`, `05-network-audit.md`.
-
-**B — proven unavailable offline** (failure logged; no preload can fix it): the live
-*network* supported-Scala-version list fetched by `metals --version` (it parses the
-live HTML with jsoup; no cache key exists that it would read — the release-time
-fallback is the shipped behaviour and is byte-identical for 1.6.9); resolving a
-dependency that is not in the shipped caches (the honest behaviour is the
-named-coordinate error).
-
-**C — not verified in this batch** (advertised, never driven end to end, NOT called
-unavailable): Metals hover / definition / references / rename; Metals on a Scala
-2.13.12 (SpinalHDL) project; Metals on a Scala 3 project; Metals + sbt BSP; debug
-adapter / worksheets / scalafix.
-
-**AC-7.15 branch**: the batch lands on **(a)** for editor capabilities — every editor
-capability driven end to end worked offline, and the one proven-unavailable item is a
-CLI diagnostic (`metals --version`), not something the editor calls. **No capability
-page / status area is added.** The user-facing wording is one line, mirrored verbatim
-into `docs/USER_GUIDE.md` §9.5 and here:
-
-> 首次启动 `metals --version` 之类的诊断命令会尝试抓取 Maven 索引；离线时会显式报一行
-> `Could not check supported Scala versions, returning list available at release` 并回退到随包的
-> 发布版 Scala 列表（exit 0）。编辑器里的 Metals 会话不发起该请求：编译与诊断在完全断网下可用。
-
-> The first `metals --version`-style diagnostic run tries to scrape the Maven index; offline it logs
-> `Could not check supported Scala versions, returning list available at release` and falls back to the
-> release-time Scala list shipped in the jar (exit 0). The editor's Metals session never makes that
-> request: compile and diagnostics work fully offline.
-
-The old wording — "Metals' supported-Scala-version check still attempts one HTTP
-request **when the server starts**" — is **wrong about the server start** and must not
-be reused (spike S4 conclusion, re-confirmed by the batch's audit).

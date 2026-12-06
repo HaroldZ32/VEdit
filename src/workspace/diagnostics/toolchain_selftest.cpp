@@ -313,26 +313,27 @@ int main(int argc, char **argv)
               stale.verible.searched.contains(tiers.path() + QStringLiteral("/gone/") + veribleName),
               stale.probeDetail());
 
-        // E5 (batch-20261114): the four Scala env names must be registered by the
-        // application context. Before the fix the table omitted them, so
-        // `env:VEDIT_JAVA` (and the other three) could never resolve even with the
-        // variable set. PATH is cleared for the call so the env stage is the only
-        // one that can answer; it is restored immediately afterwards.
-        const QString fakeJava = tiers.path() + QStringLiteral("/env-java");
-        check("application.env.fake-java-written", writeFake(fakeJava));
-        qputenv("VEDIT_JAVA", fakeJava.toLocal8Bit());
-        const QByteArray savedPath = qgetenv("PATH");
-        qputenv("PATH", QByteArray());
+        const QString fakeGhdl = tiers.filePath(QStringLiteral("env-ghdl"));
+        check("application.env.fake-ghdl-written", writeFake(fakeGhdl));
+        const QByteArray savedGhdl = qgetenv("VEDIT_GHDL");
+        qputenv("VEDIT_GHDL", fakeGhdl.toLocal8Bit());
         const ToolchainSearchContext application = applicationToolchainContext();
-        const ToolchainReport applicationReport = resolveToolchain(application);
-        qputenv("PATH", savedPath);
-        qunsetenv("VEDIT_JAVA");
-        check("application.env.VEDIT_JAVA-registered",
-              application.env.contains(QStringLiteral("VEDIT_JAVA")),
-              QStringList(application.env.keys()).join(QLatin1Char(',')));
-        check("application.env.VEDIT_JAVA-resolves",
-              applicationReport.scalaJava.sourceLabel() == QStringLiteral("env:VEDIT_JAVA"),
-              applicationReport.scalaJava.describe());
+        if (savedGhdl.isNull()) {
+            qunsetenv("VEDIT_GHDL");
+        } else {
+            qputenv("VEDIT_GHDL", savedGhdl);
+        }
+        check("application.env.VEDIT_GHDL-registered",
+              application.env.value(QStringLiteral("VEDIT_GHDL")) == fakeGhdl);
+
+        // Isolate the captured environment from higher-priority executable paths.
+        ToolchainSearchContext envOnly;
+        envOnly.env = application.env;
+        const ToolResolution resolvedGhdl = resolveToolchain(envOnly).ghdl;
+        check("application.env.VEDIT_GHDL-resolves",
+              resolvedGhdl.sourceLabel() == QStringLiteral("env:VEDIT_GHDL") &&
+                  resolvedGhdl.path == fakeGhdl,
+              resolvedGhdl.describe());
 
         if (!application.localDirs.isEmpty()) {
             const QStringList localServers = application.localDirs.filter(

@@ -1,0 +1,10 @@
+[1/3] Building CXX object src/plugins/CMakeFiles/vedit_plugin_package.dir/package_manifest.cpp.o
+[2/3] Linking CXX static library src/plugins/libvedit_plugin_package.a
+[3/3] Linking CXX executable src/plugins/vedit-vepk
+Test project /vedit-build/target/qt6-build
+    Start 12: vedit-vepk-cli
+1/1 Test #12: vedit-vepk-cli ...................   Passed    1.11 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.12 sec

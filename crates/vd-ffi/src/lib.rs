@@ -59,15 +59,13 @@ pub mod host;
 pub mod lsp;
 pub mod project;
 pub mod rename;
-pub mod scala;
 pub mod search;
 pub mod service;
 pub mod settings;
 pub mod vcs;
 pub mod waiver;
 
-/// The shared async-job gate of the batch's new lanes (env / rename / scala /
-/// waiver).
+/// The shared async-job gate for environment capture, rename and waivers.
 ///
 /// [`service`] owns the job registry of the seven original services, but its
 /// payload enum is closed and the new lanes carry their own typed payloads. They
@@ -92,16 +90,13 @@ pub(crate) mod jobgate {
     pub(crate) const LANE_ENV: u64 = 1;
     /// Lane selector: engineering-wide rename.
     pub(crate) const LANE_RENAME: u64 = 2;
-    /// Lane selector: one-click Scala run.
-    pub(crate) const LANE_SCALA: u64 = 3;
     /// Lane selector: LINT waiver operations.
     pub(crate) const LANE_WAIVER: u64 = 4;
 
     static NEXT: AtomicU64 = AtomicU64::new(0);
 
-    /// Reserve a job id inside one lane's range. A streaming job that keeps its
-    /// own slot (see [`crate::scala`]) uses this too, so lane ids never collide.
-    pub(crate) fn next_id(lane: u64) -> u64 {
+    /// Reserve a job id inside one lane's range.
+    fn next_id(lane: u64) -> u64 {
         FIRST_ID | (lane << 48) | NEXT.fetch_add(1, Ordering::Relaxed)
     }
 

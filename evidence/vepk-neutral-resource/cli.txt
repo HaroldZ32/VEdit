@@ -1,0 +1,17 @@
+Cached Ubuntu Qt builder: GCC 15.2.0, Qt 6.10.2, libarchive 3.8.5, liblzma 5.8.3.
+
+Before repair, running the added non-Scala contribution regression against the old CLI:
+$ ctest --test-dir /tmp/vepk-t9/build -R '^vedit-vepk-cli$' --output-on-failure
+1/1 Test #1: vedit-vepk-cli ...................***Failed    0.54 sec
+Command unexpectedly succeeded: /tmp/vepk-t9/build/src/plugins/vedit-vepk pack resource-bad/palette invalid.vepk
+
+After repair, CMake built both targets under -Wall -Wextra -Wpedantic -Werror.
+$ cmake --build /tmp/vepk-t9/build --target vedit-vepk vedit-vepk-archive-tree-test -j2
+$ ctest --test-dir /tmp/vepk-t9/build -R '^vedit-vepk-' --output-on-failure
+    Start 1: vedit-vepk-cli
+1/2 Test #1: vedit-vepk-cli ...................   Passed    0.64 sec
+    Start 2: vedit-vepk-archive-tree
+2/2 Test #2: vedit-vepk-archive-tree ..........   Passed    0.21 sec
+
+100% tests passed, 0 tests failed out of 2
+Total Test time (real) =   0.85 sec

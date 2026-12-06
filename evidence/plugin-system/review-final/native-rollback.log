@@ -1,0 +1,30 @@
++ sha256sum /out/gui/qt/src/app/vedit-app
+997320233c47360bd877d372df76e442cd934839d702535781243950f8abb96d  /out/gui/qt/src/app/vedit-app
+++ pkg-config --cflags Qt6Widgets
+++ pkg-config --libs Qt6Widgets
++ c++ -std=c++17 -fPIC -fvisibility=hidden -fno-gnu-unique -shared -I include -I/usr/include/x86_64-linux-gnu/qt6/QtWidgets -I/usr/include/x86_64-linux-gnu/qt6 -DQT_WIDGETS_LIB -I/usr/include/x86_64-linux-gnu/qt6/QtGui -DQT_GUI_LIB -I/usr/include/x86_64-linux-gnu/qt6/QtCore -DQT_CORE_LIB -I/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++ plugins/examples/qt-tree/plugin.cpp -o /out/verify-t6.Mh9Rr4/install/qt-tree/libvedit_qt_tree.so -lQt6Widgets -lQt6Gui -lQt6Core
++ sha256sum /out/verify-t6.Mh9Rr4/install/qt-tree/libvedit_qt_tree.so
+4f73074ceb98e79010e3e3cf67addd7ccd4e47331ce07e57edb4fb255f664c22  /out/verify-t6.Mh9Rr4/install/qt-tree/libvedit_qt_tree.so
++ set +x
+
+start-fail exit=0
++ env LANG=C.UTF-8 HOME=/out/verify-t6.Mh9Rr4/native-start-fail.fts4Ov XDG_RUNTIME_DIR=/out/verify-t6.Mh9Rr4/native-start-fail.fts4Ov/runtime XDG_CONFIG_HOME=/out/verify-t6.Mh9Rr4/native-start-fail.fts4Ov/config XDG_DATA_HOME=/out/verify-t6.Mh9Rr4/native-start-fail.fts4Ov/data VEDIT_NO_ENV_AUTOCAPTURE=1 VEDIT_PLUGIN_PATH=/out/verify-t6.Mh9Rr4/install VEDIT_QT_TREE_TRACE=/out/verify-t6.Mh9Rr4/native-start-fail.fts4Ov/lifecycle.log VEDIT_QT_TREE_MODE=start-fail QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a /out/gui/qt/src/app/vedit-app --state-dir /out/verify-t6.Mh9Rr4/native-start-fail.fts4Ov/state --no-session-restore --hold 800
+PLUGIN loaded id=cpp-panel
+PLUGIN rejected id=qt-tree reason=start failed (-1)
+PLUGIN loaded id=rust-panel
+factory
+widget-destroy
+stop
+unload
+
+factory-fail exit=0
++ env LANG=C.UTF-8 HOME=/out/verify-t6.Mh9Rr4/native-factory-fail.gWbT8m XDG_RUNTIME_DIR=/out/verify-t6.Mh9Rr4/native-factory-fail.gWbT8m/runtime XDG_CONFIG_HOME=/out/verify-t6.Mh9Rr4/native-factory-fail.gWbT8m/config XDG_DATA_HOME=/out/verify-t6.Mh9Rr4/native-factory-fail.gWbT8m/data VEDIT_NO_ENV_AUTOCAPTURE=1 VEDIT_PLUGIN_PATH=/out/verify-t6.Mh9Rr4/install VEDIT_QT_TREE_TRACE=/out/verify-t6.Mh9Rr4/native-factory-fail.gWbT8m/lifecycle.log VEDIT_QT_TREE_MODE=factory-fail QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a /out/gui/qt/src/app/vedit-app --state-dir /out/verify-t6.Mh9Rr4/native-factory-fail.gWbT8m/state --no-session-restore --hold 800
+vedit-app: FIM settings store bound: /out/verify-t6.Mh9Rr4/native-factory-fail.gWbT8m/state/settings.toml
+PLUGIN loaded id=cpp-panel
+PLUGIN rejected id=qt-tree reason=invalid registration
+PLUGIN loaded id=rust-panel
+factory
+widget-destroy
+stop
+unload
+997320233c47360bd877d372df76e442cd934839d702535781243950f8abb96d  /out/gui/qt/src/app/vedit-app

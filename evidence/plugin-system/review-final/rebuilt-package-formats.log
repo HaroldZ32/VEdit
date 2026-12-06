@@ -1,0 +1,26 @@
+glibc 2.17
+package mount options=ro,relatime
+/downloads/VEdit-0.6.3-x86_64.AppImage: OK
+170732024 /downloads/VEdit-0.6.3-x86_64.AppImage
+/package/release/VEdit-0.6.3-x86_64.run: OK
+207942375 /package/release/VEdit-0.6.3-x86_64.run
+/package/release/vedit-0.6.3-linux-x86_64.tar.gz: OK
+207941076 /package/release/vedit-0.6.3-linux-x86_64.tar.gz
+/downloads/vedit-scala-plugin-0.6.3-linux-x86_64.tar.gz: OK
+1254729869 /downloads/vedit-scala-plugin-0.6.3-linux-x86_64.tar.gz
+
+mounted-appdir
+/package/app/bin/vd-app: OK
+matches pinned app, contains Verilog/VHDL tools, Scala absent
+
+extracted-appimage
+/tmp/image/squashfs-root/bin/vd-app: OK
+matches pinned app, contains Verilog/VHDL tools, Scala absent
++ env APPIMAGE_EXTRACT_AND_RUN=1 /downloads/VEdit-0.6.3-x86_64.AppImage --state-dir /tmp/appimage --no-session-restore --hold 500
+appimage exit=0 scala-provider=absent
+
+extracted-tarball
+/tmp/tarball/vedit-0.6.3-linux-x86_64/bin/vd-app: OK
+matches pinned app, contains Verilog/VHDL tools, Scala absent
++ /tmp/tarball/vedit-0.6.3-linux-x86_64/AppRun --state-dir /tmp/tarball --no-session-restore --hold 500
+tarball exit=0 scala-provider=absent

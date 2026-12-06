@@ -92,12 +92,15 @@ jobs:
           df -h "$RUNNER_TEMP"
           test "$(bash scripts/ci-qt6.sh version)" = "$VERSION"
           [[ "$MANIFEST_SHA256" =~ ^[a-f0-9]{64}$ ]]
-          printf '%s  %s\n' "$MANIFEST_SHA256" "$RELEASE_DIR/SHA256SUMS" | sha256sum --check --strict
+          (
+            cd "$RELEASE_DIR"
+            printf '%s  SHA256SUMS\n' "$MANIFEST_SHA256" | sha256sum --check --strict
+          )
           asset_metadata="$RUNNER_TEMP/vedit-release-assets.tsv"
           bash scripts/ci-qt6.sh release-assets "$RELEASE_DIR" > "$asset_metadata"
           LC_ALL=C sort -o "$asset_metadata" "$asset_metadata"
           cat "$asset_metadata"
-      - name: Check all four uploaded assets before publishing the draft
+      - name: Check every uploaded asset before publishing the draft
         shell: bash
         env:
           RELEASE_DIR: ${{ runner.temp }}/vedit-release
@@ -125,10 +128,12 @@ jobs:
             notes=(--notes-file "docs/releases/$VERSION.md")
           fi
           if [[ "$VERSION" == *-* ]]; then notes+=(--prerelease); fi
+          assets=()
+          while IFS=$'\t' read -r name _size _digest; do
+            assets+=("$RELEASE_DIR/$name")
+          done < "$RUNNER_TEMP/vedit-release-assets.tsv"
           gh release create "$TAG" --draft --verify-tag --target "$COMMIT" --title "VEdit $VERSION" \
-            "${notes[@]}" "$RELEASE_DIR/VEdit-$VERSION-x86_64.AppImage" \
-            "$RELEASE_DIR/vedit-$VERSION-linux-x86_64.tar.gz" "$RELEASE_DIR/VEdit-$VERSION-x86_64.run" \
-            "$RELEASE_DIR/SHA256SUMS"
+            "${notes[@]}" "${assets[@]}"
           release_id=$(gh release view "$TAG" --json isDraft,databaseId --jq 'select(.isDraft) | .databaseId')
           [[ "$release_id" =~ ^[0-9]+$ ]]
           gh api --paginate "$release_api/$release_id/assets" |

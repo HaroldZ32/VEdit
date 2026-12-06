@@ -1,0 +1,35 @@
+Cached input: target/plugin-release-candidate/vedit-scala-plugin-0.6.3-linux-x86_64.tar.gz
+Sample: migrated plugin.json, original libvedit_scala.so, JDK lib/modules and lib/jrt-fs.jar, and JDK legal/.
+
+$ du -sb scala
+143042371 scala
+
+$ time -p env VEDIT_VEPK_XZ_PRESET=6 vedit-vepk pack scala scala-6.vepk
+real 38.07
+user 37.98
+sys 0.08
+
+$ stat -c 'package_bytes=%s' scala-6.vepk
+package_bytes=28055508
+
+$ time -p env VEDIT_VEPK_XZ_PRESET=8 vedit-vepk pack scala scala-8.vepk
+real 52.36
+user 48.95
+sys 0.45
+
+$ stat -c 'package_bytes=%s' scala-8.vepk
+package_bytes=27448540
+
+$ sha256sum scala-*.vepk
+6c5641035db46eebbb519e70d87d5b78ca462cf96cb99550ed166ee74114d982  scala-6.vepk
+3daea1cff48f469e9e866e01eedfaedd60a919cf6d7c7ac4bb33a194d75ba627  scala-8.vepk
+
+$ xz --list --verbose --verbose scala-6.vepk scala-8.vepk
+Preset 6: one stream and block, CRC64, 143214080 uncompressed bytes, LZMA2 8 MiB dictionary, 9 MiB decoder memory.
+Preset 8: one stream and block, CRC64, 143214080 uncompressed bytes, LZMA2 32 MiB dictionary, 33 MiB decoder memory.
+
+$ env PATH= /work/build/src/plugins/vedit-vepk validate scala-6.vepk
+$ env PATH= /work/build/src/plugins/vedit-vepk validate scala-8.vepk
+$ env PATH= /work/build/src/plugins/vedit-vepk --root /work/sample/installed install scala-8.vepk
+actual JDK link count=205
+PASS cached Scala/JDK sample pack, validation, installation with empty PATH and retained links

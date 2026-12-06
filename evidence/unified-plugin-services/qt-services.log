@@ -1,0 +1,88 @@
+kf.sonnet.core: Sonnet: No speller backends available!
+command.register -32002 This plugin already registered the command ID
+dock.show -32004 Plugin service is unavailable in this phase
+dock.show -32004 Plugin service is unavailable in this phase
+dock.show -32003 Dock ID does not belong to this plugin
+dock.update -32602 Control IDs must be unique within a dock
+PASS Qt command and dock controls
+editor.getText -32602 Invalid UTF-16 editor range
+editor.getText -32001 The requested file is not the active text editor
+editor.replaceText -32002 Editor text has changed
+editor.replaceSelection -32002 Editor selection has changed
+PASS real KTextEditor navigation, UTF-16, dirty buffer, undo, and save events
+tool.run -32002 This plugin already has a running tool
+tool.stop -32003 Tool job ID does not belong to this plugin or is no longer running
+PASS asynchronous tool streams, exit status, cancellation, and ownership
+[app-shell] pane pane-1 was saved by provider 'ktexteditor', restored with 'demo'
+[app-shell] pane pane-1 was saved by provider 'ktexteditor', restored with 'demo'
+PASS asynchronous dock restore and absent plugin restart
+PASS service detach cleanup
+CHECK PASS e2e.temp-dir
+CHECK PASS e2e.fixture
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK PASS e2e.model
+CHECK PASS e2e.panel
+CHECK PASS e2e.starts-empty
+CHECK PASS e2e.noninteractive-open-only
+CHECK PASS e2e.plugin-open-accepted
+CHECK PASS e2e.plugin-open-no-import-prompt
+[app-shell] Opened /tmp/vedit-filelist-open-e2e-wsIIcV/alpha/sources.f as text; use Project ▸ Import Filelist to import it
+CHECK PASS e2e.open-only-accepted
+CHECK PASS e2e.open-only-settled
+CHECK PASS e2e.open-only-asked-once  asked=1
+CHECK PASS e2e.open-only-document-opened  /tmp/vedit-filelist-open-e2e-wsIIcV/alpha/sources.f
+CHECK PASS e2e.open-only-no-filelist  []
+CHECK PASS e2e.open-only-no-files  []
+CHECK PASS e2e.open-only-root-unchanged  shell-root=[]
+CHECK PASS e2e.open-only-hint  Opened /tmp/vedit-filelist-open-e2e-wsIIcV/alpha/sources.f as text; use Project ▸ Import Filelist to import it
+This plugin does not support propagateSizeHints()
+CHECK PASS e2e.import-accepted
+CHECK PASS e2e.import-finishes
+CHECK PASS e2e.import-root  root=[/tmp/vedit-filelist-open-e2e-wsIIcV/beta]
+CHECK PASS e2e.import-filelist  [/tmp/vedit-filelist-open-e2e-wsIIcV/beta/more.F]
+CHECK PASS e2e.import-file-set  [/tmp/vedit-filelist-open-e2e-wsIIcV/beta/b.sv]
+CHECK PASS e2e.existing-open-accepted
+[app-shell] Opened /tmp/vedit-filelist-open-e2e-wsIIcV/alpha/unseen.f as text; use Project ▸ Import Filelist to import it
+CHECK PASS e2e.existing-settled
+CHECK PASS e2e.existing-no-question  asked=0
+CHECK PASS e2e.existing-document-opened  /tmp/vedit-filelist-open-e2e-wsIIcV/alpha/unseen.f
+CHECK PASS e2e.existing-filelists-unchanged  before=[/tmp/vedit-filelist-open-e2e-wsIIcV/beta/more.F] after=[/tmp/vedit-filelist-open-e2e-wsIIcV/beta/more.F]
+CHECK PASS e2e.existing-files-unchanged  before=[/tmp/vedit-filelist-open-e2e-wsIIcV/beta/b.sv] after=[/tmp/vedit-filelist-open-e2e-wsIIcV/beta/b.sv]
+CHECK PASS e2e.existing-root-unchanged  root=[/tmp/vedit-filelist-open-e2e-wsIIcV/beta]
+CHECK PASS e2e.existing-hint  Opened /tmp/vedit-filelist-open-e2e-wsIIcV/alpha/sources.f as text; use Project ▸ Import Filelist to import it | Opened /tmp/vedit-filelist-open-e2e-wsIIcV/alpha/unseen.f as text; use Project ▸ Import Filelist to import it
+CHECK PASS e2e.explicit-import
+CHECK PASS e2e.explicit-finishes
+CHECK PASS e2e.explicit-filelist-added  [/tmp/vedit-filelist-open-e2e-wsIIcV/beta/more.F,/tmp/vedit-filelist-open-e2e-wsIIcV/alpha/sources.f]
+CHECK PASS e2e.explicit-file-set  [/tmp/vedit-filelist-open-e2e-wsIIcV/beta/b.sv,/tmp/vedit-filelist-open-e2e-wsIIcV/alpha/a.sv]
+CHECK PASS workspace.beta-include-authored
+CHECK PASS workspace.beta-define-authored
+CHECK PASS workspace.beta-settled
+CHECK PASS workspace.dirty-editor
+CHECK PASS workspace.alpha-isolated
+CHECK PASS workspace.switch-keeps-dirty
+CHECK PASS workspace.alpha-import
+CHECK PASS workspace.alpha-define
+CHECK PASS workspace.alpha-settled
+CHECK PASS workspace.beta-return
+CHECK PASS workspace.recent-deduplicates
+CHECK PASS workspace.seed-archive
+CHECK PASS workspace.standalone-skips-archived-tabs
+CHECK PASS workspace.file-open-standalone
+[app-shell] Opened /tmp/vedit-filelist-open-e2e-wsIIcV/alpha/sources.f as text; use Project ▸ Import Filelist to import it
+[app-shell] Opened /tmp/vedit-filelist-open-e2e-wsIIcV/beta/more.F as text; use Project ▸ Import Filelist to import it
+[app-shell] Opened /tmp/vedit-filelist-open-e2e-wsIIcV/alpha/unseen.f as text; use Project ▸ Import Filelist to import it
+CHECK PASS workspace.restore-beta
+CHECK PASS workspace.recent-menu
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+CHECK PASS workspace.recent-list
+CHECK PASS workspace.recent-select-launches-alpha
+CHECK PASS workspace.secondary-restores-alpha-inputs
+CHECK PASS workspace.secondary-model-writes-are-local
+CHECK PASS workspace.restore-toggle-on
+CHECK PASS workspace.close-folder-clears-model
+CHECK PASS workspace.restore-toggle-persisted
+CHECK PASS workspace.restore-disabled-leaves-root-empty
+CHECK PASS workspace.explicit-folder-with-file
+SUMMARY checks=58 failures=0

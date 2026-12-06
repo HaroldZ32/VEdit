@@ -35,6 +35,10 @@ chmod +x VEdit-0.6.3-x86_64.AppImage
 - **双栏比较**　从 **File → Compare Files…** 选择两个文件，或在文件树和文件标签的右键菜单中先选定一侧，再与另一文件比较。差异块按行对齐，中间箭头可向可写侧应用当前块，支持撤销和单侧保存。
 - **Git 与 SVN**　在 **Source Control** 中查看变更、提交和历史。双击 SVN 工作树中的文件可在编辑区比较 `BASE` 与当前缓冲区。在 SVN 的文件历史或 **Project History** 中右击一条记录，可选择与 `BASE`、改动前版本或当前文件比对。 [版本控制操作](docs/USER_GUIDE.md#附录-d-版本控制面板能做什么工具链与安全边界)
 
+## 开发插件
+
+插件通过统一的 API 注册命令、显示面板、操作编辑缓冲区和运行工具。新项目可从发布页下载独立模板，检查、打包并安装示例插件。已有项目可下载 SDK，获取协议目录、检查工具和可复用的 Python 辅助代码。[插件开发指南](docs/PLUGIN_DEVELOPMENT.md)
+
 ## 构建与贡献
 
 Linux 开发构建使用发行版的 Qt 6、KDE Frameworks 和 KTextEditor 开发包，以及 Rust。先安装[构建指南中的宿主依赖](docs/BUILD.md#2-在-linux-上开发-qt6-产品)，再运行：

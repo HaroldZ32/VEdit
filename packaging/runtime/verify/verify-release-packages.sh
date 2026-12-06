@@ -39,6 +39,17 @@ WORK=$(mktemp -d "$(dirname -- "$EXTRACTED")/.verify-release.XXXXXX")
 trap 'rm -rf -- "$WORK"' EXIT
 mkdir "$WORK/home" "$WORK/tmp" "$WORK/tar"
 
+syntax_dir="$APPDIR/usr/share/org.kde.syntax-highlighting/syntax"
+expected_syntax=(vedit-markdown.xml vedit-systemverilog.xml vedit-tcl.xml
+                 vedit-verilog.xml vedit-vhdl.xml)
+find "$syntax_dir" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort |
+  diff -u <(printf '%s\n' "${expected_syntax[@]}") -
+for definition in "${expected_syntax[@]}"; do
+  test -f "$syntax_dir/$definition" && test ! -L "$syntax_dir/$definition" && test -s "$syntax_dir/$definition" || exit 1
+done
+test ! -e "$APPDIR/usr/share/vedit/plugins" && test ! -L "$APPDIR/usr/share/vedit/plugins" || exit 1
+echo 'CHECK PASS  base AppDir has exactly five syntax definitions and no installed plugins'
+
 payload_modes() {
   local root=$1
   shift
@@ -81,7 +92,11 @@ startup() {
   }
   grep -F 'launch-ready' "$WORK/startup.log"
   grep -F 'VCS-TOOLCHAIN ' "$WORK/startup.log"
-  echo "CHECK PASS  $label starts VEdit without FUSE"
+  if grep -F 'PLUGIN loaded id=' "$WORK/startup.log"; then
+    echo "ERROR: unexpected plugin with a clean home: $label" >&2
+    return 1
+  fi
+  echo "CHECK PASS  $label starts VEdit without FUSE or installed plugins"
 }
 
 tar --no-same-owner --same-permissions -xzf "$OUT/$TARBALL" -C "$WORK/tar"

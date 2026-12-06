@@ -82,7 +82,7 @@ if [ "$host" = "1" ]; then
     echo 'FATAL: native configure failed. Check the dependency list in docs/BUILD.md §2.' >&2
     exit 1
   fi
-  cmake --build "$build_dir" --parallel "$jobs" --target vedit-app vedit-m0-smoke
+  cmake --build "$build_dir" --parallel "$jobs" --target vedit-app vedit-m0-smoke vedit-vepk vedit-plugin-exec-bin
   if [ "$run_tests" = "1" ]; then
     mkdir -p -m 700 "$build_dir/xdg-runtime"
     ctest --test-dir "$build_dir" --output-on-failure --no-tests=error \

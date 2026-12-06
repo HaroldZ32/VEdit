@@ -92,6 +92,33 @@ endif()
 
 add_executable(vedit-app main.cpp startup_welcome.cpp ${VEDIT_APP_THEME_RESOURCES})
 target_link_libraries(vedit-app PRIVATE vedit_app_shell)
+
+add_subdirectory("${PROJECT_SOURCE_DIR}/protocol" "${CMAKE_CURRENT_BINARY_DIR}/plugin-wire")
+add_library(vedit_plugin_host STATIC
+  plugins/plugin_discovery.cpp
+  plugins/plugin_endpoint.cpp
+  plugins/plugin_endpoint_rpc.cpp
+  plugins/plugin_host.cpp
+  plugins/plugin_process.cpp
+  plugins/plugin_process_group.cpp
+  plugin_services/plugin_controls.cpp
+  plugin_services/plugin_editor.cpp
+  plugin_services/plugin_services.cpp
+  plugin_services/plugin_tool_job.cpp)
+target_link_libraries(vedit_plugin_host PUBLIC vedit_app_shell vedit_plugin_package
+  PRIVATE KF6::TextEditor vedit_plugin_wire vedit_terminal vd_ffi)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$")
+  add_executable(vedit-plugin-exec-bin plugins/plugin_exec.c)
+  set_target_properties(vedit-plugin-exec-bin PROPERTIES OUTPUT_NAME "vedit-plugin-exec.bin")
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(vedit-plugin-exec-bin PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+endif()
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(vedit_plugin_host PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+target_link_libraries(vedit-app PRIVATE vedit_plugin_host)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   # `-rdynamic` lets backtrace_symbols_fd() print function names in a crash
   # report instead of bare addresses (T117).
@@ -210,9 +237,9 @@ set_tests_properties(vedit-app-shell-selftest PROPERTIES
 # Batch 20261110: the new workspace lanes of this batch. A lane is only wired
 # when its directory AND its <lane>/<lane>_integration.cpp exist (the guard below),
 # so landing this list before the lane directories is safe: `rename`, `vhdl`
-# and `scala` appear in the build the moment their own task lands them.
+# appear in the build the moment their own task lands them.
 set(VEDIT_WORKSPACE_LANES jump filetree palette search project module_tree diagnostics vcs settings
-                          rename vhdl scala signal_trace)
+                          rename vhdl signal_trace)
 foreach(lane IN LISTS VEDIT_WORKSPACE_LANES)
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../workspace/${lane}/CMakeLists.txt")
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../workspace/${lane}"
@@ -259,6 +286,27 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../workspace/integration.cpp")
 endif()
 
 find_package(Qt6 QUIET COMPONENTS Test)
+if(TARGET Qt6::Test AND TARGET vedit_editor_core)
+  add_executable(vedit-plugin-endpoint-fixture plugins/plugin_endpoint_fixture.cpp)
+  target_link_libraries(vedit-plugin-endpoint-fixture PRIVATE Qt6::Core)
+
+  add_executable(vedit-plugin-host-tests plugins/plugin_endpoint_test.cpp ${VEDIT_APP_THEME_RESOURCES})
+  target_link_libraries(vedit-plugin-host-tests PRIVATE
+    vedit_plugin_host vedit_terminal vedit_editor_core KF6::TextEditor Qt6::Test)
+  add_dependencies(vedit-plugin-host-tests vedit-plugin-endpoint-fixture)
+  add_test(NAME vedit-plugin-host-tests COMMAND vedit-plugin-host-tests
+    $<TARGET_FILE:vedit-plugin-endpoint-fixture>)
+  set_tests_properties(vedit-plugin-host-tests PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
+
+  add_executable(vedit-plugin-service-tests plugin_services/plugin_service_test.cpp ${VEDIT_APP_THEME_RESOURCES})
+  target_include_directories(vedit-plugin-service-tests PRIVATE "../editor/kernel")
+  target_link_libraries(vedit-plugin-service-tests PRIVATE
+    vedit_plugin_host vedit_terminal vedit_editor_core KF6::TextEditor Qt6::Test)
+  add_test(NAME vedit-plugin-service-tests COMMAND vedit-plugin-service-tests)
+  set_tests_properties(vedit-plugin-service-tests PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
+endif()
 if(TARGET vedit_workspace_signal_trace AND TARGET vedit_editor_core AND TARGET Qt6::Test)
   set(trace_fixture "${CMAKE_SOURCE_DIR}/tests/fixtures/signal_trace")
   add_executable(vedit-signal-trace-selftest signal_trace_selftest.cpp)

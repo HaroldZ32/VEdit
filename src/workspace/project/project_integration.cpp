@@ -201,7 +201,10 @@ void installProject(vedit::app::ApplicationShell &shell, const IntegrationOption
     // button, ProjectPanel::importFilelists) is unchanged.
     QObject::connect(
         &shell, &vedit::app::ApplicationShell::fileOpened, model,
-        [&shell, model, panel](const QString &path) {
+        [&shell, model, panel](const QString &path, vedit::app::FileOpenMode mode) {
+            if (mode == vedit::app::FileOpenMode::OpenOnly) {
+                return;
+            }
             const project::OpenedFilelistPlan plan =
                 project::planOpenedFilelist(path, model->hasProject());
             if (!plan.isFilelist) {

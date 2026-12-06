@@ -1,0 +1,13 @@
+/out/gui/qt/src/app/vedit-app: OK
+/out/verify-t6.Mh9Rr4/pinned-repaired/vedit-app: OK
+bdc350444ef17585221187a1cbe38ffcfbad7e2df0bbba0ebc9724b687d702cf  /out/verify-t6.Mh9Rr4/pinned-repaired/vedit-app
+25e983d9f2ab6f5ca3201530ac37f07e4a879fa1123f9751c8ab49f8d4eab32e  /out/verify-t6.Mh9Rr4/process-review/install/review-process/review-process.so
+PLUGIN loaded id=review-process
+start-process 0
+wrapper-exit 0
+wrapper pid=10813 child pid=10814
+same child after wrapper exit:
+  10814       1   10811 Z    [sleep] <defunct>
+same child after editor exit:
+  10814       1   10811 Z    [sleep] <defunct>
+PASS: no live child survived wrapper or editor exit

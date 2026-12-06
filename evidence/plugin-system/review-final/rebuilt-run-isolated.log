@@ -1,0 +1,34 @@
++ /package/release/VEdit-0.6.3-x86_64.run --state-dir /tmp/review-state --no-session-restore --hold 500
+AppRun: locale 'C.UTF-8' (ANSI_X3.4-1968) -> 'C.UTF-8' (bundled UTF-8 fallback)
+VCS-TOOLCHAIN git=<missing> version=<missing> svn=<missing> version=<missing> source=missing git_source=missing svn_source=missing
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/tmp/vedit-run.hynkjU/vedit-0.6.3-linux-x86_64/bin/slang-server engine=/tmp/vedit-run.hynkjU/vedit-0.6.3-linux-x86_64/bin/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:bundled verible-format:bundled verible-lint:bundled missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/review-state/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+This plugin does not support propagateSizeHints()
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=873,504 100x40
++ /package/release/VEdit-0.6.3-x86_64.run --extract /tmp/run-dir
++ printf '%s  %s\n' bdc350444ef17585221187a1cbe38ffcfbad7e2df0bbba0ebc9724b687d702cf /tmp/run-dir/vedit-0.6.3-linux-x86_64/bin/vd-app
++ sha256sum --check --strict
+/tmp/run-dir/vedit-0.6.3-linux-x86_64/bin/vd-app: OK
++ find /tmp/run-dir -printf '%P\n'
++ grep -E '(^|/)(scala|sbt|scala-cli|libvedit_scala\.so)(/|$)'
++ df -h /tmp
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs           1.0G  517M  508M  51% /tmp

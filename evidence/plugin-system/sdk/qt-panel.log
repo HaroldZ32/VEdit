@@ -1,0 +1,33 @@
+++ pkg-config --cflags Qt6Widgets
+++ pkg-config --libs Qt6Widgets
++ c++ -std=c++17 -Wall -Wextra -Werror -g -fsanitize=address,undefined -fPIC -fvisibility=hidden -fno-gnu-unique -shared -I include -I/usr/include/x86_64-linux-gnu/qt6/QtWidgets -I/usr/include/x86_64-linux-gnu/qt6 -DQT_WIDGETS_LIB -I/usr/include/x86_64-linux-gnu/qt6/QtGui -DQT_GUI_LIB -I/usr/include/x86_64-linux-gnu/qt6/QtCore -DQT_CORE_LIB -I/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++ plugins/examples/qt-tree/plugin.cpp -o /out/sdk-qt/libvedit_qt_tree_sanitized.so -lQt6Widgets -lQt6Gui -lQt6Core
+++ pkg-config --cflags Qt6Widgets
+++ pkg-config --libs Qt6Widgets
++ c++ -std=c++17 -Wall -Wextra -Werror -g -fsanitize=address,undefined -I include -I/usr/include/x86_64-linux-gnu/qt6/QtWidgets -I/usr/include/x86_64-linux-gnu/qt6 -DQT_WIDGETS_LIB -I/usr/include/x86_64-linux-gnu/qt6/QtGui -DQT_GUI_LIB -I/usr/include/x86_64-linux-gnu/qt6/QtCore -DQT_CORE_LIB -I/usr/lib/x86_64-linux-gnu/qt6/mkspecs/linux-g++ plugins/sdk/tests/qt_panel_abi_smoke.cpp -o /out/sdk-qt/qt-panel-abi-smoke -lQt6Widgets -lQt6Gui -lQt6Core -ldl
++ LC_ALL=C.UTF-8
++ QT_QPA_PLATFORM=offscreen
++ VEDIT_QT_TREE_SCREENSHOT=/out/sdk-qt/qt-tree.png
++ /out/sdk-qt/qt-panel-abi-smoke /out/sdk-qt/libvedit_qt_tree_sanitized.so
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+shutdown PASS
+factory
+show
+select-u_uart
+widget-destroy
+stop
+unload
+start rollback PASS
+factory
+widget-destroy
+stop
+unload
+null factory rollback PASS
+factory
+widget-destroy
+stop
+unload
+legacy host size PASS
+unload
+null Qt service PASS
+unload

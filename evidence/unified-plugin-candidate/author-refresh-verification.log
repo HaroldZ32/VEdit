@@ -1,0 +1,19 @@
+VEdit-0.6.3-x86_64.AppImage: OK
+VEdit-0.6.3-x86_64.run: OK
+vedit-0.6.3-linux-x86_64.tar.gz: OK
+vedit-scala-1.0.0-linux-x86_64.vepk: OK
+vedit-spinalhdl-1.0.0-linux-x86_64.vepk: OK
+vedit-chisel-1.0.0-linux-x86_64.vepk: OK
+vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz: OK
+vedit-plugin-template-0.6.3-linux-x86_64.tar.gz: OK
+All six prior editor and provider artifacts retained their device, inode, size and SHA-256.
+Editor and provider source 0a4eff36eb049db5b085148f16aba3bd2c1cd10f
+SDK and template source 3048d5b1f4486689f2255d46f937f0f8d79aff30
+Previous and refreshed checksum manifests
+61e71b713b09cb41cc1dbfd0b162e829b8d43eb1dca857d0bffd5fdf3854616c  pre-author-refresh.SHA256SUMS
+03d4def91c40eea0ea72d1791511089dfae7ee2c4ec900c2a8ab7f57bb120db9  SHA256SUMS
+Changed archive entries
+803375c2ffe8c753b471244d9f699d21b7795354fbe72779689d050208a4895f  vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz
+4991bf6300ff20e8d34f6c0ef247e6dbf09053b897119b03640170eb7aaabf3c  vedit-plugin-template-0.6.3-linux-x86_64.tar.gz
+bcd84efff3a533c07dfc225046f0d6c582415ea8da85e70398a7ab9a8dc4cdee  vedit-plugin-sdk-0.6.3-linux-x86_64.tar.gz
+a6b7ce0a23652426923373fa40206ebe15c662c21f4e4d294c77e22f6ed1cd5b  vedit-plugin-template-0.6.3-linux-x86_64.tar.gz

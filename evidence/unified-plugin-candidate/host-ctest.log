@@ -1,0 +1,15 @@
+[1/2] Linking CXX executable src/app/vedit-plugin-host-tests
+[2/2] Linking CXX executable src/app/vedit-app
+Test project /vedit-build/target/qt6-build
+    Start 12: vedit-vepk-cli
+1/4 Test #12: vedit-vepk-cli ...................   Passed    1.01 sec
+    Start 13: vedit-vepk-archive-tree
+2/4 Test #13: vedit-vepk-archive-tree ..........   Passed    0.14 sec
+    Start 16: vedit-plugin-host-tests
+3/4 Test #16: vedit-plugin-host-tests ..........   Passed    5.73 sec
+    Start 45: vedit-plugin-wire-catalog
+4/4 Test #45: vedit-plugin-wire-catalog ........   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   6.88 sec

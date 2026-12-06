@@ -1,5 +1,5 @@
 //! ABI selfcheck for the batch 20261110 surface (env capture, engineering-wide
-//! rename, one-click Scala run, LINT waivers, the lint autofix/waiver knobs and
+//! rename, LINT waivers, the lint autofix/waiver knobs and
 //! the typed diagnostic `optionName`).
 //!
 //! Two halves, both driven through the exported `extern "C"` functions exactly
@@ -11,9 +11,7 @@
 //!   engine that cannot start the work answers a typed failure naming the program
 //!   or the reason (it never pretends to have done the work and never panics), the
 //!   waiver writers produce the bytes both tools load, a knob the engine cannot
-//!   honour is refused instead of silently dropped, and the one-click Scala run is
-//!   asserted against a real short-lived child: streamed output, its own exit code
-//!   and a cancel that ends the whole process tree.
+//!   honour is refused instead of silently dropped.
 //!
 //! The waiver cases run against real files in a temporary directory, so a verifier
 //! can read the bytes on disk rather than trusting a log line.
@@ -25,11 +23,10 @@ use std::time::{Duration, Instant};
 use vd_ffi::capi::{
     VdDiagnostic, VdDiagnostics, VdEnvCaptureOptions, VdEnvCaptureResult, VdEnvSelection,
     VdEnvSelectionInput, VdError, VdLintBatchOptions, VdRenameApplyResult, VdRenameIndex,
-    VdRenameOptions, VdRenamePlan, VdScalaRunOptions, VdScalaRunStatus, VdStringList,
-    VdWaiverEntry, VdWaiverOptions, VdWaiverResult, VD_ERR_CANCELLED, VD_ERR_INVALID_ARGUMENT,
-    VD_ERR_JOB_UNKNOWN, VD_ERR_NOT_FOUND, VD_ERR_SERVICE, VD_ERR_TIMEOUT, VD_ERR_WRONG_JOB_KIND,
-    VD_STATUS_FAILED, VD_STATUS_PENDING, VD_STATUS_READY, VD_WAIVER_FORMAT_SLANG,
-    VD_WAIVER_FORMAT_VERIBLE,
+    VdRenameOptions, VdRenamePlan, VdStringList, VdWaiverEntry, VdWaiverOptions, VdWaiverResult,
+    VD_ERR_CANCELLED, VD_ERR_INVALID_ARGUMENT, VD_ERR_JOB_UNKNOWN, VD_ERR_NOT_FOUND,
+    VD_ERR_SERVICE, VD_ERR_TIMEOUT, VD_ERR_WRONG_JOB_KIND, VD_STATUS_FAILED, VD_STATUS_PENDING,
+    VD_STATUS_READY, VD_WAIVER_FORMAT_SLANG, VD_WAIVER_FORMAT_VERIBLE,
 };
 use vd_ffi::deeplint::{vd_deeplint_batch_start, vd_diagnostics_free, vd_lint_batch_command_line};
 use vd_ffi::env::{
@@ -41,10 +38,6 @@ use vd_ffi::rename::{
     vd_rename_apply_poll, vd_rename_apply_result_free, vd_rename_apply_start, vd_rename_cancel,
     vd_rename_index_free, vd_rename_index_poll, vd_rename_index_start, vd_rename_plan_free,
     vd_rename_plan_poll, vd_rename_plan_start, vd_rename_release,
-};
-use vd_ffi::scala::{
-    vd_scala_run_cancel, vd_scala_run_poll, vd_scala_run_release, vd_scala_run_start,
-    vd_scala_run_status_free,
 };
 use vd_ffi::service::{
     vd_abi_version, vd_service_create, vd_service_destroy, vd_service_error, VdService,
@@ -198,13 +191,6 @@ fn the_frozen_surface_is_linked_at_abi_version_three() {
     let _: unsafe extern "C" fn(*mut VdService, u64) -> i32 = vd_rename_cancel;
     let _: unsafe extern "C" fn(*mut VdService, u64) -> i32 = vd_rename_release;
 
-    let _: unsafe extern "C" fn(*mut VdService, *const VdScalaRunOptions) -> u64 =
-        vd_scala_run_start;
-    let _: unsafe extern "C" fn(*mut VdService, u64, *mut VdScalaRunStatus) -> i32 =
-        vd_scala_run_poll;
-    let _: unsafe extern "C" fn(*mut VdService, u64) -> i32 = vd_scala_run_cancel;
-    let _: unsafe extern "C" fn(*mut VdService, u64) -> i32 = vd_scala_run_release;
-
     let _: unsafe extern "C" fn(
         *mut VdService,
         *const c_char,
@@ -227,7 +213,6 @@ fn the_frozen_surface_is_linked_at_abi_version_three() {
     let _: unsafe extern "C" fn(*mut VdRenamePlan) = vd_rename_plan_free;
     let _: unsafe extern "C" fn(*mut VdRenameIndex) = vd_rename_index_free;
     let _: unsafe extern "C" fn(*mut VdRenameApplyResult) = vd_rename_apply_result_free;
-    let _: unsafe extern "C" fn(*mut VdScalaRunStatus) = vd_scala_run_status_free;
 
     assert_eq!(
         vd_abi_version(),
@@ -526,256 +511,6 @@ fn rename_validates_identifiers_and_separates_its_three_job_kinds() {
         assert_eq!(vd_rename_release(service, index_job), 0);
         vd_rename_index_free(&mut index);
         vd_rename_plan_free(&mut plan);
-        vd_service_destroy(service);
-    }
-}
-
-/// Poll one Scala run to its terminal state, accumulating every streamed chunk.
-///
-/// Each poll hands out only the bytes produced since the previous one, so they
-/// are appended before the status strings are released; `state`/`exit_code`
-/// outlive the free (it nulls the string pointers only).
-fn poll_scala_run(
-    service: *mut VdService,
-    job: u64,
-    deadline: Instant,
-) -> (i32, VdScalaRunStatus, String, String) {
-    // SAFETY: the struct is a POD of plain values and null pointers.
-    let mut status = unsafe { std::mem::zeroed::<VdScalaRunStatus>() };
-    let mut output = String::new();
-    let mut tool = String::new();
-    loop {
-        // SAFETY: the service is live and `status` is writable.
-        let polled = unsafe { vd_scala_run_poll(service, job, &mut status) };
-        // SAFETY: the poll filled the strings, each released here exactly once.
-        unsafe {
-            if !status.output.is_null() && status.output_len > 0 {
-                output.push_str(&read_owned(status.output));
-            }
-            if !status.tool.is_null() {
-                tool = read_owned(status.tool);
-            }
-            vd_scala_run_status_free(&mut status);
-        }
-        if polled != VD_STATUS_PENDING {
-            return (polled, status, output, tool);
-        }
-        assert!(Instant::now() < deadline, "the run never settled");
-        std::thread::sleep(Duration::from_millis(5));
-    }
-}
-
-/// True while `/proc/<pid>/stat` reports a live process.
-///
-/// A zombie (`Z`) or a dead entry is `false`: for this test that is the honest
-/// meaning of "killed" — the process can no longer run even if its parent has not
-/// reaped it yet.
-fn process_is_running(pid: u32) -> bool {
-    let Ok(stat) = std::fs::read_to_string(format!("/proc/{pid}/stat")) else {
-        return false;
-    };
-    // The format is `pid (comm) state …`; `comm` may contain spaces and ')'.
-    let Some(close) = stat.rfind(')') else {
-        return false;
-    };
-    !matches!(
-        stat.get(close + 1..)
-            .and_then(|rest| rest.trim_start().chars().next()),
-        None | Some('Z') | Some('X') | Some('x')
-    )
-}
-
-/// Wait until `done` is true or `timeout` elapses (returns the final answer).
-fn wait_until(timeout: Duration, mut done: impl FnMut() -> bool) -> bool {
-    let deadline = Instant::now() + timeout;
-    loop {
-        if done() {
-            return true;
-        }
-        if Instant::now() >= deadline {
-            return false;
-        }
-        std::thread::sleep(Duration::from_millis(20));
-    }
-}
-
-/// The Scala run lane: argv validation, a missing program named in a typed
-/// error, a REAL short-lived child whose streamed output and exit code are
-/// reported, and a cancel that ends the whole process tree.
-///
-/// The name is historical: until batch 20261110's `scala-run` lane landed this
-/// entry point could only fail with `VD_ERR_UNIMPLEMENTED`. The engine really
-/// runs the plan now, so the same frozen exports are asserted against a real
-/// child (contract change authorised by the captain, mail
-/// `mail-20261112014159-478`; evidence: `evidence/batch-20261110c/scala-run/`).
-#[test]
-fn scala_run_validates_argv_and_reports_the_missing_engine() {
-    // SAFETY: a live service.
-    let service = vd_service_create();
-    assert!(!service.is_null());
-
-    // --- 1. argument validation (engine-independent, unchanged) -------------
-    let no_argv = VdScalaRunOptions {
-        root: ptr::null(),
-        argv: empty_list(),
-        env: empty_list(),
-        timeout_ms: 0,
-        merge_stderr: 0,
-    };
-    // SAFETY: the service is live; the struct is fully initialised.
-    unsafe {
-        assert_eq!(vd_scala_run_start(service, &no_argv), 0);
-        let (code, message) = last_error(service);
-        assert_eq!(code, VD_ERR_INVALID_ARGUMENT, "{message}");
-        assert!(message.contains("argv"), "{message}");
-    }
-
-    // --- 2. a program this machine does not have: typed, named failure ------
-    let missing = List::new(&["scala-cli", "run", "--offline", "."]);
-    let missing_options = VdScalaRunOptions {
-        root: ptr::null(),
-        argv: missing.list,
-        env: empty_list(),
-        timeout_ms: 0,
-        merge_stderr: 1,
-    };
-    // SAFETY: the service is live; every pointer outlives the call.
-    let job = unsafe { vd_scala_run_start(service, &missing_options) };
-    assert_ne!(job, 0);
-    let (polled, status, output, tool) =
-        poll_scala_run(service, job, Instant::now() + Duration::from_secs(10));
-    assert_eq!(
-        polled, VD_STATUS_FAILED,
-        "an unresolvable program fails the run"
-    );
-    assert_eq!(status.state, 2, "failed");
-    assert_eq!(
-        status.exit_code, -1,
-        "no exit code from a job that never ran"
-    );
-    assert_eq!(tool, "scala-cli", "the ABI names argv[0]");
-    assert!(
-        output.is_empty(),
-        "a job that never started produced no output: {output:?}"
-    );
-    // SAFETY: the service is live.
-    let (code, message) = last_error(service);
-    assert_eq!(code, VD_ERR_NOT_FOUND, "{message}");
-    assert!(message.contains("scala-cli"), "{message}");
-    // SAFETY: the service is live; the job settled above.
-    unsafe {
-        assert_eq!(vd_scala_run_cancel(service, job), 1);
-        assert_eq!(vd_scala_run_release(service, job), 1);
-    }
-
-    // --- 3. a REAL short-lived child: streamed output + its own exit code ---
-    let real = List::new(&[
-        "/bin/sh",
-        "-c",
-        "printf 'hello-from-the-scala-child\\n'; exit 3",
-    ]);
-    let real_options = VdScalaRunOptions {
-        root: ptr::null(),
-        argv: real.list,
-        env: empty_list(),
-        timeout_ms: 0,
-        merge_stderr: 1,
-    };
-    // SAFETY: the service is live; every pointer outlives the call.
-    let job = unsafe { vd_scala_run_start(service, &real_options) };
-    assert_ne!(job, 0);
-    let (polled, status, output, tool) =
-        poll_scala_run(service, job, Instant::now() + Duration::from_secs(30));
-    assert_eq!(
-        polled, VD_STATUS_READY,
-        "a real child reaches a terminal state"
-    );
-    assert_eq!(status.state, 1, "exited");
-    assert_eq!(status.exit_code, 3, "the child's own exit code is reported");
-    assert_eq!(tool, "/bin/sh", "the ABI reports argv[0]");
-    assert!(
-        output.contains("hello-from-the-scala-child"),
-        "the child's output was streamed: {output:?}"
-    );
-    // SAFETY: the service is live; the job settled above.
-    unsafe {
-        assert_eq!(vd_scala_run_cancel(service, job), 1);
-        assert_eq!(vd_scala_run_release(service, job), 1);
-    }
-
-    // --- 4. cancel ends the whole process TREE -------------------------------
-    // The fixture prints its own pid and the pid of a background grandchild, so
-    // this asserts the TREE, not just the direct child. The lane's probe proves
-    // the same at the UI level (checks 33/34 of the evidence log).
-    let tree = List::new(&["/bin/sh", "-c", "echo $$; sleep 60 & echo $!; wait"]);
-    let tree_options = VdScalaRunOptions {
-        root: ptr::null(),
-        argv: tree.list,
-        env: empty_list(),
-        timeout_ms: 0,
-        merge_stderr: 1,
-    };
-    // SAFETY: the service is live; every pointer outlives the call.
-    let job = unsafe { vd_scala_run_start(service, &tree_options) };
-    assert_ne!(job, 0);
-    let mut seen = String::new();
-    let mut pids: Vec<u32> = Vec::new();
-    let deadline = Instant::now() + Duration::from_secs(10);
-    while pids.len() < 2 {
-        assert!(
-            Instant::now() < deadline,
-            "the fixture printed no pids: {seen:?}"
-        );
-        // SAFETY: the struct is a POD of plain values and null pointers.
-        let mut status = unsafe { std::mem::zeroed::<VdScalaRunStatus>() };
-        // SAFETY: the service is live and `status` is writable.
-        let polled = unsafe { vd_scala_run_poll(service, job, &mut status) };
-        // SAFETY: the poll filled the strings, each released here exactly once.
-        unsafe {
-            if !status.output.is_null() && status.output_len > 0 {
-                seen.push_str(&read_owned(status.output));
-            }
-            vd_scala_run_status_free(&mut status);
-        }
-        assert_eq!(
-            polled, VD_STATUS_PENDING,
-            "the fixture must still be running"
-        );
-        pids = seen
-            .lines()
-            .filter_map(|line| line.trim().parse::<u32>().ok())
-            .take(2)
-            .collect();
-        std::thread::sleep(Duration::from_millis(5));
-    }
-    let (child_pid, grandchild_pid) = (pids[0], pids[1]);
-    assert!(
-        process_is_running(child_pid),
-        "child {child_pid} runs before the cancel"
-    );
-    assert!(
-        process_is_running(grandchild_pid),
-        "grandchild {grandchild_pid} runs before the cancel"
-    );
-    // SAFETY: the service is live; the job is running.
-    assert_eq!(unsafe { vd_scala_run_cancel(service, job) }, 1);
-    let (polled, status, _output, _tool) =
-        poll_scala_run(service, job, Instant::now() + Duration::from_secs(30));
-    assert_eq!(
-        polled, VD_STATUS_FAILED,
-        "a cancelled run reports the FAILED status code"
-    );
-    assert_eq!(status.state, 3, "cancelled");
-    assert_eq!(status.exit_code, -1, "a cancelled run has no exit code");
-    assert!(
-        wait_until(Duration::from_secs(10), || {
-            !process_is_running(child_pid) && !process_is_running(grandchild_pid)
-        }),
-        "cancel must kill the process tree (child {child_pid}, grandchild {grandchild_pid})"
-    );
-    // SAFETY: the service is live; the job is terminal.
-    unsafe {
-        assert_eq!(vd_scala_run_release(service, job), 1);
         vd_service_destroy(service);
     }
 }

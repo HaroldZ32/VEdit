@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+
+case "$0" in
+    */*) bindir=${0%/*} ;;
+    *) bindir=. ;;
+esac
+
+case ${VEDIT_PLUGIN_EXEC:-} in
+    /*/vedit-plugin-exec)
+        python=${VEDIT_PLUGIN_EXEC%/*}/python3
+        if [ ! -x "$python" ]; then
+            printf '%s\n' 'Hello Panel: VEdit bundled Python launcher is missing' >&2
+            exit 126
+        fi
+        ;;
+    '')
+        if [ "${VEDIT_TEMPLATE_DEV_CHECK:-}" != 1 ]; then
+            printf '%s\n' 'Hello Panel: start with packaged VEdit or use build.sh check' >&2
+            exit 126
+        fi
+        python=python3
+        ;;
+    *)
+        printf '%s\n' 'Hello Panel: invalid VEdit runtime launcher path' >&2
+        exit 126
+        ;;
+esac
+
+exec "$python" -E -s -B "$bindir/plugin.py" "$@"

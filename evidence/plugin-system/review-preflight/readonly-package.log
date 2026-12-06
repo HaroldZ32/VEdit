@@ -1,0 +1,12 @@
+runtime libc: glibc 2.17
+package mount read-only: ro,relatime
+2a020a420f0aa0b061fee57694b3328165921c6c628c650f5889520810c795ed  /package/app/bin/vd-app
+8105f6bce45f453b8ab95b9cbd82e487a5b4843bacdf932f9c7c553520940a65  /package/data/vedit/plugins/scala/libvedit_scala.so
+base-only exit=0
+installed-plugin exit=0
+PLUGIN loaded id=scala
+PLUGIN loaded id=scala
+base-again exit=0
+slang version 12.1.0+0
+slang-server version 0.3.1+2ad996f-vedit.9ca1b597c400
+GHDL 6.0.0 (6.0.0.r0.ge589c698c) [Dunoon edition]

@@ -1,0 +1,28 @@
+{"kind":"editor.projectChanged","projectRoot":null}
+{"kind":"editor.activeChanged","path":"/review/worktree/target/vedit-protocol-review.AvHUUki9/protocol-rust/fixture.sv"}
+{"id":"show","kind":"command"}
+{"id":"ping","kind":"control","value":null}
+{"id":"input","kind":"control","value":"review"}
+{"id":"hierarchy","kind":"control","value":"top"}
+{"id":"hierarchy","kind":"control","value":"child"}
+{"id":"table","kind":"control","value":"sample"}
+{"id":"run","kind":"control","value":null}
+{"id":"3817dd87-5d0d-4923-9255-4ea4a13b555c","kind":"tool.started"}
+{"id":"3817dd87-5d0d-4923-9255-4ea4a13b555c","kind":"tool.output","stream":"stdout","text":"peer stdout\n"}
+{"id":"3817dd87-5d0d-4923-9255-4ea4a13b555c","kind":"tool.output","stream":"stderr","text":"peer stderr\n"}
+{"exitCode":0,"id":"3817dd87-5d0d-4923-9255-4ea4a13b555c","kind":"tool.exited","status":"exited"}
+{"id":"run-long","kind":"control","value":null}
+{"id":"3b2da4dd-ac61-4562-a884-f3842126e9c1","kind":"tool.started"}
+{"id":"3b2da4dd-ac61-4562-a884-f3842126e9c1","kind":"tool.output","stream":"stdout","text":"peer waiting\n"}
+{"id":"stop","kind":"control","value":null}
+{"kind":"tool.stop.accepted"}
+{"exitCode":null,"id":"3b2da4dd-ac61-4562-a884-f3842126e9c1","kind":"tool.exited","status":"cancelled"}
+{"id":"edit","kind":"control","value":null}
+{"activePath":"/review/worktree/target/vedit-protocol-review.AvHUUki9/protocol-rust/fixture.sv","kind":"editor.context","projectRoot":null}
+{"kind":"editor.getSelection","range":{"end":{"column":1,"line":0},"start":{"column":0,"line":0}},"text":"A"}
+{"kind":"editor.replaceSelection"}
+{"kind":"editor.getText","text":"😀"}
+{"code":-32002,"kind":"editor.replaceText.conflict"}
+{"kind":"editor.replaceText"}
+{"kind":"editor.open"}
+{"kind":"editor.saved","path":"/review/worktree/target/vedit-protocol-review.AvHUUki9/protocol-rust/fixture.sv"}
