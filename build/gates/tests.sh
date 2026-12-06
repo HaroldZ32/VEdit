@@ -25,5 +25,7 @@ if [ ! -f "$ROOT/Cargo.toml" ]; then
   no_gate "[tests] 本项目无此门禁：尚无 Cargo workspace（Cargo.toml 不存在），Rust 骨架由 T7 交付；此门禁保持 RED，不跳过。"
 fi
 cd "$ROOT"
+# shellcheck source=../../scripts/lib-build-jobs.sh
+source "$ROOT/scripts/lib-build-jobs.sh"
 echo "[tests] cargo test --workspace"
-exec cargo test --workspace
+vedit_cargo_test --workspace

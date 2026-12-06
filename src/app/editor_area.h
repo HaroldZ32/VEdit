@@ -28,6 +28,7 @@
 #include <functional>
 #include <memory>
 
+#include "file_open_mode.h"
 #include "session_store.h"
 
 class QAction;
@@ -128,7 +129,8 @@ public:
     EditorProvider *provider() const;
     // Opens `absolutePath` as a tab of THIS pane: an already open file is
     // focused, an untouched empty tab is reused, otherwise a new tab is added.
-    bool openFile(const QString &absolutePath, QString *error = nullptr);
+    bool openFile(const QString &absolutePath, QString *error = nullptr,
+                  FileOpenMode mode = FileOpenMode::Interactive);
     QString currentFilePath() const;
     bool saveFile(QString *error = nullptr);
     // AC-1.4: Save As for the ACTIVE tab. The document is written to
@@ -227,7 +229,7 @@ public:
     // opened" notification. EditorPane::openFile() is the open seam every
     // surface uses (File > Open, CLI, Files tree, Ctrl+P, search jump, project
     // double click), so this fires for all of them.
-    void setOnFileOpened(std::function<void(const QString &absolutePath)> callback);
+    void setOnFileOpened(std::function<void(const QString &absolutePath, FileOpenMode)> callback);
 
     // UX batch 2 (R3): the ONE notification every SUCCESSFUL write goes through.
     // saveTab() (Ctrl+S, Save All, the close prompt) and saveAsFile() are the
@@ -371,7 +373,7 @@ private:
     std::function<void(EditorPane *)> onFocusRequested_;
     std::function<SaveDecision(EditorPane *, int)> onTabCloseRequested_;
     std::function<void()> onStateChanged_;
-    std::function<void(const QString &)> onFileOpened_;
+    std::function<void(const QString &, FileOpenMode)> onFileOpened_;
     // T5: the drag in flight (only one tab drag can run at a time).
     EditorPane *dragSourcePane_ = nullptr;
     quint64 dragSerial_ = 0;
@@ -506,7 +508,7 @@ public:
     // FIX 2: forwarded to every pane (current and future) — the area itself does
     // not decide anything about the opened path; the shell raises its one
     // lane-agnostic signal from it.
-    void setOnFileOpened(std::function<void(const QString &absolutePath)> callback);
+    void setOnFileOpened(std::function<void(const QString &absolutePath, FileOpenMode)> callback);
     // R3: forwarded to every pane (current and future), exactly like the open
     // notification above; the area itself decides nothing about a save.
     void setOnDocumentSaved(
@@ -577,7 +579,7 @@ private:
     std::function<bool(EditorPane *)> onClosePaneRequested_;
     std::function<SaveDecision(EditorPane *, int)> onTabCloseRequested_;
     std::function<void()> onStateChanged_;
-    std::function<void(const QString &)> onFileOpened_;
+    std::function<void(const QString &, FileOpenMode)> onFileOpened_;
     // T5: the drag in flight (only one tab drag can run at a time).
     QPointer<EditorPane> dragSourcePane_;
     quint64 dragSerial_ = 0;

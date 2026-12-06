@@ -14,7 +14,7 @@
 
 - Linux 开发机使用发行版开发包和 Rust 工具链（§2）。首次安装或下载 Cargo 依赖需要联网。
 - CI、发布打包和旧 GTK3 构建使用 Docker（rootless 设置见 `scripts/lib.sh`）。发布版本命令和文档门禁需要 Python 3.11 或更新版本。
-- 安排磁盘空间时计入 Cargo/CMake 构建树。发布构建还需要容器镜像与缓存、解包的 Scala 工具链、打包暂存和三份压缩产物。
+- 安排磁盘空间时计入 Cargo/CMake 构建树。基础包构建还需要容器镜像、打包暂存和三份压缩产物。
 
 ## 2. 在 Linux 上开发 Qt6 产品
 
@@ -22,10 +22,10 @@
 
 ```sh
 sudo apt update
-sudo apt install ca-certificates git build-essential cmake ninja-build pkg-config \
+sudo apt install ca-certificates curl git build-essential cmake ninja-build pkg-config python3 \
   qt6-base-dev qt6-declarative-dev qt6-speech-dev qt6-svg-dev \
   libkf6coreaddons-dev libkf6config-dev libkf6syntaxhighlighting-dev \
-  libkf6texteditor-dev libtree-sitter-dev
+  libkf6texteditor-dev libtree-sitter-dev libarchive-dev liblzma-dev
 ```
 
 需要编译中文翻译时另装 `qt6-tools-dev`。其他 Linux 发行版可使用同一套 Qt/KF 开发组件，
@@ -51,7 +51,7 @@ target/qt6-host-build/src/app/vedit-app
 
 `--host` 使用锁定的 Cargo 依赖构建 Rust FFI 库，再调用 CMake 和 Ninja 编译 Qt 应用。
 默认运行 Qt/KF6 与应用 Rust C ABI 两项离屏 CTest，无需 Docker、快照源或 HDL 工具。
-想只编译可加 `--no-test`。用 `VEDIT_QT6_BUILD_JOBS=2` 可减少并行编译的内存开销。
+想只编译可加 `--no-test`。编译任务数按可用 CPU 和内存自动选择，见 §12.2。
 CMake 找不到依赖时，按报错补齐对应组件的**开发包**。已安装在其他前缀的库可通过
 `CMAKE_PREFIX_PATH` 和 `PKG_CONFIG_PATH` 告知 CMake 和 pkg-config。
 
@@ -64,7 +64,7 @@ CMake 找不到依赖时，按报错补齐对应组件的**开发包**。已安�
 ```sh
 sudo apt install xvfb xauth subversion qt6-tools-dev qt6-l10n-tools
 bash scripts/build-qt.sh --host --no-test
-cmake --build target/qt6-host-build --parallel 4
+bash -c 'source scripts/lib-build-jobs.sh; vedit_cmake_build cmake target/qt6-host-build'
 ctest --test-dir target/qt6-host-build --verbose --no-tests=error
 bash build/gates/lrelease.sh
 ```
@@ -183,27 +183,38 @@ bash build/slang/build.sh
 bash scripts/build-ksh-selfbuild.sh --form F2
 docker run --rm -v "$PWD:/vedit-build" -w /vedit-build vedit-qt6-build:local \
   bash packaging/runtime/build-vhdl-payload.sh
-ROOT="$PWD" bash packaging/runtime/build-scala-payload.sh
 bash packaging/runtime/build.sh
 ```
 
-Actions 从对应构建任务取得 F2、Qt6 和预热的 Scala 输入。它在打包任务中构建 VHDL 输入。
+Actions 的打包作业从对应任务取得 F2、Qt6 和 slang 输入，构建 VHDL 输入，并生成和验证插件 SDK 与模板。
 
 从同一个暂存 AppDir 生成三种格式。发布文件在 `packaging/runtime/out/release/`：
 
 - `VEdit-<ver>-x86_64.AppImage`，支持 FUSE 挂载和解包运行。
 - `vedit-<ver>-linux-x86_64.tar.gz`，解包后运行顶层目录中的 `AppRun`。
 - `VEdit-<ver>-x86_64.run`，临时解包后启动，也支持 `--extract DIR`。
-- `SHA256SUMS`，包含上述三个包各一条 SHA-256 记录。
+- `SHA256SUMS`，在此步骤先记录上述三个包的校验值。
 
 三个包均包含私有 loader、glibc、Qt6、KF6、KTextEditor、自建 KSyntaxHighlighting、tree-sitter、字体
 和中文翻译（`bin/translations/vedit_zh_CN.qm`、`qtbase_zh_CN.qm`）。打包检查包内工具、许可和语法定义的
 隔离边界，并验证实际包的解包与启动。按[打包说明](../packaging/runtime/README.md)检查交付字节，暂存 AppDir
 是构建中间产物。如需复查用户安装命令，见[用户手册](USER_GUIDE.md#附录-a-产物形态与安装)。
 
-**版本号**为 **0.6.3**。`Cargo.toml` 的工作区版本必须与 `Cargo.lock`、根目录和终端的 CMake 项目版本、
+**版本号**为 **0.7.0**。`Cargo.toml` 的工作区版本必须与 `Cargo.lock`、根目录和终端的 CMake 项目版本、
 应用和窗口冒烟程序的版本一致。打包从工作区版本派生文件名和桌面文件的 `X-AppImage-Version`。
-从源码运行 `target/qt6-build/src/app/vedit-app --version`，或解包后运行 `./AppRun --version`。两者都应显示 `vedit-app 0.6.3`，与 `Help → About VEdit` 中的版本一致。主窗口标题显示 `VEdit` 和当前文件或工作区。
+从源码运行 `target/qt6-build/src/app/vedit-app --version`，或解包后运行 `./AppRun --version`。两者都应显示 `vedit-app 0.7.0`，与 `Help → About VEdit` 中的版本一致。主窗口标题显示 `VEdit` 和当前文件或工作区。
+
+#### 插件 SDK 与模板
+
+构建完三种 Qt 交付格式后，从仓库根目录运行以下命令。第一条命令生成并验证与编辑器同版的 SDK 和模板，第二条检查完整发布集合。
+
+```sh
+release_dir=packaging/runtime/out/release
+bash scripts/ci-qt6.sh author-assets "$release_dir"
+bash scripts/ci-qt6.sh release-assets "$release_dir"
+```
+
+两个归档分别为 `vedit-plugin-sdk-<ver>-linux-x86_64.tar.gz` 和 `vedit-plugin-template-<ver>-linux-x86_64.tar.gz`。最终 `SHA256SUMS` 覆盖这两个归档和三种编辑器格式。单独生成开发包，以及从模板检查、打包、安装和执行离线 Docker 验证的步骤见[插件开发指南](PLUGIN_DEVELOPMENT.md)。
 
 ### 7.2 旧版 GTK 产物（不是 Qt 交付物）
 
@@ -227,10 +238,8 @@ bash packaging/tarball/build.sh           # 旧 vd-app 的 tar.gz + 自解压 .r
 
 ### 7.3 交付物随包的外部工具
 
-三个 Qt6 发布包除 Qt/KF6/KTextEditor/KSyntaxHighlighting/tree-sitter、字体和中文翻译外，还提供下列
-**外部工具**。每个都由 `packaging/runtime/assemble-appdir.sh` 安装；组装的必检清单（`REQUIRED_*`
-与自检）缺少条目时**硬失败**，不会悄悄产出一个缺工具的包。版本台账见
-`scripts/versions.env`、`scripts/versions-qt.env`、`scripts/versions-scala.env` 与
+下表记录三个基础包提供的外部工具。`packaging/runtime/assemble-appdir.sh` 将 HDL 工具及 GNU diff
+加入三个基础包，并在组装时检查所需条目。版本台账见 `scripts/versions.env`、`scripts/versions-qt.env` 与
 `packaging/runtime/out/*-payload/PAYLOAD.env`。
 
 | 工具 | 版本（实测） | 用途 | 证据 |
@@ -242,36 +251,15 @@ bash packaging/tarball/build.sh           # 旧 vd-app 的 tar.gz + 自解压 .r
 | `vhdl_ls` | 0.88.0 | VHDL LSP | `evidence/batch-20261110c/vhdl/01-lsp.log` |
 | `ghdl` | 6.0.0（mcode） | VHDL 分析（合并 lint；VSG 格式化的语法门） | `evidence/batch-20261110c/vhdl/03-merged-lint.log` |
 | `vsg` + 随包 CPython | 3.36.0（Python 3.12.8） | VHDL 风格 lint 与 `--fix` 格式化 | `evidence/batch-20261110c/vhdl/04-format.log` |
-| JDK（Temurin） | 21.0.13+9 | Scala 运行 / Metals | `scripts/versions-scala.env` |
-| `scala-cli` | 1.18.0（static native） | Scala 运行 lane | `evidence/batch-20261110c/scala/01-run.log` |
-| `sbt` | 1.13.1 | sbt 工程运行 | `scripts/versions-scala.env` |
-| `metals` / `cs`（coursier） | 1.6.9 / 2.1.26 | Metals 启动器与离线解析 | `scripts/versions-scala.env` |
-| Bloop | 1.5.18（sbt）/ 2.1.2（scala-cli BSP） | Metals 的构建服务器 | `evidence/batch-20261110c/scala/metals-matrix.md` |
-| 预置缓存 | SpinalHDL 1.15.1 / Scala 2.13.12；Chisel 7.16.0 / Scala 2.13.18 + firtool | 两个示例的离线构建 | `evidence/batch-20261110c/scala/03-cache-manifest.txt`、`scala-payload/` |
 
-上述 HDL / Scala 工具的运行时解析顺序为 **bundled → local checkout → PATH → env**（工具各自的 env 名见 §10.1、
-`docs/USER_GUIDE.md` 附录 B）；工具缺失时产品给**一条**可操作的状态行，不按文件重复报错。
+HDL 工具的运行时解析顺序为 **bundled → local checkout → PATH → env**（见 §10.1）。
 文件比较优先使用包内的私有 GNU `diff`，源码构建从 `PATH` 查找 GNU diffutils。
 
 集成终端和版本控制使用宿主机上已安装的 shell。Git 和 SVN 客户端也由宿主机提供。打包门禁检查 AppDir 文件，并在空 `PATH` 下启动实际产品。真实 SVN 测试可用 `VEDIT_SVN_BIN` 和 `VEDIT_SVNADMIN` 指向测试环境中已安装的客户端和夹具工具。
 
 ### 7.4 运行期离线验证
 
-发布流水线从本次 AppImage 解包，在 `docker run --network none` 的 CentOS 7 环境中检查工具版本、
-运行 C ABI 自检并生成两个 Scala 示例的 RTL。下面是此前批次用只读挂载与 `strace` 采集的观测：
-
-- 两个 Scala 示例（`bin/scala-example spinalhdl|chisel`）：只读挂载 + `--network none` 下
-  `EXIT=0`，分别产出 `Counter.v` / `Counter.sv`；两套预置 home 互不污染（污染计数为 0）。
-  证据：`evidence/batch-20261110c/scala-payload/01-appimage-offline.log`。
-- Metals 出厂 wrapper（`bin/metals`）：真实 LSP 会话在只读 AppDir + `--network none` 下
-  `initialized=True`、BSP 连接 7.25 s、编译 2.9 s、6 次 `publishDiagnostics`；
-  `Error downloading=0`、`Read-only file system=0`、**外部 TCP 443/80 = 0**。
-  证据：`evidence/batch-20261110c/scala-metals-launch/01-launch-session.log`。
-- **诚实边界**：`strace` 仍记录到 DNS（UDP 53）尝试，全部 `ENETUNREACH`（scala-cli 的
-  `api.github.com` 提交探测与 JVM 的本机名查询）。因此本仓库**不声称“零系统调用”**；
-  要真正零尝试需要 BSP 层的 `--offline`，该 argv 由 Metals 的 scala-cli 集成生成，不归本仓库控制。
-  矩阵与审计见 `evidence/batch-20261110c/scala/05-network-audit.md`、
-  `evidence/batch-20261110c/scala/metals-matrix.md` §A–§D。
+打包作业从本次 AppImage 解包，在 `docker run --network none` 的 CentOS 7 环境中检查 HDL 工具版本、插件管理器和 C ABI。同一作业从独立模板打包并安装示例插件，在断网容器中通过 Xvfb 验证命令和面板与该 AppImage 的协议交互。运行日志保存在 Actions 的打包日志归档中。
 
 ### 7.5 C ABI 的加法增长与重建要求（以 `VdRenameOptions` 为例）
 
@@ -342,9 +330,9 @@ cargo metadata --format-version 1 --all-features > meta.json
 | `verible-verilog-ls` / `slang` 找不到 | 运行期按 **随包 → 本地取 → PATH → env** 解析（见 §10.1）；裸构建里先跑 `bash scripts/fetch-verible.sh` 与 `bash build/slang/build.sh`，或用 `VEDIT_VERIBLE_LS` / `VEDIT_SLANG` 指定 |
 | `--selftest all` 失败在 `lsp` 的 definition 检查 | 运行目录里没有 fixtures：设置 `VEDIT_SELFTEST_FIXTURES=<share>/vedit/testdata` |
 
-### 10.1 运行期工具链发现（Qt 产品：Verilog / VHDL / Scala：随包 / 本地取 / env）
+### 10.1 运行期 HDL 工具链发现（Qt 产品）
 
-`vedit-app` 的 HDL 与 Scala 功能通过**同一个解析器**查找外部工具
+`vedit-app` 通过工具链解析器查找 HDL 工具
 （`src/workspace/diagnostics/toolchain.cpp`），顺序固定为
 **bundled → local checkout → PATH → env**，并把结果打印出来：
 
@@ -353,7 +341,6 @@ cargo metadata --format-version 1 --all-features > meta.json
   missing=[...] local=[...]`；
 - VHDL：`vhdl_ls`、`ghdl`、`vsg`（+ 随包 CPython）——`VHDL-TOOLCHAIN source=vhdl_ls:… ghdl:…
   vsg:… missing=[...]`；
-- Scala：`java`、`scala-cli`、`sbt`、`metals`——同一 `TOOLCHAIN` 行尾的 `scala source=…`；
 
 1. **随包（bundled）**：把二进制放进 `vd-app` 同目录的 `bin/`（AppDir/AppImage
    形态；打包后不需要任何额外配置）。
@@ -367,23 +354,21 @@ cargo metadata --format-version 1 --all-features > meta.json
    `scripts/fetch-verible.sh`）后自动探测上述产物，**不需要设置任何环境变量**。
 3. **env 指定**：`VEDIT_VERIBLE_LS`、`VEDIT_SLANG`、`VEDIT_VHDL_LS`、`VEDIT_GHDL`、
    `VEDIT_VSG`（诊断类工具都支持 `_DIR` 形式指向目录）。
-   Scala 的 `java` / `scala-cli` / `sbt` / `metals` 走**同一个解析器**（bundled → local
-   checkout → PATH；设置页暂无它们的路径字段），本批次不声称它们接受 `VEDIT_*` 覆盖。
 
 版本控制另用宿主机的有效 `PATH`，找不到时读取 `VEDIT_GIT` / `VEDIT_SVN` 中的绝对路径。诊断行 `VCS-TOOLCHAIN` 记录 `path`、`env` 或 `missing`。
 
 缺诊断工具时，对应面板/状态栏只显示**一条**状态（缺什么、影响什么、三条修复路径），
 outline 保持空表 + 一行原因；不会按文件/请求重复报错，也不把“环境未满足”当作文件级 Error。
-VHDL 的三条工具缺失文案与 Scala 的随包解析细节见 `docs/USER_GUIDE.md` §9.4 / §9.5，
+VHDL 工具缺失时的状态说明见 `docs/USER_GUIDE.md` §9.4，
 随包版本台账见本文 §7.3。
 
 ## 11. GitHub Actions 与旧 GTK3 镜像复用
 
 | 工作流 | 触发 | 做什么 |
 |---|---|---|
-| `ci.yml` | PR → `dev`/`main`、push → `dev`、手动 | Rust、Qt6 和文档门禁。目标为 `main` 的 PR 和手动运行增加发布包验证 |
-| `image.yml` | 被调用 | 分开构建 Rust、Qt6 和 Scala 输入，打包时验证 Qt6 发布文件 |
-| `release.yml` | push `v*` tag、手动 | 构建并验证三种发布包。符合要求的 tag 推送触发 GitHub Release 发布 |
+| `ci.yml` | PR → `dev`/`main`、push → `dev`、手动 | Rust、Qt6、插件 CTest 和文档门禁。目标为 `main` 的 PR 和手动运行均验证全部发布包 |
+| `image.yml` | 被调用 | 构建 Rust 和 Qt6，并在打包作业中验证三种基础包、SDK 和独立模板 |
+| `release.yml` | push `v*` tag、手动 | 完整打包、验证并汇总校验清单。符合要求的 tag 推送触发 GitHub Release 发布 |
 
 操作步骤和发布条件见[发布指南](RELEASING.md) §6。以下脚本选项用于本地旧 GTK3 构建，允许复用已有镜像：
 
@@ -439,6 +424,20 @@ bash scripts/build-qt.sh              # Rust 构建与测试 → Qt 构建、CTe
 ```
 
 Rust 服务层测试需要 `build/slang/out/slang`，`--no-test` 只跳过 Qt 的测试。CI 从固定的 slang 构建任务获取并校验同一产物。
+
+宿主构建、测试门禁和 GitHub Actions 的构建脚本按可用 CPU 与内存选择编译任务数。
+自动计算遵守进程可用 CPU 和 Linux cgroup 配额，预留 1 GiB 内存，并为每个 CMake 任务预算
+3 GiB、每个 Cargo 或 Make 任务预算 1.5 GiB，最低使用一个任务。限制更严格的容器使用更小的值。
+参与打包的 F2、slang-server 和 VHDL 依赖编译也使用这一规则。
+
+用正整数 `VEDIT_BUILD_JOBS=2` 覆盖自动计算。Actions 可通过同名仓库变量覆盖。更具体的变量优先：
+Cargo 读取 `CARGO_BUILD_JOBS`，然后读取 `VEDIT_QT6_BUILD_JOBS`。CMake 先读取
+`VEDIT_QT6_BUILD_JOBS`，再读取 `CMAKE_BUILD_PARALLEL_LEVEL`。Make 读取 `VEDIT_QT6_BUILD_JOBS`。
+slang-server 优先使用自己的 `VEDIT_SLANG_SERVER_JOBS`。编译日志记录实际选择的任务数。
+
+编译失败时，只将失败的编译命令用一个任务和详细输出重跑一次。重跑沿用已有构建配置并用于诊断，
+原命令的非零退出状态仍使构建失败，即使重跑成功。Cargo 测试先编译测试目标，再执行一次测试。
+本地可运行 `bash scripts/ci/check-build-jobs.sh` 验证任务数和失败处理。
 
 **产物路径：`target/qt6-build/src/app/vedit-app`**（CMake 构建树 `target/qt6-build/` 已被 gitignore）。
 `bash scripts/build.sh` 是旧 Rust/GTK3 产品，只写 `target/release/vd-app`，不产出 `vedit-app`。

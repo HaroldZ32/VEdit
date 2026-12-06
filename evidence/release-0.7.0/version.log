@@ -1,0 +1,8 @@
+date: 2026-12-07T00:07:56+08:00
+candidate: 8dbaf9ac30e5a1b1e92ef1d03776cfa84677dbd6
+baseline tag: v0.6.3
+--- bash scripts/ci-qt6.sh version ---
+0.7.0
+--- cargo +stable metadata --locked --no-deps (workspace version) ---
+workspace vd-* versions: ['0.7.0']
+workspace members: 11

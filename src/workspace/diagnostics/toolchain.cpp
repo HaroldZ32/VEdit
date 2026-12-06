@@ -260,14 +260,6 @@ const ToolResolution &ToolchainReport::toolFor(ToolKind kind) const
         return ghdl;
     case ToolKind::Vsg:
         return vsg;
-    case ToolKind::ScalaJava:
-        return scalaJava;
-    case ToolKind::ScalaCli:
-        return scalaCli;
-    case ToolKind::Sbt:
-        return sbt;
-    case ToolKind::Metals:
-        return metals;
     }
     return slang;
 }
@@ -306,24 +298,6 @@ QString ToolchainReport::auxiliaryStatusLine() const
              veribleFormat.sourceLabel(),
              veribleLint.sourceLabel(),
              auxiliaryMissing().join(QStringLiteral(", ")));
-}
-
-QStringList ToolchainReport::scalaMissing() const
-{
-    QStringList absent;
-    for (const ToolResolution *tool : {&scalaJava, &scalaCli, &sbt, &metals}) {
-        if (!tool->found()) {
-            absent.append(tool->name);
-        }
-    }
-    return absent;
-}
-
-QString ToolchainReport::scalaStatusLine() const
-{
-    return QStringLiteral("source=java:%1 scala-cli:%2 sbt:%3 metals:%4 missing=[%5]")
-        .arg(scalaJava.sourceLabel(), scalaCli.sourceLabel(), sbt.sourceLabel(),
-             metals.sourceLabel(), scalaMissing().join(QStringLiteral(", ")));
 }
 
 QStringList ToolchainReport::vhdlMissing() const
@@ -461,18 +435,6 @@ QString ToolchainReport::missingMessage(ToolKind kind) const
         break;
     case ToolKind::Vsg:
         fallback = QStringLiteral("vsg");
-        break;
-    case ToolKind::ScalaJava:
-        fallback = QStringLiteral("java");
-        break;
-    case ToolKind::ScalaCli:
-        fallback = QStringLiteral("scala-cli");
-        break;
-    case ToolKind::Sbt:
-        fallback = QStringLiteral("sbt");
-        break;
-    case ToolKind::Metals:
-        fallback = QStringLiteral("metals");
         break;
     }
     const QString name = tool.name.isEmpty() ? fallback : tool.name;
@@ -619,50 +581,6 @@ ToolchainReport resolveToolchain(const ToolchainSearchContext &context)
                             context.importedGlobalVars,
                             context.pathDirs,
                             context.env);
-    // T12: the offline Scala toolchain. Bundled means `bin/java`, `bin/scala-cli`,
-    // `bin/sbt`, `bin/metals` next to the product binary — the wrappers the
-    // AppDir installs, each of which redirects the cache/daemon homes inside the
-    // AppDir (see THIRD_PARTY_NOTICES.md §11).
-    report.scalaJava = resolveOne(ToolKind::ScalaJava,
-                                  context.scalaJavaName,
-                                  QStringLiteral("VEDIT_JAVA"),
-                                  context.bundledDirs,
-                                  context.localDirs,
-                                  context.explicitPaths,
-                                  context.importedProjectVars,
-                                  context.importedGlobalVars,
-                                  context.pathDirs,
-                                  context.env);
-    report.scalaCli = resolveOne(ToolKind::ScalaCli,
-                                 context.scalaCliName,
-                                 QStringLiteral("VEDIT_SCALA_CLI"),
-                                 context.bundledDirs,
-                                 context.localDirs,
-                                 context.explicitPaths,
-                                 context.importedProjectVars,
-                                 context.importedGlobalVars,
-                                 context.pathDirs,
-                                 context.env);
-    report.sbt = resolveOne(ToolKind::Sbt,
-                            context.sbtName,
-                            QStringLiteral("VEDIT_SBT"),
-                            context.bundledDirs,
-                            context.localDirs,
-                            context.explicitPaths,
-                            context.importedProjectVars,
-                            context.importedGlobalVars,
-                            context.pathDirs,
-                            context.env);
-    report.metals = resolveOne(ToolKind::Metals,
-                               context.metalsName,
-                               QStringLiteral("VEDIT_METALS"),
-                               context.bundledDirs,
-                               context.localDirs,
-                               context.explicitPaths,
-                               context.importedProjectVars,
-                               context.importedGlobalVars,
-                               context.pathDirs,
-                               context.env);
     return report;
 }
 
@@ -709,13 +627,6 @@ ToolchainSearchContext applicationToolchainContext()
     remember("VEDIT_GHDL_DIR");
     remember("VEDIT_VSG");
     remember("VEDIT_VSG_DIR");
-    // The Scala group (T12/E5): `resolveOne` passes exactly these four names for
-    // java / scala-cli / sbt / metals. They were missing from this table, so
-    // `env:VEDIT_JAVA` (and the other three) could never resolve.
-    remember("VEDIT_JAVA");
-    remember("VEDIT_SCALA_CLI");
-    remember("VEDIT_SBT");
-    remember("VEDIT_METALS");
 
     // `explicitPaths` stays empty here: the `tools.*` settings keys reach the
     // report through `applyToolOverrides` (this lane has no settings dependency).
@@ -740,13 +651,9 @@ QString toolchainStatusLine()
 {
     const ToolchainSearchContext context = applicationToolchainContext();
     const ToolchainReport report = resolveToolchain(context);
-    // T12: the Scala group is reported in the same line, with its own chosen
-    // source, so a machine-readable selfcheck shows whether the offline payload
-    // (or a user's own toolchain) answered for java/scala-cli/sbt/metals.
-    return QStringLiteral("TOOLCHAIN %1 %2 local=[%3] vhdl %4 scala %5")
+    return QStringLiteral("TOOLCHAIN %1 %2 local=[%3] vhdl %4")
         .arg(report.statusLine(), report.auxiliaryStatusLine(),
-             context.localDirs.join(QLatin1Char(',')), report.vhdlStatusLine(),
-             report.scalaStatusLine());
+             context.localDirs.join(QLatin1Char(',')), report.vhdlStatusLine());
 }
 
 namespace {

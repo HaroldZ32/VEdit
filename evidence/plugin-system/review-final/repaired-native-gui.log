@@ -1,0 +1,33 @@
+/out/verify-t6.Mh9Rr4/pinned-repaired/vedit-app: OK
+
+start-fail exit=0
+PLUGIN rejected id=qt-tree reason=start failed (-1)
+PLUGIN loaded id=cpp-panel
+PLUGIN loaded id=rust-panel
+factory
+widget-destroy
+stop
+unload
+
+factory-fail exit=0
+PLUGIN rejected id=qt-tree reason=invalid registration
+PLUGIN loaded id=cpp-panel
+PLUGIN loaded id=rust-panel
+factory
+widget-destroy
+stop
+unload
+show
+select-u_uart
+
+normal window exit=0
+PLUGIN loaded id=cpp-panel
+PLUGIN loaded id=qt-tree
+PLUGIN loaded id=rust-panel
+factory
+show
+select-u_uart
+widget-destroy
+stop
+unload
+bdc350444ef17585221187a1cbe38ffcfbad7e2df0bbba0ebc9724b687d702cf  /out/verify-t6.Mh9Rr4/pinned-repaired/vedit-app

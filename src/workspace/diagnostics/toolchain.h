@@ -51,13 +51,6 @@ enum class ToolKind {
     VhdlLs,        ///< `vhdl_ls` (the VHDL language server, T11)
     Ghdl,          ///< `ghdl` (VHDL analysis/elaboration, T11)
     Vsg,           ///< `vsg` (VHDL style guide, T11)
-    // T12: the offline Scala toolchain the AppDir bundles. They are their own
-    // group for the same reason the VHDL tools are: an absent Scala payload must
-    // never flip the "diagnostics unavailable" status of the Verilog tools.
-    ScalaJava,     ///< `java` (the bundled JDK 21)
-    ScalaCli,      ///< `scala-cli` (static)
-    Sbt,           ///< `sbt`
-    Metals,        ///< `metals` (launched through the bundled coursier cache)
 };
 
 /// Where the resolved binary came from.
@@ -110,11 +103,6 @@ struct ToolchainReport {
     ToolResolution vhdlLs;
     ToolResolution ghdl;
     ToolResolution vsg;
-    // T12: the offline Scala toolchain (own group, own status line).
-    ToolResolution scalaJava;
-    ToolResolution scalaCli;
-    ToolResolution sbt;
-    ToolResolution metals;
 
     /// The resolution for one kind (never nullptr; an unknown kind returns
     /// the `slang` slot so a caller can never dereference null).
@@ -145,11 +133,6 @@ struct ToolchainReport {
     /// missing, what it disables and how to fix it. Single line, no probe wall;
     /// empty (silent) when every VHDL tool is present.
     QString vhdlUserMessage() const;
-    /// The T12 Scala tools with no executable.
-    QStringList scalaMissing() const;
-    /// `source=java:bundled scala-cli:bundled sbt:bundled metals:bundled
-    /// missing=[]` — the Scala half of the same resolver (T12).
-    QString scalaStatusLine() const;
     /// What the missing tools disable (empty when nothing is missing).
     QString impact() const;
     /// How the user can supply the missing tools (empty when nothing is missing).
@@ -189,10 +172,6 @@ struct ToolchainSearchContext {
     QString vhdlLsName = QStringLiteral("vhdl_ls");
     QString ghdlName = QStringLiteral("ghdl");
     QString vsgName = QStringLiteral("vsg");
-    QString scalaJavaName = QStringLiteral("java");
-    QString scalaCliName = QStringLiteral("scala-cli");
-    QString sbtName = QStringLiteral("sbt");
-    QString metalsName = QStringLiteral("metals");
 };
 
 /// Resolve both tools against `context` (pure; no process spawning).

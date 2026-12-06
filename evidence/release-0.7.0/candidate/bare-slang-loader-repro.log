@@ -1,0 +1,19 @@
+Slang Server SHA-256 731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35
+<worktree>/target/slang-server/out/slang-server: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=264407db3f9166d311b82bbad7076e72ee4d5fdb, for GNU/Linux 3.2.0, stripped
+  0x00e0:   Name: GLIBC_2.33  Flags: none  Version: 16
+  0x0100:   Name: GLIBC_2.18  Flags: none  Version: 13
+  0x0150:   Name: GLIBC_2.34  Flags: none  Version: 7
+slang-server version 0.3.1+2ad996f-vedit.9ca1b597c400
+glibc 2.17
+/candidate-slang-server: /lib64/libm.so.6: version `GLIBC_2.27' not found (required by /candidate-slang-server)
+/candidate-slang-server: /lib64/libm.so.6: version `GLIBC_2.29' not found (required by /candidate-slang-server)
+/candidate-slang-server: /lib64/libm.so.6: version `GLIBC_2.35' not found (required by /candidate-slang-server)
+/candidate-slang-server: /lib64/libc.so.6: version `GLIBC_2.32' not found (required by /candidate-slang-server)
+/candidate-slang-server: /lib64/libc.so.6: version `GLIBC_2.38' not found (required by /candidate-slang-server)
+/candidate-slang-server: /lib64/libc.so.6: version `GLIBC_2.35' not found (required by /candidate-slang-server)
+/candidate-slang-server: /lib64/libc.so.6: version `GLIBC_2.33' not found (required by /candidate-slang-server)
+/candidate-slang-server: /lib64/libc.so.6: version `GLIBC_2.18' not found (required by /candidate-slang-server)
+/candidate-slang-server: /lib64/libc.so.6: version `GLIBC_2.36' not found (required by /candidate-slang-server)
+/candidate-slang-server: /lib64/libc.so.6: version `GLIBC_2.34' not found (required by /candidate-slang-server)
+/candidate-slang-server: /lib64/libc.so.6: version `GLIBC_2.25' not found (required by /candidate-slang-server)
+CentOS bare-dependency exit=1

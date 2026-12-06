@@ -1,0 +1,11 @@
+48886083d1432654fa88f04d91e72cb365c5f8a2
+PASS exact five packages and SHA256SUMS
+PASS rejected wrong-name release fixture
+PASS rejected extra-asset release fixture
+PASS rejected extra-checksum release fixture
+PASS rejected wrong-hash release fixture
+PASS bash -n on all six changed shell scripts
+PASS parsed all three workflows, reusable call edges and six artifact IDs
+PASS git diff --check for edited tracked packaging paths
+PASS provider source roots, release scripts, pins and dedicated probe are absent
+PASS no provider or retired release terms in the active T2 paths

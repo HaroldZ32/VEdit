@@ -1,0 +1,112 @@
+Fixture logs: target/compile-jobs.cyE1cx
+Resource fixture: memory-limited=1 cpu-quota-limited=2
+[compile] VEDIT_BUILD_JOBS must be a positive job count (got 0)
+[compile] cmake jobs=3
+[ 16%] Building C object CMakeFiles/parts.dir/part3.c.o
+[ 33%] Building C object CMakeFiles/parts.dir/part2.c.o
+[ 50%] Building C object CMakeFiles/parts.dir/part1.c.o
+[ 66%] Building C object CMakeFiles/parts.dir/part4.c.o
+[ 83%] Building C object CMakeFiles/parts.dir/part5.c.o
+[100%] Linking C static library libparts.a
+[100%] Built target parts
+Real CMake default: jobs=3 measured simultaneous compiler processes=3
+[compile] cmake jobs=2
+[ 16%] Building C object CMakeFiles/parts.dir/part1.c.o
+[ 33%] Building C object CMakeFiles/parts.dir/part2.c.o
+Injected one compiler failure
+gmake[2]: *** [CMakeFiles/parts.dir/build.make:79: CMakeFiles/parts.dir/part1.c.o] Error 37
+gmake[2]: *** Waiting for unfinished jobs....
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/parts.dir/all] Error 2
+gmake: *** [Makefile:91: all] Error 2
+[compile] cmake exited 2. Replaying once with jobs=1 and verbose output.
+Change Dir: '<worktree>/target/compile-jobs.cyE1cx/transient'
+
+Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile -j1
+/usr/bin/cmake -S<worktree>/target/compile-jobs.cyE1cx/src -B<worktree>/target/compile-jobs.cyE1cx/transient --check-build-system CMakeFiles/Makefile.cmake 0
+/usr/bin/cmake -E cmake_progress_start <worktree>/target/compile-jobs.cyE1cx/transient/CMakeFiles <worktree>/target/compile-jobs.cyE1cx/transient//CMakeFiles/progress.marks
+/usr/bin/gmake  -f CMakeFiles/Makefile2 all
+gmake[1]: Entering directory '<worktree>/target/compile-jobs.cyE1cx/transient'
+/usr/bin/gmake  -f CMakeFiles/parts.dir/build.make CMakeFiles/parts.dir/depend
+gmake[2]: Entering directory '<worktree>/target/compile-jobs.cyE1cx/transient'
+cd <worktree>/target/compile-jobs.cyE1cx/transient && /usr/bin/cmake -E cmake_depends "Unix Makefiles" <worktree>/target/compile-jobs.cyE1cx/src <worktree>/target/compile-jobs.cyE1cx/src <worktree>/target/compile-jobs.cyE1cx/transient <worktree>/target/compile-jobs.cyE1cx/transient <worktree>/target/compile-jobs.cyE1cx/transient/CMakeFiles/parts.dir/DependInfo.cmake "--color=" parts
+Dependencies file "CMakeFiles/parts.dir/part2.c.o.d" is newer than depends file "<worktree>/target/compile-jobs.cyE1cx/transient/CMakeFiles/parts.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target parts
+gmake[2]: Leaving directory '<worktree>/target/compile-jobs.cyE1cx/transient'
+/usr/bin/gmake  -f CMakeFiles/parts.dir/build.make CMakeFiles/parts.dir/build
+gmake[2]: Entering directory '<worktree>/target/compile-jobs.cyE1cx/transient'
+[ 16%] Building C object CMakeFiles/parts.dir/part1.c.o
+<worktree>/target/compile-jobs.cyE1cx/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part1.c.o -MF CMakeFiles/parts.dir/part1.c.o.d -o CMakeFiles/parts.dir/part1.c.o -c <worktree>/target/compile-jobs.cyE1cx/src/part1.c
+[ 33%] Building C object CMakeFiles/parts.dir/part3.c.o
+<worktree>/target/compile-jobs.cyE1cx/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part3.c.o -MF CMakeFiles/parts.dir/part3.c.o.d -o CMakeFiles/parts.dir/part3.c.o -c <worktree>/target/compile-jobs.cyE1cx/src/part3.c
+[ 50%] Building C object CMakeFiles/parts.dir/part4.c.o
+<worktree>/target/compile-jobs.cyE1cx/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part4.c.o -MF CMakeFiles/parts.dir/part4.c.o.d -o CMakeFiles/parts.dir/part4.c.o -c <worktree>/target/compile-jobs.cyE1cx/src/part4.c
+[ 66%] Building C object CMakeFiles/parts.dir/part5.c.o
+<worktree>/target/compile-jobs.cyE1cx/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part5.c.o -MF CMakeFiles/parts.dir/part5.c.o.d -o CMakeFiles/parts.dir/part5.c.o -c <worktree>/target/compile-jobs.cyE1cx/src/part5.c
+[ 83%] Linking C static library libparts.a
+/usr/bin/cmake -P CMakeFiles/parts.dir/cmake_clean_target.cmake
+/usr/bin/cmake -E cmake_link_script CMakeFiles/parts.dir/link.txt --verbose=1
+/usr/bin/ar qc libparts.a CMakeFiles/parts.dir/part1.c.o CMakeFiles/parts.dir/part2.c.o CMakeFiles/parts.dir/part3.c.o CMakeFiles/parts.dir/part4.c.o CMakeFiles/parts.dir/part5.c.o
+/usr/bin/ranlib libparts.a
+gmake[2]: Leaving directory '<worktree>/target/compile-jobs.cyE1cx/transient'
+[100%] Built target parts
+gmake[1]: Leaving directory '<worktree>/target/compile-jobs.cyE1cx/transient'
+/usr/bin/cmake -E cmake_progress_start <worktree>/target/compile-jobs.cyE1cx/transient/CMakeFiles 0
+
+[compile] cmake diagnostic exit=0; returning original exit=2
+[compile] cmake jobs=2
+Injected one compiler failure
+[compile] cmake diagnostic exit=0; returning original exit=2
+[compile] cmake jobs=2
+[ 33%] Building C object CMakeFiles/parts.dir/part2.c.o
+[ 33%] Building C object CMakeFiles/parts.dir/part1.c.o
+<worktree>/target/compile-jobs.cyE1cx/src/part1.c:1:2: error: #error deliberate permanent compiler failure
+    1 | #error deliberate permanent compiler failure
+      |  ^~~~~
+gmake[2]: *** [CMakeFiles/parts.dir/build.make:79: CMakeFiles/parts.dir/part1.c.o] Error 1
+gmake[2]: *** Waiting for unfinished jobs....
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/parts.dir/all] Error 2
+gmake: *** [Makefile:91: all] Error 2
+[compile] cmake exited 2. Replaying once with jobs=1 and verbose output.
+Change Dir: '<worktree>/target/compile-jobs.cyE1cx/permanent'
+
+Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile -j1
+/usr/bin/cmake -S<worktree>/target/compile-jobs.cyE1cx/src -B<worktree>/target/compile-jobs.cyE1cx/permanent --check-build-system CMakeFiles/Makefile.cmake 0
+/usr/bin/cmake -E cmake_progress_start <worktree>/target/compile-jobs.cyE1cx/permanent/CMakeFiles <worktree>/target/compile-jobs.cyE1cx/permanent//CMakeFiles/progress.marks
+/usr/bin/gmake  -f CMakeFiles/Makefile2 all
+gmake[1]: Entering directory '<worktree>/target/compile-jobs.cyE1cx/permanent'
+/usr/bin/gmake  -f CMakeFiles/parts.dir/build.make CMakeFiles/parts.dir/depend
+gmake[2]: Entering directory '<worktree>/target/compile-jobs.cyE1cx/permanent'
+cd <worktree>/target/compile-jobs.cyE1cx/permanent && /usr/bin/cmake -E cmake_depends "Unix Makefiles" <worktree>/target/compile-jobs.cyE1cx/src <worktree>/target/compile-jobs.cyE1cx/src <worktree>/target/compile-jobs.cyE1cx/permanent <worktree>/target/compile-jobs.cyE1cx/permanent <worktree>/target/compile-jobs.cyE1cx/permanent/CMakeFiles/parts.dir/DependInfo.cmake "--color=" parts
+Dependencies file "CMakeFiles/parts.dir/part1.c.o.d" is newer than depends file "<worktree>/target/compile-jobs.cyE1cx/permanent/CMakeFiles/parts.dir/compiler_depend.internal".
+Dependencies file "CMakeFiles/parts.dir/part2.c.o.d" is newer than depends file "<worktree>/target/compile-jobs.cyE1cx/permanent/CMakeFiles/parts.dir/compiler_depend.internal".
+Consolidate compiler generated dependencies of target parts
+gmake[2]: Leaving directory '<worktree>/target/compile-jobs.cyE1cx/permanent'
+/usr/bin/gmake  -f CMakeFiles/parts.dir/build.make CMakeFiles/parts.dir/build
+gmake[2]: Entering directory '<worktree>/target/compile-jobs.cyE1cx/permanent'
+[ 16%] Building C object CMakeFiles/parts.dir/part1.c.o
+<worktree>/target/compile-jobs.cyE1cx/src/launcher /usr/bin/cc   -O3 -DNDEBUG -MD -MT CMakeFiles/parts.dir/part1.c.o -MF CMakeFiles/parts.dir/part1.c.o.d -o CMakeFiles/parts.dir/part1.c.o -c <worktree>/target/compile-jobs.cyE1cx/src/part1.c
+<worktree>/target/compile-jobs.cyE1cx/src/part1.c:1:2: error: #error deliberate permanent compiler failure
+    1 | #error deliberate permanent compiler failure
+      |  ^~~~~
+gmake[2]: *** [CMakeFiles/parts.dir/build.make:79: CMakeFiles/parts.dir/part1.c.o] Error 1
+gmake[2]: Leaving directory '<worktree>/target/compile-jobs.cyE1cx/permanent'
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/parts.dir/all] Error 2
+gmake[1]: Leaving directory '<worktree>/target/compile-jobs.cyE1cx/permanent'
+gmake: *** [Makefile:91: all] Error 2
+
+[compile] cmake diagnostic exit=2; returning original exit=2
+[compile] cmake diagnostic exit=2; returning original exit=2
+[compile] cargo jobs=5
+[compile] cargo exited 37. Replaying once with jobs=1 and verbose output.
+[compile] cargo diagnostic exit=0; returning original exit=37
+test --jobs 5 --no-run --workspace
+test --jobs 1 --verbose --no-run --workspace
+[compile] cargo jobs=2
+test --jobs 2 --no-run --workspace
+test --jobs 2 --workspace
+[compile] make jobs=3
+[compile] make exited 39. Replaying once with jobs=1 and verbose output.
+[compile] make diagnostic exit=0; returning original exit=39
+-j 3 all
+-j 1 V=1 VERBOSE=1 all
+Build jobs regression PASS

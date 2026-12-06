@@ -1,0 +1,13 @@
+VEdit-0.6.3-x86_64.AppImage: OK
+VEdit-0.6.3-x86_64.run: OK
+vedit-0.6.3-linux-x86_64.tar.gz: OK
+
++ env APPIMAGE_EXTRACT_AND_RUN=1 ./VEdit-0.6.3-x86_64.AppImage --state-dir /tmp/appimage-state --no-session-restore --hold 500
+appimage exit=0 scala-provider=absent
+
++ /tmp/tarball/vedit-0.6.3-linux-x86_64/AppRun --state-dir /tmp/directory-state --no-session-restore --hold 500
+directory exit=0 scala-provider=absent
+
++ ./VEdit-0.6.3-x86_64.run --state-dir /tmp/self-extracting-state --no-session-restore --hold 500
+self-extracting exit=0 scala-provider=absent
+/bin/mkdir: cannot create directory '/tmp/run-dir': File exists

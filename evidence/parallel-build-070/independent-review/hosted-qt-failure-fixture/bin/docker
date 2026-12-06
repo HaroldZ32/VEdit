@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ "${1:-}" == run ]]; then
+  shift
+  exec "$T3_REAL_DOCKER" run --mount "type=bind,source=$T3_BAD_SOURCE,target=/vedit-build/src/syntax/provider/tests/fixture/fixture_binding.cpp,readonly" "$@"
+fi
+exec "$T3_REAL_DOCKER" "$@"

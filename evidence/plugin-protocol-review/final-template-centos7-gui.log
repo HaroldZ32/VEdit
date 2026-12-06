@@ -1,0 +1,14 @@
+Raw GUI and wire evidence /review/worktree/evidence/plugin-protocol-review/runs/centos-author.txyoUSIj
+a5338d7b6f2f6546b30fea6b3278b48a3859c57d801227d0738dee7986073286  /review/worktree/target/unified-plugin-final/VEdit-0.6.3-x86_64.AppImage
+a6b7ce0a23652426923373fa40206ebe15c662c21f4e4d294c77e22f6ed1cd5b  /review/worktree/target/unified-plugin-final/vedit-plugin-template-0.6.3-linux-x86_64.tar.gz
+Offline Docker image sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4 with network none
+AppDir bind is read-only; isolated plugin root writable=true
+glibc 2.17
+System python Python 2.7.5
+System python3 absent with standard PATH
+8d8b6c8ab3b19235a3efa02dab30adfa70060dba46622466daa34723e357b0a4  /review/worktree/target/vedit-protocol-review.NWI6fjpj/centos-template/vedit-plugin-template/hello-panel.vepk
+PASS CentOS 7 AppRun pack, validate, install and installed entrypoint syntax
+X11 Project menu selected Show Hello Panel
+PLUGIN loaded id=hello-panel kind=protocol
+PASS live Hello Panel PID 91 maps /review/worktree/target/vedit-protocol-review.NWI6fjpj/squashfs-root/usr/lib/vhdl/python/bin/python3.12
+PASS CentOS 7 GUI switched from Panel opened to Hello from VEdit and exited normally

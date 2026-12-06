@@ -1,0 +1,6 @@
+$ docker top <pinned-qt-build-container> -eo pid,comm,pcpu
+sample=1 cc1plus=4 cpu_percent= 99.6 99.5 97.6 95.0
+sample=2 cc1plus=4 cpu_percent= 99.8 99.4 100 97.6
+sample=3 cc1plus=4 cpu_percent= 99.3 98.6 83.3 87.5
+sample=4 cc1plus=4 cpu_percent= 99.5 99.1 99.0 98.7
+sample=5 cc1plus=4 cpu_percent= 99.4 99.5 99.5 100

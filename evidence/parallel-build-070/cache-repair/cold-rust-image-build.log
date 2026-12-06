@@ -1,0 +1,555 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.build
+#1 transferring dockerfile: 12.77kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.m.daocloud.io/library/centos@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 557B done
+#3 DONE 0.0s
+
+#4 [rust-build  1/10] FROM docker.m.daocloud.io/library/centos@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+#4 resolve docker.m.daocloud.io/library/centos@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 7.41kB done
+#5 DONE 0.0s
+
+#6 [rust-build  4/10] RUN yum -y install       gcc gcc-c++ make pkgconfig git curl tar xz bzip2 which findutils file       glib2-devel gtk3-devel libxml2-devel gettext       gdk-pixbuf2 gdk-pixbuf2-devel       python3       dejavu-sans-fonts dejavu-sans-mono-fonts fontconfig       xorg-x11-server-Xvfb xorg-x11-utils mesa-demos mesa-libGL  && yum clean all
+#6 CACHED
+
+#7 [rust-build  5/10] RUN mkdir -p /opt/vedit  && { echo "## gtk3 immodule packages in the CentOS 7.9.2009 vault:";       for pkg in gtk3-immodule-xim gtk3-immodule-ibus ibus-gtk3; do         if yum -y install "$pkg" >/dev/null 2>&1; then echo "installed $pkg";         else echo "not available: $pkg"; fi;       done;       echo "## immodule files:";       ls -l /usr/lib64/gtk-3.0/3.0.0/immodules/ 2>&1 || true;     } | tee /opt/vedit/immodules.txt
+#7 CACHED
+
+#8 [rust-build  6/10] RUN set -eux;     curl -fsSL -o /tmp/meson.whl "https://files.pythonhosted.org/packages/01/48/b4ba2490ed26c73618736dece01a68a609713f1a7923563d4c41ac966b3b/meson-0.59.4-py3-none-any.whl";     echo "9db5bb89d3bd1c8e9c15974be5fa656f50491c48d53c43b6eb5cfe406dff3fd6  /tmp/meson.whl" | sha256sum -c -;     curl -fsSL -o /tmp/ninja.whl "https://files.pythonhosted.org/packages/0f/58/854ce5aab0ff5c33d66e1341b0be42f0330797335011880f7fbd88449996/ninja-1.11.1-py2.py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl";     echo "817e2aee2a4d28a708a67bcfba1817ae502c32c6d8ef80e50d63b0f23adf3a08  /tmp/ninja.whl" | sha256sum -c -;     mkdir -p /opt/wheels/meson /opt/wheels/ninja;     python3 -m zipfile -e /tmp/meson.whl /opt/wheels/meson;     pysite=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])');     mkdir -p "$pysite";     cp -a /opt/wheels/meson/mesonbuild "$pysite/";     { echo '#!/usr/bin/python3';       echo 'import sys';       echo 'from mesonbuild.mesonmain import main';       echo 'if __name__ == "__main__":';       echo '    sys.exit(main())';     } > /usr/local/bin/meson;     chmod 755 /usr/local/bin/meson;     python3 -m zipfile -e /tmp/ninja.whl /opt/wheels/ninja;     cp /opt/wheels/ninja/ninja/data/bin/ninja /usr/local/bin/ninja;     chmod 755 /usr/local/bin/ninja;     meson --version; ninja --version
+#8 CACHED
+
+#9 [rust-build  2/10] COPY scripts/docker/vault.repo.in /tmp/vault.repo.in
+#9 CACHED
+
+#10 [rust-build  3/10] RUN rm -f /etc/yum.repos.d/CentOS-*.repo  && sed "s|@CENTOS_VAULT_BASE@|https://mirrors.tuna.tsinghua.edu.cn/centos-vault/7.9.2009|g" /tmp/vault.repo.in > /etc/yum.repos.d/vault.repo  && rm -f /tmp/vault.repo.in  && cat /etc/yum.repos.d/vault.repo
+#10 CACHED
+
+#11 [rust-build  7/10] RUN set -eux;     curl -fsSL -o /tmp/rustup-init "https://static.rust-lang.org/rustup/archive/1.29.2/x86_64-unknown-linux-gnu/rustup-init";     echo "5be191e8c70a5007074254cb74d78dbfdd25cd5a61c27de7b8e5410122ec24f4  /tmp/rustup-init" | sha256sum -c -;     chmod 755 /tmp/rustup-init;     RUSTUP_HOME=/opt/rust CARGO_HOME=/opt/cargo /tmp/rustup-init       -y --no-modify-path --profile minimal --default-toolchain "1.99.0";     RUSTUP_HOME=/opt/rust CARGO_HOME=/opt/cargo /opt/cargo/bin/rustup component add       --toolchain "1.99.0" rustfmt clippy;     chmod -R a+rX /opt/rust /opt/cargo;     RUSTUP_HOME=/opt/rust CARGO_HOME=/opt/cargo /opt/cargo/bin/rustc --version
+#11 CACHED
+
+#12 [rust-build  8/10] COPY scripts/lib-build-jobs.sh /opt/vedit/lib-build-jobs.sh
+#12 DONE 0.1s
+
+#13 [rust-build  9/10] RUN set -eux;     curl -fsSL -o /tmp/gtksourceview.tar.xz "https://download.gnome.org/sources/gtksourceview/4.6/gtksourceview-4.6.1.tar.xz";     echo "63f487a7ab59612ffa9e7be1883dbd274ab1016afcede3239b93b0fc384df874  /tmp/gtksourceview.tar.xz" | sha256sum -c -;     mkdir -p /opt/src/gtksourceview;     tar -xJf /tmp/gtksourceview.tar.xz -C /opt/src/gtksourceview --strip-components=1;     cd /opt/src/gtksourceview;     meson setup build --prefix=/opt/gsv4 --libdir=lib64       -Dgtk_doc=false -Dgir=false -Dvapi=false -Dinstall_tests=false -Dglade_catalog=false;     bash -ec '. /opt/vedit/lib-build-jobs.sh; vedit_ninja_build ninja -C build';     bash -ec '. /opt/vedit/lib-build-jobs.sh; vedit_ninja_build ninja -C build install';     rm -rf /opt/src/gtksourceview /tmp/gtksourceview.tar.xz
+#13 0.210 + curl -fsSL -o /tmp/gtksourceview.tar.xz https://download.gnome.org/sources/gtksourceview/4.6/gtksourceview-4.6.1.tar.xz
+#13 1.116 + echo '63f487a7ab59612ffa9e7be1883dbd274ab1016afcede3239b93b0fc384df874  /tmp/gtksourceview.tar.xz'
+#13 1.116 + sha256sum -c -
+#13 1.118 /tmp/gtksourceview.tar.xz: OK
+#13 1.118 + mkdir -p /opt/src/gtksourceview
+#13 1.120 + tar -xJf /tmp/gtksourceview.tar.xz -C /opt/src/gtksourceview --strip-components=1
+#13 1.182 + cd /opt/src/gtksourceview
+#13 1.182 + meson setup build --prefix=/opt/gsv4 --libdir=lib64 -Dgtk_doc=false -Dgir=false -Dvapi=false -Dinstall_tests=false -Dglade_catalog=false
+#13 2.491 The Meson build system
+#13 2.491 Version: 0.59.4
+#13 2.491 Source dir: /opt/src/gtksourceview
+#13 2.491 Build dir: /opt/src/gtksourceview/build
+#13 2.491 Build type: native build
+#13 2.491 Project name: gtksourceview
+#13 2.491 Project version: 4.6.1
+#13 2.491 C compiler for the host machine: cc (gcc 4.8.5 "cc (GCC) 4.8.5 20150623 (Red Hat 4.8.5-44)")
+#13 2.491 C linker for the host machine: cc ld.bfd 2.27-44
+#13 2.491 Host machine cpu family: x86_64
+#13 2.491 Host machine cpu: x86_64
+#13 2.491 Library m found: YES
+#13 2.491 Found pkg-config: /usr/bin/pkg-config (0.27.1)
+#13 2.491 Run-time dependency glib-2.0 found: YES 2.56.1
+#13 2.491 Run-time dependency gobject-2.0 found: YES 2.56.1
+#13 2.491 Run-time dependency gio-2.0 found: YES 2.56.1
+#13 2.491 Run-time dependency gtk+-3.0 found: YES 3.22.30
+#13 2.491 Run-time dependency libxml-2.0 found: YES 2.9.1
+#13 2.491 Run-time dependency fribidi found: YES 1.0.2
+#13 2.491 Did not find CMake 'cmake'
+#13 2.491 Found CMake: NO
+#13 2.491 Run-time dependency gtk+-quartz-3.0 found: NO (tried pkgconfig and cmake)
+#13 2.491 Program xmllint found: YES (/usr/bin/xmllint)
+#13 2.491 Has header "unistd.h" : YES 
+#13 2.491 Compiler for C supports arguments -Wcast-align: YES 
+#13 2.491 Compiler for C supports arguments -Wdeclaration-after-statement: YES 
+#13 2.491 Compiler for C supports arguments -Werror=address: YES 
+#13 2.491 Compiler for C supports arguments -Werror=array-bounds: YES 
+#13 2.491 Compiler for C supports arguments -Werror=empty-body: YES 
+#13 2.491 Compiler for C supports arguments -Werror=implicit: YES 
+#13 2.491 Compiler for C supports arguments -Werror=implicit-function-declaration: YES 
+#13 2.491 Compiler for C supports arguments -Werror=incompatible-pointer-types: NO 
+#13 2.491 Compiler for C supports arguments -Werror=init-self: YES 
+#13 2.491 Compiler for C supports arguments -Werror=int-conversion: NO 
+#13 2.491 Compiler for C supports arguments -Werror=int-to-pointer-cast: YES 
+#13 2.491 Compiler for C supports arguments -Werror=main: YES 
+#13 2.491 Compiler for C supports arguments -Werror=misleading-indentation: NO 
+#13 2.491 Compiler for C supports arguments -Werror=missing-braces: YES 
+#13 2.491 Compiler for C supports arguments -Werror=missing-include-dirs: YES 
+#13 2.491 Compiler for C supports arguments -Werror=nonnull: YES 
+#13 2.491 Compiler for C supports arguments -Werror=overflow: YES 
+#13 2.491 Compiler for C supports arguments -Werror=parenthesis: NO 
+#13 2.491 Compiler for C supports arguments -Werror=pointer-arith: YES 
+#13 2.491 Compiler for C supports arguments -Werror=pointer-to-int-cast: YES 
+#13 2.491 Compiler for C supports arguments -Werror=return-type: YES 
+#13 2.491 Compiler for C supports arguments -Werror=sequence-point: YES 
+#13 2.491 Compiler for C supports arguments -Werror=shadow: YES 
+#13 2.491 Compiler for C supports arguments -Werror=strict-prototypes: YES 
+#13 2.491 Compiler for C supports arguments -Werror=trigraphs: YES 
+#13 2.491 Compiler for C supports arguments -Werror=undef: YES 
+#13 2.491 Compiler for C supports arguments -Werror=write-strings: YES 
+#13 2.491 Compiler for C supports arguments -Wformat-nonliteral: YES 
+#13 2.491 Compiler for C supports arguments -Werror=format-security -Werror=format=2: YES 
+#13 2.491 Compiler for C supports arguments -Wignored-qualifiers: YES 
+#13 2.491 Compiler for C supports arguments -Wimplicit-function-declaration: YES 
+#13 2.491 Compiler for C supports arguments -Wlogical-op: YES 
+#13 2.491 Compiler for C supports arguments -Wmissing-format-attribute: YES 
+#13 2.491 Compiler for C supports arguments -Wmissing-include-dirs: YES 
+#13 2.491 Compiler for C supports arguments -Wmissing-noreturn: YES 
+#13 2.491 Compiler for C supports arguments -Wnested-externs: YES 
+#13 2.491 Compiler for C supports arguments -Wno-cast-function-type: NO 
+#13 2.491 Compiler for C supports arguments -Wno-missing-field-initializers: YES 
+#13 2.491 Compiler for C supports arguments -Wno-sign-compare: YES 
+#13 2.491 Compiler for C supports arguments -Wno-unused-parameter: YES 
+#13 2.491 Compiler for C supports arguments -Wold-style-definition: YES 
+#13 2.491 Compiler for C supports arguments -Wpointer-arith: YES 
+#13 2.491 Compiler for C supports arguments -Wstrict-prototypes: YES 
+#13 2.491 Compiler for C supports arguments -Wswitch-default: YES 
+#13 2.491 Compiler for C supports arguments -Wswitch-enum: YES 
+#13 2.491 Compiler for C supports arguments -Wundef: YES 
+#13 2.491 Compiler for C supports arguments -Wuninitialized: YES 
+#13 2.491 Compiler for C supports arguments -Wunused: YES 
+#13 2.491 Compiler for C supports arguments -fno-strict-aliasing: YES 
+#13 2.491 Compiler for C supports arguments -fstack-protector-strong: YES 
+#13 2.491 Compiler for C supports arguments -Wmissing-declarations: YES 
+#13 2.743 Compiler for C supports arguments -fvisibility=hidden: YES 
+#13 2.743 Compiler for C supports link arguments -Wl,-z,defs: YES 
+#13 2.743 Compiler for C supports link arguments -Wl,-z,now: YES 
+#13 2.743 Compiler for C supports link arguments -Wl,-z,relro: YES 
+#13 2.743 Configuring config.h using configuration
+#13 2.743 Found pkg-config: /usr/bin/pkg-config (0.27.1)
+#13 2.743 Program glib-genmarshal found: YES (/usr/bin/glib-genmarshal)
+#13 2.743 Program glib-mkenums found: YES (/usr/bin/glib-mkenums)
+#13 2.743 Program glib-mkenums found: YES (/usr/bin/glib-mkenums)
+#13 2.743 Configuring gtksourceversion.h using configuration
+#13 2.743 Program glib-compile-resources found: YES (/usr/bin/glib-compile-resources)
+#13 2.743 WARNING: extract_all_objects called without setting recursive
+#13 2.743 keyword argument. Meson currently defaults to
+#13 2.743 non-recursive to maintain backward compatibility but
+#13 2.743 the default will be changed in the future.
+#13 2.743 
+#13 2.743 WARNING: extract_all_objects called without setting recursive
+#13 2.743 keyword argument. Meson currently defaults to
+#13 2.743 non-recursive to maintain backward compatibility but
+#13 2.743 the default will be changed in the future.
+#13 2.743 
+#13 2.743 Program glib-compile-resources found: YES (/usr/bin/glib-compile-resources)
+#13 2.743 Program glib-compile-resources found: YES (/usr/bin/glib-compile-resources)
+#13 2.743 Program glib-compile-resources found: YES (/usr/bin/glib-compile-resources)
+#13 2.743 Message: 
+#13 2.743 ------
+#13 2.743 GtkSourceView 4.6.1 (4)
+#13 2.743 
+#13 2.743   Documentation: false
+#13 2.743   Glade catalog: false
+#13 2.743   Install tests: false
+#13 2.743   Introspection: false
+#13 2.743       Vala vapi: false
+#13 2.743 
+#13 2.743 Directories:
+#13 2.743          prefix: /opt/gsv4
+#13 2.743      includedir: /opt/gsv4/include
+#13 2.743          libdir: /opt/gsv4/lib64
+#13 2.743         datadir: /opt/gsv4/share
+#13 2.743 ------
+#13 2.743 Build targets in project: 47
+#13 2.743 
+#13 2.743 Found ninja-1.11.1.git.kitware.jobserver-1 at /usr/local/bin/ninja
+#13 2.778 + bash -ec '. /opt/vedit/lib-build-jobs.sh; vedit_ninja_build ninja -C build'
+#13 2.781 [compile] ninja jobs=2
+#13 2.783 ninja: Entering directory `build'
+#13 2.802 [1/137] Generating gtksource-marshal_h with a custom command
+#13 2.802 INFO: Reading ../gtksourceview/gtksourcemarshalers.list...
+#13 2.803 [2/137] Generating gtksource-marshal_c with a custom command
+#13 2.803 INFO: Reading ../gtksourceview/gtksourcemarshalers.list...
+#13 3.020 [3/137] Generating gtksource-enumtypes.h with a custom command (wrapped by meson because command contains newlines, to capture output)
+#13 3.023 [4/137] Generating gtksource-enumtypes.c with a custom command (wrapped by meson because command contains newlines, to capture output)
+#13 3.132 [5/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/meson-generated_.._gtksource-marshal.c.o
+#13 3.223 [6/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/meson-generated_.._gtksource-enumtypes.c.o
+#13 3.483 [7/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcebuffer.c.o
+#13 3.511 [8/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcecompletion.c.o
+#13 3.615 [9/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcecompletioncontext.c.o
+#13 3.658 [10/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcecompletioninfo.c.o
+#13 3.742 [11/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcecompletionproposal.c.o
+#13 3.764 [12/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcecompletionitem.c.o
+#13 3.826 [13/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourceencoding.c.o
+#13 3.886 [14/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcecompletionprovider.c.o
+#13 3.988 [15/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcefile.c.o
+#13 4.074 [16/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcefileloader.c.o
+#13 4.187 [17/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcefilesaver.c.o
+#13 4.281 [18/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcegutter.c.o
+#13 4.388 [19/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcegutterrenderer.c.o
+#13 4.421 [20/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcegutterrendererpixbuf.c.o
+#13 4.457 [21/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourceinit.c.o
+#13 4.530 [22/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcegutterrenderertext.c.o
+#13 4.650 [23/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcelanguage.c.o
+#13 4.684 [24/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcelanguagemanager.c.o
+#13 4.809 [25/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcemark.c.o
+#13 4.833 [26/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcemap.c.o
+#13 4.957 [27/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcemarkattributes.c.o
+#13 5.136 [28/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourceprintcompositor.c.o
+#13 5.151 [29/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourceregion.c.o
+#13 5.226 [30/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcesearchsettings.c.o
+#13 5.420 [31/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcespacedrawer.c.o
+#13 5.516 [32/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcesearchcontext.c.o
+#13 5.560 [33/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcestyle.c.o
+#13 5.674 [34/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcestyleschemechooser.c.o
+#13 5.744 [35/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcestylescheme.c.o
+#13 5.815 [36/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcestyleschemechooserbutton.c.o
+#13 5.882 [37/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcestyleschemechooserwidget.c.o
+#13 5.964 [38/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcestyleschememanager.c.o
+#13 6.000 [39/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcetag.c.o
+#13 6.074 [40/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourceutils.c.o
+#13 6.091 [41/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourceundomanager.c.o
+#13 6.109 [42/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourceversion.c.o
+#13 6.255 [43/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcebufferinputstream.c.o
+#13 6.369 [44/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcebufferinternal.c.o
+#13 6.525 [45/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourceview.c.o
+#13 6.554 [46/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcebufferoutputstream.c.o
+#13 6.647 [47/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcecompletioncontainer.c.o
+#13 6.775 [48/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcecompletionmodel.c.o
+#13 6.899 [49/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourceengine.c.o
+#13 7.032 [50/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcegutterrendererlines.c.o
+#13 7.156 [51/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcecontextengine.c.o
+#13 7.164 [52/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcegutterrenderermarks.c.o
+#13 7.323 [53/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourceiter.c.o
+#13 7.395 [54/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcelanguage-parser-2.c.o
+#13 7.487 [55/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcemarkssequence.c.o
+#13 7.515 [56/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourcepixbufhelper.c.o
+#13 7.553 [57/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourceregex.c.o
+#13 7.713 [58/137] Compiling C object gtksourceview/completion-providers/words/libgtksourceview-4completionwords.a.p/gtksourcecompletionwords.c.o
+#13 7.715 [59/137] Compiling C object gtksourceview/libgtksourceview-4core.a.p/gtksourceundomanagerdefault.c.o
+#13 7.730 [60/137] Linking static target gtksourceview/libgtksourceview-4core.a
+#13 7.820 [61/137] Compiling C object gtksourceview/completion-providers/words/libgtksourceview-4completionwords.a.p/gtksourcecompletionwordslibrary.c.o
+#13 7.875 [62/137] Compiling C object gtksourceview/completion-providers/words/libgtksourceview-4completionwords.a.p/gtksourcecompletionwordsbuffer.c.o
+#13 7.892 [63/137] Compiling C object gtksourceview/completion-providers/words/libgtksourceview-4completionwords.a.p/gtksourcecompletionwordsproposal.c.o
+#13 7.901 [64/137] Generating gtksourceview-gresources_c with a custom command
+#13 7.906 [65/137] Generating gtksourceview-gresources_h with a custom command
+#13 7.963 [66/137] Compiling C object gtksourceview/libgtksourceview-4.so.0.0.0.p/meson-generated_.._gtksourceview-gresources.c.o
+#13 7.970 [67/137] Generating test-completion-resources_c with a custom command
+#13 7.976 [68/137] Generating test-completion-resources_h with a custom command
+#13 7.999 [69/137] Compiling C object gtksourceview/completion-providers/words/libgtksourceview-4completionwords.a.p/gtksourcecompletionwordsutils.c.o
+#13 8.004 [70/137] Linking static target gtksourceview/completion-providers/words/libgtksourceview-4completionwords.a
+#13 8.037 [71/137] Compiling C object tests/test-completion.p/meson-generated_.._test-completion-resources.c.o
+#13 8.086 [72/137] Linking target gtksourceview/libgtksourceview-4.so.0.0.0
+#13 8.180 [73/137] Compiling C object tests/test-completion.p/test-completion.c.o
+#13 8.268 [74/137] Generating symbol file gtksourceview/libgtksourceview-4.so.0.0.0.p/libgtksourceview-4.so.0.0.0.symbols
+#13 8.298 [75/137] Compiling C object tests/test-int2str.p/test-int2str.c.o
+#13 8.327 [76/137] Linking target tests/test-int2str
+#13 8.335 [77/137] Generating test-search-resources_c with a custom command
+#13 8.340 [78/137] Generating test-search-resources_h with a custom command
+#13 8.345 [79/137] Linking target tests/test-completion
+#13 8.398 [80/137] Compiling C object tests/test-search.p/meson-generated_.._test-search-resources.c.o
+#13 8.494 [81/137] Compiling C object tests/test-search.p/test-search.c.o
+#13 8.526 [82/137] Compiling C object tests/test-search-performances.p/test-search-performances.c.o
+#13 8.555 [83/137] Linking target tests/test-search
+#13 8.586 [84/137] Linking target tests/test-search-performances
+#13 8.675 [85/137] Compiling C object tests/test-space-drawing.p/test-space-drawing.c.o
+#13 8.704 [86/137] Compiling C object tests/test-undo-manager-performances.p/test-undo-manager-performances.c.o
+#13 8.737 [87/137] Linking target tests/test-space-drawing
+#13 8.744 [88/137] Generating test-widget-resources_c with a custom command
+#13 8.750 [89/137] Generating test-widget-resources_h with a custom command
+#13 8.765 [90/137] Linking target tests/test-undo-manager-performances
+#13 8.815 [91/137] Compiling C object tests/test-widget.p/meson-generated_.._test-widget-resources.c.o
+#13 8.950 [92/137] Compiling C object tests/test-widget.p/test-widget.c.o
+#13 8.969 [93/137] Compiling C object testsuite/test-buffer.p/test-buffer.c.o
+#13 9.017 [94/137] Linking target tests/test-widget
+#13 9.055 [95/137] Linking target testsuite/test-buffer
+#13 9.142 [96/137] Compiling C object testsuite/test-buffer-input-stream.p/test-buffer-input-stream.c.o
+#13 9.198 [97/137] Linking target testsuite/test-buffer-input-stream
+#13 9.206 [98/137] Compiling C object testsuite/test-buffer-output-stream.p/test-buffer-output-stream.c.o
+#13 9.294 [99/137] Linking target testsuite/test-buffer-output-stream
+#13 9.363 [100/137] Compiling C object testsuite/test-completion-model.p/test-completion-model.c.o
+#13 9.413 [101/137] Compiling C object testsuite/test-completion-words.p/test-completion-words.c.o
+#13 9.450 [102/137] Linking target testsuite/test-completion-model
+#13 9.466 [103/137] Linking target testsuite/test-completion-words
+#13 9.568 [104/137] Compiling C object testsuite/test-encoding.p/test-encoding.c.o
+#13 9.594 [105/137] Compiling C object testsuite/test-file-loader.p/test-file-loader.c.o
+#13 9.625 [106/137] Linking target testsuite/test-encoding
+#13 9.680 [107/137] Linking target testsuite/test-file-loader
+#13 9.772 [108/137] Compiling C object testsuite/test-file-saver.p/test-file-saver.c.o
+#13 9.828 [109/137] Compiling C object testsuite/test-iter.p/test-iter.c.o
+#13 9.861 [110/137] Linking target testsuite/test-file-saver
+#13 9.882 [111/137] Linking target testsuite/test-iter
+#13 9.992 [112/137] Compiling C object testsuite/test-language.p/test-language.c.o
+#13 10.01 [113/137] Compiling C object testsuite/test-languagemanager.p/test-languagemanager.c.o
+#13 10.08 [114/137] Linking target testsuite/test-language
+#13 10.10 [115/137] Linking target testsuite/test-languagemanager
+#13 10.21 [116/137] Compiling C object testsuite/test-mark.p/test-mark.c.o
+#13 10.22 [117/137] Compiling C object testsuite/test-printcompositor.p/test-printcompositor.c.o
+#13 10.29 [118/137] Linking target testsuite/test-mark
+#13 10.30 [119/137] Linking target testsuite/test-printcompositor
+#13 10.41 [120/137] Compiling C object testsuite/test-regex.p/test-regex.c.o
+#13 10.44 [121/137] Compiling C object testsuite/test-region.p/test-region.c.o
+#13 10.47 [122/137] Linking target testsuite/test-regex
+#13 10.49 [123/137] Linking target testsuite/test-region
+#13 10.62 [124/137] Compiling C object testsuite/test-space-drawer.p/test-space-drawer.c.o
+#13 10.69 [125/137] Compiling C object testsuite/test-search-context.p/test-search-context.c.o
+#13 10.70 [126/137] Linking target testsuite/test-space-drawer
+#13 10.77 [127/137] Linking target testsuite/test-search-context
+#13 10.83 [128/137] Compiling C object testsuite/test-stylescheme.p/test-stylescheme.c.o
+#13 10.89 [129/137] Compiling C object testsuite/test-styleschememanager.p/test-styleschememanager.c.o
+#13 10.92 [130/137] Linking target testsuite/test-stylescheme
+#13 10.98 [131/137] Linking target testsuite/test-styleschememanager
+#13 11.10 [132/137] Compiling C object testsuite/test-utils.p/test-utils.c.o
+#13 11.10 [133/137] Compiling C object testsuite/test-undo-manager.p/test-undo-manager.c.o
+#13 11.16 [134/137] Linking target testsuite/test-utils
+#13 11.18 [135/137] Linking target testsuite/test-undo-manager
+#13 11.31 [136/137] Compiling C object testsuite/test-view.p/test-view.c.o
+#13 11.38 [137/137] Linking target testsuite/test-view
+#13 11.39 + bash -ec '. /opt/vedit/lib-build-jobs.sh; vedit_ninja_build ninja -C build install'
+#13 11.39 [compile] ninja jobs=2
+#13 11.39 ninja: Entering directory `build'
+#13 11.40 [0/1] Installing files.
+#13 11.54 Installing subdir /opt/src/gtksourceview/data/language-specs to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/bibtex.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/commonlisp.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/desktop.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/javascript-values.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/typescript-js-literals.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/jsx.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/haxe.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/ada.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/octave.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/logcat.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/thrift.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/latex.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/haskell-literate.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/sh.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/diff.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/sml.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/bluespec.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/matlab.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/genie.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/asp.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/scss.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/forth.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/docbook.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/ftl.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/haddock.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/javascript-literals.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/csharp.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/ini.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/json.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/docker.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/ocaml.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/j.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/gradle.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/scala.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/mallard.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/sweave.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/markdown.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/python3.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/scilab.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/vala.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/php.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/typescript-type-literals.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/dpatch.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/typescript-type-expressions.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/dot.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/bennugd.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/actionscript.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/solidity.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/gap.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/javascript-statements.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/awk.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/nsis.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/kotlin.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/c.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/rust.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/nemerle.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/asciidoc.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/modelica.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/opencl.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/libtool.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/ruby.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/netrexx.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/dosbatch.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/yacc.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/rpmspec.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/t2t.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/pascal.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.54 Installing /opt/src/gtksourceview/data/language-specs/xslt.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/idl-exelis.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/ansforth94.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/javascript-modules.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/cuda.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/pkgconfig.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/fortran.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/m4.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/perl.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/changelog.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/gdscript.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/javascript-functions-classes.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/ocl.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/language2.rng to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/sparql.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/def.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/dart.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/verilog.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/typescript-js-functions-classes.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/dtd.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/prolog.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/typescript-js-modules.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/go.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/typescript-type-generics.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/csv.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/maxima.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/mxml.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/julia.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/javascript-expressions.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/makefile.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/gtkrc.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/meson.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/xml.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/gdb-log.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/boo.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/jsdoc.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/d.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/tera.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/cpphdr.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/vhdl.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/javascript.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/llvm.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/automake.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/fcl.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/lex.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/java.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/imagej.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/yara.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/tcl.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/typescript-js-statements.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/logtalk.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/eiffel.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/ooc.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/chdr.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/vbnet.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/rst.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/abnf.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/css.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/html.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/typescript-jsx.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/cpp.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/typescript.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/puppet.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/idl.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/less.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/fsharp.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/python.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/typescript-js-values.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/haskell.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.55 Installing /opt/src/gtksourceview/data/language-specs/powershell.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/swift.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/sql.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/pig.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/jade.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/glsl.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/gtk-doc.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/texinfo.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/typescript-js-expressions.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/opal.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/objj.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/cg.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/objc.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/mediawiki.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/dtl.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/po.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/language.dtd to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/toml.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/R.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/yaml.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/groovy.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/lua.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/cobol.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/systemverilog.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/fish.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/cmake.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/erlang.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/protobuf.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/scheme.lang to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing /opt/src/gtksourceview/data/language-specs/language.rng to /opt/gsv4/share/gtksourceview-4/language-specs
+#13 11.56 Installing subdir /opt/src/gtksourceview/data/styles to /opt/gsv4/share/gtksourceview-4/styles
+#13 11.56 Installing /opt/src/gtksourceview/data/styles/cobalt.xml to /opt/gsv4/share/gtksourceview-4/styles
+#13 11.56 Installing /opt/src/gtksourceview/data/styles/tango.xml to /opt/gsv4/share/gtksourceview-4/styles
+#13 11.56 Installing /opt/src/gtksourceview/data/styles/classic.xml to /opt/gsv4/share/gtksourceview-4/styles
+#13 11.56 Installing /opt/src/gtksourceview/data/styles/solarized-light.xml to /opt/gsv4/share/gtksourceview-4/styles
+#13 11.56 Installing /opt/src/gtksourceview/data/styles/solarized-dark.xml to /opt/gsv4/share/gtksourceview-4/styles
+#13 11.56 Installing /opt/src/gtksourceview/data/styles/oblivion.xml to /opt/gsv4/share/gtksourceview-4/styles
+#13 11.57 Installing /opt/src/gtksourceview/data/styles/styles.rng to /opt/gsv4/share/gtksourceview-4/styles
+#13 11.57 Installing /opt/src/gtksourceview/data/styles/kate.xml to /opt/gsv4/share/gtksourceview-4/styles
+#13 11.57 Installing gtksourceview/gtksource-enumtypes.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing gtksourceview/libgtksourceview-4.so.0.0.0 to /opt/gsv4/lib64
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksource.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourceautocleanups.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcebuffer.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcecompletion.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcecompletioncontext.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcecompletioninfo.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcecompletionitem.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcecompletionproposal.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcecompletionprovider.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourceencoding.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcefile.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcefileloader.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcefilesaver.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcegutter.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcegutterrenderer.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcegutterrendererpixbuf.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcegutterrenderertext.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourceinit.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcelanguage.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcelanguagemanager.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcemap.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcemark.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcemarkattributes.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourceprintcompositor.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourceregion.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcesearchcontext.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcesearchsettings.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcespacedrawer.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcestyle.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 11.57 Installing /opt/src/gtksourceview/gtksourceview/gtksourcestylescheme.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 12.29 Installing /opt/src/gtksourceview/gtksourceview/gtksourcestyleschemechooser.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 12.29 Installing /opt/src/gtksourceview/gtksourceview/gtksourcestyleschemechooserbutton.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 12.29 Installing /opt/src/gtksourceview/gtksourceview/gtksourcestyleschemechooserwidget.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 12.29 Installing /opt/src/gtksourceview/gtksourceview/gtksourcestyleschememanager.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 12.29 Installing /opt/src/gtksourceview/gtksourceview/gtksourcetag.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 12.29 Installing /opt/src/gtksourceview/gtksourceview/gtksourcetypes.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 12.29 Installing /opt/src/gtksourceview/gtksourceview/gtksourceundomanager.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 12.29 Installing /opt/src/gtksourceview/gtksourceview/gtksourceutils.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 12.29 Installing /opt/src/gtksourceview/gtksourceview/gtksourceview.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 12.29 Installing /opt/src/gtksourceview/gtksourceview/completion-providers/words/gtksourcecompletionwords.h to /opt/gsv4/include/gtksourceview-4/gtksourceview/completion-providers/words
+#13 12.29 Installing /opt/src/gtksourceview/build/gtksourceview/gtksourceversion.h to /opt/gsv4/include/gtksourceview-4/gtksourceview
+#13 12.29 Installing /opt/src/gtksourceview/build/meson-private/gtksourceview-4.pc to /opt/gsv4/lib64/pkgconfig
+#13 12.29 Running custom install script '/usr/local/bin/meson --internal gettext install --subdir=po --localedir=share/locale --pkgname=gtksourceview-4'
+#13 12.32 + rm -rf /opt/src/gtksourceview /tmp/gtksourceview.tar.xz
+#13 DONE 12.4s
+
+#14 [rust-build 10/10] RUN { echo "## image facts"; cat /etc/centos-release;       echo "glibc: $(rpm -q glibc)";       echo "gtk3: $(rpm -q gtk3)";       echo "rust: $(/opt/cargo/bin/rustc --version)";       echo "gsv4: $(PKG_CONFIG_PATH=/opt/gsv4/lib64/pkgconfig pkg-config --modversion gtksourceview-4)";     } > /opt/vedit/build-image.txt  && rpm -qa --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort > /opt/vedit/rpm-snapshot.txt
+#14 DONE 0.8s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 0.4s done
+#15 exporting manifest sha256:e52f77e84b0323f9be006b653e137567b4bbaa919a75a94752c31b703cc568c5 0.1s done
+#15 exporting config sha256:d6a8e6a411177d62284f657a87ec165fddb3a5ca219bd15e7f152b8afd650845 0.0s done
+#15 exporting attestation manifest sha256:610d44f7d7c7227ea0102a6f33cc77db8521fff51871d134e6c0d038e60f8087
+#15 exporting attestation manifest sha256:610d44f7d7c7227ea0102a6f33cc77db8521fff51871d134e6c0d038e60f8087 0.0s done
+#15 exporting manifest list sha256:ee82bfb6e302efd5ddca0f07137d024f5c99cb01fcd95ab0319ccf19a6f4c205 0.1s done
+#15 naming to docker.io/library/vedit-build:t12-cache
+#15 naming to docker.io/library/vedit-build:t12-cache done
+#15 unpacking to docker.io/library/vedit-build:t12-cache
+#15 unpacking to docker.io/library/vedit-build:t12-cache 0.2s done
+#15 DONE 0.9s

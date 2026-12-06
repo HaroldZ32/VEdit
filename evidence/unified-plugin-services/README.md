@@ -1,0 +1,6 @@
+# Plugin service verification
+
+Both probes ran in `vedit-qt6-build:vepk-candidate-20261205` against the current `target/qt6-build` binaries. This image pins Qt 6.10.2 and KF6 6.24.0. [Raw output](qt-services.log)
+
+- `xvfb-run -a -s '-screen 0 1280x900x24' target/qt6-build/src/app/vedit-plugin-service-tests /tmp/plugin-service-render.png` exited successfully under Qt xcb. The test clicked real tree and table rows, submitted input, invoked a menu command while another peer was still starting, and checked each resulting event. It exercised actual KTextEditor navigation, UTF-16 range validation, stale edit rejection, undo, dirty buffers, saved events, tool stdout and stderr, cancellation, and ownership cleanup. It saved and reopened a session to verify the late-registered dock recovered its position and visibility. A subsequent session without the plugin produced no ghost panel. [Captured editor and dock](native-dock.png)
+- `QT_QPA_PLATFORM=offscreen target/qt6-build/src/app/workspace-lane-project/vedit-filelist-open-e2e` exited successfully with 58 checks and zero failures. The installed project integration opened a filelist in OpenOnly mode without calling its import-prompt provider. The following interactive open of the same file still offered the prompt.

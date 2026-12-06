@@ -8,17 +8,17 @@ VEdit 是面向 Verilog 和 SystemVerilog 工程的 Linux 桌面编辑器。导�
 
 ## 安装与运行
 
-从 [VEdit 0.6.3 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.6.3) 下载 Linux x86_64 的 AppImage、`.tar.gz` 或 `.run` 以及同版 `SHA256SUMS`。以下以 AppImage 为例。
+从 [VEdit 0.7.0 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.7.0) 下载 Linux x86_64 的 AppImage、`.tar.gz` 或 `.run` 以及同版 `SHA256SUMS`。以下以 AppImage 为例。
 
 ```sh
-awk '$2 == "VEdit-0.6.3-x86_64.AppImage"' SHA256SUMS | sha256sum --check
-chmod +x VEdit-0.6.3-x86_64.AppImage
-./VEdit-0.6.3-x86_64.AppImage
+awk '$2 == "VEdit-0.7.0-x86_64.AppImage"' SHA256SUMS | sha256sum --check
+chmod +x VEdit-0.7.0-x86_64.AppImage
+./VEdit-0.7.0-x86_64.AppImage
 ```
 
 没有 FUSE 时，可以给 AppImage 加上 `--appimage-extract-and-run`，也可以使用无需 FUSE 的 `.tar.gz` 和 `.run`。[三种格式的启动命令](docs/USER_GUIDE.md#附录-a-产物形态与安装)
 
-三种格式均随附 Qt 和 HDL 分析工具，普通用户即可运行。集成终端使用宿主机的 shell，版本控制功能需要在宿主机安装 Git 或 Subversion。[0.6.3 发布说明](docs/releases/0.6.3.md)
+三种格式均随附 Qt 和 HDL 分析工具，普通用户即可运行。集成终端使用宿主机的 shell，版本控制功能需要在宿主机安装 Git 或 Subversion。[0.7.0 发布说明](docs/releases/0.7.0.md)
 
 ## 打开第一个工程
 
@@ -34,6 +34,10 @@ chmod +x VEdit-0.6.3-x86_64.AppImage
 - **HDL 诊断**　Verilog/SystemVerilog 默认使用 slang-server 提供语义导航，也可选择 Verible。**Outline** 自动显示当前文件的诊断，包括未保存的修改。导入 filelist 后，可手动运行 **Project → Lint Project** 检查已保存的工程文件。指定顶层模块时，只检查该顶层可达的文件。
 - **双栏比较**　从 **File → Compare Files…** 选择两个文件，或在文件树和文件标签的右键菜单中先选定一侧，再与另一文件比较。差异块按行对齐，中间箭头可向可写侧应用当前块，支持撤销和单侧保存。
 - **Git 与 SVN**　在 **Source Control** 中查看变更、提交和历史。双击 SVN 工作树中的文件可在编辑区比较 `BASE` 与当前缓冲区。在 SVN 的文件历史或 **Project History** 中右击一条记录，可选择与 `BASE`、改动前版本或当前文件比对。 [版本控制操作](docs/USER_GUIDE.md#附录-d-版本控制面板能做什么工具链与安全边界)
+
+## 开发插件
+
+插件通过统一的 API 注册命令、显示面板、操作编辑缓冲区和运行工具。新项目可从发布页下载独立模板，检查、打包并安装示例插件。已有项目可下载 SDK，获取协议目录、检查工具和可复用的 Python 辅助代码。[插件开发指南](docs/PLUGIN_DEVELOPMENT.md)
 
 ## 构建与贡献
 

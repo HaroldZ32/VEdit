@@ -1,0 +1,7 @@
++ printf '#include <vedit/plugin_v1.h>\n'
++ cc -I include -std=c11 -Wall -Wextra -Werror -x c -fsyntax-only -
++ c++ -std=c++17 -Wall -Wextra -Werror -g -fsanitize=address,undefined -fPIC -fvisibility=hidden -shared -I include plugins/examples/cpp-panel/plugin.cpp -o target/plugin-sdk-t2/libvedit_cpp_panel.so
++ c++ -std=c++17 -Wall -Wextra -Werror -g -fsanitize=address,undefined -I include plugins/sdk/tests/abi_smoke.cpp -ldl -o target/plugin-sdk-t2/abi-smoke
++ target/plugin-sdk-t2/abi-smoke target/plugin-sdk-t2/libvedit_cpp_panel.so target/plugin-sdk-t2/debug/libvedit_rust_panel.so
+cpp-panel PASS
+rust-panel PASS

@@ -1,0 +1,8 @@
+$ pwd -P
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070
+$ git rev-parse HEAD
+73042f63d2231f06f0c7114b26757a3d07197b0f
+$ env -u CARGO_BUILD_JOBS -u VEDIT_QT6_BUILD_JOBS -u VEDIT_BUILD_JOBS VEDIT_CI_LOG_DIR=target/ci-review-logs bash scripts/ci-qt6.sh rust-gates
+[compile] cargo jobs=8
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+exit=0

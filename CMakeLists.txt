@@ -14,7 +14,7 @@ cmake_minimum_required(VERSION 3.25)
 # (e.g. src/syntax/provider's test fixture grammar parser.c). A CXX-only root
 # project cannot link such a target: CMake fails with "cannot determine linker
 # language for target". T63 found this when the provider lane was first wired in.
-project(VEdit VERSION 0.6.3 LANGUAGES C CXX)
+project(VEdit VERSION 0.7.0 LANGUAGES C CXX)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(VEditVersions)
@@ -121,6 +121,8 @@ foreach(lane_dir IN LISTS VEDIT_LANE_DIRECTORIES)
     message(STATUS "VEdit: lane directory ${lane_dir} not present yet; skipped")
   endif()
 endforeach()
+
+add_subdirectory(src/plugins)
 
 # --- Application shell (owned by the app-shell lane, T13) -------------------
 # The build base must not contain src/app, but must pick it up automatically

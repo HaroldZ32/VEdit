@@ -1,0 +1,9 @@
+== host cgroup: cgroup2fs ==
+== container --memory=8g --cpus=4 (expect 4 memory-bound jobs) ==
+memory.max=8589934592
+memory.current=2723840
+file=0
+cpu.max=400000 100000
+jobs=4
+== container --memory=2g --cpus=1 (expect 1) ==
+jobs=1

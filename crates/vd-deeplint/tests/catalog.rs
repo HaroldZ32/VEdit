@@ -11,7 +11,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use vd_deeplint::{
-    build_catalog, elaborate, parse_catalog_json, parse_catalog_json_in,
+    build_catalog, elaborate, elaborate_trace, parse_catalog_json, parse_catalog_json_in,
     parse_catalog_json_with_files, CatalogModule, CatalogOptions, HierarchyOptions, PortDirection,
 };
 
@@ -619,6 +619,81 @@ fn a_document_over_the_size_threshold_is_warned_not_rejected() {
         warning.contains("size threshold") && !warning.contains("partial"),
         "the size note must not claim the catalog is partial: {warning}"
     );
+}
+
+#[test]
+fn default_file_advisory_allows_large_catalog_and_trace_inputs() -> std::io::Result<()> {
+    use std::sync::atomic::AtomicBool;
+
+    let _serial = spawn_serial();
+    let temp = tempfile::tempdir()?;
+    let root = temp.path().canonicalize()?;
+    let slang = slang_binary();
+    let catalog_options = CatalogOptions {
+        slang_binary: Some(slang.clone()),
+        ..CatalogOptions::default()
+    };
+    let trace_options = HierarchyOptions {
+        slang_binary: Some(slang),
+        ..HierarchyOptions::default()
+    };
+    let cancel = AtomicBool::new(false);
+    let mut files = Vec::with_capacity(10_001);
+    for (count, catalog_warning, trace_warning) in [
+        (1173, None, None),
+        (10_000, None, None),
+        (
+            10_001,
+            Some("the project has 10001 files (limit 10000): the module tree may be slow"),
+            Some(
+                "the project has 10001 files (limit 10000): elaboration may take longer than usual",
+            ),
+        ),
+    ] {
+        for number in (files.len() + 1)..count {
+            let file = root.join(format!("input_{number}.sv"));
+            fs::write(&file, "// intentionally empty source unit\n")?;
+            files.push(file);
+        }
+        let tail = root.join(format!("input_{count}.sv"));
+        let name = format!("boundary_{count}");
+        fs::write(
+            &tail,
+            format!("module {name}(input wire d, output wire q);\n  assign q = d;\nendmodule\n"),
+        )?;
+        files.push(tail.clone());
+        assert_eq!(files.len(), count);
+
+        let catalog = build_catalog(&files, &catalog_options);
+        assert!(catalog.failure.is_none(), "{count}: {:?}", catalog.failure);
+        assert_eq!(module(&catalog.modules, &name).file, tail);
+        assert_eq!(catalog.warning.as_deref(), catalog_warning, "{count}");
+
+        let (index, dependencies) = elaborate_trace(&files, &trace_options, &root, &cancel)
+            .map_err(|error| std::io::Error::other(error.user_message()))?;
+        assert!(
+            dependencies.contains(&tail),
+            "missing last input at {count}"
+        );
+        assert_eq!(index.partial_diagnostic(), None, "{count}");
+        let driver = index.query(&tail, 1, 9, true, false);
+        assert_eq!(driver["roots"][0]["path"], format!("{name}.q"), "{driver}");
+        assert_eq!(
+            driver["roots"][0]["children"][0]["from"],
+            format!("{name}.d"),
+            "{driver}"
+        );
+        let load = index.query(&tail, 1, 13, false, false);
+        assert_eq!(load["roots"][0]["path"], format!("{name}.d"), "{load}");
+        assert_eq!(
+            load["roots"][0]["children"][0]["to"],
+            format!("{name}.q"),
+            "{load}"
+        );
+        assert_eq!(index.warning(), trace_warning, "{count}");
+        println!("{count} files: last module, driver and load found; catalog={catalog_warning:?} trace={trace_warning:?}");
+    }
+    Ok(())
 }
 
 /// Real-scale run (U9a): the generated 1176-file project whose `--ast-json`

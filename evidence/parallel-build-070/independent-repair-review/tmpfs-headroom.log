@@ -1,0 +1,17 @@
+$ docker run --rm --cpus=8 --memory=1536m --memory-swap=1536m --tmpfs /scratch:rw,size=448m [read-only candidate mount] vedit-qt6-build:parallel-070 bash ...
+Status before writing to tmpfs
+/sys/fs/cgroup/memory.max 1610612736
+/sys/fs/cgroup/memory.current 3244032
+/sys/fs/cgroup/memory.swap.max 0
+Selected jobs for 64 MiB budget before filling tmpfs: 7
+Status after writing 416 MiB to tmpfs
+/sys/fs/cgroup/memory.max 1610612736
+/sys/fs/cgroup/memory.current 440991744
+/sys/fs/cgroup/memory.swap.max 0
+anon 585728
+file 437620736
+shmem 436207616
+file_dirty 4096
+inactive_file 1306624
+Selected jobs for 64 MiB budget after filling tmpfs: 7
+exit=0

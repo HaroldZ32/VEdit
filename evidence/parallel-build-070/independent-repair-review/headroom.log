@@ -1,0 +1,5 @@
+cd1f9ab111ac13176f8957bff6c8135b2405a1ad
+Ancestor cap 10 GiB; CPU quota=8; host MemAvailable=32 GiB; 1 GiB reserve; 3 GiB per CMake job
+Low usage (600 MiB), selected=2 expected=2
+High usage (8 GiB) without cache, selected=1 expected=1
+High usage with 7 GiB shmem and no swap, selected=2 expected=1

@@ -20,6 +20,7 @@
 #include "../workspace/diagnostics/slang_backend.h"
 #include "../workspace/diagnostics/toolchain.h"
 #include "panel_registry.h"
+#include "plugins/plugin_host.h"
 #include "path_display.h"
 #include "startup_welcome.h"
 #include "terminal_panel.h"
@@ -61,6 +62,7 @@
 #include <QDir>
 #include <QDockWidget>
 #include <QElapsedTimer>
+#include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QIcon>
@@ -2110,7 +2112,7 @@ int main(int argc, char **argv)
     // only in themed_icons.cpp. The dark/light switch itself is ThemeManager::applyUiTheme.
     QApplication::setWindowIcon(vedit::app::themed_icons::appIcon(false));
     QCoreApplication::setApplicationName(QStringLiteral("vedit-app"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("0.6.3"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("0.7.0"));
     QCoreApplication::setOrganizationName(QStringLiteral("VEdit"));
 
     QCommandLineParser parser;
@@ -2437,7 +2439,9 @@ int main(int argc, char **argv)
     // an empty factory; the widget lives in the terminal lane.
     shell.panels()->setFactory(QStringLiteral("terminal"),
                                vedit::terminal::terminalPanelFactory());
+    vedit::app::PluginHost plugins(shell);
     shell.startSession();
+    plugins.discover();
     startupTrace(startupTimer, "session-started");
     if (qEnvironmentVariableIsSet("VEDIT_STARTUP_TRACE")) {
         std::printf("WORKBENCH-TRACE topmost=%d\n",
@@ -2464,5 +2468,16 @@ int main(int argc, char **argv)
     vedit::app::afterFirstWorkbenchPaint(&shell, openRequestedFiles);
     shell.show();
     startupTrace(startupTimer, "window-shown");
-    return app.exec();
+    const int exitCode = app.exec();
+    QEventLoop pluginShutdown;
+    QTimer::singleShot(1000, &pluginShutdown, &QEventLoop::quit);
+    bool stopped = false;
+    plugins.shutdown([&] {
+        stopped = true;
+        pluginShutdown.quit();
+    });
+    if (!stopped) {
+        pluginShutdown.exec();
+    }
+    return exitCode;
 }

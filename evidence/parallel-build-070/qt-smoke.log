@@ -1,0 +1,10 @@
+$ pinned Qt container: ctest for Qt and application FFI smoke
+Test project /vedit-build/target/qt6-build
+    Start  2: vedit-m0-smoke
+1/2 Test  #2: vedit-m0-smoke ...................   Passed    0.15 sec
+    Start 14: vedit-app-ffi-abi-selftest
+2/2 Test #14: vedit-app-ffi-abi-selftest .......   Passed    0.07 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.23 sec

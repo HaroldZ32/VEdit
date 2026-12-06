@@ -1,0 +1,24 @@
+# Independent plugin verification before T6 dispatch
+
+This record describes the earlier candidate tested on 2026-12-05. Its dedicated provider receipts are available in checkout `48886083d1432654fa88f04d91e72cb365c5f8a2`.
+
+These checks exercised an intermediate Qt product built from the plugin-system worktree during implementation. Its parent commit was `151d0af544c47e82c6721ed212e9aa5338c78a22`. The tested `vedit-app` SHA-256 was `b32ee935506f0f57a85d058801134b8ed2fc9eb6b2b5e774e00a7157196a572d`. The shared container `vedit-plugin-build-151d0af` used image `sha256:034435365a6058b53c77b554ca37de887f88705c3729a07dddb57c1e8bb677de` with networking disabled. This evidence precedes native-widget integration and the final package build.
+
+| Check | Observation | Evidence |
+|---|---|---|
+| C++ and Rust fixture builds | The documented C++17 shared-library build and locked offline Cargo build exited 0. Both test libraries and manifests were installed to an isolated directory. | [Build log](fixtures.log) |
+| No provider | Ordinary xcb window launch and close exited 0 with an empty install root, even with a valid C++ plugin directory inside the open project. | [Launch log](no-installed-plugin/launch.log) |
+| Multiple providers and duplicate | The actual editor loaded C++ and Rust and ignored a duplicate C++ manifest from the user data root. | [Launch log](two-plugins-and-duplicate/launch.log) |
+| Manifest refusal and fallback | The editor rejected the higher-priority incompatible manifest and an out-of-root library path, then loaded the two valid providers from the next root. | [Launch log](reject-then-fallback/launch.log) |
+| Portable controls and editor events | X11 input invoked both commands via the Project menu, clicked the Rust button, submitted `review`, edited the open SystemVerilog file, and saved it with Ctrl+S. The Rust dock displayed the submitted text and saved path. The Rust terminal output showed the active file path at startup. | [Actions](portable-actions.log), [menu](portable-menu.png), [active file](portable-ready.png), [Rust command](portable-rust-dock.png), [button](portable-rust-button.png), [input](portable-rust-input.png), [save](portable-rust-save.png), [C++ command](portable-cpp-dock.png) |
+| Project regressions | Three CTests exited 0. They covered syntax startup, the application Rust C ABI, and the application shell. | [CTest log](ctest-baseline.log) |
+| Actual separate Scala archive | `sha256sum --check --strict` passed for `vedit-scala-plugin-0.6.3-linux-x86_64.tar.gz`, 1,254,729,869 bytes. All 10,505 archive members were under `scala/`. The archive included the manifest, provider, launchers, JDK, sbt, `LICENSE`, and `NOTICE.txt`. | Historical archive receipt |
+| Offline Scala Run and Stop | The editor loaded the provider from an extraction of that archive and ran as UID 1000 in the network-disabled container. The extracted provider directory and manifest were mode `0555` and `0444`. Project → Run Scala Project printed `VEDIT_T6_GUI_SCALA_OK` and exit code 0 in the integrated terminal. A second run printed `VEDIT_T6_GUI_SCALA_WAITING`. Project → Stop Scala Run printed `Scala run cancelled`. The Java descendant was present before Stop and absent afterward. | Historical interactive receipts |
+
+## Base package candidate
+
+The three base packages used application SHA-256 `2a020a420f0aa0b061fee57694b3328165921c6c628c650f5889520810c795ed`. All three matched `SHA256SUMS` and started in CentOS 7 with networking disabled and an empty user plugin directory. The AppImage used extract-and-run. The tarball used its extracted `AppRun`, and the `.run` used its normal launcher. Initial `.run --extract` refused an existing target directory. A fresh target extracted successfully and contained the same application hash. The tarball, AppImage extraction, and `.run` extraction excluded Scala. The base package included Verilog and VHDL tools, and its packaged slang, slang-server and GHDL executables ran in the glibc 2.17 environment. [Contents](base-package-contents.log), [launches](base-all-formats-launch.log), [.run extraction](base-run-extract.log), [read-only AppDir smoke](readonly-package.log).
+
+The documented staged Scala install and removal both passed independently against this AppDir. The volume mount was `ro,relatime` and the application started in the same isolated XDG location before installation, after the separate archive was installed, and after its `scala/` directory was moved out. Only the installed launch loaded the provider.
+
+The preliminary Scala GUI test used the compiled Qt binary with the packaged Scala plugin and an explicit plugin root. Final T6 still needs native-widget success and rollback and package checks against the final application hash. The session-root MPD gate table has no worktree-specific gate for the original T6 loop.

@@ -26,7 +26,8 @@
 #   bash scripts/build-qt.sh --host --no-test  # native build only
 #
 # Environment (all optional):
-#   VEDIT_QT6_BUILD_JOBS=4            parallel build jobs
+#   VEDIT_BUILD_JOBS=4                override resource-based compile job counts
+#   VEDIT_QT6_BUILD_JOBS=4            override jobs for this build
 #   VEDIT_QT6_BUILD_IMAGE_REF=ghcr.io/<owner>/vedit-qt6-build:latest   reuse/push ref
 #   VEDIT_QT6_BUILD_IMAGE_PULL=1      docker pull that ref instead of building
 #   VEDIT_SKIP_IMAGE_BUILD=1          never build; the ref must already exist
@@ -69,9 +70,10 @@ if [ "$host" = "1" ]; then
   fi
   build_dir="$root/target/qt6-host-build"
   rust_dir="$root/target/host-rust"
-  jobs="${VEDIT_QT6_BUILD_JOBS:-4}"
+  # shellcheck source=lib-build-jobs.sh
+  source "$root/scripts/lib-build-jobs.sh"
   echo '[qt6-host] building the Rust service library'
-  CARGO_TARGET_DIR="$rust_dir" cargo build --locked -p vd-ffi --release --jobs "$jobs"
+  CARGO_TARGET_DIR="$rust_dir" vedit_cargo_compile build --locked -p vd-ffi --release
 
   echo '[qt6-host] configuring with system development libraries'
   if ! cmake -S "$root" -B "$build_dir" -G Ninja \
@@ -82,7 +84,7 @@ if [ "$host" = "1" ]; then
     echo 'FATAL: native configure failed. Check the dependency list in docs/BUILD.md §2.' >&2
     exit 1
   fi
-  cmake --build "$build_dir" --parallel "$jobs" --target vedit-app vedit-m0-smoke
+  vedit_cmake_build cmake "$build_dir" --target vedit-app vedit-m0-smoke vedit-vepk vedit-plugin-exec-bin
   if [ "$run_tests" = "1" ]; then
     mkdir -p -m 700 "$build_dir/xdg-runtime"
     ctest --test-dir "$build_dir" --output-on-failure --no-tests=error \
@@ -128,6 +130,7 @@ echo "[rust-ffi] build + unit tests + dependency-tree + header checks in ${BUILD
 run_in_build_container bash -lc '
   set -euo pipefail
   source scripts/versions.env
+  source scripts/lib-build-jobs.sh
   export RUSTFLAGS="${RUSTFLAGS:-} ${RELEASE_RUSTFLAGS:?RELEASE_RUSTFLAGS is defined in scripts/versions.env}"
   export CARGO_INCREMENTAL=0
   EVID="${VEDIT_CI_LOG_DIR:+$VEDIT_CI_LOG_DIR/rust}"
@@ -135,7 +138,7 @@ run_in_build_container bash -lc '
   mkdir -p "$EVID"
 
   echo "== cargo build -p vd-ffi --release (verbose: the target list is in the log) =="
-  cargo build --locked -p vd-ffi --release -v 2>&1 | tee "$EVID/20-cargo-build-release.log"
+  vedit_cargo_compile build --locked -p vd-ffi --release -v 2>&1 | tee "$EVID/20-cargo-build-release.log"
   test -f target/release/libvd_ffi.a
   ls -l target/release/libvd_ffi.a | tee "$EVID/21-staticlib.txt"
 
@@ -147,7 +150,7 @@ run_in_build_container bash -lc '
   test -s "$EVID/22-rust-targets.txt"
 
   echo "== cargo test (the service unit tests, AC-0.2) =="
-  cargo test --locked -p vd-ffi -p vd-search -p vd-settings -p vd-vcs 2>&1 | tee "$EVID/23-cargo-test.log"
+  vedit_cargo_test --locked -p vd-ffi -p vd-search -p vd-settings -p vd-vcs 2>&1 | tee "$EVID/23-cargo-test.log"
 
   echo "== cargo tree (GTK isolation, AC-0.3 / AC-S0.5) =="
   cargo tree --locked -p vd-ffi > "$EVID/24-cargo-tree-vd-ffi.txt"

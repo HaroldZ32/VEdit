@@ -1,0 +1,18 @@
+Raw GUI and wire evidence /review/worktree/evidence/plugin-protocol-review/runs/peers.zAxOwbht
+a5338d7b6f2f6546b30fea6b3278b48a3859c57d801227d0738dee7986073286  /review/worktree/target/unified-plugin-final/VEdit-0.6.3-x86_64.AppImage
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.19
+   Compiling vedit-protocol-rust-peer v0.1.0 (/review/worktree/tests/plugin-protocol)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.90s
+0a9b12bd44efd3b8533a3c23c7e0d9550020d84596532323d9150345eb84fe9f  /review/worktree/target/vedit-protocol-review.AvHUUki9/protocol-python.vepk
+9217bbb86312d2fb6723b09cd8b2a79677309c388773c302a3b79991647587bd  /review/worktree/target/vedit-protocol-review.AvHUUki9/protocol-rust.vepk
+X11 Project menu selected Show Protocol Python
+PLUGIN loaded id=protocol-python kind=protocol
+PASS Python packaged GUI, editor selection/range/save, both tool streams and cancellation
+X11 Project menu selected Show Protocol Rust
+PLUGIN loaded id=protocol-rust kind=protocol
+PASS Rust packaged GUI, editor selection/range/save, both tool streams and cancellation
+PASS the Python and Rust peers produced identical normalized action and editor traces

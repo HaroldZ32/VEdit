@@ -1,0 +1,24 @@
+HOST glibc 2.17; kernel 7.0.0-43-generic
+/fixture/relative tool/probe: /lib64/libc.so.6: version `GLIBC_2.34' not found (required by /fixture/relative tool/probe)
+MAPS parent pid=11 glibc=2.43 local=42
+72934787a000-72934787b000 r--p 00000000 00:7a 5746                       /package/app/ld-linux-x86-64.so.2
+729347645000-72934766d000 r--p 00000000 00:7a 5678                       /package/app/lib/libc.so.6
+MAPS native-grandchild pid=13 glibc=2.43 local=42
+77da70e10000-77da70e11000 r--p 00000000 00:7a 5746                       /package/app/ld-linux-x86-64.so.2
+77da70bdb000-77da70c03000 r--p 00000000 00:7a 5678                       /package/app/lib/libc.so.6
+729347866000-729347867000 r--p 00000000 103:02 3989802                   /fixture/relative tool/libmapping-probe.so
+77da70dfc000-77da70dfd000 r--p 00000000 103:02 3989802                   /fixture/relative tool/libmapping-probe.so
+730f2a983000-730f2ab47000 r-xp 00000000 00:5a 944379                     /usr/lib64/libc-2.17.so
+MAPS script-grandchild pid=35 glibc=2.43 local=42
+7948a640d000-7948a640e000 r--p 00000000 00:7a 5746                       /package/app/ld-linux-x86-64.so.2
+7948a61d8000-7948a6200000 r--p 00000000 00:7a 5678                       /package/app/lib/libc.so.6
+static probe OK
+MAPS java pid=51 java.home=/jdk
+70651cd23000-70651cd24000 r--p 00000000 00:7a 5746                       /package/app/ld-linux-x86-64.so.2
+70651cacf000-70651caf7000 r--p 00000000 00:7a 5678                       /package/app/lib/libc.so.6
+70651b400000-70651c84d000 r-xp 00000000 103:02 4194660                   /jdk/lib/server/libjvm.so
+MAPS java-grandchild pid=71 glibc=2.43 local=42
+744fb0350000-744fb0351000 r--p 00000000 00:7a 5746                       /package/app/ld-linux-x86-64.so.2
+744fb011b000-744fb0143000 r--p 00000000 00:7a 5678                       /package/app/lib/libc.so.6
+vedit-plugin-exec: expected an absolute executable path
+Runtime mapping checks passed.

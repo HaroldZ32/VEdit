@@ -42,7 +42,7 @@ pub const VD_ERR_INTERNAL: i32 = 6;
 pub const VD_ERR_JOB_UNKNOWN: i32 = 7;
 /// Error code: the operation is frozen in the C ABI but this build's engine
 /// layer does not implement it yet. The message names the lane that does
-/// (batch 20261110: `env-core`, `rename-core`, `scala-run`, `lint-engine`).
+/// (batch 20261110: `env-core`, `rename-core`, `lint-engine`).
 pub const VD_ERR_UNIMPLEMENTED: i32 = 8;
 /// Error code: the job exceeded its wall-clock budget; its result was discarded.
 pub const VD_ERR_TIMEOUT: i32 = 9;
@@ -745,7 +745,7 @@ pub struct VdHierOptions {
     pub timeout_ms: u64,
     /// Oversize threshold for the instance count; 0 selects the default (10000).
     pub max_instances: usize,
-    /// Oversize threshold for the file count; 0 selects the default (1000).
+    /// File-count advisory threshold; 0 selects the default (10000).
     pub max_files: usize,
 }
 
@@ -910,7 +910,7 @@ pub struct VdCatalogOptions {
     /// still catalogued in full: this threshold only adds a size note to
     /// `VdModuleCatalog.warning`, it never fails the catalog.
     pub max_json_bytes: usize,
-    /// Oversize threshold for the file count; 0 selects the default (1000).
+    /// File-count advisory threshold; 0 selects the default (10000).
     pub max_files: usize,
     /// RM-17: top-level module NAME to elaborate from, or null = Auto.
     pub top: *const c_char,
@@ -1194,46 +1194,6 @@ pub struct VdRenameApplyResult {
     /// 1 when every written file was re-read and the expected replacements were
     /// found there.
     pub verified: u8,
-}
-
-// --- batch 20261110: one-click Scala run (the `scala-run` lane) --------------
-
-/// Inputs of one Scala run (borrowed for the duration of the call).
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct VdScalaRunOptions {
-    /// Project root the program runs in; null inherits this process's cwd.
-    pub root: *const c_char,
-    /// The complete argv; `items[0]` is the program. Required and never empty.
-    pub argv: VdStringList,
-    /// Extra `NAME=VALUE` entries applied on top of the sanitized child
-    /// environment; empty for none.
-    pub env: VdStringList,
-    /// Wall-clock budget in milliseconds; 0 runs until the program exits.
-    pub timeout_ms: u64,
-    /// 1 merges stderr into the streamed output; 0 (default) streams stdout only.
-    pub merge_stderr: u8,
-}
-
-/// State and the NEW output of one Scala run.
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct VdScalaRunStatus {
-    /// 0 running, 1 exited, 2 failed, 3 cancelled, 4 timed out.
-    pub state: i32,
-    /// The exit code when `state` is 1; `-1` otherwise.
-    pub exit_code: i32,
-    /// The output produced since the PREVIOUS poll of this job (never null; the
-    /// empty string when there was none). Append it to the terminal: the next
-    /// poll yields only the bytes after it, so nothing is delivered twice.
-    pub output: *mut c_char,
-    /// Length of `output` in bytes (UTF-8; invalid bytes are replaced).
-    pub output_len: usize,
-    /// 1 when the retained stream hit the engine's cap and older output was
-    /// dropped.
-    pub truncated: u8,
-    /// The program that ran (`argv[0]`), or null before it starts.
-    pub tool: *mut c_char,
 }
 
 // --- batch 20261110: LINT waivers (both engines) ----------------------------

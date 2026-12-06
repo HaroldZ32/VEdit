@@ -1,0 +1,428 @@
+Candidate Qt image sha256:058216b49092e3ff56483d1dacfb865551ed4c703917770fa2c49cd2fee0ca64, explicit svn and svnadmin fixtures
+1.14.5
+1.14.5
+UpdateCTestConfiguration  from :/vedit-build/target/qt6-build/DartConfiguration.tcl
+Test project /vedit-build/target/qt6-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 33
+    Start  33: vedit-svn-workbench-selftest
+
+33: Test command: /vedit-build/target/qt6-build/src/app/vedit-svn-workbench-selftest
+33: Working Directory: /vedit-build/target/qt6-build/src/app
+33: Environment variables: 
+33:  QT_QPA_PLATFORM=offscreen
+33: Test timeout computed to be: 60
+33: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/tmp/vedit-svn-workbench-selftest-PfLGqF/svn-delay-bin/svn version=1.14.5 source=path git_source=path svn_source=path
+33: kf.sonnet.core: Sonnet: No speller backends available!
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: CHECK svn.ui.fixture PASS
+33: CHECK svn.ui.delay-proxy PASS
+33: CHECK svn.ui.ready PASS
+33: CHECK svn.ui.project-history-sibling PASS
+33: CHECK svn.ui.history-deferred PASS
+33: CHECK svn.ui.assign-changelist PASS
+33: CHECK svn.ui.open-file PASS
+33: CHECK svn.ui.editor-gutter PASS
+33: CHECK svn.ui.patch-changelist PASS
+33: CHECK svn.ui.commit-selected PASS
+33: CHECK svn.ui.gutter-clears-on-commit PASS
+33: CHECK svn.ui.previous-message-picker PASS
+33: CHECK svn.ui.history-automatically-follows-open-file PASS
+33: CHECK svn.ui.text-search PASS
+33: CHECK svn.ui.revision-search PASS
+33: CHECK svn.ui.file-log PASS
+33: CHECK svn.ui.revision-to-base PASS
+33: CHECK svn.ui.history-no-manual-svn-target PASS
+33: CHECK svn.ui.saved-repositories-independent PASS
+33: CHECK svn.ui.add-saved-repository PASS
+33: CHECK svn.ui.persist-saved-repository PASS
+33: CHECK svn.ui.remote-detail PASS
+33: CHECK svn.ui.open-remote-revision PASS
+33: CHECK svn.ui.remote-shared-comparison PASS
+33: CHECK svn.ui.remove-saved-repository PASS
+33: CHECK svn.ui.remote-fixture PASS
+33: CHECK svn.ui.remote-refresh PASS
+33: CHECK svn.ui.incoming-shared-comparison PASS
+33: CHECK svn.ui.file-menu-checkout PASS
+33: CHECK svn.ui.unselected-edit-on-disk PASS
+33: CHECK svn.ui.editor-file-menu PASS
+33: CHECK svn.ui.editor-copy-discovered PASS
+33: CHECK svn.ui.editor-different-copy-selected PASS
+33: CHECK svn.ui.editor-fixture PASS
+33: CHECK svn.ui.editor-file-tabs PASS
+33: CHECK svn.ui.editor-unsaved-buffer PASS
+33: CHECK svn.ui.editor-base PASS
+33: CHECK svn.ui.editor-history PASS
+33: CHECK svn.ui.editor-history-controls PASS
+33: CHECK svn.ui.history-layout-controls PASS
+33: SVN-HISTORY width=663 button=208 contents=206 text=194 Compare With Previous Revision
+33: SVN-HISTORY width=663 button=187 contents=185 text=172 Compare With Working Copy
+33: CHECK svn.ui.history-compare-previous-fits PASS
+33: CHECK svn.ui.history-compare-working-fits PASS
+33: SVN-HISTORY width=496 button=208 contents=206 text=194 Compare With Previous Revision
+33: SVN-HISTORY width=496 button=187 contents=185 text=172 Compare With Working Copy
+33: CHECK svn.ui.history-compare-previous-fits PASS
+33: CHECK svn.ui.history-compare-working-fits PASS
+33: CHECK svn.ui.editor-compare-working-enabled PASS
+33: CHECK svn.ui.editor-revision-to-buffer PASS
+33: CHECK svn.ui.editor-restores-file-history PASS
+33: CHECK svn.ui.editor-revision-change PASS
+33: CHECK svn.ui.editor-empty-fixture PASS
+33: CHECK svn.ui.editor-revision-to-empty-buffer PASS
+33: CHECK svn.ui.editor-non-svn-actions PASS
+33: CHECK svn.ui.editor-reject-stale-base PASS
+33: CHECK svn.ui.delay-file-log-new-editor PASS
+33: CHECK svn.ui.delay-file-log-keeps-only-latest-request PASS
+33: CHECK svn.ui.editor-switch-follow PASS
+33: CHECK svn.ui.editor-untitled-clears-history PASS
+33: CHECK svn.ui.editor-close-untitled-follows-file PASS
+33: CHECK svn.ui.editor-untracked-empty-history PASS
+33: CHECK svn.ui.editor-reopening-history-follows-file PASS
+33: CHECK svn.ui.standalone-editor-file-history PASS
+33: CHECK svn.ui.editor-buffer-preserved PASS
+33: CHECK svn.ui.project-history-fixture PASS
+33: CHECK svn.ui.working-snapshot-rows PASS
+33: CHECK svn.ui.working-open-folder-scope PASS
+33: CHECK svn.ui.working-open-folder-refresh PASS
+33: CHECK svn.ui.working-switch-within-copy PASS
+33: CHECK svn.ui.working-switch-back PASS
+33: CHECK svn.ui.working-single-click-selects PASS
+33: CHECK svn.ui.working-tree-history-targets-openable-file PASS
+33: CHECK svn.ui.working-base-double-click PASS
+33: CHECK svn.ui.working-added-double-click PASS
+33: CHECK svn.ui.working-deleted-double-click PASS
+33: CHECK svn.ui.working-unversioned-double-click PASS
+33: CHECK svn.ui.delay-working-new-selection PASS
+33: CHECK svn.ui.delay-working-away-back PASS
+33: CHECK svn.ui.delay-explicit-hidden-dock PASS
+33: CHECK svn.ui.delay-explicit-hidden-dock-compares PASS
+33: CHECK svn.ui.project-history-commit PASS
+33: CHECK svn.ui.project-history-scope PASS
+33: CHECK svn.ui.project-history-revision-selection PASS
+33: CHECK svn.ui.project-history-modified PASS
+33: CHECK svn.ui.project-history-added PASS
+33: CHECK svn.ui.project-history-deleted PASS
+33: CHECK svn.ui.project-history-copied PASS
+33: CHECK svn.ui.project-current-clean-disk PASS
+33: CHECK svn.ui.project-current-dirty-fixture PASS
+33: CHECK svn.ui.project-current-dirty-disk PASS
+33: CHECK svn.ui.project-current-buffer-fixture PASS
+33: CHECK svn.ui.project-current-other-active-editor PASS
+33: CHECK This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-1
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: [edit-core] syntax highlighting: no syntax definition for snapshot-0
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support propagateSizeHints()
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: This plugin does not support raise()
+33: This plugin does not support grabbing the keyboard
+33: svn.ui.project-current-nonactive-buffer PASS
+33: CHECK svn.ui.project-current-nontext-disk-fixture PASS
+33: CHECK svn.ui.project-current-buffer-before-disk-validation PASS
+33: CHECK svn.ui.project-current-preserves-save-conflict PASS
+33: CHECK svn.ui.project-current-missing-disk-with-buffer-fixture PASS
+33: CHECK svn.ui.project-current-buffer-when-disk-missing PASS
+33: CHECK svn.ui.project-current-restore-disk-fixture PASS
+33: CHECK svn.ui.project-current-added PASS
+33: CHECK svn.ui.project-current-deleted-fixture PASS
+33: CHECK svn.ui.project-current-deleted PASS
+33: CHECK svn.ui.project-current-missing-fixture PASS
+33: CHECK svn.ui.project-current-missing-working-file PASS
+33: CHECK svn.ui.delay-project-snapshot-new-revision PASS
+33: CHECK svn.ui.delay-project-detail-new-revision PASS
+33: CHECK svn.ui.delay-project-current-new-revision PASS
+33: CHECK svn.ui.file-history-deleted-path-is-untracked PASS
+33: CHECK svn.ui.file-history-untracked-has-no-prior-revisions PASS
+33: CHECK svn.ui.delay-file-history-log PASS
+33: CHECK svn.ui.delay-file-snapshot-away PASS
+33: CHECK svn.ui.delay-project-log-away PASS
+33: CHECK svn.ui.delay-project-log-working-copy-switch PASS
+33: CHECK svn.ui.project-current-subdirectory-checkout-fixture PASS
+33: CHECK svn.ui.project-current-subdirectory-checkout-scope PASS
+33: CHECK svn.ui.project-current-subdirectory-checkout PASS
+33: CHECK svn.ui.project-current-missing-checkout-fixture PASS
+33: CHECK svn.ui.project-current-missing-checkout PASS
+33: CHECK svn.ui.compare-menu-fixture PASS
+33: CHECK svn.ui.compare-menu-panels PASS
+33: CHECK svn.ui.compare-menu-project-revision PASS
+33: CHECK svn.ui.project-popup-opens-and-cancels-without-comparing PASS
+33: CHECK svn.ui.project-popup-no-base-is-disabled PASS
+33: CHECK svn.ui.project-popup-compares-base PASS
+33: CHECK svn.ui.project-popup-compares-before-change PASS
+33: CHECK svn.ui.project-popup-compares-disk PASS
+33: CHECK svn.ui.compare-menu-open-editor PASS
+33: CHECK svn.ui.compare-menu-dirty-editor PASS
+33: CHECK svn.ui.project-popup-compares-nonactive-buffer PASS
+33: CHECK svn.ui.file-popup-opens-and-cancels-without-comparing PASS
+33: CHECK svn.ui.file-popup-compares-base PASS
+33: CHECK svn.ui.file-popup-compares-before-change PASS
+33: CHECK svn.ui.file-popup-compares-buffer PASS
+33: CHECK svn.ui.file-popup-stale-root-cannot-open-comparison PASS
+33: CHECK svn.ui.project-popup-reselect-workspace PASS
+33: CHECK svn.ui.project-popup-stale-row-cannot-open-comparison PASS
+33: SVN-WORKBENCH failures=0
+1/2 Test  #33: vedit-svn-workbench-selftest .....   Passed    9.57 sec
+test 110
+    Start 110: vedit-svn-workspaces-selftest
+
+110: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-vcs/vedit-svn-workspaces-selftest
+110: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-vcs
+110: Environment variables: 
+110:  QT_QPA_PLATFORM=offscreen
+110:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/xdg-runtime-vcs
+110: Test timeout computed to be: 45
+110: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/usr/bin/svn version=1.14.5 source=path git_source=path svn_source=path
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: This plugin does not support propagateSizeHints()
+110: CHECK workspaces.real-external-fixture PASS
+110: CHECK workspaces.controls PASS
+110: CHECK workspaces.primary-before-monitor PASS
+110: CHECK workspaces.external-and-nested PASS
+110: CHECK workspaces.bounded-and-no-symlink PASS
+110: CHECK workspaces.monitor-real-status PASS
+110: CHECK workspaces.explicit-wide-discovery PASS
+110: CHECK workspaces.opt-out-restores-bound PASS
+110: CHECK workspaces.remote-disabled-by-default PASS
+110: CHECK workspaces.delayed-monitor-fixture PASS
+110: CHECK workspaces.switch-external PASS
+110: CHECK workspaces.periodic-remote-opt-in PASS
+110: CHECK workspaces.close-deactivates-root PASS
+110: CHECK workspaces.switch-after-close PASS
+110: CHECK workspaces.closed-fixture-write PASS
+110: CHECK workspaces.closed-discards-late-and-stops-reads PASS
+110: CHECK workspaces.project-switch-refresh PASS
+110: CHECK workspaces.closed-state-restored PASS
+110: CHECK workspaces.select-closed PASS
+110: CHECK workspaces.reopen-refreshes-root PASS
+110: CHECK workspaces.delayed-active-fixture PASS
+110: CHECK workspaces.replace-active-request PASS
+110: CHECK workspaces.stale-active-status-hidden PASS
+110: SVN-WORKSPACES failures=0
+2/2 Test #110: vedit-svn-workspaces-selftest ....   Passed    2.25 sec
+
+The following tests passed:
+	vedit-svn-workbench-selftest
+	vedit-svn-workspaces-selftest
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =  11.83 sec

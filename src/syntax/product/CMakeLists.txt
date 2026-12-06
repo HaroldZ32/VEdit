@@ -129,38 +129,15 @@ function(vedit_syntax_link_product)
       "test would otherwise load no bundled definition and still pass.")
   endif()
   add_test(NAME vedit-app-syntax-startup COMMAND vedit-app --selfcheck)
-  # U4: the old pattern was "syntax-product: grammar=verilog", which only repeats
-  # the COMPILE-TIME grammar id — it stayed green while the loader found nothing
-  # (private-dir='/resources', own-xml=[], verilog=0). The assertion now requires
-  # the load itself, every definition VEdit ships, and a clean selfcheck exit.
-  #
-  # own-xml= is the private *.xml files the loader FOUND (KsyntaxData appends a
-  # file name before/without resolving it), so on its own it only proves file
-  # presence: a corrupt vedit-tcl.xml (e.g. "<syntax></syntax>") still listed the
-  # six names and stayed green (independent U4 review, U4-F1). The field is
-  # built from QDirIterator, so its ORDER is not stable — hence the entry pattern
-  # is repeated six times rather than written in one fixed order.
-  #
-  # U4b: definitions-ok= is what the loader RESOLVED from those files: a private
-  # file counts only when it parses as a usable definition (well-formed XML,
-  # <language name=...> root, contexts) AND the repository resolves that name.
-  # The names are sorted, so a fixed order is safe. A file that is present but
-  # corrupt (e.g. "<syntax></syntax>") yields no name, drops out of this list,
-  # and fails the assertion. The six-name whitelist is deliberate: a SEVENTH
-  # shipped definition fails the test on purpose. That is the negative control —
-  # "a definition nobody listed is rejected" — and it moved from the sixth to the
-  # seventh entry when T17 added vedit-scala.xml (batch 20261110b); deleting it
-  # instead of shifting it would silently drop that guarantee. The field is
-  # printed LAST on the line, after `startup-hook=1`, so the pre-U4b predicate
-  # (which ended there) keeps matching — which is what makes the negative control
-  # honest.
-  set(_u4_definition "vedit-(markdown|scala|systemverilog|tcl|verilog|vhdl)\\.xml")
+  # The private file list has unspecified order. Match five owned filenames
+  # and the exact sorted list of resolved definitions. A missing, corrupt or
+  # additional definition must fail the startup check.
+  set(_u4_definition "vedit-(markdown|systemverilog|tcl|verilog|vhdl)\\.xml")
   set(_u4_own_xml "${_u4_definition}")
-  foreach(_u4_repeat RANGE 4)
+  foreach(_u4_repeat RANGE 1 4)
     string(APPEND _u4_own_xml ",${_u4_definition}")
   endforeach()
-  # Sorted by KsyntaxData::load(): the six shipped definitions, nothing else.
-  set(_u4_resolved_definitions "Markdown,Scala,SystemVerilog,Tcl,VHDL,Verilog")
+  set(_u4_resolved_definitions "Markdown,SystemVerilog,Tcl,VHDL,Verilog")
   set_tests_properties(vedit-app-syntax-startup PROPERTIES
     ENVIRONMENT
       "QT_QPA_PLATFORM=offscreen;XDG_RUNTIME_DIR=${CMAKE_BINARY_DIR}/xdg-runtime;VEDIT_SYNTAX_DIR=${syntax_resources_dir}"

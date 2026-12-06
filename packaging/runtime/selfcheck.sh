@@ -120,24 +120,14 @@ grep -q 'APP-SHELL-SELFTEST ok=1' "$OUT_FILE" && echo "CHECK PASS  APP-SHELL-SEL
 grep -q 'TOOLCHAIN source=verible:bundled slang:bundled missing=\[\]' "$OUT_FILE" \
   && echo "CHECK PASS  toolchain source=bundled, missing=[]" \
   || { echo "CHECK FAIL  toolchain is not fully bundled"; fail=1; }
-SYNTAX_LINE=$(printf '%s\n' "$OUT" | grep -m1 'syntax-product:')
-# C5/A3/T17: the package ships SIX definitions — Verilog, SystemVerilog, VHDL,
-# Markdown, Tcl, Scala (usr/share/vedit/ksh-whitelist.txt). This check used to grep the
-# two Verilog XMLs only, so a package that had lost the other three STILL passed
-# the self-check. Every definition is required now and the check stays
-# fail-closed: anything missing from own-xml= fails the run.
-SYNTAX_DEFINITIONS=(vedit-verilog.xml vedit-systemverilog.xml vedit-vhdl.xml
-                    vedit-markdown.xml vedit-tcl.xml vedit-scala.xml)
-# own-xml= lists what the loader really loaded, in QDirIterator order (not
-# sorted), so membership is tested per entry instead of by surrounding text.
-OWN_XML=$(printf '%s\n' "$SYNTAX_LINE" | sed -n 's/.*own-xml=\(\[[^]]*\]\).*/\1/p')
-missing_syntax=""
-for definition in "${SYNTAX_DEFINITIONS[@]}"; do
-  printf '%s' "$OWN_XML" | grep -qE "(^|\[|,)${definition}(,|\])" \
-    || missing_syntax="$missing_syntax $definition"
-done
-if [ -n "$missing_syntax" ]; then
-  echo "CHECK FAIL  own XML definitions missing:${missing_syntax} (own-xml=${OWN_XML:-<none>})"
+SYNTAX_LINE=$(grep -m1 'syntax-product:' "$OUT_FILE" || true)
+SYNTAX_DEFINITIONS=(vedit-markdown.xml vedit-systemverilog.xml vedit-tcl.xml
+                    vedit-verilog.xml vedit-vhdl.xml)
+# own-xml= reports the definitions loaded by the editor in directory order.
+OWN_XML=$(printf '%s\n' "$SYNTAX_LINE" | sed -n 's/.*own-xml=\[\([^]]*\)\].*/\1/p')
+if ! cmp -s <(printf '%s\n' "${SYNTAX_DEFINITIONS[@]}") \
+    <(printf '%s\n' "$OWN_XML" | tr ',' '\n' | LC_ALL=C sort); then
+  echo "CHECK FAIL  expected exactly the five editor definitions (own-xml=${OWN_XML:-<none>})"
   fail=1
 elif printf '%s' "$SYNTAX_LINE" | grep -q 'verilog=1' \
   && printf '%s' "$SYNTAX_LINE" | grep -q 'systemverilog=1'; then

@@ -1,0 +1,18 @@
+Rust replay image sha256:1f23ee42a19aac6e501daa0b318fd9d5c438351f79ee691abf0a9778b132e435
+glibc 2.17
+slang-server version 0.3.1+2ad996f-vedit.9ca1b597c400
+PASS[lock]: no tree-sitter/openssl/native-tls; gtk-rs 0.18 generation; sourceview4 0.5 line
+PASS[lock]: no tree-sitter/openssl/native-tls; gtk-rs 0.18 generation; sourceview4 0.5 line
+[gate] cargo fmt --all -- --check
+[gate] cargo clippy --workspace --all-targets -- -D warnings
+[compile] cargo jobs=3
+[gate] cargo test --workspace
+[compile] cargo jobs=3
+GATES PASS (local)
+GATES PASS (host: dependency policy locally + compile gates in the pinned image)
+Slang build-context suite test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.24s
+Workspace totals: passed=915 failed=0 ignored=4
+test the_1176_file_design_yields_a_full_catalog ... ignored, needs VEDIT_U9A_BIGDIR (a generated 1176-file project whose AST JSON is > 256 MiB)
+test the_boundary_depth_design_below_the_default_guard_is_catalogued ... ignored, needs VEDIT_U9D_BOUNDARY_DIR (the generated ~42-deep chain project)
+test the_top_selects_a_segment_of_a_real_scale_design ... ignored, needs VEDIT_U9A_BIGDIR + VEDIT_U9A_TOP
+test a_real_diagnostics_flood_is_streamed_and_reported ... ignored, needs VEDIT_U9B_FLOOD_FILE (the generated 28 MB diagnostics flood)

@@ -34,6 +34,7 @@ struct ProjectRealtimeContext {
     QHash<QString, qsizetype> order;
     QHash<QString, QStringList> macroProviders;
     QHash<QString, QSet<QString>> sourceMacros;
+    bool lookupUnavailable = false;
 
     static ProjectRealtimeContext prepare(const QStringList &files, const QVariantMap &moduleOwners,
                                           const QStringList &includeDirs, const QStringList &defines,
@@ -42,6 +43,13 @@ struct ProjectRealtimeContext {
         ProjectRealtimeContext context;
         context.library = std::make_shared<QTemporaryDir>(
             QDir::temp().filePath(QStringLiteral("vedit-slang-library-XXXXXX")));
+        if (!context.library->isValid()) {
+            qWarning("diagnostics: cannot create the Slang project library: %s",
+                     qPrintable(context.library->errorString()));
+            context.library.reset();
+            context.lookupUnavailable = true;
+        }
+
         QVariantMap owners = moduleOwners;
         QSet<QString> permitted;
         QStringList macroIncludeSources;
@@ -101,23 +109,32 @@ struct ProjectRealtimeContext {
                 }
             }
         }
-        if (context.library->isValid()) {
-            const QDir libraryDir(context.library->path());
-            QHash<QString, QString> prepared;
-            for (auto owner = owners.cbegin(); owner != owners.cend(); ++owner) {
-                const QString path = owner.value().toString();
-                if (permitted.contains(path) && aliasName.match(owner.key()).hasMatch()) {
-                    if (!prepared.contains(path)) {
-                        prepared.insert(path, context.librarySource(path, includeDirs, defines, compiler, root));
-                    }
-                    const QString link = libraryDir.filePath(owner.key() + QStringLiteral(".sv"));
-                    const QString source = prepared.value(path);
-                    if (source.isEmpty() || !QFile::link(source, link)) {
-                        context.library.reset();
-                        break;
-                    }
-                }
+        if (!context.library) {
+            return context;
+        }
+        const QDir libraryDir(context.library->path());
+        QHash<QString, QString> prepared;
+        qsizetype attemptedAliases = 0;
+        qsizetype skippedAliases = 0;
+        for (auto owner = owners.cbegin(); owner != owners.cend(); ++owner) {
+            const QString path = owner.value().toString();
+            if (!permitted.contains(path) || !aliasName.match(owner.key()).hasMatch()) {
+                continue;
             }
+            ++attemptedAliases;
+            if (!prepared.contains(path)) {
+                prepared.insert(path, context.librarySource(path, includeDirs, defines, compiler, root));
+            }
+            const QString link = libraryDir.filePath(owner.key() + QStringLiteral(".sv"));
+            const QString source = prepared.value(path);
+            if (source.isEmpty() || !QFile::link(source, link)) {
+                ++skippedAliases;
+            }
+        }
+        if (skippedAliases > 0) {
+            context.lookupUnavailable = skippedAliases == attemptedAliases;
+            qWarning("diagnostics: skipped %lld of %lld Slang project library aliases",
+                     static_cast<long long>(skippedAliases), static_cast<long long>(attemptedAliases));
         }
         return context;
     }
@@ -172,7 +189,7 @@ struct ProjectRealtimeContext {
             if (prelude.isEmpty()) {
                 continue;
             }
-            const QString unit = writeUnit(path, prelude);
+            const QString unit = library ? writeUnit(path, prelude) : QString();
             if (unit.isEmpty()) {
                 scope.error = QStringLiteral("Slang could not prepare source-local compilation options");
                 return scope;

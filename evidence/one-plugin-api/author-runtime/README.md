@@ -1,0 +1,15 @@
+# Default template runtime on minimal Linux
+
+The installed starter must activate with the matching VEdit release on minimal CentOS 7. T15 reproduced a failed activation from the template's `env python3` shebang. The checks distinguish a missing host interpreter, a failed private-runtime lookup, and a broken Python protocol implementation.
+
+The control and fixed archive were packed and installed into separate temporary profiles using the same AppImage, SHA-256 `a5338d7b6f2f6546b30fea6b3278b48a3859c57d801227d0738dee7986073286`. Both ran inside the cached CentOS 7.9 container with networking disabled, a read-only root and `PATH=/usr/bin:/bin`. Its glibc was 2.17 and `python3` was absent from `PATH`. VEdit's packaged Python identified itself as 3.12.8.
+
+| Check | Observed result | Evidence |
+| --- | --- | --- |
+| Original template, then updated template, each through `AppRun --vepk pack`, `install`, and normal editor startup | The original endpoint exited with `/usr/bin/env: python3: No such file or directory`. The fixed package reported `PLUGIN loaded id=hello-panel kind=protocol`. Running the archive's checker with bundled Python against the installed launcher passed the shared command and dock scenario. | [CentOS 7 control and fix](centos7-control.log) |
+| Extracted archive `bash build.sh check` and Docker `--build-only` | Both development checks passed with local Python. Direct launch without the runtime helper or the development check setting was refused. | [Development checks](development-check.log) |
+| Extracted archive `docker-test.sh` against the final AppImage | In the network-disabled Xvfb session the Project menu opened the Hello Panel dock, the button changed its status to `Hello from VEdit`, and VEdit exited successfully. | [Packaged GUI log](packaged-gui.log) |
+| Compiled replacement at `plugin/bin/plugin`, followed by `build.sh check` and `build.sh pack` | The independent Rust peer passed the shared check and packed through the final AppImage at the same manifest entrypoint. The resulting package contains the manifest and compiled peer. | [Compiled entrypoint log](compiled-entrypoint.log) |
+| `bash scripts/package-plugin-sdk.sh 0.6.3 OUTPUT` and repeat build | Both subsequent archives matched their first builds byte for byte. The SDK and template carry the same catalog, protocol guide, and checker as the previous release archive. | [Archive hashes and layout](archives.log) |
+
+The checked pair was staged under `target/unified-plugin-author-runtime/` and published in `target/unified-plugin-final/` from source `3048d5b1f4486689f2255d46f937f0f8d79aff30`. The launcher starts VEdit's Python wrapper beside the scoped `VEDIT_PLUGIN_EXEC` helper. The entrypoint uses the development machine's Python only when invoked by `build.sh check`. [Final delivery receipt](../../unified-plugin-candidate/author-refresh-verification.log) · [Independent verification](../../plugin-protocol-review/final-template-refresh.md)

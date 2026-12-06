@@ -1,0 +1,4 @@
+798c653f55c7159a189468affcaf2bf351e983670c211af0a8211b516dd57b57  /review/worktree/target/native-rejection.sVTAJ6iA/VEdit.AppImage
+vedit-vepk: unsupported manifest schema (expected 2)
+vedit-vepk: native plugin manifest fields library and abi are unsupported
+PASS packaged CLI rejected both native author manifests without writing an archive

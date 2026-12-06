@@ -1,0 +1,16 @@
+PASS CMakeLists.txt: project(VEdit VERSION 0.7.0 LANGUAGES C CXX)
+PASS src/terminal/CMakeLists.txt: project(VEditTerminal VERSION 0.7.0 LANGUAGES CXX)
+PASS src/app/main.cpp: QCoreApplication::setApplicationVersion(QStringLiteral("0.7.0"));
+$ cargo +stable metadata --locked --offline --no-deps --format-version 1
+PASS 11 Cargo workspace packages version 0.7.0
+PASS lockfile and crate inventory match workspace; 206 third-party lock records unchanged
+PASS README.md: https://github.com/HaroldZ32/VEdit/releases/tag/v0.7.0
+PASS docs/USER_GUIDE.md: https://github.com/HaroldZ32/VEdit/releases/tag/v0.7.0
+PASS docs/releases/0.7.0.md: https://github.com/HaroldZ32/VEdit/releases/tag/v0.7.0
+PASS README links to existing docs/releases/0.7.0.md
+PASS tagged link path v0.7.0/docs/PLUGIN_DEVELOPMENT.md
+PASS tagged link path v0.7.0/docs/PLUGIN_PACKAGE.md
+PASS tagged link path v0.7.0/docs/PLUGIN_PROTOCOL.md
+PASS tagged link path v0.7.0/docs/USER_GUIDE.md
+PASS tagged link path v0.7.0/protocol/v1.json
+exit=0

@@ -1,0 +1,7 @@
+[compile] cmake jobs=4
+[168/168] Linking CXX executable bin/codepdfprinter
+[compile] cmake jobs=4
+M0-SMOKE ok=1 platform=offscreen qt=6.10.2 kf6=6.24.0 ktexteditor=1 ksynhl=6.24.0 tree_sitter=0.25.9 window=1 editor=1 document=1 definitions=1 themes=30 verilog=0 systemverilog=absent custom_path=1 tree_sitter_parser=1 builtin_valid_defs=0 whitelist_verilog=0 highlight_formats=-1 kshlib=/vedit-build/target/ksh-selfbuild/F2/install/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6.24.0 libc=/usr/lib/x86_64-linux-gnu/libc.so.6
+M0-SMOKE ok=1 platform=offscreen qt=6.10.2 kf6=6.24.0 ktexteditor=1 ksynhl=6.24.0 tree_sitter=0.25.9 window=1 editor=1 document=1 definitions=2 themes=30 verilog=0 systemverilog=absent custom_path=1 tree_sitter_parser=1 builtin_valid_defs=0 whitelist_verilog=1 highlight_formats=21 kshlib=/vedit-build/target/ksh-selfbuild/F2/install/lib/x86_64-linux-gnu/libKF6SyntaxHighlighting.so.6.24.0 libc=/usr/lib/x86_64-linux-gnu/libc.so.6
+[ksh] ALL CHECKS PASS
+3994e959102c7d9bc3ea9ce9ab132e475c34243d09672d2171092355a10a6829  target/ci-runner/qt6.tar.zst

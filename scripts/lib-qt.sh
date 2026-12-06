@@ -22,7 +22,10 @@ fi
 # behaviour is predictable.
 QT_BUILD_IMAGE_TAG="${VEDIT_QT6_BUILD_IMAGE_REF:-vedit-qt6-build:local}"
 QT_DOCKERFILE="$ROOT/scripts/docker/Dockerfile.build"
-QT_BUILD_CONTEXT="$ROOT/scripts/docker"
+# The Dockerfile copies its recipe and the shared compile-job helper by
+# repository-relative path, so the context is the repository root; the root
+# .dockerignore keeps that context to those inputs.
+QT_BUILD_CONTEXT="$ROOT"
 # Stage of that Dockerfile (the LAST stage stays the historical CentOS 7 image).
 QT_BUILD_STAGE="qt6-build"
 # Build directory and evidence directory of this lane. Both are chosen so the
@@ -120,15 +123,14 @@ run_in_qt6_container() {
   if ! docker info --format '{{json .SecurityOptions}}' 2>/dev/null | grep -q '"name=rootless"'; then
     user_args=(--user "$(id -u):$(id -g)")
   fi
-  # Forward the compile-parallelism cap: the container script reads it and falls
-  # back to 4 when unset. Without this -e the host override never reaches the build.
+  # An unset override lets the compiler select jobs from container resources.
   docker run --rm "${user_args[@]}" \
     -v "$ROOT":/vedit-build \
     -w /vedit-build \
     -e HOME=/tmp \
     -e XDG_RUNTIME_DIR=/tmp/xdg-runtime \
     -e LANG=C.UTF-8 \
-    -e VEDIT_QT6_BUILD_JOBS \
+    -e VEDIT_BUILD_JOBS -e VEDIT_QT6_BUILD_JOBS -e CMAKE_BUILD_PARALLEL_LEVEL \
     -e VEDIT_CI_LOG_DIR \
     "$QT_BUILD_IMAGE_TAG" "$@"
 }

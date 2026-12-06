@@ -1,0 +1,3 @@
+$ env -u CARGO_BUILD_JOBS -u VEDIT_QT6_BUILD_JOBS VEDIT_BUILD_JOBS=0 VEDIT_CI_LOG_DIR=target/ci-review-logs bash scripts/ci-qt6.sh rust-gates
+[compile] VEDIT_BUILD_JOBS must be a positive job count (got 0)
+exit=2

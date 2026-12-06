@@ -1,0 +1,43 @@
+Workspace base 9bbe082240ffac77207744dc358810fa6564be52
+/review/worktree/target/author-t5.qdFgTFen/first/vedit-plugin-sdk-0.6.3-author-t5-linux-x86_64.tar.gz
+/review/worktree/target/author-t5.qdFgTFen/first/vedit-plugin-template-0.6.3-author-t5-linux-x86_64.tar.gz
+/review/worktree/target/author-t5.qdFgTFen/second/vedit-plugin-sdk-0.6.3-author-t5-linux-x86_64.tar.gz
+/review/worktree/target/author-t5.qdFgTFen/second/vedit-plugin-template-0.6.3-author-t5-linux-x86_64.tar.gz
+ee86b29451e49b0189851a65e38dad28c882dd497ccf7c516b9f2e75e25f19e6  vedit-plugin-sdk-0.6.3-author-t5-linux-x86_64.tar.gz
+vedit-plugin-sdk/
+vedit-plugin-sdk/LICENSE
+vedit-plugin-sdk/check.py
+vedit-plugin-sdk/docs/
+vedit-plugin-sdk/docs/PLUGIN_DEVELOPMENT.md
+vedit-plugin-sdk/docs/PLUGIN_PACKAGE.md
+vedit-plugin-sdk/docs/PLUGIN_PROTOCOL.md
+vedit-plugin-sdk/protocol/
+vedit-plugin-sdk/protocol/v1.json
+vedit-plugin-sdk/python/
+vedit-plugin-sdk/python/vedit.py
+27e5d424992377dd1c5f534f25aa6ef9cb809b7002bec4a32ed6b5837cee06b1  vedit-plugin-template-0.6.3-author-t5-linux-x86_64.tar.gz
+vedit-plugin-template/
+vedit-plugin-template/.gitignore
+vedit-plugin-template/Dockerfile
+vedit-plugin-template/LICENSE
+vedit-plugin-template/README.md
+vedit-plugin-template/build.sh
+vedit-plugin-template/check.py
+vedit-plugin-template/docker-test.sh
+vedit-plugin-template/docs/
+vedit-plugin-template/docs/PLUGIN_DEVELOPMENT.md
+vedit-plugin-template/docs/PLUGIN_PACKAGE.md
+vedit-plugin-template/docs/PLUGIN_PROTOCOL.md
+vedit-plugin-template/gui-test.sh
+vedit-plugin-template/plugin/
+vedit-plugin-template/plugin/bin/
+vedit-plugin-template/plugin/bin/plugin
+vedit-plugin-template/plugin/bin/vedit.py
+vedit-plugin-template/plugin/plugin.json
+vedit-plugin-template/protocol/
+vedit-plugin-template/protocol/v1.json
+PASS /review/worktree/target/author-t5.qdFgTFen/extracted/vedit-plugin-template/plugin/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown
+PASS /review/worktree/target/author-t5.qdFgTFen/extracted/vedit-plugin-template/plugin/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown
+Plugin developer image sha256:ac2503666e107dd58b61bca71f1eff9c3729524aff319790d388792e2ac855f7
+Standalone project /tmp/project
+PASS /tmp/project/plugin/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown

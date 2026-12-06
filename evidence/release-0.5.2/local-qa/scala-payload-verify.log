@@ -1,4 +1,0 @@
-time: 2026-12-01T09:18:28+08:00
-Checked payload Scala CLI, Coursier and Java launcher bytes
-ec8c2ff5b5853c4b04b34925146607692f0882f9398d299711854e74799120e5  /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source/packaging/runtime/out/scala-payload/PREWARM-SCALA.txt
-ec0bf342b549abcce662e75e4081cdc876352e1088d216fbc1d3828a86ceb90d  /home/haroldzhao/MyProj/DshProj/VEdit/target/release-qa/t4-GLkubF/source/packaging/runtime/out/scala-payload/SOURCES.txt

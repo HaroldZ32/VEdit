@@ -1,0 +1,684 @@
+UpdateCTestConfiguration  from :/out/gui/qt/DartConfiguration.tcl
+Test project /out/gui/qt
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 13
+    Start 13: vedit-app-ffi-abi-selftest
+
+13: Test command: /out/gui/qt/src/app/vedit-app "--selfcheck-ffi" "/project/.mpd/worktrees/plugin-system/src/app/../../crates/vd-ffi/tests/fixtures/project"
+13: Working Directory: /out/gui/qt/src/app
+13: Environment variables: 
+13:  QT_QPA_PLATFORM=offscreen
+13:  XDG_RUNTIME_DIR=/out/gui/qt/xdg-runtime
+13: Test timeout computed to be: 120
+13: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+13: Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+13: If this causes problems, reconfigure your locale. See the locale(1) manual
+13: for more information.
+13: syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+13: FFI-ABI fixture=/project/.mpd/worktrees/plugin-system/src/app/../../crates/vd-ffi/tests/fixtures/project
+13: CHECK ffi.service.create PASS
+13: CHECK ffi.abi-version PASS
+13: CHECK ffi.project.start.returns-job PASS
+13: CHECK ffi.project.start.non-blocking PASS
+13: FFI-TIMING project-start-ms=0
+13: CHECK ffi.project.ready PASS
+13: CHECK ffi.project.file-count PASS actual=3 files=[/project/.mpd/worktrees/plugin-system/crates/vd-ffi/tests/fixtures/project/rtl/rtl_a.sv,/project/.mpd/worktrees/plugin-system/crates/vd-ffi/tests/fixtures/project/rtl/rtl_b.sv,/project/.mpd/worktrees/plugin-system/crates/vd-ffi/tests/fixtures/project/rtl/rtl_c.sv] (C ABI fixture expects 3)
+13: CHECK ffi.project.file-order PASS actual=[rtl_a.sv,rtl_b.sv,rtl_c.sv]
+13: CHECK ffi.project.include-dir PASS actual=[/project/.mpd/worktrees/plugin-system/crates/vd-ffi/tests/fixtures/project/rtl/inc]
+13: CHECK ffi.project.defines PASS actual=[WIDTH=8,SIM]
+13: CHECK ffi.project.unknown-job-rejected PASS
+13: CHECK ffi.fim.start PASS
+13: CHECK ffi.fim.disabled-by-default PASS
+13: CHECK ffi.vcs.start PASS
+13: CHECK ffi.vcs.backend-detected PASS
+13: CHECK ffi.settings.temp-dir PASS
+13: CHECK ffi.settings.save.start PASS
+13: CHECK ffi.settings.save.ready PASS
+13: CHECK ffi.settings.load.start PASS
+13: CHECK ffi.settings.load.ready PASS
+13: CHECK ffi.settings.round-trip PASS
+13: FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+1/4 Test #13: vedit-app-ffi-abi-selftest ........   Passed    0.07 sec
+test 14
+    Start 14: vedit-app-shell-selftest
+
+14: Test command: /out/gui/qt/src/app/vedit-app "--selfcheck" "--state-dir" "/out/gui/qt/src/app/selftest-state"
+14: Working Directory: /out/gui/qt/src/app
+14: Environment variables: 
+14:  QT_QPA_PLATFORM=offscreen
+14:  XDG_RUNTIME_DIR=/out/gui/qt/xdg-runtime
+14: Test timeout computed to be: 120
+14: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+14: Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+14: If this causes problems, reconfigure your locale. See the locale(1) manual
+14: for more information.
+14: syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+14: UI-SCALE scale_percent=100 qt_scale_factor=<unset> font_point_size=9 settings=/out/gui/qt/src/app/selftest-state/settings.toml
+14: TOOLCHAIN source=verible:missing slang:missing missing=[verible, slang] aux source=slang-server:missing verible-format:missing verible-lint:missing missing=[slang-server, verible-format, verible-lint] local=[] vhdl source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg] scala source=java:missing scala-cli:missing sbt:missing metals:missing missing=[java, scala-cli, sbt, metals]
+14: CHECK path.display.under-root PASS rtl/top.sv
+14: CHECK path.display.under-root.normalized-root PASS
+14: CHECK path.display.outside-root PASS /tmp/vedit-app-NkRtSi/display-outside/top.sv
+14: CHECK path.display.no-root PASS /tmp/vedit-app-NkRtSi/display-outside/top.sv
+14: CHECK path.display.sibling-prefix-outside PASS
+14: CHECK path.display.root-itself-absolute PASS
+14: CHECK path.display.root-normalized PASS /tmp/vedit-app-NkRtSi/display-root
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: CHECK empty.no-project-label PASS
+14: CHECK empty.one-pane PASS
+14: CHECK empty.window-title PASS
+14: CHECK panels.no-settings-dock PASS
+14: CHECK panels.registry.five PASS
+14: CHECK panels.registered.file-tree PASS
+14: CHECK panels.registered.search PASS
+14: CHECK panels.registered.terminal PASS
+14: CHECK panels.registered.vcs PASS
+14: CHECK panels.registered.outline PASS
+14: CHECK panels.none-inserted-by-default PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.show.file-tree PASS
+14: CHECK panels.toggle-hide.file-tree PASS
+14: CHECK panels.toggle-show.file-tree PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.show.search PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.toggle-hide.search PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.toggle-show.search PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.show.terminal PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.toggle-hide.terminal PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.toggle-show.terminal PASS
+14: CHECK panels.show.vcs PASS
+14: CHECK panels.toggle-hide.vcs PASS
+14: CHECK panels.toggle-show.vcs PASS
+14: CHECK panels.show.outline PASS
+14: CHECK panels.toggle-hide.outline PASS
+14: CHECK panels.toggle-show.outline PASS
+14: CHECK panels.five-docks PASS
+14: CHECK menus.file PASS
+14: CHECK menus.view PASS
+14: CHECK menus.edit PASS
+14: CHECK menus.help PASS
+14: CHECK settings.preferences.exists PASS
+14: CHECK settings.preferences.menu PASS
+14: CHECK settings.preferences.shortcut PASS Ctrl+,
+14: CHECK settings.preferences.unique-shortcut PASS bindings=1
+14: vedit-app: environment auto-capture: $SHELL is not set; the automatic environment capture is skipped (manual capture still works)
+14: VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=/usr/bin/svn version=1.14.5 source=path git_source=path svn_source=path
+14: [app-shell] Diagnostics unavailable: verible-verilog-ls, slang not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: Verible diagnostics, navigation and the outline are unavailable; SLANG deep lint is unavailable. Fix: bundle `verible-verilog-ls`/`slang` in the product's bin/ next to vd-app, run `bash scripts/fetch-verible.sh` and `bash build/slang/build.sh` in a source checkout, install them on PATH, or set VEDIT_VERIBLE_LS / VEDIT_SLANG.
+14: TOOLCHAIN source=verible:missing slang:missing missing=[verible, slang] aux source=slang-server:missing verible-format:missing verible-lint:missing missing=[slang-server, verible-format, verible-lint] local=[]
+14: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+14: SETTINGS-WARNINGS count=0
+14: SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty); slang not found (bundled, local checkout, imported vars, PATH and env all empty)'
+14: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=0 lint-reason=tool-missing basis=measured language= language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message='slang not found (bundled, local checkout, imported vars, PATH and env all empty)'
+14: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=tool-missing'
+14: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=0
+14: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+14: vedit-app: FIM settings store bound: /tmp/vedit-app-NkRtSi/lane-state/settings.toml
+14: RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+14: RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+14: RENAME-ENTRY-CHECK name=action-identity ok=1
+14: RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+14: RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+14: RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+14: RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+14: RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+14: RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+14: RENAME-ENTRY-CHECKS passed=7 failed=0
+14: [app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+14: This plugin does not support propagateSizeHints()
+14: VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+14: VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+14: CHECK menus.five.registered PASS all five
+14: CHECK menus.five.order PASS menu-file,menu-edit,menu-view,menu-project,menu-help
+14: CHECK menus.preferences.in-edit-registry PASS edit-actions=5
+14: CHECK menus.preferences.only-edit PASS
+14: CHECK menus.preferences.last-in-edit PASS
+14: COMMAND-BINDINGS count=42
+14: COMMAND-BINDING Alt+Shift+F	diagnostics.format
+14: COMMAND-BINDING Alt+Shift+I	edit.multi-cursor-from-selection
+14: COMMAND-BINDING Ctrl+,	settings.preferences
+14: COMMAND-BINDING Ctrl+Alt+C	view.panel.vcs
+14: COMMAND-BINDING Ctrl+Alt+F	view.panel.file-tree
+14: COMMAND-BINDING Ctrl+Alt+H	view.split.horizontal
+14: COMMAND-BINDING Ctrl+Alt+J	view.panel.terminal
+14: COMMAND-BINDING Ctrl+Alt+M	view.layout.mixed
+14: COMMAND-BINDING Ctrl+Alt+N	file.new-layout
+14: COMMAND-BINDING Ctrl+Alt+O	view.panel.outline
+14: COMMAND-BINDING Ctrl+Alt+R	view.layout.reset
+14: COMMAND-BINDING Ctrl+Alt+S	view.panel.search
+14: COMMAND-BINDING Ctrl+Alt+Shift+F	search.focus
+14: COMMAND-BINDING Ctrl+Alt+Shift+O	file.open-folder
+14: COMMAND-BINDING Ctrl+Alt+Shift+P	file.switch-project
+14: COMMAND-BINDING Ctrl+Alt+Shift+S	file.save-all
+14: COMMAND-BINDING Ctrl+Alt+W	diagnostics.waive
+14: COMMAND-BINDING Ctrl+N	file.new
+14: COMMAND-BINDING Ctrl+O	file.open
+14: COMMAND-BINDING Ctrl+P	file.goto-file
+14: COMMAND-BINDING Ctrl+Q	file.quit
+14: COMMAND-BINDING Ctrl+S	file.save
+14: COMMAND-BINDING Ctrl+Shift+B	edit.block-selection
+14: COMMAND-BINDING Ctrl+Shift+F	diagnostics.format
+14: COMMAND-BINDING Ctrl+Shift+F2	rename.symbol
+14: COMMAND-BINDING Ctrl+Shift+S	file.save-as
+14: COMMAND-BINDING Ctrl+Shift+Tab	view.tab.previous
+14: COMMAND-BINDING Ctrl+Shift+V	view.split.vertical
+14: COMMAND-BINDING Ctrl+Shift+Z	edit.redo
+14: COMMAND-BINDING Ctrl+Tab	view.tab.next
+14: COMMAND-BINDING Ctrl+W	file.close-pane
+14: COMMAND-BINDING Ctrl+Y	edit.redo
+14: COMMAND-BINDING Ctrl+Z	edit.undo
+14: COMMAND-BINDING F1	help.user-manual
+14: COMMAND-BINDING F12	diagnostics.definition
+14: COMMAND-BINDING F2	diagnostics.rename
+14: COMMAND-BINDING F6	view.focus.next
+14: COMMAND-BINDING F7	signal.trace.driver
+14: COMMAND-BINDING F9	signal.trace.load
+14: COMMAND-BINDING Shift+F12	diagnostics.references
+14: COMMAND-BINDING Shift+F7	signal.trace.driver.chain
+14: COMMAND-BINDING Shift+F9	signal.trace.load.chain
+14: CHECK commands.no-duplicate-shortcuts PASS
+14: CHECK commands.no-desktop-global-shortcuts PASS
+14: CHECK shortcut.format.registry-equals-fallback PASS registry=Ctrl+Shift+F fallback=Ctrl+Shift+F
+14: CHECK commands.action.file.new-layout PASS
+14: CHECK commands.action.file.close-pane PASS
+14: CHECK commands.action.file.quit PASS
+14: CHECK commands.action.view.split.horizontal PASS
+14: CHECK commands.action.view.split.vertical PASS
+14: CHECK commands.action.view.focus.next PASS
+14: CHECK commands.action.view.layout.reset PASS
+14: CHECK commands.action.help.about PASS
+14: CHECK commands.action.view.panel.file-tree PASS
+14: CHECK commands.action.view.panel.outline PASS
+14: CHECK commands.file-menu-actions PASS
+14: CHECK commands.view-panel-actions-checkable PASS
+14: CHECK panels.sync.closed.file-tree PASS
+14: CHECK panels.sync.action-show.file-tree PASS
+14: CHECK panels.sync.close-clears-check.file-tree PASS
+14: CHECK panels.sync.one-click-reopen.file-tree PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.sync.closed.search PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.sync.action-show.search PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.sync.close-clears-check.search PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.sync.one-click-reopen.search PASS
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.sync.closed.terminal PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.sync.action-show.terminal PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.sync.close-clears-check.terminal PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.sync.one-click-reopen.terminal PASS
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.sync.closed.vcs PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.sync.action-show.vcs PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.sync.close-clears-check.vcs PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.sync.one-click-reopen.vcs PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panels.sync.closed.outline PASS
+14: CHECK panels.sync.action-show.outline PASS
+14: CHECK panels.sync.close-clears-check.outline PASS
+14: CHECK panels.sync.one-click-reopen.outline PASS
+14: CHECK panels.sync.reverse-precondition PASS
+14: CHECK panels.sync.reverse-control PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK split.horizontal.pane-count PASS
+14: CHECK split.horizontal.root-orientation PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK split.vertical.pane-count PASS
+14: CHECK split.vertical.root-orientation PASS
+14: CHECK panes.three PASS
+14: CHECK focus.set-second PASS
+14: CHECK focus.next-wraps PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK close.pane-count PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK reset.one-pane PASS
+14: CHECK close.last-pane.keeps-one PASS
+14: CHECK close.last-pane.active PASS
+14: CHECK close.command.exists PASS
+14: CHECK close.command.in-view PASS
+14: CHECK close.command.shortcut-ctrl-w PASS
+14: CHECK close.shortcuts.no-conflicts PASS
+14: CHECK close.shortcuts.binding-count PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK close.split.pane-count PASS
+14: CHECK close.split.editor-editable PASS
+14: [app-shell] close refused (headless): untitled has unsaved changes
+14: CHECK close.unsaved.blocked PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK close.reverse-control PASS
+14: CHECK close.unsaved-saved-close PASS
+14: CHECK close.remaining-editable PASS
+14: CHECK close.last-single-view PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK close.tab.split PASS
+14: CHECK close.pane-button.removed PASS
+14: CHECK close.tab.button PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK close.tab.single-view PASS
+14: CHECK open.command.exists PASS
+14: CHECK open.command.in-file-menu PASS
+14: CHECK open.command.shortcut-ctrl-o PASS
+14: CHECK open.fixture-a PASS
+14: CHECK open.fixture-b PASS
+14: CHECK open.missing.rejected PASS
+14: CHECK open.missing.nonzero-readable PASS
+14: CHECK open.multiple.ok PASS
+14: CHECK open.multiple.pane-count PASS
+14: CHECK open.multiple.paths PASS
+14: CHECK open.multiple.active-second PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK open.dialog.action-opens PASS
+14: CHECK path.display.title.absolute-no-root PASS VEdit — /tmp/vedit-app-NkRtSi/open-a.sv[*]
+14: CHECK path.display.tab-tooltip.absolute-no-root PASS /tmp/vedit-app-NkRtSi/open-a.sv
+14: CHECK open.filter.filelist PASS Verilog/SystemVerilog/filelist (*.f *.F *.v *.sv *.svh *.vh);;Verilog/SystemVerilog (*.v *.sv *.svh *.vh);;Filelists (*.f *.F);;All Files (*)
+14: CHECK open.filter.no-guessed-flist PASS Verilog/SystemVerilog/filelist (*.f *.F *.v *.sv *.svh *.vh);;Verilog/SystemVerilog (*.v *.sv *.svh *.vh);;Filelists (*.f *.F);;All Files (*)
+14: CHECK open.filter.keeps-existing-types PASS Verilog/SystemVerilog/filelist (*.f *.F *.v *.sv *.svh *.vh);;Verilog/SystemVerilog (*.v *.sv *.svh *.vh);;Filelists (*.f *.F);;All Files (*)
+14: CHECK open.signal.opens PASS
+14: CHECK open.signal.one-per-open PASS /tmp/vedit-app-NkRtSi/open-a.sv,/tmp/vedit-app-NkRtSi/open-b.sv
+14: CHECK open.signal.failed-open-silent PASS
+14: CHECK open.signal.direct-pane-open PASS
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: CHECK theme.catalogue PASS
+14: CHECK theme.apply PASS
+14: CHECK theme.invalid.rejected PASS
+14: CHECK theme.invalid.keeps-palette PASS
+14: CHECK shortcut.override.applied PASS
+14: CHECK session.save PASS
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: CHECK restore.pane-count PASS
+14: CHECK restore.layout-tree PASS
+14: CHECK restore.active-pane PASS
+14: CHECK restore.theme PASS
+14: CHECK restore.panel-visible PASS
+14: CHECK restore.shortcut PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panel-seam.seed-session PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK panel-seam.deferred-nothing-inserted PASS
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: CHECK panel-seam.dock-restored PASS
+14: CHECK panel-seam.terminal-content PASS
+14: CHECK panel-seam.terminal-running PASS
+14: CHECK panel-seam.search-content PASS
+14: CHECK panel-seam.no-placeholder PASS
+14: CHECK panel-seam.editor-layout-restored PASS panes=2
+14: [app-shell] invalid shortcut store /tmp/vedit-app-NkRtSi/broken/shortcuts.json: illegal number
+14: [app-shell] invalid session /tmp/vedit-app-NkRtSi/broken/session.json: unterminated object
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: CHECK broken.config.survives PASS
+14: CHECK broken.config.diagnostics PASS
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: CHECK stress.one-pane-initial PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK stress.pane-invariant PASS
+14: CHECK stress.non-null-active PASS
+14: CHECK save.command.registered PASS
+14: CHECK save.shortcut.ctrl-s PASS
+14: CHECK save.menu.file-item PASS
+14: CHECK save.demo.open PASS
+14: CHECK save.demo.action.disk-bytes PASS
+14: CHECK save.demo.action.path-unchanged PASS
+14: CHECK save.demo.action.no-temp-file PASS
+14: kf.sonnet.core: Sonnet: No speller backends available!
+14: This plugin does not support propagateSizeHints()
+14: CHECK editor.provider.id PASS
+14: CHECK editor.pane.ktexteditor-widget PASS
+14: CTRL-S-BINDING after-provider-install objectName=action-file.save class=QAction shortcut=Ctrl+S context=1 associated=[QMenu(menu-file) QMenu(menu-file) QMenu(menu-file) ] holders=[QMenu(menu-file) QMenu(menu-file) QMenu(menu-file) ] chain=vedit::app::ApplicationShell<
+14: CHECK save.shortcut.unique PASS bindings=1
+14: CHECK save.shortcut.authority PASS
+14: CHECK save.shortcut.runtime-duplicate-enumerated PASS bindings=2
+14: CHECK save.shortcut.runtime-unguarded-turn-keeps-duplicate PASS bindings=2
+14: This plugin does not support propagateSizeHints()
+14: CHECK save.shortcut.runtime-guard-clears PASS bindings=1
+14: CHECK save.shortcut.runtime-guard-authority PASS
+14: CHECK save.shortcut.runtime-guard-entry-point PASS removed=1 bindings=1
+14: CHECK save.shortcut.runtime-guard-timer PASS
+14: CHECK editor.pane.open PASS
+14: CHECK editor.pane.open-path PASS /tmp/vedit-app-NkRtSi/pane-open.v
+14: CHECK editor.pane.save PASS
+14: CHECK save.ktexteditor.document PASS
+14: CHECK save.shortcut.window PASS
+14: CHECK save.shortcut.disk-bytes PASS
+14: CHECK save.shortcut.modified-cleared PASS
+14: CHECK save.shortcut.path-unchanged PASS
+14: CHECK save.menu.disk-bytes PASS
+14: CHECK save.menu.path-unchanged PASS
+14: CHECK save.no-temp-file PASS
+14: [app-shell] Save failed: atomic save: injected write failure
+14: [app-shell] Save failed: atomic save: injected write failure
+14: CHECK save.failure.disk-unchanged PASS
+14: CHECK save.failure.status-bar PASS
+14: CHECK save.failure.diagnostic PASS
+14: CHECK save.failure.still-modified PASS
+14: CHECK save.recovery.disk-bytes PASS
+14: CHECK save.recovery.not-modified PASS
+14: This plugin does not support propagateSizeHints()
+14: CTRL-S-BINDING after-split objectName=action-file.save class=QAction shortcut=Ctrl+S context=1 associated=[QMenu(menu-file) QMenu(menu-file) QMenu(menu-file) ] holders=[QMenu(menu-file) QMenu(menu-file) QMenu(menu-file) ] chain=vedit::app::ApplicationShell<
+14: CHECK save.shortcut.unique.multi-pane PASS bindings=1
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: CHECK fold.native.pane PASS
+14: CHECK fold.native.open PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK fold.native.view PASS
+14: CHECK fold.native.highlight-mode PASS SystemVerilog
+14: CHECK fold.native.binding PASS
+14: CHECK fold.native.no-auto-folds PASS hidden=0
+14: This plugin does not support propagateSizeHints()
+14: FOLD-NATIVE breadcrumb describe='module:m0 > function:inc' bar='m0 > inc'
+14: CHECK fold.native.breadcrumb.describe PASS module:m0 > function:inc
+14: CHECK fold.native.breadcrumb.pane-bar PASS m0 > inc
+14: CHECK fold.native.breadcrumb.no-invention PASS describe='' bar=''
+14: CHECK fold.native.second-open PASS
+14: CHECK fold.native.second-view PASS
+14: CHECK fold.native.second-cursor PASS
+14: This plugin does not support propagateSizeHints()
+14: This plugin does not support propagateSizeHints()
+14: CHECK editcore.scratch PASS
+14: CHECK editcore.ktexteditor.instance PASS
+14: CHECK editcore.document.create PASS
+14: CHECK editcore.undo.metaobject-slot PASS
+14: CHECK editcore.document.setText PASS
+14: CHECK editcore.open.fixture-written PASS
+14: CHECK editcore.open.file PASS
+14: CHECK editcore.open.records-path PASS /tmp/vedit-app-yXksYw/open.v
+14: CHECK editcore.highlight.verilog.fixture PASS
+14: CHECK editcore.highlight.verilog.open PASS
+14: CHECK editcore.highlight.verilog.mode PASS mode='Verilog' expected='Verilog'
+14: CHECK editcore.highlight.verilog.definition PASS Verilog
+14: CHECK editcore.highlight.verilog.format-ranges PASS 30
+14: CHECK editcore.highlight.verilog.folding-regions PASS begins=2 ends=2
+14: CHECK editcore.highlight.systemverilog.fixture PASS
+14: CHECK editcore.highlight.systemverilog.open PASS
+14: CHECK editcore.highlight.systemverilog.mode PASS mode='SystemVerilog' expected='SystemVerilog'
+14: CHECK editcore.highlight.systemverilog.definition PASS SystemVerilog
+14: CHECK editcore.highlight.systemverilog.format-ranges PASS 23
+14: CHECK editcore.highlight.systemverilog.folding-regions PASS begins=1 ends=1
+14: CHECK editcore.atomic.fresh-file PASS
+14: CHECK editcore.atomic.fresh-content PASS
+14: CHECK editcore.atomic.no-temp-left PASS
+14: CHECK editcore.atomic.replace PASS
+14: CHECK editcore.atomic.replace-no-temp PASS
+14: CHECK editcore.atomic.fault.write-fails PASS
+14: CHECK editcore.atomic.fault.write-keeps-target PASS
+14: CHECK editcore.atomic.fault.write-cleans-temp PASS
+14: CHECK editcore.atomic.fault.rename-fails PASS
+14: CHECK editcore.atomic.fault.rename-keeps-target PASS
+14: CHECK editcore.atomic.fault.rename-cleans-temp PASS
+14: CHECK editcore.atomic.fault.dir-fsync-nonfatal PASS atomic save: injected directory fsync failure;directory fsync skipped by fault injection
+14: CHECK editcore.atomic.fault.dir-fsync-content PASS
+14: CHECK editcore.save.kernel PASS
+14: CHECK editcore.save.bytes PASS
+14: CHECK editcore.save.clears-modified PASS
+14: CHECK editcore.find.count PASS 3
+14: CHECK editcore.find.adjacent PASS
+14: CHECK editcore.replace.count PASS found=3 replaced=3
+14: CHECK editcore.replace.text PASS zz bbb zz ccc zz
+14: 
+14: CHECK editcore.replace.one-undo PASS
+14: CHECK editcore.replace.redo PASS
+14: CHECK editcore.goto.line PASS
+14: CHECK editcore.goto.clamp-low PASS
+14: CHECK editcore.goto.clamp-high PASS line=3
+14: CHECK editcore.goto.column-zero PASS
+14: CHECK editcore.undo.100-operations PASS 100
+14: CHECK editcore.undo.100-back-to-original PASS mismatches=0 error=
+14: CHECK editcore.redo.100-forwards PASS mismatches=0
+14: EDITCORE-UNDO sha-before=c2a908d98f5df987ade41b5fce213067efbcc21ef2240212a41e54b5e7c28ae5 sha-after=991ab4d4e3f17a75c77ed6a7000fe568ae995f0dd92fe827129ee74ae2214f98
+14: CHECK editcore.multicursor.native-api PASS
+14: CHECK editcore.multicursor.native-read-back PASS
+14: CHECK editcore.multicursor.native-insert-call PASS
+14: EDITCORE-MULTICURSOR native-cursors=3 native-inserted-x=1 text="Xaaa
+14: "
+14: CHECK editcore.multicursor.native-insert-primary PASS 1
+14: CHECK editcore.multicursor.batch-insert PASS
+14: CHECK editcore.multicursor.batch-text PASS XaXaXa
+14: 
+14: CHECK editcore.multicursor.batch-one-undo PASS
+14: CHECK editcore.multicursor.batch-redo PASS
+14: CHECK editcore.wsedit.fixture-open PASS
+14: CHECK editcore.wsedit.fixture-disk PASS
+14: CHECK editcore.wsedit.view PASS
+14: CHECK editcore.wsedit.open-visible PASS 5
+14: CHECK editcore.wsedit.applied PASS
+14: CHECK editcore.wsedit.counts PASS edits=3 files=2 editor=1 disk=1
+14: CHECK editcore.wsedit.open-text PASS module top;
+14:   wire new_name;
+14:   new_name = 1;
+14: endmodule
+14: 
+14: CHECK editcore.wsedit.open-dirty PASS
+14: CHECK editcore.wsedit.disk-text PASS // new_name
+14: 
+14: CHECK editcore.wsedit.summary PASS Rename applied: 3 edit(s) in 2 file(s) — 1 document(s) changed in the editor, 1 file(s) written on disk
+14: CHECK editcore.wsedit.one-undo PASS
+14: CHECK editcore.wsedit.one-redo PASS
+14: CHECK editcore.wsedit.out-of-range-refused PASS /tmp/vedit-app-yXksYw/rename-open.sv: edit line 1000-1000 is outside rename-open.sv (5 line(s))
+14: CHECK editcore.wsedit.refusal-keeps-buffer PASS
+14: CHECK editcore.wsedit.refusal-keeps-file PASS // new_name
+14: 
+14: CHECK editcore.wsedit.missing-file-refused PASS cannot change /tmp/vedit-app-yXksYw/does-not-exist.sv: No such file or directory
+14: CHECK editcore.wsedit.empty-refused PASS
+14: CHECK editcore.references.empty PASS
+14: CHECK editcore.references.count PASS 2
+14: CHECK editcore.references.ordered PASS
+14: CHECK editcore.references.open-snippet PASS wire new_name;
+14: CHECK editcore.references.location-text PASS /tmp/vedit-app-yXksYw/rename-open.sv:2:8
+14: CHECK editcore.references.disk-snippet PASS // new_name
+14: CHECK editcore.gates.document PASS
+14: CHECK editcore.gates.view PASS
+14: CHECK editcore.gates.channel PASS
+14: CHECK editcore.gates.rename-disabled PASS verible does not advertise renameProvider for this session
+14: CHECK editcore.gates.rename-real-reason PASS verible does not advertise renameProvider for this session
+14: CHECK editcore.gates.rename-action-greyed PASS
+14: ACTION-REFUSED action=rename enabled=0 known=1 source=backend reason='verible does not advertise renameProvider for this session'
+14: CHECK editcore.gates.rename-refused PASS verible does not advertise renameProvider for this session
+14: CHECK editcore.gates.rename-enabled PASS
+14: CHECK editcore.gates.rename-action-enabled PASS
+14: CHECK editcore.provider.id PASS ktexteditor
+14: CHECK editcore.provider.creates-view PASS
+14: CHECK editcore.provider.fixture PASS
+14: CHECK editcore.provider.open PASS
+14: CHECK editcore.provider.open-records-path PASS /tmp/vedit-app-ykiuEj/provider.v
+14: CHECK editcore.provider.document PASS
+14: CHECK editcore.provider.save PASS
+14: CHECK editcore.provider.save-bytes PASS
+14: CHECK editcore.boundary.zero-calls PASS before=0 after=0
+14: CHECK editcore.boundary.counter-live PASS before=0 after=1
+14: EDIT-CORE-SELFTEST ok=1 checks=99 failures=0
+14: CHECK root.restored-before-install PASS /tmp/vedit-app-NkRtSi/project-a
+14: CHECK root.explicit-wins PASS /tmp/vedit-app-NkRtSi/project-b
+14: This plugin does not support propagateSizeHints()
+14: CHECK path.display.under-root.open PASS
+14: This plugin does not support propagateSizeHints()
+14: CHECK path.display.window-title.relative PASS VEdit — rtl/foo.sv[*]
+14: CHECK path.display.tab-tooltip.relative PASS rtl/foo.sv
+14: CHECK path.display.open-key-still-absolute PASS /tmp/vedit-app-NkRtSi/project-a/rtl/foo.sv
+14: This plugin does not support propagateSizeHints()
+14: CHECK path.display.outside-root.open PASS
+14: CHECK path.display.window-title.outside-absolute PASS VEdit — /tmp/vedit-app-NkRtSi/outside/other.sv[*]
+14: CHECK path.display.tab-tooltip.outside-absolute PASS /tmp/vedit-app-NkRtSi/outside/other.sv
+14: CHECK root.switch-broadcast PASS /tmp/vedit-app-NkRtSi/project-b
+14: CHECK root.switch-value PASS /tmp/vedit-app-NkRtSi/project-b
+14: CHECK root.switch-label PASS project-b
+14: CHECK root.switch-idempotent PASS events=1
+14: CHECK window.file-menu PASS
+14: [app-shell] Cannot open /tmp/vedit-app-NkRtSi/outside/other.sv: not a folder
+14: CHECK window.launches-folder-switch-and-blank PASS /tmp/vedit-app-NkRtSi/project-a,/tmp/vedit-app-NkRtSi/project-a,
+14: CHECK window.source-keeps-root-and-dirty-tabs PASS
+14: CHECK window.blank-session PASS
+14: CHECK window.shared-shortcut-save PASS
+14: CHECK window.secondary-close PASS
+14: CHECK window.stale-close-merges-shortcuts PASS
+14: CHECK root.switch.persisted PASS
+14: CHECK root.switch.persisted-value PASS
+14: APP-SHELL-SELFTEST ok=1 checks=325 failures=0 state=/tmp/vedit-app-NkRtSi/state
+2/4 Test #14: vedit-app-shell-selftest ..........   Passed    3.22 sec
+test 15
+    Start 15: vedit-plugin-host-tests
+
+15: Test command: /out/gui/qt/src/app/vedit-plugin-host-tests "/out/gui/qt/src/app/libvedit-plugin-fixture-alpha.so" "/out/gui/qt/src/app/libvedit-plugin-fixture-beta.so" "/out/gui/qt/src/app/libvedit-plugin-fixture-wrong.so"
+15: Working Directory: /out/gui/qt/src/app
+15: Environment variables: 
+15:  QT_QPA_PLATFORM=offscreen
+15: Test timeout computed to be: 30
+15: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+15: Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+15: If this causes problems, reconfigure your locale. See the locale(1) manual
+15: for more information.
+15: PLUGIN rejected id=alpha reason=unsupported manifest ABI
+15: PLUGIN rejected id=alpha reason=library missing or outside plugin directory
+15: PLUGIN rejected id=wrong reason=invalid ABI descriptor
+15: PLUGIN rejected id=alpha reason=invalid registration
+15: PLUGIN loaded id=alpha
+15: PLUGIN duplicate id=alpha ignored
+15: PLUGIN loaded id=beta
+15: kf.sonnet.core: Sonnet: No speller backends available!
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support propagateSizeHints()
+15: This plugin does not support propagateSizeHints()
+15: PLUGIN-TEST PASS absent plugins leave the registry empty
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS rollback marker requested
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS fixture installed
+15: PLUGIN-TEST PASS manifest ABI refused before start
+15: PLUGIN-TEST PASS descriptor ABI refused before start
+15: PLUGIN-TEST PASS escaping library refused
+15: PLUGIN-TEST PASS rejected start stopped and rolled back
+15: PLUGIN-TEST PASS first successful provider and independent default root loaded
+15: PLUGIN-TEST PASS command registered in Project menu
+15: PLUGIN-TEST PASS command shows real read-only text dock
+15: PLUGIN-TEST PASS View menu reopens plugin dock
+15: PLUGIN-TEST PASS button emits panel-scoped event
+15: PLUGIN-TEST PASS input submits copied UTF-8
+15: PLUGIN-TEST PASS same local IDs are isolated
+15: PLUGIN-TEST PASS workspace change reaches both plugins
+15: PLUGIN-TEST PASS opened actual editor file
+15: PLUGIN-TEST PASS active editor file event
+15: PLUGIN-TEST PASS saved editor file
+15: PLUGIN-TEST PASS successful document save event
+15: PLUGIN-TEST PASS process receives cwd and environment and reports exit status
+15: PLUGIN-TEST PASS process streams stdout with literal argv
+15: PLUGIN-TEST PASS process streams stderr
+15: PLUGIN-TEST PASS failed registration output did not leak
+15: PLUGIN-TEST PASS process cancellation reports negative status
+15: PLUGIN-TEST PASS successful starts stopped before unloading
+15: PLUGIN-TEST PASS action and widget revoked at shutdown
+3/4 Test #15: vedit-plugin-host-tests ...........   Passed    0.33 sec
+test 16
+    Start 16: vedit-plugin-native-panel-tests
+
+16: Test command: /out/gui/qt/src/app/vedit-plugin-native-panel-tests "/out/gui/qt/src/app/libvedit-plugin-fixture-qt-tree.so"
+16: Working Directory: /out/gui/qt/src/app
+16: Environment variables: 
+16:  QT_QPA_PLATFORM=offscreen
+16: Test timeout computed to be: 30
+16: Detected locale "C" with character encoding "ANSI_X3.4-1968", which is not UTF-8.
+16: Qt depends on a UTF-8 locale, and has switched to "C.UTF-8" instead.
+16: If this causes problems, reconfigure your locale. See the locale(1) manual
+16: for more information.
+16: PLUGIN loaded id=qt-tree
+16: kf.sonnet.core: Sonnet: No speller backends available!
+16: This plugin does not support propagateSizeHints()
+16: This plugin does not support propagateSizeHints()
+16: This plugin does not support propagateSizeHints()
+16: This plugin does not support propagateSizeHints()
+16: PLUGIN loaded id=qt-tree
+16: PLUGIN rejected id=qt-tree reason=start failed (-1)
+16: PLUGIN rejected id=qt-tree reason=invalid registration
+16: QT-PANEL CASE rendered
+16: QT-PANEL PASS install native provider
+16: QT-PANEL PASS native widget staged before visibility
+16: QT-PANEL PASS opened a real editor buffer
+16: QT-PANEL PASS native dock listed in View menu
+16: QT-PANEL PASS View opens the visible plugin-owned tree
+16: QT-PANEL PASS native widget provides hierarchy data
+16: QT-PANEL PASS tree collapses with the keyboard
+16: QT-PANEL PASS tree expands with the keyboard
+16: QT-PANEL PASS click selects a native tree row
+16: QT-PANEL PASS plugin command reopens the same native tree
+16: QT-PANEL PASS shutdown revokes native dock and actions
+16: factory
+16: select-u_uart
+16: show
+16: widget-destroy
+16: stop
+16: unload
+16: QT-PANEL PASS destroys native widget before stop and unload
+16: QT-PANEL CASE unopened
+16: QT-PANEL PASS install native provider
+16: QT-PANEL PASS native widget staged before visibility
+16: QT-PANEL PASS shutdown revokes native dock and actions
+16: factory
+16: widget-destroy
+16: stop
+16: unload
+16: QT-PANEL PASS destroys native widget before stop and unload
+16: QT-PANEL CASE start-fail
+16: QT-PANEL PASS install native provider
+16: QT-PANEL PASS failed native registration leaves no actions or dock
+16: QT-PANEL PASS shutdown revokes native dock and actions
+16: factory
+16: widget-destroy
+16: stop
+16: unload
+16: QT-PANEL PASS destroys native widget before stop and unload
+16: QT-PANEL CASE factory-fail
+16: QT-PANEL PASS install native provider
+16: QT-PANEL PASS failed native registration leaves no actions or dock
+16: QT-PANEL PASS shutdown revokes native dock and actions
+16: factory
+16: widget-destroy
+16: stop
+16: unload
+16: QT-PANEL PASS destroys native widget before stop and unload
+4/4 Test #16: vedit-plugin-native-panel-tests ...   Passed    0.27 sec
+
+The following tests passed:
+	vedit-app-ffi-abi-selftest
+	vedit-app-shell-selftest
+	vedit-plugin-host-tests
+	vedit-plugin-native-panel-tests
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   3.90 sec

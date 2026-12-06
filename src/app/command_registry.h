@@ -93,6 +93,7 @@ public:
     void setStore(IShortcutStore *store); // not owned
     IShortcutStore *store() const;
     QAction *add(CommandSpec spec);
+    void remove(const QString &id);
     QAction *action(const QString &id) const;
     void setHandler(const QString &id, std::function<void()> handler);
     QList<QAction *> actionsInMenu(const QString &menu) const;

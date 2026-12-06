@@ -13,6 +13,11 @@
 # Both stages pin their base image by digest and record the installed packages.
 # The Qt6 builder uses Ubuntu's signed repositories and takes their updates.
 #
+# The build context is the REPOSITORY ROOT (scripts/lib.sh and scripts/lib-qt.sh
+# pass $ROOT) because the rust-build stage copies scripts/lib-build-jobs.sh, the
+# shared compile-job policy. .dockerignore keeps that context to the recipe and
+# the helper, so target/, evidence/, .git and the product tree are never sent.
+#
 # =============================================================================
 # Stage: qt6-build
 #
@@ -57,6 +62,12 @@ RUN set -eux; \
       libxcb-xkb1 libxkbcommon0; \
     rm -rf /var/lib/apt/lists/*
 
+RUN set -eux; \
+    apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any update; \
+    DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 \
+      install -y --no-install-recommends libarchive-dev liblzma-dev; \
+    rm -rf /var/lib/apt/lists/*
+
 ARG VEDIT_QT6_DISTRO_GLIBC_MIN=2.43
 RUN set -eux; \
     glibc=$(getconf GNU_LIBC_VERSION); \
@@ -80,7 +91,7 @@ RUN set -eux; \
     dpkg-query -W -f='${Package} ${Version} ${Architecture}\n' | sort > /opt/vedit/package-snapshot.txt
 
 # The release's slang-server build validates its image against this recipe.
-COPY Dockerfile.build /opt/vedit/qt6-build.recipe
+COPY scripts/docker/Dockerfile.build /opt/vedit/qt6-build.recipe
 
 # UTF-8 locale + a writable runtime dir for the offscreen/xcb smoke runs; the
 # compile step itself never depends on the host environment.
@@ -112,12 +123,17 @@ ARG MESON_WHEEL_URL
 ARG MESON_WHEEL_SHA256
 ARG NINJA_WHEEL_URL
 ARG NINJA_WHEEL_SHA256
+# Compile-job overrides forwarded from the caller (scripts/lib.sh). Empty means
+# the shared helper sizes the job count from this build container's CPU and
+# memory; a non-positive value fails the build instead of being ignored.
+ARG VEDIT_BUILD_JOBS
+ARG VEDIT_QT6_BUILD_JOBS
 
 # The stock CentOS-*.repo files point at dead mirrors; use the vault snapshot
 # (recipe: .mpd/recon/build-recipe-centos7.md). The repo file lives in the build
 # context and is rendered with the pinned CENTOS_VAULT_BASE argument, so the
 # image builds under BuildKit (no legacy-builder-only syntax).
-COPY vault.repo.in /tmp/vault.repo.in
+COPY scripts/docker/vault.repo.in /tmp/vault.repo.in
 RUN rm -f /etc/yum.repos.d/CentOS-*.repo \
  && sed "s|@CENTOS_VAULT_BASE@|${CENTOS_VAULT_BASE}|g" /tmp/vault.repo.in > /etc/yum.repos.d/vault.repo \
  && rm -f /tmp/vault.repo.in \
@@ -183,6 +199,12 @@ RUN set -eux; \
     chmod -R a+rX /opt/rust /opt/cargo; \
     RUSTUP_HOME=/opt/rust CARGO_HOME=/opt/cargo /opt/cargo/bin/rustc --version
 
+# The shared compile-job policy (scripts/lib-build-jobs.sh) sizes the
+# GtkSourceView ninja build from this container's CPU and remaining memory, and
+# replays a failed build once with one job and verbose output while keeping the
+# original failure. It is copied from the repository-root build context.
+COPY scripts/lib-build-jobs.sh /opt/vedit/lib-build-jobs.sh
+
 # GtkSourceView 4.6.1 from the pinned upstream tarball (LGPL-2.1-or-later), into
 # /opt/gsv4 so it never collides with a distribution gsv3.
 RUN set -eux; \
@@ -193,8 +215,8 @@ RUN set -eux; \
     cd /opt/src/gtksourceview; \
     meson setup build --prefix=/opt/gsv4 --libdir=lib64 \
       -Dgtk_doc=false -Dgir=false -Dvapi=false -Dinstall_tests=false -Dglade_catalog=false; \
-    ninja -C build; \
-    ninja -C build install; \
+    bash -ec '. /opt/vedit/lib-build-jobs.sh; vedit_ninja_build ninja -C build'; \
+    bash -ec '. /opt/vedit/lib-build-jobs.sh; vedit_ninja_build ninja -C build install'; \
     rm -rf /opt/src/gtksourceview /tmp/gtksourceview.tar.xz
 
 ENV PKG_CONFIG_PATH=/opt/gsv4/lib64/pkgconfig:/opt/gsv4/lib/pkgconfig \

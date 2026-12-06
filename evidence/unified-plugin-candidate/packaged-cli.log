@@ -1,0 +1,9 @@
+b470614175dac97f3a527ccd07c0c87dcfaa746d3d278b2d66bf77d8808c8df0  packaging/runtime/out/centos7-appdir/bin/vedit-vepk
+1f4e270729c1560583357d65b3483c8600357bd1bec027ebebedf384b82bd410  packaging/runtime/out/centos7-appdir/bin/vedit-plugin-exec.bin
+glibc 2.17
+vedit-app 0.6.3
+Usage: vedit-vepk pack <plugin-dir> <output.vepk>
+       vedit-vepk inspect|validate <package.vepk>
+       vedit-vepk [--root <absolute-dir>] install|replace <package.vepk>
+       vedit-vepk [--root <absolute-dir>] remove <id>
+Set VEDIT_VEPK_XZ_PRESET=6..9 to override the pack default (8).

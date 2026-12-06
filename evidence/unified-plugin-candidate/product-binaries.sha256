@@ -1,0 +1,4 @@
+66f9e75a9d563c81fe68cf7fe6f315dc504b415e6b0e616b5e4aba7dff9235a8  target/qt6-build/src/app/vedit-app
+1f4e270729c1560583357d65b3483c8600357bd1bec027ebebedf384b82bd410  target/qt6-build/src/app/vedit-plugin-exec.bin
+b470614175dac97f3a527ccd07c0c87dcfaa746d3d278b2d66bf77d8808c8df0  target/qt6-build/src/plugins/vedit-vepk
+2a6d6ff3c6966f591d8e112a1e55f7b728d0ee35a25b617443d32556437fc87e  target/qt6-build/cmake/smoke/vedit-ksh-env-probe

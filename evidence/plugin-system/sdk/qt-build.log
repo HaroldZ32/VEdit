@@ -1,0 +1,9 @@
++ pkg-config --modversion Qt6Widgets
+6.10.2
++ sha256sum /out/sdk-qt/libvedit_qt_tree.so
+4f73074ceb98e79010e3e3cf67addd7ccd4e47331ce07e57edb4fb255f664c22  /out/sdk-qt/libvedit_qt_tree.so
++ stat -c '%s bytes' /out/sdk-qt/libvedit_qt_tree.so
+76032 bytes
++ nm -D --defined-only /out/sdk-qt/libvedit_qt_tree.so
++ grep vedit_plugin_query_v1
+00000000000068db T vedit_plugin_query_v1

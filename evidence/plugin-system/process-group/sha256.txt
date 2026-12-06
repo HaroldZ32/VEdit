@@ -1,0 +1,2 @@
+bdc350444ef17585221187a1cbe38ffcfbad7e2df0bbba0ebc9724b687d702cf  /out/gui/qt/src/app/vedit-app
+8105f6bce45f453b8ab95b9cbd82e487a5b4843bacdf932f9c7c553520940a65  /out/gui/qt/plugins/scala/libvedit_scala.so

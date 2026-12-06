@@ -1,0 +1,274 @@
+[
+  {
+    "id": 144958689731,
+    "run_id": 47308847078,
+    "run_attempt": 1,
+    "head_sha": "2a2118422768fc4a732953926884a479f222d4ae",
+    "name": "Qt6 validation / Offline Scala dependencies",
+    "html_url": "https://github.com/HaroldZ32/VEdit/actions/runs/47308847078/job/144958689731",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-04T09:41:21Z",
+    "completed_at": "2026-12-04T09:43:05Z",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Build the pinned Scala payload and prewarm its offline caches",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Save the offline payload",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 8,
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 9,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "id": 144958690325,
+    "run_id": 47308847078,
+    "run_attempt": 1,
+    "head_sha": "2a2118422768fc4a732953926884a479f222d4ae",
+    "name": "Qt6 validation / Pinned slang dependency",
+    "html_url": "https://github.com/HaroldZ32/VEdit/actions/runs/47308847078/job/144958690325",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-04T09:41:21Z",
+    "completed_at": "2026-12-04T09:49:39Z",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Rebuild on cache miss and check the binary pin",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Save verified slang",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 9,
+        "name": "Post Run actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 10,
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 11,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "id": 144963121490,
+    "run_id": 47308847078,
+    "run_attempt": 1,
+    "head_sha": "2a2118422768fc4a732953926884a479f222d4ae",
+    "name": "Qt6 validation / Qt6 build and gates",
+    "html_url": "https://github.com/HaroldZ32/VEdit/actions/runs/47308847078/job/144963121490",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-04T09:49:41Z",
+    "completed_at": "2026-12-04T10:07:00Z",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Build and check Rust services while preparing the Qt6 image",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Build Qt6 product",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 6,
+        "name": "Run CTest, Xvfb and translation gates",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 7,
+        "name": "Build F2 highlighting and collect package inputs",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 8,
+        "name": "Save Qt6 package inputs",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 9,
+        "name": "Save Qt build logs",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 18,
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 19,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  {
+    "id": 144972338678,
+    "run_id": 47308847078,
+    "run_attempt": 1,
+    "head_sha": "2a2118422768fc4a732953926884a479f222d4ae",
+    "name": "Qt6 validation / Qt6 release packages and CentOS 7 verification",
+    "html_url": "https://github.com/HaroldZ32/VEdit/actions/runs/47308847078/job/144972338678",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-04T10:07:02Z",
+    "completed_at": "2026-12-04T10:24:31Z",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Build and verify all three formats",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Save verified AppImage",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 6,
+        "name": "Save verified tarball",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 7,
+        "name": "Save verified installer",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 8,
+        "name": "Save release checksums",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 9,
+        "name": "Save packaging logs",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 18,
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 19,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  }
+]

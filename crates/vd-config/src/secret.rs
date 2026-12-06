@@ -112,7 +112,7 @@ mod tests {
         ] {
             assert!(is_secret_name(name), "{name} must be masked");
         }
-        for name in ["PATH", "HOME", "JAVA_HOME", "LANG", "MONTH"] {
+        for name in ["PATH", "HOME", "PROJECT_HOME", "LANG", "MONTH"] {
             assert!(!is_secret_name(name), "{name} must stay visible");
         }
         assert_eq!(MASKED_VALUE, "<masked>");
