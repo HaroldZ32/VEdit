@@ -1,0 +1,9 @@
+[compile] cargo jobs=8
+[compile] cargo jobs=8
+header check: no Rust type outside comments
+[rust-ffi] PASS: release library, unit tests, dependency tree and generated header
+[compile] cargo jobs=7
+[ci] Rust services and C ABI exited 0
+Rust service tests passed: 289
+2f8cc98343ac1d86197bf6730c12feaf48874c8b13a3b183afe64240a581c48a  target/release/libvd_ffi.a
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  build/slang/out/slang

@@ -1,0 +1,71 @@
+<worktree>/packaging/runtime/out/release/.vedit-author-release.ZVUBYGON/vedit-plugin-sdk-0.7.0-linux-x86_64.tar.gz
+<worktree>/packaging/runtime/out/release/.vedit-author-release.ZVUBYGON/vedit-plugin-template-0.7.0-linux-x86_64.tar.gz
+PASS <worktree>/packaging/runtime/out/release/.vedit-author-release.ZVUBYGON/vedit-plugin-template/plugin/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 350B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c
+#4 resolve docker.io/library/ubuntu@sha256:6a06111c3b0a8600feadb270aec771dc239bf407b25625f93f44ab00e11f4d3c 0.0s done
+#4 DONE 0.0s
+
+#5 [2/2] RUN apt-get update  && apt-get install -y --no-install-recommends       fonts-dejavu-core imagemagick python3 tesseract-ocr tesseract-ocr-eng       xauth xdotool xvfb  && rm -rf /var/lib/apt/lists/*
+#5 CACHED
+
+#6 exporting to image
+#6 exporting layers done
+#6 exporting manifest sha256:7552df21889de7d9810719d9d9b64acd38afa5d1c40658ca5b02b45a6992ef62 0.1s done
+#6 exporting config sha256:42c4e250c6388cd0e0d5cb7089c92a44ef0efefea81b123159c018b2905adfe6 0.0s done
+#6 exporting attestation manifest sha256:a06289645235c116cef07b2c16a682b5f1357beffc34b00f17d0e34353d88edb
+#6 exporting attestation manifest sha256:a06289645235c116cef07b2c16a682b5f1357beffc34b00f17d0e34353d88edb 0.0s done
+#6 exporting manifest list sha256:4cdd50aa04b060bf0501c0b6fd2fb10d4d34ccc84724babbd4e46e5808392ae2 0.1s done
+#6 naming to docker.io/library/vedit-plugin-dev:standalone done
+#6 unpacking to docker.io/library/vedit-plugin-dev:standalone
+#6 unpacking to docker.io/library/vedit-plugin-dev:standalone done
+#6 DONE 0.3s
+Plugin developer image sha256:4cdd50aa04b060bf0501c0b6fd2fb10d4d34ccc84724babbd4e46e5808392ae2
+Standalone project /tmp/project
+PASS /tmp/project/plugin/bin/plugin initialize/register, fragmented UTF-8, coalesced events, update/show, shutdown
+885253a4d22cddd3c7cf748696beb5e2e635cdaad1812acc527c12ba32004c5e  /release
+Package: /tmp/project/dist/packages/hello-panel.vepk
+Hello Panel displayed Panel opened
+Hello Panel displayed Hello from VEdit
+Packaged VEdit exited successfully
+VCS-TOOLCHAIN git=<missing> version=<missing> svn=<missing> version=<missing> source=missing git_source=missing svn_source=missing
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/tmp/squashfs-root/bin/slang-server engine=/tmp/squashfs-root/bin/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:bundled verible-format:bundled verible-lint:bundled missing=[]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/home/config/VEdit/vedit-app/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+PLUGIN loaded id=hello-panel kind=protocol
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=871,502 100x40
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+RENAME-GATE enabled=0 reason='Rename needs an open project folder (the index is engineering-wide).' documents=1 project-files=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=4
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS-DELTA files=1 merged=0 revision=4

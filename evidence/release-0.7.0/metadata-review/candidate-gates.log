@@ -1,0 +1,35 @@
+$ pwd
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/metadata-070
+$ git rev-parse HEAD
+8dbaf9ac30e5a1b1e92ef1d03776cfa84677dbd6
+$ sha256sum [candidate files]
+f82a8dfcd9e5dc2bbda3fbc971af85a6293eb3fc95f415a537440a07813e6f12  CMakeLists.txt
+12ca2eaa28c7871b8cc00d7d17b32ffe9dde96c32bb2cb179fc3836c5d290d89  Cargo.lock
+f4df79378c2a9266404c32f28dbff5253641e9573239171d1fcac5e63cd21f38  Cargo.toml
+ab61e44e35e84b4b6caf06ed0b6cc6cc1b468130f54972c4f9b13374ccb4d886  README.md
+01042b510f86e3126570d3307359c07745d2e1e0b894e37404d0827df7946589  docs/BUILD.md
+ebad9cadab662a15eebed7f1fab1764400d71b012ec761f5f4b5f3647724d53b  docs/USER_GUIDE.md
+dcf968ada826f556449790ed894375e5dfd56577309005d4381ae409a6e432c6  docs/rust-crates.txt
+87935a28e8f362619de5b100d25add11231f40bdb92e60f29d8eef3757029b96  packaging/runtime/verify/STEPS.md
+ec695de0db8c2bbf9d4f661186fbb8e415605e3f6beae0765e2f778ab6082308  src/app/main.cpp
+43159659f17a6420a75a9b0a14412f40ba18154a3bc0b56b284314b7684b339d  src/terminal/CMakeLists.txt
+84ad729b824814169b84c7f4b645a3097ed9e624633421deb2d88a9a9196ab99  docs/releases/0.7.0.md
+$ bash scripts/ci-qt6.sh version
+0.7.0
+exit=0
+$ bash build/gates/docs.sh
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.7.0
+exit=0
+$ sha256sum [candidate files after verification]
+f82a8dfcd9e5dc2bbda3fbc971af85a6293eb3fc95f415a537440a07813e6f12  CMakeLists.txt
+12ca2eaa28c7871b8cc00d7d17b32ffe9dde96c32bb2cb179fc3836c5d290d89  Cargo.lock
+f4df79378c2a9266404c32f28dbff5253641e9573239171d1fcac5e63cd21f38  Cargo.toml
+ab61e44e35e84b4b6caf06ed0b6cc6cc1b468130f54972c4f9b13374ccb4d886  README.md
+01042b510f86e3126570d3307359c07745d2e1e0b894e37404d0827df7946589  docs/BUILD.md
+ebad9cadab662a15eebed7f1fab1764400d71b012ec761f5f4b5f3647724d53b  docs/USER_GUIDE.md
+dcf968ada826f556449790ed894375e5dfd56577309005d4381ae409a6e432c6  docs/rust-crates.txt
+87935a28e8f362619de5b100d25add11231f40bdb92e60f29d8eef3757029b96  packaging/runtime/verify/STEPS.md
+ec695de0db8c2bbf9d4f661186fbb8e415605e3f6beae0765e2f778ab6082308  src/app/main.cpp
+43159659f17a6420a75a9b0a14412f40ba18154a3bc0b56b284314b7684b339d  src/terminal/CMakeLists.txt
+84ad729b824814169b84c7f4b645a3097ed9e624633421deb2d88a9a9196ab99  docs/releases/0.7.0.md

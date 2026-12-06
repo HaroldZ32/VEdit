@@ -1,0 +1,6 @@
+$ docker run --rm [read-only archive bind] -e QT_QPA_PLATFORM=offscreen [pinned CentOS 7] /release/VEdit-0.7.0-x86_64.run --version
+AppRun: locale 'unset' (ANSI_X3.4-1968) -> 'C.UTF-8' (bundled UTF-8 fallback)
+QThreadStorage: entry 1 destroyed before end of thread 0x55558a329aa0
+QThreadStorage: entry 0 destroyed before end of thread 0x55558a329aa0
+vedit-app 0.7.0
+exit=0

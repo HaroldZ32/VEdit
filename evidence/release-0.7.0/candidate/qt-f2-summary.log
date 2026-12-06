@@ -1,0 +1,7 @@
+[compile] cmake jobs=4
+[628/628] Linking CXX executable src/app/workspace-lane-vhdl/vedit-vhdl-format-probe
+[compile] cmake jobs=3
+[168/168] Linking CXX executable bin/codepdfprinter
+[compile] cmake jobs=3
+[ksh] ALL CHECKS PASS
+4a64094586a15d491c09079da3735600410a69a912275c92c1d01b6b89d8310c  target/ci-runner/qt6.tar.zst

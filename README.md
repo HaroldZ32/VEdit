@@ -8,17 +8,17 @@ VEdit 是面向 Verilog 和 SystemVerilog 工程的 Linux 桌面编辑器。导�
 
 ## 安装与运行
 
-从 [VEdit 0.6.3 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.6.3) 下载 Linux x86_64 的 AppImage、`.tar.gz` 或 `.run` 以及同版 `SHA256SUMS`。以下以 AppImage 为例。
+从 [VEdit 0.7.0 发布页](https://github.com/HaroldZ32/VEdit/releases/tag/v0.7.0) 下载 Linux x86_64 的 AppImage、`.tar.gz` 或 `.run` 以及同版 `SHA256SUMS`。以下以 AppImage 为例。
 
 ```sh
-awk '$2 == "VEdit-0.6.3-x86_64.AppImage"' SHA256SUMS | sha256sum --check
-chmod +x VEdit-0.6.3-x86_64.AppImage
-./VEdit-0.6.3-x86_64.AppImage
+awk '$2 == "VEdit-0.7.0-x86_64.AppImage"' SHA256SUMS | sha256sum --check
+chmod +x VEdit-0.7.0-x86_64.AppImage
+./VEdit-0.7.0-x86_64.AppImage
 ```
 
 没有 FUSE 时，可以给 AppImage 加上 `--appimage-extract-and-run`，也可以使用无需 FUSE 的 `.tar.gz` 和 `.run`。[三种格式的启动命令](docs/USER_GUIDE.md#附录-a-产物形态与安装)
 
-三种格式均随附 Qt 和 HDL 分析工具，普通用户即可运行。集成终端使用宿主机的 shell，版本控制功能需要在宿主机安装 Git 或 Subversion。[0.6.3 发布说明](docs/releases/0.6.3.md)
+三种格式均随附 Qt 和 HDL 分析工具，普通用户即可运行。集成终端使用宿主机的 shell，版本控制功能需要在宿主机安装 Git 或 Subversion。[0.7.0 发布说明](docs/releases/0.7.0.md)
 
 ## 打开第一个工程
 
