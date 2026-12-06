@@ -1,0 +1,13 @@
+PASS exact five package filenames in candidate notes, plus SHA256SUMS instructions
+$ bash scripts/ci-qt6.sh release-assets <synthetic asset directory>
+VEdit-0.7.0-x86_64.AppImage	65	sha256:9503706e5317e6fe564e82cb06fbeee5cae2fc29d5ef9e9f8b060c679a7a4f48
+VEdit-0.7.0-x86_64.run	60	sha256:9b2e51d1708136e2955004639346e2de51d2ba4e67a828e9f6c6222b0522963d
+vedit-0.7.0-linux-x86_64.tar.gz	69	sha256:847b0712cb5be634f1879764bfd29673ee0166942545209c7988c5c20d23bade
+vedit-plugin-sdk-0.7.0-linux-x86_64.tar.gz	80	sha256:6424ca90ee02426af755cd435c5374a93f1bea957069e25590398996b281c541
+vedit-plugin-template-0.7.0-linux-x86_64.tar.gz	85	sha256:2dd6e7d73c6eaa9ffac18b736d4a6af1e420ce615fc43ff7da7650b291a15977
+SHA256SUMS	504	sha256:58088b730d4b065cbc04c6a97c77e5fad32c87c649297890b1b0fb8d5f8e3506
+exit=0
+$ bash scripts/ci-qt6.sh release-assets <same directory plus an unexpected file>
+Expected exactly 5 packages and SHA256SUMS in /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/metadata-070/evidence/release-0.7.0/metadata-review/synthetic-assets-0ub7wa39
+exit=1
+PASS local publisher validation accepts the exact notes inventory and rejects extra assets

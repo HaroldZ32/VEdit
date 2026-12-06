@@ -1,0 +1,23 @@
+$ git rev-parse v0.6.3^{commit} 8dbaf9a^{commit}
+042525727b9367690cfca29d21ce858520ec1a3d
+8dbaf9ac30e5a1b1e92ef1d03776cfa84677dbd6
+$ git merge-base --is-ancestor v0.6.3 8dbaf9a
+$ git log --first-parent --format=%H%s v0.6.3..8dbaf9a
+8dbaf9ac30e5a1b1e92ef1d03776cfa84677dbd6 Merge pull request #56 from HaroldZ32/feat/plugin-system
+8f577b8c98ba2f370888d16bad5a478b8989c01f Merge pull request #55 from HaroldZ32/fix/v063-outline-trace
+151d0af544c47e82c6721ed212e9aa5338c78a22 Merge pull request #54 from HaroldZ32/chore/sync-v0.6.3-to-dev
+$ git show -s --format=%H%s%b [relevant commits]
+74d3bc642605472735bbf57f8eda787ec1a15626 feat(plugins): expose one language-neutral protocol for editor, GUI and tool services
+
+0a4eff36eb049db5b085148f16aba3bd2c1cd10f feat(sdk): ship one standalone author template and retire the native plugin API
+
+21193fc737f171f88030fc4966b688bc51cce827 refactor(core): remove the extracted Scala and HDL providers and native hooks
+
+3da3bd48fd19c26eb2471c230f0ae4dfbd502b31 build(release): ship only VEdit, the generic SDK and the standalone template
+
+cfcba7a10e35970235eb1240fa98563d16c60b4f fix(outline): keep live diagnostics when Slang library aliases fail
+
+73bbf62ed69dc48ba69739c215f8d11dcfa9dff4 fix(trace): raise the project file advisory threshold to 10000
+
+$ git diff --check
+exit=0
