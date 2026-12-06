@@ -1,0 +1,689 @@
+$ pwd -P
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070
+$ git rev-parse HEAD
+73042f63d2231f06f0c7114b26757a3d07197b0f
+$ env -u VEDIT_BUILD_JOBS -u CARGO_BUILD_JOBS bash scripts/gates.sh
+== gates: host ==
+PASS[lock]: no tree-sitter/openssl/native-tls; gtk-rs 0.18 generation; sourceview4 0.5 line
+HOST-LACKS-GTK: no GTK3/GtkSourceView development files on this host (and no root to install them).
+Running fmt/clippy/test in the pinned CentOS 7 build image, which is the deployment target.
+[image] building vedit-build:local from the pinned inputs
+[image] base image: docker.m.daocloud.io/library/centos@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.build
+#1 transferring dockerfile: 11.66kB done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.m.daocloud.io/library/centos@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+#2 DONE 1.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [rust-build 1/9] FROM docker.m.daocloud.io/library/centos@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+#4 resolve docker.m.daocloud.io/library/centos@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 310B done
+#5 DONE 0.0s
+
+#6 [rust-build 4/9] RUN yum -y install       gcc gcc-c++ make pkgconfig git curl tar xz bzip2 which findutils file       glib2-devel gtk3-devel libxml2-devel gettext       gdk-pixbuf2 gdk-pixbuf2-devel       python3       dejavu-sans-fonts dejavu-sans-mono-fonts fontconfig       xorg-x11-server-Xvfb xorg-x11-utils mesa-demos mesa-libGL  && yum clean all
+#6 CACHED
+
+#7 [rust-build 5/9] RUN mkdir -p /opt/vedit  && { echo "## gtk3 immodule packages in the CentOS 7.9.2009 vault:";       for pkg in gtk3-immodule-xim gtk3-immodule-ibus ibus-gtk3; do         if yum -y install "$pkg" >/dev/null 2>&1; then echo "installed $pkg";         else echo "not available: $pkg"; fi;       done;       echo "## immodule files:";       ls -l /usr/lib64/gtk-3.0/3.0.0/immodules/ 2>&1 || true;     } | tee /opt/vedit/immodules.txt
+#7 CACHED
+
+#8 [rust-build 7/9] RUN set -eux;     curl -fsSL -o /tmp/rustup-init "https://static.rust-lang.org/rustup/archive/1.29.2/x86_64-unknown-linux-gnu/rustup-init";     echo "5be191e8c70a5007074254cb74d78dbfdd25cd5a61c27de7b8e5410122ec24f4  /tmp/rustup-init" | sha256sum -c -;     chmod 755 /tmp/rustup-init;     RUSTUP_HOME=/opt/rust CARGO_HOME=/opt/cargo /tmp/rustup-init       -y --no-modify-path --profile minimal --default-toolchain "1.99.0";     RUSTUP_HOME=/opt/rust CARGO_HOME=/opt/cargo /opt/cargo/bin/rustup component add       --toolchain "1.99.0" rustfmt clippy;     chmod -R a+rX /opt/rust /opt/cargo;     RUSTUP_HOME=/opt/rust CARGO_HOME=/opt/cargo /opt/cargo/bin/rustc --version
+#8 CACHED
+
+#9 [rust-build 6/9] RUN set -eux;     curl -fsSL -o /tmp/meson.whl "https://files.pythonhosted.org/packages/01/48/b4ba2490ed26c73618736dece01a68a609713f1a7923563d4c41ac966b3b/meson-0.59.4-py3-none-any.whl";     echo "9db5bb89d3bd1c8e9c15974be5fa656f50491c48d53c43b6eb5cfe406dff3fd6  /tmp/meson.whl" | sha256sum -c -;     curl -fsSL -o /tmp/ninja.whl "https://files.pythonhosted.org/packages/0f/58/854ce5aab0ff5c33d66e1341b0be42f0330797335011880f7fbd88449996/ninja-1.11.1-py2.py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl";     echo "817e2aee2a4d28a708a67bcfba1817ae502c32c6d8ef80e50d63b0f23adf3a08  /tmp/ninja.whl" | sha256sum -c -;     mkdir -p /opt/wheels/meson /opt/wheels/ninja;     python3 -m zipfile -e /tmp/meson.whl /opt/wheels/meson;     pysite=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])');     mkdir -p "$pysite";     cp -a /opt/wheels/meson/mesonbuild "$pysite/";     { echo '#!/usr/bin/python3';       echo 'import sys';       echo 'from mesonbuild.mesonmain import main';       echo 'if __name__ == "__main__":';       echo '    sys.exit(main())';     } > /usr/local/bin/meson;     chmod 755 /usr/local/bin/meson;     python3 -m zipfile -e /tmp/ninja.whl /opt/wheels/ninja;     cp /opt/wheels/ninja/ninja/data/bin/ninja /usr/local/bin/ninja;     chmod 755 /usr/local/bin/ninja;     meson --version; ninja --version
+#9 CACHED
+
+#10 [rust-build 8/9] RUN set -eux;     curl -fsSL -o /tmp/gtksourceview.tar.xz "https://download.gnome.org/sources/gtksourceview/4.6/gtksourceview-4.6.1.tar.xz";     echo "63f487a7ab59612ffa9e7be1883dbd274ab1016afcede3239b93b0fc384df874  /tmp/gtksourceview.tar.xz" | sha256sum -c -;     mkdir -p /opt/src/gtksourceview;     tar -xJf /tmp/gtksourceview.tar.xz -C /opt/src/gtksourceview --strip-components=1;     cd /opt/src/gtksourceview;     meson setup build --prefix=/opt/gsv4 --libdir=lib64       -Dgtk_doc=false -Dgir=false -Dvapi=false -Dinstall_tests=false -Dglade_catalog=false;     ninja -C build;     ninja -C build install;     rm -rf /opt/src/gtksourceview /tmp/gtksourceview.tar.xz
+#10 CACHED
+
+#11 [rust-build 2/9] COPY vault.repo.in /tmp/vault.repo.in
+#11 CACHED
+
+#12 [rust-build 3/9] RUN rm -f /etc/yum.repos.d/CentOS-*.repo  && sed "s|@CENTOS_VAULT_BASE@|https://mirrors.tuna.tsinghua.edu.cn/centos-vault/7.9.2009|g" /tmp/vault.repo.in > /etc/yum.repos.d/vault.repo  && rm -f /tmp/vault.repo.in  && cat /etc/yum.repos.d/vault.repo
+#12 CACHED
+
+#13 [rust-build 9/9] RUN { echo "## image facts"; cat /etc/centos-release;       echo "glibc: $(rpm -q glibc)";       echo "gtk3: $(rpm -q gtk3)";       echo "rust: $(/opt/cargo/bin/rustc --version)";       echo "gsv4: $(PKG_CONFIG_PATH=/opt/gsv4/lib64/pkgconfig pkg-config --modversion gtksourceview-4)";     } > /opt/vedit/build-image.txt  && rpm -qa --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort > /opt/vedit/rpm-snapshot.txt
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:2a74a4f0f304d5686f221712db6ed0aad747cfb0fc33e5a3007ffceb1a481385 done
+#14 exporting config sha256:4703b958028529283a1d1e92c132542b5189e8cd19206c2a1f8454fcc961cdaa done
+#14 exporting attestation manifest sha256:42b56df517ae3b3613beb4c5379e63eb1296ba4c4274e3f65e43af5af77f1b8e 0.0s done
+#14 exporting manifest list sha256:1f23ee42a19aac6e501daa0b318fd9d5c438351f79ee691abf0a9778b132e435
+#14 exporting manifest list sha256:1f23ee42a19aac6e501daa0b318fd9d5c438351f79ee691abf0a9778b132e435 0.0s done
+#14 naming to docker.io/library/vedit-build:local done
+#14 unpacking to docker.io/library/vedit-build:local done
+#14 DONE 0.2s
+== gates: local environment (GTK3 + GtkSourceView development files found) ==
+PASS[lock]: no tree-sitter/openssl/native-tls; gtk-rs 0.18 generation; sourceview4 0.5 line
+[gate] cargo fmt --all -- --check
+[gate] cargo clippy --workspace --all-targets -- -D warnings
+[compile] cargo jobs=8
+   Compiling serde v1.0.229
+    Checking smallvec v1.16.4
+    Checking futures-channel v0.3.34
+    Checking tracing v0.1.44
+   Compiling once_cell v1.21.4
+    Checking thiserror v1.0.69
+    Checking memoffset v0.9.1
+    Checking vd-fim v0.6.3 (/vedit-build/crates/vd-fim)
+    Checking field-offset v0.3.6
+    Checking icu_normalizer v2.4.0
+    Checking futures-util v0.3.34
+   Compiling tempfile v3.27.0
+    Checking vd-config v0.6.3 (/vedit-build/crates/vd-config)
+    Checking idna_adapter v1.2.2
+   Compiling toml_datetime v0.6.3
+   Compiling serde_spanned v0.6.9
+    Checking idna v1.1.0
+   Compiling cbindgen v0.29.4
+    Checking vd-deeplint v0.6.3 (/vedit-build/crates/vd-deeplint)
+   Compiling toml_edit v0.20.2
+   Compiling toml_edit v0.19.15
+    Checking url v2.5.8
+    Checking lsp-types v0.95.1
+   Compiling proc-macro-crate v1.3.1
+   Compiling toml v0.8.2
+    Checking futures v0.3.34
+   Compiling proc-macro-crate v2.0.2
+    Checking futures-executor v0.3.34
+   Compiling system-deps v6.2.2
+   Compiling gtk3-macros v0.18.2
+   Compiling glib-macros v0.18.5
+   Compiling glib-sys v0.18.1
+   Compiling gobject-sys v0.18.0
+   Compiling gio-sys v0.18.1
+   Compiling gdk-sys v0.18.2
+   Compiling atk-sys v0.18.2
+   Compiling pango-sys v0.18.0
+   Compiling cairo-sys-rs v0.18.2
+   Compiling gdk-pixbuf-sys v0.18.0
+   Compiling gtk-sys v0.18.2
+   Compiling vd-ffi v0.6.3 (/vedit-build/crates/vd-ffi)
+   Compiling sourceview4-sys v0.5.0
+   Compiling gtk v0.18.2
+    Checking glib v0.18.5
+    Checking async-lsp v0.2.4
+    Checking vd-lsp v0.6.3 (/vedit-build/crates/vd-lsp)
+    Checking gio v0.18.4
+    Checking cairo-rs v0.18.5
+    Checking atk v0.18.2
+    Checking gdk-pixbuf v0.18.5
+    Checking pango v0.18.3
+    Checking gdk v0.18.2
+    Checking sourceview4 v0.5.0
+    Checking vd-syntax v0.6.3 (/vedit-build/crates/vd-syntax)
+    Checking vd-editor v0.6.3 (/vedit-build/crates/vd-editor)
+    Checking vd-app v0.6.3 (/vedit-build/crates/vd-app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 27.40s
+[gate] cargo test --workspace
+[compile] cargo jobs=7
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+  Executable unittests src/main.rs (target/debug/deps/vd_app-8a11eeeb053ff664)
+  Executable unittests src/lib.rs (target/debug/deps/vd_config-f78d50733e1b5a36)
+  Executable tests/config_behaviour.rs (target/debug/deps/config_behaviour-a780c228c30a155c)
+  Executable tests/env_autocapture.rs (target/debug/deps/env_autocapture-a932c4304a91d81b)
+  Executable tests/env_import.rs (target/debug/deps/env_import-2ead98bd490978a3)
+  Executable tests/env_seam.rs (target/debug/deps/env_seam-c3acf48dcccaf3b2)
+  Executable tests/file_set_contract.rs (target/debug/deps/file_set_contract-5aeb3b60b7d85176)
+  Executable tests/project_define_precedence.rs (target/debug/deps/project_define_precedence-f09d023137589374)
+  Executable tests/project_model_fixture.rs (target/debug/deps/project_model_fixture-037e0fa42e912151)
+  Executable tests/secret_discipline.rs (target/debug/deps/secret_discipline-d0448e48d7020d21)
+  Executable tests/tool_resolution.rs (target/debug/deps/tool_resolution-a8dcbb0fc7a4b2a0)
+  Executable unittests src/lib.rs (target/debug/deps/vd_deeplint-60fc88734ef53c7f)
+  Executable tests/catalog.rs (target/debug/deps/catalog-96ce432645ecb22d)
+  Executable tests/engine_batch.rs (target/debug/deps/engine_batch-b46809c5917e95ff)
+  Executable tests/fake_binary.rs (target/debug/deps/fake_binary-41f749301ccd4fa5)
+  Executable tests/hierarchy.rs (target/debug/deps/hierarchy-1ef109e462a8cf32)
+  Executable tests/library_semantics.rs (target/debug/deps/library_semantics-3d756bccfff97a9d)
+  Executable tests/real_slang.rs (target/debug/deps/real_slang-db65b9d696227a4e)
+  Executable tests/real_tools.rs (target/debug/deps/real_tools-5db12419f7aec2bb)
+  Executable tests/real_transport.rs (target/debug/deps/real_transport-a66bc891529a0309)
+  Executable tests/scale_gate.rs (target/debug/deps/scale_gate-0147daae773e50e7)
+  Executable tests/stream_memory.rs (target/debug/deps/stream_memory-3335ab95f8d0443d)
+  Executable tests/tool_order.rs (target/debug/deps/tool_order-a70e1e5101e549a7)
+  Executable unittests src/lib.rs (target/debug/deps/vd_editor-7a11ec771c848794)
+  Executable unittests src/lib.rs (target/debug/deps/vd_ffi-5d46c26495fac718)
+  Executable tests/abi.rs (target/debug/deps/abi-fd8e3dbf0832dcf6)
+  Executable tests/abi_batch.rs (target/debug/deps/abi_batch-a54423b8ea05e7c8)
+  Executable tests/build_context_no_filelist.rs (target/debug/deps/build_context_no_filelist-d2505c40dbb8fa36)
+  Executable tests/env_effective.rs (target/debug/deps/env_effective-45c97e1a8aab9184)
+  Executable tests/env_seam.rs (target/debug/deps/env_seam-2d0f040e314d66d0)
+  Executable tests/library_vy.rs (target/debug/deps/library_vy-79df1597fcd01836)
+  Executable tests/qt_abi_guard.rs (target/debug/deps/qt_abi_guard-4f7f516542adc619)
+  Executable tests/rename_include.rs (target/debug/deps/rename_include-e7ea15c0435aa005)
+  Executable tests/trace_saved.rs (target/debug/deps/trace_saved-c81ec2a93d921ba4)
+  Executable tests/ux_batch_2.rs (target/debug/deps/ux_batch_2-bf8cd09cf40d772f)
+  Executable unittests src/lib.rs (target/debug/deps/vd_fim-65fc3c5e7642f8e7)
+  Executable unittests src/bin/fim-probe.rs (target/debug/deps/fim_probe-5e0d6cb95e68af44)
+  Executable tests/default_off.rs (target/debug/deps/default_off-2888ac5799ac645c)
+  Executable unittests src/lib.rs (target/debug/deps/vd_lsp-6c0fd851563f748f)
+  Executable tests/backend_capabilities.rs (target/debug/deps/backend_capabilities-3d67002ebe02b089)
+  Executable tests/buffer_change.rs (target/debug/deps/buffer_change-a59cf64bb605bf76)
+  Executable tests/pipe_lifecycle.rs (target/debug/deps/pipe_lifecycle-b4999b85804eeeeb)
+  Executable tests/session_degradation.rs (target/debug/deps/session_degradation-63a98f22a8d0e781)
+  Executable tests/session_file_set.rs (target/debug/deps/session_file_set-f3e5d20ef2e1f0a8)
+  Executable tests/session_health.rs (target/debug/deps/session_health-a2874c00c8726d6c)
+  Executable tests/slang_build_context.rs (target/debug/deps/slang_build_context-33f9fd556fd63de0)
+  Executable tests/slang_project_context.rs (target/debug/deps/slang_project_context-ee097a7c30418fd9)
+  Executable tests/slang_standalone.rs (target/debug/deps/slang_standalone-de542658e8249a85)
+  Executable tests/verible_ls.rs (target/debug/deps/verible_ls-4356cdddbd403f86)
+  Executable unittests src/lib.rs (target/debug/deps/vd_search-3d837b03921cdf61)
+  Executable unittests src/lib.rs (target/debug/deps/vd_settings-f2460dc6d5c9e748)
+  Executable unittests src/lib.rs (target/debug/deps/vd_syntax-8e7d7e6657d92fe0)
+  Executable unittests src/bin/highlight-probe.rs (target/debug/deps/highlight_probe-d8b3bad7d87efd8c)
+  Executable unittests src/lib.rs (target/debug/deps/vd_vcs-16e60b5f39bab947)
+  Executable tests/compat.rs (target/debug/deps/compat-6de87517833e39b1)
+  Executable tests/history.rs (target/debug/deps/history-0df3165f0c878ae5)
+  Executable tests/host_execution.rs (target/debug/deps/host_execution-a740d60d4f2aab3a)
+  Executable tests/ops.rs (target/debug/deps/ops-ade3c8e69c05a03f)
+  Executable tests/readonly.rs (target/debug/deps/readonly-372a190753a39f2d)
+  Executable tests/svn_compare_e2e.rs (target/debug/deps/svn_compare_e2e-ec6f0555b7281c2e)
+  Executable tests/svn_e2e.rs (target/debug/deps/svn_e2e-ed85c64a2174ac4f)
+  Executable tests/toolchain.rs (target/debug/deps/toolchain-be22d3b6929fe3a3)
+  Executable tests/workspace.rs (target/debug/deps/workspace-e8e7d71d737af171)
+  Executable tests/worktree_e2e.rs (target/debug/deps/worktree_e2e-4bf7c0a49f8c7c66)
+  Executable tests/write.rs (target/debug/deps/write-8b862fe63c6f4fe7)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/main.rs (target/debug/deps/vd_app-8a11eeeb053ff664)
+
+running 13 tests
+test config_glue::tests::editor_defaults_match_the_config_defaults ... ok
+test commands::tests::table_text_lists_every_shortcut ... ok
+test config_glue::tests::key_binding_falls_back_to_the_default ... ok
+test app::tests::status_text_renders_the_message_and_at_most_one_lsp_state ... ok
+test config_glue::tests::accelerators_are_converted_for_gtk ... ok
+test commands::tests::contract_shortcuts_are_all_present_exactly_once ... ok
+test app::tests::repeated_lsp_status_refreshes_keep_the_status_text_bounded ... ok
+test diagnostics::tests::lsp_diagnostics_are_clamped_and_keep_the_derived_rule ... ok
+test diagnostics::tests::slang_diagnostics_keep_a_positionless_entry ... ok
+test diagnostics::tests::worst_severity_per_line_prefers_errors ... ok
+test position_adapter::tests::clamping_handles_out_of_range_positions ... ok
+test position_adapter::tests::lsp_ranges_are_clamped_into_document_ranges ... ok
+test position_adapter::tests::lsp_positions_are_utf16_and_round_trip ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_config-f78d50733e1b5a36)
+
+running 76 tests
+test env::tests::no_home_means_no_default_directories ... ok
+test env::tests::relative_xdg_value_falls_back_and_is_reported ... ok
+test env::tests::xdg_explicit_absolute_values_win ... ok
+test env::tests::xdg_defaults_come_from_home ... ok
+test filelist::tests::an_unexpanded_home_path_is_reported ... ok
+test filelist::tests::a_malformed_reference_is_still_an_error ... ok
+test filelist::tests::missing_include_directory_is_reported_with_the_file_and_line ... ok
+test filelist::tests::parent_components_are_normalized ... ok
+test filelist::tests::detects_cycles_and_duplicates ... ok
+test filelist::tests::an_unclassifiable_token_is_still_reported ... ok
+test filelist::tests::a_real_reference_still_resolves_or_is_reported ... ok
+test filelist::tests::missing_nested_filelist_is_reported_not_fatal ... ok
+test filelist::tests::a_nested_cycle_names_both_files ... ok
+test filelist::tests::an_expanded_entry_that_does_not_exist_is_reported_and_kept ... ok
+test filelist::tests::expands_variable_forms_and_tilde_before_tokens ... ok
+test filelist::tests::project_variable_table_wins_over_the_environment ... ok
+test filelist::tests::parses_entries_comments_incdirs_defines_and_nested_filelists ... ok
+test filelist::tests::depth_limit_names_the_skipped_target ... ok
+test filelist::tests::parses_vcs_define_and_include_flags ... ok
+test filelist::tests::depth_limit_is_enforced ... ok
+test filelist::tests::a_double_dollar_is_still_the_escape ... ok
+test filelist::tests::missing_variables_are_collected_and_reported_per_line ... ok
+test language::tests::a_literal_trailing_dollar_does_not_change_the_language ... ok
+test language::tests::matching_is_case_insensitive_and_needs_a_registered_extension ... ok
+test language::tests::a_manifest_and_non_source_files_have_no_language ... ok
+test language::tests::the_builtin_set_is_the_documented_hdl_set ... ok
+test model::tests::default_binding_ids_are_unique_and_have_no_legacy_alias ... ok
+test model::tests::defaults_match_the_requirements ... ok
+test model::tests::every_default_binding_names_a_known_action ... ok
+test model::tests::known_actions_are_unique ... ok
+test model::tests::a_partial_document_keeps_the_defaults_for_absent_keys ... ok
+test filelist::tests::vcs_flags_in_a_nested_filelist_propagate ... ok
+test filelist::tests::a_dollar_that_starts_no_reference_is_literal ... ok
+test project::tests::define_parsing ... ok
+test project::tests::a_direct_filelist_roots_its_own_directory_but_never_the_outer_checkout ... ok
+test filelist::tests::parses_library_files_and_directories_separately_from_primary_entries ... ok
+test project::tests::a_present_rules_file_is_found_without_warnings ... ok
+test project::tests::chmod_000_rules_file_hits_one_of_the_two_expectations ... ok
+test project::tests::a_referenced_name_in_several_layers_is_recorded_by_precedence ... ok
+test project::tests::rules_search_stops_at_the_home_boundary ... ok
+test project::tests::dollar_escapes_and_home_are_not_variable_names ... ok
+test project::tests::project_include_entries_resolve_relative_and_dedupe ... ok
+test project::tests::project_defines_dedupe_and_reject_bad_values ... ok
+test project::tests::the_scan_extensions_are_the_registrys_source_projection ... ok
+test project::tests::expand_pins_the_opened_folder_as_the_root ... ok
+test provenance::tests::empty_secret_is_reported_as_unset ... ok
+test provenance::tests::precedence_chain_is_recorded_nearest_first_in_overridden_by ... ok
+test project::tests::expand_appends_tools_page_include_dirs_and_defines ... ok
+test project::tests::a_filelist_contributes_sources_never_itself_or_non_hdl_entries ... ok
+test project::tests::project_entries_reject_invalid_values ... ok
+test project::tests::expand_drops_an_ancestor_projects_membership_but_keeps_its_own ... ok
+test project::tests::expand_unions_the_scan_and_the_filelists_without_duplicates ... ok
+test project::tests::expand_with_variables_reports_unresolved_lines_and_is_deterministic ... ok
+test project::tests::missing_optional_rules_file_is_silent ... ok
+test secret::tests::debug_is_redacted ... ok
+test project::tests::expand_reports_bad_filelist_entries_with_file_and_line ... ok
+test project::tests::root_discovery_falls_back_to_the_start_directory ... ok
+test project::tests::root_discovery_prefers_vedit_toml_then_git ... ok
+test render::tests::json_carries_the_schema_version_and_tool_attempts_even_on_success ... ok
+test secret::tests::expose_secret_is_the_only_way_out ... ok
+test render::tests::table_renders_redacted_secret_and_overridden_by ... ok
+test project::tests::unreadable_rules_file_is_reported_without_an_absolute_path ... ok
+test provenance::tests::secret_leaf_is_redacted_even_when_the_layer_carries_the_raw_value ... ok
+test provenance::tests::lists_reduce_to_their_length ... ok
+test secret::tests::serialization_is_redacted ... ok
+test secret::tests::secret_names_are_masked_by_name ... ok
+test tests::deep_merge_keeps_unrelated_keys_and_replaces_lists ... ok
+test tests::parse_layer_reports_a_line_without_quoting_the_source ... ok
+test project::tests::referenced_variables_mark_the_layer_that_satisfied_them ... ok
+test tools::tests::configured_path_wins ... ok
+test project::tests::unreferenced_names_do_not_enter_the_collection ... ok
+test tools::tests::bundled_payload_is_found_in_the_appdir_root_bin ... ok
+test tools::tests::bundled_payload_is_found_next_to_the_executable ... ok
+test tools::tests::missing_config_falls_through_bundled_to_the_process_env ... ok
+test tools::tests::failure_lists_every_attempt_in_the_resolution_order ... ok
+test tools::tests::the_legacy_verible_dir_variable_still_resolves ... ok
+
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/config_behaviour.rs (target/debug/deps/config_behaviour-a780c228c30a155c)
+
+running 15 tests
+test defaults_apply_when_nothing_is_configured ... ok
+test a_legacy_key_name_is_reported_with_its_replacement ... ok
+test a_known_action_rebinds_and_an_unknown_action_is_reported ... ok
+test a_relative_xdg_variable_is_reported_and_the_default_is_used ... ok
+test an_unknown_key_is_ignored_while_the_rest_of_the_file_applies ... ok
+test the_user_layer_applies_from_the_xdg_config_home ... ok
+test a_relative_configured_tool_path_is_resolved_against_the_project_root ... ok
+test the_project_layer_overrides_the_user_layer_per_key_and_inherits_the_rest ... ok
+test the_two_renderings_agree_and_stay_safe ... ok
+test a_root_filelist_is_not_auto_discovered_by_default ... ok
+test an_invalid_configuration_file_degrades_to_the_lower_layer ... ok
+test environment_variables_override_fim_settings_and_record_their_source ... ok
+test a_configured_filelist_is_expanded_and_the_upward_rules_are_found ... ok
+test configured_filelists_always_apply_and_the_switch_adds_discovered_ones ... ok
+test tool_resolution_records_every_attempt_even_on_success ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/env_autocapture.rs (target/debug/deps/env_autocapture-a932c4304a91d81b)
+
+running 9 tests
+test posix_quoting_stays_the_posix_form ... ok
+test auto_capture_merge_never_overwrites_a_user_choice ... ok
+test csh_script_escapes_a_bang_and_keeps_the_apostrophe_rule ... ok
+test auto_capture_plan_only_runs_for_the_csh_family_once ... ok
+test auto_capture_imports_only_what_the_shell_changed ... ok
+test detect_shell_reports_one_reason_instead_of_guessing ... ok
+test real_csh_capture_feeds_the_global_layer ... ok
+test csh_family_capture_sources_a_path_with_apostrophe_and_bang ... ok
+test the_marker_sits_beside_the_selection_and_round_trips ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/env_import.rs (target/debug/deps/env_import-2ead98bd490978a3)
+
+running 12 tests
+test the_default_stderr_cap_is_documented ... ok
+test a_nul_separated_block_keeps_spaces_and_newlines ... ok
+test a_bare_entry_and_an_empty_block_are_handled ... ok
+test the_argv_of_each_shell_family_is_documented_and_stable ... ok
+test the_selection_merges_process_then_global_then_project ... ok
+test the_selection_round_trips_and_a_broken_file_degrades ... ok
+test a_cancel_stops_the_capture ... ok
+test a_broken_rc_file_reports_a_nonzero_exit_and_the_stderr_tail ... ok
+test a_real_bash_capture_reads_the_sourced_environment_and_masks_secrets ... ok
+test the_stderr_tail_is_truncated_and_keeps_the_end ... ok
+test a_posix_capture_does_not_export_its_own_bookkeeping_variables ... ok
+test a_capture_that_overruns_its_budget_is_killed_and_reported ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/env_seam.rs (target/debug/deps/env_seam-c3acf48dcccaf3b2)
+
+running 2 tests
+test an_unresolved_variable_is_named_and_its_line_is_skipped ... ok
+test filelist_variables_resolve_project_then_imported_then_process ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_set_contract.rs (target/debug/deps/file_set_contract-5aeb3b60b7d85176)
+
+running 4 tests
+test declared_filelists_alone_decide_the_file_set ... ok
+test an_undeclared_root_filelist_is_ignored ... ok
+test configured_filelists_always_apply ... ok
+test the_switch_restores_the_legacy_scan_and_auto_discovery ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/project_define_precedence.rs (target/debug/deps/project_define_precedence-f09d023137589374)
+
+running 1 test
+test authored_macro_replaces_lower_layers_and_removal_restores_them ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/project_model_fixture.rs (target/debug/deps/project_model_fixture-037e0fa42e912151)
+
+running 3 tests
+test bad_entries_name_the_filelist_file_and_line ... ok
+test the_repository_fixture_expands_to_the_checked_in_expectations ... ok
+test the_fixture_reproduces_the_legacy_eleven_file_set ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/secret_discipline.rs (target/debug/deps/secret_discipline-d0448e48d7020d21)
+
+running 5 tests
+test the_secret_is_only_reachable_through_the_explicit_accessor ... ok
+test imported_environment_values_are_masked_by_name_and_never_rendered ... ok
+test the_default_configuration_carries_no_endpoint_or_key ... ok
+test a_rejected_configuration_file_never_quotes_its_secret_in_the_warning ... ok
+test a_configured_and_an_environment_secret_never_leave_the_config_layer ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tool_resolution.rs (target/debug/deps/tool_resolution-a8dcbb0fc7a4b2a0)
+
+running 5 tests
+test the_written_order_is_declared_once ... ok
+test a_missing_explicit_setting_falls_through_and_is_recorded ... ok
+test a_missing_vhdl_tool_explains_the_probed_stages ... ok
+test a_non_executable_path_candidate_never_shadows_an_executable_one ... ok
+test every_tool_class_follows_one_resolution_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/deps/vd_deeplint-60fc88734ef53c7f)
+
+running 139 tests
+test batch::tests::phase_codes_and_terminals ... ok
+test ast_prune::tests::measure_nesting_counts_containers_and_ignores_strings ... ok
+test ast_prune::tests::measure_nesting_stops_early_above_the_cap ... ok
+test ast_prune::tests::malformed_documents_are_reported ... ok
+test binary::tests::explicit_option_wins_and_is_recorded ... ok
+test binary::tests::environment_variable_is_used_when_set ... ok
+test binary::tests::non_executable_file_is_not_chosen ... ok
+test binary::tests::bundled_payload_beats_the_environment_variable ... ok
+test binary::tests::appdir_root_layout_is_found_relative_to_the_executable ... ok
+test binary::tests::appdir_root_layout_finds_verible_lint ... ok
+test binary::tests::all_attempts_are_listed_when_nothing_is_found ... ok
+test binary::tests::stage_labels_match_the_product_order ... ok
+test binary::tests::tool_children_request_the_packaged_loader_variables_be_removed ... ok
+test catalog::tests::direction_spelling_round_trips ... ok
+test dedup::tests::severity_codes_map_onto_the_shared_class ... ok
+test dedup::tests::different_line_severity_or_message_changes_the_key ... ok
+test ast_prune::tests::the_walk_parses_a_document_beyond_serde_json_s_default_guard ... ok
+test binary::tests::path_is_consulted_when_nothing_else_has_the_tool ... ok
+test ast_prune::tests::irrelevant_subtrees_are_dropped_but_catalog_nodes_survive ... ok
+test catalog::tests::an_empty_document_is_reported_not_silently_empty ... ok
+test binary::tests::local_checkout_beats_path_and_environment ... ok
+test binary::tests::attempts_are_recorded_in_product_order ... ok
+test binary::tests::imported_project_beats_imported_global_and_path ... ok
+test dedup::tests::sources_round_trip_and_merge ... ok
+test dedup::tests::the_same_problem_gets_the_same_key_from_both_paths ... ok
+test ast_prune::tests::connections_and_expressions_are_not_retained ... ok
+test binary::tests::package_layout_is_found_relative_to_the_executable ... ok
+test dedup::tests::whitespace_is_trimmed_and_folded ... ok
+test diagnostic::tests::a_diagnostic_without_location_or_ranges_is_kept ... ok
+test diagnostic::tests::a_diagnostic_without_ranges_converts_the_location_as_a_point ... ok
+test diagnostic::tests::a_non_array_diagnostics_document_is_a_typed_error ... ok
+test ast_prune::tests::the_retention_budget_keeps_definitions_and_reports_partial_retention ... ok
+test diagnostic::tests::an_unparsable_location_string_is_a_note_not_a_failure ... ok
+test diagnostic::tests::byte_columns_convert_inside_a_tab_line ... ok
+test diagnostic::tests::crlf_trailing_carriage_return_is_not_part_of_the_line ... ok
+test diagnostic::tests::invalid_utf8_source_is_rejected ... ok
+test diagnostic::tests::implicit_net_has_a_location_but_no_ranges_and_keeps_option_name ... ok
+test diagnostic::tests::calibration_table_converts_byte_columns_to_utf16 ... ok
+test diagnostic::tests::byte_columns_convert_to_utf16_on_cjk_and_emoji ... ok
+test diagnostic::tests::conversion_rejects_bad_lines_columns_and_split_characters ... ok
+test diagnostic::tests::location_falls_back_to_first_range ... ok
+test diagnostic::tests::different_findings_at_one_location_stay_separate ... ok
+test diagnostic::tests::location_string_with_colons_in_the_path_is_parsed_from_the_right ... ok
+test diagnostic::tests::malformed_json_is_rejected ... ok
+test diagnostic::tests::parses_the_empty_clean_report ... ok
+test diagnostic::tests::parses_recorded_undeclared_diagnostic ... ok
+test diagnostic::tests::parses_recorded_unicode_diagnostics_without_losing_fields ... ok
+test diagnostic::tests::severity_mapping_includes_unknown ... ok
+test diagnostic::tests::repeated_findings_collapse_with_a_repeat_count ... ok
+test engine::tests::autofix_codes_round_trip_and_unknown_codes_are_rejected ... ok
+test engine::tests::command_line_for_echoes_the_same_argv_the_run_uses ... ok
+test diagnostic::tests::the_streaming_parser_matches_the_whole_string_parse ... ok
+test engine::tests::default_lint_options_send_no_flag_on_either_engine ... ok
+test engine::tests::every_autofix_value_reaches_the_child_argv_verbatim ... ok
+test engine::tests::engine_codes_round_trip_and_unknown_codes_are_rejected ... ok
+test diagnostic::tests::the_count_bound_keeps_the_head_and_counts_the_tail ... ok
+test engine::tests::ruleset_codes_map_to_the_flag_values ... ok
+test engine::tests::slang_argv_carries_include_dirs_and_defines ... ok
+test engine::tests::slang_receives_its_knobs_and_ignores_the_verible_ones ... ok
+test engine::tests::unsupported_knobs_name_exactly_the_no_ops ... ok
+test engine::tests::the_lint_option_validators_accept_the_documented_shapes_and_reject_the_rest ... ok
+test engine::tests::verible_argv_carries_only_what_the_tool_accepts ... ok
+test engine::tests::verible_lines_parse_with_and_without_ranges ... ok
+test engine::tests::verible_log_lines_are_not_findings ... ok
+test engine::tests::verible_receives_autofix_and_never_the_slang_waiver_file ... ok
+test engine::tests::verible_receives_its_knobs_and_ignores_the_slang_ones ... ok
+test engine::tests::verible_positions_convert_through_source_lines ... ok
+test engine::tests::slang_waiver_toml_validation_matches_the_measured_schema ... ok
+test hierarchy::navigation::trace::spool::tests::budget_and_cancel_are_explicit_errors_and_discard_temporary_runs ... ok
+test hierarchy::navigation::trace::spool::tests::an_unreadable_record_is_a_query_error ... ok
+test catalog::tests::the_streaming_prune_matches_the_whole_document_parse ... ok
+test hierarchy::navigation::trace::tests::ports_keep_their_positions_and_a_continued_cycle_uses_the_selected_instance ... ok
+test hierarchy::navigation::trace::spool::tests::ordered_merge_supports_parallel_and_nested_exact_visits ... ok
+test hierarchy::tests::navigation_discards_cancelled_and_malformed_artifacts ... ok
+test hierarchy::navigation::trace::columns::tests::long_unicode_positions_match_existing_boundary_semantics ... ok
+test hierarchy::navigation::dependencies::tests::missing_or_truncated_manifest_cannot_authorize_reuse ... ok
+test hierarchy::navigation::trace::tests::chain_hop_ten_is_visible_in_both_directions_and_can_continue ... ok
+test hierarchy::navigation::trace::columns::tests::missing_and_invalid_sources_keep_the_compiler_byte_column ... ok
+test batch::tests::a_missing_binary_fails_the_pass_with_its_stage_and_tool ... FAILED
+test hierarchy::navigation::ast::tests::deep_projection_stays_bounded_before_recursive_parsing ... ok
+test rename_apply::tests::a_cancel_before_the_first_write_changes_nothing ... FAILED
+test rename_apply::tests::a_file_that_changed_under_the_plan_is_refused ... FAILED
+test rename_apply::tests::apply_rewrites_every_occurrence_and_verifies ... FAILED
+test rename_apply::tests::a_preview_is_grouped_per_absolute_file_with_before_and_after ... FAILED
+test rename_apply::tests::the_renamed_project_still_parses_after_apply ... FAILED
+test rename_apply::tests::a_cancel_leaves_every_file_sha256_unchanged ... FAILED
+test rename_apply::tests::a_dry_run_writes_nothing ... FAILED
+test rename_apply::tests::negative_controls_keep_their_sha256_after_apply ... FAILED
+test rename_index::tests::a_missing_project_directory_is_path_io_not_a_missing_binary ... ok
+test rename_index::tests::a_connected_port_is_refused_wholesale ... FAILED
+test rename_index::tests::a_conflicting_new_name_names_the_declaration ... FAILED
+test rename_index::tests::a_keyword_is_never_nameable ... FAILED
+test rename_index::tests::a_name_outside_the_project_is_not_nameable ... FAILED
+test rename_index::tests::a_package_constant_reaches_its_references_in_other_files ... FAILED
+test rename_index::tests::a_parameter_rename_is_refused_as_unsupported ... FAILED
+test rename_index::tests::a_relative_file_path_runs_the_child_in_a_real_directory ... FAILED
+test rename_index::tests::a_unique_parameter_and_instance_resolve ... FAILED
+test rename_index::tests::a_hierarchically_referenced_symbol_is_refused_wholesale ... FAILED
+test rename_index::tests::an_empty_file_set_is_an_explicit_no_project ... ok
+test rename_index::tests::a_unique_signal_resolves_to_exactly_one_declaration ... FAILED
+test rename_index::tests::a_signal_in_named_and_positional_connections_renames_by_identity ... FAILED
+test rename_index::tests::an_illegal_new_name_is_rejected ... FAILED
+test rename_index::tests::comments_and_strings_are_not_occurrences ... FAILED
+test rename_index::tests::a_string_and_a_comment_in_an_indexed_file_are_not_occurrences ... FAILED
+test rename_index::tests::failure_classes_keep_binary_missing_apart_from_path_io ... ok
+test rename_index::tests::every_measured_unresolvable_category_is_refused_whole ... FAILED
+test rename_index::tests::an_instance_rename_is_refused_wholesale ... FAILED
+test rename_index::tests::identifier_validation_matches_systemverilog ... ok
+test rename_index::tests::same_name_globals_in_other_modules_are_ambiguous_never_renamed ... FAILED
+test rename_index::tests::the_line_table_maps_byte_columns ... ok
+test rename_index::tests::the_fixture_indexes_the_three_symbol_classes ... FAILED
+test service::tests::failure_user_messages_are_actionable ... ok
+test service::tests::std_summary_messages_are_short ... ok
+test service::tests::stream_capture_truncates_at_the_limit ... ok
+test hierarchy::navigation::dependencies::tests::a_listed_include_edited_past_the_cache_budget_invalidates_the_trace ... ok
+test tests::a_too_deep_design_names_the_measured_depth_and_the_cap ... ok
+test tests::an_ast_json_overflow_never_blames_lint_diagnostics ... ok
+test tests::missing_output_message_names_the_first_non_empty_stderr_line ... ok
+test tests::missing_output_message_names_the_signal_that_killed_the_tool ... ok
+test tests::missing_output_message_without_stderr_keeps_the_short_form ... ok
+test tests::the_lint_output_cap_keeps_its_diagnostic_wording ... ok
+test tool_paths::tests::byte_columns_convert_to_utf16_units ... ok
+test tool_paths::tests::boundary_rules_are_total ... ok
+test tool_paths::tests::multi_directory_file_sets_resolve_each_file_correctly ... ok
+test tool_paths::tests::relative_paths_resolve_against_the_tool_directory ... ok
+test rename_index::tests::same_name_is_an_explicit_noop ... FAILED
+test rename_index::tests::spike_print_hit_lists ... FAILED
+test rename_apply::tests::a_cancel_after_the_first_write_restores_it ... ok
+test rename_index::tests::the_plan_counts_every_occurrence_and_renders_before_after ... FAILED
+test rename_apply::tests::an_unwritable_file_rolls_back_everything ... ok
+test rename_index::tests::two_hundred_files_index_and_plan_within_budget ... FAILED
+test rename_apply::tests::a_failed_write_restores_every_sha256_and_names_the_file ... ok
+test hierarchy::tests::streamed_navigation_matches_the_small_whole_document_graph ... ok
+test hierarchy::navigation::trace::tests::duplicate_edge_rows_are_bounded_before_deserializing_the_rest ... ok
+test hierarchy::navigation::trace::tests::direct_and_chain_share_first_layer_order_and_the_257th_sentinel ... ok
+test hierarchy::navigation::trace::tests::width_is_global_and_the_257th_distinct_row_is_the_first_omission ... ok
+test hierarchy::navigation::trace::tests::a_shared_anchor_with_thousands_of_empty_instance_roots_is_bounded ... ok
+test hierarchy::navigation::ast::tests::irrelevant_statements_in_the_traced_scope_do_not_use_retained_budget ... ok
+test hierarchy::navigation::trace::columns::tests::ten_million_blank_lines_keep_exact_utf16_tail ... ok
+
+failures:
+
+---- batch::tests::a_missing_binary_fails_the_pass_with_its_stage_and_tool stdout ----
+
+thread 'batch::tests::a_missing_binary_fails_the_pass_with_its_stage_and_tool' (1083) panicked at crates/vd-deeplint/src/batch.rs:758:9:
+assertion `left == right` failed
+  left: Failed
+ right: Finished
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- rename_apply::tests::a_cancel_before_the_first_write_changes_nothing stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_apply::tests::a_file_that_changed_under_the_plan_is_refused stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_apply::tests::apply_rewrites_every_occurrence_and_verifies stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_apply::tests::a_preview_is_grouped_per_absolute_file_with_before_and_after stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_apply::tests::the_renamed_project_still_parses_after_apply stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_apply::tests::a_cancel_leaves_every_file_sha256_unchanged stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_apply::tests::a_dry_run_writes_nothing stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_apply::tests::negative_controls_keep_their_sha256_after_apply stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::a_connected_port_is_refused_wholesale stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::a_conflicting_new_name_names_the_declaration stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::a_keyword_is_never_nameable stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::a_name_outside_the_project_is_not_nameable stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::a_package_constant_reaches_its_references_in_other_files stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::a_parameter_rename_is_refused_as_unsupported stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::a_relative_file_path_runs_the_child_in_a_real_directory stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::a_unique_parameter_and_instance_resolve stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::a_hierarchically_referenced_symbol_is_refused_wholesale stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::a_unique_signal_resolves_to_exactly_one_declaration stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::a_signal_in_named_and_positional_connections_renames_by_identity stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::an_illegal_new_name_is_rejected stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::comments_and_strings_are_not_occurrences stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::a_string_and_a_comment_in_an_indexed_file_are_not_occurrences stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::every_measured_unresolvable_category_is_refused_whole stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::an_instance_rename_is_refused_wholesale stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::same_name_globals_in_other_modules_are_ambiguous_never_renamed stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::the_fixture_indexes_the_three_symbol_classes stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::same_name_is_an_explicit_noop stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::spike_print_hit_lists stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::the_plan_counts_every_occurrence_and_renders_before_after stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+---- rename_index::tests::two_hundred_files_index_and_plan_within_budget stdout ----
+Error: "no slang binary is available for the rename index: slang binary not found (tried 11 location(s); set VEDIT_SLANG)"
+
+
+failures:
+    batch::tests::a_missing_binary_fails_the_pass_with_its_stage_and_tool
+    rename_apply::tests::a_cancel_before_the_first_write_changes_nothing
+    rename_apply::tests::a_cancel_leaves_every_file_sha256_unchanged
+    rename_apply::tests::a_dry_run_writes_nothing
+    rename_apply::tests::a_file_that_changed_under_the_plan_is_refused
+    rename_apply::tests::a_preview_is_grouped_per_absolute_file_with_before_and_after
+    rename_apply::tests::apply_rewrites_every_occurrence_and_verifies
+    rename_apply::tests::negative_controls_keep_their_sha256_after_apply
+    rename_apply::tests::the_renamed_project_still_parses_after_apply
+    rename_index::tests::a_conflicting_new_name_names_the_declaration
+    rename_index::tests::a_connected_port_is_refused_wholesale
+    rename_index::tests::a_hierarchically_referenced_symbol_is_refused_wholesale
+    rename_index::tests::a_keyword_is_never_nameable
+    rename_index::tests::a_name_outside_the_project_is_not_nameable
+    rename_index::tests::a_package_constant_reaches_its_references_in_other_files
+    rename_index::tests::a_parameter_rename_is_refused_as_unsupported
+    rename_index::tests::a_relative_file_path_runs_the_child_in_a_real_directory
+    rename_index::tests::a_signal_in_named_and_positional_connections_renames_by_identity
+    rename_index::tests::a_string_and_a_comment_in_an_indexed_file_are_not_occurrences
+    rename_index::tests::a_unique_parameter_and_instance_resolve
+    rename_index::tests::a_unique_signal_resolves_to_exactly_one_declaration
+    rename_index::tests::an_illegal_new_name_is_rejected
+    rename_index::tests::an_instance_rename_is_refused_wholesale
+    rename_index::tests::comments_and_strings_are_not_occurrences
+    rename_index::tests::every_measured_unresolvable_category_is_refused_whole
+    rename_index::tests::same_name_globals_in_other_modules_are_ambiguous_never_renamed
+    rename_index::tests::same_name_is_an_explicit_noop
+    rename_index::tests::spike_print_hit_lists
+    rename_index::tests::the_fixture_indexes_the_three_symbol_classes
+    rename_index::tests::the_plan_counts_every_occurrence_and_renders_before_after
+    rename_index::tests::two_hundred_files_index_and_plan_within_budget
+
+test result: FAILED. 108 passed; 31 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+
+error: test failed, to rerun pass `-p vd-deeplint --lib`
+exit=1

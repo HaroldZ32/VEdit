@@ -5,7 +5,8 @@
 vedit_default_jobs() {
   local mib_per_job=$1
   local proc=${2:-/proc} cgroups=${3:-/sys/fs/cgroup}
-  local cpus memory_kib controllers group dir quota period bytes mount cpu_limit
+  local cpus memory_kib controllers group dir quota period mount cpu_limit
+  local limit usage cache remaining
   cpus=$(env -u OMP_NUM_THREADS -u OMP_THREAD_LIMIT nproc 2>/dev/null ||
     getconf _NPROCESSORS_ONLN 2>/dev/null || printf '1\n')
   [[ "$cpus" =~ ^[1-9][0-9]*$ ]] || cpus=1
@@ -37,13 +38,46 @@ vedit_default_jobs() {
         cpu_limit=$((quota / period))
         if ((cpu_limit < cpus)); then cpus=$cpu_limit; fi
       fi
+      # Memory: v2 (memory.max / memory.current) or v1 (memory.limit_in_bytes /
+      # memory.usage_in_bytes). Both mount roots and ancestors are walked, so a
+      # parent limit or a parent's current usage bounds the child as well.
+      # Remaining memory is the limit minus non-reclaimable usage: page cache
+      # (v2 `file`, v1 `total_cache`/`cache`) is reclaimable and is subtracted
+      # where the kernel exposes it. A v2 "max" or the v1 unlimited sentinel
+      # means the limit is ignored; a v1 sandbox falls back to the limit alone
+      # when no usage file is readable, and both fall back to /proc/meminfo.
+      limit= usage= cache= remaining=
       if [[ -r "$dir/memory.max" ]]; then
-        read -r bytes < "$dir/memory.max" || true
+        read -r limit < "$dir/memory.max" || limit=
+        [[ "$limit" == "max" ]] && limit=
       elif [[ -r "$dir/memory.limit_in_bytes" ]]; then
-        read -r bytes < "$dir/memory.limit_in_bytes" || true
+        read -r limit < "$dir/memory.limit_in_bytes" || limit=
+        if [[ "$limit" =~ ^[0-9]+$ ]] && ((limit >= 1125899906842624)); then
+          limit=
+        fi
       fi
-      if [[ "$bytes" =~ ^[1-9][0-9]*$ ]] && ((bytes / 1024 < memory_kib)); then
-        memory_kib=$((bytes / 1024))
+      if [[ "$limit" =~ ^[0-9]+$ ]]; then
+        if [[ -r "$dir/memory.current" ]]; then
+          read -r usage < "$dir/memory.current" || usage=
+        elif [[ -r "$dir/memory.usage_in_bytes" ]]; then
+          read -r usage < "$dir/memory.usage_in_bytes" || usage=
+        fi
+        if [[ -r "$dir/memory.stat" ]]; then
+          # Prefer v1 total_cache over its cache subset; v2 exposes `file`.
+          cache=$(awk '
+            $1 == "total_cache" { total = $2 }
+            $1 == "file" && file == "" { file = $2 }
+            $1 == "cache" && cache == "" { cache = $2 }
+            END { print (total != "" ? total : (file != "" ? file : cache)) }
+          ' "$dir/memory.stat" 2>/dev/null) || cache=
+        fi
+        [[ "$usage" =~ ^[0-9]+$ ]] || usage=0
+        if [[ "$cache" =~ ^[0-9]+$ ]] && ((cache <= usage)); then
+          usage=$((usage - cache))
+        fi
+        ((usage < limit)) || usage=$limit
+        remaining=$(((limit - usage) / 1024))
+        if ((remaining < memory_kib)); then memory_kib=$remaining; fi
       fi
       [[ "$dir" != "$mount" ]] || break
       dir=${dir%/*}
@@ -134,4 +168,18 @@ vedit_make_build() {
   local jobs
   jobs=$(vedit_build_jobs 1536 VEDIT_QT6_BUILD_JOBS) || return
   vedit_compile_retry "$jobs" vedit_run_make make "$@"
+}
+
+vedit_run_ninja() {
+  local jobs=$1 verbose=$2 ninja_bin=$3
+  shift 3
+  local args=(-j "$jobs")
+  if ((verbose)); then args+=(-v); fi
+  "$ninja_bin" "${args[@]}" "$@"
+}
+
+vedit_ninja_build() {
+  local jobs
+  jobs=$(vedit_build_jobs 1536 VEDIT_QT6_BUILD_JOBS) || return
+  vedit_compile_retry "$jobs" vedit_run_ninja "$@"
 }

@@ -153,6 +153,10 @@ ensure_build_image_pulled() {
 #                           (default: vedit-build:local)
 #   VEDIT_BUILD_IMAGE_PULL  =1: docker pull that ref before anything else
 #   VEDIT_SKIP_IMAGE_BUILD  =1: never build; the ref must already exist locally
+#   VEDIT_BUILD_JOBS        forwarded to the Docker build as a build argument;
+#                           empty means the in-image shared helper sizes the
+#                           GtkSourceView compile from container resources
+#   VEDIT_QT6_BUILD_JOBS    same, for the Qt/native stage override
 build_build_image() {
   local log="${1:-/dev/null}"
   ensure_build_image_pulled
@@ -183,9 +187,11 @@ build_build_image() {
     --build-arg MESON_WHEEL_SHA256="$MESON_WHEEL_SHA256"
     --build-arg NINJA_WHEEL_URL="$NINJA_WHEEL_URL"
     --build-arg NINJA_WHEEL_SHA256="$NINJA_WHEEL_SHA256"
+    --build-arg VEDIT_BUILD_JOBS="${VEDIT_BUILD_JOBS:-}"
+    --build-arg VEDIT_QT6_BUILD_JOBS="${VEDIT_QT6_BUILD_JOBS:-}"
     -f "$ROOT/scripts/docker/Dockerfile.build"
     -t "$BUILD_IMAGE_TAG"
-    "$ROOT/scripts/docker"
+    "$ROOT"
   )
   # The plain `docker build` path has no cache import/export; only use buildx
   # when a CI layer cache is requested, so the local command stays unchanged.

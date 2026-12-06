@@ -1,0 +1,13 @@
+$ pwd -P
+/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/worktrees/parallel-070
+$ git rev-parse HEAD
+73042f63d2231f06f0c7114b26757a3d07197b0f
+$ bash build/gates/docs.sh
+[docs] PASS: README.md docs/BUILD.md docs/USER_GUIDE.md THIRD_PARTY_NOTICES.md
+[docs] PASS: current release references match 0.6.3
+docs_exit=0
+$ git diff --check 8dbaf9a HEAD -- . :^evidence
+source_diff_exit=0
+$ git diff --check 8dbaf9a HEAD
+evidence/parallel-build-070/pinned-rust.log:345: new blank line at EOF.
+whole_diff_exit=2

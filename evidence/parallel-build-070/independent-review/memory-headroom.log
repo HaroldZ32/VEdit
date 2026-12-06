@@ -1,0 +1,7 @@
+$ git diff --quiet 73042f6 -- scripts/lib-build-jobs.sh
+$ source scripts/lib-build-jobs.sh
+600 MiB vs 8 GiB usage in a 10 GiB cgroup, host MemAvailable=32 GiB, CPU quota=8, reserve=1 GiB, per job=3 GiB
+$ vedit_default_jobs 3072 <fixture-proc> <fixture-cgroup> [low usage]
+3
+$ vedit_default_jobs 3072 <fixture-proc> <fixture-cgroup> [high usage, 2 GiB remaining, expected minimum=1]
+3

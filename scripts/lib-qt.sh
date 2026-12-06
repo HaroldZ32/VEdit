@@ -22,7 +22,10 @@ fi
 # behaviour is predictable.
 QT_BUILD_IMAGE_TAG="${VEDIT_QT6_BUILD_IMAGE_REF:-vedit-qt6-build:local}"
 QT_DOCKERFILE="$ROOT/scripts/docker/Dockerfile.build"
-QT_BUILD_CONTEXT="$ROOT/scripts/docker"
+# The Dockerfile copies its recipe and the shared compile-job helper by
+# repository-relative path, so the context is the repository root; the root
+# .dockerignore keeps that context to those inputs.
+QT_BUILD_CONTEXT="$ROOT"
 # Stage of that Dockerfile (the LAST stage stays the historical CentOS 7 image).
 QT_BUILD_STAGE="qt6-build"
 # Build directory and evidence directory of this lane. Both are chosen so the
