@@ -1211,8 +1211,14 @@ private:
                         direct.append(child);
                     }
                 }
+                QStringList references;
+#if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
+                if (snapshot.disk.modified && !projectContext->fallbackOwners.isEmpty()) {
+                    references = diagnostics::scanModuleReferences(snapshot.text).references.keys();
+                }
+#endif
                 snapshot.slangScope = projectContext->scope(
-                    direct, path, snapshot.text, includeDirs, defines, compiler, root);
+                    direct, path, snapshot.text, includeDirs, defines, compiler, root, std::move(references));
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
                 if (!snapshot.slangScope.error.isEmpty()) {
                     snapshot.sourceOutline = sourceOutlineFor(snapshot.text);

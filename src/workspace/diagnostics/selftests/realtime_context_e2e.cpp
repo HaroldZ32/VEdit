@@ -190,7 +190,7 @@ int importedReparseFallback()
     return context && dirtyClean ? 0 : 1;
 }
 
-int independentCatalogChildren()
+int independentCatalogChildren(bool mixed = false)
 {
     QTemporaryDir temp;
     const QString root = temp.filePath(u"project"_s);
@@ -199,7 +199,17 @@ int independentCatalogChildren()
     const QString left = root + u"/rtl/left.sv"_s;
     const QString right = root + u"/rtl/right.sv"_s;
     const QString provider = root + u"/rtl/provider.sv"_s;
-    const QStringList expectedFiles{provider, parent, left, right};
+    const QString orderedOwner = root + u"/rtl/nonmatching_filename.sv"_s;
+    const QString maskedOwner = root + u"/rtl/masked_owner.sv"_s;
+    QStringList expectedFiles{provider, parent, left, right};
+    if (mixed) {
+        expectedFiles.append({orderedOwner, maskedOwner});
+    }
+    QByteArray nested = "../../rtl/left.sv\n../../rtl/right.sv\n";
+    if (mixed) {
+        nested += "../../rtl/nonmatching_filename.sv\n../../rtl/masked_owner.sv\n";
+    }
+    nested += "+incdir+../../include\n+define+USE_CONFIGURED_PORT\n";
     const QByteArray saved = "module parent;\n"
                              "  guarded_left u_left (.configured_port(1'b0));\n"
                              "  guarded_right u_right (.configured_port(1'b0));\n"
@@ -207,12 +217,20 @@ int independentCatalogChildren()
     if (!temp.isValid() || !writeFile(filelist, "-f lists/children.f\n")
         || !writeFile(root + u"/lists/children.f"_s,
                       "../rtl/provider.sv\n../rtl/parent.sv\n-f nested/guarded.f\n")
-        || !writeFile(root + u"/lists/nested/guarded.f"_s,
-                      "../../rtl/left.sv\n../../rtl/right.sv\n+incdir+../../include\n+define+USE_CONFIGURED_PORT\n")
+        || !writeFile(root + u"/lists/nested/guarded.f"_s, nested)
         || !writeFile(root + u"/include/ports.svh"_s,
                       "`ifdef USE_CONFIGURED_PORT\n`define PORT_NAME configured_port\n"
                       "`else\n`define PORT_NAME alternate_port\n`endif\n")
-        || !writeFile(provider, "`define FILE_LOCAL_GUARD\n")
+        || !writeFile(provider, "`define FILE_LOCAL_GUARD\n`define ENABLE_ORDERED_OWNER\n")
+        || (mixed && (!writeFile(orderedOwner, "`ifdef ENABLE_ORDERED_OWNER\n"
+                                                "`include \"extra_modules.svh\"\n`endif\n")
+                      || !writeFile(root + u"/include/extra_modules.svh"_s,
+                                    "module extra_one(input bit data); endmodule\n"
+                                    "module extra_two(input bit data); endmodule\n")
+                      || !writeFile(maskedOwner, "`ifndef USE_CONFIGURED_PORT\n"
+                                                 "module masked_child; endmodule\n`endif\n")
+                      || !writeFile(root + u"/rtl/unimported.sv"_s,
+                                    "module unimported_decoy; endmodule\n")))
         || !writeFile(parent, saved)
         || !writeFile(left, "`ifndef FILE_LOCAL_GUARD\n`include \"ports.svh\"\n"
                             "module guarded_left(input bit `PORT_NAME); endmodule\n`endif\n")
@@ -261,29 +279,46 @@ int independentCatalogChildren()
     QString edited = QString::fromUtf8(saved);
     edited.replace(u"u_left (.configured_port"_s, u"u_left (.misspelled_left"_s);
     edited.replace(u"u_right (.configured_port"_s, u"u_right (.misspelled_right"_s);
+    QStringList expectedCompilation{parent, left, right};
+    if (mixed) {
+        edited.replace(u"endmodule\n"_s,
+                       u"  extra_one u_extra_one (.bad_extra_one(1'b0));\n"
+                       u"  extra_two u_extra_two (.bad_extra_two(1'b0));\n"
+                       u"  masked_child u_masked();\n"
+                       u"  unimported_decoy u_absent();\nendmodule\n"_s);
+        expectedCompilation.append(orderedOwner);
+    }
     view->document()->setText(edited);
     QStringList messages;
     const bool resolved = waitFor([&] {
         messages.clear();
         bool leftPort = false;
         bool rightPort = false;
+        bool extraOne = false;
+        bool extraTwo = false;
         for (const auto &row : controller->lowerRowsForFile(parent)) {
             messages.append(row.message);
             leftPort |= row.line == 1 && row.message.contains(u"misspelled_left");
             rightPort |= row.line == 2 && row.message.contains(u"misspelled_right");
+            extraOne |= row.line == 3 && row.message.contains(u"bad_extra_one");
+            extraTwo |= row.line == 4 && row.message.contains(u"bad_extra_two");
         }
         const QString displayed = messages.join(u'|');
+        const bool expectedUnknowns = mixed
+            ? extraOne && extraTwo && displayed.count(u"unknown module") == 2
+                && displayed.contains(u"unknown module 'masked_child'")
+                && displayed.contains(u"unknown module 'unimported_decoy'")
+            : !displayed.contains(u"unknown module");
         return controller->analyzeWasDirty()
-            && shell.property("vedit.diagnostics.slangCompilationFiles").toStringList()
-                == QStringList{parent, left, right}
+            && shell.property("vedit.diagnostics.slangCompilationFiles").toStringList() == expectedCompilation
             && leftPort && rightPort && displayed.count(u"input port 'configured_port'") == 2
-            && !displayed.contains(u"unknown module");
+            && expectedUnknowns;
     });
     QFile disk(parent);
     const bool unchanged = disk.open(QIODevice::ReadOnly) && disk.readAll() == saved;
+    const auto compilation = shell.property("vedit.diagnostics.slangCompilationFiles").toStringList();
     std::printf("INDEPENDENT-CATALOG resolved=%d unchanged=%d inputs=[%s] rows=[%s]\n",
-                resolved, unchanged, qPrintable(controller->fileSetReport().files.join(u',')),
-                qPrintable(messages.join(u'|')));
+                resolved, unchanged, qPrintable(compilation.join(u',')), qPrintable(messages.join(u'|')));
     return resolved && unchanged ? 0 : 1;
 }
 
@@ -902,6 +937,9 @@ int main(int argc, char **argv)
     if (qt.arguments().contains(u"--independent-catalog-children"_s)) {
         return independentCatalogChildren();
     }
+    if (qt.arguments().contains(u"--mixed-catalog-children"_s)) {
+        return independentCatalogChildren(true);
+    }
     if (qt.arguments().contains(u"--ordered-macro-providers"_s)) {
         return orderedMacroProviderOutline(tools.slang.path);
     }
@@ -1167,7 +1205,7 @@ int main(int argc, char **argv)
         const auto catalog = tree->catalog();
         return catalog.valid && catalog.top == u"scoped_top" && catalog.reachableFiles.contains(scopedParent)
             && moduleTree != nullptr
-            && !moduleTree->findItems(u"alternate"_s, Qt::MatchExactly | Qt::MatchRecursive, 0).isEmpty();
+            && !moduleTree->findItems(u"alternate"_s, Qt::MatchExactly | Qt::MatchRecursive, 1).isEmpty();
     });
     const bool openedScopedParent = pane->closeTab(pane->activeTabIndex()) && pane->openFile(scopedParent, &error);
     const bool siblingResolved = openedScopedParent && waitFor([&] {

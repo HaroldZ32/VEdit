@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QCoreApplication>
+#include <QDeadlineTimer>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -20,6 +21,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 
 namespace vedit::workspace::diagnostics {
 
@@ -37,6 +39,10 @@ struct ProjectRealtimeContext {
     QHash<QString, qsizetype> order;
     QHash<QString, QStringList> macroProviders;
     QHash<QString, QSet<QString>> sourceMacros;
+    QVariantMap catalogOwners;
+    QSet<qsizetype> catalogSources;
+    QHash<QString, QString> fallbackOwners;
+    bool cleanIndependentUnits = false;
     bool lookupUnavailable = false;
     bool macroPreparationFailed = false;
     QString libraryMacroError;
@@ -47,6 +53,10 @@ struct ProjectRealtimeContext {
                                           bool cleanIndependentUnits = false)
     {
         ProjectRealtimeContext context;
+        context.cleanIndependentUnits = cleanIndependentUnits;
+        if (cleanIndependentUnits) {
+            context.catalogOwners = moduleOwners;
+        }
         context.library = std::make_shared<QTemporaryDir>(
             QDir::temp().filePath(QStringLiteral("vedit-slang-library-XXXXXX")));
         if (!context.library->isValid()) {
@@ -86,12 +96,19 @@ struct ProjectRealtimeContext {
                     owners.insert(name, path);
                 }
             }
-            // The catalog's clean independent pass already established source-local
-            // visibility. Ordered provider snapshots could hide those definitions.
             if (cleanIndependentUnits) {
-                continue;
-            }
-            if (macroInclude.match(contextText).hasMatch()) {
+                for (const QString &name : declaredModules(contextText)) {
+                    if (moduleOwners.contains(name)) {
+                        continue;
+                    }
+                    auto owner = context.fallbackOwners.find(name);
+                    if (owner == context.fallbackOwners.end()) {
+                        context.fallbackOwners.insert(name, path);
+                    } else if (owner.value() != path) {
+                        owner.value().clear();
+                    }
+                }
+            } else if (macroInclude.match(contextText).hasMatch()) {
                 macroIncludeSources.append(path);
             }
             auto definitions = macroDefinition.globalMatch(contextText);
@@ -106,6 +123,9 @@ struct ProjectRealtimeContext {
             if (!references.isEmpty()) {
                 context.sourceMacros.insert(path, references);
             }
+        }
+        for (auto owner = context.catalogOwners.cbegin(); owner != context.catalogOwners.cend(); ++owner) {
+            context.catalogSources.insert(context.fileOrder(owner.value().toString()));
         }
         for (const QString &path : macroIncludeSources) {
             QString error;
@@ -136,7 +156,8 @@ struct ProjectRealtimeContext {
             ++attemptedAliases;
             if (!prepared.contains(path)) {
                 QString error;
-                prepared.insert(path, context.librarySource(path, includeDirs, defines, compiler, root, error));
+                prepared.insert(path, cleanIndependentUnits
+                    ? path : context.librarySource(path, includeDirs, defines, compiler, root, error));
                 if (!error.isEmpty()) {
                     if (context.libraryMacroError.isEmpty()) {
                         context.libraryMacroError = error;
@@ -160,14 +181,17 @@ struct ProjectRealtimeContext {
 
     ProjectRealtimeScope scope(QStringList direct, const QString &active, const QString &buffer,
                                const QStringList &includeDirs, const QStringList &defines,
-                               const QString &compiler, const QString &root) const
+                               const QString &compiler, const QString &root,
+                               QStringList references = {}) const
     {
-        const auto byOrder = [this](const QString &lhs, const QString &rhs) {
-            return fileOrder(lhs) < fileOrder(rhs);
-        };
-        std::stable_sort(direct.begin(), direct.end(), byOrder);
         ProjectRealtimeScope scope{std::move(direct), {}, {}, {}};
-        if (macroProviders.isEmpty()) {
+        if (cleanIndependentUnits && !references.isEmpty()) {
+            appendFallbacks(scope, std::move(references), includeDirs, defines, compiler, root);
+        }
+        std::stable_sort(scope.files.begin(), scope.files.end(), [this](const QString &lhs, const QString &rhs) {
+            return fileOrder(lhs) < fileOrder(rhs);
+        });
+        if (cleanIndependentUnits || macroProviders.isEmpty()) {
             return scope;
         }
         const QString activeText = sourceWithHeaders(withoutComments(buffer), active, includeDirs);
@@ -219,6 +243,154 @@ struct ProjectRealtimeContext {
     }
 
 private:
+    struct FallbackUnit {
+        QString filelist;
+        QSet<QString> modules;
+    };
+
+    static QSet<QString> declaredModules(QString text)
+    {
+        static const QRegularExpression strings(QStringLiteral(R"sv("(?:\\.|[^"\\])*")sv"));
+        static const QRegularExpression declaration(QStringLiteral(
+            R"(\b(?:module|macromodule)\s+(?:(?:automatic|static)\s+)?([A-Za-z_][A-Za-z0-9_$]*))"));
+        text.replace(strings, QStringLiteral(" "));
+        QSet<QString> result;
+        auto declarations = declaration.globalMatch(text);
+        while (declarations.hasNext()) {
+            result.insert(declarations.next().captured(1));
+        }
+        return result;
+    }
+
+    static QSet<QString> preprocessedModules(const QStringList &operands, const QStringList &includeDirs,
+                                             const QStringList &defines, const QString &compiler,
+                                             const QString &root, QDeadlineTimer deadline)
+    {
+        if (deadline.hasExpired()) {
+            return {};
+        }
+        QStringList args{QStringLiteral("-E")};
+        appendPreprocessorOptions(args, includeDirs, defines);
+        args.append(operands);
+        QTemporaryFile output(QDir::temp().filePath(QStringLiteral("vedit-slang-preview-XXXXXX")));
+        if (!output.open()) {
+            return {};
+        }
+        QProcess process;
+        process.setStandardOutputFile(output.fileName());
+        process.setStandardErrorFile(QProcess::nullDevice());
+        if (!runMacroCompiler(process, args, compiler, root, static_cast<int>(deadline.remainingTime())).isEmpty()) {
+            return {};
+        }
+        constexpr qint64 maxPreviewBytes = 4 * 1024 * 1024;
+        if (!output.seek(0)) {
+            return {};
+        }
+        const QByteArray text = output.read(maxPreviewBytes + 1);
+        return text.size() > maxPreviewBytes ? QSet<QString>{}
+            : declaredModules(withoutComments(QString::fromUtf8(text)));
+    }
+
+    std::optional<FallbackUnit> probeFallback(const QString &name, const QString &path,
+                                               const QStringList &includeDirs, const QStringList &defines,
+                                               const QString &compiler, const QString &root,
+                                               QDeadlineTimer deadline) const
+    {
+        const auto compatible = [&](const QSet<QString> &modules) {
+            return modules.contains(name) && std::none_of(modules.cbegin(), modules.cend(), [&](const QString &module) {
+                const QString owner = catalogOwners.value(module).toString();
+                return !owner.isEmpty() && fileOrder(owner) != fileOrder(path);
+            });
+        };
+        auto independent = preprocessedModules({path}, includeDirs, defines, compiler, root, deadline);
+        if (compatible(independent)) {
+            return FallbackUnit{{}, std::move(independent)};
+        }
+        if (!library || catalogSources.contains(fileOrder(path)) || deadline.hasExpired()) {
+            return std::nullopt;
+        }
+        const auto references = sourceMacros.value(path);
+        const auto providers = macroSources(path, references);
+        constexpr qsizetype maxProviders = 64;
+        if (providers.isEmpty() || providers.size() > maxProviders) {
+            return std::nullopt;
+        }
+        QString error;
+        auto snapshot = compilerMacros(providers, includeDirs, defines, compiler, root, error,
+                                       false, static_cast<int>(deadline.remainingTime()));
+        snapshot.removeIf([&references](const QHash<QString, QString>::iterator entry) {
+            return !references.contains(entry.key());
+        });
+        if (snapshot.isEmpty() || deadline.hasExpired()) {
+            return std::nullopt;
+        }
+        const QString unit = writeUnit(path, macroPrelude(snapshot));
+        if (unit.isEmpty()) {
+            return std::nullopt;
+        }
+        auto ordered = preprocessedModules({QStringLiteral("-C"), unit}, includeDirs, defines, compiler, root, deadline);
+        if (!compatible(ordered)) {
+            return std::nullopt;
+        }
+        return FallbackUnit{unit, std::move(ordered)};
+    }
+
+    void appendFallbacks(ProjectRealtimeScope &scope, QStringList names, const QStringList &includeDirs,
+                         const QStringList &defines, const QString &compiler, const QString &root) const
+    {
+        // Recovery is scoped to referenced names with one imported owner. Each
+        // edit has a shared preview deadline and a small cap on added owners.
+        constexpr int maxOwners = 8;
+        const QDeadlineTimer deadline(2000);
+        names.sort();
+        QSet<QString> recoveredModules;
+        QSet<qsizetype> compiledSources;
+        for (const QString &path : scope.files) {
+            compiledSources.insert(fileOrder(path));
+        }
+        int considered = 0;
+        for (const QString &name : names) {
+            const QString path = fallbackOwners.value(name);
+            if (path.isEmpty()) {
+                continue;
+            }
+            const qsizetype source = fileOrder(path);
+            if (compiledSources.contains(source)) {
+                continue;
+            }
+            if (++considered > maxOwners || deadline.hasExpired()) {
+                break;
+            }
+            std::optional<FallbackUnit> candidate;
+            {
+                QMutexLocker guard(&cache->mutex);
+                const auto cached = cache->fallbacks.constFind(name);
+                if (cached != cache->fallbacks.cend()) {
+                    candidate = cached.value();
+                } else {
+                    guard.unlock();
+                    candidate = probeFallback(name, path, includeDirs, defines, compiler, root, deadline);
+                    guard.relock();
+                    if (cache->fallbacks.size() >= 128) {
+                        cache->fallbacks.clear();
+                    }
+                    if (!deadline.hasExpired()) {
+                        cache->fallbacks.insert(name, candidate);
+                    }
+                }
+            }
+            if (!candidate || candidate->modules.intersects(recoveredModules)) {
+                continue;
+            }
+            scope.files.append(path);
+            compiledSources.insert(source);
+            recoveredModules.unite(candidate->modules);
+            if (!candidate->filelist.isEmpty()) {
+                scope.unitFiles.append({path, candidate->filelist});
+            }
+        }
+    }
+
     QStringList macroSources(const QString &path, const QSet<QString> &references) const
     {
         QSet<QString> seen{path};
@@ -279,6 +451,20 @@ private:
             || path.contains(QLatin1Char('"')) || path.contains(QLatin1Char('\\'))) {
             return {};
         }
+        QByteArray text = macroPrelude(snapshot);
+        text += "`include \"" + path.toUtf8() + "\"\n";
+        const QByteArray key = QCryptographicHash::hash(text, QCryptographicHash::Sha256).toHex();
+        const QString wrapper = QDir(library->path()).filePath(QStringLiteral("source-")
+            + QString::fromLatin1(key) + QStringLiteral(".svh"));
+        QSaveFile file(wrapper);
+        if (!file.open(QIODevice::WriteOnly) || file.write(text) != text.size() || !file.commit()) {
+            return {};
+        }
+        return wrapper;
+    }
+
+    static QByteArray macroPrelude(const QHash<QString, QString> &snapshot)
+    {
         QByteArray text;
         QStringList names = snapshot.keys();
         names.sort();
@@ -289,15 +475,7 @@ private:
             text += "`define " + definition.left(assignment).toUtf8() + ' '
                 + definition.sliced(assignment + 1).toUtf8() + '\n';
         }
-        text += "`include \"" + path.toUtf8() + "\"\n";
-        const QByteArray key = QCryptographicHash::hash(text, QCryptographicHash::Sha256).toHex();
-        const QString wrapper = QDir(library->path()).filePath(QStringLiteral("source-")
-            + QString::fromLatin1(key) + QStringLiteral(".svh"));
-        QSaveFile file(wrapper);
-        if (!file.open(QIODevice::WriteOnly) || file.write(text) != text.size() || !file.commit()) {
-            return {};
-        }
-        return wrapper;
+        return text;
     }
 
     QString writeUnit(const QString &path, const QByteArray &prelude) const
@@ -330,6 +508,7 @@ private:
     struct MacroCache {
         QMutex mutex;
         QHash<QString, QHash<QString, QString>> definitions;
+        QHash<QString, std::optional<FallbackUnit>> fallbacks;
     };
     std::shared_ptr<MacroCache> cache = std::make_shared<MacroCache>();
 
@@ -356,7 +535,7 @@ private:
     }
 
     static QString runMacroCompiler(QProcess &process, const QStringList &args,
-                                    const QString &compiler, const QString &root)
+                                    const QString &compiler, const QString &root, int timeoutMs)
     {
         auto directory = QDir::temp();
         // Slang also interprets the -f operand itself as a comma-separated list of globs.
@@ -377,8 +556,7 @@ private:
         process.setProcessEnvironment(environment);
         process.setWorkingDirectory(root);
         process.start(compiler, {QStringLiteral("-f"), options.fileName()});
-        constexpr int timeoutSeconds = 30;
-        if (!process.waitForFinished(timeoutSeconds * 1000)) {
+        if (!process.waitForFinished(timeoutMs)) {
             const auto error = process.error();
             const QString detail = process.errorString();
             if (process.state() != QProcess::NotRunning) {
@@ -386,7 +564,7 @@ private:
                 process.waitForFinished(1000);
             }
             return error == QProcess::Timedout
-                ? QCoreApplication::translate("VEdit", "Slang timed out after %1 seconds").arg(timeoutSeconds)
+                ? QCoreApplication::translate("VEdit", "Slang timed out after %1 seconds").arg(timeoutMs / 1000)
                 : detail;
         }
         if (process.exitStatus() != QProcess::NormalExit) {
@@ -406,20 +584,27 @@ private:
         return {};
     }
 
-    QHash<QString, QString> compilerMacros(const QStringList &providers, const QStringList &includeDirs,
-                                           const QStringList &defines, const QString &compiler,
-                                           const QString &root, QString &error, bool discover = false) const
+    static void appendPreprocessorOptions(QStringList &args, const QStringList &includeDirs,
+                                         const QStringList &defines)
     {
-        QStringList args{QStringLiteral("--single-unit"), QStringLiteral("--macros-only")};
-        if (discover) {
-            args.append(QStringLiteral("--group-macros-by-file"));
-        }
         for (const QString &dir : includeDirs) {
             args.append(QStringLiteral("-I") + dir);
         }
         for (const QString &define : defines) {
             args.append(QStringLiteral("-D") + define);
         }
+    }
+
+    QHash<QString, QString> compilerMacros(const QStringList &providers, const QStringList &includeDirs,
+                                           const QStringList &defines, const QString &compiler,
+                                           const QString &root, QString &error, bool discover = false,
+                                           int timeoutMs = 30000) const
+    {
+        QStringList args{QStringLiteral("--single-unit"), QStringLiteral("--macros-only")};
+        if (discover) {
+            args.append(QStringLiteral("--group-macros-by-file"));
+        }
+        appendPreprocessorOptions(args, includeDirs, defines);
         args.append(providers);
         const QChar separator(u'\0');
         const QString key = compiler + separator + root + separator + args.join(separator);
@@ -431,7 +616,7 @@ private:
             }
         }
         QProcess process;
-        const QString failure = runMacroCompiler(process, args, compiler, root);
+        const QString failure = runMacroCompiler(process, args, compiler, root, timeoutMs);
         if (!failure.isEmpty()) {
             error = QCoreApplication::translate("VEdit", "Slang could not read the ordered macro providers: %1")
                 .arg(failure);

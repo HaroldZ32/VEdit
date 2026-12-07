@@ -735,6 +735,8 @@ if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL AND VEDIT_DIAGNOSTICS_FFI
   add_test(NAME vedit-realtime-hierarchy-e2e COMMAND vedit-realtime-context-e2e --hierarchical)
   add_test(NAME vedit-realtime-independent-children-e2e
            COMMAND vedit-realtime-context-e2e --independent-catalog-children)
+  add_test(NAME vedit-realtime-mixed-children-e2e
+           COMMAND vedit-realtime-context-e2e --mixed-catalog-children)
   add_test(NAME vedit-realtime-ordered-macro-providers-e2e
            COMMAND vedit-realtime-context-e2e --ordered-macro-providers)
   add_test(NAME vedit-realtime-ordered-macro-failure-e2e
@@ -745,7 +747,7 @@ if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL AND VEDIT_DIAGNOSTICS_FFI
            COMMAND vedit-realtime-context-e2e --ordered-macro-scale)
   add_test(NAME vedit-reparse-fallback-e2e COMMAND vedit-realtime-context-e2e --reparse-fallback)
   set_tests_properties(vedit-realtime-context-e2e vedit-realtime-hierarchy-e2e
-                       vedit-realtime-independent-children-e2e
+                       vedit-realtime-independent-children-e2e vedit-realtime-mixed-children-e2e
                        vedit-realtime-ordered-macro-providers-e2e vedit-realtime-ordered-macro-failure-e2e
                        vedit-realtime-ordered-macro-leaf-failure-e2e vedit-realtime-ordered-macro-scale-e2e
                        vedit-reparse-fallback-e2e PROPERTIES
