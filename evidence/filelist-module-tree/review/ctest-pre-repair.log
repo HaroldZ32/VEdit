@@ -1,0 +1,389 @@
+$ DISPLAY=:92 ctest --test-dir target/filelist-module-tree/qt --timeout 45 --output-on-failure -V -R <four selected tests>
+UpdateCTestConfiguration  from :/vedit-build/target/filelist-module-tree/qt/DartConfiguration.tcl
+Test project /vedit-build/target/filelist-module-tree/qt
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 14
+    Start  14: vedit-app-ffi-abi-selftest
+
+14: Test command: /vedit-build/target/filelist-module-tree/qt/src/app/vedit-app "--selfcheck-ffi" "/vedit-build/src/app/../../crates/vd-ffi/tests/fixtures/project"
+14: Working Directory: /vedit-build/target/filelist-module-tree/qt/src/app
+14: Environment variables: 
+14:  QT_QPA_PLATFORM=offscreen
+14:  XDG_RUNTIME_DIR=/vedit-build/target/filelist-module-tree/qt/xdg-runtime
+14: Test timeout computed to be: 120
+14: syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+14: FFI-ABI fixture=/vedit-build/src/app/../../crates/vd-ffi/tests/fixtures/project
+14: CHECK ffi.service.create PASS
+14: CHECK ffi.abi-version PASS
+14: CHECK ffi.project.start.returns-job PASS
+14: CHECK ffi.project.start.non-blocking PASS
+14: FFI-TIMING project-start-ms=0
+14: CHECK ffi.project.ready PASS
+14: CHECK ffi.project.file-count PASS actual=3 files=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_a.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_b.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_c.sv] (C ABI fixture expects 3)
+14: CHECK ffi.project.file-order PASS actual=[rtl_a.sv,rtl_b.sv,rtl_c.sv]
+14: CHECK ffi.project.include-dir PASS actual=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/inc]
+14: CHECK ffi.project.defines PASS actual=[WIDTH=8,SIM]
+14: CHECK ffi.project.unknown-job-rejected PASS
+14: CHECK ffi.fim.start PASS
+14: CHECK ffi.fim.disabled-by-default PASS
+14: CHECK ffi.vcs.start PASS
+14: CHECK ffi.vcs.backend-detected PASS
+14: CHECK ffi.settings.temp-dir PASS
+14: CHECK ffi.settings.save.start PASS
+14: CHECK ffi.settings.save.ready PASS
+14: CHECK ffi.settings.load.start PASS
+14: CHECK ffi.settings.load.ready PASS
+14: CHECK ffi.settings.round-trip PASS
+14: FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+1/4 Test  #14: vedit-app-ffi-abi-selftest .......   Passed    0.07 sec
+test 71
+    Start  71: vedit-filelist-open-e2e
+
+71: Test command: /vedit-build/target/filelist-module-tree/qt/src/app/workspace-lane-project/vedit-filelist-open-e2e
+71: Working Directory: /vedit-build/target/filelist-module-tree/qt/src/app/workspace-lane-project
+71: Environment variables: 
+71:  QT_QPA_PLATFORM=offscreen
+71:  XDG_RUNTIME_DIR=/vedit-build/target/filelist-module-tree/qt/xdg-runtime-project
+71: Test timeout computed to be: 180
+71: CHECK PASS e2e.temp-dir
+71: CHECK PASS e2e.fixture
+71: This plugin does not support propagateSizeHints()
+71: This plugin does not support propagateSizeHints()
+71: CHECK PASS e2e.model
+71: CHECK PASS e2e.panel
+71: CHECK PASS e2e.starts-empty
+71: CHECK PASS e2e.noninteractive-open-only
+71: CHECK PASS e2e.plugin-open-accepted
+71: CHECK PASS e2e.plugin-open-no-import-prompt
+71: [app-shell] Opened /tmp/vedit-filelist-open-e2e-qCPanl/alpha/sources.f as text; use Project ▸ Import Filelist to import it
+71: CHECK PASS e2e.open-only-accepted
+71: CHECK PASS e2e.open-only-settled
+71: CHECK PASS e2e.open-only-asked-once  asked=1
+71: CHECK PASS e2e.open-only-document-opened  /tmp/vedit-filelist-open-e2e-qCPanl/alpha/sources.f
+71: CHECK PASS e2e.open-only-no-filelist  []
+71: CHECK PASS e2e.open-only-no-files  []
+71: CHECK PASS e2e.open-only-root-unchanged  shell-root=[]
+71: CHECK PASS e2e.open-only-hint  Opened /tmp/vedit-filelist-open-e2e-qCPanl/alpha/sources.f as text; use Project ▸ Import Filelist to import it
+71: This plugin does not support propagateSizeHints()
+71: CHECK PASS e2e.import-accepted
+71: CHECK PASS e2e.import-finishes
+71: CHECK PASS e2e.import-root  root=[/tmp/vedit-filelist-open-e2e-qCPanl/beta]
+71: CHECK PASS e2e.import-filelist  [/tmp/vedit-filelist-open-e2e-qCPanl/beta/more.F]
+71: CHECK PASS e2e.import-file-set  [/tmp/vedit-filelist-open-e2e-qCPanl/beta/b.sv]
+71: [app-shell] Opened /tmp/vedit-filelist-open-e2e-qCPanl/alpha/unseen.f as text; use Project ▸ Import Filelist to import it
+71: CHECK PASS e2e.existing-open-accepted
+71: CHECK PASS e2e.existing-settled
+71: CHECK PASS e2e.existing-no-question  asked=0
+71: CHECK PASS e2e.existing-document-opened  /tmp/vedit-filelist-open-e2e-qCPanl/alpha/unseen.f
+71: CHECK PASS e2e.existing-filelists-unchanged  before=[/tmp/vedit-filelist-open-e2e-qCPanl/beta/more.F] after=[/tmp/vedit-filelist-open-e2e-qCPanl/beta/more.F]
+71: CHECK PASS e2e.existing-files-unchanged  before=[/tmp/vedit-filelist-open-e2e-qCPanl/beta/b.sv] after=[/tmp/vedit-filelist-open-e2e-qCPanl/beta/b.sv]
+71: CHECK PASS e2e.existing-root-unchanged  root=[/tmp/vedit-filelist-open-e2e-qCPanl/beta]
+71: CHECK PASS e2e.existing-hint  Opened /tmp/vedit-filelist-open-e2e-qCPanl/alpha/sources.f as text; use Project ▸ Import Filelist to import it | Opened /tmp/vedit-filelist-open-e2e-qCPanl/alpha/unseen.f as text; use Project ▸ Import Filelist to import it
+71: CHECK PASS e2e.explicit-import
+71: CHECK PASS e2e.explicit-finishes
+71: CHECK PASS e2e.explicit-filelist-added  [/tmp/vedit-filelist-open-e2e-qCPanl/beta/more.F,/tmp/vedit-filelist-open-e2e-qCPanl/alpha/sources.f]
+71: CHECK PASS e2e.explicit-file-set  [/tmp/vedit-filelist-open-e2e-qCPanl/beta/b.sv,/tmp/vedit-filelist-open-e2e-qCPanl/alpha/a.sv]
+71: CHECK PASS workspace.beta-include-authored
+71: CHECK PASS workspace.beta-define-authored
+71: CHECK PASS workspace.beta-settled
+71: CHECK PASS workspace.dirty-editor
+71: CHECK PASS workspace.alpha-isolated
+71: CHECK PASS workspace.switch-keeps-dirty
+71: CHECK PASS workspace.alpha-import
+71: CHECK PASS workspace.alpha-define
+71: CHECK PASS workspace.alpha-settled
+71: CHECK PASS workspace.beta-return
+71: CHECK PASS workspace.recent-deduplicates
+71: CHECK PASS workspace.seed-archive
+71: CHECK PASS workspace.standalone-skips-archived-tabs
+71: CHECK PASS workspace.file-open-standalone
+71: [app-shell] Opened /tmp/vedit-filelist-open-e2e-qCPanl/alpha/sources.f as text; use Project ▸ Import Filelist to import it
+71: [app-shell] Opened /tmp/vedit-filelist-open-e2e-qCPanl/beta/more.F as text; use Project ▸ Import Filelist to import it
+71: [app-shell] Opened /tmp/vedit-filelist-open-e2e-qCPanl/alpha/unseen.f as text; use Project ▸ Import Filelist to import it
+71: CHECK PASS workspace.restore-beta
+71: CHECK PASS workspace.recent-menu
+71: This plugin does not support raise()
+71: This plugin does not support grabbing the keyboard
+71: CHECK PASS workspace.recent-list
+71: CHECK PASS workspace.recent-select-launches-alpha
+71: CHECK PASS workspace.secondary-restores-alpha-inputs
+71: CHECK PASS workspace.secondary-model-writes-are-local
+71: CHECK PASS workspace.restore-toggle-on
+71: CHECK PASS workspace.close-folder-clears-model
+71: CHECK PASS workspace.restore-toggle-persisted
+71: CHECK PASS workspace.restore-disabled-leaves-root-empty
+71: CHECK PASS workspace.explicit-folder-with-file
+71: SUMMARY checks=58 failures=0
+2/4 Test  #71: vedit-filelist-open-e2e ..........   Passed    0.36 sec
+test 75
+    Start  75: vedit-module-tree-catalog-test
+
+75: Test command: /vedit-build/target/filelist-module-tree/qt/src/app/workspace-lane-module_tree/vedit-module-tree-catalog-test "/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2" "/vedit-build/src/workspace/module_tree/../../../build/slang/out/slang"
+75: Working Directory: /vedit-build/target/filelist-module-tree/qt/src/app/workspace-lane-module_tree
+75: Environment variables: 
+75:  QT_QPA_PLATFORM=offscreen
+75:  XDG_RUNTIME_DIR=/vedit-build/target/filelist-module-tree/qt/xdg-runtime-module-tree
+75: Test timeout computed to be: 240
+75: ok   fixture.present — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2
+75: ok   slang.present — /vedit-build/src/workspace/module_tree/../../../build/slang/out/slang
+75: ok   state.temp-dir
+75: kf.sonnet.core: Sonnet: No speller backends available!
+75: ok   jump.product-target
+75: This plugin does not support propagateSizeHints()
+75: ok   shell.panels-present — tree=1 interface=1
+75: ok   shell.two-docks
+75: ok   shell.pane-present
+75: ok   catalog.answered
+75: ok   catalog.valid
+75: ok   catalog.module-count — modules=[consumer, orphan, reflink, shared, top_a, top_b]
+75: ok   catalog.sorted-and-interface-excluded — consumer, orphan, reflink, shared, top_a, top_b
+75: ok   catalog.no-interface-module
+75: ok   h1.probe.client-found
+75: ok   h1.probe.holder-found
+75: ok   h1.first-appearance.model-written
+75: ok   h1.first-appearance.file-set — fileSet=6 modules=5
+75: ok   h1.first-appearance.uses-seeded-set — modules=5
+75: ok   h1.first-appearance.source-is-model — project model (project-model.json)
+75: ok   h1.first-appearance.rerun — runs 1 -> 2
+75: ok   h1.in-flight.run-started
+75: ok   h1.in-flight.model-written
+75: ok   h1.in-flight.pending-observed — modelPending=1
+75: ok   h1.in-flight.final-file-set — fileSet=7 modules=6 generation=4 runs=4
+75: ok   h1.in-flight.final-tree-reflects-model — modules=6
+75: ok   h1.in-flight.follow-up-run — runs 2 -> 4
+75: ok   h1.in-flight.settles — runs 4 -> 4 pending=0
+75: ok   acceptance.i.roots-equal-is-top — roots=[orphan, top_a, top_b] tops=[orphan, top_a, top_b]
+75: ok   acceptance.i.roots-fixture-set — orphan, top_a, top_b
+75: ok   acceptance.ii.shared-under-both-parents — top_a.u_shared, top_b.u_shared
+75: ok   acceptance.ii.distinct-instance-paths — top_a.u_shared, top_b.u_shared
+75: ok   acceptance.iv.only-module-rows — rows=7
+75: ok   acceptance.iv.row-count — rows=7
+75: ok   acceptance.iv.widget-row-count — rows=7
+75: ok   acceptance.iv.no-net-labels — orphan, top_a, shared, consumer, reflink, top_b, shared
+75: ok   panel.top-a-row
+75: This plugin does not support raise()
+75: This plugin does not support grabbing the keyboard
+75: ok   panel.top-has-no-instantiation
+75: This plugin does not support propagateSizeHints()
+75: ok   acceptance.v.focus-from-tree — top_a
+75: ok   acceptance.v.port-count — rows=3
+75: ok   acceptance.v.port-clk — clk / In / logic / 1
+75: ok   acceptance.v.port-pad — pad / InOut / 1
+75: ok   acceptance.v.port-y — y / Out / logic[3:0] / 4
+75: ok   acceptance.v.location-column — top_a.sv:1:27
+75: ok   acceptance.v.abi-limit-tooltip — Double-click a port: jump to its declaration. Ctrl+double-click: jump to this module's instantiation statement. The module catalog has no per-connection position, so Ctrl+double-click targets the instance statement, not the connected port.
+75: ok   acceptance.iii.top-a-catalogued
+75: ok   acceptance.iii.row-visible
+75: search: jump opened '/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_a.sv' line=1 column=8 (cursor=1:8)
+75: ok   acceptance.iii.file-opened — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_a.sv
+75: ok   acceptance.iii.ktexteditor-view
+75: ok   acceptance.iii.cursor-on-declaration — cursor=1:8 expected=1:8
+75: ok   acceptance.iii.declaration-text — module top_a (input logic clk, inout wire pad, output logic [3:0] y);
+75: ok   acceptance.focus.caret-view
+75: ok   acceptance.focus.caret-module — top_a
+75: ok   acceptance.focus.selection-beats-caret — shared
+75: ok   acceptance.vi.focus-top-a — top_a
+75: ok   acceptance.vi.port-row-visible
+75: search: jump opened '/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_a.sv' line=1 column=67 (cursor=1:67)
+75: ok   acceptance.vi.declaration-file — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_a.sv
+75: ok   acceptance.vi.declaration-cursor — cursor=1:67 expected=1:67
+75: ok   acceptance.vi.top-b-instance-found — top_b.u_shared
+75: ok   acceptance.vi.shared-row
+75: ok   acceptance.vi.focus-shared — shared
+75: ok   acceptance.vi.shared-port-visible
+75: search: jump opened '/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_b.sv' line=2 column=10 (cursor=2:10)
+75: ok   acceptance.vi.chooser-two-parents — candidates=2
+75: ok   acceptance.vi.chooser-parents — top_a, top_b
+75: ok   acceptance.vi.instantiation-file — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_b.sv
+75: ok   acceptance.vi.instantiation-cursor — cursor=2 expected=2
+75: ok   acceptance.vi.chooser-count-observable — 2
+75: ok   acceptance.iii.shared-catalogued
+75: ok   acceptance.iii.shared-has-two-instance-sites — sites=2
+75: ok   acceptance.iii.shared-row-found
+75: ok   acceptance.iii.shared-row-visible
+75: search: jump opened '/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_a.sv' line=4 column=10 (cursor=4:10)
+75: ok   acceptance.iii.double-click-opens-instance — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_a.sv:4:10
+75: ok   acceptance.iii.visible-instance-word-range
+75: This plugin does not support raise()
+75: This plugin does not support grabbing the keyboard
+75: ok   acceptance.iii.menu-open-instance
+75: ok   acceptance.iii.copy-instance-path
+75: ok   acceptance.iii.copy-relative-instance-file
+75: ok   acceptance.iii.menu-open-definition
+75: search: jump opened '/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/shared.sv' line=1 column=8 (cursor=1:8)
+75: ok   acceptance.iii.shared-file-opened — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/shared.sv
+75: ok   acceptance.iii.shared-not-an-instance-file — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/shared.sv
+75: ok   acceptance.iii.shared-ktexteditor-view
+75: ok   acceptance.iii.shared-cursor-on-definition — cursor=1:8 expected=1:8
+75: ok   acceptance.iii.shared-declaration-text — module shared (input logic a, output logic [3:0] y);
+75: SKIP screenshot — no screenshot path was requested
+75: This plugin does not support propagateSizeHints()
+75: ok   acceptance.root-change.tree-empty-state — No project open — open a folder to build the module catalog.
+75: ok   acceptance.root-change.interface-empty-state — No project open — open a folder to build the module catalog.
+75: ok   acceptance.root-change.in-flight-started
+75: ok   acceptance.root-change.in-flight-cancelled
+75: ok   acceptance.root-change.no-late-catalog
+75: ok   acceptance.root-change.no-stale-panel — No project open — open a folder to build the module catalog.
+75: ok   test.checks-ran — checks=86
+75: PASS: 87 check(s), 0 failure(s)
+3/4 Test  #75: vedit-module-tree-catalog-test ...   Passed    3.88 sec
+test 100
+    Start 100: vedit-module-closure-e2e
+
+100: Test command: /vedit-build/target/filelist-module-tree/qt/src/app/workspace-lane-diagnostics/vedit-module-closure-e2e "/vedit-build/src/workspace/diagnostics/../../../build/slang/out/slang"
+100: Working Directory: /vedit-build/target/filelist-module-tree/qt/src/app/workspace-lane-diagnostics
+100: Environment variables: 
+100:  QT_QPA_PLATFORM=offscreen
+100:  XDG_RUNTIME_DIR=/vedit-build/target/filelist-module-tree/qt/xdg-runtime-diagnostics
+100:  VEDIT_QUIET=1
+100: Test timeout computed to be: 420
+100: CHECK PASS gate.fixture
+100: kf.sonnet.core: Sonnet: No speller backends available!
+100: [app-shell] Diagnostics unavailable: verible-verilog-ls not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: Verible diagnostics, navigation and the outline are unavailable. Fix: bundle `verible-verilog-ls`/`slang` in the product's bin/ next to vd-app, run `bash scripts/fetch-verible.sh` and `bash build/slang/build.sh` in a source checkout, install them on PATH, or set VEDIT_VERIBLE_LS / VEDIT_SLANG.
+100: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+100: SETTINGS-WARNINGS count=0
+100: SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)'
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+100: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+100: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=tool-missing'
+100: PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-gnSgnF/project' files=0
+100: PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-gnSgnF/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+100: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS gate.panel
+100: CHECK PASS gate.holder
+100: CHECK PASS gate.project-model
+100: CHECK PASS gate.factory
+100: CHECK PASS gate.diagnostics-controller
+100: CHECK PASS gate.top-control
+100: CHECK PASS gate.no-filelist-no-catalog  catalogRuns=0
+100: CHECK PASS gate.project-gate-closed  projectGate=0
+100: CHECK PASS gate.top-disabled  enabled=0
+100: CHECK PASS gate.no-filelist-reason  No filelist — import a .f filelist (Project ▸ Import Filelist…) to build the module tree; until then every tool works on the open file.
+100: CHECK PASS gate.published-hasFilelist-false  hasFilelist=0
+100: CHECK PASS gate.poller-no-file-set  valid=1 files=
+100: CHECK PASS gate.no-project-pass  serial=0 running=0
+100: CHECK PASS single.pane
+100: CHECK PASS single.open-active
+100: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+100: CHECK PASS single.no-catalog-closure-empty  closure-keys=0
+100: CHECK PASS single.realtime-set-is-one-file  published=1 set=[/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv]
+100: CHECK PASS single.realtime-sets-count  files=1
+100: CHECK PASS import.accepted
+100: CHECK PASS import.one-catalog-run  answered=1 runs=1 error=''
+100: CHECK PASS import.catalog-file-set  fileSet=3 modules=3
+100: CHECK PASS import.repeat-same-module-two-sites  catalog sites=2
+100: CHECK PASS import.repeat-two-distinct-subtrees  closure_top.u_mid,closure_top.u_mid.selected.bank[-2].u_leaf,closure_top.u_mid.selected.bank[0].u_leaf,closure_top.u_mid.selected.bank[2].u_leaf,closure_top.u_mid_copy,closure_top.u_mid_copy.alternate.u_else
+100: CHECK PASS import.specialized-child-sites  selected.bank[-2].u_leaf:mid.sv:4,selected.bank[0].u_leaf:mid.sv:4,selected.bank[2].u_leaf:mid.sv:4,alternate.u_else:mid.sv:7
+100: PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-gnSgnF/project' files=3
+100: PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-gnSgnF/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+100: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+100: CHECK PASS import.catalog-settles  runs=1 -> 1
+100: CHECK PASS import.no-lint-pass  serial=0 -> 0 running=0
+100: CHECK PASS closure.real-direct-child  top -> [/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv]
+100: CHECK PASS closure.real-no-grandchild  top -> [/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv]
+100: CHECK PASS closure.real-mid-to-leaf  mid -> [/tmp/vedit-module-closure-e2e-gnSgnF/project/leaf.sv]
+100: CHECK PASS closure.real-leaf-empty  leaf -> []
+100: CHECK PASS closure.real-modules-published  published=3 modules=3
+100: CHECK PASS g1d.closure-is-the-real-catalog  published=3 derived=3
+100: CHECK PASS g1d.closure-files-are-catalog-definitions  files=2 foreign=[]
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS g1d.realtime.open-current
+100: CHECK PASS g1d.realtime-set-is-derived-from-closure  set=[/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv] allowed=[/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv] outside=[]
+100: CHECK PASS g1d.realtime-set-direct-child-only  set=[/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv]
+100: CHECK PASS g1d.session-set-is-derived-from-closure  session=[/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv] outside=[]
+100: CHECK PASS g1d.no-project-filelist-in-the-compile-set  offenders=[]
+100: CHECK g1d.build-context-file SKIP (the generated slang build file is owned by the Rust session worker (no handle here); content locked by crates/vd-ffi/tests/build_context_no_filelist.rs)
+100: CHECK PASS g1a.golden-set-adopted  goldenFileCount=3 projectFiles=3
+100: CHECK PASS g1a.golden-set-is-the-filelist-not-the-directory  files=[/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/leaf.sv]
+100: CHECK PASS g1a.file-set-comes-from-the-project-lane  source='project-lane' published=3 golden=3
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS g1a.open-outside
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+100: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+100: CHECK PASS g1a.outside-realtime-set-is-the-file-alone  set=[/tmp/vedit-module-closure-e2e-gnSgnF/project/outside.sv]
+100: CHECK PASS g1a.session-excludes-the-outside-file  session=[/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv]
+100: CHECK PASS g1a.session-keeps-the-golden-documents  session=[/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv]
+100: CHECK PASS g1a.session-matches-controller  controller=[/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv] published=[/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv]
+100: CHECK PASS g1a.realtime-sets-publish-outside-count  outsideFileCount=1
+100: CHECK PASS g1a.realtime-sets-publish-golden-count  goldenFileCount=3
+100: CHECK PASS g1a.compile-set-is-the-outside-file-alone  compile=[/tmp/vedit-module-closure-e2e-gnSgnF/project/outside.sv]
+100: This plugin does not support propagateSizeHints()
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=9
+100: CHECK PASS g1a.inside-set-unchanged-after-outside-open  set=[/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv] expected=[/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv]
+100: CHECK PASS g1a.outside-count-kept-while-open  outsideFileCount=1
+100: CHECK PASS g1a.compile-set-excludes-the-outside-file  compile=[/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv]
+100: CHECK PASS top.combo-enabled
+100: This plugin does not support propagateSizeHints()
+100: [app-shell] 1 file(s) outside the top closure_mid are not analysed
+100: CHECK PASS top.reruns-catalog  scoped=1 runs=2 top='closure_mid'
+100: CHECK PASS top.tree-root-is-top  roots=[closure_mid]
+100: CHECK PASS top.client-top  closure_mid
+100: CHECK PASS top.same-value-reruns  runs=2 -> 3
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS top.invalid-falls-back  top='' runs=4
+100: CHECK PASS top.invalid-note  slang · 3 module(s) · 1 top(s) · 9 ms · 19456 KiB peak
+100: root: /tmp/vedit-module-closure-e2e-gnSgnF/project
+100: top 'NO_SUCH_MODULE' is not in the module catalog — fell back to Auto
+100: CHECK PASS top.invalid-roots-are-auto  roots=[closure_top]
+100: CHECK PASS g1c.fixture
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS g1c.import
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS g1c.catalog-publishes-the-loser  shadowed=[/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_b_loser.sv] error=''
+100: CHECK PASS g1c.catalog-keeps-every-other-file  shadowed=[/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_b_loser.sv]
+100: CHECK PASS g1c.shell-publishes-the-shadowed-list  published=[/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_b_loser.sv]
+100: CHECK PASS g1c.summary-names-the-exclusion  slang · 4 module(s) · 3 top(s) · 22 ms · 21236 KiB peak · ⚠ module 'dup_shared' is defined 3 times (dup_b_loser.sv, dup_c_unique.sv, dup_a_winner.sv); using dup_a_winner.sv; ports of module 'dup_shared' are unavailable: the adopted definition in dup_a_winner.sv (line 1) has no body in the elaborated AST · ⚠ dup_b_loser.sv is excluded from the compiler input because every module it defines lost the duplicate pick root: /tmp/vedit-module-closure-e2e-gnSgnF/project top 'NO_SUCH_MODULE' is not in the module catalog — fell back to Auto
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=18
+100: PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-gnSgnF/project' files=6
+100: PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-gnSgnF/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=19
+100: CHECK PASS g1c.project-set-adopted  files=6 [/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/leaf.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv]
+100: CHECK PASS g1c.project-lint-action
+100: LINT-PROJECT engine=slang files=5 lsp-backend=verible include-dirs=0 defines=0 skipped-open=0 non-source=0 automatic=0
+100: CHECK PASS g1c.project-lint-drops-the-loser  requested=[/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/leaf.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv]
+100: CHECK PASS g1c.project-lint-keeps-the-other-two  requested=[/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/leaf.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv]
+100: CHECK PASS g1c.project-lint-count-is-file-set-minus-shadowed  requested=5 projectSet=6
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS g1c.opened-loser-is-analysed-alone  opened=1 set=[/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_b_loser.sv] error=''
+100: CHECK PASS g1c.session-keeps-the-loser-out  session=[/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv]
+100: CHECK PASS g1c.compile-set-is-the-loser-alone  compile=[/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_b_loser.sv]
+100: CHECK PASS g1c.late-fixture
+100: CHECK PASS g1c.late-catalog-window  wrapper='/tmp/vedit-module-closure-e2e-gnSgnF/hold-catalog-slang.sh' slang='/vedit-build/src/workspace/diagnostics/../../../build/slang/out/slang'
+100: CHECK PASS g1c.late-import
+100: CHECK PASS g1c.late-catalog-child-held  /tmp/vedit-module-closure-e2e-gnSgnF/catalog-held
+100: LINT-PASS-FINISHED automatic=0 errors=1 files=5 dialogs=0 notice=1
+100: DIAG-ROWS count=1 option-names=1 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=23
+100: DIAG-ROW file='/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+100: PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-gnSgnF/project' files=8
+100: PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-gnSgnF/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+100: DIAG-ROWS count=1 option-names=1 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=24
+100: DIAG-ROW file='/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+100: CHECK PASS g1c.late-golden-adopted  golden=/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/late_a_winner.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/late_b_loser.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/leaf.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/mid.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/top.sv
+100: DIAG-ROWS count=1 option-names=1 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=25
+100: DIAG-ROW file='/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+100: CHECK PASS g1c.late-opened-before-the-catalog  backend=verible opened=1 observed=1 revision-pending=1 shadowed=[]
+100: CHECK PASS g1c.late-catalog-child-released
+100: CHECK PASS g1c.late-catalog-keeps-the-winner  /tmp/vedit-module-closure-e2e-gnSgnF/project/late_a_winner.sv
+100: CHECK PASS g1c.late-catalog-published-the-loser  shadowed=/tmp/vedit-module-closure-e2e-gnSgnF/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-gnSgnF/project/late_b_loser.sv
+100: CHECK PASS g1c.late-catalog-drops-the-open-loser  compile=[/tmp/vedit-module-closure-e2e-gnSgnF/project/late_b_loser.sv]
+100: CHECK PASS g1c.late-catalog-session-keeps-the-loser-out  session=[/tmp/vedit-module-closure-e2e-gnSgnF/project/late_a_winner.sv]
+100: SUMMARY checks=87 failures=0 skips=1
+4/4 Test #100: vedit-module-closure-e2e .........   Passed    6.00 sec
+
+The following tests passed:
+	vedit-app-ffi-abi-selftest
+	vedit-filelist-open-e2e
+	vedit-module-tree-catalog-test
+	vedit-module-closure-e2e
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =  10.31 sec

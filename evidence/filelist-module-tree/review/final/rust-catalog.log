@@ -1,0 +1,65 @@
+$ cargo +stable test --offline --locked -p vd-deeplint --test catalog -- --nocapture
+   Compiling vd-deeplint v0.7.0 (<worktree>/crates/vd-deeplint)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.06s
+     Running tests/catalog.rs (target/filelist-module-tree/rust/debug/deps/catalog-3780b98643342d35)
+
+running 53 tests
+test a_losing_file_that_also_declares_a_package_is_kept ... ok
+test a_losing_file_that_also_declares_a_unique_module_is_kept_and_only_warned ... ok
+test a_duplicate_module_is_adopted_from_the_first_file_of_the_file_set ... ok
+test a_module_defined_only_outside_the_file_list_is_excluded_and_summarised ... ok
+test a_repeat_inside_one_file_is_never_shadowed ... ok
+test a_losing_file_with_no_other_module_is_published_as_shadowed ... ok
+test a_symlinked_root_spelling_is_still_inside_the_file_set ... ok
+test an_included_definition_never_becomes_the_module_location ... ok
+test a_project_without_duplicates_publishes_no_shadowed_file ... ok
+test a_chain_just_below_the_nesting_cap_completes_on_the_walk_thread ... ok
+test a_catalog_failure_never_blames_lint_diagnostics ... ok
+test a_chain_just_past_serde_json_s_default_guard_is_catalogued ... ok
+test bodies_without_a_declaration_are_totally_ordered_by_address_and_reported ... ok
+test a_1201_file_tree_is_catalogued_completely ... ok
+test a_cjk_prefix_does_not_shift_the_reported_column ... ok
+test many_shadowed_files_are_counted_and_listed_up_to_three_then_folded ... ok
+test a_document_above_the_nesting_cap_is_refused_with_its_depth ... ok
+test ninety_six_same_file_declarations_produce_no_duplicate_warning ... ok
+test one_hundred_distinct_files_are_folded_to_three_plus_more ... ok
+test positioned_bodies_without_a_declaration_in_one_file_are_silent ... ok
+test a_document_over_the_size_threshold_is_warned_not_rejected ... ok
+test a_file_set_that_shares_no_path_with_the_document_excludes_every_module ... ok
+test a_duplicate_the_document_does_not_show_is_still_reported ... ok
+test the_1176_file_design_yields_a_full_catalog ... ignored, needs VEDIT_U9A_BIGDIR (a generated 1176-file project whose AST JSON is > 256 MiB)
+test the_boundary_depth_design_below_the_default_guard_is_catalogued ... ignored, needs VEDIT_U9D_BOUNDARY_DIR (the generated ~42-deep chain project)
+test the_captured_ast_yields_the_module_catalog ... ok
+test the_duplicate_resolution_is_reproducible ... ok
+test a_non_zero_exit_with_usable_json_keeps_the_duplicate_warning ... ok
+test the_file_set_order_decides_not_the_map_iteration_order ... ok
+test a_same_file_duplicate_does_not_reach_the_summary_even_when_slang_reports_it ... ok
+test a_symlinked_compilation_unit_keeps_the_file_set_spelling ... ok
+test an_explicit_top_selects_the_hierarchy_and_reports_what_it_leaves_out ... ok
+test an_over_budget_document_degrades_to_a_warning_not_a_failure ... ok
+test the_top_selects_a_segment_of_a_real_scale_design ... ignored, needs VEDIT_U9A_BIGDIR + VEDIT_U9A_TOP
+test three_declarations_in_one_file_plus_one_elsewhere_name_the_file_once ... ok
+test two_definitions_in_one_file_are_ordered_by_position ... ok
+test two_distinct_files_keep_the_b2_sentence_byte_identical ... ok
+test without_a_file_set_every_definition_is_still_collected ... ok
+test an_unknown_top_is_a_named_error_not_an_empty_tree ... ok
+test an_unusable_independent_retry_keeps_the_ordered_catalog_result ... ok
+test auto_still_catalogues_every_root ... ok
+1173 files: last module, driver and load found; catalog=None trace=None
+10000 files: last module, driver and load found; catalog=None trace=None
+10001 files: last module, driver and load found; catalog=Some("the project has 10001 files (limit 10000): the module tree may be slow") trace=Some("the project has 10001 files (limit 10000): elaboration may take longer than usual")
+test default_file_advisory_allows_large_catalog_and_trace_inputs ... ok
+test exact_tree_uses_the_adopted_definition_without_losing_the_parent_site ... ok
+test generate_instances_collapse_to_one_edge_per_site ... ok
+test multiple_specializations_of_a_parameterized_module_merge_their_child_edges ... ok
+test project_catalog_and_hierarchy_respect_cross_file_macro_order ... ok
+test project_catalog_keeps_child_with_an_independent_compilation_unit_guard ... ok
+test sources_in_subdirectories_get_the_real_absolute_path ... ok
+test the_exclusion_reaches_the_catalog_summary_end_to_end ... ok
+test the_product_path_publishes_the_shadowed_file_with_its_sentence ... ok
+test the_real_slang_binary_matches_the_hand_written_catalog ... ok
+test the_real_slang_binary_resolves_a_duplicate_module_deterministically ... ok
+test the_streamed_catalog_matches_the_whole_string_parse ... ok
+
+test result: ok. 50 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 4.60s
+

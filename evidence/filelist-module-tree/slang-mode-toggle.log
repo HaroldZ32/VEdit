@@ -1,0 +1,36 @@
+
+Compilation mode independent
+Parsing design file '<worktree>/target/filelist-module-tree/repro/top.sv'.
+Parsing design file '<worktree>/target/filelist-module-tree/repro/child.sv'.
+Top level design units:
+    top
+
+
+Build succeeded: 0 errors, 0 warnings
+slang_exit=0
+definitions: child (child.sv), top (top.sv)
+
+Compilation mode single
+top.sv:1:13: error: unknown module 'child'
+module top; child u_child(); endmodule
+            ^~~~~
+Parsing design file '<worktree>/target/filelist-module-tree/repro/top.sv'.
+Parsing design file '<worktree>/target/filelist-module-tree/repro/child.sv'.
+Top level design units:
+    top
+
+
+Build failed: 1 error, 0 warnings
+slang_exit=1
+definitions: top (top.sv)
+
+Compilation mode independent
+Parsing design file '<worktree>/target/filelist-module-tree/repro/top.sv'.
+Parsing design file '<worktree>/target/filelist-module-tree/repro/child.sv'.
+Top level design units:
+    top
+
+
+Build succeeded: 0 errors, 0 warnings
+slang_exit=0
+definitions: child (child.sv), top (top.sv)

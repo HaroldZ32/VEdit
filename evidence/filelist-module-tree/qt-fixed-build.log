@@ -1,0 +1,4 @@
+[1/4] Linking CXX executable src/app/workspace-lane-project/vedit-filelist-open-e2e
+[2/4] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-catalog-test
+[3/4] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-module-closure-e2e
+[4/4] Linking CXX executable src/app/vedit-app

@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running tests/filelist_release_regression.rs (<worktree>/target/filelist-module-tree/release-tests/debug/deps/filelist_release_regression-1af313137cebf7b4)
+
+running 1 test
+modules=["child", "top"]
+test filelist_catalog_keeps_an_instantiated_child_with_a_file_local_guard ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

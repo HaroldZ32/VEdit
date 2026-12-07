@@ -1,0 +1,62 @@
+
+Compilation mode independent
+Parsing design file '<worktree>/target/filelist-module-tree/repro/dut.sv'.
+Parsing design file '<worktree>/target/filelist-module-tree/repro/bridge.sv'.
+Parsing design file '<worktree>/target/filelist-module-tree/repro/other.sv'.
+Top level design units:
+    bridge
+    dut
+    other
+
+
+Build succeeded: 0 errors, 0 warnings
+{'design': [('CompilationUnit', ''), ('CompilationUnit', ''), ('CompilationUnit', ''), ('Instance', 'bridge'), ('Instance', 'dut'), ('Instance', 'other')], 'definitions': [{'name': 'bridge', 'kind': 'Definition', 'source_file': 'bridge.sv', 'source_line': 2, 'source_column': 8, 'addr': 6050804365312, 'defaultNetType': '6050805258016 wire', 'definitionKind': 'Module', 'defaultLifetime': 'Static', 'unconnectedDrive': 'None', 'cellDefine': False}, {'name': 'dut', 'kind': 'Definition', 'source_file': 'dut.sv', 'source_line': 4, 'source_column': 8, 'addr': 6050804363776, 'defaultNetType': '6050805261216 <error>', 'definitionKind': 'Module', 'defaultLifetime': 'Static', 'unconnectedDrive': 'None', 'cellDefine': False}, {'name': 'other', 'kind': 'Definition', 'source_file': 'other.sv', 'source_line': 2, 'source_column': 8, 'addr': 6050804355328, 'defaultNetType': '6050805258016 wire', 'definitionKind': 'Module', 'defaultLifetime': 'Static', 'unconnectedDrive': 'None', 'cellDefine': False}]}
+
+Compilation mode single
+bridge.sv:1:21: error: redefinition of 'file_type' [-Wredefinition]
+typedef logic [3:0] file_type;
+                    ^
+dut.sv:3:21: note: previous definition here
+typedef logic [1:0] file_type;
+                    ^
+Parsing design file '<worktree>/target/filelist-module-tree/repro/dut.sv'.
+Parsing design file '<worktree>/target/filelist-module-tree/repro/bridge.sv'.
+Parsing design file '<worktree>/target/filelist-module-tree/repro/other.sv'.
+Top level design units:
+    bridge
+    dut
+
+
+Build failed: 1 error, 0 warnings
+{'design': [('CompilationUnit', ''), ('Instance', 'bridge'), ('Instance', 'dut')], 'definitions': [{'name': 'bridge', 'kind': 'Definition', 'source_file': 'bridge.sv', 'source_line': 2, 'source_column': 8, 'addr': 6242198843136, 'defaultNetType': '6242199741344 <error>', 'definitionKind': 'Module', 'defaultLifetime': 'Static', 'unconnectedDrive': 'None', 'cellDefine': False}, {'name': 'dut', 'kind': 'Definition', 'source_file': 'dut.sv', 'source_line': 4, 'source_column': 8, 'addr': 6242198842368, 'defaultNetType': '6242199741344 <error>', 'definitionKind': 'Module', 'defaultLifetime': 'Static', 'unconnectedDrive': 'None', 'cellDefine': False}]}
+
+Compilation mode independent
+Parsing design file '<worktree>/target/filelist-module-tree/repro/dut.sv'.
+Parsing design file '<worktree>/target/filelist-module-tree/repro/bridge.sv'.
+Parsing design file '<worktree>/target/filelist-module-tree/repro/other.sv'.
+Top level design units:
+    bridge
+    dut
+    other
+
+
+Build succeeded: 0 errors, 0 warnings
+{'design': [('CompilationUnit', ''), ('CompilationUnit', ''), ('CompilationUnit', ''), ('Instance', 'bridge'), ('Instance', 'dut'), ('Instance', 'other')], 'definitions': [{'name': 'bridge', 'kind': 'Definition', 'source_file': 'bridge.sv', 'source_line': 2, 'source_column': 8, 'addr': 6332661594112, 'defaultNetType': '6332662487616 wire', 'definitionKind': 'Module', 'defaultLifetime': 'Static', 'unconnectedDrive': 'None', 'cellDefine': False}, {'name': 'dut', 'kind': 'Definition', 'source_file': 'dut.sv', 'source_line': 4, 'source_column': 8, 'addr': 6332661592576, 'defaultNetType': '6332662490176 <error>', 'definitionKind': 'Module', 'defaultLifetime': 'Static', 'unconnectedDrive': 'None', 'cellDefine': False}, {'name': 'other', 'kind': 'Definition', 'source_file': 'other.sv', 'source_line': 2, 'source_column': 8, 'addr': 6332661584128, 'defaultNetType': '6332662487616 wire', 'definitionKind': 'Module', 'defaultLifetime': 'Static', 'unconnectedDrive': 'None', 'cellDefine': False}]}
+
+Compilation mode single
+bridge.sv:1:21: error: redefinition of 'file_type' [-Wredefinition]
+typedef logic [3:0] file_type;
+                    ^
+dut.sv:3:21: note: previous definition here
+typedef logic [1:0] file_type;
+                    ^
+Parsing design file '<worktree>/target/filelist-module-tree/repro/dut.sv'.
+Parsing design file '<worktree>/target/filelist-module-tree/repro/bridge.sv'.
+Parsing design file '<worktree>/target/filelist-module-tree/repro/other.sv'.
+Top level design units:
+    bridge
+    dut
+
+
+Build failed: 1 error, 0 warnings
+{'design': [('CompilationUnit', ''), ('Instance', 'bridge'), ('Instance', 'dut')], 'definitions': [{'name': 'bridge', 'kind': 'Definition', 'source_file': 'bridge.sv', 'source_line': 2, 'source_column': 8, 'addr': 3596767424256, 'defaultNetType': '3596768322624 <error>', 'definitionKind': 'Module', 'defaultLifetime': 'Static', 'unconnectedDrive': 'None', 'cellDefine': False}, {'name': 'dut', 'kind': 'Definition', 'source_file': 'dut.sv', 'source_line': 4, 'source_column': 8, 'addr': 3596767423488, 'defaultNetType': '3596768322624 <error>', 'definitionKind': 'Module', 'defaultLifetime': 'Static', 'unconnectedDrive': 'None', 'cellDefine': False}]}

@@ -1,0 +1,19 @@
+$ cmake --build target/filelist-module-tree/qt --target vedit-app vedit-filelist-open-e2e vedit-module-tree-catalog-test vedit-module-closure-e2e
+[1/14] Building CXX object src/syntax/grammars/CMakeFiles/vedit_syntax_grammars.dir/bindings.cpp.o
+[2/14] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/grammar_binding.cpp.o
+[3/14] Linking CXX static library src/syntax/provider/libvedit_syntax_provider.a
+[4/14] Linking CXX static library src/syntax/grammars/libvedit_syntax_grammars.a
+[5/14] Building CXX object src/syntax/grammars/syntax-product/CMakeFiles/vedit_syntax_product.dir/syntax_product.cpp.o
+[6/14] Linking CXX static library src/syntax/grammars/syntax-product/libvedit_syntax_product.a
+[7/14] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/syntax_breadcrumb_source.cpp.o
+[8/14] Linking CXX static library src/app/editor-lane/breadcrumb-lane/libvedit_workspace_breadcrumb.a
+[9/14] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-catalog-test
+[10/14] Linking CXX executable src/app/workspace-lane-project/vedit-filelist-open-e2e
+[11/14] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o
+[12/14] Linking CXX static library src/app/workspace-lane-diagnostics/libvedit_workspace_diagnostics.a
+[13/14] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-module-closure-e2e
+[14/14] Linking CXX executable src/app/vedit-app
+290a9671f56b78257ec7cae126f36a9d581e00a0737948113586df261c1c06e1  target/filelist-module-tree/qt/src/app/vedit-app
+4dfe896e24e11506f0a320da91ae5e2d182b72c33d806ad671ab87988cf3101f  target/filelist-module-tree/rust/release/libvd_ffi.a
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  build/slang/out/slang
+$ xvfb-run -a ctest -V -R <four selected tests>
