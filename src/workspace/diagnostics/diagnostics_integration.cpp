@@ -1161,7 +1161,8 @@ private:
             && diagnostics::realtime_scope::isGoldenFile(goldenFiles_, path)
             && !diagnostics::realtime_scope::isShadowedFile(shadowedFileSet_, path)
             ? projectContext_ : std::nullopt;
-        const auto savedChildren = diagnostics::realtime_scope::closureFilesFor(moduleClosure(), path);
+        const auto catalogClosure = moduleClosure();
+        const auto savedChildren = diagnostics::realtime_scope::closureFilesFor(catalogClosure, path);
         const auto members = goldenFiles_;
         const auto shadowed = shadowedFileSet_;
         const QStringList includeDirs = shell_->property("vedit.project.includeDirs").toStringList();
@@ -1170,8 +1171,8 @@ private:
         const QString root = shell_->projectRoot();
         QPromise<AnalysisSnapshot> promise;
         analysisWorker_.setFuture(promise.future());
-        QThreadPool::globalInstance()->start([path, text, projectContext, savedChildren, members,
-                                             shadowed, includeDirs, defines, compiler, root,
+        QThreadPool::globalInstance()->start([path, text, projectContext, catalogClosure, savedChildren,
+                                             members, shadowed, includeDirs, defines, compiler, root,
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
                                              inputs,
 #endif
@@ -1210,7 +1211,7 @@ private:
                     }
                 }
                 snapshot.slangScope = projectContext->scope(
-                    direct, path, snapshot.text, includeDirs, defines, compiler, root);
+                    direct, path, snapshot.text, includeDirs, defines, compiler, root, catalogClosure);
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
                 if (!snapshot.slangScope.error.isEmpty()) {
                     snapshot.sourceOutline = sourceOutlineFor(snapshot.text);

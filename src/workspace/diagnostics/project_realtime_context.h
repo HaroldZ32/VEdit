@@ -1,5 +1,7 @@
 #pragma once
 
+#include "realtime_file_scope.h"
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -130,7 +132,10 @@ struct ProjectRealtimeContext {
             if (!prepared.contains(path)) {
                 QString error;
                 prepared.insert(path, context.librarySource(path, includeDirs, defines, compiler, root, error));
-                context.macroPreparationFailed |= !error.isEmpty();
+                if (!error.isEmpty()) {
+                    context.libraryMacroErrors.insert(path, error);
+                    context.macroPreparationFailed = true;
+                }
             }
             const QString link = libraryDir.filePath(owner.key() + QStringLiteral(".sv"));
             const QString source = prepared.value(path);
@@ -148,7 +153,8 @@ struct ProjectRealtimeContext {
 
     ProjectRealtimeScope scope(QStringList direct, const QString &active, const QString &buffer,
                                const QStringList &includeDirs, const QStringList &defines,
-                               const QString &compiler, const QString &root) const
+                               const QString &compiler, const QString &root,
+                               const QVariantMap &catalogClosure = {}) const
     {
         const auto byOrder = [this](const QString &lhs, const QString &rhs) {
             return fileOrder(lhs) < fileOrder(rhs);
@@ -203,10 +209,45 @@ struct ProjectRealtimeContext {
             }
             scope.unitFiles.append({path, unit});
         }
+        scope.error = dependencyMacroError(scope.files, active, catalogClosure);
         return scope;
     }
 
 private:
+    QHash<QString, QString> libraryMacroErrors;
+
+    QString dependencyMacroError(const QStringList &primary, const QString &active,
+                                 const QVariantMap &catalogClosure) const
+    {
+        if (libraryMacroErrors.isEmpty()) {
+            return {};
+        }
+        // The active buffer already supplied its direct dependencies. Walk below
+        // those primary files to find failed snapshots for aliases Slang needs.
+        QStringList dependencies;
+        QSet<qsizetype> seen;
+        for (const QString &path : primary) {
+            seen.insert(fileOrder(path));
+            if (path != active) {
+                dependencies.append(path);
+            }
+        }
+        for (qsizetype i = 0; i < dependencies.size(); ++i) {
+            for (const QString &child : realtime_scope::closureFilesFor(catalogClosure, dependencies.at(i))) {
+                const auto index = fileOrder(child);
+                if (index == order.size() || seen.contains(index)) {
+                    continue;
+                }
+                if (const auto error = libraryMacroErrors.constFind(child); error != libraryMacroErrors.cend()) {
+                    return *error;
+                }
+                seen.insert(index);
+                dependencies.append(child);
+            }
+        }
+        return {};
+    }
+
     QStringList macroSources(const QString &path, const QSet<QString> &references) const
     {
         QSet<QString> seen{path};
