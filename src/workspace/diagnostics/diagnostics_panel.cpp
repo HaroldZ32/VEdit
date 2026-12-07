@@ -376,6 +376,10 @@ void DiagnosticsPanel::refreshFromController()
             ? QString()
             : controller_->toolchainReport().userMessage();
         const QString file = QFileInfo(controller_->outlineFile()).fileName();
+        const bool partialSlangAnalysis = controller_->usesSlangBackend()
+            && controller_->documentAnalysisAvailable()
+            && controller_->outlineFile() == controller_->documentAnalysisPath()
+            && !controller_->documentAnalysisReason().isEmpty();
         const SessionSnapshot &session = controller_->session();
         if (controller_->hasSourceOnlyOutline()) {
             status_->setText(QCoreApplication::translate(
@@ -389,14 +393,13 @@ void DiagnosticsPanel::refreshFromController()
                     .arg(session.message.isEmpty()
                         ? QCoreApplication::translate("VEdit", "no reason was reported")
                         : session.message));
-        } else if (!toolchain.isEmpty()) {
+        } else if (!toolchain.isEmpty() && !partialSlangAnalysis) {
             status_->setText(toolchain);
         } else if (!file.isEmpty()) {
             const QString reason = controller_->realtimeReason();
             if (!reason.isEmpty()) {
                 status_->setText(QCoreApplication::translate("VEdit", "%1 — %2").arg(file, reason));
-            } else if (controller_->outlineFile() == controller_->documentAnalysisPath()
-                       && !controller_->documentAnalysisReason().isEmpty()) {
+            } else if (partialSlangAnalysis) {
                 status_->setText(QCoreApplication::translate(
                     "VEdit", "%1 — Slang skipped part of the project library. Diagnostics may be incomplete. %2")
                     .arg(file, controller_->documentAnalysisReason()));
