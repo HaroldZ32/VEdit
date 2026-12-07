@@ -1,0 +1,22 @@
+image=sha256:eef5d09cf639998ef7d3834fc8f9d41e71f1f947be1afa2f673e14b07fca1050 checkout=/vedit-build (read only)
++ export VEDIT_SLANG=/vedit-build/target/outline-debug/bin/slang
++ VEDIT_SLANG=/vedit-build/target/outline-debug/bin/slang
++ export VEDIT_SLANG_SERVER=/vedit-build/target/outline-debug/bin/slang-server
++ VEDIT_SLANG_SERVER=/vedit-build/target/outline-debug/bin/slang-server
++ export VEDIT_VERIBLE_LS=/vedit-build/target/outline-debug/bin/verible-verilog-ls
++ VEDIT_VERIBLE_LS=/vedit-build/target/outline-debug/bin/verible-verilog-ls
++ ctest --test-dir target/outline-debug/qt --no-tests=error --output-on-failure -j 2 -R '^vedit-(realtime-(context|hierarchy|depth-switch)|reparse-fallback)-e2e$'
+Test project /vedit-build/target/outline-debug/qt
+    Start  90: vedit-realtime-depth-switch-e2e
+    Start 101: vedit-realtime-context-e2e
+1/4 Test  #90: vedit-realtime-depth-switch-e2e ...   Passed    6.11 sec
+    Start 102: vedit-realtime-hierarchy-e2e
+2/4 Test #102: vedit-realtime-hierarchy-e2e ......   Passed    4.30 sec
+    Start 104: vedit-reparse-fallback-e2e
+3/4 Test #104: vedit-reparse-fallback-e2e ........   Passed    1.99 sec
+4/4 Test #101: vedit-realtime-context-e2e ........   Passed   21.40 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =  21.41 sec
+elapsed_s=21.68 command_exit=0

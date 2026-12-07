@@ -1,0 +1,14 @@
+Parent base:
+2fc6ed64f8b994bc7190b3c0e19180e1417f5689
+Checkout HEAD at capture:
+211463f95c436c713d55843eaa4e53f8a217d34d
+Worktree Outline diff fingerprint:
+304713a58a43c587f17e28ae685c5468e39e4466 0000000000000000000000000000000000000000
+cargo 1.99.0 (5f94df478 2026-08-27)
+rustc 1.99.0 (b940084d7 2026-09-28)
+slang version 12.1.0+0
+slang-server version 0.3.1+2ad996f-vedit.9ca1b597c400
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  target/outline-debug/bin/slang
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  target/outline-debug/bin/slang-server
+07bf6b456dae27815cc1d6f9952beb232a5d4b3242c5e11a417028b64e67b845  target/outline-debug/bin/verible-verilog-ls
+5609aeab0180f374e5726bc2a70dde824d1c285396d56a1afdbc82e0dfbe4a68  target/trace-debug/debug/deps/trace_saved-856a8edb27dbdca6

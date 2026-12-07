@@ -1,0 +1,60 @@
+image=sha256:eef5d09cf639998ef7d3834fc8f9d41e71f1f947be1afa2f673e14b07fca1050 Qt platform=offscreen
+vedit-signal-trace-selftest tests/fixtures/signal_trace /tmp/review-slang; wrapper sleeps 31s only for Slang --ast-json before exec of pinned compiler
+fe02f6653b450b5653b9ff065d1d8a9176342f311378a11103ca5ab0af398a85  target/trace-outline-review-qt/src/app/vedit-signal-trace-selftest
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  target/outline-debug/bin/slang
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+[app-shell] Diagnostics unavailable: verible-verilog-ls, slang not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: Verible diagnostics, navigation and the outline are unavailable; SLANG deep lint is unavailable. Fix: bundle `verible-verilog-ls`/`slang` in the product's bin/ next to vd-app, run `bash scripts/fetch-verible.sh` and `bash build/slang/build.sh` in a source checkout, install them on PATH, or set VEDIT_VERIBLE_LS / VEDIT_SLANG.
+PASS prepare width-boundary fixture
+PASS persist the trace compiler wrapper in the test profile
+TOOLCHAIN source=verible:missing slang:missing missing=[verible, slang] aux source=slang-server:missing verible-format:missing verible-lint:missing missing=[slang-server, verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-Bsctdp' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-Bsctdp' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/vedit-signal-trace-selftest-bcNVUZ/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+kf.sonnet.core: Sonnet: No speller backends available!
+This plugin does not support propagateSizeHints()
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=tool-missing'
+PASS startup selects the trace compiler from the test profile
+PASS open editor
+PASS trace actions and project model
+PASS Project menu owns the four live trace actions
+PASS folder alone disables trace
+PASS real filelist import
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+RENAME-GATE enabled=0 reason='Rename is unavailable: the slang binary was not found (bundled, PATH or VEDIT_SLANG).' documents=1 project-files=0
+PASS import enables trace
+PROJECT-ROOT-FILES root='/tmp/vedit-signal-trace-selftest-Bsctdp' files=6
+PROJECT-ROOT-ENV root='/tmp/vedit-signal-trace-selftest-Bsctdp' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+RENAME-GATE enabled=0 reason='Rename is unavailable: the slang binary was not found (bundled, PATH or VEDIT_SLANG).' documents=1 project-files=6
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+FAIL background import prepares an index without a trace action
+import status: Preparing the project signal index…
+1796604983 --ast-json\ /tmp/vd-hier-sMq5Rp/ast.json\ --ast-json-source-info\ --show-parsed-files\ --single-unit\ /tmp/vedit-signal-trace-selftest-Bsctdp/top.sv\ /tmp/vedit-signal-trace-selftest-Bsctdp/leaf.sv\ /tmp/vedit-signal-trace-selftest-Bsctdp/cap.sv\ /tmp/vedit-signal-trace-selftest-Bsctdp/width.sv\ /tmp/vedit-signal-trace-selftest-Bsctdp/width_peer.sv\ /tmp/vedit-signal-trace-selftest-Bsctdp/jump_peers.sv
+1796604983 --ast-json\ /tmp/vd-hier-lkSwov/ast.json\ --ast-json-source-info\ --Mall\ /tmp/vd-hier-lkSwov/deps.txt\ /tmp/vedit-signal-trace-selftest-Bsctdp/top.sv\ /tmp/vedit-signal-trace-selftest-Bsctdp/leaf.sv\ /tmp/vedit-signal-trace-selftest-Bsctdp/cap.sv\ /tmp/vedit-signal-trace-selftest-Bsctdp/width.sv\ /tmp/vedit-signal-trace-selftest-Bsctdp/width_peer.sv\ /tmp/vedit-signal-trace-selftest-Bsctdp/jump_peers.sv
+1796604983 delay-start
+1796604983 delay-start
+Command exited with non-zero status 1
+elapsed_s=20.78 command_exit=1

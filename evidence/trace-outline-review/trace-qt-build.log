@@ -1,0 +1,14 @@
+image=sha256:eef5d09cf639998ef7d3834fc8f9d41e71f1f947be1afa2f673e14b07fca1050 checkout=/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/trace-outline-checkout
+211463f95c436c713d55843eaa4e53f8a217d34d
+e9f8a139d496f7dfcd950f4f96b0f4e7384da6054f94bc6c07253b77c4cba8ae  target/trace-debug/debug/deps/libvd_ffi-b36363e433d42213.a
++ cmake -S . -B target/trace-outline-review-qt -G Ninja -DCMAKE_BUILD_TYPE=Release -DVEDIT_RUST_FFI_LIB=/vedit-build/target/trace-debug/debug/deps/libvd_ffi-b36363e433d42213.a -DVEDIT_RUST_FFI_INCLUDE=/vedit-build/crates/vd-ffi/include
+CMake Error: Unable to (re)create the private pkgRedirects directory:
+  /vedit-build/target/trace-outline-review-qt/CMakeFiles/pkgRedirects
+This may be caused by not having read/write access to the build directory.
+Try specifying a location with read/write access like:
+  cmake -B build
+If using a CMake presets file, ensure that preset parameter
+'binaryDir' expands to a writable directory.
+
+Command exited with non-zero status 1
+elapsed_s=0.26 command_exit=1

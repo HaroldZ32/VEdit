@@ -1,0 +1,28 @@
+2fc6ed64f8b994bc7190b3c0e19180e1417f5689
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/trace-outline-checkout/target/outline-debug/bin/slang
+slang version 12.1.0+0
+CARGO_HOME=target/trace-cargo CARGO_TARGET_DIR=target/trace-debug VEDIT_SLANG=target/outline-debug/bin/slang cargo +stable test --offline --locked -p vd-ffi --test trace_saved -- --include-ignored --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/trace_saved.rs (target/trace-debug/debug/deps/trace_saved-856a8edb27dbdca6)
+
+running 6 tests
+test cached_trace_uses_current_file_count_advisory_without_rebuilding ... ok
+legacy trace reopened without Slang; explicit refresh recovered: the design has 10003 instances (limit 10000): signal trace indexing may take longer than usual
+test legacy_trace_keeps_its_fast_path_until_explicit_refresh ... ok
+test failed_compiler_with_a_usable_ast_leaves_a_good_cache_unchanged ... ok
+saved trace returned its driver after 31.019 seconds
+test saved_trace_round_trips_refreshes_and_survives_failed_replacement has been running for over 60 seconds
+test trace_deadline::default_traces_can_finish_after_thirty_seconds has been running for over 60 seconds
+test trace_deadline::traces_honor_explicit_budgets_and_release_reaps_the_compiler has been running for over 60 seconds
+legacy trace returned its driver after 31.016 seconds
+test trace_deadline::default_traces_can_finish_after_thirty_seconds ... ok
+saved trace 2 files, 40 hot queries: cold=12.782773ms reopen=1.094826ms hot_total=46.791141ms refresh=13.832131ms
+test saved_trace_round_trips_refreshes_and_survives_failed_replacement ... ok
+saved trace: slang timed out at 0.15 seconds (150 ms)
+legacy trace: slang timed out at 0.15 seconds (150 ms)
+released default saved trace reaped its compiler in 0.001 seconds
+test trace_deadline::traces_honor_explicit_budgets_and_release_reaps_the_compiler ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 65.77s
+
+elapsed_s=65.86 command_exit=0
