@@ -1,0 +1,42 @@
+image=sha256:eef5d09cf639998ef7d3834fc8f9d41e71f1f947be1afa2f673e14b07fca1050 checkout=/vedit-build (read only) Qt platform=xcb
+Xvfb -displayfd 1; vedit-realtime-context-e2e --ordered-macro-providers with pinned VEDIT_SLANG, VEDIT_SLANG_SERVER, and VEDIT_VERIBLE_LS
+89c3762f7b9bc0686c5766e5d5adbdf71a4a1a472307758fa694ba6bf94b1951  target/outline-debug/qt/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  target/outline-debug/bin/slang
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  target/outline-debug/bin/slang-server
+07bf6b456dae27815cc1d6f9952beb232a5d4b3242c5e11a417028b64e67b845  target/outline-debug/bin/verible-verilog-ls
+DISPLAY=:0
+Verible Verilog Language Server built at v0.0-4298-g085eef05
+commandline: target/outline-debug/bin/verible-verilog-ls --version 
+Version	v0.0-4298-g085eef05
+Commit-Timestamp	2026-10-29T12:47:31Z
+Built	2026-10-29T12:52:33Z
+kf.sonnet.core: Sonnet: No speller backends available!
+TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:env:VEDIT_SLANG missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-cScMJB/project' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-cScMJB/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=867,496 100x40
+DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-cScMJB/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/target/outline-debug/bin/slang-server engine=/vedit-build/target/outline-debug/bin/slang basis=measured argv='backend=slang program=/vedit-build/target/outline-debug/bin/slang-server'
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=12
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-cScMJB/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=13
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-cScMJB/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-cScMJB/project' files=3
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-cScMJB/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=16
+ORDERED-MACROS pass=1 outline_rows=5 symbols=[active_outline,ordered_payload,sink,genuinely_missing,u_missing] reason='' status='active.sv — analyzed 00:54:42 (saved file): 4 diagnostic(s)' diagnostics=[active.sv:3:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:4:3 — unknown module 'genuinely_missing' [slang]|active.sv:2:30 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:3:8 — unused net 'sink' [unused-net]]
+elapsed_s=1.68 command_exit=0
+89c3762f7b9bc0686c5766e5d5adbdf71a4a1a472307758fa694ba6bf94b1951  target/outline-debug/qt/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e

@@ -652,6 +652,11 @@ void DiagnosticsController::setRealtimeRequestFiles(const QStringList &files)
 
 void DiagnosticsController::invalidateBufferAnalysis(const QString &path)
 {
+    if (path == documentPath_ && sourceOutline_) {
+        sourceOutline_.reset();
+        outline_.clear();
+        invalidateView();
+    }
     if (path.isEmpty() || path != analysisFile_ || analysisInvalidated_) {
         return;
     }
@@ -662,8 +667,10 @@ void DiagnosticsController::invalidateBufferAnalysis(const QString &path)
 }
 
 void DiagnosticsController::setDocumentAnalysisAvailability(const QString &path, bool available,
-                                                            const QString &reason)
+                                                            const QString &reason,
+                                                            std::optional<QVector<OutlineSymbol>> sourceOutline)
 {
+    sourceOutline_ = available || path.isEmpty() ? std::nullopt : std::move(sourceOutline);
     if (path.isEmpty()) {
         documentPath_.clear();
         documentReason_.clear();
@@ -672,7 +679,11 @@ void DiagnosticsController::setDocumentAnalysisAvailability(const QString &path,
     }
     documentPath_ = path;
     documentAvailable_ = available;
-    documentReason_ = available ? QString() : reason;
+    documentReason_ = reason;
+    if (sourceOutline_) {
+        clearRetainedRows(path);
+        lowerAnalyzed_.remove(path);
+    }
     invalidateView();
 }
 
@@ -1106,7 +1117,7 @@ void DiagnosticsController::refresh()
         const LspPolled polled = lsp_->poll(outlineRequest_);
         if (!polled.pending) {
             outlineRequest_ = 0;
-            if (outlineAnalysis_ == analysisCount_ && polled.ready
+            if (!analysisInvalidated_ && outlineAnalysis_ == analysisCount_ && polled.ready
                 && polled.kind == ResponseKind::Symbols) {
                 outline_ = polled.symbols;
             }
@@ -1205,6 +1216,7 @@ void DiagnosticsController::collectLspDiagnostics()
             continue;
         }
         if (analysisInvalidated_ || ticket.file.isEmpty() || ticket.analysis != analysisCount_
+            || (sourceOutline_ && ticket.file == documentPath_)
             || ticket.edit != editSeq_.value(ticket.file) || isScopeExcluded(ticket.file)
             || (ticket.file != analysisFile_ && notAnalyzedReason_.value(ticket.file) == QStringLiteral("modified"))) {
             continue;

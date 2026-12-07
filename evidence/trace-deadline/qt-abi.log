@@ -1,0 +1,10 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/qt_abi_guard.rs (target/trace-debug/debug/deps/qt_abi_guard-54a718af8a7ee918)
+
+running 1 test
+SKIP: Qt6 development files are not available on this host, so the Qt/ABI compile guard did not run. It would have run:
+  g++ -std=c++17 -fsyntax-only -fPIC $(pkg-config --cflags Qt6Core) -I /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/trace-outline-checkout/crates/vd-ffi/include /home/haroldzhao/MyProj/DshProj/VEdit/.mpd/trace-outline-checkout/crates/vd-ffi/tests/qt_abi_guard.cpp
+test the_generated_header_compiles_together_with_a_real_qt_header ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

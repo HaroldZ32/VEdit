@@ -1,0 +1,13 @@
+Test project /vedit-build/target/outline-debug/qt
+    Start  90: vedit-realtime-depth-switch-e2e
+1/4 Test  #90: vedit-realtime-depth-switch-e2e ...   Passed    6.29 sec
+    Start 101: vedit-realtime-context-e2e
+2/4 Test #101: vedit-realtime-context-e2e ........   Passed   21.40 sec
+    Start 102: vedit-realtime-hierarchy-e2e
+3/4 Test #102: vedit-realtime-hierarchy-e2e ......   Passed    4.30 sec
+    Start 104: vedit-reparse-fallback-e2e
+4/4 Test #104: vedit-reparse-fallback-e2e ........   Passed    1.99 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =  34.00 sec

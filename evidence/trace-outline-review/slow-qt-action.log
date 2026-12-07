@@ -1,0 +1,74 @@
+211463f95c436c713d55843eaa4e53f8a217d34d
+docker run --rm --network none -v <checkout>:/vedit-build:ro -v <checkout>/target/trace-outline-slow-qt:/vedit-build/target/trace-outline-slow-qt -w /vedit-build <pinned-image> bash target/trace-outline-slow-qt/run.sh
+Qt 6.10.2 / KF6 6.24.0 in sha256:eef5d09cf639998ef7d3834fc8f9d41e71f1f947be1afa2f673e14b07fca1050
+Compile the separate probe with the prebuilt isolated Qt trace target flags and libraries.
+6cb0581321476694cc131add21366b9cf0e146f90b4688d3554e8fac2a0a261b  /vedit-build/target/trace-outline-slow-qt/probe.cpp
+b6a0a3be1c448bd7fd719011028893345206aae5d9d566a2f646fdeface61172  /vedit-build/target/trace-outline-slow-qt/run.sh
+fe02f6653b450b5653b9ff065d1d8a9176342f311378a11103ca5ab0af398a85  /vedit-build/target/trace-outline-review-qt/src/app/vedit-signal-trace-selftest
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  /vedit-build/target/outline-debug/bin/slang
+slang version 12.1.0+0
+781fa632575649f70aa9e725c44e1237409c0af53b291d02dcf2565b7727f3bb  /vedit-build/target/trace-outline-slow-qt/slow-qt-probe
+fe02f6653b450b5653b9ff065d1d8a9176342f311378a11103ca5ab0af398a85  /vedit-build/target/trace-outline-review-qt/src/app/vedit-signal-trace-selftest
+Qt platform=xcb DISPLAY=:0; delay is 31 seconds on the saved trace --Mall call only
+VCS-TOOLCHAIN git=/usr/bin/git version=2.53.0 svn=<missing> version=<missing> source=mixed git_source=path svn_source=missing
+[app-shell] Diagnostics unavailable: slang not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: SLANG deep lint is unavailable. Fix: bundle `verible-verilog-ls`/`slang` in the product's bin/ next to vd-app, run `bash scripts/fetch-verible.sh` and `bash build/slang/build.sh` in a source checkout, install them on PATH, or set VEDIT_VERIBLE_LS / VEDIT_SLANG.
+TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:missing missing=[slang] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+PROJECT-ROOT-FILES root='/tmp/slow-qt-probe-LbUdze' files=0
+PROJECT-ROOT-ENV root='/tmp/slow-qt-probe-LbUdze' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+vedit-app: FIM settings store bound: /tmp/slow-qt-probe-UytcXZ/settings.toml
+RENAME-GATE enabled=0 reason='Rename needs an open document.' documents=0 project-files=0
+RENAME-ENTRY-CHECK name=registered ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=action-identity ok=1
+RENAME-ENTRY-CHECK name=menu-entry ok=1 detail='project'
+RENAME-ENTRY-CHECK name=text ok=1 detail='Rename Symbol in &Project…'
+RENAME-ENTRY-CHECK name=shortcut ok=1 detail='effective='Ctrl+Shift+F2' expected='Ctrl+Shift+F2''
+RENAME-ENTRY-CHECK name=shortcut-unique ok=1 detail='rename.symbol'
+RENAME-ENTRY-CHECK name=enabled-matches-gate ok=1 detail='enabled=0 gate=0'
+RENAME-ENTRY command='rename.symbol' menu='project' text='Rename Symbol in &Project…' shortcut='Ctrl+Shift+F2' enabled=0 reason='Rename needs an open document.'
+RENAME-ENTRY-CHECKS passed=7 failed=0
+VHDL-TOOLCHAIN source=vhdl_ls:missing ghdl:missing vsg:missing missing=[vhdl_ls, ghdl, vsg]
+VHDL-STATUS VHDL tools missing: vhdl_ls, ghdl, vsg — VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bin/, PATH, or VEDIT_VHDL_LS/VEDIT_GHDL/VEDIT_VSG.
+[app-shell] VHDL tools unavailable: vhdl_ls, ghdl, vsg not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: VHDL diagnostics, hover and go-to-definition are unavailable; GHDL+VSG VHDL lint is unavailable. Fix: bundle `vhdl_ls`/`ghdl`/`vsg` in the product's bin/ next to vd-app (bash packaging/runtime/build-vhdl-payload.sh), install them on PATH, or set VEDIT_VHDL_LS / VEDIT_GHDL / VEDIT_VSG.
+kf.sonnet.core: Sonnet: No speller backends available!
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/target/outline-debug/bin/slang-server engine=/tmp/trace-outline-slow-qt.xkLiX9/slang-wrapper basis=measured argv=''
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+RENAME-GATE enabled=0 reason='Rename is unavailable: the slang binary was not found (bundled, PATH or VEDIT_SLANG).' documents=1 project-files=0
+PROJECT-ROOT-FILES root='/tmp/slow-qt-probe-LbUdze' files=3
+PROJECT-ROOT-ENV root='/tmp/slow-qt-probe-LbUdze' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+RENAME-GATE enabled=0 reason='Rename is unavailable: the slang binary was not found (bundled, PATH or VEDIT_SLANG).' documents=1 project-files=3
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=12
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS-DELTA files=1 merged=2 revision=12
+PREPARATION elapsed_ms=30442 status='Preparing the project signal index…'
+IMPORT files=3 elapsed_ms=31106 status='Project signal index is ready.'
+TRACE shortcut='Shift+F7' activations=1 elapsed_ms=57 window='Show Driver Chain' columns=4
+ROW from='top.merged' to='' connection='Signal instance' source='top.sv:2:23'
+ROW from='top.first' to='top.merged' connection='assign' source='top.sv:2:8'
+ROW from='top.u0.q' to='top.first' connection='Port q (Out)' source='leaf.sv:1:57'
+ROW from='top.u0.state' to='top.u0.q' connection='assign' source='leaf.sv:2:9'
+ROW from='top.u0.d' to='top.u0.state' connection='AlwaysFF' source='leaf.sv:1:42'
+ROW from='top.a' to='top.u0.d' connection='Port d (In)' source='top.sv:1:40'
+ROW from='top.second' to='top.merged' connection='assign' source='top.sv:2:15'
+ROW from='top.u1.q' to='top.second' connection='Port q (Out)' source='leaf.sv:1:57'
+ROW from='top.u1.state' to='top.u1.q' connection='assign' source='leaf.sv:2:9'
+ROW from='top.u1.d' to='top.u1.state' connection='AlwaysFF' source='leaf.sv:1:42'
+ROW from='top.b' to='top.u1.d' connection='Port d (In)' source='top.sv:1:43'
+search: jump opened '/tmp/slow-qt-probe-LbUdze/leaf.sv' line=1 column=57 (cursor=1:57)
+PASS source_jump=leaf.sv:1:57
+Saved trace Slang --Mall delay-start
+Saved trace Slang --Mall delay-ended; invoking pinned compiler
+elapsed_s=38.66 command_exit=0

@@ -88,7 +88,7 @@ pub struct HierarchyOptions {
     pub lib_files: Vec<PathBuf>,
     /// Project library search directories (`-y`).
     pub lib_dirs: Vec<PathBuf>,
-    /// Wall-clock budget for the run.
+    /// Wall-clock budget for the run. `Duration::MAX` disables the deadline.
     pub timeout: Duration,
     /// Raw AST JSON limit for the legacy hierarchy report. Editor navigation
     /// uses independent retention limits.
@@ -525,7 +525,7 @@ fn elaborate_impl(
         &root,
         options.slang_binary.as_deref(),
         &argv,
-        options.timeout,
+        (options.timeout != Duration::MAX).then_some(options.timeout),
         cancel,
         trace_includes,
         navigation.as_ref().map(|_| temp.path()),
@@ -704,7 +704,7 @@ pub(crate) fn run_tool_once(
         &project_root(files),
         slang_binary,
         argv,
-        timeout,
+        Some(timeout),
         cancel,
         false,
         None,
@@ -761,7 +761,7 @@ fn run_tool_at(
     root: &Path,
     slang_binary: Option<&Path>,
     argv: &[std::ffi::OsString],
-    timeout: Duration,
+    timeout: Option<Duration>,
     cancel: Option<&AtomicBool>,
     trace_includes: bool,
     command_file_dir: Option<&Path>,
@@ -857,8 +857,11 @@ fn run_tool_at(
                 };
             }
         }
-        if wait_started.elapsed() >= timeout {
-            break ToolStop::TimedOut(terminate(&mut child).err());
+        if let Some(after) = timeout.filter(|limit| wait_started.elapsed() >= *limit) {
+            break ToolStop::TimedOut {
+                after,
+                cleanup: terminate(&mut child).err(),
+            };
         }
         std::thread::sleep(POLL_INTERVAL);
     };
@@ -889,9 +892,9 @@ fn run_tool_at(
             run.exit_code = exit_code;
             run.signal = signal;
         }
-        ToolStop::TimedOut(cleanup_error) => {
-            append_cleanup_error(&mut run.stderr, cleanup_error);
-            run.failure = Some(LintFailure::Timeout { after: timeout });
+        ToolStop::TimedOut { after, cleanup } => {
+            append_cleanup_error(&mut run.stderr, cleanup);
+            run.failure = Some(LintFailure::Timeout { after });
         }
         ToolStop::Cancelled(cleanup_error) => {
             append_cleanup_error(&mut run.stderr, cleanup_error);
@@ -912,7 +915,10 @@ enum ToolStop {
         exit_code: Option<i32>,
         signal: Option<i32>,
     },
-    TimedOut(Option<String>),
+    TimedOut {
+        after: Duration,
+        cleanup: Option<String>,
+    },
     Cancelled(Option<String>),
     WaitFailed {
         message: String,

@@ -741,7 +741,8 @@ pub struct VdHierOptions {
     pub include_dirs: VdStringList,
     /// Project defines (`-D`).
     pub defines: VdStringList,
-    /// Wall-clock budget in milliseconds; 0 selects the default (30 s).
+    /// Wall-clock budget in milliseconds. Zero uses 30 seconds for hierarchy
+    /// jobs and no deadline for signal trace jobs.
     pub timeout_ms: u64,
     /// Oversize threshold for the instance count; 0 selects the default (10000).
     pub max_instances: usize,

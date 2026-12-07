@@ -1,0 +1,62 @@
+   Compiling vd-deeplint v0.7.0 (/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/trace-outline-checkout/crates/vd-deeplint)
+   Compiling vd-ffi v0.7.0 (/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/trace-outline-checkout/crates/vd-ffi)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.18s
+     Running tests/engine_batch.rs (target/trace-debug/debug/deps/engine_batch-fc6bc73443cce887)
+
+running 14 tests
+test a_real_diagnostics_flood_is_streamed_and_reported ... ignored, needs VEDIT_U9B_FLOOD_FILE (the generated 28 MB diagnostics flood)
+test a_crashed_engine_is_a_named_error_row_not_a_clean_verdict ... ok
+test a_failed_file_is_named_with_its_reason_and_the_other_files_still_report ... ok
+test a_finding_outside_the_project_set_falls_back_instead_of_naming_a_stranger ... ok
+test a_batch_reports_progress_and_finishes_over_the_whole_set ... ok
+test a_failed_project_pass_falls_back_to_per_file_and_names_the_reason ... ok
+test a_slang_batch_lints_the_project_in_one_single_unit_invocation ... ok
+test an_unattributable_finding_falls_back_instead_of_guessing_a_file ... ok
+test a_warning_flood_is_deduped_and_never_fails_the_pass ... ok
+test the_slang_argv_carries_the_project_include_dirs_and_defines ... ok
+test cancel_stops_the_pass_and_no_later_file_is_linted ... ok
+test the_verible_batch_stays_per_file ... ok
+test the_pass_count_bound_drops_but_reports_and_never_fails ... ok
+test the_verible_engine_parses_findings_and_records_its_tool ... ok
+
+test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+     Running tests/fake_binary.rs (target/trace-debug/debug/deps/fake_binary-74cf09b4d367b0d1)
+
+running 15 tests
+test tool_child_environment_probe ... ok
+test a_diagnostics_flood_is_bounded_by_count_and_never_fails_the_file ... ok
+test a_new_run_cancels_the_previous_one ... ok
+test diagnostics_are_parsed_and_converted_to_utf16_positions ... ok
+test malformed_json_is_a_typed_failure ... ok
+test clean_file_is_a_success_with_no_diagnostics ... ok
+test report_captures_stderr_of_a_successful_run ... ok
+test timeout_kills_and_reaps_the_child ... ok
+test cancel_kills_and_reaps_the_child ... ok
+test executable_with_a_missing_interpreter_is_a_spawn_failure ... ok
+test identical_findings_collapse_and_the_total_stays_truthful ... ok
+test missing_binary_lists_every_attempt ... ok
+test tool_child_environment_is_sanitized ... ok
+test non_executable_binary_is_not_found ... ok
+test nonzero_exit_without_json_reports_stderr ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests/qt_abi_guard.rs (target/trace-debug/debug/deps/qt_abi_guard-54a718af8a7ee918)
+
+running 1 test
+test the_generated_header_compiles_together_with_a_real_qt_header ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/trace_saved.rs (target/trace-debug/debug/deps/trace_saved-856a8edb27dbdca6)
+
+running 5 tests
+test cached_trace_uses_current_file_count_advisory_without_rebuilding ... ok
+test legacy_trace_keeps_its_fast_path_until_explicit_refresh ... ok
+test failed_compiler_with_a_usable_ast_leaves_a_good_cache_unchanged ... ok
+test saved_trace_round_trips_refreshes_and_survives_failed_replacement ... ok
+test trace_deadline::traces_honor_explicit_budgets_and_release_reaps_the_compiler ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 3.84s
+

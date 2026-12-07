@@ -1075,7 +1075,8 @@ typedef struct VdHierOptions {
    */
   struct VdStringList defines;
   /*
-   Wall-clock budget in milliseconds; 0 selects the default (30 s).
+   Wall-clock budget in milliseconds. Zero uses 30 seconds for hierarchy
+   jobs and no deadline for signal trace jobs.
    */
   uint64_t timeout_ms;
   /*

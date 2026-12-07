@@ -1,0 +1,8 @@
+image=sha256:eef5d09cf639998ef7d3834fc8f9d41e71f1f947be1afa2f673e14b07fca1050 checkout=/vedit-build (read only) Qt platform=xcb
+xvfb-run -a env QT_QPA_PLATFORM=xcb VEDIT_NO_ENV_AUTOCAPTURE=1 VEDIT_SLANG=/vedit-build/target/outline-debug/bin/slang VEDIT_SLANG_SERVER=/vedit-build/target/outline-debug/bin/slang-server timeout 35s target/outline-debug/qt/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e --ordered-macro-providers
+89c3762f7b9bc0686c5766e5d5adbdf71a4a1a472307758fa694ba6bf94b1951  target/outline-debug/qt/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  target/outline-debug/bin/slang
+731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35  target/outline-debug/bin/slang-server
+Command exited with non-zero status 137
+elapsed_s=100.23 command_exit=137
+89c3762f7b9bc0686c5766e5d5adbdf71a4a1a472307758fa694ba6bf94b1951  target/outline-debug/qt/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e

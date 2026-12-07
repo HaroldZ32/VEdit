@@ -1,0 +1,10 @@
+packaged_libc_image=sha256:eef5d09cf639998ef7d3834fc8f9d41e71f1f947be1afa2f673e14b07fca1050 host_image=sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+Pinned slang --single-unit --macros-only z_provider.sv a_provider.sv in CentOS 7, with and without packaged loader overrides
+9941dc28e68bc5fd788d9cd024c69e68c791d63799e7538a97b6040dd9f50fb6  /tmp/packaged-lib/libc.so.6
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  /vedit-build/target/outline-debug/bin/slang
+glibc 2.17
+slang version 12.1.0+0
+/vedit-build/target/outline-debug/bin/slang: /lib64/ld-linux-x86-64.so.2: version `GLIBC_2.35' not found (required by /tmp/packaged-lib/libc.so.6)
+packaged_loader_exit=1
+normal_loader_exit=0 ordered=ORDERED_WIDTH 8
+reversed= ORDERED_WIDTH 3

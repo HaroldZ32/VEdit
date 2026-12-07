@@ -15,7 +15,9 @@
 #include "project_realtime_context.h"
 #include "realtime_file_scope.h"
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
+#include "bindings.h"
 #include "realtime_module_references.h"
+#include "tree_sitter_provider.h"
 #endif
 #include "symbol_scan.h"
 #include "slang_backend.h"
@@ -563,6 +565,7 @@ private:
                                            : nullptr;
         const bool active = pane != nullptr && pane->currentFilePath() == file;
         if (active) {
+            retryMacroPreparation();
             if (lastDocument_ == document) {
                 lastRevision_ = documentRevision(document);
             }
@@ -623,6 +626,7 @@ private:
             if (bufferModified(widget)) {
                 controller_->markFileEdited(path);
             }
+            retryMacroPreparation();
             analyze();
             return;
         }
@@ -641,6 +645,7 @@ private:
             if (bufferModified(widget)) {
                 discardBufferClosure(path);
                 controller_->markFileEdited(path);
+                retryMacroPreparation();
                 debouncedDocument_ = document;
                 debounceAnalysis();
             }
@@ -702,6 +707,16 @@ private:
         return true;
     }
 
+    void retryMacroPreparation()
+    {
+        if (projectContext_ && projectContext_->macroPreparationFailed) {
+            projectContext_.reset();
+            ++projectContextVersion_;
+            ++analysisScopeVersion_;
+            prepareProjectContext();
+        }
+    }
+
     void prepareProjectContext()
     {
         if (!hasFilelist_ || !catalogReady_ || !controller_->usesSlangBackend()
@@ -758,9 +773,37 @@ private:
         DiskStamp disk;
         std::optional<QStringList> closure;
         diagnostics::ProjectRealtimeScope slangScope;
+        QVector<diagnostics::OutlineSymbol> sourceOutline;
     };
 
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
+    static QVector<diagnostics::OutlineSymbol> sourceOutlineFor(const QString &text)
+    {
+        // Both bindings use the same parser. The SystemVerilog query knows the larger set of declarations.
+#if VEDIT_GRAMMAR_SYSTEMVERILOG_ENABLED
+        syntax::TreeSitterSyntaxProvider provider(syntax::grammars::makeSystemVerilogBinding());
+#else
+        syntax::TreeSitterSyntaxProvider provider(syntax::grammars::makeVerilogBinding());
+#endif
+        const QByteArray utf8 = text.toUtf8();
+        const auto tree = provider.parse(std::string_view(utf8.constData(), utf8.size()));
+        QVector<diagnostics::OutlineSymbol> rows;
+        qsizetype previous = -1;
+        for (const auto &entry : provider.queryRanges(tree, "structure")) {
+            const qsizetype start = entry.range.start_byte;
+            const qsizetype end = entry.range.end_byte;
+            if (entry.capture != "name" || start == previous || start >= end || end > utf8.size()) {
+                continue;
+            }
+            previous = start;
+            const qsizetype lineStart = start > 0 ? utf8.lastIndexOf('\n', start - 1) + 1 : 0;
+            rows.append({QString::fromUtf8(utf8.constData() + start, end - start), {}, 0,
+                         static_cast<int>(entry.range.start_line),
+                         static_cast<int>(QString::fromUtf8(utf8.constData() + lineStart, start - lineStart).size())});
+        }
+        return rows;
+    }
+
     struct BufferClosureKey {
         QPointer<QObject> document;
         qint64 revision = -1;
@@ -1127,8 +1170,8 @@ private:
         const QString root = shell_->projectRoot();
         QPromise<AnalysisSnapshot> promise;
         analysisWorker_.setFuture(promise.future());
-        QThreadPool::globalInstance()->start([path, text, projectContext, savedChildren, members,
-                                             shadowed, includeDirs, defines, compiler, root,
+        QThreadPool::globalInstance()->start([path, text, projectContext, savedChildren,
+                                             members, shadowed, includeDirs, defines, compiler, root,
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
                                              inputs,
 #endif
@@ -1168,6 +1211,11 @@ private:
                 }
                 snapshot.slangScope = projectContext->scope(
                     direct, path, snapshot.text, includeDirs, defines, compiler, root);
+#if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
+                if (!snapshot.slangScope.error.isEmpty()) {
+                    snapshot.sourceOutline = sourceOutlineFor(snapshot.text);
+                }
+#endif
             }
             promise.addResult(std::move(snapshot));
             promise.finish();
@@ -1212,42 +1260,44 @@ private:
             discardBufferClosure(path);
         }
 #endif
-        const QString reason = empty
-            ? QCoreApplication::translate("VEdit", "the editor buffer is empty") : QString();
-        QVariantMap availability;
-        availability.insert(QStringLiteral("path"), path);
-        availability.insert(QStringLiteral("available"), !empty);
-        availability.insert(QStringLiteral("reason"), reason);
-        shell_->setProperty("vedit.diagnostics.analysisAvailability", availability);
-        controller_->setDocumentAnalysisAvailability(path, !empty, reason);
         ++analyzeCalls_;
         publishWatchStats();
-        // AC-3.1/AC-5.1: publish the analysis closure and hand the stable session
-        // set to the controller BEFORE the analysis, so the switch that triggered
-        // this call finds the session it needs already covered.
-        publishRealtimeSets(path, snapshot.slangScope);
+        // Primary source macro snapshots must be complete before starting Slang.
+        const bool macroContextFailed = !snapshot.slangScope.error.isEmpty();
+        publishRealtimeSets(path, macroContextFailed ? diagnostics::ProjectRealtimeScope{} : snapshot.slangScope);
         const bool waitingForFiles = hasFilelist_ && controller_->usesSlangBackend() && goldenFiles_.isEmpty()
             && (shell_->property("vedit.project.filesPending").toBool()
                 || !shell_->property("vedit.project.files").toStringList().isEmpty());
-        const bool missingSlangScope = controller_->usesProjectSlangBuild()
-            && (snapshot.slangScope.files.isEmpty() || !snapshot.slangScope.error.isEmpty());
-        if (!empty && (waitingForFiles || missingSlangScope)) {
-            QString unavailable = waitingForFiles
-                ? QCoreApplication::translate("VEdit", "Waiting for the imported project files")
-                : snapshot.slangScope.error;
-            if (unavailable.isEmpty()) {
-                if (!catalogReady_) {
-                    unavailable = QCoreApplication::translate("VEdit", "Waiting for the project module catalog");
-                } else if (projectContext_) {
-                    unavailable = QCoreApplication::translate("VEdit", "The Slang project library could not be prepared");
-                } else {
-                    unavailable = QCoreApplication::translate("VEdit", "Preparing the Slang project library");
-                }
+        QString reason;
+        if (empty) {
+            reason = QCoreApplication::translate("VEdit", "the editor buffer is empty");
+        } else if (waitingForFiles) {
+            reason = QCoreApplication::translate("VEdit", "Waiting for the imported project files");
+        } else if (macroContextFailed) {
+            reason = snapshot.slangScope.error;
+        } else if (controller_->usesProjectSlangBuild() && snapshot.slangScope.files.isEmpty()) {
+            if (!catalogReady_) {
+                reason = QCoreApplication::translate("VEdit", "Waiting for the project module catalog");
+            } else if (projectContext_) {
+                reason = QCoreApplication::translate("VEdit", "The Slang project library could not be prepared");
+            } else {
+                reason = QCoreApplication::translate("VEdit", "Preparing the Slang project library");
             }
+        }
+        shell_->setProperty("vedit.diagnostics.analysisAvailability", QVariantMap{
+            {QStringLiteral("path"), path}, {QStringLiteral("available"), reason.isEmpty()},
+            {QStringLiteral("reason"), reason}});
+        if (!empty && !reason.isEmpty()) {
             controller_->invalidateBufferAnalysis(path);
-            controller_->setDocumentAnalysisAvailability(path, false, unavailable);
+            controller_->setDocumentAnalysisAvailability(path, false, reason,
+                macroContextFailed ? std::make_optional(snapshot.sourceOutline) : std::nullopt);
             return;
         }
+        // A skipped library alias may be unused by the current elaboration.
+        const QString libraryWarning = projectContext_ && !snapshot.slangScope.files.isEmpty()
+            ? projectContext_->libraryMacroError : QString();
+        controller_->setDocumentAnalysisAvailability(path, reason.isEmpty(),
+                                                       reason.isEmpty() ? libraryWarning : reason);
         controller_->analyzeFile(path, snapshot.text, snapshot.disk.modified);
         publishRealtimeSets(path, snapshot.slangScope);
     }

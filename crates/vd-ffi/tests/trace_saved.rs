@@ -9,9 +9,13 @@ use vd_ffi::capi::{
 };
 use vd_ffi::deeplint::{
     vd_hier_release, vd_hier_trace_poll_at_signal, vd_hier_trace_prepare,
-    vd_hier_trace_prepare_poll,
+    vd_hier_trace_prepare_poll, vd_hier_trace_start,
 };
 use vd_ffi::service::{vd_service_create, vd_service_destroy, VdService};
+
+#[cfg(target_os = "linux")]
+#[path = "trace_saved/deadline.rs"]
+mod trace_deadline;
 
 fn c_path(path: &Path) -> CString {
     CString::new(path.as_os_str().as_encoded_bytes())
@@ -48,8 +52,18 @@ impl Service {
         force: bool,
         max_files: usize,
     ) -> Job<'_> {
+        self.start(root, slang, Some((cache, force)), 0, max_files)
+    }
+
+    fn start(
+        &self,
+        root: &Path,
+        slang: &Path,
+        saved: Option<(&Path, bool)>,
+        timeout_ms: u64,
+        max_files: usize,
+    ) -> Job<'_> {
         let root_c = c_path(root);
-        let cache_c = c_path(cache);
         let slang_c = c_path(slang);
         let top = c_path(&root.join("top.sv"));
         let leaf = c_path(&root.join("leaf.sv"));
@@ -67,22 +81,31 @@ impl Service {
             top: ptr::null(),
             include_dirs: list(),
             defines: list(),
-            timeout_ms: 0,
+            timeout_ms,
             max_instances: 0,
             max_files,
         };
-        // SAFETY: all borrowed C inputs live through the enqueue operation.
-        let id = unsafe {
-            vd_hier_trace_prepare(
-                self.0,
-                &files,
-                &options,
-                root_c.as_ptr(),
-                ptr::null(),
-                ptr::null(),
-                cache_c.as_ptr(),
-                u32::from(force),
-            )
+        let id = match saved {
+            Some((cache, force)) => {
+                let cache_c = c_path(cache);
+                // SAFETY: all borrowed C inputs live through the enqueue operation.
+                unsafe {
+                    vd_hier_trace_prepare(
+                        self.0,
+                        &files,
+                        &options,
+                        root_c.as_ptr(),
+                        ptr::null(),
+                        ptr::null(),
+                        cache_c.as_ptr(),
+                        u32::from(force),
+                    )
+                }
+            }
+            None => {
+                // SAFETY: all borrowed C inputs live through the enqueue operation.
+                unsafe { vd_hier_trace_start(self.0, &files, &options, root_c.as_ptr()) }
+            }
         };
         assert_ne!(id, 0);
         Job { service: self, id }
@@ -103,7 +126,11 @@ struct Job<'a> {
 
 impl Job<'_> {
     fn preparation(&self) -> Result<Value, i32> {
-        self.poll(|out| {
+        self.preparation_within(Duration::from_secs(10))
+    }
+
+    fn preparation_within(&self, budget: Duration) -> Result<Value, i32> {
+        self.poll(budget, |out| {
             // SAFETY: the service, job and one writable out pointer are live.
             unsafe { vd_hier_trace_prepare_poll(self.service.0, self.id, out) }
         })
@@ -115,8 +142,13 @@ impl Job<'_> {
     }
 
     fn query(&self, root: &Path, direction: u32) -> Value {
+        self.query_within(root, direction, Duration::from_secs(10))
+            .unwrap_or_else(|status| panic!("signal trace query status {status}"))
+    }
+
+    fn query_within(&self, root: &Path, direction: u32, budget: Duration) -> Result<Value, i32> {
         let path = c_path(&root.join("top.sv"));
-        self.poll(|out| {
+        self.poll(budget, |out| {
             // SAFETY: the path and one writable out pointer live through the poll.
             unsafe {
                 vd_hier_trace_poll_at_signal(
@@ -131,18 +163,17 @@ impl Job<'_> {
                 )
             }
         })
-        .unwrap_or_else(|status| panic!("signal trace query status {status}"))
     }
 
-    fn poll(&self, call: impl Fn(*mut *mut c_char) -> i32) -> Result<Value, i32> {
-        let until = Instant::now() + Duration::from_secs(10);
+    fn poll(&self, budget: Duration, call: impl Fn(*mut *mut c_char) -> i32) -> Result<Value, i32> {
+        let until = Instant::now() + budget;
         let mut out = ptr::null_mut();
         loop {
             match call(&mut out) {
                 VD_STATUS_PENDING => {
                     assert!(
                         Instant::now() < until,
-                        "trace job took more than 10 seconds"
+                        "trace job took more than {budget:?}"
                     );
                     std::thread::sleep(Duration::from_millis(1));
                 }
