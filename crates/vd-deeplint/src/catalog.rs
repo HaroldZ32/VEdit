@@ -480,7 +480,7 @@ pub fn build_catalog_cancellable(
     let (report, scanned) = run_ast_json_cancellable(
         files,
         &run_options,
-        AstCompilationUnits::ProjectWithIndependentFallback,
+        AstCompilationUnits::IndependentWithOrderedFallback,
         |path, exit_code, stderr, trace| {
             // RM-17: slang rejects a name it cannot elaborate with a named error
             // ("'<name>' is not a valid top-level module") and still writes a tiny

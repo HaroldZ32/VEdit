@@ -273,6 +273,59 @@ fn project_catalog_keeps_child_with_an_independent_compilation_unit_guard() -> s
 }
 
 #[test]
+fn catalog_keeps_guarded_roots_when_both_compilation_modes_succeed() -> std::io::Result<()> {
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let top = fixture.path().join("top.sv");
+    let child = fixture.path().join("child.sv");
+    let guarded = fixture.path().join("guarded.sv");
+    fs::write(
+        &top,
+        "module top; child u_child(); endmodule\n`define LOCAL_GUARD\n",
+    )?;
+    fs::write(&child, "module child; endmodule\n")?;
+    fs::write(
+        &guarded,
+        "`ifndef LOCAL_GUARD\nmodule guarded; endmodule\n`endif\n",
+    )?;
+
+    let files = [top, child, guarded];
+    let binary = slang_binary();
+    for defines in [vec![], vec!["LOCAL_GUARD".to_owned()]] {
+        let expected = if defines.is_empty() {
+            vec!["child", "guarded", "top"]
+        } else {
+            vec!["child", "top"]
+        };
+        let options = CatalogOptions {
+            slang_binary: Some(binary.clone()),
+            defines,
+            ..CatalogOptions::default()
+        };
+        for limit in [options.max_json_bytes, 1] {
+            let catalog = build_catalog(
+                &files,
+                &CatalogOptions {
+                    max_json_bytes: limit,
+                    ..options.clone()
+                },
+            );
+            assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+            assert_eq!(names(&catalog.modules), expected);
+            let top = module(&catalog.modules, "top");
+            assert_eq!(top.children[0].module, "child");
+            assert_eq!(module(&catalog.modules, "child").file, files[1]);
+            let size_warning = catalog
+                .warning
+                .as_deref()
+                .is_some_and(|warning| warning.contains("size threshold"));
+            assert_eq!(size_warning, limit == 1);
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn project_catalog_and_hierarchy_respect_cross_file_macro_order() -> std::io::Result<()> {
     let _serial = spawn_serial();
     let fixture = tempfile::tempdir()?;
@@ -1993,7 +2046,7 @@ fn fake_slang_reporting(dir: &Path, document: &Path, stderr: &str, exit_code: i3
 
 #[cfg(unix)]
 #[test]
-fn an_unusable_independent_retry_keeps_the_ordered_catalog_result() -> std::io::Result<()> {
+fn an_unusable_independent_ast_falls_back_to_the_ordered_catalog() -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
 
     let _serial = spawn_serial();
@@ -2043,13 +2096,31 @@ exit "$(cat "$mode.exit")"
         fs::write(root.join("independent.exit"), exit)?;
         fs::write(&invocations, "")?;
         let catalog = build_catalog(&files, &options);
-        assert_eq!(fs::read_to_string(&invocations)?, "ordered\nindependent\n");
+        assert_eq!(fs::read_to_string(&invocations)?, "independent\nordered\n");
         assert!(catalog.failure.is_none(), "{case}: {:?}", catalog.failure);
         assert_eq!(names(&catalog.modules), ["top"], "{case}");
         assert_eq!(catalog.modules[0].file, files[0], "{case}");
     }
 
+    fs::write(&independent_path, &independent)?;
+    fs::write(root.join("independent.exit"), "0")?;
+    fs::write(&invocations, "")?;
+    let catalog = build_catalog(&files, &options);
+    assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+    assert_eq!(names(&catalog.modules), ["child"]);
+    assert_eq!(fs::read_to_string(&invocations)?, "independent\n");
+
+    fs::write(&ordered_path, "{")?;
+    fs::write(root.join("ordered.exit"), "0")?;
+    fs::write(root.join("independent.exit"), "1")?;
+    fs::write(&invocations, "")?;
+    let catalog = build_catalog(&files, &options);
+    assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+    assert_eq!(names(&catalog.modules), ["child"]);
+    assert_eq!(fs::read_to_string(&invocations)?, "independent\nordered\n");
+
     fs::remove_file(&ordered_path)?;
+    fs::write(root.join("ordered.exit"), "1")?;
     fs::write(&independent_path, "{")?;
     fs::write(root.join("independent.exit"), "0")?;
     let catalog = build_catalog(&files, &options);

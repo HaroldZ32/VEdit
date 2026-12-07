@@ -272,7 +272,7 @@ fn empty_report(top: Option<String>) -> HierarchyReport {
 #[derive(Clone, Copy)]
 pub(crate) enum AstCompilationUnits {
     Project,
-    ProjectWithIndependentFallback,
+    IndependentWithOrderedFallback,
     Independent,
 }
 
@@ -487,10 +487,9 @@ fn elaborate_impl(
         argv.push(std::ffi::OsString::from("--Mall"));
         argv.push(dep_path.as_os_str().to_os_string());
     }
-    let single_unit =
-        !matches!(units, AstCompilationUnits::Independent) && slang_project_uses_single_unit(files);
+    let multiple_units = slang_project_uses_single_unit(files);
     let single_unit_arg = argv.len();
-    if single_unit {
+    if multiple_units && matches!(units, AstCompilationUnits::Project) {
         argv.push(std::ffi::OsString::from(SLANG_SINGLE_UNIT));
     }
     push_slang_preprocessor_args(&mut argv, &options.include_dirs, &options.defines);
@@ -526,43 +525,62 @@ fn elaborate_impl(
         )
     };
     let mut run = run_tool(&argv, timeout);
-    let remaining = timeout.map(|budget| budget.saturating_sub(started.elapsed()));
-    // Ordered macros can hide an otherwise valid module from a later source.
-    // Keep the ordered AST until the catalog parser accepts the independent AST.
-    let retry_in_independent_units = single_unit
-        && matches!(units, AstCompilationUnits::ProjectWithIndependentFallback)
-        && run.exit_code == Some(1)
-        && run.failure.is_none()
-        && remaining != Some(Duration::ZERO)
-        && !cancel.is_some_and(|flag| flag.load(Ordering::SeqCst));
-    if let Some(sink) = on_json.as_mut().filter(|_| retry_in_independent_units) {
-        let independent_json = temp.path().join("independent.json");
-        argv[ast_output_arg] = independent_json.as_os_str().to_os_string();
-        argv.remove(single_unit_arg);
-        let retry = run_tool(&argv, remaining);
-        if matches!(retry.failure, Some(LintFailure::Cancelled)) {
-            run.failure = retry.failure;
-        } else if retry.exit_code == Some(0) && retry.failure.is_none() {
-            let parsed = sink(
-                &independent_json,
-                retry.exit_code,
-                &retry.stderr,
-                &retry.stdout,
-            );
-            if cancel.is_some_and(|flag| flag.load(Ordering::SeqCst))
-                || matches!(parsed, Err(LintFailure::Cancelled))
-            {
-                run.failure = Some(LintFailure::Cancelled);
-            } else if parsed.is_ok() {
-                report.tool = retry.tool;
-                report.peak_rss_kb = run.peak_rss_kb.max(retry.peak_rss_kb);
-                report.elapsed = started.elapsed();
-                return report;
+    report.peak_rss_kb = run.peak_rss_kb;
+    // The catalog preserves the independent-unit coverage of v0.6.1. An
+    // ordered run can still recover sources that depend on shared macro state.
+    let ordered_fallback = multiple_units
+        && matches!(units, AstCompilationUnits::IndependentWithOrderedFallback)
+        && run.failure.is_none();
+    if let Some(sink) = on_json.as_mut().filter(|_| ordered_fallback) {
+        if run.exit_code == Some(0) {
+            match sink(&json_path, run.exit_code, &run.stderr, &run.stdout) {
+                Ok(()) => {
+                    report.tool = run.tool;
+                    report.elapsed = started.elapsed();
+                    if cancel.is_some_and(|flag| flag.load(Ordering::SeqCst)) {
+                        report.failure = Some(LintFailure::Cancelled);
+                    }
+                    return report;
+                }
+                Err(failure) => run.failure = Some(failure),
+            }
+        }
+        let remaining = timeout.map(|budget| budget.saturating_sub(started.elapsed()));
+        let retry_ordered = run.exit_code == Some(1)
+            || matches!(run.failure, Some(LintFailure::InvalidAstJson { .. }));
+        if retry_ordered
+            && remaining != Some(Duration::ZERO)
+            && !cancel.is_some_and(|flag| flag.load(Ordering::SeqCst))
+        {
+            let ordered_json = temp.path().join("ordered.json");
+            argv[ast_output_arg] = ordered_json.as_os_str().to_os_string();
+            argv.insert(single_unit_arg, std::ffi::OsString::from(SLANG_SINGLE_UNIT));
+            let retry = run_tool(&argv, remaining);
+            report.peak_rss_kb = report.peak_rss_kb.max(retry.peak_rss_kb);
+            if matches!(retry.failure, Some(LintFailure::Cancelled)) {
+                run.failure = retry.failure;
+            } else if retry.failure.is_none() {
+                let parsed = ast_output_size(&ordered_json, retry.exit_code, &retry.stderr)
+                    .and_then(|_| {
+                        sink(&ordered_json, retry.exit_code, &retry.stderr, &retry.stdout)
+                    });
+                let cancelled = cancel.is_some_and(|flag| flag.load(Ordering::SeqCst));
+                match parsed {
+                    Ok(()) if !cancelled => {
+                        report.tool = retry.tool;
+                        report.elapsed = started.elapsed();
+                        return report;
+                    }
+                    Ok(()) | Err(LintFailure::Cancelled) => {
+                        run.failure = Some(LintFailure::Cancelled);
+                    }
+                    Err(failure) if run.failure.is_some() => run.failure = Some(failure),
+                    Err(_) => {} // The independent invocation may have a usable partial AST.
+                }
             }
         }
     }
     report.tool = run.tool;
-    report.peak_rss_kb = run.peak_rss_kb;
     report.elapsed = started.elapsed();
     if let Some(failure) = run.failure {
         report.failure = Some(failure);
@@ -570,30 +588,14 @@ fn elaborate_impl(
     }
     let exit_code = run.exit_code;
     let stderr = run.stderr;
-    // A nonzero exit WITH an AST JSON is a normal result: slang exits 1 when it
-    // reported errors but still wrote the elaborated tree (the crate rule in
-    // lib.rs). Only a run that produced no usable file is MissingOutput, and
-    // then `stderr` carries the reason (e.g. the loader's GLIBC message).
-    let metadata = match std::fs::metadata(&json_path) {
-        Ok(metadata) => metadata,
-        Err(_) if exit_code != Some(0) => {
-            report.failure = Some(missing_output(exit_code, &stderr));
-            report.elapsed = started.elapsed();
-            return report;
-        }
-        Err(error) => {
-            report.failure = Some(LintFailure::Io {
-                message: format!("stat {} failed: {error}", json_path.display()),
-            });
+    let size = match ast_output_size(&json_path, exit_code, &stderr) {
+        Ok(size) => size,
+        Err(failure) => {
+            report.failure = Some(failure);
             report.elapsed = started.elapsed();
             return report;
         }
     };
-    if metadata.len() == 0 && exit_code != Some(0) {
-        report.failure = Some(missing_output(exit_code, &stderr));
-        report.elapsed = started.elapsed();
-        return report;
-    }
     if let Some(sink) = on_json.as_mut() {
         // The catalog streams the document itself (so retained memory is bounded
         // by the catalog, not by the raw JSON); it owns the size policy and the
@@ -618,14 +620,7 @@ fn elaborate_impl(
     let parsed = if let (Some(_), Some(cancel)) = (&navigation, cancel) {
         navigation::read_design(&json_path, &root, cancel)
     } else {
-        read_hierarchy(
-            &json_path,
-            metadata.len(),
-            options,
-            &root,
-            exit_code,
-            &stderr,
-        )
+        read_hierarchy(&json_path, size, options, &root, exit_code, &stderr)
     };
     match parsed {
         Ok(design) => {
@@ -658,6 +653,18 @@ fn elaborate_impl(
     }
     report.elapsed = started.elapsed();
     report
+}
+
+// A diagnostic exit can carry a usable partial AST. Preserve the compiler's
+// diagnostic when the output is missing or empty.
+fn ast_output_size(path: &Path, exit_code: Option<i32>, stderr: &str) -> Result<u64, LintFailure> {
+    match std::fs::metadata(path).map(|metadata| metadata.len()) {
+        Ok(0) | Err(_) if exit_code != Some(0) => Err(missing_output(exit_code, stderr)),
+        Ok(size) => Ok(size),
+        Err(error) => Err(LintFailure::Io {
+            message: format!("stat {} failed: {error}", path.display()),
+        }),
+    }
 }
 
 fn read_hierarchy(
