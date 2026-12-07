@@ -3032,6 +3032,24 @@ int32_t vd_catalog_poll_v4(struct VdService *service,
                            uint8_t *clean_independent_units);
 
 /*
+ Poll a catalog and also report whether the selected AST used independent
+ compilation units, including a usable AST from a diagnostic exit.
+ On `VD_STATUS_READY`, `independent_units` is one for independent units and
+ zero for an ordered result.
+
+ # Safety
+ Same as `vd_catalog_poll_v4`. `independent_units` must be null or writable
+ for one byte and must not overlap any of the other outputs.
+ */
+int32_t vd_catalog_poll_v5(struct VdService *service,
+                           uint64_t job,
+                           struct VdModuleCatalog *out,
+                           struct VdStringList *units,
+                           struct VdElaboratedModuleTree *tree,
+                           uint8_t *clean_independent_units,
+                           uint8_t *independent_units);
+
+/*
  Release the presentation data returned by `vd_catalog_poll_v3`.
 
  # Safety

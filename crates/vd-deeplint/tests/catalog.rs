@@ -350,6 +350,7 @@ fn a_usable_independent_partial_catalog_wins_when_both_modes_report_errors() -> 
     );
     assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
     assert_eq!(names(&catalog.modules), ["guarded", "top"]);
+    assert!(catalog.independent_units);
     assert!(!catalog.clean_independent_units);
     let warning = catalog.warning.as_deref().unwrap_or_default();
     assert!(warning.contains("may be incomplete"), "{warning}");
@@ -471,6 +472,7 @@ endmodule
         );
         assert!(catalog.failure.is_none(), "{name}: {:?}", catalog.failure);
         if cross_port {
+            assert!(!catalog.independent_units, "{name}: ordered fallback");
             assert!(!catalog.clean_independent_units, "{name}: ordered fallback");
         }
         let child = module(&catalog.modules, "child");

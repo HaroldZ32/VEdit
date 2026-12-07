@@ -224,7 +224,9 @@ pub struct ModuleCatalog {
     pub modules: Vec<CatalogModule>,
     /// Presentation data from a complete AST, when its instance shape is understood.
     pub elaborated: Option<ElaboratedModuleTree>,
-    /// Slang accepted the selected catalog in independent compilation units.
+    /// The selected AST was produced with independent compilation units.
+    pub independent_units: bool,
+    /// Slang accepted that independent run without a compiler error.
     pub clean_independent_units: bool,
     /// Wall-clock time of the elaboration run.
     pub elapsed: Duration,
@@ -470,6 +472,7 @@ pub fn build_catalog_cancellable(
         /// `(name, verbatim line)`. Kept even when the child exited non-zero.
         slang_duplicates: Vec<(String, String)>,
         compiler_warning: Option<String>,
+        independent_units: bool,
         clean_independent_units: bool,
         /// G1-c: the files every module declaration of which lost the duplicate
         /// pick, plus the sentence naming them.
@@ -638,6 +641,7 @@ pub fn build_catalog_cancellable(
                         duplicate_modules,
                         slang_duplicates,
                         compiler_warning,
+                        independent_units: !single_unit,
                         clean_independent_units: !single_unit && exit_code == Some(0),
                         shadowed_files,
                         shadowed_warning,
@@ -663,6 +667,7 @@ pub fn build_catalog_cancellable(
         tool: report.tool,
         modules: Vec::new(),
         elaborated: None,
+        independent_units: false,
         clean_independent_units: false,
         elapsed: report.elapsed,
         peak_rss_kb: report.peak_rss_kb,
@@ -690,6 +695,7 @@ pub fn build_catalog_cancellable(
         duplicate_modules,
         slang_duplicates,
         compiler_warning,
+        independent_units,
         clean_independent_units,
         shadowed_files,
         shadowed_warning,
@@ -700,6 +706,7 @@ pub fn build_catalog_cancellable(
     } = scan;
     catalog.modules = modules;
     catalog.elaborated = elaborated;
+    catalog.independent_units = independent_units;
     catalog.clean_independent_units = clean_independent_units;
     catalog.reachable_files = reachable_files;
     catalog.outside_modules = outside_modules;

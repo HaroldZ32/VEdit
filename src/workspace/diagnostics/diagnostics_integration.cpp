@@ -727,6 +727,7 @@ private:
         workerProjectContextVersion_ = projectContextVersion_;
         const QVariantMap owners = shell_->property("vedit.moduleTree.owners").toMap();
         const bool cleanIndependentUnits = shell_->property("vedit.moduleTree.cleanIndependentUnits").toBool();
+        const bool independentUnits = shell_->property("vedit.moduleTree.independentUnits").toBool();
         const QStringList includeDirs = shell_->property("vedit.project.includeDirs").toStringList();
         const QStringList defines = shell_->property("vedit.project.defines").toStringList();
         const QString compiler = controller_->toolchainReport().slang.path;
@@ -734,11 +735,11 @@ private:
         QPromise<diagnostics::ProjectRealtimeContext> promise;
         projectContextWorker_.setFuture(promise.future());
         QThreadPool::globalInstance()->start([files = projectCompilationFiles_, owners, includeDirs,
-                                              defines, compiler, root, cleanIndependentUnits,
+                                              defines, compiler, root, cleanIndependentUnits, independentUnits,
                                               promise = std::move(promise)]() mutable {
             promise.start();
             promise.addResult(diagnostics::ProjectRealtimeContext::prepare(
-                files, owners, includeDirs, defines, compiler, root, cleanIndependentUnits));
+                files, owners, includeDirs, defines, compiler, root, cleanIndependentUnits, independentUnits));
             promise.finish();
         });
     }
@@ -1213,7 +1214,7 @@ private:
                 }
                 QStringList references;
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
-                if (snapshot.disk.modified && !projectContext->fallbackOwners.isEmpty()) {
+                if (!projectContext->fallbackOwners.isEmpty()) {
                     references = diagnostics::scanModuleReferences(snapshot.text).references.keys();
                 }
 #endif

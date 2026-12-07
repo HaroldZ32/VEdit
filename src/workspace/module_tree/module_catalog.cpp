@@ -81,6 +81,7 @@ ModuleCatalog &ModuleCatalog::operator=(const ModuleCatalog &other)
     fileSetSize = other.fileSetSize;
     modules = other.modules;
     elaborated = other.elaborated;
+    independentUnits = other.independentUnits;
     cleanIndependentUnits = other.cleanIndependentUnits;
     valid = other.valid;
     error = other.error;

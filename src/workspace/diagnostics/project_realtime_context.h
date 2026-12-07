@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDeadlineTimer>
 #include <QDir>
 #include <QFile>
@@ -40,8 +41,10 @@ struct ProjectRealtimeContext {
     QHash<QString, QStringList> macroProviders;
     QHash<QString, QSet<QString>> sourceMacros;
     QVariantMap catalogOwners;
-    QSet<qsizetype> catalogSources;
-    QHash<QString, QString> fallbackOwners;
+    QHash<qsizetype, QSet<QString>> catalogModulesBySource;
+    QSet<qsizetype> independentSources;
+    QHash<QString, QStringList> fallbackOwners;
+    bool independentUnits = false;
     bool cleanIndependentUnits = false;
     bool lookupUnavailable = false;
     bool macroPreparationFailed = false;
@@ -50,11 +53,12 @@ struct ProjectRealtimeContext {
     static ProjectRealtimeContext prepare(const QStringList &files, const QVariantMap &moduleOwners,
                                           const QStringList &includeDirs, const QStringList &defines,
                                           const QString &compiler, const QString &root,
-                                          bool cleanIndependentUnits = false)
+                                          bool cleanIndependentUnits = false, bool independentUnits = false)
     {
         ProjectRealtimeContext context;
         context.cleanIndependentUnits = cleanIndependentUnits;
-        if (cleanIndependentUnits) {
+        context.independentUnits = independentUnits || cleanIndependentUnits;
+        if (context.independentUnits) {
             context.catalogOwners = moduleOwners;
         }
         context.library = std::make_shared<QTemporaryDir>(
@@ -96,19 +100,14 @@ struct ProjectRealtimeContext {
                     owners.insert(name, path);
                 }
             }
-            if (cleanIndependentUnits) {
+            if (context.independentUnits) {
                 for (const QString &name : declaredModules(contextText)) {
-                    if (moduleOwners.contains(name)) {
-                        continue;
-                    }
-                    auto owner = context.fallbackOwners.find(name);
-                    if (owner == context.fallbackOwners.end()) {
-                        context.fallbackOwners.insert(name, path);
-                    } else if (owner.value() != path) {
-                        owner.value().clear();
+                    if (!moduleOwners.contains(name)) {
+                        context.fallbackOwners[name].append(path);
                     }
                 }
-            } else if (macroInclude.match(contextText).hasMatch()) {
+            }
+            if (!cleanIndependentUnits && macroInclude.match(contextText).hasMatch()) {
                 macroIncludeSources.append(path);
             }
             auto definitions = macroDefinition.globalMatch(contextText);
@@ -125,7 +124,7 @@ struct ProjectRealtimeContext {
             }
         }
         for (auto owner = context.catalogOwners.cbegin(); owner != context.catalogOwners.cend(); ++owner) {
-            context.catalogSources.insert(context.fileOrder(owner.value().toString()));
+            context.catalogModulesBySource[context.fileOrder(owner.value().toString())].insert(owner.key());
         }
         for (const QString &path : macroIncludeSources) {
             QString error;
@@ -140,6 +139,9 @@ struct ProjectRealtimeContext {
                     providers.append(path);
                 }
             }
+        }
+        if (context.library && context.independentUnits && !cleanIndependentUnits) {
+            context.protectIndependentSources(files, includeDirs, defines, compiler, root);
         }
         if (!context.library) {
             return context;
@@ -182,33 +184,42 @@ struct ProjectRealtimeContext {
     ProjectRealtimeScope scope(QStringList direct, const QString &active, const QString &buffer,
                                const QStringList &includeDirs, const QStringList &defines,
                                const QString &compiler, const QString &root,
-                               QStringList references = {}) const
+                               QStringList requestedModules = {}) const
     {
         ProjectRealtimeScope scope{std::move(direct), {}, {}, {}};
-        if (cleanIndependentUnits && !references.isEmpty()) {
-            appendFallbacks(scope, std::move(references), includeDirs, defines, compiler, root);
-        }
-        std::stable_sort(scope.files.begin(), scope.files.end(), [this](const QString &lhs, const QString &rhs) {
-            return fileOrder(lhs) < fileOrder(rhs);
-        });
+        const auto finish = [&] {
+            if (independentUnits && !requestedModules.isEmpty()) {
+                appendFallbacks(scope, active, std::move(requestedModules), includeDirs, defines, compiler, root);
+            }
+            std::stable_sort(scope.files.begin(), scope.files.end(), [this](const QString &lhs, const QString &rhs) {
+                return fileOrder(lhs) < fileOrder(rhs);
+            });
+        };
         if (cleanIndependentUnits || macroProviders.isEmpty()) {
+            finish();
             return scope;
         }
-        const QString activeText = sourceWithHeaders(withoutComments(buffer), active, includeDirs);
-        const auto activeReferences = referencedMacros(activeText);
-        const auto activeDefinitions = inheritedMacros(active, activeReferences, includeDirs, defines,
+        QHash<QString, QString> activeDefinitions;
+        if (!keepsIndependentScope(active)) {
+            const QString activeText = sourceWithHeaders(withoutComments(buffer), active, includeDirs);
+            const auto activeReferences = referencedMacros(activeText);
+            activeDefinitions = inheritedMacros(active, activeReferences, includeDirs, defines,
                                                         compiler, root, scope.error);
+        }
         scope.inheritedDefines = activeDefinitions.values();
         scope.inheritedDefines.sort();
         if (!scope.error.isEmpty()) {
             return scope;
         }
+        const auto explicitNames = macroNames(defines);
         for (const QString &path : scope.files) {
-            if (path == active) {
+            if (fileOrder(path) == fileOrder(active)) {
                 continue;
             }
             const auto references = sourceMacros.value(path);
-            const auto childDefinitions = inheritedMacros(path, references, includeDirs, defines,
+            const bool independent = keepsIndependentScope(path);
+            const auto childDefinitions = independent ? QHash<QString, QString>{}
+                : inheritedMacros(path, references, includeDirs, defines,
                                                            compiler, root, scope.error);
             if (!scope.error.isEmpty()) {
                 return scope;
@@ -219,7 +230,7 @@ struct ProjectRealtimeContext {
             for (const QString &name : orderedReferences) {
                 const QString current = activeDefinitions.value(name);
                 const QString desired = childDefinitions.value(name);
-                if (current == desired) {
+                if (current == desired || (independent && explicitNames.contains(name))) {
                     continue;
                 }
                 prelude += "`undef " + name.toUtf8() + '\n';
@@ -239,11 +250,13 @@ struct ProjectRealtimeContext {
             }
             scope.unitFiles.append({path, unit});
         }
+        finish();
         return scope;
     }
 
 private:
     struct FallbackUnit {
+        QString source;
         QString filelist;
         QSet<QString> modules;
     };
@@ -262,9 +275,39 @@ private:
         return result;
     }
 
-    static QSet<QString> preprocessedModules(const QStringList &operands, const QStringList &includeDirs,
-                                             const QStringList &defines, const QString &compiler,
-                                             const QString &root, QDeadlineTimer deadline)
+    using ModuleBodies = QHash<QString, QByteArray>;
+
+    static ModuleBodies moduleBodies(const QString &text)
+    {
+        static const QRegularExpression strings(QStringLiteral(R"sv("(?:\\.|[^"\\])*")sv"));
+        static const QRegularExpression declaration(QStringLiteral(
+            R"(\b(?:module|macromodule)\s+(?:(?:automatic|static)\s+)?([A-Za-z_][A-Za-z0-9_$]*)(?=\s|[;#(]).*?\bendmodule\b)"),
+            QRegularExpression::DotMatchesEverythingOption);
+        QString masked = text;
+        auto quoted = strings.globalMatch(text);
+        while (quoted.hasNext()) {
+            const auto match = quoted.next();
+            masked.replace(match.capturedStart(), match.capturedLength(),
+                           QString(match.capturedLength(), u' '));
+        }
+        ModuleBodies result;
+        auto declarations = declaration.globalMatch(masked);
+        while (declarations.hasNext()) {
+            const auto match = declarations.next();
+            const QString name = match.captured(1);
+            if (result.contains(name)) {
+                result[name].clear();
+                continue;
+            }
+            const auto body = text.mid(match.capturedStart(), match.capturedLength()).toUtf8();
+            result.insert(name, QCryptographicHash::hash(body, QCryptographicHash::Sha256));
+        }
+        return result;
+    }
+
+    static std::optional<ModuleBodies> preprocessedModules(const QStringList &operands,
+            const QStringList &includeDirs, const QStringList &defines, const QString &compiler,
+            const QString &root, QDeadlineTimer deadline)
     {
         if (deadline.hasExpired()) {
             return {};
@@ -279,7 +322,7 @@ private:
         QProcess process;
         process.setStandardOutputFile(output.fileName());
         process.setStandardErrorFile(QProcess::nullDevice());
-        if (!runMacroCompiler(process, args, compiler, root, static_cast<int>(deadline.remainingTime())).isEmpty()) {
+        if (!runMacroCompiler(process, args, compiler, root, static_cast<int>(deadline.remainingTime()), false).isEmpty()) {
             return {};
         }
         constexpr qint64 maxPreviewBytes = 4 * 1024 * 1024;
@@ -287,32 +330,98 @@ private:
             return {};
         }
         const QByteArray text = output.read(maxPreviewBytes + 1);
-        return text.size() > maxPreviewBytes ? QSet<QString>{}
-            : declaredModules(withoutComments(QString::fromUtf8(text)));
+        if (text.size() > maxPreviewBytes || output.error() != QFileDevice::NoError) {
+            return std::nullopt;
+        }
+        return moduleBodies(withoutComments(QString::fromUtf8(text)));
     }
 
-    std::optional<FallbackUnit> probeFallback(const QString &name, const QString &path,
+    bool keepsIndependentScope(const QString &path) const
+    {
+        return cleanIndependentUnits || independentSources.contains(fileOrder(path));
+    }
+
+    void protectIndependentSources(const QStringList &files, const QStringList &includeDirs,
+                                   const QStringList &defines, const QString &compiler, const QString &root)
+    {
+        const QDeadlineTimer deadline(2000);
+        constexpr int maxProbes = 16;
+        int probes = 0;
+        for (const QString &path : files) {
+            const qsizetype source = fileOrder(path);
+            const auto wanted = catalogModulesBySource.constFind(source);
+            const auto references = sourceMacros.value(path);
+            const auto providers = macroSources(path, references);
+            if (wanted == catalogModulesBySource.cend() || providers.isEmpty() || providers.size() > 64) {
+                continue;
+            }
+            if (++probes > maxProbes || deadline.hasExpired()) {
+                break;
+            }
+            const auto independent = preprocessedModules({path}, includeDirs, defines, compiler, root, deadline);
+            if (!independent || deadline.hasExpired()) {
+                continue;
+            }
+            QString error;
+            const auto snapshot = inheritedMacros(path, references, includeDirs, defines, compiler, root, error,
+                                                  static_cast<int>(deadline.remainingTime()));
+            if (snapshot.isEmpty() || !error.isEmpty() || deadline.hasExpired()) {
+                continue;
+            }
+            const QString unit = writeUnit(path, macroPrelude(snapshot));
+            if (unit.isEmpty()) {
+                continue;
+            }
+            const auto ordered = preprocessedModules({QStringLiteral("-C"), unit}, includeDirs, defines,
+                                                       compiler, root, deadline);
+            if (ordered && std::any_of(wanted->cbegin(), wanted->cend(), [&](const QString &name) {
+                return !independent->value(name).isEmpty() && !ordered->contains(name);
+            })) {
+                independentSources.insert(source);
+            }
+        }
+    }
+
+    std::optional<FallbackUnit> probeFallback(const QString &name, const QString &path, const QByteArray &reset,
                                                const QStringList &includeDirs, const QStringList &defines,
                                                const QString &compiler, const QString &root,
-                                               QDeadlineTimer deadline) const
+                                               QDeadlineTimer deadline, bool &complete) const
     {
-        const auto compatible = [&](const QSet<QString> &modules) {
-            return modules.contains(name) && std::none_of(modules.cbegin(), modules.cend(), [&](const QString &module) {
-                const QString owner = catalogOwners.value(module).toString();
-                return !owner.isEmpty() && fileOrder(owner) != fileOrder(path);
-            });
+        complete = false;
+        const qsizetype source = fileOrder(path);
+        const auto compatible = [&](const ModuleBodies &modules) {
+            if (modules.value(name).isEmpty()) {
+                return false;
+            }
+            for (auto module = modules.cbegin(); module != modules.cend(); ++module) {
+                const QString owner = catalogOwners.value(module.key()).toString();
+                if (module.value().isEmpty() || (!owner.isEmpty() && fileOrder(owner) != source)) {
+                    return false;
+                }
+            }
+            return true;
         };
-        auto independent = preprocessedModules({path}, includeDirs, defines, compiler, root, deadline);
-        if (compatible(independent)) {
-            return FallbackUnit{{}, std::move(independent)};
-        }
-        if (!library || catalogSources.contains(fileOrder(path)) || deadline.hasExpired()) {
-            return std::nullopt;
+        const auto makeUnit = [&](const ModuleBodies &modules, const QByteArray &prelude) -> std::optional<FallbackUnit> {
+            const QString filelist = prelude.isEmpty() || !library ? QString() : writeUnit(path, prelude);
+            complete = prelude.isEmpty() || !filelist.isEmpty();
+            if (!complete) {
+                return std::nullopt;
+            }
+            const auto names = modules.keys();
+            return FallbackUnit{path, filelist, QSet<QString>(names.cbegin(), names.cend())};
+        };
+        const auto independent = preprocessedModules({path}, includeDirs, defines, compiler, root, deadline);
+        if (independent && compatible(*independent)) {
+            return makeUnit(*independent, reset);
         }
         const auto references = sourceMacros.value(path);
         const auto providers = macroSources(path, references);
+        if (providers.isEmpty()) {
+            complete = independent.has_value();
+            return std::nullopt;
+        }
         constexpr qsizetype maxProviders = 64;
-        if (providers.isEmpty() || providers.size() > maxProviders) {
+        if (!library || providers.size() > maxProviders || deadline.hasExpired()) {
             return std::nullopt;
         }
         QString error;
@@ -321,74 +430,146 @@ private:
         snapshot.removeIf([&references](const QHash<QString, QString>::iterator entry) {
             return !references.contains(entry.key());
         });
-        if (snapshot.isEmpty() || deadline.hasExpired()) {
+        if (!error.isEmpty() || deadline.hasExpired()) {
             return std::nullopt;
         }
-        const QString unit = writeUnit(path, macroPrelude(snapshot));
+        if (snapshot.isEmpty()) {
+            complete = independent.has_value();
+            return std::nullopt;
+        }
+        const QByteArray prelude = reset + macroPrelude(snapshot);
+        const QString unit = writeUnit(path, prelude);
         if (unit.isEmpty()) {
             return std::nullopt;
         }
-        auto ordered = preprocessedModules({QStringLiteral("-C"), unit}, includeDirs, defines, compiler, root, deadline);
-        if (!compatible(ordered)) {
+        const auto ordered = preprocessedModules({QStringLiteral("-C"), unit}, includeDirs, defines, compiler, root, deadline);
+        if (!ordered) {
             return std::nullopt;
         }
-        return FallbackUnit{unit, std::move(ordered)};
+        complete = true;
+        if (!compatible(*ordered)) {
+            return std::nullopt;
+        }
+        // A mode change in a shared owner is safe only when every catalogued
+        // module keeps its actual preprocessed body, not merely its name.
+        for (const QString &known : catalogModulesBySource.value(source)) {
+            if (!independent || independent->value(known).isEmpty()
+                || ordered->value(known) != independent->value(known)) {
+                return std::nullopt;
+            }
+        }
+        const auto names = ordered->keys();
+        return FallbackUnit{path, unit, QSet<QString>(names.cbegin(), names.cend())};
     }
 
-    void appendFallbacks(ProjectRealtimeScope &scope, QStringList names, const QStringList &includeDirs,
-                         const QStringList &defines, const QString &compiler, const QString &root) const
+    std::optional<FallbackUnit> findFallback(const QString &name, const QStringList &paths, const QByteArray &reset,
+                                             const QStringList &includeDirs, const QStringList &defines,
+                                             const QString &compiler, const QString &root, QDeadlineTimer deadline) const
     {
-        // Recovery is scoped to referenced names with one imported owner. Each
-        // edit has a shared preview deadline and a small cap on added owners.
-        constexpr int maxOwners = 8;
-        const QDeadlineTimer deadline(2000);
-        names.sort();
-        QSet<QString> recoveredModules;
-        QSet<qsizetype> compiledSources;
-        for (const QString &path : scope.files) {
-            compiledSources.insert(fileOrder(path));
+        QString key = name + u'\0' + QString::fromUtf8(reset);
+        for (const QString &path : paths) {
+            const QFileInfo file(path);
+            key += u'\0' + path + u'\0' + QString::number(file.lastModified().toMSecsSinceEpoch())
+                + u':' + QString::number(file.size());
         }
-        int considered = 0;
-        for (const QString &name : names) {
-            const QString path = fallbackOwners.value(name);
-            if (path.isEmpty()) {
-                continue;
+        {
+            const QMutexLocker guard(&cache->mutex);
+            const auto cached = cache->fallbacks.constFind(key);
+            if (cached != cache->fallbacks.cend()) {
+                return cached.value();
             }
-            const qsizetype source = fileOrder(path);
-            if (compiledSources.contains(source)) {
-                continue;
+        }
+        std::optional<FallbackUnit> selected;
+        for (const QString &path : paths) {
+            bool complete = false;
+            auto candidate = probeFallback(name, path, reset, includeDirs, defines, compiler, root, deadline, complete);
+            if (!complete) {
+                return std::nullopt;
             }
-            if (++considered > maxOwners || deadline.hasExpired()) {
+            if (candidate && selected) {
+                selected.reset();
                 break;
             }
-            std::optional<FallbackUnit> candidate;
-            {
-                QMutexLocker guard(&cache->mutex);
-                const auto cached = cache->fallbacks.constFind(name);
-                if (cached != cache->fallbacks.cend()) {
-                    candidate = cached.value();
-                } else {
-                    guard.unlock();
-                    candidate = probeFallback(name, path, includeDirs, defines, compiler, root, deadline);
-                    guard.relock();
-                    if (cache->fallbacks.size() >= 128) {
-                        cache->fallbacks.clear();
-                    }
-                    if (!deadline.hasExpired()) {
-                        cache->fallbacks.insert(name, candidate);
-                    }
-                }
+            if (candidate) {
+                selected = std::move(candidate);
             }
+        }
+        const QMutexLocker guard(&cache->mutex);
+        if (cache->fallbacks.size() >= 128) {
+            cache->fallbacks.clear();
+        }
+        if (!deadline.hasExpired()) {
+            cache->fallbacks.insert(key, selected);
+        }
+        return selected;
+    }
+
+    void appendFallbacks(ProjectRealtimeScope &scope, const QString &active, QStringList names,
+                         const QStringList &includeDirs, const QStringList &defines,
+                         const QString &compiler, const QString &root) const
+    {
+        constexpr qsizetype maxOwners = 8;
+        constexpr qsizetype maxCandidatesPerName = 4;
+        const QDeadlineTimer deadline(2000);
+        const auto explicitNames = macroNames(defines);
+        QByteArray reset;
+        for (const QString &define : scope.inheritedDefines) {
+            const QString name = define.section(QLatin1Char('='), 0, 0).section(QLatin1Char('('), 0, 0);
+            if (!explicitNames.contains(name)) {
+                reset += "`undef " + name.toUtf8() + '\n';
+            }
+        }
+        names.sort();
+        QSet<QString> recoveredModules;
+        QSet<qsizetype> recoveredSources;
+        QHash<qsizetype, QString> compiledSources;
+        for (const QString &path : scope.files) {
+            compiledSources.insert(fileOrder(path), path);
+        }
+        qsizetype considered = 0;
+        for (const QString &name : names) {
+            const QStringList paths = fallbackOwners.value(name);
+            if (paths.isEmpty() || paths.size() > maxCandidatesPerName || recoveredModules.contains(name)) {
+                continue;
+            }
+            considered += paths.size();
+            if (considered > maxOwners || deadline.hasExpired()) {
+                break;
+            }
+            const auto candidate = findFallback(name, paths, reset, includeDirs, defines, compiler, root, deadline);
             if (!candidate || candidate->modules.intersects(recoveredModules)) {
                 continue;
             }
-            scope.files.append(path);
-            compiledSources.insert(source);
+            const qsizetype source = fileOrder(candidate->source);
+            if (source == fileOrder(active) || recoveredSources.contains(source)) {
+                continue;
+            }
+            QString operand = compiledSources.value(source);
+            if (operand.isEmpty()) {
+                operand = candidate->source;
+                scope.files.append(operand);
+                compiledSources.insert(source, operand);
+            }
+            recoveredSources.insert(source);
             recoveredModules.unite(candidate->modules);
             if (!candidate->filelist.isEmpty()) {
-                scope.unitFiles.append({path, candidate->filelist});
+                const qsizetype existing = scope.unitFiles.indexOf(operand);
+                if (existing >= 0) {
+                    scope.unitFiles[existing + 1] = candidate->filelist;
+                } else {
+                    scope.unitFiles.append({operand, candidate->filelist});
+                }
             }
         }
+    }
+
+    static QSet<QString> macroNames(const QStringList &defines)
+    {
+        QSet<QString> names;
+        for (const QString &define : defines) {
+            names.insert(define.section(QLatin1Char('='), 0, 0).section(QLatin1Char('('), 0, 0));
+        }
+        return names;
     }
 
     QStringList macroSources(const QString &path, const QSet<QString> &references) const
@@ -423,13 +604,13 @@ private:
     QHash<QString, QString> inheritedMacros(const QString &path, const QSet<QString> &references,
                                              const QStringList &includeDirs, const QStringList &defines,
                                              const QString &compiler, const QString &root,
-                                             QString &error) const
+                                             QString &error, int timeoutMs = 30000) const
     {
         const auto providers = macroSources(path, references);
         if (providers.isEmpty()) {
             return {};
         }
-        auto snapshots = compilerMacros(providers, includeDirs, defines, compiler, root, error);
+        auto snapshots = compilerMacros(providers, includeDirs, defines, compiler, root, error, false, timeoutMs);
         snapshots.removeIf([&references](const QHash<QString, QString>::iterator entry) {
             return !references.contains(entry.key());
         });
@@ -439,19 +620,31 @@ private:
     QString librarySource(const QString &path, const QStringList &includeDirs, const QStringList &defines,
                           const QString &compiler, const QString &root, QString &error) const
     {
-        const auto snapshot = inheritedMacros(path, sourceMacros.value(path), includeDirs, defines,
-                                               compiler, root, error);
-        if (!error.isEmpty()) {
-            return {};
+        const auto references = sourceMacros.value(path);
+        QByteArray text;
+        if (keepsIndependentScope(path)) {
+            const auto explicitNames = macroNames(defines);
+            auto names = references.values();
+            names.sort();
+            for (const QString &name : names) {
+                if (macroProviders.contains(name) && !explicitNames.contains(name)) {
+                    text += "`undef " + name.toUtf8() + '\n';
+                }
+            }
+        } else {
+            const auto snapshot = inheritedMacros(path, references, includeDirs, defines, compiler, root, error);
+            if (!error.isEmpty()) {
+                return {};
+            }
+            text = macroPrelude(snapshot);
         }
-        if (snapshot.isEmpty()) {
+        if (text.isEmpty()) {
             return path;
         }
         if (path.contains(QLatin1Char('\n')) || path.contains(QLatin1Char('\r'))
             || path.contains(QLatin1Char('"')) || path.contains(QLatin1Char('\\'))) {
             return {};
         }
-        QByteArray text = macroPrelude(snapshot);
         text += "`include \"" + path.toUtf8() + "\"\n";
         const QByteArray key = QCryptographicHash::hash(text, QCryptographicHash::Sha256).toHex();
         const QString wrapper = QDir(library->path()).filePath(QStringLiteral("source-")
@@ -535,7 +728,8 @@ private:
     }
 
     static QString runMacroCompiler(QProcess &process, const QStringList &args,
-                                    const QString &compiler, const QString &root, int timeoutMs)
+                                    const QString &compiler, const QString &root, int timeoutMs,
+                                    bool readDetails = true)
     {
         auto directory = QDir::temp();
         // Slang also interprets the -f operand itself as a comma-separated list of globs.
@@ -573,6 +767,9 @@ private:
         if (process.exitCode() != 0) {
             const QString status = QCoreApplication::translate("VEdit", "Slang exited with code %1")
                 .arg(process.exitCode());
+            if (!readDetails) {
+                return status;
+            }
             constexpr qsizetype detailBytes = 512;
             const QByteArray stderrBytes = process.readAllStandardError();
             QString detail = QString::fromLocal8Bit(stderrBytes.left(detailBytes)).simplified();

@@ -151,7 +151,7 @@ std::optional<ElaboratedModuleTree> toElaboratedTree(const VdElaboratedModuleTre
 
 ModuleCatalog toCatalog(const VdModuleCatalog &catalog, const VdStringList &units,
                         const VdElaboratedModuleTree &tree, bool cleanIndependentUnits,
-                        const QString &root, int fileCount)
+                        bool independentUnits, const QString &root, int fileCount)
 {
     ModuleCatalog snapshot;
     snapshot.projectRoot = root;
@@ -173,6 +173,7 @@ ModuleCatalog toCatalog(const VdModuleCatalog &catalog, const VdStringList &unit
     snapshot.shadowedWarning = fromC(catalog.shadowed_warning);
     snapshot.fileSetSize = fileCount;
     snapshot.elaborated = toElaboratedTree(tree, root);
+    snapshot.independentUnits = independentUnits;
     snapshot.cleanIndependentUnits = cleanIndependentUnits;
     snapshot.valid = true;
     snapshot.modules.reserve(static_cast<int>(catalog.modules.count));
@@ -624,8 +625,9 @@ void CatalogClient::poll()
     VdStringList units{};
     VdElaboratedModuleTree tree{};
     uint8_t cleanIndependentUnits = 0;
-    const int status = vd_catalog_poll_v4(static_cast<VdService *>(service_), job_, &raw, &units, &tree,
-                                         &cleanIndependentUnits);
+    uint8_t independentUnits = 0;
+    const int status = vd_catalog_poll_v5(static_cast<VdService *>(service_), job_, &raw, &units, &tree,
+                                         &cleanIndependentUnits, &independentUnits);
     if (status == VD_STATUS_PENDING) {
         return;
     }
@@ -639,7 +641,7 @@ void CatalogClient::poll()
         return;
     }
     const ModuleCatalog catalog = toCatalog(raw, units, tree, cleanIndependentUnits != 0,
-                                            projectRoot_, fileCount_);
+                                            independentUnits != 0, projectRoot_, fileCount_);
     vd_catalog_elaborated_tree_free(&tree);
     vd_catalog_compilation_units_free(&units);
     vd_module_catalog_free(&raw);
