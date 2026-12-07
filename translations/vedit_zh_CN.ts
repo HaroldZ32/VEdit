@@ -86,8 +86,8 @@
         <translation>例化名</translation>
     </message>
     <message>
-        <source>Instantiation Site</source>
-        <translation>例化位置</translation>
+        <source>Module Name</source>
+        <translation>模块名</translation>
     </message>
     <message>
         <source>Top-level definition</source>

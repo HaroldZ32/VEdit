@@ -128,7 +128,7 @@ public:
 
 QTreeWidgetItem *findItem(QTreeWidgetItem *item, const QString &text)
 {
-    if (item->text(0) == text) {
+    if (item->text(1) == text) {
         return item;
     }
     for (int index = 0; index < item->childCount(); ++index) {
@@ -506,7 +506,8 @@ int main(int argc, char **argv)
     auto *topMenu = openRowMenu(treePanel->tree(), topARow);
     const auto *topGoToInstance = menuAction(topMenu, QStringLiteral("Go to Instantiation"));
     const auto *topCopyRelative = menuAction(topMenu, QStringLiteral("Copy Relative File Path"));
-    check("panel.top-has-no-instantiation", topARow->text(2) == QLatin1String("Top-level definition")
+    check("panel.top-has-no-instantiation", topARow->text(0) == QLatin1String("top_a")
+              && topARow->text(1) == QLatin1String("top_a")
               && topGoToInstance != nullptr && !topGoToInstance->isEnabled()
               && topCopyRelative != nullptr && !topCopyRelative->isEnabled());
     if (topMenu != nullptr) {
@@ -746,7 +747,8 @@ int main(int argc, char **argv)
               .arg(instantiationsOf(catalog, QStringLiteral("shared")).size()));
     if (sharedDefinition != nullptr) {
         QTreeWidgetItem *sharedTreeRow = findItem(treePanel->tree(), QStringLiteral("shared"));
-        check("acceptance.iii.shared-row-found", sharedTreeRow != nullptr);
+        check("acceptance.iii.shared-row-found", sharedTreeRow != nullptr
+              && sharedTreeRow->text(0) == QLatin1String("u_shared"));
         if (sharedTreeRow != nullptr) {
             treePanel->tree()->setCurrentItem(sharedTreeRow);
             treePanel->tree()->scrollToItem(sharedTreeRow);

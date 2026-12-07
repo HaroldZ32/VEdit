@@ -44,6 +44,7 @@ constexpr int kInstanceColumnRole = Qt::UserRole + 9;
 constexpr int kTopRole = Qt::UserRole + 10;
 constexpr int kDefinitionLineOnlyRole = Qt::UserRole + 11;
 constexpr int kInstanceLineOnlyRole = Qt::UserRole + 12;
+constexpr int kSiteFilterRole = Qt::UserRole + 13;
 
 QString oneLine(QString text)
 {
@@ -95,9 +96,11 @@ QString rowLabel(const ModuleTreeNode &node)
 {
     switch (node.kind) {
     case ModuleRowKind::Module:
-        return node.moduleName;
     case ModuleRowKind::Cycle:
-        return QCoreApplication::translate("VEdit", "cycle: %1").arg(node.moduleName);
+        if (node.isTop && node.instanceName.isEmpty()) {
+            return node.instancePath.isEmpty() ? node.moduleName : node.instancePath;
+        }
+        return node.instanceName;
     case ModuleRowKind::DepthLimit:
         return QCoreApplication::translate("VEdit", "depth limit (%1) reached")
             .arg(kModuleTreeMaxDepth);
@@ -210,10 +213,9 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
 
     tree_ = new QTreeWidget(content);
     tree_->setObjectName(QStringLiteral("module-tree"));
-    tree_->setColumnCount(3);
+    tree_->setColumnCount(2);
     tree_->setHeaderLabels({QCoreApplication::translate("VEdit", "Module"),
-                            QCoreApplication::translate("VEdit", "Instance"),
-                            QCoreApplication::translate("VEdit", "Instantiation Site")});
+                            QCoreApplication::translate("VEdit", "Module Name")});
     tree_->setUniformRowHeights(true);
     tree_->setAlternatingRowColors(true);
     tree_->setRootIsDecorated(true);
@@ -221,7 +223,6 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
     tree_->header()->setSectionResizeMode(QHeaderView::Interactive);
     tree_->setColumnWidth(0, 180);
     tree_->setColumnWidth(1, 110);
-    tree_->setColumnWidth(2, 130);
     tree_->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
     // Keep the tree readable without imposing a tall window floor at >=1.25x UI
     // scaling; summary/status are fixed-height scrollers so normal heights keep
@@ -494,7 +495,6 @@ QTreeWidgetItem *ModuleTreePanel::addRow(QTreeWidgetItem *parent, const ModuleTr
 {
     auto *item = parent != nullptr ? new QTreeWidgetItem(parent) : new QTreeWidgetItem();
     item->setText(0, rowLabel(node));
-    item->setText(1, node.instanceName);
     const ModuleJump definition =
         jumpFromPosition(node.definitionFile, node.definitionLine, node.definitionColumn);
     const ModuleJump instance =
@@ -514,10 +514,12 @@ QTreeWidgetItem *ModuleTreePanel::addRow(QTreeWidgetItem *parent, const ModuleTr
     item->setData(0, kNoteRole, node.note);
 
     if (node.kind == ModuleRowKind::Module || node.kind == ModuleRowKind::Cycle) {
-        const QString position = node.isTop
+        item->setText(1, node.kind == ModuleRowKind::Cycle
+                             ? QCoreApplication::translate("VEdit", "cycle: %1").arg(node.moduleName)
+                             : node.moduleName);
+        item->setData(0, kSiteFilterRole, node.isTop
             ? QCoreApplication::translate("VEdit", "Top-level definition")
-            : describePosition(node.instanceFile, node.instanceLine, node.instanceColumn);
-        item->setText(2, position);
+            : describePosition(node.instanceFile, node.instanceLine, node.instanceColumn));
         QStringList tooltip;
         tooltip.append(node.instancePath.isEmpty() ? node.moduleName : node.instancePath);
         if (!node.isTop && instance.isValid()) {
@@ -661,7 +663,7 @@ void ModuleTreePanel::applyFilter(const QString &needle)
     const auto show = [&text](QTreeWidgetItem *item, const auto &self) -> bool {
         bool visible = text.isEmpty() || item->text(0).contains(text, Qt::CaseInsensitive)
                        || item->text(1).contains(text, Qt::CaseInsensitive)
-                       || item->text(2).contains(text, Qt::CaseInsensitive);
+                       || item->data(0, kSiteFilterRole).toString().contains(text, Qt::CaseInsensitive);
         for (int index = 0; index < item->childCount(); ++index) {
             visible = self(item->child(index), self) || visible;
         }
@@ -758,7 +760,7 @@ bool ModuleTreePanel::activateLocation(QTreeWidgetItem *item, bool definition)
                                                   : kInstanceLineOnlyRole).toBool();
     return deliver(jump, definition
         ? QCoreApplication::translate("VEdit", "%1 definition").arg(module)
-        : QCoreApplication::translate("VEdit", "%1 instantiation").arg(item->text(1)), lineOnly);
+        : QCoreApplication::translate("VEdit", "%1 instantiation").arg(item->text(0)), lineOnly);
 }
 
 void ModuleTreePanel::setActionStatus(const QString &text)
