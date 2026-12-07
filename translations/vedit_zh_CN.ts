@@ -1028,6 +1028,30 @@ Diagnostics: %5</source>
         <translation>未分析——语言服务未返回此文件的符号或诊断（可能缺少构建上下文、服务无响应或会话失败）。</translation>
     </message>
     <message>
+        <source>%1 — Source outline only (project diagnostics unavailable). %2</source>
+        <translation>%1——仅显示源码大纲（无法进行实时工程诊断）。%2</translation>
+    </message>
+    <message>
+        <source>Slang could not read the ordered macro providers: %1</source>
+        <translation>Slang 无法按顺序读取宏定义来源：%1</translation>
+    </message>
+    <message>
+        <source>Could not write the Slang command file: %1</source>
+        <translation>无法写入 Slang 命令文件：%1</translation>
+    </message>
+    <message>
+        <source>Slang timed out after %1 seconds</source>
+        <translation>Slang 在 %1 秒后超时</translation>
+    </message>
+    <message>
+        <source>Slang exited with code %1</source>
+        <translation>Slang 以退出码 %1 结束</translation>
+    </message>
+    <message>
+        <source>Slang could not prepare source-local compilation options</source>
+        <translation>Slang 无法准备当前源文件的编译选项</translation>
+    </message>
+    <message>
         <source>analysis is starting</source>
         <translation>正在开始分析</translation>
     </message>

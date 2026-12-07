@@ -12,6 +12,7 @@
 #include "project_integration.h"
 #include "project_model.h"
 #include "project_macro_override_fixture.h"
+#include "project_realtime_context.h"
 #include "runtime_init.h"
 #include "toolchain.h"
 
@@ -30,6 +31,7 @@
 #include <QTemporaryDir>
 #include <QThread>
 #include <QTimer>
+#include <QTreeView>
 #include <QTreeWidget>
 #include <QTreeWidgetItemIterator>
 
@@ -186,6 +188,179 @@ int importedReparseFallback()
     const bool dirtyClean = dirtySettled && fallbackRows().isEmpty();
     std::printf("REPARSE unsaved disk-rows-hidden=%d rows=[%s]\n", dirtyClean, qPrintable(fallbackRows()));
     return context && dirtyClean ? 0 : 1;
+}
+
+int orderedMacroProviderOutline(const QString &compiler, bool forceFailure = false)
+{
+    QTemporaryDir temp;
+    const QString root = temp.filePath(u"project"_s);
+    const QString state = temp.filePath(u"state"_s);
+    const QString filelist = root + u"/sources.f"_s;
+    const QString first = root + u"/z_defines.sv"_s;
+    const QString last = root + u"/a_override.sv"_s;
+    const QString active = root + u"/active.sv"_s;
+    const QString packageLib = temp.filePath(u"appdir/lib"_s);
+    const QString wrapper = temp.filePath(u"tools/slang"_s);
+    const QString failureMarker = wrapper + u".fail"_s;
+    QByteArray settings = "\"tools.lsp_backend\" = \"slang\"\n\"tools.lint_engine\" = \"slang\"\n";
+    if (forceFailure) {
+        const QByteArray script =
+            "#!/bin/sh\n"
+            "if [ -f \"$0.fail\" ] && { [ \"${2-}\" = --macros-only ] || "
+            "{ [ \"${1-}\" = -f ] && grep -Fq -- --macros-only \"$2\"; }; }; then\n"
+            "  printf 'fixture could not open macro provider\\n' >&2\n"
+            "  exit 23\n"
+            "fi\n"
+            "exec \"$VEDIT_TEST_REAL_SLANG\" \"$@\"\n";
+        if (!writeFile(wrapper, script) || !writeFile(failureMarker, "fail\n")
+            || !QFile::setPermissions(wrapper, QFileDevice::ReadOwner | QFileDevice::ExeOwner)) {
+            return 1;
+        }
+        settings += "\"tools.slang\" = \"" + wrapper.toUtf8() + "\"\n";
+        qputenv("VEDIT_TEST_REAL_SLANG", QFile::encodeName(compiler));
+    }
+    if (!temp.isValid()
+        || !writeFile(filelist, "z_defines.sv\na_override.sv\nactive.sv\n")
+        || !writeFile(first, "`define ORDERED_WIDTH 3\n")
+        || !writeFile(last, "`undef ORDERED_WIDTH\n`define ORDERED_WIDTH 8\n")
+        || !writeFile(active, "module active_outline;\n"
+                             "  logic [`ORDERED_WIDTH-1:0] ordered_payload;\n"
+                             "  wire sink = ordered_payload[8];\n"
+                             "  genuinely_missing u_missing();\n"
+                             "endmodule\n")
+        || !writeFile(state + u"/settings.toml"_s, settings)
+        || (!forceFailure && !writeFile(packageLib + u"/libc.so.6"_s, "incompatible packaged libc\n"))) {
+        std::puts("ORDERED-MACROS fixture creation failed");
+        return 1;
+    }
+
+    // Apply the AppRun loader override after Qt starts. The invalid library
+    // makes the host Slang process fail deterministically on any glibc version.
+    if (!forceFailure) {
+        qputenv("LD_LIBRARY_PATH", QFile::encodeName(packageLib));
+        qputenv("LOCPATH", QFile::encodeName(temp.filePath(u"appdir/usr/lib/locale"_s)));
+    }
+
+    auto editor = vedit::editor::makeEditCoreProvider();
+    vedit::app::ShellOptions options;
+    options.projectRoot = root;
+    options.stateDir = state;
+    options.restoreSession = false;
+    vedit::app::ApplicationShell shell(options);
+    shell.editorArea()->setProvider(editor.get());
+    auto *pane = shell.editorArea()->ensurePane();
+    workspace::IntegrationOptions integration;
+    integration.projectRoot = root;
+    integration.stateDir = state;
+    workspace::installProject(shell, integration);
+    workspace::installModuleTree(shell, integration);
+    workspace::installDiagnostics(shell, integration);
+    auto *model = workspace::projectModelForShell(shell);
+    auto *controller = workspace::diagnosticsControllerForShell(shell);
+    shell.panels()->showPanel(u"outline"_s, &shell);
+    shell.show();
+    const auto *outline = shell.findChild<QTreeView *>(u"diagnosticsOutline"_s);
+    auto *issues = shell.findChild<QTreeWidget *>(u"diagnosticsIssues"_s);
+    const auto *panel = shell.findChild<diagnostics::DiagnosticsPanel *>();
+    QString error;
+    if (model == nullptr || controller == nullptr || outline == nullptr || issues == nullptr || panel == nullptr
+        || !model->importFilelists({filelist}, &error) || !pane->openFile(active, &error)) {
+        std::printf("ORDERED-MACROS setup failed: %s\n", qPrintable(error));
+        return 1;
+    }
+
+    QStringList symbols;
+    QString issueText;
+    const auto readRows = [&] {
+        symbols.clear();
+        for (int row = 0; row < outline->model()->rowCount(); ++row) {
+            symbols.append(outline->model()->index(row, 0).data().toString());
+        }
+        QStringList messages;
+        for (QTreeWidgetItemIterator item(issues); *item != nullptr; ++item) {
+            if ((*item)->parent() != nullptr) {
+                messages.append((*item)->text(0));
+            }
+        }
+        issueText = messages.join(u'|');
+    };
+    QString expectedModule = u"active_outline"_s;
+    if (forceFailure) {
+        const auto sourceOnly = [&] {
+            readRows();
+            return model->files() == QStringList{first, last, active}
+                && symbols == QStringList{expectedModule} && issueText.isEmpty()
+                && !controller->documentAnalysisAvailable() && controller->outlineFile() == active
+                && !panel->countsWidget()->isVisible() && !panel->diagnosticsEmptyStateVisible()
+                && outline->model()->index(0, 2).data().toInt() == 1
+                && panel->statusText().contains(u"Source outline only")
+                && panel->statusText().contains(u"fixture could not open macro provider");
+        };
+        const bool degraded = waitFor(sourceOnly);
+        std::printf("MACRO-DEGRADED pass=%d symbols=[%s] reason='%s' status='%s' diagnostics=[%s]\n",
+                    degraded, qPrintable(symbols.join(u',')), qPrintable(controller->realtimeReason()),
+                    qPrintable(panel->statusText()), qPrintable(issueText));
+        auto *view = qobject_cast<KTextEditor::View *>(pane->editorWidget());
+        if (!degraded || view == nullptr) {
+            return 1;
+        }
+        expectedModule = u"edited_outline"_s;
+        QString edited = view->document()->text();
+        edited.replace(u"active_outline"_s, expectedModule);
+        view->document()->setText(edited);
+        const bool current = waitFor(sourceOnly);
+        std::printf("MACRO-DEGRADED-EDIT pass=%d symbols=[%s]\n", current, qPrintable(symbols.join(u',')));
+        if (!current || !QFile::remove(failureMarker)) {
+            return 1;
+        }
+        view->document()->setText(edited + u"// retry with the original providers\n"_s);
+    }
+    const bool complete = waitFor([&] {
+        readRows();
+        return model->files() == QStringList{first, last, active}
+            && controller->documentAnalysisAvailable() && controller->realtimeReason().isEmpty()
+            && !panel->statusText().contains(u"Source outline only") && panel->countsWidget()->isVisible()
+            && symbols.contains(expectedModule) && symbols.contains(u"ordered_payload"_s)
+            && issueText.contains(u"element 8 of 'logic[7:0]'")
+            && issueText.contains(u"unknown module 'genuinely_missing'")
+            && !issueText.contains(u"unknown macro");
+    });
+    std::printf("ORDERED-MACROS pass=%d outline_rows=%lld symbols=[%s] reason='%s' status='%s' diagnostics=[%s]\n",
+                complete, static_cast<long long>(symbols.size()), qPrintable(symbols.join(u',')),
+                qPrintable(controller->realtimeReason()), qPrintable(panel->statusText()), qPrintable(issueText));
+    return complete ? 0 : 1;
+}
+
+int scaledMacroProviderScope(const QString &compiler)
+{
+    QTemporaryDir temp;
+    const QString nested = temp.filePath(QString(103, u'a') + u'/' + QString(103, u'b') + u'/' + QString(44, u'c'));
+    const QString includeDir = u"include with 'quotes' $literal"_s;
+    QStringList providers;
+    qsizetype bytes = 0;
+    for (int index = 1; index <= 8200; ++index) {
+        const QString provider = nested + u'/' + QString::number(index) + u".sv"_s;
+        const QByteArray definition = index == 8200 ? QByteArray("`include \"final.svh\"\n")
+            : "`define SCALE_WIDTH " + QByteArray::number(index) + '\n';
+        if (!temp.isValid() || !writeFile(provider, "`undef SCALE_WIDTH\n" + definition)) {
+            return 1;
+        }
+        bytes += QFile::encodeName(provider).size() + 1;
+        providers.append(provider);
+    }
+    if (!writeFile(temp.filePath(includeDir + u"/final.svh"_s), "`define SCALE_WIDTH 8200\n")) {
+        return 1;
+    }
+    const QString active = temp.filePath(u"active.sv"_s);
+    const auto context = diagnostics::ProjectRealtimeContext::prepare(
+        providers + QStringList{active}, {}, {includeDir}, {}, compiler, temp.path());
+    const auto scope = context.scope({active}, active, u"module top; logic [`SCALE_WIDTH-1:0] data; endmodule\n"_s,
+                                     {includeDir}, {}, compiler, temp.path());
+    const bool pass = scope.error.isEmpty() && scope.inheritedDefines == QStringList{u"SCALE_WIDTH=8200"_s};
+    std::printf("MACRO-SCALE pass=%d providers=%lld path_bytes=%lld defines=[%s] reason='%s'\n",
+                pass, static_cast<long long>(providers.size()), static_cast<long long>(bytes),
+                qPrintable(scope.inheritedDefines.join(u',')), qPrintable(scope.error));
+    return pass ? 0 : 1;
 }
 
 int hierarchicalImportedLint()
@@ -522,12 +697,25 @@ int main(int argc, char **argv)
         }
         return importedReparseFallback();
     }
+    if (qt.arguments().contains(u"--ordered-macro-scale"_s)) {
+        if (!tools.slang.found()) {
+            std::puts("SKIP: requires slang");
+            return 77;
+        }
+        return scaledMacroProviderScope(tools.slang.path);
+    }
     if (!tools.slang.found() || !tools.slangServer.found()) {
         std::puts("SKIP: requires slang and slang-server");
         return 77;
     }
     if (qt.arguments().contains(u"--hierarchical"_s)) {
         return hierarchicalImportedLint();
+    }
+    if (qt.arguments().contains(u"--ordered-macro-providers"_s)) {
+        return orderedMacroProviderOutline(tools.slang.path);
+    }
+    if (qt.arguments().contains(u"--ordered-macro-failure"_s)) {
+        return orderedMacroProviderOutline(tools.slang.path, true);
     }
     if (qt.arguments().contains(u"--stress"_s)) {
         return stressRealtimeEdits();

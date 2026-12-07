@@ -1,0 +1,59 @@
+UpdateCTestConfiguration  from :/vedit-build/target/outline-debug/qt/DartConfiguration.tcl
+Test project /vedit-build/target/outline-debug/qt
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 103
+    Start 103: vedit-realtime-ordered-macro-providers-e2e
+
+103: Test command: /vedit-build/target/outline-debug/qt/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--ordered-macro-providers"
+103: Working Directory: /vedit-build/target/outline-debug/qt/src/app/workspace-lane-diagnostics
+103: Environment variables: 
+103:  QT_QPA_PLATFORM=offscreen
+103:  VEDIT_NO_ENV_AUTOCAPTURE=1
+103: Test timeout computed to be: 90
+103: kf.sonnet.core: Sonnet: No speller backends available!
+103: [app-shell] Diagnostics unavailable: verible-verilog-ls not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: Verible diagnostics, navigation and the outline are unavailable. Fix: bundle `verible-verilog-ls`/`slang` in the product's bin/ next to vd-app, run `bash scripts/fetch-verible.sh` and `bash build/slang/build.sh` in a source checkout, install them on PATH, or set VEDIT_VERIBLE_LS / VEDIT_SLANG.
+103: TOOLCHAIN source=verible:missing slang:env:VEDIT_SLANG missing=[verible] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+103: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+103: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-smzvcr/project' files=0
+103: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-smzvcr/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+103: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+103: This plugin does not support propagateSizeHints()
+103: This plugin does not support propagateSizeHints()
+103: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+103: SETTINGS-WARNINGS count=0
+103: WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=869,435 100x40
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+103: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+103: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/target/outline-debug/bin/slang-server engine=/vedit-build/target/outline-debug/bin/slang basis=measured argv='backend=slang program=/vedit-build/target/outline-debug/bin/slang-server'
+103: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+103: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+103: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+103: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-smzvcr/project' files=3
+103: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-smzvcr/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=12
+103: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+103: diagnostics: skipped 1 of 1 Slang project library aliases
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=14
+103: ORDERED-MACROS pass=0 outline_rows=0 symbols=[] reason='Slang could not read the ordered macro providers' status='Diagnostics unavailable: verible-verilog-ls not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: Verible diagnostics, navigation and the outline are unavailable. Fix: bundle `verible-verilog-ls`/`slang` in the product's bin/ next to vd-app, run `bash scripts/fetch-verible.sh` and `bash build/slang/build.sh` in a source checkout, install them on PATH, or set VEDIT_VERIBLE_LS / VEDIT_SLANG.' diagnostics=[]
+1/1 Test #103: vedit-realtime-ordered-macro-providers-e2e ...***Failed    7.24 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   7.24 sec
+
+The following tests FAILED:
+	103 - vedit-realtime-ordered-macro-providers-e2e (Failed)
+Errors while running CTest
+Output from these tests are in: /vedit-build/target/outline-debug/qt/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

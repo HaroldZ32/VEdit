@@ -160,7 +160,7 @@ DiagnosticsPanel::DiagnosticsPanel(DiagnosticsController *controller, QWidget *p
     new vedit::common::ItemContextMenu(view_, [this](QMenu &menu, const QPersistentModelIndex &hit) {
         QAction *open = menu.addAction(tr("Go to Symbol"), this, [this, hit]() { jumpToOutline(hit); });
         open->setEnabled(hit.isValid() && model_ != nullptr && model_->symbolAt(hit.row()) != nullptr &&
-                         controller_ != nullptr && !controller_->analyzeFileName().isEmpty());
+                         controller_ != nullptr && !controller_->outlineFile().isEmpty());
         vedit::common::addCopyAction(menu, tr("Copy Symbol"), hit.sibling(hit.row(), 0).data().toString());
     });
     connect(issues_, &QTreeWidget::itemDoubleClicked, this,
@@ -375,10 +375,14 @@ void DiagnosticsPanel::refreshFromController()
         const QString toolchain = controller_->toolchainReport().missing().isEmpty()
             ? QString()
             : controller_->toolchainReport().userMessage();
-        const QString file = QFileInfo(controller_->analyzeFileName()).fileName();
+        const QString file = QFileInfo(controller_->outlineFile()).fileName();
         const SessionSnapshot &session = controller_->session();
-        if (!file.isEmpty() && controller_->documentAnalysisAvailable()
-            && session.state == BackendState::Failed) {
+        if (controller_->hasSourceOnlyOutline()) {
+            status_->setText(QCoreApplication::translate(
+                "VEdit", "%1 — Source outline only (project diagnostics unavailable). %2")
+                .arg(file, controller_->documentAnalysisReason()));
+        } else if (!file.isEmpty() && controller_->documentAnalysisAvailable()
+                   && session.state == BackendState::Failed) {
             status_->setText(
                 QCoreApplication::translate("VEdit", "%1 — session FAILED (restarts %2): %3")
                     .arg(file).arg(session.restarts)
@@ -467,8 +471,9 @@ void DiagnosticsPanel::rebuildDiagnostics()
     QVector<DiagnosticEntry> others;
     // The rows this rebuild renders: the hint below reads the SAME set, so the
     // sentence and the list can never disagree (AC-3).
+    const bool sourceOnly = controller_ != nullptr && controller_->hasSourceOnlyOutline();
     QVector<DiagnosticEntry> rows;
-    if (controller_ != nullptr) {
+    if (controller_ != nullptr && !sourceOnly) {
         // R2: the panel renders the ONE merged view (project pass = upper,
         // per-file/LSP = lower), never both layers of the same file.
         //
@@ -534,6 +539,7 @@ void DiagnosticsPanel::rebuildDiagnostics()
                       .arg(warningCount_)
                       .arg(informationCount_);
     if (counts_ != nullptr) {
+        counts_->setVisible(!sourceOnly);
         counts_->setText(
             QCoreApplication::translate("VEdit", "<span style='color:%1'><b>Errors: %2</b></span>"
                            "&nbsp;&nbsp;<span style='color:%3'><b>Warnings: %4</b></span>"
@@ -583,7 +589,7 @@ void DiagnosticsPanel::rebuildDiagnostics()
 
     issues_->setVisible(issueRowCount_ > 0);
     if (diagnosticsEmpty_ != nullptr) {
-        if (issueRowCount_ > 0) {
+        if (issueRowCount_ > 0 || sourceOnly) {
             diagnosticsEmpty_->clear();
             diagnosticsEmpty_->setVisible(false);
         } else {
@@ -612,7 +618,7 @@ void DiagnosticsPanel::jumpToOutline(const QModelIndex &index)
     if (symbol == nullptr) {
         return;
     }
-    jumpTo(controller_->analyzeFileName(), symbol->line, symbol->column);
+    jumpTo(controller_->outlineFile(), symbol->line, symbol->column);
 }
 
 void DiagnosticsPanel::jumpToIssue(QTreeWidgetItem *item)

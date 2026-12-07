@@ -1,0 +1,156 @@
+Updating 'target/outline-debug/vedit_zh_CN.qm'...
+    Generated 1936 translation(s) (1936 finished and 0 unfinished)
+UpdateCTestConfiguration  from :/vedit-build/target/outline-debug/qt/DartConfiguration.tcl
+Test project /vedit-build/target/outline-debug/qt
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 103
+    Start 103: vedit-realtime-ordered-macro-providers-e2e
+
+103: Test command: /vedit-build/target/outline-debug/qt/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--ordered-macro-providers"
+103: Working Directory: /vedit-build/target/outline-debug/qt/src/app/workspace-lane-diagnostics
+103: Environment variables: 
+103:  QT_QPA_PLATFORM=offscreen
+103:  VEDIT_NO_ENV_AUTOCAPTURE=1
+103: Test timeout computed to be: 90
+103: kf.sonnet.core: Sonnet: No speller backends available!
+103: TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:env:VEDIT_SLANG missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+103: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+103: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-fixRGB/project' files=0
+103: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-fixRGB/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+103: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+103: This plugin does not support propagateSizeHints()
+103: This plugin does not support propagateSizeHints()
+103: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+103: SETTINGS-WARNINGS count=0
+103: WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=869,498 100x40
+103: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+103: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-fixRGB/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+103: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+103: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/target/outline-debug/bin/slang-server engine=/vedit-build/target/outline-debug/bin/slang basis=measured argv='backend=slang program=/vedit-build/target/outline-debug/bin/slang-server'
+103: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+103: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+103: This plugin does not support propagateSizeHints()
+103: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=11
+103: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-fixRGB/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+103: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+103: This plugin does not support propagateSizeHints()
+103: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-fixRGB/project' files=3
+103: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-fixRGB/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+103: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=13
+103: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-fixRGB/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+103: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=15
+103: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+103: This plugin does not support propagateSizeHints()
+103: ORDERED-MACROS pass=1 outline_rows=5 symbols=[active_outline,ordered_payload,sink,genuinely_missing,u_missing] reason='' status='active.sv — analyzed 01:13:30 (saved file): 4 diagnostic(s)' diagnostics=[active.sv:3:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:4:3 — unknown module 'genuinely_missing' [slang]|active.sv:2:30 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:3:8 — unused net 'sink' [unused-net]]
+1/3 Test #103: vedit-realtime-ordered-macro-providers-e2e ...   Passed    1.60 sec
+test 104
+    Start 104: vedit-realtime-ordered-macro-failure-e2e
+
+104: Test command: /vedit-build/target/outline-debug/qt/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--ordered-macro-failure"
+104: Working Directory: /vedit-build/target/outline-debug/qt/src/app/workspace-lane-diagnostics
+104: Environment variables: 
+104:  QT_QPA_PLATFORM=offscreen
+104:  VEDIT_NO_ENV_AUTOCAPTURE=1
+104: Test timeout computed to be: 90
+104: kf.sonnet.core: Sonnet: No speller backends available!
+104: TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:env:VEDIT_SLANG missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+104: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+104: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+104: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-jgQNbQ/project' files=0
+104: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-jgQNbQ/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+104: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+104: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+104: This plugin does not support propagateSizeHints()
+104: This plugin does not support propagateSizeHints()
+104: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+104: SETTINGS-WARNINGS count=0
+104: WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=869,498 100x40
+104: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+104: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-jgQNbQ/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+104: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+104: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+104: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/target/outline-debug/bin/slang-server engine=/tmp/vedit-realtime-context-e2e-jgQNbQ/tools/slang basis=measured argv='backend=slang program=/vedit-build/target/outline-debug/bin/slang-server'
+104: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+104: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+104: This plugin does not support propagateSizeHints()
+104: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=11
+104: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-jgQNbQ/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+104: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+104: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+104: This plugin does not support propagateSizeHints()
+104: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-jgQNbQ/project' files=3
+104: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-jgQNbQ/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+104: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=13
+104: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-jgQNbQ/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+104: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+104: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+104: diagnostics: skipped 1 of 1 Slang project library aliases
+104: diagnostics: skipped 1 of 1 Slang project library aliases
+104: This plugin does not support propagateSizeHints()
+104: MACRO-DEGRADED pass=1 symbols=[active_outline] reason='Slang could not read the ordered macro providers: Slang exited with code 23 (fixture could not open macro provider)' status='active.sv — Source outline only (project diagnostics unavailable). Slang could not read the ordered macro providers: Slang exited with code 23 (fixture could not open macro provider)' diagnostics=[]
+104: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=15
+104: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-jgQNbQ/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+104: This plugin does not support propagateSizeHints()
+104: This plugin does not support propagateSizeHints()
+104: This plugin does not support propagateSizeHints()
+104: MACRO-DEGRADED-EDIT pass=1 symbols=[edited_outline]
+104: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=17
+104: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-jgQNbQ/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+104: This plugin does not support propagateSizeHints()
+104: This plugin does not support propagateSizeHints()
+104: This plugin does not support propagateSizeHints()
+104: This plugin does not support propagateSizeHints()
+104: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=18
+104: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=19
+104: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+104: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+104: This plugin does not support propagateSizeHints()
+104: ORDERED-MACROS pass=1 outline_rows=5 symbols=[edited_outline,ordered_payload,sink,genuinely_missing,u_missing] reason='' status='active.sv — analyzed 01:13:32 (editor buffer, not saved yet): 4 diagnostic(s)' diagnostics=[active.sv:3:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:4:3 — unknown module 'genuinely_missing' [slang]|active.sv:2:30 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:3:8 — unused net 'sink' [unused-net]]
+2/3 Test #104: vedit-realtime-ordered-macro-failure-e2e .....   Passed    2.50 sec
+test 105
+    Start 105: vedit-realtime-ordered-macro-scale-e2e
+
+105: Test command: /vedit-build/target/outline-debug/qt/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--ordered-macro-scale"
+105: Working Directory: /vedit-build/target/outline-debug/qt/src/app/workspace-lane-diagnostics
+105: Environment variables: 
+105:  QT_QPA_PLATFORM=offscreen
+105:  VEDIT_NO_ENV_AUTOCAPTURE=1
+105: Test timeout computed to be: 90
+105: MACRO-SCALE pass=1 providers=8200 path_bytes=2458893 defines=[SCALE_WIDTH=8200] reason=''
+3/3 Test #105: vedit-realtime-ordered-macro-scale-e2e .......   Passed    1.37 sec
+
+The following tests passed:
+	vedit-realtime-ordered-macro-providers-e2e
+	vedit-realtime-ordered-macro-failure-e2e
+	vedit-realtime-ordered-macro-scale-e2e
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   5.47 sec
+Test project /vedit-build/target/outline-debug/qt
+    Start  79: vedit-workspace-diagnostics-selftest
+1/5 Test  #79: vedit-workspace-diagnostics-selftest ...   Passed    4.48 sec
+    Start  90: vedit-realtime-depth-switch-e2e
+2/5 Test  #90: vedit-realtime-depth-switch-e2e ........   Passed    6.09 sec
+    Start 101: vedit-realtime-context-e2e
+3/5 Test #101: vedit-realtime-context-e2e .............   Passed   21.40 sec
+    Start 102: vedit-realtime-hierarchy-e2e
+4/5 Test #102: vedit-realtime-hierarchy-e2e ...........   Passed    4.31 sec
+    Start 106: vedit-reparse-fallback-e2e
+5/5 Test #106: vedit-reparse-fallback-e2e .............   Passed    1.99 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =  38.28 sec

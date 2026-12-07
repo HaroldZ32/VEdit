@@ -35,6 +35,7 @@
 
 #include <limits>
 #include <memory>
+#include <optional>
 
 class QTemporaryDir;
 
@@ -226,8 +227,8 @@ public:
     /// it returns, so the panel can name it instead of showing a blank
     /// "no diagnostics". `available = true` clears the reason.
     void invalidateBufferAnalysis(const QString &path);
-    void setDocumentAnalysisAvailability(const QString &path, bool available,
-                                         const QString &reason);
+    void setDocumentAnalysisAvailability(const QString &path, bool available, const QString &reason,
+                                         std::optional<QVector<OutlineSymbol>> sourceOutline = {});
     const QString &documentAnalysisPath() const { return documentPath_; }
     bool documentAnalysisAvailable() const { return documentAvailable_; }
     const QString &documentAnalysisReason() const { return documentReason_; }
@@ -431,8 +432,10 @@ public:
     const FileSetReport &fileSetReport() const { return report_; }
     /// Diagnostics collected from both backends.
     const QVector<DiagnosticEntry> &diagnostics() const { return diagnostics_; }
-    /// Outline entries from the last successful `requestSymbols`.
-    const QVector<OutlineSymbol> &outline() const { return outline_; }
+    /// Language server symbols, or declarations parsed from the current source buffer on failure.
+    const QVector<OutlineSymbol> &outline() const { return sourceOutline_ ? *sourceOutline_ : outline_; }
+    bool hasSourceOnlyOutline() const { return sourceOutline_.has_value(); }
+    const QString &outlineFile() const { return hasSourceOnlyOutline() ? documentPath_ : analysisFile_; }
     /// Last diagnosable error (degradation path), empty when healthy.
     const QString &lastError() const { return lastError_; }
     /// Reparse counter; changes on every reparse()/restartRealtimeSession() and
@@ -674,6 +677,7 @@ private:
     QString documentPath_;
     QString documentReason_;
     bool documentAvailable_ = true;
+    std::optional<QVector<OutlineSymbol>> sourceOutline_;
     // RM-17: the top scope (empty top = Auto). The pass filter and the dot
     // derivation both read this, so the exclusion set cannot differ.
     QString topScopeTop_;

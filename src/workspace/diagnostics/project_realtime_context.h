@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -7,12 +8,14 @@
 #include <QMutex>
 #include <QMutexLocker>
 #include <QProcess>
+#include <QProcessEnvironment>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
 #include <QCryptographicHash>
 #include <QStringList>
 #include <QTemporaryDir>
+#include <QTemporaryFile>
 #include <QVariantMap>
 
 #include <algorithm>
@@ -35,6 +38,7 @@ struct ProjectRealtimeContext {
     QHash<QString, QStringList> macroProviders;
     QHash<QString, QSet<QString>> sourceMacros;
     bool lookupUnavailable = false;
+    bool macroPreparationFailed = false;
 
     static ProjectRealtimeContext prepare(const QStringList &files, const QVariantMap &moduleOwners,
                                           const QStringList &includeDirs, const QStringList &defines,
@@ -102,6 +106,7 @@ struct ProjectRealtimeContext {
             preceding.append(path);
             const auto definitions = context.compilerMacros(preceding, includeDirs, defines,
                                                              compiler, root, error, true);
+            context.macroPreparationFailed |= !error.isEmpty();
             for (auto definition = definitions.cbegin(); definition != definitions.cend(); ++definition) {
                 auto &providers = context.macroProviders[definition.key()];
                 if (!providers.contains(path)) {
@@ -123,7 +128,9 @@ struct ProjectRealtimeContext {
             }
             ++attemptedAliases;
             if (!prepared.contains(path)) {
-                prepared.insert(path, context.librarySource(path, includeDirs, defines, compiler, root));
+                QString error;
+                prepared.insert(path, context.librarySource(path, includeDirs, defines, compiler, root, error));
+                context.macroPreparationFailed |= !error.isEmpty();
             }
             const QString link = libraryDir.filePath(owner.key() + QStringLiteral(".sv"));
             const QString source = prepared.value(path);
@@ -191,7 +198,7 @@ struct ProjectRealtimeContext {
             }
             const QString unit = library ? writeUnit(path, prelude) : QString();
             if (unit.isEmpty()) {
-                scope.error = QStringLiteral("Slang could not prepare source-local compilation options");
+                scope.error = QCoreApplication::translate("VEdit", "Slang could not prepare source-local compilation options");
                 return scope;
             }
             scope.unitFiles.append({path, unit});
@@ -246,9 +253,8 @@ private:
     }
 
     QString librarySource(const QString &path, const QStringList &includeDirs, const QStringList &defines,
-                          const QString &compiler, const QString &root) const
+                          const QString &compiler, const QString &root, QString &error) const
     {
-        QString error;
         const auto snapshot = inheritedMacros(path, sourceMacros.value(path), includeDirs, defines,
                                                compiler, root, error);
         if (!error.isEmpty()) {
@@ -315,6 +321,79 @@ private:
     };
     std::shared_ptr<MacroCache> cache = std::make_shared<MacroCache>();
 
+    static bool writeMacroOptions(QTemporaryFile &file, const QStringList &args)
+    {
+        if (!file.open()) {
+            return false;
+        }
+        for (const QString &argument : args) {
+            // Slang expands variables in double quotes. Match the trace command file's literal quoting.
+            QByteArray quoted = QFile::encodeName(argument);
+            quoted.replace("'", "'\\''");
+            quoted.prepend('\'');
+            quoted.append("'\n");
+            if (file.write(quoted) != quoted.size()) {
+                return false;
+            }
+        }
+        if (!file.flush()) {
+            return false;
+        }
+        file.close();
+        return true;
+    }
+
+    static QString runMacroCompiler(QProcess &process, const QStringList &args,
+                                    const QString &compiler, const QString &root)
+    {
+        auto directory = QDir::temp();
+        // Slang also interprets the -f operand itself as a comma-separated list of globs.
+        static const QRegularExpression pattern(QStringLiteral(R"([,*?\[\]])"));
+        if (directory.path().contains(pattern)) {
+            directory = QDir(QStringLiteral("/tmp"));
+        }
+        QTemporaryFile options(directory.filePath(QStringLiteral("vedit-slang-macros-XXXXXX.f")));
+        if (!writeMacroOptions(options, args)) {
+            return QCoreApplication::translate("VEdit", "Could not write the Slang command file: %1")
+                .arg(options.errorString());
+        }
+
+        // Like the other Slang launchers, use the host loader and locale for the CLI.
+        auto environment = QProcessEnvironment::systemEnvironment();
+        environment.remove(QStringLiteral("LD_LIBRARY_PATH"));
+        environment.remove(QStringLiteral("LOCPATH"));
+        process.setProcessEnvironment(environment);
+        process.setWorkingDirectory(root);
+        process.start(compiler, {QStringLiteral("-f"), options.fileName()});
+        constexpr int timeoutSeconds = 30;
+        if (!process.waitForFinished(timeoutSeconds * 1000)) {
+            const auto error = process.error();
+            const QString detail = process.errorString();
+            if (process.state() != QProcess::NotRunning) {
+                process.kill();
+                process.waitForFinished(1000);
+            }
+            return error == QProcess::Timedout
+                ? QCoreApplication::translate("VEdit", "Slang timed out after %1 seconds").arg(timeoutSeconds)
+                : detail;
+        }
+        if (process.exitStatus() != QProcess::NormalExit) {
+            return process.errorString();
+        }
+        if (process.exitCode() != 0) {
+            const QString status = QCoreApplication::translate("VEdit", "Slang exited with code %1")
+                .arg(process.exitCode());
+            constexpr qsizetype detailBytes = 512;
+            const QByteArray stderrBytes = process.readAllStandardError();
+            QString detail = QString::fromLocal8Bit(stderrBytes.left(detailBytes)).simplified();
+            if (stderrBytes.size() > detailBytes) {
+                detail += QChar(u'…');
+            }
+            return detail.isEmpty() ? status : QStringLiteral("%1 (%2)").arg(status, detail);
+        }
+        return {};
+    }
+
     QHash<QString, QString> compilerMacros(const QStringList &providers, const QStringList &includeDirs,
                                            const QStringList &defines, const QString &compiler,
                                            const QString &root, QString &error, bool discover = false) const
@@ -330,8 +409,8 @@ private:
             args.append(QStringLiteral("-D") + define);
         }
         args.append(providers);
-        const QString key = compiler + QLatin1Char('\n') + root + QLatin1Char('\n')
-            + args.join(QLatin1Char('\n'));
+        const QChar separator(u'\0');
+        const QString key = compiler + separator + root + separator + args.join(separator);
         {
             const QMutexLocker guard(&cache->mutex);
             const auto found = cache->definitions.constFind(key);
@@ -340,11 +419,10 @@ private:
             }
         }
         QProcess process;
-        process.setWorkingDirectory(root);
-        process.start(compiler, args);
-        if (!process.waitForFinished(30000) || process.exitStatus() != QProcess::NormalExit
-            || process.exitCode() != 0) {
-            error = QStringLiteral("Slang could not read the ordered macro providers");
+        const QString failure = runMacroCompiler(process, args, compiler, root);
+        if (!failure.isEmpty()) {
+            error = QCoreApplication::translate("VEdit", "Slang could not read the ordered macro providers: %1")
+                .arg(failure);
             return {};
         }
         static const QRegularExpression value(

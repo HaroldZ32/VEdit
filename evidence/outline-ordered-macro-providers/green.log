@@ -1,0 +1,73 @@
+UpdateCTestConfiguration  from :/vedit-build/target/outline-debug/qt/DartConfiguration.tcl
+Test project /vedit-build/target/outline-debug/qt
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 103
+    Start 103: vedit-realtime-ordered-macro-providers-e2e
+
+103: Test command: /vedit-build/target/outline-debug/qt/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--ordered-macro-providers"
+103: Working Directory: /vedit-build/target/outline-debug/qt/src/app/workspace-lane-diagnostics
+103: Environment variables: 
+103:  QT_QPA_PLATFORM=offscreen
+103:  VEDIT_NO_ENV_AUTOCAPTURE=1
+103: Test timeout computed to be: 90
+103: kf.sonnet.core: Sonnet: No speller backends available!
+103: TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:env:VEDIT_SLANG missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+103: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+103: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-FZaNkG/project' files=0
+103: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-FZaNkG/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+103: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+103: This plugin does not support propagateSizeHints()
+103: This plugin does not support propagateSizeHints()
+103: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+103: SETTINGS-WARNINGS count=0
+103: WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=869,498 100x40
+103: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+103: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-FZaNkG/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+103: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+103: BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/target/outline-debug/bin/slang-server engine=/vedit-build/target/outline-debug/bin/slang basis=measured argv='backend=slang program=/vedit-build/target/outline-debug/bin/slang-server'
+103: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+103: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+103: This plugin does not support propagateSizeHints()
+103: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=12
+103: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-FZaNkG/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+103: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+103: This plugin does not support propagateSizeHints()
+103: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=13
+103: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-FZaNkG/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+103: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-FZaNkG/project' files=3
+103: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-FZaNkG/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=16
+103: This plugin does not support propagateSizeHints()
+103: ORDERED-MACROS pass=1 outline_rows=5 symbols=[active_outline,ordered_payload,sink,genuinely_missing,u_missing] reason='' status='active.sv — analyzed 00:45:46 (saved file): 4 diagnostic(s)' diagnostics=[active.sv:3:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:4:3 — unknown module 'genuinely_missing' [slang]|active.sv:2:30 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:3:8 — unused net 'sink' [unused-net]]
+1/1 Test #103: vedit-realtime-ordered-macro-providers-e2e ...   Passed    1.31 sec
+
+The following tests passed:
+	vedit-realtime-ordered-macro-providers-e2e
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.31 sec
+Test project /vedit-build/target/outline-debug/qt
+    Start  79: vedit-workspace-diagnostics-selftest
+1/5 Test  #79: vedit-workspace-diagnostics-selftest ...   Passed    4.48 sec
+    Start  90: vedit-realtime-depth-switch-e2e
+2/5 Test  #90: vedit-realtime-depth-switch-e2e ........   Passed    6.01 sec
+    Start 101: vedit-realtime-context-e2e
+3/5 Test #101: vedit-realtime-context-e2e .............   Passed   22.01 sec
+    Start 102: vedit-realtime-hierarchy-e2e
+4/5 Test #102: vedit-realtime-hierarchy-e2e ...........   Passed    4.30 sec
+    Start 104: vedit-reparse-fallback-e2e
+5/5 Test #104: vedit-reparse-fallback-e2e .............   Passed    2.00 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =  38.81 sec
