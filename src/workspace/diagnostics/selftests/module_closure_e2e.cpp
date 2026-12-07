@@ -192,7 +192,8 @@ int main(int argc, char **argv)
     const QString sourcesPath = QDir(project).absoluteFilePath(QStringLiteral("sources.f"));
     const bool fixture =
         writeFile(topPath, QStringLiteral("module closure_top;\n  closure_mid u_mid ();\n"
-                                          "  closure_mid #(.ENABLED(0)) u_mid_copy ();\nendmodule\n"))
+                                          "  closure_mid #(.ENABLED(0)) u_mid_copy ();\nendmodule\n"
+                                          "`define FILE_LOCAL_GUARD\n"))
         && writeFile(midPath, QStringLiteral(
                "module closure_mid #(parameter int ENABLED = 1);\n"
                "  if (ENABLED) begin : selected\n"
@@ -203,7 +204,8 @@ int main(int argc, char **argv)
                "    closure_leaf u_else ();\n"
                "  end\n"
                "endmodule\n"))
-        && writeFile(leafPath, QStringLiteral("module closure_leaf;\nendmodule\n"))
+        && writeFile(leafPath, QStringLiteral("`ifndef FILE_LOCAL_GUARD\n"
+                                              "module closure_leaf;\nendmodule\n`endif\n"))
         && writeFile(outsidePath,
                      QStringLiteral("module closure_mid;\n  logic b1 b2;\nendmodule\n"))
         && writeFile(sourcesPath, QStringLiteral("top.sv\nmid.sv\nleaf.sv\n"));

@@ -272,6 +272,7 @@ fn empty_report(top: Option<String>) -> HierarchyReport {
 #[derive(Clone, Copy)]
 pub(crate) enum AstCompilationUnits {
     Project,
+    ProjectWithIndependentFallback,
     Independent,
 }
 
@@ -386,7 +387,7 @@ pub(crate) fn run_ast_json<T>(
     files: &[PathBuf],
     options: &HierarchyOptions,
     units: AstCompilationUnits,
-    parse: impl FnOnce(&Path, Option<i32>, &str) -> Result<T, LintFailure>,
+    mut parse: impl FnMut(&Path, Option<i32>, &str) -> Result<T, LintFailure>,
 ) -> (HierarchyReport, Option<T>) {
     run_ast_json_cancellable(
         files,
@@ -409,30 +410,19 @@ pub(crate) fn run_ast_json_cancellable<T>(
     files: &[PathBuf],
     options: &HierarchyOptions,
     units: AstCompilationUnits,
-    parse: impl FnOnce(&Path, Option<i32>, &str, &str) -> Result<T, LintFailure>,
+    mut parse: impl FnMut(&Path, Option<i32>, &str, &str) -> Result<T, LintFailure>,
     cancel: Option<&AtomicBool>,
     trace_includes: bool,
 ) -> (HierarchyReport, Option<T>) {
     let mut captured: Option<T> = None;
     let report = {
-        let mut parse = Some(parse);
         let mut sink = |path: &Path,
                         exit_code: Option<i32>,
                         stderr: &str,
                         stdout: &str|
          -> Result<(), LintFailure> {
-            let Some(parse) = parse.take() else {
-                return Err(LintFailure::Io {
-                    message: "the AST JSON document was handed to the sink twice".to_string(),
-                });
-            };
-            match parse(path, exit_code, stderr, stdout) {
-                Ok(value) => {
-                    captured = Some(value);
-                    Ok(())
-                }
-                Err(failure) => Err(failure),
-            }
+            captured = Some(parse(path, exit_code, stderr, stdout)?);
+            Ok(())
         };
         elaborate_impl(
             files,
@@ -487,6 +477,7 @@ fn elaborate_impl(
         argv.push(std::ffi::OsString::from(top));
     }
     argv.push(std::ffi::OsString::from("--ast-json"));
+    let ast_output_arg = argv.len();
     argv.push(json_path.as_os_str().to_os_string());
     argv.push(std::ffi::OsString::from("--ast-json-source-info"));
     if trace_includes {
@@ -496,7 +487,10 @@ fn elaborate_impl(
         argv.push(std::ffi::OsString::from("--Mall"));
         argv.push(dep_path.as_os_str().to_os_string());
     }
-    if matches!(units, AstCompilationUnits::Project) && slang_project_uses_single_unit(files) {
+    let single_unit =
+        !matches!(units, AstCompilationUnits::Independent) && slang_project_uses_single_unit(files);
+    let single_unit_arg = argv.len();
+    if single_unit {
         argv.push(std::ffi::OsString::from(SLANG_SINGLE_UNIT));
     }
     push_slang_preprocessor_args(&mut argv, &options.include_dirs, &options.defines);
@@ -515,21 +509,58 @@ fn elaborate_impl(
         argv.push(lib_dir.as_os_str().to_os_string());
     }
 
-    // The ONE whole-set invocation: the same runner the project lint pass uses,
-    // so the two products cannot disagree on the child's cwd, timeout, signal or
-    // capture discipline.
+    // Each invocation gets the whole file set and the same process controls.
     let root = navigation
         .as_ref()
         .map_or_else(|| project_root(files), |(root, _)| root.to_path_buf());
-    let run = run_tool_at(
-        &root,
-        options.slang_binary.as_deref(),
-        &argv,
-        (options.timeout != Duration::MAX).then_some(options.timeout),
-        cancel,
-        trace_includes,
-        navigation.as_ref().map(|_| temp.path()),
-    );
+    let timeout = (options.timeout != Duration::MAX).then_some(options.timeout);
+    let run_tool = |args: &[std::ffi::OsString], timeout| {
+        run_tool_at(
+            &root,
+            options.slang_binary.as_deref(),
+            args,
+            timeout,
+            cancel,
+            trace_includes,
+            navigation.as_ref().map(|_| temp.path()),
+        )
+    };
+    let mut run = run_tool(&argv, timeout);
+    let remaining = timeout.map(|budget| budget.saturating_sub(started.elapsed()));
+    // Ordered macros can hide an otherwise valid module from a later source.
+    // Keep the ordered AST until the catalog parser accepts the independent AST.
+    let retry_in_independent_units = single_unit
+        && matches!(units, AstCompilationUnits::ProjectWithIndependentFallback)
+        && run.exit_code == Some(1)
+        && run.failure.is_none()
+        && remaining != Some(Duration::ZERO)
+        && !cancel.is_some_and(|flag| flag.load(Ordering::SeqCst));
+    if let Some(sink) = on_json.as_mut().filter(|_| retry_in_independent_units) {
+        let independent_json = temp.path().join("independent.json");
+        argv[ast_output_arg] = independent_json.as_os_str().to_os_string();
+        argv.remove(single_unit_arg);
+        let retry = run_tool(&argv, remaining);
+        if matches!(retry.failure, Some(LintFailure::Cancelled)) {
+            run.failure = retry.failure;
+        } else if retry.exit_code == Some(0) && retry.failure.is_none() {
+            let parsed = sink(
+                &independent_json,
+                retry.exit_code,
+                &retry.stderr,
+                &retry.stdout,
+            );
+            if cancel.is_some_and(|flag| flag.load(Ordering::SeqCst))
+                || matches!(parsed, Err(LintFailure::Cancelled))
+            {
+                run.failure = Some(LintFailure::Cancelled);
+            } else if parsed.is_ok() {
+                report.tool = retry.tool;
+                report.peak_rss_kb = run.peak_rss_kb.max(retry.peak_rss_kb);
+                report.elapsed = started.elapsed();
+                return report;
+            }
+        }
+    }
     report.tool = run.tool;
     report.peak_rss_kb = run.peak_rss_kb;
     report.elapsed = started.elapsed();
