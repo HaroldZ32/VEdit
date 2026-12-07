@@ -1556,6 +1556,9 @@ unsafe fn start_hierarchy(
     }
     let id = FIRST_HIER_ID + NEXT_HIERARCHY.fetch_add(1, Ordering::Relaxed);
     if let Some(project) = project {
+        if options.timeout_ms == 0 {
+            hierarchy.timeout = std::time::Duration::MAX;
+        }
         let result = trace_jobs::get_or_start().map(|runner| {
             runner.enqueue(
                 id,

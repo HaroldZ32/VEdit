@@ -1,0 +1,25 @@
+   Compiling vd-ffi v0.7.0 (/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/trace-outline-checkout/crates/vd-ffi)
+   Compiling vd-deeplint v0.7.0 (/home/haroldzhao/MyProj/DshProj/VEdit/.mpd/trace-outline-checkout/crates/vd-deeplint)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.48s
+     Running tests/trace_saved.rs (target/trace-debug/debug/deps/trace_saved-856a8edb27dbdca6)
+
+running 6 tests
+test cached_trace_uses_current_file_count_advisory_without_rebuilding ... ok
+test failed_compiler_with_a_usable_ast_leaves_a_good_cache_unchanged ... ok
+saved trace 2 files, 40 hot queries: cold=16.986262ms reopen=1.08646ms hot_total=47.038231ms refresh=14.885681ms
+test saved_trace_round_trips_refreshes_and_survives_failed_replacement ... ok
+saved trace returned its driver after 31.022 seconds
+test legacy_trace_keeps_its_fast_path_until_explicit_refresh has been running for over 60 seconds
+test trace_deadline::default_traces_can_finish_after_thirty_seconds has been running for over 60 seconds
+test trace_deadline::traces_honor_explicit_budgets_and_release_reaps_the_compiler has been running for over 60 seconds
+legacy trace returned its driver after 31.020 seconds
+test trace_deadline::default_traces_can_finish_after_thirty_seconds ... ok
+legacy trace reopened without Slang; explicit refresh recovered: the design has 10003 instances (limit 10000): signal trace indexing may take longer than usual
+test legacy_trace_keeps_its_fast_path_until_explicit_refresh ... ok
+saved trace: slang timed out at 0.15 seconds (150 ms)
+legacy trace: slang timed out at 0.15 seconds (150 ms)
+released default saved trace reaped its compiler in 0.001 seconds
+test trace_deadline::traces_honor_explicit_budgets_and_release_reaps_the_compiler ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 65.95s
+
