@@ -1,0 +1,75 @@
+source_commit=4a451ab220ce4bf13d90d6b37b451e571f01eb02
+appimage_sha256=da770e1d86ec040ef708762c1d1b5671bb7afc4741d36fe806f69b6d56f86689
+qt_executable_sha256=2c6856b050e1d50ed3f8ccbd8a6f580774e78874c076a84c10507931c54b9d6a
+squashfs-root/bin/vd-app: OK
+a1e2e3b1d8f4617812fc067da8a2693b667b54aef39ba89a17325b52502eb8fe  squashfs-root/bin/translations/vedit_zh_CN.qm
+
+[compact controls]
+source_site_filter=qa_top.sv:2:15 instance=u_plain type=plain_child
+ordered saved_hdl=unchanged
+guard saved_hdl=unchanged
+mixed saved_hdl=unchanged
+mixed_aliases saved_hdl=unchanged
+scope saved_hdl=unchanged
+library_aliases saved_hdl=unchanged
+app_exit=0
+
+[saved-ordered]
+module-tree: catalog ready files=5 modules=3 source='live project file set'
+existing_reference saved_hdl=unchanged
+app_exit=0
+aca0e5b9e7391df164bd05d4539c027a6cfe178feb23c445799aa3009731b8a7 rtl/qa_top.sv
+
+[saved-mixed]
+module-tree: catalog ready files=5 modules=3 source='live project file set'
+existing_reference saved_hdl=unchanged
+app_exit=0
+21b041c8737eed3ddff74517807b36ee22eda63f407a68113441eae245486f15 rtl/qa_top.sv
+
+[shared-owner]
+module-tree: catalog ready files=5 modules=4 source='live project file set'
+ordered saved_hdl=unchanged
+mixed_aliases saved_hdl=unchanged
+shared_both_modes saved_hdl=unchanged
+app_exit=0
+2417dbd61152f3a557bf0a5be3c807a764a22e2e9163e7f314a0b756d4a16ac9 rtl/qa_top.sv
+
+[saved-param]
+module-tree: catalog ready files=6 modules=4 source='live project file set'
+existing_reference saved_hdl=unchanged
+app_exit=0
+862f561d0e46fd9889b39da5d6b7bc46e80a50e264ed747a0e32af3d5531379c rtl/qa_top.sv
+
+[large]
+module-tree: catalog ready files=1178 modules=1179 source='live project file set'
+search: jump opened '<fixture>/nested-clean-threshold/rtl/nested/qa_nested_0265.sv' line=6 column=18 (cursor=6:18)
+button=Import x=508 y=433
+tree_module=qa_nested_0532
+parent=qa_nested_0265 action=Go-to-Instantiation
+menu=File action=Quit x=71 y=420
+app_exit=0
+
+[multi]
+module-tree: catalog ready files=1178 modules=1179 source='live project file set'
+search: jump opened '<fixture>/nested-clean-multi/rtl/nested/qa_nested_0265.sv' line=6 column=18 (cursor=6:18)
+button=Import x=508 y=433
+tree_module=qa_nested_0532
+parent=qa_nested_0265 action=Go-to-Instantiation
+menu=File action=Quit x=71 y=421
+app_exit=0
+
+[guarded]
+module-tree: catalog ready files=19 modules=20 source='live project file set'
+search: jump opened '<fixture>/nested-final-guarded/rtl/nested/qa_nested_0002.sv' line=6 column=18 (cursor=6:18)
+button=Import x=508 y=433
+tree_module=qa_nested_0006
+parent=qa_nested_0002 action=Go-to-Instantiation
+diagnostics=two-unknown-ports disk=unchanged
+menu=File action=Quit x=71 y=420
+app_exit=0
+
+[observed AST samples, relative job path and bytes]
+vd-hier-IMdNPN/ast.json 645150134
+vd-hier-eg89bH/ast.json 640878388
+vd-hier-sExaFn/ast.json 2512520636
+vd-hier-Bv6YvO/ast.json 2529227538

@@ -1,0 +1,6 @@
+mode=independent exit=0 declarations=guarded_child,parent
+mode=ordered exit=0 declarations=ordered_child,parent
+separate isolated -C preprocessing:
+
+module ordered_child(input bit data); endmodule
+

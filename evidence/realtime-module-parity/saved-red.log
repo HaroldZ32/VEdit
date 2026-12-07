@@ -1,0 +1,183 @@
+[0/1] Re-running CMake...
+-- VEdit container version matrix (scripts/versions-qt.env):
+--   distro:            Ubuntu 26.04.1 LTS build image, glibc >= 2.43 (kernel baseline 3.2.0)
+--   Qt6:               6.10.2 (floor 6.5)
+--   KF6:               6.24.0 (floor 6.5, upstream needs Qt >= 6.8.0)
+--   KTextEditor:       6.24.0
+--   KSyntaxHighlighting: 6.24.0
+--   tree-sitter:       0.25.9
+-- Could NOT find Cups (missing: CUPS_LIBRARIES CUPS_INCLUDE_DIR) 
+--   Qt6: 6.10.2; KF6: CoreAddons 6.24.0, Config 6.24.0, TextEditor 6.24.0, SyntaxHighlighting 6.24.0
+--   tree-sitter: 0.25.9 at /usr/lib/x86_64-linux-gnu
+-- VEdit: Rust service layer vd-ffi -> /vedit-build/target/qt-rust/release/libvd_ffi.a
+-- VEdit: Rust C header           -> /vedit-build/crates/vd-ffi/include/vd_ffi.h
+-- VEdit: Qt/ABI compile-only guard enabled (in-tree header: /vedit-build/crates/vd-ffi/include/vd_ffi.h)
+-- VEdit: building lane directory src/syntax/provider
+-- VEdit: building lane directory src/syntax/kde
+-- syn-grammars: compiled grammar id='verilog' verilog=1 systemverilog=1
+-- VEdit: building lane directory src/syntax/grammars
+-- terminal: pty child receives the imported environment (vd_ffi)
+-- VEdit: building lane directory src/terminal
+-- VEdit: building lane directory src/syntax/overlay
+-- VEdit: vendored Qt standard-dialog translation wired: /vedit-build/src/app/../../translations/qtbase_zh_CN.qm
+-- VEdit: translations compiled -> /vedit-build/target/qt6-build/src/app/translations/vedit_zh_CN.qm;/vedit-build/target/qt6-build/src/app/translations/qtbase_zh_CN.qm
+-- VEdit edit-core: breadcrumb lane wired into the live editor (T94; T29 dropped the folding lib)
+-- VEdit FIM: Rust service layer linked (the Qt side never sends HTTP)
+-- VEdit edit-core: FIM inline-completion lane wired into the live editor (T104)
+-- VEdit edit-core: src/app EditorProvider seam found -> provider adapter built
+-- VEdit edit-core: find/replace bar selftest enabled (T13)
+-- VEdit edit-core: multi-cursor/editing selftest enabled (T14)
+-- VEdit edit-core: signatureHelp selftest enabled (T16)
+-- VEdit edit-core: undo/view-lifetime regression enabled (RM-5a)
+-- VEdit edit-core: status-listener lifetime probe enabled (batch-20261113 T3)
+-- VEdit: edit-core lane wired (vedit_editor_core); KTextEditor is the product editor
+-- VEdit: vedit-app links the Rust service layer (vd-ffi); ABI selftest registered
+-- VEdit: workspace lane 'jump' included
+-- VEdit file tree: Qt 6.10.2 (standalone=OFF)
+-- VEdit file tree: vedit_app_shell present -> installFileTree() is active
+-- VEdit: workspace lane 'filetree' included
+-- VEdit palette: edit-core provider assertions enabled in the integration selftest
+-- VEdit: workspace lane 'palette' included
+-- VEdit: workspace lane 'search' included
+-- VEdit project panel: Qt 6.10.2 (standalone=OFF)
+-- VEdit: workspace lane 'project' included
+-- VEdit: workspace lane 'module_tree' included
+-- VEdit: diagnostics lane links the Rust service layer (vd-ffi)
+-- VEdit: workspace lane 'diagnostics' included
+-- workspace-vcs: linking the vd-ffi VCS ABI (/vedit-build/target/qt-rust/release/libvd_ffi.a)
+-- VEdit: workspace lane 'vcs' included
+-- workspace-settings: linking the vd-ffi settings ABI (/vedit-build/target/qt-rust/release/libvd_ffi.a)
+-- VEdit: workspace lane 'settings' included
+-- VEdit: workspace lane 'rename' included
+-- VEdit: workspace lane 'vhdl' included
+-- VEdit: workspace lane 'signal_trace' included
+-- VEdit: workspace lane 'jump' wired (vedit_workspace_jump)
+-- VEdit: workspace lane 'filetree' wired (vedit_file_tree)
+-- VEdit: workspace lane 'palette' wired (vedit_workspace_palette)
+-- VEdit: workspace lane 'search' wired (vedit_workspace_search)
+-- VEdit: workspace lane 'project' wired (vedit_workspace_project)
+-- VEdit: workspace lane 'module_tree' wired (vedit_workspace_module_tree)
+-- VEdit: workspace lane 'diagnostics' wired (vedit_workspace_diagnostics)
+-- VEdit: workspace lane 'vcs' wired (vedit_workspace_vcs)
+-- VEdit: workspace lane 'settings' wired (vedit_workspace_settings)
+-- VEdit: workspace lane 'rename' wired (vedit_workspace_rename)
+-- VEdit: workspace lane 'vhdl' wired (vedit_workspace_vhdl)
+-- VEdit: workspace lane 'signal_trace' wired (vedit_workspace_signal_trace)
+-- VEdit: workspace integration enabled (src/workspace/integration.cpp)
+-- VEdit: editor pane mounts the breadcrumb lane's clickable Bar (T20/A-3)
+-- VEdit: split-pane activation test enabled (two panes, real KTextEditor)
+-- VEdit: shortcut key-path regression enabled (RM-5b)
+-- VEdit: disabled-look selftest covers the file-status dot (RM-7b/M2)
+-- VEdit: building src/app (application shell)
+-- syn-provider: baked grammar id='verilog' for /vedit-build/src/syntax/provider (owner: src/syntax/grammars)
+-- syn-product: vedit-app links the syntax stack (provider+kde+grammars, tree-sitter, KTextEditor, KSyntaxHighlighting) and its startup hook is asserted by ctest
+-- Configuring done (0.6s)
+-- Generating done (0.4s)
+-- Build files have been written to: /vedit-build/target/qt6-build
+[1/15] Building CXX object src/syntax/grammars/CMakeFiles/vedit_syntax_grammars.dir/bindings.cpp.o
+[2/15] Building CXX object src/syntax/provider/CMakeFiles/vedit_syntax_provider.dir/grammar_binding.cpp.o
+[3/15] Linking CXX static library src/syntax/provider/libvedit_syntax_provider.a
+[4/15] Linking CXX static library src/syntax/grammars/libvedit_syntax_grammars.a
+[5/15] Building CXX object src/app/editor-lane/breadcrumb-lane/CMakeFiles/vedit_workspace_breadcrumb.dir/syntax_breadcrumb_source.cpp.o
+[6/15] Linking CXX static library src/app/editor-lane/breadcrumb-lane/libvedit_workspace_breadcrumb.a
+[7/15] Automatic MOC for target vedit_workspace_diagnostics
+[8/14] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o
+[9/14] Linking CXX static library src/app/workspace-lane-diagnostics/libvedit_workspace_diagnostics.a
+[10/14] Automatic MOC for target vedit-realtime-context-e2e
+[11/13] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-context-e2e.dir/selftests/realtime_context_e2e.cpp.o
+[12/13] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+Test project /vedit-build/target/qt6-build
+    Start 105: vedit-realtime-saved-mixed-children-e2e
+    Start 106: vedit-realtime-shared-owner-children-e2e
+1/2 Test #106: vedit-realtime-shared-owner-children-e2e ...***Failed    7.32 sec
+kf.sonnet.core: Sonnet: No speller backends available!
+TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-ZiEyZP/project' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-ZiEyZP/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-ZiEyZP/project' files=6
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-ZiEyZP/project' source=project pinned=1 include-dirs=1 defines=1 env='-I/tmp/vedit-realtime-context-e2e-ZiEyZP/project/include -DUSE_CONFIGURED_PORT'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS count=10 option-names=0 upper=0 lower=10 slang-req=0 slang-fail=0 slang-msg='' revision=8
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/parent.sv' line=2 column=16 severity=2 code='unconnected-input-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/parent.sv' line=2 column=25 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/parent.sv' line=3 column=17 severity=2 code='unconnected-input-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/parent.sv' line=3 column=27 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/parent.sv' line=4 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/parent.sv' line=5 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/parent.sv' line=6 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/parent.sv' line=7 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/parent.sv' line=8 column=18 severity=2 code='unconnected-input-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/parent.sv' line=8 column=30 severity=1 code='' option='' source='slang' origin=0
+This plugin does not support propagateSizeHints()
+INDEPENDENT-CATALOG resolved=0 unchanged=1 inputs=[/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/parent.sv,/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/left.sv,/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/right.sv,/tmp/vedit-realtime-context-e2e-ZiEyZP/project/rtl/nonmatching_filename.sv] rows=[input port 'configured_port' has no connection|port 'misspelled_left' does not exist in 'guarded_left'|input port 'configured_port' has no connection|port 'misspelled_right' does not exist in 'guarded_right'|unknown module 'extra_one'|unknown module 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy'|input port 'data' has no connection|port 'bad_sibling' does not exist in 'stable_sibling']
+
+2/2 Test #105: vedit-realtime-saved-mixed-children-e2e ....***Failed   14.31 sec
+kf.sonnet.core: Sonnet: No speller backends available!
+TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-XgcKLF/project' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-XgcKLF/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=9
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=slang program=/tools/slang-server/slang-server'
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=11
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-XgcKLF/project' files=6
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-XgcKLF/project' source=project pinned=1 include-dirs=1 defines=1 env='-I/tmp/vedit-realtime-context-e2e-XgcKLF/project/include -DUSE_CONFIGURED_PORT'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=14
+DIAG-ROWS-DELTA files=1 merged=10 revision=14
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+SAVED-CATALOG resolved=0 rows=[unknown module 'guarded_left'|unknown module 'guarded_right'|input port 'data' has no connection|port 'bad_extra_one' does not exist in 'extra_one'|input port 'data' has no connection|port 'bad_extra_two' does not exist in 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy'|input port 'data' has no connection|port 'bad_sibling' does not exist in 'stable_sibling']
+DIAG-ROWS-DELTA files=1 merged=0 revision=14
+DIAG-ROWS count=10 option-names=0 upper=0 lower=10 slang-req=0 slang-fail=0 slang-msg='' revision=15
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/parent.sv' line=2 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/parent.sv' line=3 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/parent.sv' line=4 column=13 severity=2 code='unconnected-input-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/parent.sv' line=4 column=27 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/parent.sv' line=5 column=13 severity=2 code='unconnected-input-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/parent.sv' line=5 column=27 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/parent.sv' line=6 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/parent.sv' line=7 column=3 severity=1 code='' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/parent.sv' line=8 column=18 severity=2 code='unconnected-input-port' option='' source='slang' origin=0
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/parent.sv' line=8 column=30 severity=1 code='' option='' source='slang' origin=0
+This plugin does not support propagateSizeHints()
+INDEPENDENT-CATALOG resolved=0 unchanged=1 inputs=[/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/parent.sv,/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/left.sv,/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/right.sv,/tmp/vedit-realtime-context-e2e-XgcKLF/project/rtl/nonmatching_filename.sv] rows=[unknown module 'guarded_left'|unknown module 'guarded_right'|input port 'data' has no connection|port 'bad_extra_after' does not exist in 'extra_one'|input port 'data' has no connection|port 'bad_extra_two' does not exist in 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy'|input port 'data' has no connection|port 'bad_sibling' does not exist in 'stable_sibling']
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =  14.31 sec
+
+The following tests FAILED:
+	105 - vedit-realtime-saved-mixed-children-e2e (Failed)
+	106 - vedit-realtime-shared-owner-children-e2e (Failed)
+Errors while running CTest

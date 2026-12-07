@@ -1,0 +1,1465 @@
+UpdateCTestConfiguration  from :/vedit-build/target/qt6-build/DartConfiguration.tcl
+Test project /vedit-build/target/qt6-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 101
+      Start 101: vedit-realtime-context-e2e
+
+101: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+101: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+101: Environment variables: 
+101:  QT_QPA_PLATFORM=offscreen
+101:  VEDIT_NO_ENV_AUTOCAPTURE=1
+101: Test timeout computed to be: 90
+test 90
+      Start  90: vedit-realtime-depth-switch-e2e
+
+90: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-depth-switch-e2e
+90: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+90: Environment variables: 
+90:  QT_QPA_PLATFORM=offscreen
+90:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/xdg-runtime-diagnostics
+90:  VEDIT_QUIET=1
+90: Test timeout computed to be: 300
+test 107
+      Start 107: vedit-realtime-ordered-macro-leaf-failure-e2e
+
+107: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--ordered-macro-leaf-failure"
+107: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+107: Environment variables: 
+107:  QT_QPA_PLATFORM=offscreen
+107:  VEDIT_NO_ENV_AUTOCAPTURE=1
+107: Test timeout computed to be: 90
+90: kf.sonnet.core: Sonnet: No speller backends available!
+90: CHECK switch.fixture PASS
+90: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+90: SETTINGS-WARNINGS count=0
+90: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+90: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+90: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+90: BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+90: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+90: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+90: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG' files=0
+90: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG' source=project pinned=1 include-dirs=0 defines=0 env=''
+90: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+90: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+90: This plugin does not support propagateSizeHints()
+101: kf.sonnet.core: Sonnet: No speller backends available!
+107: kf.sonnet.core: Sonnet: No speller backends available!
+101: TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+101: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+101: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-muMCEz/project' files=0
+101: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-muMCEz/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+107: TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+107: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+107: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+107: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-AhNOby/project' files=0
+107: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-AhNOby/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+101: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+107: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+107: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+101: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+101: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+101: SETTINGS-WARNINGS count=0
+101: WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=639,414 100x40
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+101: BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=slang program=/tools/slang-server/slang-server'
+101: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+101: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+107: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+107: SETTINGS-WARNINGS count=0
+107: WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=869,498 100x40
+107: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+107: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+107: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+107: BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/tmp/vedit-realtime-context-e2e-AhNOby/tools/slang basis=measured argv='backend=slang program=/tools/slang-server/slang-server'
+107: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+107: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+90: CHECK switch.controller PASS
+90: CHECK switch.pane PASS
+90: CHECK switch.project-set-recorded PASS  403
+90: CHECK switch.project-set-starts-no-session PASS  before=0 after=0
+90: CHECK switch.project-set-issues-no-request PASS  0
+90: CHECK switch.open-top PASS
+90: CHECK switch.open-other PASS
+90: CHECK switch.open-sub PASS
+90: CHECK switch.tabs PASS  3
+90: WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=928,37 100x40
+90: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=4
+90: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=11
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+107: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=11
+107: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+107: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+90: This plugin does not support propagateSizeHints()
+90: This plugin does not support propagateSizeHints()
+90: CHECK switch.realtime-set-has-submodule PASS  set=/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv
+90: CHECK switch.realtime-set-has-current PASS  /tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv
+90: CHECK switch.realtime-set-is-one-level PASS  /tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv
+90: CHECK switch.session-set-is-union PASS  session=/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/other.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv
+90: CHECK switch.session-set-matches-controller PASS  controller=/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/other.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv
+90: CHECK switch.diagnostics-request-set-bounded PASS  requested=2 session=3
+90: CHECK switch.diagnostics-request-set-not-the-project-set PASS  requested=2 project=403
+90: CHECK switch.first-session-single PASS  starts=1
+90: OBSERVED switch.p95 ms=17 samples=10
+90: CHECK switch.p95-under-50ms PASS  p95=17ms
+90: CHECK switch.no-new-session PASS  before=1 after=1
+90: CHECK switch.no-session-stop PASS  before=0 after=0
+90: CHECK switch.display-panel PASS
+90: CHECK switch.display-issues-widget PASS
+90: CHECK switch.realtime-rows-current-file-only PASS  rows=3 display=/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv
+90: CHECK switch.editor-annotation-source PASS  merged=3
+90: OBSERVED switch.display-probe file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' for-file=3 merged=6 panel-rows=3 rebuilds=4 pre-settle-rows=3 active-tab='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv'
+90: CHECK switch.display-panel-settles PASS  panel=3 realtime=3
+90: CHECK switch.display-widget-rows-current-file PASS  rows=3 realtime=3 display=/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv
+90: CHECK switch.closure-cap-published PASS  64
+90: CHECK switch.session-cap-published PASS  128
+90: CHECK switch.real-catalog-closure SKIP (this lane installs only diagnostics, so it has no module-tree holder and cannot produce a catalog closure; the REAL path is asserted by vedit-module-closure-e2e (project + module-tree lanes, real slang) and the synthetic rule by vedit-module-tree-selftest (checkModuleClosure))
+90: CHECK restart.baseline-ready PASS  backend=slang · buffer changed (24 bytes): /tmp/vedit-realtime-depth-switch-e2e-yPnIlG/other.sv
+90: CHECK restart.clean-edit PASS
+90: DIAG-ROWS count=3 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=7
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+90: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+90: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+101: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-muMCEz/project' files=9
+101: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-muMCEz/project' source=project pinned=1 include-dirs=2 defines=0 env='-I/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl -I/tmp/vedit-realtime-context-e2e-muMCEz/project/include'
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=13
+107: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-AhNOby/project' files=6
+107: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-AhNOby/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+107: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=13
+107: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+107: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+101: diagnostics: skipped 1 of 10 Slang project library aliases
+107: diagnostics: skipped 1 of 4 Slang project library aliases
+90: This plugin does not support propagateSizeHints()
+90: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=15
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+107: MACRO-UNUSED-ALIAS pass=1 catalog_chain=1 diagnostics=[unrelated.sv:1:19 — unknown module 'unrelated_missing' [slang]]
+107: DIAG-ROWS count=1 option-names=0 upper=0 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=15
+107: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-AhNOby/project/unrelated.sv' line=1 column=19 severity=1 code='' option='' source='slang' origin=0
+107: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+107: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+107: diagnostics: skipped 1 of 4 Slang project library aliases
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: diagnostics: skipped 1 of 10 Slang project library aliases
+90: This plugin does not support propagateSizeHints()
+90: CHECK restart.clean-reaches-backend PASS  analyses=11 state=1 errors=0
+90: CHECK restart.sources-written PASS
+90: PROJECT-EXPAND-INPUTS root='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG' filelists=1 variables=0 project-include=0 project-defines=0 settings='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/state/settings.toml'
+90: DIAG-ROWS count=3 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=8
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+101: OVERSIZED-ALIAS-ISOLATED pass=1 outline_rows=6 reason='' rows=[unknown module 'genuinely_missing'|use of undeclared identifier 'only_undefined_width']
+101: AFTER-IMPORT pass=1 authored=[] resolved=[] rows=[unknown module 'genuinely_missing'|use of undeclared identifier 'only_undefined_width']
+101: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-muMCEz/project' files=9
+101: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-muMCEz/project' source=project pinned=1 include-dirs=2 defines=1 env='-I/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl -I/tmp/vedit-realtime-context-e2e-muMCEz/project/include -DPROJECT_WIDTH=2'
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=19
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+101: This plugin does not support propagateSizeHints()
+101: diagnostics: skipped 1 of 10 Slang project library aliases
+107: DIAG-ROWS count=0 option-names=0 upper=0 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=17
+107: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+107: diagnostics: skipped 1 of 4 Slang project library aliases
+90: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG' files=7
+90: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG' source=project pinned=1 include-dirs=0 defines=0 env=''
+101: This plugin does not support propagateSizeHints()
+90: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+90: CHECK restart.adoption-arrived PASS  projectFiles=7
+90: CHECK restart.adoption-started-session PASS  starts=1 -> 2 state=2
+90: CHECK restart.adoption-request-set-realtime PASS  requested=2 realtime=3
+90: CHECK restart.adoption-edit PASS
+90: DIAG-ROWS count=0 option-names=0 upper=0 lower=3 slang-req=0 slang-fail=0 slang-msg='' revision=11
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=21
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+107: MACRO-DEGRADED pass=1 symbols=[active_outline,USE_LEAF,child,u_child,ordered_payload,sink,if,uses_leaf,leaf_sink,genuinely_missing,u_missing] reason='' status='active.sv — Slang skipped part of the project library. Diagnostics may be incomplete. Slang could not read the ordered macro providers: Slang exited with code 23 (fixture could not open macro provider)' diagnostics=[active.sv:5:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:9:3 — unknown module 'genuinely_missing' [slang]|active.sv:4:15 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:5:8 — unused net 'sink' [unused-net]|active.sv:7:10 — unused net 'leaf_sink' [unused-net]]
+107: DIAG-ROWS count=0 option-names=0 upper=0 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=18
+107: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+107: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: diagnostics: skipped 1 of 10 Slang project library aliases
+101: ADDED pass=1 authored=[PROJECT_WIDTH=2] resolved=[PROJECT_WIDTH=2] rows=[unknown module 'genuinely_missing'|use of undeclared identifier 'only_width_two']
+101: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-muMCEz/project' files=9
+101: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-muMCEz/project' source=project pinned=1 include-dirs=2 defines=1 env='-I/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl -I/tmp/vedit-realtime-context-e2e-muMCEz/project/include -DPROJECT_WIDTH=3'
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=25
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+101: diagnostics: skipped 1 of 10 Slang project library aliases
+107: DIAG-ROWS count=0 option-names=0 upper=0 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=19
+107: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+107: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+101: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+107: diagnostics: skipped 1 of 4 Slang project library aliases
+90: This plugin does not support propagateSizeHints()
+90: This plugin does not support propagateSizeHints()
+90: CHECK restart.adoption-new-diagnostic PASS  errors=2
+90: CHECK restart.settings-written PASS
+90: CHECK restart.settings-applied PASS
+90: DIAG-ROWS count=6 option-names=0 upper=0 lower=6 slang-req=0 slang-fail=0 slang-msg='' revision=12
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+107: MACRO-LEAF-DISABLED live=1 saved_leaf=1 fault=1 symbols=[disabled_outline,USE_LEAF,child,u_child,ordered_payload,sink,if,uses_leaf,leaf_sink,still_missing,u_missing] diagnostics=[active.sv:5:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:9:3 — unknown module 'still_missing' [slang]|active.sv:4:15 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:5:8 — unused net 'sink' [unused-net]] status='active.sv — Slang skipped part of the project library. Diagnostics may be incomplete. Slang could not read the ordered macro providers: Slang exited with code 23 (fixture could not open macro provider)'
+107: DIAG-ROWS-DELTA files=1 merged=1 revision=19
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=27
+107: This plugin does not support propagateSizeHints()
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+107: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: diagnostics: skipped 1 of 10 Slang project library aliases
+101: This plugin does not support propagateSizeHints()
+101: REPLACED pass=1 authored=[PROJECT_WIDTH=3] resolved=[PROJECT_WIDTH=3] rows=[unknown module 'genuinely_missing'|use of undeclared identifier 'only_changed_width']
+101: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-muMCEz/project' files=9
+101: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-muMCEz/project' source=project pinned=1 include-dirs=2 defines=0 env='-I/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl -I/tmp/vedit-realtime-context-e2e-muMCEz/project/include'
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=32
+107: DIAG-ROWS count=0 option-names=0 upper=0 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=21
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+101: diagnostics: skipped 1 of 10 Slang project library aliases
+90: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+90: SETTINGS-WARNINGS count=0
+90: DIAG-ROWS count=6 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=16
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+90: BADGE requested-lsp=verible effective-lsp=verible lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=verible warnings=0 lsp-message='' lint-message=''
+90: BADGE-TEXT 'verible · lint=slang · basis=measured · reason=ok'
+90: BACKEND-SWITCHED backend=verible lint=slang lsp=/tools/verible/verible-verilog-ls engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=verible program=/tools/verible/verible-verilog-ls'
+90: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+90: SWITCH elapsed-ms=0 backend=verible lint=slang basis=measured
+90: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+90: DIAG-ROWS count=6 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=17
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+90: BADGE requested-lsp=verible effective-lsp=verible lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=verible warnings=0 lsp-message='' lint-message=''
+90: BADGE-TEXT 'verible · lint=slang · basis=live · reason=ok'
+107: MACRO-DEGRADED-EDIT pass=1 symbols=[edited_outline,USE_LEAF,child,u_child,ordered_payload,sink,if,uses_leaf,leaf_sink,genuinely_missing,u_missing] diagnostics=[active.sv:5:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:9:3 — unknown module 'genuinely_missing' [slang]|active.sv:4:15 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:5:8 — unused net 'sink' [unused-net]|active.sv:7:10 — unused net 'leaf_sink' [unused-net]]
+107: DIAG-ROWS-DELTA files=1 merged=1 revision=21
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=34
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+107: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+90: This plugin does not support propagateSizeHints()
+90: CHECK restart.settings-started-session PASS  starts=2 -> 3 state=2
+90: CHECK restart.settings-edit PASS
+90: DIAG-ROWS count=6 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=18
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+107: DIAG-ROWS count=0 option-names=0 upper=0 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=22
+101: REMOVED pass=1 authored=[] resolved=[] rows=[unknown module 'genuinely_missing'|use of undeclared identifier 'only_undefined_width']
+101: DIAG-ROWS-DELTA files=1 merged=0 revision=34
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+107: This plugin does not support propagateSizeHints()
+107: ORDERED-MACROS pass=1 outline_rows=11 symbols=[edited_outline,USE_LEAF,child,u_child,ordered_payload,sink,if,uses_leaf,leaf_sink,genuinely_missing,u_missing] reason='' status='active.sv — analyzed 07:54:46 (editor buffer, not saved yet): 7 diagnostic(s)' diagnostics=[active.sv:5:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:7:55 — cannot refer to element 9 of 'logic[7:0]' [index-oob]|active.sv:9:3 — unknown module 'genuinely_missing' [slang]|active.sv:4:15 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:5:8 — unused net 'sink' [unused-net]|active.sv:7:10 — unused net 'leaf_sink' [unused-net]]
+ 1/16 Test #107: vedit-realtime-ordered-macro-leaf-failure-e2e ...   Passed    4.35 sec
+test 102
+      Start 102: vedit-realtime-hierarchy-e2e
+
+102: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--hierarchical"
+102: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+102: Environment variables: 
+102:  QT_QPA_PLATFORM=offscreen
+102:  VEDIT_NO_ENV_AUTOCAPTURE=1
+102: Test timeout computed to be: 90
+102: kf.sonnet.core: Sonnet: No speller backends available!
+90: DIAG-ROWS count=6 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=19
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=9 severity=2 code='unused-variable' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=10 severity=1 code='' option='' source='slang' origin=0
+90: DIAG-ROW file='/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv' line=2 column=12 severity=1 code='' option='' source='slang' origin=0
+101: DIRTY-SYNTAX-KEPT-CHILD pass=1 inputs=[/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/original.sv,/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/top.sv] rows=[expected ')'|implicit net 'broken_mid_edit' created|'original' is a module definition but is used as a value|unknown module 'u_child'|unknown module 'genuinely_missing'|use of undeclared identifier 'only_undefined_width'|implicit net 'broken_mid_edit' is unused elsewhere]
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=35
+102: TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+102: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+102: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+102: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-eqkITx/project' files=0
+102: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-eqkITx/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+102: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+102: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+102: This plugin does not support propagateSizeHints()
+90: This plugin does not support propagateSizeHints()
+90: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+102: SETTINGS-WARNINGS count=0
+102: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+102: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+102: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+102: BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=slang program=/tools/slang-server/slang-server'
+102: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+102: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+90: CHECK restart.settings-new-diagnostic PASS  syntax error at "d"
+90: CHECK midlevel.fixture PASS
+90: CHECK midlevel.open-leaf PASS
+90: DIAG-ROWS-DELTA files=2 merged=2 revision=19
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=36
+102: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=11
+102: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+102: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+90: CHECK midlevel.realtime-set-has-leaf PASS  set=/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/leaf.sv
+90: CHECK midlevel.realtime-set-has-active PASS  /tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/leaf.sv
+90: CHECK midlevel.realtime-set-exact PASS  /tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/leaf.sv
+90: CHECK midlevel.realtime-set-excludes-top PASS  /tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/leaf.sv
+90: CHECK midlevel.realtime-set-excludes-unrelated PASS  /tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/leaf.sv
+90: CHECK midlevel.realtime-set-excludes-sibling PASS  /tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/leaf.sv
+90: CHECK midlevel.session-covers-tops-other-child PASS  session=/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/other.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sibling.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv
+90: CHECK midlevel.request-set-exact PASS  /tmp/vedit-realtime-depth-switch-e2e-yPnIlG/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv
+90: CHECK midlevel.request-set-has-leaf PASS  requested=/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv
+90: CHECK midlevel.request-set-scoped-to-the-active-closure PASS  requested=/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv
+90: CHECK midlevel.request-set-excludes-sibling PASS  requested=/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv
+90: CHECK midlevel.session-keeps-the-open-documents PASS  session=/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/leaf.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/other.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sibling.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/sub.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/top.sv
+90: CHECK pathspelling.fixture PASS
+90: CHECK pathspelling.symlink PASS
+90: CHECK pathspelling.open PASS
+90: DIAG-ROWS count=0 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=21
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=37
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+102: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-eqkITx/project' files=171
+102: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-eqkITx/project' source=project pinned=1 include-dirs=1 defines=2 env='-I/tmp/vedit-realtime-context-e2e-eqkITx/project/include -DPROJECT_CONFIG_MACRO -DNESTED_FILELIST_MACRO'
+102: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=13
+102: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+102: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+90: CHECK pathspelling.canonical-fallback PASS  set=/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/linked/parent.sv,/tmp/vedit-realtime-depth-switch-e2e-yPnIlG/canonical/child.sv
+90: SUMMARY checks=62 failures=0 skips=1
+ 2/16 Test  #90: vedit-realtime-depth-switch-e2e .................   Passed    5.24 sec
+test 100
+      Start 100: vedit-module-closure-e2e
+
+100: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-module-closure-e2e "/vedit-build/src/workspace/diagnostics/../../../build/slang/out/slang"
+100: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+100: Environment variables: 
+100:  QT_QPA_PLATFORM=offscreen
+100:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/xdg-runtime-diagnostics
+100:  VEDIT_QUIET=1
+100: Test timeout computed to be: 420
+100: CHECK PASS gate.fixture
+100: kf.sonnet.core: Sonnet: No speller backends available!
+100: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+100: SETTINGS-WARNINGS count=0
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+100: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+100: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+100: BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+100: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+100: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+100: PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-NtNHfX/project' files=0
+100: PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-NtNHfX/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+100: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS gate.panel
+100: CHECK PASS gate.holder
+100: CHECK PASS gate.project-model
+100: CHECK PASS gate.factory
+100: CHECK PASS gate.diagnostics-controller
+100: CHECK PASS gate.top-control
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: DIRECT-CHILD tree=1 pass=1 inputs=[/tmp/vedit-realtime-context-e2e-muMCEz/project/lib/alternate.sv,/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/top.sv] rows=[input port 'correct' has no connection|port 'intentional_bad_port' does not exist in 'alternate'|unknown module 'genuinely_missing'|use of undeclared identifier 'only_undefined_width']
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=38
+102: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=16
+102: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+102: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+100: CHECK PASS gate.no-filelist-no-catalog  catalogRuns=0
+100: CHECK PASS gate.project-gate-closed  projectGate=0
+100: CHECK PASS gate.top-disabled  enabled=0
+100: CHECK PASS gate.no-filelist-reason  No filelist — import a .f filelist (Project ▸ Import Filelist…) to build the module tree; until then every tool works on the open file.
+100: CHECK PASS gate.published-hasFilelist-false  hasFilelist=0
+100: CHECK PASS gate.poller-no-file-set  valid=1 files=
+100: CHECK PASS gate.no-project-pass  serial=0 running=0
+100: CHECK PASS single.pane
+102: This plugin does not support propagateSizeHints()
+100: CHECK PASS single.open-active
+100: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+100: CHECK PASS single.no-catalog-closure-empty  closure-keys=0
+100: CHECK PASS single.realtime-set-is-one-file  published=1 set=[/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv]
+100: CHECK PASS single.realtime-sets-count  files=1
+100: CHECK PASS import.accepted
+100: This plugin does not support propagateSizeHints()
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS import.one-catalog-run  answered=1 runs=1 error=''
+100: CHECK PASS import.catalog-file-set  fileSet=3 modules=3
+100: CHECK PASS import.repeat-same-module-two-sites  catalog sites=2
+100: CHECK PASS import.repeat-two-distinct-subtrees  closure_top.u_mid,closure_top.u_mid.selected.bank[-2].u_leaf,closure_top.u_mid.selected.bank[0].u_leaf,closure_top.u_mid.selected.bank[2].u_leaf,closure_top.u_mid_copy,closure_top.u_mid_copy.alternate.u_else
+100: CHECK PASS import.specialized-child-sites  selected.bank[-2].u_leaf:mid.sv:4,selected.bank[0].u_leaf:mid.sv:4,selected.bank[2].u_leaf:mid.sv:4,alternate.u_else:mid.sv:7
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS-DELTA files=1 merged=2 revision=38
+102: HIERARCHY lower expanded=1 ready=1 files=142 rows=[unknown module 'outside_filelist'|implicit conversion of port connection expands from 4 to 8 bits|input port 'correct' has no connection|port 'deep_bad_port' does not exist in 'branch0'|variable 'uses_inherited' is never assigned a value|unused net 'deeper']
+102: DIAG-ROWS-DELTA files=1 merged=6 revision=16
+101: This plugin does not support propagateSizeHints()
+102: DIAG-ROWS count=0 option-names=0 upper=0 lower=6 slang-req=0 slang-fail=0 slang-msg='' revision=18
+102: This plugin does not support propagateSizeHints()
+101: DIRECT-CHILD-CORRECTED fresh=1 disk-unchanged=1 rows=[unknown module 'genuinely_missing'|use of undeclared identifier 'only_undefined_width']
+101: DIAG-ROWS-DELTA files=1 merged=0 revision=38
+102: HIERARCHY deep ready=1 files=1 rows=[unknown module 'genuine_deep_error']
+102: DIAG-ROWS-DELTA files=1 merged=7 revision=18
+102: LINT-PROJECT engine=slang files=171 lsp-backend=slang include-dirs=1 defines=2 skipped-open=0 non-source=0 automatic=0
+102: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+102: LINT-PASS-FINISHED automatic=0 errors=1 files=171 dialogs=0 notice=1
+101: This plugin does not support propagateSizeHints()
+102: HIERARCHY manual ready=1 files=171 rows=1
+102: DIAG-ROWS count=1 option-names=0 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=21
+102: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-eqkITx/project/rtl/chain23.sv' line=1 column=41 severity=1 code='ExpectedToken' option='' source='cli:slang' origin=1
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=39
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+102: This plugin does not support propagateSizeHints()
+101: IFDEF-PORTS-CHILD pass=1 inputs=[/tmp/vedit-realtime-context-e2e-muMCEz/project/lib/alternate.sv,/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/top.sv] rows=[unknown module 'genuinely_missing'|use of undeclared identifier 'only_undefined_width']
+101: DIAG-ROWS-DELTA files=1 merged=0 revision=39
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+102: DIAG-ROWS count=1 option-names=0 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=22
+102: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-eqkITx/project/rtl/chain23.sv' line=1 column=41 severity=1 code='ExpectedToken' option='' source='cli:slang' origin=1
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+102: DIAG-ROWS count=1 option-names=0 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=23
+102: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-eqkITx/project/rtl/chain23.sv' line=1 column=41 severity=1 code='ExpectedToken' option='' source='cli:slang' origin=1
+101: DIAG-ROWS count=2 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=40
+101: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/top.sv' line=3 column=3 severity=1 code='' option='' source='slang' origin=0
+101: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/top.sv' line=12 column=20 severity=1 code='' option='' source='slang' origin=0
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+100: PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-NtNHfX/project' files=3
+100: PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-NtNHfX/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+100: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=slang warnings=0 lsp-message='' lint-message=''
+100: CHECK PASS import.catalog-settles  runs=1 -> 1
+100: CHECK PASS import.no-lint-pass  serial=0 -> 0 running=0
+100: CHECK PASS closure.real-direct-child  top -> [/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv]
+100: CHECK PASS closure.real-no-grandchild  top -> [/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv]
+100: CHECK PASS closure.real-mid-to-leaf  mid -> [/tmp/vedit-module-closure-e2e-NtNHfX/project/leaf.sv]
+100: CHECK PASS closure.real-leaf-empty  leaf -> []
+100: CHECK PASS closure.real-modules-published  published=3 modules=3
+100: CHECK PASS g1d.closure-is-the-real-catalog  published=3 derived=3
+100: CHECK PASS g1d.closure-files-are-catalog-definitions  files=2 foreign=[]
+101: This plugin does not support propagateSizeHints()
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS g1d.realtime.open-current
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=42
+102: DIAG-ROWS-DELTA files=1 merged=1 revision=23
+100: CHECK PASS g1d.realtime-set-is-derived-from-closure  set=[/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv] allowed=[/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv] outside=[]
+100: CHECK PASS g1d.realtime-set-direct-child-only  set=[/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv]
+100: CHECK PASS g1d.session-set-is-derived-from-closure  session=[/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv] outside=[]
+100: CHECK PASS g1d.no-project-filelist-in-the-compile-set  offenders=[]
+100: CHECK g1d.build-context-file SKIP (the generated slang build file is owned by the Rust session worker (no handle here); content locked by crates/vd-ffi/tests/build_context_no_filelist.rs)
+100: CHECK PASS g1a.golden-set-adopted  goldenFileCount=3 projectFiles=3
+100: CHECK PASS g1a.golden-set-is-the-filelist-not-the-directory  files=[/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/leaf.sv]
+100: CHECK PASS g1a.file-set-comes-from-the-project-lane  source='project-lane' published=3 golden=3
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS g1a.open-outside
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+102: HIERARCHY edited child=1 context-reused=1 rows=[unknown module 'outside_filelist'|implicit conversion of port connection expands from 4 to 8 bits|variable 'uses_inherited' is never assigned a value|unused net 'deeper']
+ 3/16 Test #102: vedit-realtime-hierarchy-e2e ....................   Passed    4.31 sec
+test 75
+      Start  75: vedit-module-tree-catalog-test
+
+75: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-module_tree/vedit-module-tree-catalog-test "/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2" "/vedit-build/src/workspace/module_tree/../../../build/slang/out/slang"
+75: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-module_tree
+75: Environment variables: 
+75:  QT_QPA_PLATFORM=offscreen
+75:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/xdg-runtime-module-tree
+75: Test timeout computed to be: 240
+75: ok   fixture.present — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2
+75: ok   slang.present — /vedit-build/src/workspace/module_tree/../../../build/slang/out/slang
+75: ok   state.temp-dir
+75: kf.sonnet.core: Sonnet: No speller backends available!
+75: ok   jump.product-target
+75: This plugin does not support propagateSizeHints()
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+100: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+100: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+100: CHECK PASS g1a.outside-realtime-set-is-the-file-alone  set=[/tmp/vedit-module-closure-e2e-NtNHfX/project/outside.sv]
+100: CHECK PASS g1a.session-excludes-the-outside-file  session=[/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv]
+100: CHECK PASS g1a.session-keeps-the-golden-documents  session=[/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv]
+100: CHECK PASS g1a.session-matches-controller  controller=[/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv] published=[/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv]
+100: CHECK PASS g1a.realtime-sets-publish-outside-count  outsideFileCount=1
+100: CHECK PASS g1a.realtime-sets-publish-golden-count  goldenFileCount=3
+100: CHECK PASS g1a.compile-set-is-the-outside-file-alone  compile=[/tmp/vedit-module-closure-e2e-NtNHfX/project/outside.sv]
+75: ok   shell.panels-present — tree=1 interface=1
+75: ok   shell.two-docks
+75: ok   shell.pane-present
+101: SAVED-REOPEN pass=1 saved=1 inputs=[/tmp/vedit-realtime-context-e2e-muMCEz/project/lib/alternate.sv,/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/original.sv,/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/top.sv] rows=[unknown module 'genuinely_missing'|use of undeclared identifier 'only_undefined_width']
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=44
+100: This plugin does not support propagateSizeHints()
+75: ok   catalog.answered
+75: ok   catalog.valid
+75: ok   catalog.module-count — modules=[consumer, orphan, reflink, shared, top_a, top_b]
+75: ok   catalog.sorted-and-interface-excluded — consumer, orphan, reflink, shared, top_a, top_b
+75: ok   catalog.no-interface-module
+75: ok   h1.probe.client-found
+75: ok   h1.probe.holder-found
+75: ok   h1.first-appearance.model-written
+101: This plugin does not support propagateSizeHints()
+75: ok   h1.first-appearance.file-set — fileSet=6 modules=5
+75: ok   h1.first-appearance.uses-seeded-set — modules=5
+75: ok   h1.first-appearance.source-is-model — project model (project-model.json)
+75: ok   h1.first-appearance.rerun — runs 1 -> 2
+75: ok   h1.in-flight.run-started
+75: ok   h1.in-flight.model-written
+75: ok   h1.in-flight.pending-observed — modelPending=1
+75: ok   h1.in-flight.final-file-set — fileSet=7 modules=6 generation=4 runs=4
+75: ok   h1.in-flight.final-tree-reflects-model — modules=6
+75: ok   h1.in-flight.follow-up-run — runs 2 -> 4
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=12
+100: CHECK PASS g1a.inside-set-unchanged-after-outside-open  set=[/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv] expected=[/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv]
+100: CHECK PASS g1a.outside-count-kept-while-open  outsideFileCount=1
+100: CHECK PASS g1a.compile-set-excludes-the-outside-file  compile=[/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv]
+100: CHECK PASS top.combo-enabled
+101: This plugin does not support propagateSizeHints()
+101: [app-shell] 7 file(s) outside the top scoped_top are not analysed
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS count=2 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=45
+101: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/top.sv' line=3 column=3 severity=1 code='' option='' source='slang' origin=0
+101: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/top.sv' line=12 column=20 severity=1 code='' option='' source='slang' origin=0
+100: This plugin does not support propagateSizeHints()
+100: [app-shell] 1 file(s) outside the top closure_mid are not analysed
+100: CHECK PASS top.reruns-catalog  scoped=1 runs=2 top='closure_mid'
+100: CHECK PASS top.tree-root-is-top  roots=[closure_mid]
+100: CHECK PASS top.client-top  closure_mid
+100: CHECK PASS top.same-value-reruns  runs=2 -> 3
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS top.invalid-falls-back  top='' runs=4
+100: CHECK PASS top.invalid-note  slang · 3 module(s) · 1 top(s) · 6 ms · 18964 KiB peak
+100: root: /tmp/vedit-module-closure-e2e-NtNHfX/project
+100: top 'NO_SUCH_MODULE' is not in the module catalog — fell back to Auto
+100: CHECK PASS top.invalid-roots-are-auto  roots=[closure_top]
+100: CHECK PASS g1c.fixture
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS g1c.import
+100: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+100: CHECK PASS g1c.catalog-publishes-the-loser  shadowed=[/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_b_loser.sv] error=''
+100: CHECK PASS g1c.catalog-keeps-every-other-file  shadowed=[/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_b_loser.sv]
+100: CHECK PASS g1c.shell-publishes-the-shadowed-list  published=[/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_b_loser.sv]
+100: CHECK PASS g1c.summary-names-the-exclusion  slang · 5 module(s) · 3 top(s) · 10 ms · 25132 KiB peak · ⚠ module 'dup_shared' is defined 3 times (dup_b_loser.sv, dup_c_unique.sv, dup_a_winner.sv); using dup_a_winner.sv; ports of module 'dup_shared' are unavailable: the adopted definition in dup_a_winner.sv (line 1) has no body in the elaborated AST; Slang exited with code 1. The module tree may be incomplete. dup_b_loser.sv:2:11: error: expected ';' · ⚠ dup_b_loser.sv is excluded from the compiler input because every module it defines lost the duplicate pick root: /tmp/vedit-module-closure-e2e-NtNHfX/project top 'NO_SUCH_MODULE' is not in the module catalog — fell back to Auto
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=23
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=46
+101: This plugin does not support propagateSizeHints()
+100: PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-NtNHfX/project' files=6
+100: PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-NtNHfX/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+100: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=24
+100: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+100: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+100: CHECK PASS g1c.project-set-adopted  files=6 [/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/leaf.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv]
+100: CHECK PASS g1c.project-lint-action
+100: LINT-PROJECT engine=slang files=5 lsp-backend=slang include-dirs=0 defines=0 skipped-open=0 non-source=0 automatic=0
+100: CHECK PASS g1c.project-lint-drops-the-loser  requested=[/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/leaf.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv]
+100: CHECK PASS g1c.project-lint-keeps-the-other-two  requested=[/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/leaf.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv]
+100: CHECK PASS g1c.project-lint-count-is-file-set-minus-shadowed  requested=5 projectSet=6
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=2 slang-req=0 slang-fail=0 slang-msg='' revision=47
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+100: This plugin does not support propagateSizeHints()
+100: CHECK PASS g1c.opened-loser-is-analysed-alone  opened=1 set=[/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_b_loser.sv] error=''
+100: CHECK PASS g1c.session-keeps-the-loser-out  session=[/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv]
+100: CHECK PASS g1c.compile-set-is-the-loser-alone  compile=[/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_b_loser.sv]
+100: CHECK PASS g1c.late-fixture
+100: CHECK PASS g1c.late-catalog-window  wrapper='/tmp/vedit-module-closure-e2e-NtNHfX/hold-catalog-slang.sh' slang='/vedit-build/src/workspace/diagnostics/../../../build/slang/out/slang'
+100: CHECK PASS g1c.late-import
+100: CHECK PASS g1c.late-catalog-child-held  /tmp/vedit-module-closure-e2e-NtNHfX/catalog-held
+100: LINT-PASS-FINISHED automatic=0 errors=1 files=5 dialogs=0 notice=1
+101: diagnostics: skipped 1 of 10 Slang project library aliases
+101: This plugin does not support propagateSizeHints()
+101: SCOPED-SIBLING tree=1 pass=1 inputs=[/tmp/vedit-realtime-context-e2e-muMCEz/project/lib/alternate.sv,/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/scoped_bridge.sv,/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/scoped_parent.sv] outline=[scoped_parent.sv:3:23 — port 'sibling_bad_port' does not exist in 'alternate' [slang]|scoped_parent.sv:4:3 — unknown module 'genuinely_missing' [slang]|scoped_parent.sv:3:13 — input port 'correct' has no connection [unconnected-input-port]]
+101: DIAG-ROWS count=3 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=48
+101: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/scoped_parent.sv' line=3 column=13 severity=2 code='unconnected-input-port' option='' source='slang' origin=0
+101: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/scoped_parent.sv' line=3 column=23 severity=1 code='' option='' source='slang' origin=0
+101: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/scoped_parent.sv' line=4 column=3 severity=1 code='' option='' source='slang' origin=0
+100: DIAG-ROWS count=1 option-names=1 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=29
+100: DIAG-ROW file='/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+100: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+100: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+101: This plugin does not support propagateSizeHints()
+75: ok   h1.in-flight.settles — runs 4 -> 4 pending=0
+75: ok   acceptance.i.roots-equal-is-top — roots=[orphan, top_a, top_b] tops=[orphan, top_a, top_b]
+75: ok   acceptance.i.roots-fixture-set — orphan, top_a, top_b
+75: ok   acceptance.ii.shared-under-both-parents — top_a.u_shared, top_b.u_shared
+75: ok   acceptance.ii.distinct-instance-paths — top_a.u_shared, top_b.u_shared
+75: ok   acceptance.iv.only-module-rows — rows=7
+75: ok   acceptance.iv.row-count — rows=7
+75: ok   acceptance.iv.widget-row-count — rows=7
+75: ok   acceptance.iv.no-net-labels — orphan, top_a, shared, consumer, reflink, top_b, shared
+75: ok   panel.top-a-row
+75: This plugin does not support raise()
+75: This plugin does not support grabbing the keyboard
+75: ok   panel.top-has-no-instantiation
+75: This plugin does not support propagateSizeHints()
+75: ok   acceptance.v.focus-from-tree — top_a
+75: ok   acceptance.v.port-count — rows=3
+75: ok   acceptance.v.port-clk — clk / In / logic / 1
+75: ok   acceptance.v.port-pad — pad / InOut / 1
+75: ok   acceptance.v.port-y — y / Out / logic[3:0] / 4
+75: ok   acceptance.v.location-column — top_a.sv:1:27
+75: ok   acceptance.v.abi-limit-tooltip — Double-click a port: jump to its declaration. Ctrl+double-click: jump to this module's instantiation statement. The module catalog has no per-connection position, so Ctrl+double-click targets the instance statement, not the connected port.
+75: ok   acceptance.iii.top-a-catalogued
+75: ok   acceptance.iii.row-visible
+75: search: jump opened '/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_a.sv' line=1 column=8 (cursor=1:8)
+75: ok   acceptance.iii.file-opened — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_a.sv
+75: ok   acceptance.iii.ktexteditor-view
+75: ok   acceptance.iii.cursor-on-declaration — cursor=1:8 expected=1:8
+75: ok   acceptance.iii.declaration-text — module top_a (input logic clk, inout wire pad, output logic [3:0] y);
+75: ok   acceptance.focus.caret-view
+100: PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-NtNHfX/project' files=8
+100: PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-NtNHfX/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=50
+100: DIAG-ROWS count=1 option-names=1 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=30
+100: DIAG-ROW file='/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+100: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+100: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+100: CHECK PASS g1c.late-golden-adopted  golden=/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/late_a_winner.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/late_b_loser.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/leaf.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/mid.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/top.sv
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+75: ok   acceptance.focus.caret-module — top_a
+75: ok   acceptance.focus.selection-beats-caret — shared
+75: ok   acceptance.vi.focus-top-a — top_a
+75: ok   acceptance.vi.port-row-visible
+75: search: jump opened '/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_a.sv' line=1 column=67 (cursor=1:67)
+75: ok   acceptance.vi.declaration-file — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_a.sv
+75: ok   acceptance.vi.declaration-cursor — cursor=1:67 expected=1:67
+75: ok   acceptance.vi.top-b-instance-found — top_b.u_shared
+75: ok   acceptance.vi.shared-row
+75: ok   acceptance.vi.focus-shared — shared
+75: ok   acceptance.vi.shared-port-visible
+75: search: jump opened '/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_b.sv' line=2 column=10 (cursor=2:10)
+75: ok   acceptance.vi.chooser-two-parents — candidates=2
+75: ok   acceptance.vi.chooser-parents — top_a, top_b
+75: ok   acceptance.vi.instantiation-file — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_b.sv
+75: ok   acceptance.vi.instantiation-cursor — cursor=2 expected=2
+75: ok   acceptance.vi.chooser-count-observable — 2
+75: ok   acceptance.iii.shared-catalogued
+75: ok   acceptance.iii.shared-has-two-instance-sites — sites=2
+75: ok   acceptance.iii.shared-row-found
+75: ok   acceptance.iii.shared-row-visible
+75: search: jump opened '/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_a.sv' line=4 column=10 (cursor=4:10)
+75: ok   acceptance.iii.double-click-opens-instance — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/top_a.sv:4:10
+75: ok   acceptance.iii.visible-instance-word-range
+75: This plugin does not support raise()
+75: This plugin does not support grabbing the keyboard
+75: ok   acceptance.iii.menu-open-instance
+75: ok   acceptance.iii.copy-instance-path
+75: ok   acceptance.iii.copy-relative-instance-file
+75: ok   acceptance.iii.menu-open-definition
+101: AUTO-VARIANT pass=1 inputs=[/tmp/vedit-realtime-context-e2e-muMCEz/project/lib/alternate.sv,/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/original.sv,/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/variant.sv] outline=[variant.sv:3:25 — port 'variant_bad_port' does not exist in 'alternate' [slang]|variant.sv:4:5 — unknown module 'genuinely_missing' [slang]|variant.sv:3:15 — input port 'correct' has no connection [unconnected-input-port]]
+101: DIAG-ROWS-DELTA files=1 merged=5 revision=50
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+100: DIAG-ROWS count=1 option-names=1 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=31
+100: DIAG-ROW file='/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+100: CHECK PASS g1c.late-opened-before-the-catalog  backend=slang opened=1 observed=1 revision-pending=1 shadowed=[]
+100: CHECK PASS g1c.late-catalog-child-released
+75: search: jump opened '/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/shared.sv' line=1 column=8 (cursor=1:8)
+75: ok   acceptance.iii.shared-file-opened — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/shared.sv
+75: ok   acceptance.iii.shared-not-an-instance-file — /vedit-build/src/workspace/module_tree/fixtures/ux-batch-2/shared.sv
+75: ok   acceptance.iii.shared-ktexteditor-view
+75: ok   acceptance.iii.shared-cursor-on-definition — cursor=1:8 expected=1:8
+75: ok   acceptance.iii.shared-declaration-text — module shared (input logic a, output logic [3:0] y);
+75: SKIP screenshot — no screenshot path was requested
+75: This plugin does not support propagateSizeHints()
+75: ok   acceptance.root-change.tree-empty-state — No project open — open a folder to build the module catalog.
+75: ok   acceptance.root-change.interface-empty-state — No project open — open a folder to build the module catalog.
+75: ok   acceptance.root-change.in-flight-started
+75: ok   acceptance.root-change.in-flight-cancelled
+100: CHECK PASS g1c.late-catalog-keeps-the-winner  /tmp/vedit-module-closure-e2e-NtNHfX/project/late_a_winner.sv
+100: CHECK PASS g1c.late-catalog-published-the-loser  shadowed=/tmp/vedit-module-closure-e2e-NtNHfX/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-NtNHfX/project/late_b_loser.sv
+100: CHECK PASS g1c.late-catalog-drops-the-open-loser  compile=[/tmp/vedit-module-closure-e2e-NtNHfX/project/late_b_loser.sv]
+100: CHECK PASS g1c.late-catalog-session-keeps-the-loser-out  session=[/tmp/vedit-module-closure-e2e-NtNHfX/project/late_a_winner.sv]
+100: SUMMARY checks=87 failures=0 skips=1
+ 4/16 Test #100: vedit-module-closure-e2e ........................   Passed    6.17 sec
+test 106
+      Start 106: vedit-realtime-ordered-macro-failure-e2e
+
+106: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--ordered-macro-failure"
+106: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+106: Environment variables: 
+106:  QT_QPA_PLATFORM=offscreen
+106:  VEDIT_NO_ENV_AUTOCAPTURE=1
+106: Test timeout computed to be: 90
+106: kf.sonnet.core: Sonnet: No speller backends available!
+106: TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+106: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+106: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+106: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-RssEXn/project' files=0
+106: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-RssEXn/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+106: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+106: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+106: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=51
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+106: This plugin does not support propagateSizeHints()
+106: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+106: SETTINGS-WARNINGS count=0
+106: WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=869,498 100x40
+106: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+106: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-RssEXn/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+106: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+106: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+106: BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/tmp/vedit-realtime-context-e2e-RssEXn/tools/slang basis=measured argv='backend=slang program=/tools/slang-server/slang-server'
+106: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+106: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+106: This plugin does not support propagateSizeHints()
+106: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=11
+106: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-RssEXn/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+106: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+106: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=53
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+106: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+106: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-RssEXn/project' files=3
+106: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-RssEXn/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+106: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=13
+106: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-RssEXn/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+106: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+106: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+106: diagnostics: skipped 1 of 1 Slang project library aliases
+106: diagnostics: skipped 1 of 1 Slang project library aliases
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=55
+101: [app-shell] Analysis disabled: file too large — /tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/variant.sv is 4.0 MiB, above the 4.0 MiB active-file analysis limit
+106: This plugin does not support propagateSizeHints()
+75: ok   acceptance.root-change.no-late-catalog
+75: ok   acceptance.root-change.no-stale-panel — No project open — open a folder to build the module catalog.
+75: ok   test.checks-ran — checks=86
+75: PASS: 87 check(s), 0 failure(s)
+ 5/16 Test  #75: vedit-module-tree-catalog-test ..................   Passed    3.85 sec
+test 109
+      Start 109: vedit-reparse-fallback-e2e
+
+109: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--reparse-fallback"
+109: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+109: Environment variables: 
+109:  QT_QPA_PLATFORM=offscreen
+109:  VEDIT_NO_ENV_AUTOCAPTURE=1
+109: Test timeout computed to be: 90
+109: kf.sonnet.core: Sonnet: No speller backends available!
+109: TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+109: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+109: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+109: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-hoENpu/project' files=0
+109: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-hoENpu/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+109: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+109: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+109: This plugin does not support propagateSizeHints()
+106: MACRO-DEGRADED pass=1 symbols=[active_outline] reason='Slang could not read the ordered macro providers: Slang exited with code 23 (fixture could not open macro provider)' status='active.sv — Source outline only (project diagnostics unavailable). Slang could not read the ordered macro providers: Slang exited with code 23 (fixture could not open macro provider)' diagnostics=[]
+106: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=15
+106: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-RssEXn/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+106: This plugin does not support propagateSizeHints()
+106: This plugin does not support propagateSizeHints()
+106: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=56
+109: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+109: SETTINGS-WARNINGS count=0
+109: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+109: BADGE requested-lsp=verible effective-lsp=verible lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=verible warnings=0 lsp-message='' lint-message=''
+109: BADGE-TEXT 'verible · lint=slang · basis=measured · reason=ok'
+109: BACKEND-SWITCHED backend=verible lint=slang lsp=/tmp/vedit-realtime-context-e2e-hoENpu/verible-verilog-ls engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=verible program=/tmp/vedit-realtime-context-e2e-hoENpu/verible-verilog-ls'
+109: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+109: SWITCH elapsed-ms=0 backend=verible lint=slang basis=measured
+101: This plugin does not support propagateSizeHints()
+109: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=9
+106: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=16
+106: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-RssEXn/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+106: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=58
+106: This plugin does not support propagateSizeHints()
+106: This plugin does not support propagateSizeHints()
+106: This plugin does not support propagateSizeHints()
+109: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-hoENpu/project' files=2
+109: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-hoENpu/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+109: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+106: MACRO-DEGRADED-EDIT pass=1 symbols=[edited_outline] diagnostics=[]
+106: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=18
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=60
+106: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=19
+106: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+106: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+109: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=1 slang-fail=0 slang-msg='' revision=14
+106: This plugin does not support propagateSizeHints()
+106: ORDERED-MACROS pass=1 outline_rows=5 symbols=[edited_outline,ordered_payload,sink,genuinely_missing,u_missing] reason='' status='active.sv — analyzed 07:54:56 (editor buffer, not saved yet): 4 diagnostic(s)' diagnostics=[active.sv:3:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:4:3 — unknown module 'genuinely_missing' [slang]|active.sv:2:30 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:3:8 — unused net 'sink' [unused-net]]
+ 6/16 Test #106: vedit-realtime-ordered-macro-failure-e2e ........   Passed    2.54 sec
+test 105
+      Start 105: vedit-realtime-ordered-macro-providers-e2e
+
+105: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--ordered-macro-providers"
+105: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+105: Environment variables: 
+105:  QT_QPA_PLATFORM=offscreen
+105:  VEDIT_NO_ENV_AUTOCAPTURE=1
+105: Test timeout computed to be: 90
+105: kf.sonnet.core: Sonnet: No speller backends available!
+105: TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+105: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+105: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+105: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-YrtGSg/project' files=0
+105: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-YrtGSg/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+105: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+105: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+105: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=63
+105: This plugin does not support propagateSizeHints()
+109: REPARSE saved context=1 builds=1 rows=[expected ';']
+109: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=1 slang-fail=0 slang-msg='' revision=18
+105: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+105: SETTINGS-WARNINGS count=0
+105: WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=869,498 100x40
+105: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+105: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-YrtGSg/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+105: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+105: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+105: BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=slang program=/tools/slang-server/slang-server'
+105: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+105: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+105: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=65
+105: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=11
+105: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-YrtGSg/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+105: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+105: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+109: REPARSE unsaved disk-rows-hidden=1 rows=[]
+ 7/16 Test #109: vedit-reparse-fallback-e2e ......................   Passed    2.05 sec
+test 104
+      Start 104: vedit-realtime-mixed-children-e2e
+
+104: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--mixed-catalog-children"
+104: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+104: Environment variables: 
+104:  QT_QPA_PLATFORM=offscreen
+104:  VEDIT_NO_ENV_AUTOCAPTURE=1
+104: Test timeout computed to be: 90
+104: kf.sonnet.core: Sonnet: No speller backends available!
+104: TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+104: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+104: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+104: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-qtWZuE/project' files=0
+104: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-qtWZuE/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+104: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+105: This plugin does not support propagateSizeHints()
+104: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+104: This plugin does not support propagateSizeHints()
+104: This plugin does not support propagateSizeHints()
+105: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-YrtGSg/project' files=3
+105: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-YrtGSg/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+105: DIAG-ROWS count=1 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=13
+105: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-YrtGSg/project/active.sv' line=1 column=8 severity=2 code='module-filename' option='' source='verible' origin=0
+105: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+105: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+101: This plugin does not support propagateSizeHints()
+101: INFERRED-SCOPE-INVALIDATION empty=1 oversized=1 inactive-edit=1 inactive-close=1
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=68
+104: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+104: SETTINGS-WARNINGS count=0
+104: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+104: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+104: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+104: BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+104: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+104: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=5 slang-req=0 slang-fail=0 slang-msg='' revision=71
+105: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=15
+105: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+105: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+105: This plugin does not support propagateSizeHints()
+105: ORDERED-MACROS pass=1 outline_rows=5 symbols=[active_outline,ordered_payload,sink,genuinely_missing,u_missing] reason='' status='active.sv — analyzed 07:54:58 (saved file): 4 diagnostic(s)' diagnostics=[active.sv:3:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:4:3 — unknown module 'genuinely_missing' [slang]|active.sv:2:30 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:3:8 — unused net 'sink' [unused-net]]
+ 8/16 Test #105: vedit-realtime-ordered-macro-providers-e2e ......   Passed    1.30 sec
+test 108
+      Start 108: vedit-realtime-ordered-macro-scale-e2e
+
+108: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--ordered-macro-scale"
+108: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+108: Environment variables: 
+108:  QT_QPA_PLATFORM=offscreen
+108:  VEDIT_NO_ENV_AUTOCAPTURE=1
+108: Test timeout computed to be: 90
+104: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-qtWZuE/project' files=6
+104: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-qtWZuE/project' source=project pinned=1 include-dirs=1 defines=1 env='-I/tmp/vedit-realtime-context-e2e-qtWZuE/project/include -DUSE_CONFIGURED_PORT'
+104: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+104: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+104: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+104: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+101: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS-DELTA files=1 merged=5 revision=71
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+104: INDEPENDENT-CATALOG resolved=1 unchanged=1 inputs=[/tmp/vedit-realtime-context-e2e-qtWZuE/project/rtl/parent.sv,/tmp/vedit-realtime-context-e2e-qtWZuE/project/rtl/left.sv,/tmp/vedit-realtime-context-e2e-qtWZuE/project/rtl/right.sv,/tmp/vedit-realtime-context-e2e-qtWZuE/project/rtl/nonmatching_filename.sv] rows=[input port 'configured_port' has no connection|port 'misspelled_left' does not exist in 'guarded_left'|input port 'configured_port' has no connection|port 'misspelled_right' does not exist in 'guarded_right'|input port 'data' has no connection|port 'bad_extra_one' does not exist in 'extra_one'|input port 'data' has no connection|port 'bad_extra_two' does not exist in 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy']
+ 9/16 Test #104: vedit-realtime-mixed-children-e2e ...............   Passed    1.59 sec
+test 103
+      Start 103: vedit-realtime-independent-children-e2e
+
+103: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--independent-catalog-children"
+103: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+103: Environment variables: 
+103:  QT_QPA_PLATFORM=offscreen
+103:  VEDIT_NO_ENV_AUTOCAPTURE=1
+103: Test timeout computed to be: 90
+103: kf.sonnet.core: Sonnet: No speller backends available!
+103: TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+103: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+103: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-QKxYYv/project' files=0
+103: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-QKxYYv/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+103: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+103: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+103: This plugin does not support propagateSizeHints()
+101: MACRO-CHILD pass=1 before=1 inputs=[/tmp/vedit-realtime-context-e2e-muMCEz/project/lib/alternate.sv,/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/macro_parent.sv] rows=[port 'macro_bad_port' does not exist in 'alternate'|input port 'correct' has no connection|unknown module 'genuinely_missing']
+101: PROJECT-MANUAL-ONLY pass=1
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=8 slang-req=0 slang-fail=0 slang-msg='' revision=74
+101: This plugin does not support propagateSizeHints()
+101: diagnostics: skipped 1 of 10 Slang project library aliases
+103: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+103: SETTINGS-WARNINGS count=0
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+103: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+103: BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+103: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+103: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+108: MACRO-SCALE pass=1 providers=8200 path_bytes=2458893 defines=[SCALE_WIDTH=8200] reason=''
+10/16 Test #108: vedit-realtime-ordered-macro-scale-e2e ..........   Passed    1.40 sec
+test 71
+      Start  71: vedit-filelist-open-e2e
+
+71: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-project/vedit-filelist-open-e2e
+71: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-project
+71: Environment variables: 
+71:  QT_QPA_PLATFORM=offscreen
+71:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/xdg-runtime-project
+71: Test timeout computed to be: 180
+71: CHECK PASS e2e.temp-dir
+71: CHECK PASS e2e.fixture
+71: This plugin does not support propagateSizeHints()
+71: This plugin does not support propagateSizeHints()
+71: CHECK PASS e2e.model
+71: CHECK PASS e2e.panel
+71: CHECK PASS e2e.starts-empty
+71: CHECK PASS e2e.noninteractive-open-only
+71: CHECK PASS e2e.plugin-open-accepted
+71: CHECK PASS e2e.plugin-open-no-import-prompt
+71: [app-shell] Opened /tmp/vedit-filelist-open-e2e-yWvVEx/alpha/sources.f as text; use Project ▸ Import Filelist to import it
+71: CHECK PASS e2e.open-only-accepted
+71: CHECK PASS e2e.open-only-settled
+71: CHECK PASS e2e.open-only-asked-once  asked=1
+71: CHECK PASS e2e.open-only-document-opened  /tmp/vedit-filelist-open-e2e-yWvVEx/alpha/sources.f
+71: CHECK PASS e2e.open-only-no-filelist  []
+71: CHECK PASS e2e.open-only-no-files  []
+71: CHECK PASS e2e.open-only-root-unchanged  shell-root=[]
+71: CHECK PASS e2e.open-only-hint  Opened /tmp/vedit-filelist-open-e2e-yWvVEx/alpha/sources.f as text; use Project ▸ Import Filelist to import it
+71: This plugin does not support propagateSizeHints()
+71: CHECK PASS e2e.import-accepted
+71: CHECK PASS e2e.import-finishes
+71: CHECK PASS e2e.import-root  root=[/tmp/vedit-filelist-open-e2e-yWvVEx/beta]
+71: CHECK PASS e2e.import-filelist  [/tmp/vedit-filelist-open-e2e-yWvVEx/beta/more.F]
+71: CHECK PASS e2e.import-file-set  [/tmp/vedit-filelist-open-e2e-yWvVEx/beta/b.sv]
+71: [app-shell] Opened /tmp/vedit-filelist-open-e2e-yWvVEx/alpha/unseen.f as text; use Project ▸ Import Filelist to import it
+71: CHECK PASS e2e.existing-open-accepted
+71: CHECK PASS e2e.existing-settled
+71: CHECK PASS e2e.existing-no-question  asked=0
+71: CHECK PASS e2e.existing-document-opened  /tmp/vedit-filelist-open-e2e-yWvVEx/alpha/unseen.f
+71: CHECK PASS e2e.existing-filelists-unchanged  before=[/tmp/vedit-filelist-open-e2e-yWvVEx/beta/more.F] after=[/tmp/vedit-filelist-open-e2e-yWvVEx/beta/more.F]
+71: CHECK PASS e2e.existing-files-unchanged  before=[/tmp/vedit-filelist-open-e2e-yWvVEx/beta/b.sv] after=[/tmp/vedit-filelist-open-e2e-yWvVEx/beta/b.sv]
+71: CHECK PASS e2e.existing-root-unchanged  root=[/tmp/vedit-filelist-open-e2e-yWvVEx/beta]
+71: CHECK PASS e2e.existing-hint  Opened /tmp/vedit-filelist-open-e2e-yWvVEx/alpha/sources.f as text; use Project ▸ Import Filelist to import it | Opened /tmp/vedit-filelist-open-e2e-yWvVEx/alpha/unseen.f as text; use Project ▸ Import Filelist to import it
+71: CHECK PASS e2e.explicit-import
+71: CHECK PASS e2e.explicit-finishes
+71: CHECK PASS e2e.explicit-filelist-added  [/tmp/vedit-filelist-open-e2e-yWvVEx/beta/more.F,/tmp/vedit-filelist-open-e2e-yWvVEx/alpha/sources.f]
+71: CHECK PASS e2e.explicit-file-set  [/tmp/vedit-filelist-open-e2e-yWvVEx/beta/b.sv,/tmp/vedit-filelist-open-e2e-yWvVEx/alpha/a.sv]
+71: CHECK PASS workspace.beta-include-authored
+71: CHECK PASS workspace.beta-define-authored
+71: CHECK PASS workspace.beta-settled
+71: CHECK PASS workspace.dirty-editor
+71: CHECK PASS workspace.alpha-isolated
+71: CHECK PASS workspace.switch-keeps-dirty
+71: CHECK PASS workspace.alpha-import
+71: CHECK PASS workspace.alpha-define
+101: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-muMCEz/project' files=10
+101: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-muMCEz/project' source=project pinned=1 include-dirs=2 defines=2 env='-I/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl -I/tmp/vedit-realtime-context-e2e-muMCEz/project/include -DDOCK_OVERRIDE_WIDTH=2 -DDOCK_SETTINGS_PRESENT'
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=8 slang-req=0 slang-fail=0 slang-msg='' revision=80
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+101: diagnostics: skipped 1 of 11 Slang project library aliases
+71: CHECK PASS workspace.alpha-settled
+71: CHECK PASS workspace.beta-return
+71: CHECK PASS workspace.recent-deduplicates
+71: CHECK PASS workspace.seed-archive
+71: CHECK PASS workspace.standalone-skips-archived-tabs
+71: CHECK PASS workspace.file-open-standalone
+71: [app-shell] Opened /tmp/vedit-filelist-open-e2e-yWvVEx/alpha/sources.f as text; use Project ▸ Import Filelist to import it
+71: [app-shell] Opened /tmp/vedit-filelist-open-e2e-yWvVEx/beta/more.F as text; use Project ▸ Import Filelist to import it
+71: [app-shell] Opened /tmp/vedit-filelist-open-e2e-yWvVEx/alpha/unseen.f as text; use Project ▸ Import Filelist to import it
+71: CHECK PASS workspace.restore-beta
+71: CHECK PASS workspace.recent-menu
+71: This plugin does not support raise()
+71: This plugin does not support grabbing the keyboard
+71: CHECK PASS workspace.recent-list
+71: CHECK PASS workspace.recent-select-launches-alpha
+101: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+101: SETTINGS-WARNINGS count=0
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=86
+101: BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=slang program=/tools/slang-server/slang-server -I/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl -I/tmp/vedit-realtime-context-e2e-muMCEz/project/include -DDOCK_OVERRIDE_WIDTH=2 -DDOCK_SETTINGS_PRESENT'
+101: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+101: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+71: CHECK PASS workspace.secondary-restores-alpha-inputs
+71: CHECK PASS workspace.secondary-model-writes-are-local
+71: CHECK PASS workspace.restore-toggle-on
+71: CHECK PASS workspace.close-folder-clears-model
+71: CHECK PASS workspace.restore-toggle-persisted
+71: CHECK PASS workspace.restore-disabled-leaves-root-empty
+71: CHECK PASS workspace.explicit-folder-with-file
+71: SUMMARY checks=58 failures=0
+11/16 Test  #71: vedit-filelist-open-e2e .........................   Passed    0.36 sec
+test 14
+      Start  14: vedit-app-ffi-abi-selftest
+
+14: Test command: /vedit-build/target/qt6-build/src/app/vedit-app "--selfcheck-ffi" "/vedit-build/src/app/../../crates/vd-ffi/tests/fixtures/project"
+14: Working Directory: /vedit-build/target/qt6-build/src/app
+14: Environment variables: 
+14:  QT_QPA_PLATFORM=offscreen
+14:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/xdg-runtime
+14: Test timeout computed to be: 120
+103: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-QKxYYv/project' files=4
+103: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-QKxYYv/project' source=project pinned=1 include-dirs=1 defines=1 env='-I/tmp/vedit-realtime-context-e2e-QKxYYv/project/include -DUSE_CONFIGURED_PORT'
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+14: syntax-product: grammar=verilog backend=1 registered=[systemverilog,verilog] active='verilog' backend-available=1 private-dir='' definitions=451 own-xml=[] themes=30 verilog=1 systemverilog=1 kernel='KTextEditor 6.24.0' embargoed=[] startup-hook=1 definitions-ok=[]
+14: FFI-ABI fixture=/vedit-build/src/app/../../crates/vd-ffi/tests/fixtures/project
+14: CHECK ffi.service.create PASS
+14: CHECK ffi.abi-version PASS
+14: CHECK ffi.project.start.returns-job PASS
+14: CHECK ffi.project.start.non-blocking PASS
+14: FFI-TIMING project-start-ms=0
+14: CHECK ffi.project.ready PASS
+14: CHECK ffi.project.file-count PASS actual=3 files=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_a.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_b.sv,/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/rtl_c.sv] (C ABI fixture expects 3)
+14: CHECK ffi.project.file-order PASS actual=[rtl_a.sv,rtl_b.sv,rtl_c.sv]
+14: CHECK ffi.project.include-dir PASS actual=[/vedit-build/crates/vd-ffi/tests/fixtures/project/rtl/inc]
+14: CHECK ffi.project.defines PASS actual=[WIDTH=8,SIM]
+14: CHECK ffi.project.unknown-job-rejected PASS
+14: CHECK ffi.fim.start PASS
+14: CHECK ffi.fim.disabled-by-default PASS
+14: CHECK ffi.vcs.start PASS
+14: CHECK ffi.vcs.backend-detected PASS
+14: CHECK ffi.settings.temp-dir PASS
+14: CHECK ffi.settings.save.start PASS
+14: CHECK ffi.settings.save.ready PASS
+14: CHECK ffi.settings.load.start PASS
+14: CHECK ffi.settings.load.ready PASS
+14: CHECK ffi.settings.round-trip PASS
+14: FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+12/16 Test  #14: vedit-app-ffi-abi-selftest ......................   Passed    0.06 sec
+test 74
+      Start  74: vedit-module-tree-selftest
+
+74: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-module_tree/vedit-module-tree-selftest
+74: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-module_tree
+74: Environment variables: 
+74:  QT_QPA_PLATFORM=offscreen
+74:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/xdg-runtime-module-tree
+74: Test timeout computed to be: 180
+74: ok   tree.roots.equal-is-top — roots=[orphan, top_a, top_b] tops=[orphan, top_a, top_b]
+74: ok   tree.roots.fixture-set — orphan, top_a, top_b
+74: ok   tree.two-parents.two-occurrences — top_a.u_shared, top_b.u_shared
+74: ok   tree.two-parents.distinct-path — top_a.u_shared, top_b.u_shared
+74: ok   tree.two-parents.definitions-agree
+74: ok   tree.row-count.seven — rows=7
+74: ok   tree.no-net-driver-load-rows — kinds=7
+74: ok   tree.no-net-labels — orphan, top_a, shared, consumer, reflink, top_b, shared
+74: ok   tree.cycle.marker-note — cycle: A is already an ancestor of this row — not expanded
+74: ok   tree.cycle.visible-marker — rows=3
+74: ok   tree.cycle.terminates — rows=3
+74: ok   tree.depth.marker-note — depth limit 64 reached — this module's children are not expanded
+74: ok   tree.depth.capped-at-64 — deepest=64
+74: ok   tree.depth.visible-marker — markers=1
+74: ok   tree.depth.rows-bounded — rows=65
+74: ok   width.logic-4
+74: ok   width.no-dimension-1
+74: ok   width.interface-1
+74: ok   width.reversed-range-4
+74: ok   width.multi-dimension-8
+74: ok   width.spaces-8
+74: ok   width.parameterised-unknown — the packed range `[WIDTH-1:0]` in `logic[WIDTH-1:0]` is not a literal msb:lsb pair, so the width cannot be derived
+74: ok   width.empty-unknown — the ABI reported no type string for this port
+74: ok   focus.nearest-above — m1
+74: ok   focus.exact-definition-line — m2
+74: ok   focus.before-first-definition-none
+74: ok   focus.other-file-none
+74: ok   instantiation.two-parents — sites=2
+74: ok   instantiation.sorted
+74: ok   instantiation.top-has-none
+74: ok   jump.one-based — /proj/top_a.sv
+74: ok   jump.describe
+74: This plugin does not support propagateSizeHints()
+74: ok   panel.tree.resize-persists — before=180 dragged=508 refreshed=508 scroll=12
+74: ok   panel.tree.legacy-fallback-visible — Exact instance data is unavailable. Showing the module definition hierarchy.
+74: ok   panel.tree.rows — roots=3
+74: ok   panel.tree.shared-twice — occurrences=2
+74: This plugin does not support raise()
+74: This plugin does not support grabbing the keyboard
+74: ok   panel.tree.legacy-location-without-exact-path
+74: ok   top.control-exists — combo=1
+74: ok   top.candidates-listed — count=3
+74: ok   top.effective-value — top_a
+74: ok   top.free-text-emits — seen=typed_name
+74: ok   top.cleared-means-auto — effective='' seen=''
+74: ok   top.exclusion-line — 3 file(s) outside the top top_a are not analysed
+74: ok   top.state-roundtrip — top='top_a' a='top_a' b='top_b'
+74: ok   top.per-root — a='top_a' b='top_b'
+74: ok   panel.summary.shows-warning — slang · 6 module(s) · 3 top(s) · 5 ms · 19592 KiB peak · ⚠ the elaborated AST JSON is 274 MiB (over the 256 MiB size threshold)
+74: ok   panel.summary.no-warning-on-clean-catalog — slang · 6 module(s) · 3 top(s) · 5 ms · 19592 KiB peak
+74: ok   panel.summary.shows-duplicate-module-warning — slang · 6 module(s) · 3 top(s) · 5 ms · 19592 KiB peak · ⚠ module 'uart' is defined in both sim/uart.v and rtl/uart.v; using rtl/uart.v
+74: ok   catalog.duplicate.find-keeps-first — /proj/top_a.sv
+74: ok   catalog.duplicate.note-names-both-files — module 'top_a' is defined in both /proj/rtl/uart.v and /proj/top_a.sv; using /proj/top_a.sv
+74: ok   panel.summary.shows-duplicate-note — slang · 7 module(s) · 4 top(s) · 5 ms · 19592 KiB peak · ⚠ module 'top_a' is defined in both /proj/rtl/uart.v and /proj/top_a.sv; using /proj/top_a.sv
+74: This plugin does not support propagateSizeHints()
+74: ok   panel.summary.full-text-shown — body=2137 chars summary=2137 chars
+74: ok   panel.summary.selectable — flags=0x3
+74: ok   panel.summary.scrollable — maximum=10249 viewport=608 body=10857
+74: ok   panel.tree.keeps-height — viewport=208 font=14
+74: ok   panel.summary.tooltip-has-full-text — tooltip=2137 chars
+74: ok   panel.summary.fixed-height — height=42 before=42 cap=63 line=14 bar=14 body=4216 chars
+74: This plugin does not support propagateSizeHints()
+74: ok   panel.summary.keeps-newlines — height=56 cap=56 root=1
+74: ok   panel.status.scrollable — maximum=9902
+74: ok   panel.tree.top-a-row
+74: ok   panel.selection.callback — top_a
+74: ok   panel.activate.delivers
+74: ok   panel.activate.target — /proj/top_a.sv:1:8
+74: ok   panel.double-click.module-definition — calls=2 line=1
+74: ok   panel.empty.no-catalog — No module catalog yet: open a project and press Refresh.
+74: ok   panel.empty.no-project — No project open — open a folder to build the module catalog.
+74: ok   panel.empty.failure-one-line — module catalog: boom second line
+74: ok   panel.empty.no-modules — No modules found: slang reported no module definitions for this project.
+74: This plugin does not support propagateSizeHints()
+74: ok   interface.table.resize-persists — before=95 dragged=335 refreshed=335 scroll=115
+74: ok   interface.focus.tree-selection — top_a
+74: ok   interface.table.columns
+74: ok   interface.table.rows — rows=3
+74: ok   interface.port.clk — clk/In/logic/1
+74: ok   interface.port.pad — pad/InOut/1
+74: ok   interface.port.y — y/Out/logic[3:0]/4
+74: ok   interface.location — top_a.sv:1:11
+74: ok   interface.tooltip.abi-limit — Double-click a port: jump to its declaration. Ctrl+double-click: jump to this module's instantiation statement. The module catalog has no per-connection position, so Ctrl+double-click targets the instance statement, not the connected port.
+74: ok   interface.tooltip.static
+74: ok   interface.width.unknown-blank
+74: ok   interface.width.unknown-tooltip — the packed range `[WIDTH-1:0]` in `logic[WIDTH-1:0]` is not a literal msb:lsb pair, so the width cannot be derived
+74: ok   interface.focus.caret — top_a
+74: ok   interface.focus.caret-above-definition
+74: ok   interface.focus.other-file
+74: ok   interface.focus.selection-wins — top_b
+74: ok   interface.port.activate
+74: ok   interface.port.declaration-target — /proj/top_a.sv:1:42
+74: ok   interface.port.double-click — calls=4 line=1
+74: ok   interface.port.ctrl-activate
+74: ok   interface.chooser.candidates — candidates=2
+74: ok   interface.instantiation-target — /proj/top_b.sv:3:3
+74: ok   interface.port.ctrl-double-click — calls=6 file=/proj/top_b.sv
+74: ok   interface.instantiation.top-none
+74: ok   interface.instantiation.top-status — no instantiation of top_a was catalogued: it is a design top, so there is no instance statement to jump to
+74: ok   interface.empty.no-catalog — No module catalog yet: open a project and press Refresh.
+74: ok   interface.empty.no-project — No project open — open a folder to build the module catalog.
+74: ok   interface.empty.no-modules — No modules found: slang reported no module definitions for this project.
+74: ok   toolchain.temp-dir
+74: ok   toolchain.bin-dir — /tmp/vedit-module-tree-selftest-FAGXuP/bin
+74: ok   toolchain.packaged-slang — /tmp/vedit-module-tree-selftest-FAGXuP/bin/slang
+74: ok   toolchain.published-path — /tmp/vedit-module-tree-selftest-FAGXuP/bin/slang
+74: ok   toolchain.no-source-empty
+74: ok   toolchain.env-override-wins
+74: ok   ac7.1.auto-roots — 2
+74: ok   ac7.1.scoped-single-root — 1
+74: ok   ac7.1.scoped-root-is-top — B
+74: ok   ac7.1.summary-names-top — slang · 3 module(s) · 2 top(s) · 0 ms · 0 KiB peak · top: B
+74: ok   ac7.3.unknown-top-falls-back — 2
+74: ok   closure.direct-child — top -> [/p/sub.sv]
+74: ok   closure.no-grandchild — top -> [/p/sub.sv]
+74: ok   closure.grandchild-under-sub — sub -> [/p/grand.sv]
+74: ok   closure.same-file-edge-skipped — top=[/p/sub.sv] sub=[/p/grand.sv]
+74: ok   closure.keys-cleaned — keys=[/p/sub.sv,/p/top.sv,/p/grand.sv]
+74: ok   closure.childless-file-has-empty-entry — grand=[]
+74: ok   closure.modules-counted — files=3
+74: ok   closure.invalid-catalog-empty
+74: ok   failure.unknown-top-code-is-typed
+74: ok   failure.timeout-is-not-unknown-top — kind=1
+74: ok   failure.cancelled-is-its-own-class
+74: ok   failure.tool-error-is-the-default
+74: ok   failure.only-unknown-top-falls-back
+74: ok   large.threshold-is-5000
+74: ok   large.automatic-run-withheld
+74: ok   large.named-top-runs
+74: ok   large.explicit-refresh-runs
+74: ok   large.small-project-runs
+74: ok   large.threshold-zero-disables-the-gate
+74: ok   large.hint-names-the-count-and-both-ways-forward — Large project: 6123 source files. Type a top module and press Enter to elaborate just its hierarchy, or press Refresh to catalogue the whole directory (this can take over 2 minutes).
+74: This plugin does not support propagateSizeHints()
+74: ok   gesture.top-combo-exists
+74: ok   gesture.cancel-exists
+74: ok   gesture.cancel-starts-disabled
+74: ok   gesture.typing-does-not-start-a-run — choices=0
+74: ok   gesture.focus-loss-does-not-start-a-run — choices=0
+74: ok   gesture.enter-starts-one-run — choices=1 top='my_top'
+74: ok   gesture.cancel-click-invokes-the-handler — cancels=1
+74: ok   gesture.cancel-disabled-again
+74: This plugin does not support propagateSizeHints()
+74: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=87
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+74: ok   scale.tree-built — rows=20000
+74: ok   scale.catalog-index-built-once — builds=1
+74: This plugin does not support propagateSizeHints()
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+103: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+74: ok   scale.selection-p95-under-500ms — p95=2ms build=70ms
+74: ok   scale.open-p95-under-500ms — p95=0ms
+74: ok   scale.selection-never-rebuilds-the-tree — rebuilds=0 (after catalog=0)
+74: ok   scale.selection-never-copies-the-catalog — copies=0
+74: ok   scale.port-table-rendered-only-on-a-focus-change — renders=200
+74: ok   scale.open-jumps-delivered — jumps=200
+74: This plugin does not support propagateSizeHints()
+74: This plugin does not support propagateSizeHints()
+74: ok   scale.caret-lookup-does-not-resolve-per-module — canonicalCalls=0 lookups=100
+74: ok   scale.caret-lookups-p95-budget — 0ms for 100 lookups
+74: ok   scale.caret-focus-resolves — mod00042
+101: MACRO-OVERRIDE NATIVE-FALLBACK pass=1 authored=[] resolved=[DOCK_OVERRIDE_WIDTH=2,DOCK_SETTINGS_PRESENT] displayed=[DOCK_OVERRIDE_WIDTH=2] rows=[unknown module 'genuinely_missing'|cannot refer to element 8 of 'logic[4:0]'|variable 'sink' is assigned but its value is never used|variable 'bits' is never assigned a value]
+101: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-muMCEz/project' files=10
+101: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-muMCEz/project' source=project pinned=1 include-dirs=2 defines=2 env='-I/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl -I/tmp/vedit-realtime-context-e2e-muMCEz/project/include -DDOCK_OVERRIDE_WIDTH=2 -DDOCK_SETTINGS_PRESENT'
+101: DIAG-ROWS count=4 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=91
+101: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/macro_override.sv' line=2 column=3 severity=1 code='' option='' source='slang' origin=0
+101: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/macro_override.sv' line=3 column=9 severity=2 code='unused-but-set-variable' option='' source='slang' origin=0
+101: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/macro_override.sv' line=4 column=36 severity=2 code='unassigned-variable' option='' source='slang' origin=0
+101: DIAG-ROW file='/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl/macro_override.sv' line=5 column=22 severity=1 code='index-oob' option='' source='slang' origin=0
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+101: diagnostics: skipped 1 of 11 Slang project library aliases
+74: PASS: 146 check(s), 0 failure(s)
+13/16 Test  #74: vedit-module-tree-selftest ......................   Passed    0.57 sec
+test 76
+      Start  76: vedit-module-tree-lane-b-test
+
+76: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-module_tree/vedit-module-tree-lane-b-test "/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2" "/vedit-build/src/workspace/module_tree/../../../build/slang/out/slang"
+76: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-module_tree
+76: Environment variables: 
+76:  QT_QPA_PLATFORM=offscreen
+76:  XDG_RUNTIME_DIR=/vedit-build/target/qt6-build/xdg-runtime-module-tree-lane-b
+76: Test timeout computed to be: 420
+76: This plugin does not support propagateSizeHints()
+76: ok   real.holder-installed
+103: INDEPENDENT-CATALOG resolved=1 unchanged=1 inputs=[/tmp/vedit-realtime-context-e2e-QKxYYv/project/rtl/parent.sv,/tmp/vedit-realtime-context-e2e-QKxYYv/project/rtl/left.sv,/tmp/vedit-realtime-context-e2e-QKxYYv/project/rtl/right.sv] rows=[input port 'configured_port' has no connection|port 'misspelled_left' does not exist in 'guarded_left'|input port 'configured_port' has no connection|port 'misspelled_right' does not exist in 'guarded_right']
+14/16 Test #103: vedit-realtime-independent-children-e2e .........   Passed    1.60 sec
+76: ok   real.catalog-ready — rows=3 status='Module tree ready — double-click to open an instantiation or a top-level definition.'
+76: ok   real.closure-published — files=6
+76: ok   real.scope-module-count-published — 6
+76: ok   g1f.probe.client
+101: This plugin does not support propagateSizeHints()
+76: ok   g1f.root-switch.closure-empty — files=0
+76: ok   g1f.root-switch.closure-modules-zero — 0
+76: ok   g1f.cancel.run-started
+76: ok   g1f.cancel.button
+76: ok   g1f.cancel.closure-republished — files=0
+76: ok   g1f.cancel.closure-modules-zero — 0
+76: ok   stale-model.temp-dir
+76: ok   stale-model.written — /tmp/vedit-module-tree-lane-b-test-hxuIEZ
+76: ok   stale-model.run-started
+76: ok   stale-model.not-adopted — vd_project_expand_v2(/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2, filelists=0, settings=/tmp/vedit-module-tree-lane-b-test-hxuIEZ/settings.toml)
+76: ok   stale-model.expands-live — vd_project_expand_v2(/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2, filelists=0, settings=/tmp/vedit-module-tree-lane-b-test-hxuIEZ/settings.toml)
+76: ok   stale-model.expansion-answered — files=7 source='vd_project_expand_v2(/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2)'
+76: ok   stale-model.ghost-excluded — files=7
+76: ok   stale-model.live-set-non-empty — files=7
+76: ok   timeout.fake-slang-created — /tmp/vedit-module-tree-lane-b-test-WohxtB/fake-slang.sh
+76: ok   timeout.project-model-written
+76: This plugin does not support propagateSizeHints()
+76: ok   timeout.holder-installed
+76: ok   timeout.top-combo-present
+76: ok   timeout.top-visible-before-the-run — top_a
+76: ok   timeout.fake-slang-ran — log=/tmp/vedit-module-tree-lane-b-test-WohxtB/fake-slang.log
+101: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=93
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: diagnostics: skipped 1 of 11 Slang project library aliases
+101: MACRO-OVERRIDE ADDED-SAME-AS-FILELIST pass=1 authored=[DOCK_OVERRIDE_WIDTH=2] resolved=[DOCK_OVERRIDE_WIDTH=2,DOCK_SETTINGS_PRESENT] displayed=[DOCK_OVERRIDE_WIDTH=2] rows=[unknown module 'genuinely_missing'|cannot refer to element 8 of 'logic[1:0]'|variable 'sink' is assigned but its value is never used|variable 'bits' is never assigned a value]
+101: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-muMCEz/project' files=10
+101: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-muMCEz/project' source=project pinned=1 include-dirs=2 defines=2 env='-I/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl -I/tmp/vedit-realtime-context-e2e-muMCEz/project/include -DDOCK_OVERRIDE_WIDTH=3 -DDOCK_SETTINGS_PRESENT'
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=97
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+101: diagnostics: skipped 1 of 11 Slang project library aliases
+101: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=99
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: diagnostics: skipped 1 of 11 Slang project library aliases
+101: MACRO-OVERRIDE REPLACED pass=1 authored=[DOCK_OVERRIDE_WIDTH=3] resolved=[DOCK_OVERRIDE_WIDTH=3,DOCK_SETTINGS_PRESENT] displayed=[DOCK_OVERRIDE_WIDTH=3] rows=[unknown module 'genuinely_missing'|cannot refer to element 8 of 'logic[2:0]'|variable 'sink' is assigned but its value is never used|variable 'bits' is never assigned a value]
+101: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-muMCEz/project' files=10
+101: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-muMCEz/project' source=project pinned=1 include-dirs=2 defines=2 env='-I/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl -I/tmp/vedit-realtime-context-e2e-muMCEz/project/include -DDOCK_OVERRIDE_WIDTH -DDOCK_SETTINGS_PRESENT'
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=103
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+101: diagnostics: skipped 1 of 11 Slang project library aliases
+101: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=105
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+101: This plugin does not support propagateSizeHints()
+101: diagnostics: skipped 1 of 11 Slang project library aliases
+101: This plugin does not support propagateSizeHints()
+101: MACRO-OVERRIDE UPDATED-NAME-ONLY pass=1 authored=[DOCK_OVERRIDE_WIDTH] resolved=[DOCK_OVERRIDE_WIDTH,DOCK_SETTINGS_PRESENT] displayed=[DOCK_OVERRIDE_WIDTH] rows=[unknown module 'genuinely_missing'|cannot refer to element 8 of 'logic[0:0]'|variable 'sink' is assigned but its value is never used|variable 'bits' is never assigned a value]
+101: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-muMCEz/project' files=10
+101: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-muMCEz/project' source=project pinned=1 include-dirs=2 defines=2 env='-I/tmp/vedit-realtime-context-e2e-muMCEz/project/rtl -I/tmp/vedit-realtime-context-e2e-muMCEz/project/include -DDOCK_OVERRIDE_WIDTH=2 -DDOCK_SETTINGS_PRESENT'
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=110
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+101: diagnostics: skipped 1 of 11 Slang project library aliases
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=112
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: diagnostics: skipped 1 of 1 Slang project library aliases
+101: MACRO-OVERRIDE REMOVED-TO-NATIVE pass=1 authored=[] resolved=[DOCK_OVERRIDE_WIDTH=2,DOCK_SETTINGS_PRESENT] displayed=[DOCK_OVERRIDE_WIDTH=2] rows=[unknown module 'genuinely_missing'|cannot refer to element 8 of 'logic[4:0]'|variable 'sink' is assigned but its value is never used|variable 'bits' is never assigned a value]
+101: MACRO-OVERRIDE NATIVE-FILES-UNCHANGED pass=1
+101: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-muMCEz/project' files=1
+101: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-muMCEz/project' source=project pinned=1 include-dirs=0 defines=2 env='-DDOCK_OVERRIDE_WIDTH=7 -DDOCK_SETTINGS_PRESENT'
+101: diagnostics: skipped 1 of 1 Slang project library aliases
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=119
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+101: This plugin does not support propagateSizeHints()
+101: This plugin does not support propagateSizeHints()
+101: DIAG-ROWS count=0 option-names=0 upper=0 lower=4 slang-req=0 slang-fail=0 slang-msg='' revision=121
+101: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+101: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+101: This plugin does not support propagateSizeHints()
+101: ALL-ALIASES-UNAVAILABLE pass=1 status='oversized.sv — The Slang project library could not be prepared'
+15/16 Test #101: vedit-realtime-context-e2e ......................   Passed   21.44 sec
+76: ok   timeout.status-names-the-timeout — module catalog: module catalog failed: fake-slang.sh failed: slang timed out at 0.5 seconds (500 ms)
+76: ok   timeout.top-preserved — top_a
+76: ok   timeout.persisted-top-preserved — persisted='top_a'
+76: ok   timeout.closure-cleared — 0
+76: ok   timeout.closure-module-count-zero — 0
+76: ok   timeout.no-unconditional-retry — starts=2
+76: ok   timeout.runs-are-serial — delta=1051ms (budget 500ms)
+76: ok   timeout.cancel-disabled-when-idle
+76: ok   cancel.fake-slang-ran
+76: ok   cancel.button-enabled-while-running
+76: ok   cancel.reports-cancelled — Module catalog cancelled.
+76: ok   cancel.has-started-exactly-one-run — starts=1
+76: ok   large.project-model-written
+76: This plugin does not support propagateSizeHints()
+76: ok   large.holder-installed
+76: ok   large.hint-shown — Large project: 6000 source files. Type a top module and press Enter to elaborate just its hierarchy, or press Refresh to catalogue the whole directory (this can take over 2 minutes).
+76: ok   large.no-automatic-slang-run — starts=0
+76: ok   large.tree-stays-empty — rows=0
+76: ok   large.refresh-runs-it — starts=1
+76: PASS: 43 check(s), 0 failure(s)
+16/16 Test  #76: vedit-module-tree-lane-b-test ...................   Passed    4.95 sec
+
+The following tests passed:
+	vedit-realtime-ordered-macro-leaf-failure-e2e
+	vedit-realtime-depth-switch-e2e
+	vedit-realtime-hierarchy-e2e
+	vedit-module-closure-e2e
+	vedit-module-tree-catalog-test
+	vedit-realtime-ordered-macro-failure-e2e
+	vedit-reparse-fallback-e2e
+	vedit-realtime-ordered-macro-providers-e2e
+	vedit-realtime-mixed-children-e2e
+	vedit-realtime-ordered-macro-scale-e2e
+	vedit-filelist-open-e2e
+	vedit-app-ffi-abi-selftest
+	vedit-module-tree-selftest
+	vedit-realtime-independent-children-e2e
+	vedit-realtime-context-e2e
+	vedit-module-tree-lane-b-test
+
+100% tests passed, 0 tests failed out of 16
+
+Total Test time (real) =  22.59 sec
