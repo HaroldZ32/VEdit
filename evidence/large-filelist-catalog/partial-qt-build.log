@@ -1,0 +1,7 @@
+[1/7] Automatic RCC for ../../resources/help/user_manual.qrc
+[2/7] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/vedit_app_shell_autogen/BZE6GYSHLK/qrc_user_manual.cpp.o
+[3/7] Linking CXX static library src/app/libvedit_app_shell.a
+[4/7] Linking CXX executable src/app/workspace-lane-project/vedit-filelist-open-e2e
+[5/7] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-catalog-test
+[6/7] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-module-closure-e2e
+[7/7] Linking CXX executable src/app/vedit-app

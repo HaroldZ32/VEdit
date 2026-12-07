@@ -1,0 +1,61 @@
+[1/63] Automatic RCC for ../../resources/help/user_manual.qrc
+[2/63] Building CXX object src/app/CMakeFiles/vedit_app_shell.dir/vedit_app_shell_autogen/BZE6GYSHLK/qrc_user_manual.cpp.o
+[3/63] Linking CXX static library src/app/libvedit_app_shell.a
+[4/63] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_service.cpp.o
+[5/63] Building CXX object src/app/editor-lane/fim-lane/CMakeFiles/vedit_editor_fim.dir/fim_backend.cpp.o
+[6/63] Linking CXX static library src/app/editor-lane/fim-lane/libvedit_editor_fim.a
+[7/63] Linking CXX static library src/app/workspace-lane-project/libvedit_workspace_project.a
+[8/63] Automatic MOC for target vedit_workspace_diagnostics
+[9/62] Building CXX object src/syntax/grammars/syntax-product/CMakeFiles/vedit_syntax_product.dir/syntax_product.cpp.o
+[10/62] Automatic MOC for target vedit_workspace_module_tree
+[11/62] Building CXX object src/terminal/CMakeFiles/vedit_terminal.dir/pty_session.cpp.o
+[12/62] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/waiver_actions.cpp.o
+[13/62] Automatic MOC for target vedit_workspace_settings
+[14/62] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/ffi_backends.cpp.o
+[15/62] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/global_search.cpp.o
+[16/62] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/vedit_workspace_module_tree_autogen/mocs_compilation.cpp.o
+[17/62] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_controller.cpp.o
+[18/62] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_catalog.cpp.o
+[19/62] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_hierarchy.cpp.o
+[20/62] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/catalog_client.cpp.o
+[21/62] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/interface_panel.cpp.o
+[22/62] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_tree_panel.cpp.o
+[23/62] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o
+[24/62] Linking CXX static library src/app/workspace-lane-diagnostics/libvedit_workspace_diagnostics.a
+[25/62] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_tree_integration.cpp.o
+[26/62] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_toolchain.cpp.o
+[27/62] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_source.cpp.o
+[28/62] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/vedit_workspace_settings_autogen/mocs_compilation.cpp.o
+[29/62] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/lint_options.cpp.o
+[30/62] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_client.cpp.o
+[31/62] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_integration.cpp.o
+[32/62] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_dialog.cpp.o
+[33/62] Linking CXX static library src/terminal/libvedit_terminal.a
+[34/62] Linking CXX static library src/app/workspace-lane-search/libvedit_workspace_search.a
+[35/62] Linking CXX static library src/app/workspace-lane-module_tree/libvedit_workspace_module_tree.a
+[36/62] Linking CXX static library src/app/workspace-lane-vcs/libvedit_workspace_vcs.a
+[37/62] Building CXX object src/app/workspace-lane-rename/CMakeFiles/vedit_workspace_rename.dir/rename_integration.cpp.o
+[38/62] Linking CXX static library src/app/workspace-lane-rename/libvedit_workspace_rename.a
+[39/62] Linking CXX static library src/syntax/grammars/syntax-product/libvedit_syntax_product.a
+[40/62] Automatic MOC for target vedit-realtime-depth-switch-e2e
+[41/62] Automatic MOC for target vedit-module-closure-e2e
+[42/61] Automatic MOC for target vedit-realtime-context-e2e
+[43/60] Building CXX object src/app/CMakeFiles/vedit_plugin_host.dir/plugins/plugin_process.cpp.o
+[44/60] Linking CXX static library src/app/libvedit_plugin_host.a
+[45/60] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-depth-switch-e2e.dir/vedit-realtime-depth-switch-e2e_autogen/mocs_compilation.cpp.o
+[46/60] Building CXX object src/app/workspace-lane-signal_trace/CMakeFiles/vedit_workspace_signal_trace.dir/signal_trace_integration.cpp.o
+[47/60] Linking CXX static library src/app/workspace-lane-signal_trace/libvedit_workspace_signal_trace.a
+[48/60] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_panel.cpp.o
+[49/60] Linking CXX static library src/app/workspace-lane-settings/libvedit_workspace_settings.a
+[50/60] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-catalog-test.dir/module_tree_catalog_test.cpp.o
+[51/60] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-depth-switch-e2e.dir/selftests/realtime_depth_switch_e2e.cpp.o
+[52/60] Linking CXX executable src/app/workspace-lane-project/vedit-filelist-open-e2e
+[53/60] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-module-closure-e2e.dir/selftests/module_closure_e2e.cpp.o
+[54/60] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-catalog-test
+[55/60] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-depth-switch-e2e
+[56/60] Building CXX object src/app/CMakeFiles/vedit-app.dir/main.cpp.o
+[57/60] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-module-closure-e2e
+[58/60] Linking CXX executable src/app/vedit-app
+[59/60] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-context-e2e.dir/selftests/realtime_context_e2e.cpp.o
+[60/60] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+1465d8e47474e0ed3893a4123174164e07a1d922e9cb334d61351f6af0981803  target/qt6-build/src/app/vedit-app

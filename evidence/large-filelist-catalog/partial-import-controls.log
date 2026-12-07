@@ -1,0 +1,54 @@
+scenario=clean
+EXPANSION	files=3	include=0	define=0	libraries=0	skipped=0	warnings=0
+FILE	rtl/macros.sv
+FILE	rtl/top.sv
+FILE	rtl/leaf.sv
+CATALOG	modules=1	child_rss_kib=3476	self_rss_kib=9272	elapsed_ms=24	top=top
+WARNING	1 module(s) outside the top top are not in this tree
+SHADOWED_WARNING	
+MODULE	top	rtl/top.sv	0	7	1
+TREE	available=1	truncated=0	count=1
+NODE	0	top	top	top
+REACHABLE	rtl/top.sv
+OUTSIDE	leaf
+UNIT	
+slang_exit=0
+scenario=explicit
+EXPANSION	files=3	include=0	define=1	libraries=0	skipped=0	warnings=0
+FILE	rtl/macros.sv
+FILE	rtl/top.sv
+FILE	rtl/leaf.sv
+DEFINE	ENABLE_EDGE=1
+CATALOG	modules=2	child_rss_kib=7560	self_rss_kib=9456	elapsed_ms=26	top=top
+WARNING	
+SHADOWED_WARNING	
+MODULE	leaf	rtl/leaf.sv	0	7	0
+MODULE	top	rtl/top.sv	0	7	1
+EDGE	top	top.u_leaf	leaf	rtl/top.sv	2	5
+TREE	available=1	truncated=0	count=2
+NODE	0	top	top	top
+NODE	1	u_leaf	leaf	top.u_leaf
+REACHABLE	rtl/leaf.sv
+REACHABLE	rtl/top.sv
+UNIT	
+UNIT	
+slang_exit=0
+scenario=partial
+EXPANSION	files=3	include=0	define=0	libraries=0	skipped=0	warnings=0
+FILE	rtl/macros.sv
+FILE	rtl/top.sv
+FILE	rtl/leaf.sv
+CATALOG	modules=2	child_rss_kib=7592	self_rss_kib=8948	elapsed_ms=46	top=
+WARNING	Slang exited with code 1. The module tree may be incomplete. top.sv:1:13: error: unknown module 'missing_dependency'
+SHADOWED_WARNING	
+MODULE	leaf	rtl/leaf.sv	1	7	1
+MODULE	top	rtl/top.sv	0	7	1
+TREE	available=1	truncated=0	count=2
+NODE	0	leaf	leaf	leaf
+NODE	0	top	top	top
+REACHABLE	rtl/leaf.sv
+REACHABLE	rtl/top.sv
+UNIT	
+UNIT	
+slang_exit=1
+slang_exit=1

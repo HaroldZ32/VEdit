@@ -1,0 +1,42 @@
+[1/4] Automatic MOC for target vedit-realtime-context-e2e
+[2/3] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-context-e2e.dir/selftests/realtime_context_e2e.cpp.o
+[3/3] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+Test project /vedit-build/target/qt6-build
+    Start 103: vedit-realtime-independent-children-e2e
+1/1 Test #103: vedit-realtime-independent-children-e2e ...***Failed    7.36 sec
+kf.sonnet.core: Sonnet: No speller backends available!
+TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-nOKWhy/project' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-nOKWhy/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-nOKWhy/project' files=4
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-nOKWhy/project' source=project pinned=1 include-dirs=1 defines=1 env='-I/tmp/vedit-realtime-context-e2e-nOKWhy/project/include -DUSE_CONFIGURED_PORT'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+DIAG-ROWS-DELTA files=1 merged=2 revision=8
+INDEPENDENT-CATALOG resolved=0 unchanged=1 inputs=[/tmp/vedit-realtime-context-e2e-nOKWhy/project/rtl/left.sv,/tmp/vedit-realtime-context-e2e-nOKWhy/project/rtl/parent.sv,/tmp/vedit-realtime-context-e2e-nOKWhy/project/rtl/right.sv] rows=[unknown module 'guarded_left'|unknown module 'guarded_right']
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   7.37 sec
+
+The following tests FAILED:
+	103 - vedit-realtime-independent-children-e2e (Failed)
+Errors while running CTest

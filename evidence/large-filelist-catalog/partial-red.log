@@ -1,0 +1,24 @@
+   Compiling vd-deeplint v0.7.0 (<worktree>/crates/vd-deeplint)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.98s
+     Running tests/catalog.rs (target/debug/deps/catalog-3780b98643342d35)
+
+running 1 test
+test a_usable_independent_partial_catalog_wins_when_both_modes_report_errors ... FAILED
+
+failures:
+
+---- a_usable_independent_partial_catalog_wins_when_both_modes_report_errors stdout ----
+
+thread 'a_usable_independent_partial_catalog_wins_when_both_modes_report_errors' (412) panicked at crates/vd-deeplint/tests/catalog.rs:351:5:
+assertion `left == right` failed
+  left: ["top"]
+ right: ["guarded", "top"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_usable_independent_partial_catalog_wins_when_both_modes_report_errors
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 55 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p vd-deeplint --test catalog`

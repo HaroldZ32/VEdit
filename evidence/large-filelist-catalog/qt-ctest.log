@@ -1,0 +1,13 @@
+Test project /vedit-build/target/qt6-build
+    Start  14: vedit-app-ffi-abi-selftest
+1/4 Test  #14: vedit-app-ffi-abi-selftest .......   Passed    0.21 sec
+    Start  71: vedit-filelist-open-e2e
+2/4 Test  #71: vedit-filelist-open-e2e ..........   Passed    0.38 sec
+    Start  75: vedit-module-tree-catalog-test
+3/4 Test  #75: vedit-module-tree-catalog-test ...   Passed    3.87 sec
+    Start 100: vedit-module-closure-e2e
+4/4 Test #100: vedit-module-closure-e2e .........   Passed    5.95 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =  10.42 sec
