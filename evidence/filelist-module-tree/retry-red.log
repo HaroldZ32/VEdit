@@ -1,0 +1,22 @@
+   Compiling vd-deeplint v0.7.0 (<worktree>/crates/vd-deeplint)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.03s
+     Running tests/catalog.rs (target/filelist-module-tree/rust/debug/deps/catalog-3780b98643342d35)
+
+running 1 test
+test an_unusable_independent_retry_keeps_the_ordered_catalog_result ... FAILED
+
+failures:
+
+---- an_unusable_independent_retry_keeps_the_ordered_catalog_result stdout ----
+
+thread 'an_unusable_independent_retry_keeps_the_ordered_catalog_result' (403) panicked at crates/vd-deeplint/tests/catalog.rs:2047:9:
+malformed alternate exits zero: Some(InvalidAstJson { message: "EOF while parsing an object at line 1 column 1" })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    an_unusable_independent_retry_keeps_the_ordered_catalog_result
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p vd-deeplint --test catalog`

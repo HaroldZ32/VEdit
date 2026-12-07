@@ -238,6 +238,41 @@ fn the_real_slang_binary_matches_the_hand_written_catalog() {
 }
 
 #[test]
+fn project_catalog_keeps_child_with_an_independent_compilation_unit_guard() -> std::io::Result<()> {
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let top = fixture.path().join("top.sv");
+    let child = fixture.path().join("child.sv");
+    fs::write(
+        &top,
+        "module top; child u_child(); endmodule\n`define LOCAL_GUARD\n",
+    )?;
+    fs::write(
+        &child,
+        "`ifndef LOCAL_GUARD\nmodule child; endmodule\n`endif\n",
+    )?;
+
+    let files = [top, child];
+    let binary = slang_binary();
+    for top in [None, Some("top".to_string())] {
+        let catalog = build_catalog(
+            &files,
+            &CatalogOptions {
+                slang_binary: Some(binary.clone()),
+                top,
+                ..CatalogOptions::default()
+            },
+        );
+        assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+        assert_eq!(names(&catalog.modules), ["child", "top"]);
+        let child = module(&catalog.modules, "child");
+        assert_eq!(child.file, files[1]);
+        assert_eq!(module(&catalog.modules, "top").children[0].module, "child");
+    }
+    Ok(())
+}
+
+#[test]
 fn project_catalog_and_hierarchy_respect_cross_file_macro_order() -> std::io::Result<()> {
     let _serial = spawn_serial();
     let fixture = tempfile::tempdir()?;
@@ -1954,6 +1989,80 @@ fn fake_slang_reporting(dir: &Path, document: &Path, stderr: &str, exit_code: i3
             .unwrap_or_else(|error| panic!("chmod the fake tool: {error}"));
     }
     fake
+}
+
+#[cfg(unix)]
+#[test]
+fn an_unusable_independent_retry_keeps_the_ordered_catalog_result() -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+
+    let _serial = spawn_serial();
+    let dir = tempfile::tempdir()?;
+    let root = dir.path();
+    let files = [root.join("top.sv"), root.join("child.sv")];
+    fs::write(&files[0], "module top; endmodule\n")?;
+    fs::write(&files[1], "module child; endmodule\n")?;
+    let runner = root.join("slang-responder");
+    fs::write(
+        &runner,
+        r#"#!/bin/sh
+set -eu
+mode=independent
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --single-unit) mode=ordered ;;
+    --ast-json) shift; out="$1" ;;
+  esac
+  shift
+done
+printf '%s\n' "$mode" >> invocations
+if [ -f "$mode.ast" ]; then cp "$mode.ast" "$out"; fi
+printf '%s compiler diagnostic\n' "$mode" >&2
+exit "$(cat "$mode.exit")"
+"#,
+    )?;
+    fs::set_permissions(&runner, fs::Permissions::from_mode(0o755))?;
+    let ordered_path = root.join("ordered.ast");
+    let independent_path = root.join("independent.ast");
+    let invocations = root.join("invocations");
+    let ordered = duplicate_sites_document("top", &[("top.sv".to_string(), 1)]);
+    let independent = duplicate_sites_document("child", &[("child.sv".to_string(), 1)]);
+    let options = CatalogOptions {
+        slang_binary: Some(runner),
+        ..CatalogOptions::default()
+    };
+    fs::write(&ordered_path, ordered)?;
+    fs::write(root.join("ordered.exit"), "1")?;
+
+    for (case, alternate, exit) in [
+        ("malformed alternate exits zero", "{", "0"),
+        ("schema invalid alternate exits zero", "{}", "0"),
+        ("both invocations exit nonzero", independent.as_str(), "1"),
+    ] {
+        fs::write(&independent_path, alternate)?;
+        fs::write(root.join("independent.exit"), exit)?;
+        fs::write(&invocations, "")?;
+        let catalog = build_catalog(&files, &options);
+        assert_eq!(fs::read_to_string(&invocations)?, "ordered\nindependent\n");
+        assert!(catalog.failure.is_none(), "{case}: {:?}", catalog.failure);
+        assert_eq!(names(&catalog.modules), ["top"], "{case}");
+        assert_eq!(catalog.modules[0].file, files[0], "{case}");
+    }
+
+    fs::remove_file(&ordered_path)?;
+    fs::write(&independent_path, "{")?;
+    fs::write(root.join("independent.exit"), "0")?;
+    let catalog = build_catalog(&files, &options);
+    assert!(
+        matches!(
+            catalog.failure,
+            Some(vd_deeplint::LintFailure::MissingOutput { exit_code: Some(1), ref stderr, .. })
+                if stderr.contains("ordered compiler diagnostic")
+        ),
+        "{:?}",
+        catalog.failure
+    );
+    Ok(())
 }
 
 #[test]

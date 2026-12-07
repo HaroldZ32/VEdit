@@ -1,0 +1,21 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/filelist_release_regression.rs (<worktree>/target/filelist-module-tree/release-tests/debug/deps/filelist_release_regression-d17fd09be66ecdb6)
+
+running 1 test
+modules=["top"]
+
+thread 'filelist_catalog_keeps_an_instantiated_child_with_a_file_local_guard' (48) panicked at crates/vd-deeplint/tests/filelist_release_regression.rs:21:5:
+assertion `left == right` failed
+  left: ["top"]
+ right: ["child", "top"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test filelist_catalog_keeps_an_instantiated_child_with_a_file_local_guard ... FAILED
+
+failures:
+
+failures:
+    filelist_catalog_keeps_an_instantiated_child_with_a_file_local_guard
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p vd-deeplint --test filelist_release_regression`

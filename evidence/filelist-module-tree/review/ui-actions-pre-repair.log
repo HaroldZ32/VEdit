@@ -1,0 +1,20 @@
+5b1152cbe12e92a815d99ecb04dcfb6faa6e9b19714d0d7c661ba02a82845cb7  /vedit-build/target/filelist-module-tree/vedit-app-baseline
+variant=baseline app=/vedit-build/target/filelist-module-tree/vedit-app-baseline --state-dir /state/settings-baseline /state/project/sources.f
+click label=Import x=508 y=430 button=1
+PROJECT-ROOT-FILES root='/state/project' files=2
+click label=File x=41 y=10 button=1
+click label=Quit x=70 y=420 button=1
+variant=baseline app exit=0
+290a9671f56b78257ec7cae126f36a9d581e00a0737948113586df261c1c06e1  /vedit-build/target/filelist-module-tree/review/vedit-app-pre-repair-t2
+variant=fixed app=/vedit-build/target/filelist-module-tree/review/vedit-app-pre-repair-t2 --state-dir /state/settings-fixed /state/project/sources.f
+click label=Import x=508 y=430 button=1
+PROJECT-ROOT-FILES root='/state/project' files=2
+click label=Context-Menu x=930 y=176 button=3
+click label=Go-to-Definition x=1005 y=213 button=1
+click label=Context-Menu x=930 y=176 button=3
+click label=Go-to-Instantiation x=1005 y=191 button=1
+search: jump opened '/state/project/child.sv' line=2 column=8 (cursor=2:8)
+search: jump opened '/state/project/top.sv' line=1 column=19 (cursor=1:19)
+click label=File x=41 y=10 button=1
+click label=Quit x=70 y=420 button=1
+variant=fixed app exit=0

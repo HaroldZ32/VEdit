@@ -1,0 +1,59 @@
+$ slang --show-parsed-files --ast-json independent.json --ast-json-source-info -F sources.f
+Parsing design file '<worktree>/evidence/filelist-module-tree/fixture/top.sv'.
+Parsing design file '<worktree>/evidence/filelist-module-tree/fixture/child.sv'.
+Top level design units:
+    top
+
+
+Build succeeded: 0 errors, 0 warnings
+independent exit=0
+$ slang --single-unit --show-parsed-files --ast-json ordered.json --ast-json-source-info -F sources.f
+top.sv:1:13: error: unknown module 'child'
+module top; child u_child(); endmodule
+            ^~~~~
+Parsing design file '<worktree>/evidence/filelist-module-tree/fixture/top.sv'.
+Parsing design file '<worktree>/evidence/filelist-module-tree/fixture/child.sv'.
+Top level design units:
+    top
+
+
+Build failed: 1 error, 0 warnings
+ordered exit=1
+{"definitions":["child","top"],"child_instances":[{"kind":"Instance","name":"u_child"}]}
+{"definitions":["top"],"child_instances":[{"kind":"UninstantiatedDef","name":"u_child"}]}
+b51ed893be10a5192402159cc3aa5f483e41003d
+$ cargo +stable test --offline --locked -p vd-deeplint --test filelist_release_regression -- --nocapture from tag v0.6.1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests/filelist_release_regression.rs (target/filelist-module-tree/release-tests/debug/deps/filelist_release_regression-1af313137cebf7b4)
+
+running 1 test
+modules=["child", "top"]
+test filelist_catalog_keeps_an_instantiated_child_with_a_file_local_guard ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+v0.6.1 exit=0
+53e03bf4a3fb666e8846801823e679e7c27bd698
+$ cargo +stable test --offline --locked -p vd-deeplint --test filelist_release_regression -- --nocapture from tag v0.6.2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/filelist_release_regression.rs (target/filelist-module-tree/release-tests/debug/deps/filelist_release_regression-d17fd09be66ecdb6)
+
+running 1 test
+modules=["top"]
+
+thread 'filelist_catalog_keeps_an_instantiated_child_with_a_file_local_guard' (87) panicked at crates/vd-deeplint/tests/filelist_release_regression.rs:21:5:
+assertion `left == right` failed
+  left: ["top"]
+ right: ["child", "top"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test filelist_catalog_keeps_an_instantiated_child_with_a_file_local_guard ... FAILED
+
+failures:
+
+failures:
+    filelist_catalog_keeps_an_instantiated_child_with_a_file_local_guard
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p vd-deeplint --test filelist_release_regression`
+v0.6.2 exit=101

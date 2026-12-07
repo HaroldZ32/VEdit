@@ -1,0 +1,144 @@
+CHECK PASS gate.fixture
+kf.sonnet.core: Sonnet: No speller backends available!
+[app-shell] Diagnostics unavailable: verible-verilog-ls not found (bundled, local checkout, imported vars, PATH and env all empty). Impact: Verible diagnostics, navigation and the outline are unavailable. Fix: bundle `verible-verilog-ls`/`slang` in the product's bin/ next to vd-app, run `bash scripts/fetch-verible.sh` and `bash build/slang/build.sh` in a source checkout, install them on PATH, or set VEDIT_VERIBLE_LS / VEDIT_SLANG.
+TOOLCHAIN source=verible:missing slang:local missing=[verible] aux source=slang-server:missing verible-format:missing verible-lint:missing missing=[slang-server, verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+SWITCH-FAILED from=slang requested-lsp=slang requested-lint=slang reason='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=2
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=tool-missing'
+PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-RCXosL/project' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-RCXosL/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=3
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+CHECK PASS gate.panel
+CHECK PASS gate.holder
+CHECK PASS gate.project-model
+CHECK PASS gate.factory
+CHECK PASS gate.diagnostics-controller
+CHECK PASS gate.top-control
+CHECK PASS gate.no-filelist-no-catalog  catalogRuns=0
+CHECK PASS gate.project-gate-closed  projectGate=0
+CHECK PASS gate.top-disabled  enabled=0
+CHECK PASS gate.no-filelist-reason  No filelist — import a .f filelist (Project ▸ Import Filelist…) to build the module tree; until then every tool works on the open file.
+CHECK PASS gate.published-hasFilelist-false  hasFilelist=0
+CHECK PASS gate.poller-no-file-set  valid=1 files=
+CHECK PASS gate.no-project-pass  serial=0 running=0
+CHECK PASS single.pane
+CHECK PASS single.open-active
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+CHECK PASS single.no-catalog-closure-empty  closure-keys=0
+CHECK PASS single.realtime-set-is-one-file  published=1 set=[/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv]
+CHECK PASS single.realtime-sets-count  files=1
+CHECK PASS import.accepted
+CHECK PASS import.one-catalog-run  answered=1 runs=1 error=''
+CHECK PASS import.catalog-file-set  fileSet=3 modules=3
+CHECK PASS import.repeat-same-module-two-sites  catalog sites=2
+CHECK PASS import.repeat-two-distinct-subtrees  closure_top.u_mid,closure_top.u_mid.selected.bank[-2].u_leaf,closure_top.u_mid.selected.bank[0].u_leaf,closure_top.u_mid.selected.bank[2].u_leaf,closure_top.u_mid_copy,closure_top.u_mid_copy.alternate.u_else
+CHECK PASS import.specialized-child-sites  selected.bank[-2].u_leaf:mid.sv:4,selected.bank[0].u_leaf:mid.sv:4,selected.bank[2].u_leaf:mid.sv:4,alternate.u_else:mid.sv:7
+PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-RCXosL/project' files=3
+PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-RCXosL/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+CHECK PASS import.catalog-settles  runs=1 -> 1
+CHECK PASS import.no-lint-pass  serial=0 -> 0 running=0
+CHECK PASS closure.real-direct-child  top -> [/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv]
+CHECK PASS closure.real-no-grandchild  top -> [/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv]
+CHECK PASS closure.real-mid-to-leaf  mid -> [/tmp/vedit-module-closure-e2e-RCXosL/project/leaf.sv]
+CHECK PASS closure.real-leaf-empty  leaf -> []
+CHECK PASS closure.real-modules-published  published=3 modules=3
+CHECK PASS g1d.closure-is-the-real-catalog  published=3 derived=3
+CHECK PASS g1d.closure-files-are-catalog-definitions  files=2 foreign=[]
+CHECK PASS g1d.realtime.open-current
+CHECK PASS g1d.realtime-set-is-derived-from-closure  set=[/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv] allowed=[/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv] outside=[]
+CHECK PASS g1d.realtime-set-direct-child-only  set=[/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv]
+CHECK PASS g1d.session-set-is-derived-from-closure  session=[/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv] outside=[]
+CHECK PASS g1d.no-project-filelist-in-the-compile-set  offenders=[]
+CHECK g1d.build-context-file SKIP (the generated slang build file is owned by the Rust session worker (no handle here); content locked by crates/vd-ffi/tests/build_context_no_filelist.rs)
+CHECK PASS g1a.golden-set-adopted  goldenFileCount=3 projectFiles=3
+CHECK PASS g1a.golden-set-is-the-filelist-not-the-directory  files=[/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/leaf.sv]
+CHECK PASS g1a.file-set-comes-from-the-project-lane  source='project-lane' published=3 golden=3
+CHECK PASS g1a.open-outside
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=8
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=tool-missing requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=<none> warnings=0 lsp-message='slang-server not found (bundled, local checkout, imported vars, PATH and env all empty)' lint-message=''
+CHECK PASS g1a.outside-realtime-set-is-the-file-alone  set=[/tmp/vedit-module-closure-e2e-RCXosL/project/outside.sv]
+CHECK PASS g1a.session-excludes-the-outside-file  session=[/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv]
+CHECK PASS g1a.session-keeps-the-golden-documents  session=[/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv]
+CHECK PASS g1a.session-matches-controller  controller=[/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv] published=[/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv]
+CHECK PASS g1a.realtime-sets-publish-outside-count  outsideFileCount=1
+CHECK PASS g1a.realtime-sets-publish-golden-count  goldenFileCount=3
+CHECK PASS g1a.compile-set-is-the-outside-file-alone  compile=[/tmp/vedit-module-closure-e2e-RCXosL/project/outside.sv]
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=9
+CHECK PASS g1a.inside-set-unchanged-after-outside-open  set=[/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv] expected=[/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv]
+CHECK PASS g1a.outside-count-kept-while-open  outsideFileCount=1
+CHECK PASS g1a.compile-set-excludes-the-outside-file  compile=[/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv]
+CHECK PASS top.combo-enabled
+[app-shell] 1 file(s) outside the top closure_mid are not analysed
+CHECK PASS top.reruns-catalog  scoped=1 runs=2 top='closure_mid'
+CHECK PASS top.tree-root-is-top  roots=[closure_mid]
+CHECK PASS top.client-top  closure_mid
+CHECK PASS top.same-value-reruns  runs=2 -> 3
+CHECK PASS top.invalid-falls-back  top='' runs=4
+CHECK PASS top.invalid-note  slang · 3 module(s) · 1 top(s) · 14 ms · 19056 KiB peak
+root: /tmp/vedit-module-closure-e2e-RCXosL/project
+top 'NO_SUCH_MODULE' is not in the module catalog — fell back to Auto
+CHECK PASS top.invalid-roots-are-auto  roots=[closure_top]
+CHECK PASS g1c.fixture
+CHECK PASS g1c.import
+CHECK PASS g1c.catalog-publishes-the-loser  shadowed=[/tmp/vedit-module-closure-e2e-RCXosL/project/dup_b_loser.sv] error=''
+CHECK PASS g1c.catalog-keeps-every-other-file  shadowed=[/tmp/vedit-module-closure-e2e-RCXosL/project/dup_b_loser.sv]
+CHECK PASS g1c.shell-publishes-the-shadowed-list  published=[/tmp/vedit-module-closure-e2e-RCXosL/project/dup_b_loser.sv]
+CHECK PASS g1c.summary-names-the-exclusion  slang · 4 module(s) · 3 top(s) · 62 ms · 21160 KiB peak · ⚠ module 'dup_shared' is defined 3 times (dup_b_loser.sv, dup_c_unique.sv, dup_a_winner.sv); using dup_a_winner.sv; ports of module 'dup_shared' are unavailable: the adopted definition in dup_a_winner.sv (line 1) has no body in the elaborated AST · ⚠ dup_b_loser.sv is excluded from the compiler input because every module it defines lost the duplicate pick root: /tmp/vedit-module-closure-e2e-RCXosL/project top 'NO_SUCH_MODULE' is not in the module catalog — fell back to Auto
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=18
+PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-RCXosL/project' files=6
+PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-RCXosL/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=19
+CHECK PASS g1c.project-set-adopted  files=6 [/tmp/vedit-module-closure-e2e-RCXosL/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/leaf.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv]
+CHECK PASS g1c.project-lint-action
+LINT-PROJECT engine=slang files=5 lsp-backend=verible include-dirs=0 defines=0 skipped-open=0 non-source=0 automatic=0
+CHECK PASS g1c.project-lint-drops-the-loser  requested=[/tmp/vedit-module-closure-e2e-RCXosL/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/leaf.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv]
+CHECK PASS g1c.project-lint-keeps-the-other-two  requested=[/tmp/vedit-module-closure-e2e-RCXosL/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/leaf.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv]
+CHECK PASS g1c.project-lint-count-is-file-set-minus-shadowed  requested=5 projectSet=6
+CHECK PASS g1c.opened-loser-is-analysed-alone  opened=1 set=[/tmp/vedit-module-closure-e2e-RCXosL/project/dup_b_loser.sv] error=''
+CHECK PASS g1c.session-keeps-the-loser-out  session=[/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv]
+CHECK PASS g1c.compile-set-is-the-loser-alone  compile=[/tmp/vedit-module-closure-e2e-RCXosL/project/dup_b_loser.sv]
+CHECK PASS g1c.late-fixture
+CHECK PASS g1c.late-catalog-window  wrapper='/tmp/vedit-module-closure-e2e-RCXosL/hold-catalog-slang.sh' slang='/vedit-build/build/slang/out/slang'
+CHECK PASS g1c.late-import
+CHECK PASS g1c.late-catalog-child-held  /tmp/vedit-module-closure-e2e-RCXosL/catalog-held
+LINT-PASS-FINISHED automatic=0 errors=1 files=5 dialogs=0 notice=1
+DIAG-ROWS count=1 option-names=1 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=23
+DIAG-ROW file='/tmp/vedit-module-closure-e2e-RCXosL/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+PROJECT-ROOT-FILES root='/tmp/vedit-module-closure-e2e-RCXosL/project' files=8
+PROJECT-ROOT-ENV root='/tmp/vedit-module-closure-e2e-RCXosL/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=1 option-names=1 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=24
+DIAG-ROW file='/tmp/vedit-module-closure-e2e-RCXosL/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+CHECK PASS g1c.late-golden-adopted  golden=/tmp/vedit-module-closure-e2e-RCXosL/project/dup_a_winner.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/dup_c_unique.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/late_a_winner.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/late_b_loser.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/leaf.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/mid.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/top.sv
+DIAG-ROWS count=1 option-names=1 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=25
+DIAG-ROW file='/tmp/vedit-module-closure-e2e-RCXosL/project/dup_c_unique.sv' line=1 column=8 severity=1 code='DuplicateDefinition' option='duplicate-definition' source='cli:slang' origin=1
+CHECK PASS g1c.late-opened-before-the-catalog  backend=verible opened=1 observed=1 revision-pending=1 shadowed=[]
+CHECK PASS g1c.late-catalog-child-released
+CHECK PASS g1c.late-catalog-keeps-the-winner  /tmp/vedit-module-closure-e2e-RCXosL/project/late_a_winner.sv
+CHECK PASS g1c.late-catalog-published-the-loser  shadowed=/tmp/vedit-module-closure-e2e-RCXosL/project/dup_b_loser.sv,/tmp/vedit-module-closure-e2e-RCXosL/project/late_b_loser.sv
+CHECK PASS g1c.late-catalog-drops-the-open-loser  compile=[/tmp/vedit-module-closure-e2e-RCXosL/project/late_b_loser.sv]
+CHECK PASS g1c.late-catalog-session-keeps-the-loser-out  session=[/tmp/vedit-module-closure-e2e-RCXosL/project/late_a_winner.sv]
+SUMMARY checks=87 failures=0 skips=1
+Test project /vedit-build/target/filelist-module-tree/qt
+    Start 14: vedit-app-ffi-abi-selftest
+1/3 Test #14: vedit-app-ffi-abi-selftest .......   Passed    0.13 sec
+    Start 71: vedit-filelist-open-e2e
+2/3 Test #71: vedit-filelist-open-e2e ..........   Passed    0.59 sec
+    Start 75: vedit-module-tree-catalog-test
+3/3 Test #75: vedit-module-tree-catalog-test ...***Failed    0.07 sec
+FAIL catalog.real — the lane fixture and a built slang are required (fixture='/vedit-build/src/workspace/module_tree/fixtures/ux-batch-2' slang=''); run bash build/slang/build.sh
+FAIL: 0 check(s), 1 failure(s)
+
+
+67% tests passed, 1 tests failed out of 3
+
+Total Test time (real) =   0.80 sec
+
+The following tests FAILED:
+	 75 - vedit-module-tree-catalog-test (Failed)
+Errors while running CTest
