@@ -532,16 +532,21 @@ fn elaborate_impl(
         && matches!(units, AstCompilationUnits::IndependentWithOrderedFallback)
         && run.failure.is_none();
     if let Some(sink) = on_json.as_mut().filter(|_| ordered_fallback) {
+        let finish = |mut report: HierarchyReport, run: ToolRun| {
+            report.tool = run.tool;
+            report.elapsed = started.elapsed();
+            if cancel.is_some_and(|flag| flag.load(Ordering::SeqCst)) {
+                report.failure = Some(LintFailure::Cancelled);
+            }
+            report
+        };
+        let mut parse = |path: &Path, run: &ToolRun| {
+            ast_output_size(path, run.exit_code, &run.stderr)?;
+            sink(path, run.exit_code, &run.stderr, &run.stdout)
+        };
         if run.exit_code == Some(0) {
-            match sink(&json_path, run.exit_code, &run.stderr, &run.stdout) {
-                Ok(()) => {
-                    report.tool = run.tool;
-                    report.elapsed = started.elapsed();
-                    if cancel.is_some_and(|flag| flag.load(Ordering::SeqCst)) {
-                        report.failure = Some(LintFailure::Cancelled);
-                    }
-                    return report;
-                }
+            match parse(&json_path, &run) {
+                Ok(()) => return finish(report, run),
                 Err(failure) => run.failure = Some(failure),
             }
         }
@@ -559,25 +564,26 @@ fn elaborate_impl(
             report.peak_rss_kb = report.peak_rss_kb.max(retry.peak_rss_kb);
             if matches!(retry.failure, Some(LintFailure::Cancelled)) {
                 run.failure = retry.failure;
-            } else if retry.failure.is_none() {
-                let parsed = ast_output_size(&ordered_json, retry.exit_code, &retry.stderr)
-                    .and_then(|_| {
-                        sink(&ordered_json, retry.exit_code, &retry.stderr, &retry.stdout)
-                    });
-                let cancelled = cancel.is_some_and(|flag| flag.load(Ordering::SeqCst));
-                match parsed {
-                    Ok(()) if !cancelled => {
-                        report.tool = retry.tool;
-                        report.elapsed = started.elapsed();
-                        return report;
+            } else if retry.failure.is_none() && matches!(retry.exit_code, Some(0 | 1)) {
+                // A second diagnostic exit cannot displace a readable independent
+                // partial tree. Walk that AST first and use the retry only if needed.
+                if retry.exit_code == Some(1) && run.failure.is_none() {
+                    match parse(&json_path, &run) {
+                        Ok(()) => return finish(report, run),
+                        Err(failure) => run.failure = Some(failure),
                     }
-                    Ok(()) | Err(LintFailure::Cancelled) => {
-                        run.failure = Some(LintFailure::Cancelled);
+                }
+                if !matches!(run.failure, Some(LintFailure::Cancelled)) {
+                    match parse(&ordered_json, &retry) {
+                        Ok(()) => return finish(report, retry),
+                        Err(LintFailure::Cancelled) => run.failure = Some(LintFailure::Cancelled),
+                        Err(_) => {} // Retain the independent result or failure.
                     }
-                    Err(failure) if run.failure.is_some() => run.failure = Some(failure),
-                    Err(_) => {} // The independent invocation may have a usable partial AST.
                 }
             }
+        }
+        if cancel.is_some_and(|flag| flag.load(Ordering::SeqCst)) {
+            run.failure = Some(LintFailure::Cancelled);
         }
     }
     report.tool = run.tool;

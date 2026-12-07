@@ -326,6 +326,92 @@ fn catalog_keeps_guarded_roots_when_both_compilation_modes_succeed() -> std::io:
 }
 
 #[test]
+fn a_usable_independent_partial_catalog_wins_when_both_modes_report_errors() -> std::io::Result<()>
+{
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let top = fixture.path().join("top.sv");
+    let guarded = fixture.path().join("guarded.sv");
+    fs::write(
+        &top,
+        "module top; missing_dependency u_missing(); endmodule\n`define LOCAL_GUARD\n",
+    )?;
+    fs::write(
+        &guarded,
+        "`ifndef LOCAL_GUARD\nmodule guarded; endmodule\n`endif\n",
+    )?;
+
+    let catalog = build_catalog(
+        &[top, guarded],
+        &CatalogOptions {
+            slang_binary: Some(slang_binary()),
+            ..CatalogOptions::default()
+        },
+    );
+    assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+    assert_eq!(names(&catalog.modules), ["guarded", "top"]);
+    let warning = catalog.warning.as_deref().unwrap_or_default();
+    assert!(warning.contains("may be incomplete"), "{warning}");
+    assert!(
+        warning.contains("unknown module 'missing_dependency'"),
+        "{warning}"
+    );
+    Ok(())
+}
+
+#[test]
+fn catalog_uses_independent_edges_until_a_conditional_macro_is_defined_for_the_project(
+) -> std::io::Result<()> {
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let macros = fixture.path().join("macros.sv");
+    let top = fixture.path().join("top.sv");
+    let leaf = fixture.path().join("leaf.sv");
+    fs::write(&macros, "`define ENABLE_EDGE\n")?;
+    fs::write(
+        &top,
+        "module top;\n`ifdef ENABLE_EDGE\nleaf u_leaf();\n`endif\nendmodule\n",
+    )?;
+    fs::write(&leaf, "module leaf; endmodule\n")?;
+    let files = [macros, top, leaf];
+    let binary = slang_binary();
+    let ordered = elaborate(
+        &files,
+        &HierarchyOptions {
+            slang_binary: Some(binary.clone()),
+            top: Some("top".to_owned()),
+            ..HierarchyOptions::default()
+        },
+    );
+    assert!(ordered.failure.is_none(), "{:?}", ordered.failure);
+    assert!(ordered.instance("top.u_leaf").is_some());
+
+    for enabled in [false, true] {
+        let catalog = build_catalog(
+            &files,
+            &CatalogOptions {
+                slang_binary: Some(binary.clone()),
+                top: Some("top".to_owned()),
+                defines: enabled
+                    .then(|| "ENABLE_EDGE".to_owned())
+                    .into_iter()
+                    .collect(),
+                ..CatalogOptions::default()
+            },
+        );
+        assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+        let top = module(&catalog.modules, "top");
+        assert_eq!(top.children.len(), usize::from(enabled));
+        if enabled {
+            assert_eq!(top.children[0].module, "leaf");
+            assert_eq!(module(&catalog.modules, "leaf").file, files[2]);
+        }
+        assert_eq!(catalog.reachable_files.contains(&files[2]), enabled);
+    }
+    Ok(())
+}
+
+#[test]
 fn project_catalog_and_hierarchy_respect_cross_file_macro_order() -> std::io::Result<()> {
     let _serial = spawn_serial();
     let fixture = tempfile::tempdir()?;
@@ -2070,7 +2156,7 @@ while [ "$#" -gt 0 ]; do
 done
 printf '%s\n' "$mode" >> invocations
 if [ -f "$mode.ast" ]; then cp "$mode.ast" "$out"; fi
-printf '%s compiler diagnostic\n' "$mode" >&2
+printf 'error: %s compiler diagnostic\n' "$mode" >&2
 exit "$(cat "$mode.exit")"
 "#,
     )?;
@@ -2087,12 +2173,12 @@ exit "$(cat "$mode.exit")"
     fs::write(&ordered_path, ordered)?;
     fs::write(root.join("ordered.exit"), "1")?;
 
-    for (case, alternate, exit) in [
-        ("malformed alternate exits zero", "{", "0"),
-        ("schema invalid alternate exits zero", "{}", "0"),
-        ("both invocations exit nonzero", independent.as_str(), "1"),
+    for (case, primary, exit) in [
+        ("malformed primary exits zero", "{", "0"),
+        ("schema invalid primary exits zero", "{}", "0"),
+        ("malformed primary exits nonzero", "{", "1"),
     ] {
-        fs::write(&independent_path, alternate)?;
+        fs::write(&independent_path, primary)?;
         fs::write(root.join("independent.exit"), exit)?;
         fs::write(&invocations, "")?;
         let catalog = build_catalog(&files, &options);
@@ -2100,9 +2186,31 @@ exit "$(cat "$mode.exit")"
         assert!(catalog.failure.is_none(), "{case}: {:?}", catalog.failure);
         assert_eq!(names(&catalog.modules), ["top"], "{case}");
         assert_eq!(catalog.modules[0].file, files[0], "{case}");
+        let warning = catalog.warning.as_deref().unwrap_or_default();
+        assert!(warning.contains("may be incomplete"), "{case}: {warning}");
+        assert!(
+            warning.contains("error: ordered compiler diagnostic"),
+            "{case}: {warning}"
+        );
     }
 
     fs::write(&independent_path, &independent)?;
+    fs::write(root.join("independent.exit"), "1")?;
+    fs::write(&invocations, "")?;
+    let catalog = build_catalog(&files, &options);
+    assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+    assert_eq!(names(&catalog.modules), ["child"]);
+    let warning = catalog.warning.as_deref().unwrap_or_default();
+    assert!(
+        warning.contains("error: independent compiler diagnostic"),
+        "{warning}"
+    );
+    assert!(
+        !warning.contains("error: ordered compiler diagnostic"),
+        "{warning}"
+    );
+    assert_eq!(fs::read_to_string(&invocations)?, "independent\nordered\n");
+
     fs::write(root.join("independent.exit"), "0")?;
     fs::write(&invocations, "")?;
     let catalog = build_catalog(&files, &options);
@@ -2127,8 +2235,7 @@ exit "$(cat "$mode.exit")"
     assert!(
         matches!(
             catalog.failure,
-            Some(vd_deeplint::LintFailure::MissingOutput { exit_code: Some(1), ref stderr, .. })
-                if stderr.contains("ordered compiler diagnostic")
+            Some(vd_deeplint::LintFailure::InvalidAstJson { .. })
         ),
         "{:?}",
         catalog.failure

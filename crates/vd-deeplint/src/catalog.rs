@@ -467,6 +467,7 @@ pub fn build_catalog_cancellable(
         /// B-5: the `duplicate definition` diagnostics `slang` printed, as
         /// `(name, verbatim line)`. Kept even when the child exited non-zero.
         slang_duplicates: Vec<(String, String)>,
+        compiler_warning: Option<String>,
         /// G1-c: the files every module declaration of which lost the duplicate
         /// pick, plus the sentence naming them.
         shadowed_files: Vec<PathBuf>,
@@ -552,6 +553,7 @@ pub fn build_catalog_cancellable(
             // docs); the diagnostics that came with it are read before the walk so
             // they cannot be lost when the walk returns.
             let slang_duplicates = duplicate_definition_lines(stderr);
+            let compiler_warning = compiler_partial_warning(exit_code, stderr, &slang_duplicates);
             let walk = std::thread::Builder::new()
                 .name("vd-catalog-walk".to_string())
                 .stack_size(crate::ast_prune::WALK_STACK_BYTES)
@@ -632,6 +634,7 @@ pub fn build_catalog_cancellable(
                         duplicate_warnings,
                         duplicate_modules,
                         slang_duplicates,
+                        compiler_warning,
                         shadowed_files,
                         shadowed_warning,
                         retained_fully: pruned.retained_fully,
@@ -681,6 +684,7 @@ pub fn build_catalog_cancellable(
         duplicate_warnings,
         duplicate_modules,
         slang_duplicates,
+        compiler_warning,
         shadowed_files,
         shadowed_warning,
         retained_fully,
@@ -705,6 +709,7 @@ pub fn build_catalog_cancellable(
             warnings.push(format!("slang reported: {line}"));
         }
     }
+    warnings.extend(compiler_warning);
     if !retained_fully {
         warnings.push(format!(
             "the elaborated design exceeded the catalog's {node_budget} node retention budget: \
@@ -2105,6 +2110,27 @@ fn duplicate_definition_lines(stderr: &str) -> Vec<(String, String)> {
         found.push((name.to_string(), line.to_string()));
     }
     found
+}
+
+fn compiler_partial_warning(
+    exit_code: Option<i32>,
+    stderr: &str,
+    duplicates: &[(String, String)],
+) -> Option<String> {
+    let code = exit_code.filter(|code| *code != 0)?;
+    let diagnostic = stderr
+        .lines()
+        .map(str::trim)
+        .find(|line| line.contains("error:") && !line.contains("duplicate definition of '"));
+    // The catalog already explains duplicate definitions in detail.
+    if diagnostic.is_none() && !duplicates.is_empty() {
+        return None;
+    }
+    let message = format!("Slang exited with code {code}. The module tree may be incomplete.");
+    Some(match diagnostic {
+        Some(line) => format!("{message} {}", line.chars().take(200).collect::<String>()),
+        None => message,
+    })
 }
 
 /// Elaborated path of every instance in the design, keyed by AST address.
