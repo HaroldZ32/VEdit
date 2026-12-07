@@ -323,7 +323,7 @@ pub fn elaborate_trace(
 ) -> Result<(TraceIndex, Vec<PathBuf>), LintFailure> {
     let mut dependencies = Vec::new();
     let mut index = None;
-    let mut sink = |path: &Path, exit: Option<i32>, stderr: &str, _: &str| {
+    let mut sink = |path: &Path, exit: Option<i32>, stderr: &str, _: &str, _: bool| {
         let (index_result, instances) = navigation::build_trace(path, root, cancel)?;
         let partial = match exit {
             Some(0) => None,
@@ -393,7 +393,7 @@ pub(crate) fn run_ast_json<T>(
         files,
         options,
         units,
-        |path, code, stderr, _| parse(path, code, stderr),
+        |path, code, stderr, _, _| parse(path, code, stderr),
         None,
         false,
     )
@@ -410,7 +410,7 @@ pub(crate) fn run_ast_json_cancellable<T>(
     files: &[PathBuf],
     options: &HierarchyOptions,
     units: AstCompilationUnits,
-    mut parse: impl FnMut(&Path, Option<i32>, &str, &str) -> Result<T, LintFailure>,
+    mut parse: impl FnMut(&Path, Option<i32>, &str, &str, bool) -> Result<T, LintFailure>,
     cancel: Option<&AtomicBool>,
     trace_includes: bool,
 ) -> (HierarchyReport, Option<T>) {
@@ -419,9 +419,10 @@ pub(crate) fn run_ast_json_cancellable<T>(
         let mut sink = |path: &Path,
                         exit_code: Option<i32>,
                         stderr: &str,
-                        stdout: &str|
+                        stdout: &str,
+                        single_unit: bool|
          -> Result<(), LintFailure> {
-            captured = Some(parse(path, exit_code, stderr, stdout)?);
+            captured = Some(parse(path, exit_code, stderr, stdout, single_unit)?);
             Ok(())
         };
         elaborate_impl(
@@ -439,7 +440,7 @@ pub(crate) fn run_ast_json_cancellable<T>(
 
 /// What the caller does with the `--ast-json` file while its tempdir is alive.
 type JsonSink<'a> =
-    Option<&'a mut dyn FnMut(&Path, Option<i32>, &str, &str) -> Result<(), LintFailure>>;
+    Option<&'a mut dyn FnMut(&Path, Option<i32>, &str, &str, bool) -> Result<(), LintFailure>>;
 
 fn elaborate_impl(
     files: &[PathBuf],
@@ -488,8 +489,9 @@ fn elaborate_impl(
         argv.push(dep_path.as_os_str().to_os_string());
     }
     let multiple_units = slang_project_uses_single_unit(files);
+    let single_unit = multiple_units && matches!(units, AstCompilationUnits::Project);
     let single_unit_arg = argv.len();
-    if multiple_units && matches!(units, AstCompilationUnits::Project) {
+    if single_unit {
         argv.push(std::ffi::OsString::from(SLANG_SINGLE_UNIT));
     }
     push_slang_preprocessor_args(&mut argv, &options.include_dirs, &options.defines);
@@ -540,12 +542,12 @@ fn elaborate_impl(
             }
             report
         };
-        let mut parse = |path: &Path, run: &ToolRun| {
+        let mut parse = |path: &Path, run: &ToolRun, single_unit| {
             ast_output_size(path, run.exit_code, &run.stderr)?;
-            sink(path, run.exit_code, &run.stderr, &run.stdout)
+            sink(path, run.exit_code, &run.stderr, &run.stdout, single_unit)
         };
         if run.exit_code == Some(0) {
-            match parse(&json_path, &run) {
+            match parse(&json_path, &run, single_unit) {
                 Ok(()) => return finish(report, run),
                 Err(failure) => run.failure = Some(failure),
             }
@@ -568,13 +570,13 @@ fn elaborate_impl(
                 // A second diagnostic exit cannot displace a readable independent
                 // partial tree. Walk that AST first and use the retry only if needed.
                 if retry.exit_code == Some(1) && run.failure.is_none() {
-                    match parse(&json_path, &run) {
+                    match parse(&json_path, &run, single_unit) {
                         Ok(()) => return finish(report, run),
                         Err(failure) => run.failure = Some(failure),
                     }
                 }
                 if !matches!(run.failure, Some(LintFailure::Cancelled)) {
-                    match parse(&ordered_json, &retry) {
+                    match parse(&ordered_json, &retry, true) {
                         Ok(()) => return finish(report, retry),
                         Err(LintFailure::Cancelled) => run.failure = Some(LintFailure::Cancelled),
                         Err(_) => {} // Retain the independent result or failure.
@@ -606,7 +608,7 @@ fn elaborate_impl(
         // The catalog streams the document itself (so retained memory is bounded
         // by the catalog, not by the raw JSON); it owns the size policy and the
         // parse, and reports its own typed failure.
-        if let Err(failure) = sink(&json_path, exit_code, &stderr, &run.stdout) {
+        if let Err(failure) = sink(&json_path, exit_code, &stderr, &run.stdout, single_unit) {
             report.failure = Some(failure);
             report.elapsed = started.elapsed();
             return report;

@@ -726,6 +726,7 @@ private:
         projectContextRunning_ = true;
         workerProjectContextVersion_ = projectContextVersion_;
         const QVariantMap owners = shell_->property("vedit.moduleTree.owners").toMap();
+        const bool cleanIndependentUnits = shell_->property("vedit.moduleTree.cleanIndependentUnits").toBool();
         const QStringList includeDirs = shell_->property("vedit.project.includeDirs").toStringList();
         const QStringList defines = shell_->property("vedit.project.defines").toStringList();
         const QString compiler = controller_->toolchainReport().slang.path;
@@ -733,10 +734,11 @@ private:
         QPromise<diagnostics::ProjectRealtimeContext> promise;
         projectContextWorker_.setFuture(promise.future());
         QThreadPool::globalInstance()->start([files = projectCompilationFiles_, owners, includeDirs,
-                                              defines, compiler, root, promise = std::move(promise)]() mutable {
+                                              defines, compiler, root, cleanIndependentUnits,
+                                              promise = std::move(promise)]() mutable {
             promise.start();
             promise.addResult(diagnostics::ProjectRealtimeContext::prepare(
-                files, owners, includeDirs, defines, compiler, root));
+                files, owners, includeDirs, defines, compiler, root, cleanIndependentUnits));
             promise.finish();
         });
     }

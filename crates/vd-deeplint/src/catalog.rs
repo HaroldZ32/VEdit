@@ -224,6 +224,8 @@ pub struct ModuleCatalog {
     pub modules: Vec<CatalogModule>,
     /// Presentation data from a complete AST, when its instance shape is understood.
     pub elaborated: Option<ElaboratedModuleTree>,
+    /// Slang accepted the selected catalog in independent compilation units.
+    pub clean_independent_units: bool,
     /// Wall-clock time of the elaboration run.
     pub elapsed: Duration,
     /// Peak RSS of the child in KiB.
@@ -468,6 +470,7 @@ pub fn build_catalog_cancellable(
         /// `(name, verbatim line)`. Kept even when the child exited non-zero.
         slang_duplicates: Vec<(String, String)>,
         compiler_warning: Option<String>,
+        clean_independent_units: bool,
         /// G1-c: the files every module declaration of which lost the duplicate
         /// pick, plus the sentence naming them.
         shadowed_files: Vec<PathBuf>,
@@ -482,7 +485,7 @@ pub fn build_catalog_cancellable(
         files,
         &run_options,
         AstCompilationUnits::IndependentWithOrderedFallback,
-        |path, exit_code, stderr, trace| {
+        |path, exit_code, stderr, trace, single_unit| {
             // RM-17: slang rejects a name it cannot elaborate with a named error
             // ("'<name>' is not a valid top-level module") and still writes a tiny
             // AST document. That is NOT a design: report the NAME.
@@ -635,6 +638,7 @@ pub fn build_catalog_cancellable(
                         duplicate_modules,
                         slang_duplicates,
                         compiler_warning,
+                        clean_independent_units: !single_unit && exit_code == Some(0),
                         shadowed_files,
                         shadowed_warning,
                         retained_fully: pruned.retained_fully,
@@ -659,6 +663,7 @@ pub fn build_catalog_cancellable(
         tool: report.tool,
         modules: Vec::new(),
         elaborated: None,
+        clean_independent_units: false,
         elapsed: report.elapsed,
         peak_rss_kb: report.peak_rss_kb,
         warning: None,
@@ -685,6 +690,7 @@ pub fn build_catalog_cancellable(
         duplicate_modules,
         slang_duplicates,
         compiler_warning,
+        clean_independent_units,
         shadowed_files,
         shadowed_warning,
         retained_fully,
@@ -694,6 +700,7 @@ pub fn build_catalog_cancellable(
     } = scan;
     catalog.modules = modules;
     catalog.elaborated = elaborated;
+    catalog.clean_independent_units = clean_independent_units;
     catalog.reachable_files = reachable_files;
     catalog.outside_modules = outside_modules;
     catalog.shadowed_files = shadowed_files;

@@ -350,6 +350,7 @@ fn a_usable_independent_partial_catalog_wins_when_both_modes_report_errors() -> 
     );
     assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
     assert_eq!(names(&catalog.modules), ["guarded", "top"]);
+    assert!(!catalog.clean_independent_units);
     let warning = catalog.warning.as_deref().unwrap_or_default();
     assert!(warning.contains("may be incomplete"), "{warning}");
     assert!(
@@ -400,6 +401,7 @@ fn catalog_uses_independent_edges_until_a_conditional_macro_is_defined_for_the_p
             },
         );
         assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+        assert!(catalog.clean_independent_units);
         let top = module(&catalog.modules, "top");
         assert_eq!(top.children.len(), usize::from(enabled));
         if enabled {
@@ -468,6 +470,9 @@ endmodule
             },
         );
         assert!(catalog.failure.is_none(), "{name}: {:?}", catalog.failure);
+        if cross_port {
+            assert!(!catalog.clean_independent_units, "{name}: ordered fallback");
+        }
         let child = module(&catalog.modules, "child");
         let ports: Vec<_> = child
             .ports

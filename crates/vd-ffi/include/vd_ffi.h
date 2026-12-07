@@ -3016,6 +3016,22 @@ int32_t vd_catalog_poll_v3(struct VdService *service,
                            struct VdElaboratedModuleTree *tree);
 
 /*
+ Poll a catalog and optionally report a successful independent compilation.
+ On `VD_STATUS_READY`, `clean_independent_units` is one when Slang accepted
+ the selected catalog in independent compilation units, zero otherwise.
+
+ # Safety
+ Same as `vd_catalog_poll_v3`. `clean_independent_units` must be null or
+ writable for one byte and must not overlap the other outputs.
+ */
+int32_t vd_catalog_poll_v4(struct VdService *service,
+                           uint64_t job,
+                           struct VdModuleCatalog *out,
+                           struct VdStringList *units,
+                           struct VdElaboratedModuleTree *tree,
+                           uint8_t *clean_independent_units);
+
+/*
  Release the presentation data returned by `vd_catalog_poll_v3`.
 
  # Safety

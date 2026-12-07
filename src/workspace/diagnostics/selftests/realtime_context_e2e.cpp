@@ -190,6 +190,103 @@ int importedReparseFallback()
     return context && dirtyClean ? 0 : 1;
 }
 
+int independentCatalogChildren()
+{
+    QTemporaryDir temp;
+    const QString root = temp.filePath(u"project"_s);
+    const QString filelist = root + u"/top.f"_s;
+    const QString parent = root + u"/rtl/parent.sv"_s;
+    const QString left = root + u"/rtl/left.sv"_s;
+    const QString right = root + u"/rtl/right.sv"_s;
+    const QString provider = root + u"/rtl/provider.sv"_s;
+    const QStringList expectedFiles{provider, parent, left, right};
+    const QByteArray saved = "module parent;\n"
+                             "  guarded_left u_left (.configured_port(1'b0));\n"
+                             "  guarded_right u_right (.configured_port(1'b0));\n"
+                             "endmodule\n";
+    if (!temp.isValid() || !writeFile(filelist, "-f lists/children.f\n")
+        || !writeFile(root + u"/lists/children.f"_s,
+                      "../rtl/provider.sv\n../rtl/parent.sv\n-f nested/guarded.f\n")
+        || !writeFile(root + u"/lists/nested/guarded.f"_s,
+                      "../../rtl/left.sv\n../../rtl/right.sv\n+incdir+../../include\n+define+USE_CONFIGURED_PORT\n")
+        || !writeFile(root + u"/include/ports.svh"_s,
+                      "`ifdef USE_CONFIGURED_PORT\n`define PORT_NAME configured_port\n"
+                      "`else\n`define PORT_NAME alternate_port\n`endif\n")
+        || !writeFile(provider, "`define FILE_LOCAL_GUARD\n")
+        || !writeFile(parent, saved)
+        || !writeFile(left, "`ifndef FILE_LOCAL_GUARD\n`include \"ports.svh\"\n"
+                            "module guarded_left(input bit `PORT_NAME); endmodule\n`endif\n")
+        || !writeFile(right, "`ifndef FILE_LOCAL_GUARD\n`include \"ports.svh\"\n"
+                             "module guarded_right(input bit `PORT_NAME); endmodule\n`endif\n")) {
+        std::puts("INDEPENDENT-CATALOG fixture creation failed");
+        return 1;
+    }
+
+    auto editor = vedit::editor::makeEditCoreProvider();
+    vedit::app::ShellOptions options;
+    options.projectRoot = root;
+    options.stateDir = temp.filePath(u"state"_s);
+    options.restoreSession = false;
+    if (!writeFile(options.stateDir + u"/settings.toml"_s,
+                   "\"tools.lsp_backend\" = \"slang\"\n\"tools.lint_engine\" = \"slang\"\n")) {
+        return 1;
+    }
+    vedit::app::ApplicationShell shell(options);
+    shell.editorArea()->setProvider(editor.get());
+    auto *pane = shell.editorArea()->ensurePane();
+    workspace::IntegrationOptions integration;
+    integration.projectRoot = root;
+    integration.stateDir = options.stateDir;
+    workspace::installProject(shell, integration);
+    workspace::installModuleTree(shell, integration);
+    workspace::installDiagnostics(shell, integration);
+    auto *model = workspace::projectModelForShell(shell);
+    auto *controller = workspace::diagnosticsControllerForShell(shell);
+    shell.show();
+    QString error;
+    if (model == nullptr || controller == nullptr || !model->importFilelists({filelist}, &error)
+        || !waitFor([&] {
+            const auto closure = shell.property("vedit.moduleTree.closure").toMap();
+            return model->files() == expectedFiles
+                && shell.property("vedit.moduleTree.closureModules").toInt() == 3
+                && closure.value(parent).toStringList() == QStringList{left, right};
+        }) || !pane->openFile(parent, &error)) {
+        std::printf("INDEPENDENT-CATALOG setup failed: %s\n", qPrintable(error));
+        return 1;
+    }
+    auto *view = qobject_cast<KTextEditor::View *>(pane->editorWidget());
+    if (view == nullptr) {
+        return 1;
+    }
+    QString edited = QString::fromUtf8(saved);
+    edited.replace(u"u_left (.configured_port"_s, u"u_left (.misspelled_left"_s);
+    edited.replace(u"u_right (.configured_port"_s, u"u_right (.misspelled_right"_s);
+    view->document()->setText(edited);
+    QStringList messages;
+    const bool resolved = waitFor([&] {
+        messages.clear();
+        bool leftPort = false;
+        bool rightPort = false;
+        for (const auto &row : controller->lowerRowsForFile(parent)) {
+            messages.append(row.message);
+            leftPort |= row.line == 1 && row.message.contains(u"misspelled_left");
+            rightPort |= row.line == 2 && row.message.contains(u"misspelled_right");
+        }
+        const QString displayed = messages.join(u'|');
+        return controller->analyzeWasDirty()
+            && shell.property("vedit.diagnostics.slangCompilationFiles").toStringList()
+                == QStringList{parent, left, right}
+            && leftPort && rightPort && displayed.count(u"input port 'configured_port'") == 2
+            && !displayed.contains(u"unknown module");
+    });
+    QFile disk(parent);
+    const bool unchanged = disk.open(QIODevice::ReadOnly) && disk.readAll() == saved;
+    std::printf("INDEPENDENT-CATALOG resolved=%d unchanged=%d inputs=[%s] rows=[%s]\n",
+                resolved, unchanged, qPrintable(controller->fileSetReport().files.join(u',')),
+                qPrintable(messages.join(u'|')));
+    return resolved && unchanged ? 0 : 1;
+}
+
 enum class MacroFailure { None, Active, Leaf };
 
 int orderedMacroProviderOutline(const QString &compiler, MacroFailure failure = MacroFailure::None)
@@ -801,6 +898,9 @@ int main(int argc, char **argv)
     }
     if (qt.arguments().contains(u"--hierarchical"_s)) {
         return hierarchicalImportedLint();
+    }
+    if (qt.arguments().contains(u"--independent-catalog-children"_s)) {
+        return independentCatalogChildren();
     }
     if (qt.arguments().contains(u"--ordered-macro-providers"_s)) {
         return orderedMacroProviderOutline(tools.slang.path);

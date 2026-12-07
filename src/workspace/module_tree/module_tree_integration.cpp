@@ -641,11 +641,14 @@ private:
         }
         includedDefinitions.removeDuplicates();
         includedDefinitions.sort();
+        const bool cleanIndependentUnits = catalog_.valid && catalog_.cleanIndependentUnits;
         const bool closureChanged = closure != shell_->property("vedit.moduleTree.closure").toMap()
+            || cleanIndependentUnits != shell_->property("vedit.moduleTree.cleanIndependentUnits").toBool()
             || owners != shell_->property("vedit.moduleTree.owners").toMap()
             || sites != shell_->property("vedit.moduleTree.closureSites").value<CatalogDependencySites>()
             || includedDefinitions != shell_->property("vedit.moduleTree.includedDefinitions").toStringList();
         shell_->setProperty("vedit.moduleTree.closure", closure);
+        shell_->setProperty("vedit.moduleTree.cleanIndependentUnits", cleanIndependentUnits);
         shell_->setProperty("vedit.moduleTree.owners", owners);
         shell_->setProperty("vedit.moduleTree.closureSites", QVariant::fromValue(sites));
         shell_->setProperty("vedit.moduleTree.sourceCutoffMs", catalog_.valid ? catalogSourceCutoffMs_ : 0);

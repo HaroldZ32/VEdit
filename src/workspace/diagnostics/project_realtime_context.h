@@ -43,7 +43,8 @@ struct ProjectRealtimeContext {
 
     static ProjectRealtimeContext prepare(const QStringList &files, const QVariantMap &moduleOwners,
                                           const QStringList &includeDirs, const QStringList &defines,
-                                          const QString &compiler, const QString &root)
+                                          const QString &compiler, const QString &root,
+                                          bool cleanIndependentUnits = false)
     {
         ProjectRealtimeContext context;
         context.library = std::make_shared<QTemporaryDir>(
@@ -78,15 +79,20 @@ struct ProjectRealtimeContext {
             }
             const QString text = withoutComments(QString::fromUtf8(source.readAll()));
             const QString contextText = sourceWithHeaders(text, path, includeDirs);
-            if (macroInclude.match(contextText).hasMatch()) {
-                macroIncludeSources.append(path);
-            }
             auto declarations = declaration.globalMatch(contextText);
             while (declarations.hasNext()) {
                 const QString name = declarations.next().captured(1);
                 if (!owners.contains(name)) {
                     owners.insert(name, path);
                 }
+            }
+            // The catalog's clean independent pass already established source-local
+            // visibility. Ordered provider snapshots could hide those definitions.
+            if (cleanIndependentUnits) {
+                continue;
+            }
+            if (macroInclude.match(contextText).hasMatch()) {
+                macroIncludeSources.append(path);
             }
             auto definitions = macroDefinition.globalMatch(contextText);
             QSet<QString> declaredMacros;

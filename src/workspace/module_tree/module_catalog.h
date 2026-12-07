@@ -98,6 +98,7 @@ struct ModuleCatalog {
     int fileSetSize = 0;
     QVector<ModuleDefinition> modules; ///< sorted by name (the ABI guarantees it)
     std::optional<ElaboratedModuleTree> elaborated; ///< presentation only
+    bool cleanIndependentUnits = false; ///< Slang accepted separate compilation units
 
     /// True when the service answered (even with zero modules).
     bool valid = false;
