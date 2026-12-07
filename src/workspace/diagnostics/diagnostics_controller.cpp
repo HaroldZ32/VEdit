@@ -679,7 +679,7 @@ void DiagnosticsController::setDocumentAnalysisAvailability(const QString &path,
     }
     documentPath_ = path;
     documentAvailable_ = available;
-    documentReason_ = available ? QString() : reason;
+    documentReason_ = reason;
     if (sourceOutline_) {
         clearRetainedRows(path);
         lowerAnalyzed_.remove(path);

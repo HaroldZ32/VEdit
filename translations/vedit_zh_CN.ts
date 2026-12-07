@@ -1032,6 +1032,10 @@ Diagnostics: %5</source>
         <translation>%1——仅显示源码大纲（无法进行实时工程诊断）。%2</translation>
     </message>
     <message>
+        <source>%1 — Slang skipped part of the project library. Diagnostics may be incomplete. %2</source>
+        <translation>%1——Slang 跳过了部分工程库定义，诊断结果可能不完整。%2</translation>
+    </message>
+    <message>
         <source>Slang could not read the ordered macro providers: %1</source>
         <translation>Slang 无法按顺序读取宏定义来源：%1</translation>
     </message>

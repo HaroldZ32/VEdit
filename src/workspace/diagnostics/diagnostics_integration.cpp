@@ -1161,8 +1161,7 @@ private:
             && diagnostics::realtime_scope::isGoldenFile(goldenFiles_, path)
             && !diagnostics::realtime_scope::isShadowedFile(shadowedFileSet_, path)
             ? projectContext_ : std::nullopt;
-        const auto catalogClosure = moduleClosure();
-        const auto savedChildren = diagnostics::realtime_scope::closureFilesFor(catalogClosure, path);
+        const auto savedChildren = diagnostics::realtime_scope::closureFilesFor(moduleClosure(), path);
         const auto members = goldenFiles_;
         const auto shadowed = shadowedFileSet_;
         const QStringList includeDirs = shell_->property("vedit.project.includeDirs").toStringList();
@@ -1171,7 +1170,7 @@ private:
         const QString root = shell_->projectRoot();
         QPromise<AnalysisSnapshot> promise;
         analysisWorker_.setFuture(promise.future());
-        QThreadPool::globalInstance()->start([path, text, projectContext, catalogClosure, savedChildren,
+        QThreadPool::globalInstance()->start([path, text, projectContext, savedChildren,
                                              members, shadowed, includeDirs, defines, compiler, root,
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
                                              inputs,
@@ -1211,7 +1210,7 @@ private:
                     }
                 }
                 snapshot.slangScope = projectContext->scope(
-                    direct, path, snapshot.text, includeDirs, defines, compiler, root, catalogClosure);
+                    direct, path, snapshot.text, includeDirs, defines, compiler, root);
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
                 if (!snapshot.slangScope.error.isEmpty()) {
                     snapshot.sourceOutline = sourceOutlineFor(snapshot.text);
@@ -1263,7 +1262,7 @@ private:
 #endif
         ++analyzeCalls_;
         publishWatchStats();
-        // Publish the session inputs before analysis. A partial macro snapshot is never a build context.
+        // Primary source macro snapshots must be complete before starting Slang.
         const bool macroContextFailed = !snapshot.slangScope.error.isEmpty();
         publishRealtimeSets(path, macroContextFailed ? diagnostics::ProjectRealtimeScope{} : snapshot.slangScope);
         const bool waitingForFiles = hasFilelist_ && controller_->usesSlangBackend() && goldenFiles_.isEmpty()
@@ -1294,7 +1293,11 @@ private:
                 macroContextFailed ? std::make_optional(snapshot.sourceOutline) : std::nullopt);
             return;
         }
-        controller_->setDocumentAnalysisAvailability(path, reason.isEmpty(), reason);
+        // A skipped library alias may be unused by the current elaboration.
+        const QString libraryWarning = projectContext_ && !snapshot.slangScope.files.isEmpty()
+            ? projectContext_->libraryMacroError : QString();
+        controller_->setDocumentAnalysisAvailability(path, reason.isEmpty(),
+                                                       reason.isEmpty() ? libraryWarning : reason);
         controller_->analyzeFile(path, snapshot.text, snapshot.disk.modified);
         publishRealtimeSets(path, snapshot.slangScope);
     }

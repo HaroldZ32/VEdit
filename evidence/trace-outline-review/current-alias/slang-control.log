@@ -1,0 +1,43 @@
+enabled-missing-alias exit=1
+../tmp/tmp.XlBNhFFIXE/child.sv:3:5: error: unknown module 'leaf'
+    leaf u_leaf();
+    ^~~~
+../tmp/tmp.XlBNhFFIXE/top-1.sv:5:31: error: cannot refer to element 8 of 'logic[7:0]' [-Windex-oob]
+  wire sink = ordered_payload[8];
+                              ^
+../tmp/tmp.XlBNhFFIXE/top-1.sv:9:3: error: unknown module 'genuinely_missing'
+  genuinely_missing u_missing();
+  ^~~~~~~~~~~~~~~~~
+Top level design units:
+    active_outline
+
+
+Build failed: 3 errors, 0 warnings
+disabled-missing-alias exit=1
+../tmp/tmp.XlBNhFFIXE/top-0.sv:5:31: error: cannot refer to element 8 of 'logic[7:0]' [-Windex-oob]
+  wire sink = ordered_payload[8];
+                              ^
+../tmp/tmp.XlBNhFFIXE/top-0.sv:9:3: error: unknown module 'genuinely_missing'
+  genuinely_missing u_missing();
+  ^~~~~~~~~~~~~~~~~
+Top level design units:
+    active_outline
+
+
+Build failed: 2 errors, 0 warnings
+enabled-restored-alias exit=1
+../tmp/tmp.XlBNhFFIXE/top-1.sv:5:31: error: cannot refer to element 8 of 'logic[7:0]' [-Windex-oob]
+  wire sink = ordered_payload[8];
+                              ^
+../tmp/tmp.XlBNhFFIXE/top-1.sv:7:55: error: cannot refer to element 9 of 'logic[7:0]' [-Windex-oob]
+    wire leaf_sink = u_child.generated.u_leaf.payload[9];
+                                                      ^
+../tmp/tmp.XlBNhFFIXE/top-1.sv:9:3: error: unknown module 'genuinely_missing'
+  genuinely_missing u_missing();
+  ^~~~~~~~~~~~~~~~~
+Top level design units:
+    active_outline
+
+
+Build failed: 3 errors, 0 warnings
+Control exit 0

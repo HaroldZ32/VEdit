@@ -237,9 +237,13 @@ int orderedMacroProviderOutline(const QString &compiler, MacroFailure failure = 
         qputenv("VEDIT_TEST_REAL_SLANG", QFile::encodeName(compiler));
     }
     const QByteArray payload = deep
-        ? "  child u_child();\n"
-          "  wire [7:0] ordered_payload = u_child.u_leaf.payload;\n"
-          "  wire sink = u_child.u_leaf.payload[8];\n"
+        ? "  localparam USE_LEAF = 1;\n"
+          "  child #(.USE_LEAF(USE_LEAF)) u_child();\n"
+          "  logic [7:0] ordered_payload;\n"
+          "  wire sink = ordered_payload[8];\n"
+          "  if (USE_LEAF) begin : uses_leaf\n"
+          "    wire leaf_sink = u_child.generated.u_leaf.payload[9];\n"
+          "  end\n"
         : "  logic [`ORDERED_WIDTH-1:0] ordered_payload;\n"
           "  wire sink = ordered_payload[8];\n";
     if (!temp.isValid()
@@ -247,7 +251,11 @@ int orderedMacroProviderOutline(const QString &compiler, MacroFailure failure = 
         || !writeFile(first, "`define ORDERED_WIDTH 3\n")
         || !writeFile(last, "`undef ORDERED_WIDTH\n`define ORDERED_WIDTH 8\n")
         || (deep && (!writeFile(leaf, "module leaf; logic [`ORDERED_WIDTH-1:0] payload; endmodule\n")
-                     || !writeFile(child, "module child; leaf u_leaf(); endmodule\n")
+                     || !writeFile(child, "module child #(parameter USE_LEAF = 1);\n"
+                                           "  if (USE_LEAF) begin : generated\n"
+                                           "    leaf u_leaf();\n"
+                                           "  end\n"
+                                           "endmodule\n")
                      || !writeFile(unrelated, "module unrelated; unrelated_missing u_missing(); endmodule\n")))
         || !writeFile(active, "module active_outline;\n" + payload
                              + "  genuinely_missing u_missing();\n"
@@ -308,12 +316,16 @@ int orderedMacroProviderOutline(const QString &compiler, MacroFailure failure = 
         }
         issueText = messages.join(u'|');
     };
+    const auto libraryWarning = [&] {
+        return panel->statusText().contains(u"Diagnostics may be incomplete")
+            && panel->statusText().contains(u"fixture could not open macro provider");
+    };
     if (deep) {
         const bool unused = pane->openFile(unrelated, &error) && waitFor([&] {
             readRows();
             return QFileInfo::exists(wrapper + u".hit"_s) && controller->outlineFile() == unrelated
                 && controller->documentAnalysisAvailable() && controller->realtimeReason().isEmpty()
-                && issueText.contains(u"unknown module 'unrelated_missing'");
+                && libraryWarning() && issueText.contains(u"unknown module 'unrelated_missing'");
         });
         const auto closure = shell.property("vedit.moduleTree.closure").toMap();
         const bool catalogChain = closure.value(active).toStringList() == QStringList{child}
@@ -336,14 +348,18 @@ int orderedMacroProviderOutline(const QString &compiler, MacroFailure failure = 
                 && panel->statusText().contains(u"Source outline only")
                 && panel->statusText().contains(u"fixture could not open macro provider");
         };
-        const bool degraded = waitFor(sourceOnly);
-        if (deep) {
-            QStringList messages;
-            for (const auto &row : controller->lowerRowsForFile(child)) {
-                messages.append(row.message);
-            }
-            std::printf("MACRO-LEAF child_diagnostics=[%s]\n", qPrintable(messages.join(u'|')));
-        }
+        const auto partial = [&](const QString &module, QStringView missing) {
+            readRows();
+            return model->files() == orderedFiles && controller->outlineFile() == active
+                && controller->documentAnalysisAvailable() && panel->countsWidget()->isVisible()
+                && libraryWarning() && symbols.contains(module) && symbols.contains(u"ordered_payload"_s)
+                && issueText.contains(u"element 8 of 'logic[7:0]'") && issueText.contains(missing)
+                && !issueText.contains(u"element 9 of 'logic[7:0]'");
+        };
+        const auto expectedFailure = [&] {
+            return deep ? partial(expectedModule, u"unknown module 'genuinely_missing'") : sourceOnly();
+        };
+        const bool degraded = waitFor(expectedFailure);
         std::printf("MACRO-DEGRADED pass=%d symbols=[%s] reason='%s' status='%s' diagnostics=[%s]\n",
                     degraded, qPrintable(symbols.join(u',')), qPrintable(controller->realtimeReason()),
                     qPrintable(panel->statusText()), qPrintable(issueText));
@@ -351,12 +367,35 @@ int orderedMacroProviderOutline(const QString &compiler, MacroFailure failure = 
         if (!degraded || view == nullptr) {
             return 1;
         }
+        const QString saved = view->document()->text();
+        if (deep) {
+            QString disabled = saved;
+            disabled.replace(expectedModule, u"disabled_outline"_s);
+            disabled.replace(u"localparam USE_LEAF = 1;"_s, u"localparam USE_LEAF = 0;"_s);
+            disabled.replace(u"genuinely_missing"_s, u"still_missing"_s);
+            view->document()->setText(disabled);
+            const bool live = waitFor([&] {
+                return partial(u"disabled_outline"_s, u"unknown module 'still_missing'")
+                    && controller->analyzeWasDirty() && !issueText.contains(u"unknown module 'leaf'")
+                    && !issueText.contains(u"could not resolve hierarchical");
+            });
+            const bool aliasStillFailed = QFileInfo::exists(failureMarker);
+            const bool savedLeaf = shell.property("vedit.moduleTree.closure").toMap().value(child)
+                .toStringList() == QStringList{leaf};
+            std::printf("MACRO-LEAF-DISABLED live=%d saved_leaf=%d fault=%d symbols=[%s] diagnostics=[%s] status='%s'\n",
+                        live, savedLeaf, aliasStillFailed, qPrintable(symbols.join(u',')),
+                        qPrintable(issueText), qPrintable(panel->statusText()));
+            if (!live || !savedLeaf || !aliasStillFailed) {
+                return 1;
+            }
+        }
+        QString edited = saved;
+        edited.replace(expectedModule, u"edited_outline"_s);
         expectedModule = u"edited_outline"_s;
-        QString edited = view->document()->text();
-        edited.replace(u"active_outline"_s, expectedModule);
         view->document()->setText(edited);
-        const bool current = waitFor(sourceOnly);
-        std::printf("MACRO-DEGRADED-EDIT pass=%d symbols=[%s]\n", current, qPrintable(symbols.join(u',')));
+        const bool current = waitFor(expectedFailure);
+        std::printf("MACRO-DEGRADED-EDIT pass=%d symbols=[%s] diagnostics=[%s]\n",
+                    current, qPrintable(symbols.join(u',')), qPrintable(issueText));
         if (!current || !QFile::remove(failureMarker)) {
             return 1;
         }
@@ -368,9 +407,11 @@ int orderedMacroProviderOutline(const QString &compiler, MacroFailure failure = 
             && (!deep || shell.property("vedit.diagnostics.slangCompilationFiles").toStringList()
                     == QStringList{child, active})
             && controller->documentAnalysisAvailable() && controller->realtimeReason().isEmpty()
-            && !panel->statusText().contains(u"Source outline only") && panel->countsWidget()->isVisible()
+            && !panel->statusText().contains(u"Source outline only")
+            && !panel->statusText().contains(u"Diagnostics may be incomplete") && panel->countsWidget()->isVisible()
             && symbols.contains(expectedModule) && symbols.contains(u"ordered_payload"_s)
             && issueText.contains(u"element 8 of 'logic[7:0]'")
+            && (!deep || issueText.contains(u"element 9 of 'logic[7:0]'"))
             && issueText.contains(u"unknown module 'genuinely_missing'")
             && !issueText.contains(u"unknown macro")
             && !issueText.contains(u"unknown module 'leaf'") && !issueText.contains(u"could not resolve hierarchical");

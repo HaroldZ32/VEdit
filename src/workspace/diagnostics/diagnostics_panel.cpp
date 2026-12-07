@@ -395,6 +395,11 @@ void DiagnosticsPanel::refreshFromController()
             const QString reason = controller_->realtimeReason();
             if (!reason.isEmpty()) {
                 status_->setText(QCoreApplication::translate("VEdit", "%1 — %2").arg(file, reason));
+            } else if (controller_->outlineFile() == controller_->documentAnalysisPath()
+                       && !controller_->documentAnalysisReason().isEmpty()) {
+                status_->setText(QCoreApplication::translate(
+                    "VEdit", "%1 — Slang skipped part of the project library. Diagnostics may be incomplete. %2")
+                    .arg(file, controller_->documentAnalysisReason()));
             } else {
                 const QDateTime at = controller_->lastAnalysisAt();
                 status_->setText(

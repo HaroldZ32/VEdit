@@ -225,7 +225,8 @@ public:
     /// build has no analysis path for it (no analyzer for the file type, above
     /// the byte cap, an empty buffer). The watcher publishes the reason BEFORE
     /// it returns, so the panel can name it instead of showing a blank
-    /// "no diagnostics". `available = true` clears the reason.
+    /// "no diagnostics". For `available = true`, a nonempty reason describes
+    /// incomplete project lookup while the document remains analyzable.
     void invalidateBufferAnalysis(const QString &path);
     void setDocumentAnalysisAvailability(const QString &path, bool available, const QString &reason,
                                          std::optional<QVector<OutlineSymbol>> sourceOutline = {});

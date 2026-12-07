@@ -1,0 +1,48 @@
+Qt platform xcb, DISPLAY :0
+kf.sonnet.core: Sonnet: No speller backends available!
+TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:env:VEDIT_SLANG missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-tfaEDo/project' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-tfaEDo/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+WAIVER-UI panel='dock-outline' dock-title='Outline' row-actions=2 tree-global=867,496 100x40
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/vedit-build/target/outline-debug/bin/slang-server engine=/tmp/vedit-realtime-context-e2e-tfaEDo/tools/slang basis=measured argv='backend=slang program=/vedit-build/target/outline-debug/bin/slang-server'
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=11
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-tfaEDo/project' files=6
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-tfaEDo/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=13
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+diagnostics: skipped 1 of 4 Slang project library aliases
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=15
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+MACRO-UNUSED-ALIAS pass=1 catalog_chain=1 diagnostics=[unrelated.sv:1:19 — unknown module 'unrelated_missing' [slang]]
+DIAG-ROWS-DELTA files=1 merged=1 revision=15
+diagnostics: skipped 1 of 4 Slang project library aliases
+DIAG-ROWS count=0 option-names=0 upper=0 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=17
+diagnostics: skipped 1 of 4 Slang project library aliases
+MACRO-DEGRADED pass=1 symbols=[active_outline,USE_LEAF,child,u_child,ordered_payload,sink,if,uses_leaf,leaf_sink,genuinely_missing,u_missing] reason='' status='active.sv — Slang skipped part of the project library. Diagnostics may be incomplete. Slang could not read the ordered macro providers: Slang exited with code 23 (fixture could not open macro provider)' diagnostics=[active.sv:5:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:9:3 — unknown module 'genuinely_missing' [slang]|active.sv:4:15 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:5:8 — unused net 'sink' [unused-net]|active.sv:7:10 — unused net 'leaf_sink' [unused-net]]
+DIAG-ROWS-DELTA files=1 merged=1 revision=17
+DIAG-ROWS count=0 option-names=0 upper=0 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=19
+diagnostics: skipped 1 of 4 Slang project library aliases
+MACRO-LEAF-DISABLED live=1 saved_leaf=1 fault=1 symbols=[disabled_outline,USE_LEAF,child,u_child,ordered_payload,sink,if,uses_leaf,leaf_sink,still_missing,u_missing] diagnostics=[active.sv:5:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:9:3 — unknown module 'still_missing' [slang]|active.sv:4:15 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:5:8 — unused net 'sink' [unused-net]] status='active.sv — Slang skipped part of the project library. Diagnostics may be incomplete. Slang could not read the ordered macro providers: Slang exited with code 23 (fixture could not open macro provider)'
+DIAG-ROWS-DELTA files=1 merged=1 revision=19
+DIAG-ROWS count=0 option-names=0 upper=0 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=20
+MACRO-DEGRADED-EDIT pass=1 symbols=[edited_outline,USE_LEAF,child,u_child,ordered_payload,sink,if,uses_leaf,leaf_sink,genuinely_missing,u_missing] diagnostics=[active.sv:5:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:9:3 — unknown module 'genuinely_missing' [slang]|active.sv:4:15 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:5:8 — unused net 'sink' [unused-net]|active.sv:7:10 — unused net 'leaf_sink' [unused-net]]
+DIAG-ROWS count=0 option-names=0 upper=0 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=21
+DIAG-ROWS count=0 option-names=0 upper=0 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=22
+DIAG-ROWS count=0 option-names=0 upper=0 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=23
+ORDERED-MACROS pass=1 outline_rows=11 symbols=[edited_outline,USE_LEAF,child,u_child,ordered_payload,sink,if,uses_leaf,leaf_sink,genuinely_missing,u_missing] reason='' status='active.sv — analyzed 01:48:09 (editor buffer, not saved yet): 7 diagnostic(s)' diagnostics=[active.sv:5:31 — cannot refer to element 8 of 'logic[7:0]' [index-oob]|active.sv:7:55 — cannot refer to element 9 of 'logic[7:0]' [index-oob]|active.sv:9:3 — unknown module 'genuinely_missing' [slang]|active.sv:4:15 — variable 'ordered_payload' is never assigned a value [unassigned-variable]|active.sv:5:8 — unused net 'sink' [unused-net]|active.sv:7:10 — unused net 'leaf_sink' [unused-net]]
+Command exit 0
