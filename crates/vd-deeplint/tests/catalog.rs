@@ -273,6 +273,54 @@ fn project_catalog_keeps_child_with_an_independent_compilation_unit_guard() -> s
 }
 
 #[test]
+fn shared_header_uses_the_compilation_unit_that_exposes_the_declaration() -> std::io::Result<()> {
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let root = fixture.path();
+    let prefix = root.join("prefix.sv");
+    let decoy = root.join("decoy.sv");
+    let owner = root.join("actual.sv");
+    let header = root.join("shared.svh");
+    let top = root.join("top.sv");
+    fs::write(&prefix, "`define SKIP_DECOY 1\n")?;
+    fs::write(
+        &decoy,
+        "`ifndef SKIP_DECOY\n`include \"shared.svh\"\n`endif\n",
+    )?;
+    fs::write(&owner, "`define DECLARE_CHILD\n`include \"shared.svh\"\n")?;
+    fs::write(
+        &header,
+        "`ifdef DECLARE_CHILD\nmodule child(input logic a); endmodule\n`else\nmodule sibling; endmodule\n`endif\n",
+    )?;
+    fs::write(&top, "module top; child good(.a(1'b0)); endmodule\n")?;
+    let files = [prefix, decoy.clone(), owner.clone(), top.clone()];
+    let options = CatalogOptions {
+        slang_binary: Some(slang_binary()),
+        ..CatalogOptions::default()
+    };
+    for clean in [true, false] {
+        if !clean {
+            fs::write(
+                &top,
+                "module top; child good(.bad(1'b0)); missing bad(); endmodule\n",
+            )?;
+        }
+        let catalog = build_catalog(&files, &options);
+        assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+        assert!(catalog.independent_units);
+        assert_eq!(catalog.clean_independent_units, clean);
+        let child = module(&catalog.modules, "child");
+        assert_eq!(child.file, header);
+        assert_eq!(child.line, 1);
+        assert_eq!(child.compilation_unit.as_deref(), Some(owner.as_path()));
+        let sibling = module(&catalog.modules, "sibling");
+        assert_eq!(sibling.file, header);
+        assert_eq!(sibling.compilation_unit.as_deref(), Some(decoy.as_path()));
+    }
+    Ok(())
+}
+
+#[test]
 fn catalog_keeps_guarded_roots_when_both_compilation_modes_succeed() -> std::io::Result<()> {
     let _serial = spawn_serial();
     let fixture = tempfile::tempdir()?;

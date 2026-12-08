@@ -1,0 +1,107 @@
+
+[good native xcb]
+module-tree: catalog ready files=4 modules=2 source='live project file set'
+search: jump opened '<scratch>/shared-header/inc/shared.svh' line=2 column=8 (cursor=2:8)
+
+saved Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_saved' does not exist in '.
+qa_top.sv:3:3 — unknown module ‘missing_child' [sla
+saved realtime context and alias
+[context.f]
++incdir+"<scratch>/shared-header/inc"
+--allow-lib-module-redef
+"<scratch>/shared-header/rtl/actual_includer.sv"
+"<scratch>/shared-header/rtl/qa_top.sv"
+-v "<scratch>/shared-header/lib/explicit.v"
+-y "<scratch>/nav-good/tmp/vedit-slang-library-aSdvjL"
+-y "<scratch>/shared-header/libdir"
+ordered_child.sv -> <scratch>/shared-header/rtl/actual_includer.sv
+
+edited Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_after' does not exist in ‘or
+ga_top.sv:3:3 — unknown module ‘missing_child' [sla
+edited realtime context and alias
+[context.f]
++incdir+"<scratch>/shared-header/inc"
+--allow-lib-module-redef
+"<scratch>/shared-header/rtl/actual_includer.sv"
+"<scratch>/shared-header/rtl/qa_top.sv"
+-v "<scratch>/shared-header/lib/explicit.v"
+-y "<scratch>/nav-good/tmp/vedit-slang-library-aSdvjL"
+-y "<scratch>/shared-header/libdir"
+ordered_child.sv -> <scratch>/shared-header/rtl/actual_includer.sv
+
+[bad native xcb]
+module-tree: catalog ready files=4 modules=2 source='live project file set'
+search: jump opened '<scratch>/shared-header/inc/shared.svh' line=2 column=8 (cursor=2:8)
+
+saved Outline rows (OCR)
+ga_top.sv:2:3 — unknown module ‘ordered_child' [sla...
+qa_top.sv:3:3 — unknown module ‘missing_child’ [sla...
+saved realtime context and alias
+[context.f]
++incdir+"<scratch>/shared-header/inc"
+--allow-lib-module-redef
+-C "<scratch>/nav-bad/tmp/vedit-slang-library-hcvSJR/context-fb7da922c3a65ab4cdee47271ad3e2f5134739357a658126d38f05fd2d9aafe2.f"
+"<scratch>/shared-header/rtl/qa_top.sv"
+-v "<scratch>/shared-header/lib/explicit.v"
+-y "<scratch>/nav-bad/tmp/vedit-slang-library-hcvSJR"
+-y "<scratch>/shared-header/libdir"
+[context-fb7da922c3a65ab4cdee47271ad3e2f5134739357a658126d38f05fd2d9aafe2.f]
+"<scratch>/nav-bad/tmp/vedit-slang-library-hcvSJR/context-fb7da922c3a65ab4cdee47271ad3e2f5134739357a658126d38f05fd2d9aafe2.svh"
+"<scratch>/shared-header/rtl/decoy_includer.sv"
+ordered_child.sv -> <scratch>/nav-bad/tmp/vedit-slang-library-hcvSJR/source-93683a38e811c980ba85f816f45db0e0f94c7cdd58c532f8f0241fca09b4226a.svh
+
+edited Outline rows (OCR)
+ga_top.sv:2:3 — unknown module ‘ordered_child' [sla
+ga_top.sv:3:3 — unknown module ‘missing_child' [sla
+edited realtime context and alias
+[context.f]
++incdir+"<scratch>/shared-header/inc"
+--allow-lib-module-redef
+-C "<scratch>/nav-bad/tmp/vedit-slang-library-hcvSJR/context-fb7da922c3a65ab4cdee47271ad3e2f5134739357a658126d38f05fd2d9aafe2.f"
+"<scratch>/shared-header/rtl/qa_top.sv"
+-v "<scratch>/shared-header/lib/explicit.v"
+-y "<scratch>/nav-bad/tmp/vedit-slang-library-hcvSJR"
+-y "<scratch>/shared-header/libdir"
+[context-fb7da922c3a65ab4cdee47271ad3e2f5134739357a658126d38f05fd2d9aafe2.f]
+"<scratch>/nav-bad/tmp/vedit-slang-library-hcvSJR/context-fb7da922c3a65ab4cdee47271ad3e2f5134739357a658126d38f05fd2d9aafe2.svh"
+"<scratch>/shared-header/rtl/decoy_includer.sv"
+ordered_child.sv -> <scratch>/nav-bad/tmp/vedit-slang-library-hcvSJR/source-93683a38e811c980ba85f816f45db0e0f94c7cdd58c532f8f0241fca09b4226a.svh
+
+[candidate native xcb]
+module-tree: catalog ready files=4 modules=2 source='live project file set'
+search: jump opened '<scratch>/shared-header/inc/shared.svh' line=2 column=8 (cursor=2:8)
+
+saved Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_saved' does not exist in '.
+qa_top.sv:3:3 — unknown module ‘missing_child' [sla
+saved realtime context and alias
+[context.f]
++incdir+"<scratch>/shared-header/inc"
+--allow-lib-module-redef
+"<scratch>/shared-header/rtl/actual_includer.sv"
+"<scratch>/shared-header/rtl/qa_top.sv"
+-v "<scratch>/shared-header/lib/explicit.v"
+-y "<scratch>/nav-candidate/tmp/vedit-slang-library-MLAOjH"
+-y "<scratch>/shared-header/libdir"
+ordered_child.sv -> <scratch>/shared-header/rtl/actual_includer.sv
+
+edited Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_after' does not exist in ‘or
+ga_top.sv:3:3 — unknown module ‘missing_child' [sla
+edited realtime context and alias
+[context.f]
++incdir+"<scratch>/shared-header/inc"
+--allow-lib-module-redef
+"<scratch>/shared-header/rtl/actual_includer.sv"
+"<scratch>/shared-header/rtl/qa_top.sv"
+-v "<scratch>/shared-header/lib/explicit.v"
+-y "<scratch>/nav-candidate/tmp/vedit-slang-library-MLAOjH"
+-y "<scratch>/shared-header/libdir"
+ordered_child.sv -> <scratch>/shared-header/rtl/actual_includer.sv
+
+[mixed macro control, candidate native xcb]
+qa_top.sv:2:31 — port 'bad_guard' does not exist in '.
+ga_top.sv:3:33 — port 'bad_order' does not exist in ‘o
+qa_top.sv:4:3 — unknown module ‘missing_child' [sla

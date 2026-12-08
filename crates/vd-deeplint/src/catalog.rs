@@ -106,7 +106,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
@@ -117,6 +117,8 @@ use crate::hierarchy::{
 };
 use crate::tool_paths::{absolutize_ast, lexical, Columns};
 use crate::{HierarchyOptions, LintFailure};
+
+mod compilation_provenance;
 
 /// Direction of one module port, as the C ABI spells it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -474,6 +476,7 @@ pub fn build_catalog_cancellable(
         compiler_warning: Option<String>,
         independent_units: bool,
         clean_independent_units: bool,
+        include_candidates: BTreeMap<PathBuf, BTreeSet<PathBuf>>,
         /// G1-c: the files every module declaration of which lost the duplicate
         /// pick, plus the sentence naming them.
         shadowed_files: Vec<PathBuf>,
@@ -554,6 +557,7 @@ pub fn build_catalog_cancellable(
             ordered_files.extend(trace_units.resolved_lib_dir_files.iter().cloned());
             ordered_files.extend(trace_units.library_include_units.keys().cloned());
             let include_units = trace_units.all_include_units;
+            let include_candidates = trace_units.include_candidates;
             let library_only_files = trace_units.library_only_files;
             // B-5: a non-zero exit WITH the JSON is a normal result (see the module
             // docs); the diagnostics that came with it are read before the walk so
@@ -643,6 +647,7 @@ pub fn build_catalog_cancellable(
                         compiler_warning,
                         independent_units: !single_unit,
                         clean_independent_units: !single_unit && exit_code == Some(0),
+                        include_candidates,
                         shadowed_files,
                         shadowed_warning,
                         retained_fully: pruned.retained_fully,
@@ -689,7 +694,7 @@ pub fn build_catalog_cancellable(
         return catalog;
     };
     let CatalogScan {
-        modules,
+        mut modules,
         elaborated,
         duplicate_warnings,
         duplicate_modules,
@@ -697,6 +702,7 @@ pub fn build_catalog_cancellable(
         compiler_warning,
         independent_units,
         clean_independent_units,
+        include_candidates,
         shadowed_files,
         shadowed_warning,
         retained_fully,
@@ -704,14 +710,32 @@ pub fn build_catalog_cancellable(
         reachable_files,
         outside_modules,
     } = scan;
-    catalog.modules = modules;
-    catalog.elaborated = elaborated;
-    catalog.independent_units = independent_units;
-    catalog.clean_independent_units = clean_independent_units;
-    catalog.reachable_files = reachable_files;
-    catalog.outside_modules = outside_modules;
-    catalog.shadowed_files = shadowed_files;
-    catalog.shadowed_warning = shadowed_warning;
+    let probe_start = Instant::now();
+    let probe_budget = options
+        .timeout
+        .saturating_sub(catalog.elapsed)
+        .min(Duration::from_secs(5));
+    if independent_units && !include_candidates.is_empty() && !probe_budget.is_zero() {
+        let result = compilation_provenance::refine(
+            &project_root(files),
+            &mut modules,
+            &include_candidates,
+            &run_options,
+            probe_start,
+            probe_budget,
+            cancel,
+        );
+        catalog.elapsed += probe_start.elapsed();
+        match result {
+            Ok(Some(peak)) => catalog.peak_rss_kb = catalog.peak_rss_kb.max(peak),
+            Ok(None) => {}
+            Err(LintFailure::Cancelled) => {
+                catalog.failure = Some(LintFailure::Cancelled);
+                return catalog;
+            }
+            Err(_) => eprintln!("vd-deeplint: could not refine shared-header compilation owners"),
+        }
+    }
     // D2 first: a duplicate module explains a tree that looks WRONG, which is
     // more urgent than a long run.
     let mut warnings: Vec<String> = duplicate_warnings;
@@ -728,7 +752,7 @@ pub fn build_catalog_cancellable(
         warnings.push(format!(
             "the elaborated design exceeded the catalog's {node_budget} node retention budget: \
              the module tree is partial ({} module(s) kept)",
-            catalog.modules.len()
+            modules.len()
         ));
     }
     if options.max_json_bytes > 0 && bytes_read > options.max_json_bytes as u64 {
@@ -739,10 +763,10 @@ pub fn build_catalog_cancellable(
         ));
     }
     if let Some(top) = catalog.top.as_deref() {
-        if !catalog.outside_modules.is_empty() {
+        if !outside_modules.is_empty() {
             warnings.push(format!(
                 "{} module(s) outside the top {top} are not in this tree",
-                catalog.outside_modules.len()
+                outside_modules.len()
             ));
         }
     }
@@ -753,11 +777,24 @@ pub fn build_catalog_cancellable(
             options.max_files
         ));
     }
-    catalog.warning = if warnings.is_empty() {
+    let warning = if warnings.is_empty() {
         None
     } else {
         Some(warnings.join("; "))
     };
+    if cancel.is_some_and(|flag| flag.load(Ordering::SeqCst)) {
+        catalog.failure = Some(LintFailure::Cancelled);
+        return catalog;
+    }
+    catalog.modules = modules;
+    catalog.elaborated = elaborated;
+    catalog.independent_units = independent_units;
+    catalog.clean_independent_units = clean_independent_units;
+    catalog.reachable_files = reachable_files;
+    catalog.outside_modules = outside_modules;
+    catalog.shadowed_files = shadowed_files;
+    catalog.shadowed_warning = shadowed_warning;
+    catalog.warning = warning;
     catalog
 }
 
@@ -765,6 +802,7 @@ struct TraceUnits {
     primary_include_units: BTreeMap<PathBuf, PathBuf>,
     library_include_units: BTreeMap<PathBuf, PathBuf>,
     all_include_units: BTreeMap<PathBuf, PathBuf>,
+    include_candidates: BTreeMap<PathBuf, BTreeSet<PathBuf>>,
     resolved_lib_dir_files: Vec<PathBuf>,
     library_only_files: HashSet<PathBuf>,
 }
@@ -795,6 +833,7 @@ fn compiler_trace_units(
 
     let mut primary_owners = BTreeMap::<PathBuf, (usize, PathBuf)>::new();
     let mut library_owners = BTreeMap::<PathBuf, (usize, PathBuf)>::new();
+    let mut include_candidates = BTreeMap::<PathBuf, BTreeSet<PathBuf>>::new();
     let mut resolved_lib_dir_seen: HashSet<PathBuf> = HashSet::new();
     let mut resolved_lib_dir_ranked: Vec<(usize, usize, PathBuf)> = Vec::new();
 
@@ -840,6 +879,10 @@ fn compiler_trace_units(
             if primary_ranked.contains_key(&path) || lib_file_ranked.contains_key(&path) {
                 continue;
             }
+            include_candidates
+                .entry(path.clone())
+                .or_default()
+                .insert(owner.clone());
             let target = if is_primary {
                 &mut primary_owners
             } else {
@@ -897,10 +940,12 @@ fn compiler_trace_units(
         }
     }
 
+    include_candidates.retain(|_, owners| owners.len() > 1);
     TraceUnits {
         primary_include_units,
         library_include_units,
         all_include_units,
+        include_candidates,
         resolved_lib_dir_files,
         library_only_files,
     }

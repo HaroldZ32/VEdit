@@ -1,0 +1,19 @@
+[36-lane native nested project, candidate AppRun]
+module-catalog: run source='live project file set' files=1178 kept=1178 root='<scratch>/scale'
+PROJECT-ROOT-FILES root='<scratch>/scale' files=1178
+module-tree: catalog ready files=1178 modules=1179 source='live project file set'
+app_exit=0
+
+[relinked Qt realtime checks with packaged tools]
+CHECK switch.no-new-session PASS  before=1 after=1
+CHECK restart.adoption-started-session PASS  starts=1 -> 2 state=2
+SUMMARY checks=62 failures=0 skips=1
+SUMMARY checks=87 failures=0 skips=1
+INDEPENDENT-CATALOG resolved=1 unchanged=1 inputs=[<fixture>/project/rtl/parent.sv,<fixture>/project/rtl/left.sv,<fixture>/project/rtl/right.sv,<fixture>/project/rtl/nonmatching_filename.sv] rows=[input port 'configured_port' has no connection|port 'misspelled_left' does not exist in 'guarded_left'|input port 'configured_port' has no connection|port 'misspelled_right' does not exist in 'guarded_right'|input port 'data' has no connection|port 'bad_extra_one' does not exist in 'extra_one'|input port 'data' has no connection|port 'bad_extra_two' does not exist in 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy']
+INDEPENDENT-CATALOG resolved=1 unchanged=1 inputs=[<fixture>/project/rtl/parent.sv,<fixture>/project/rtl/left.sv,<fixture>/project/rtl/right.sv,<fixture>/project/rtl/nonmatching_filename.sv] rows=[input port 'configured_port' has no connection|port 'misspelled_left' does not exist in 'guarded_left'|input port 'configured_port' has no connection|port 'misspelled_right' does not exist in 'guarded_right'|input port 'data' has no connection|port 'bad_extra_after' does not exist in 'extra_one'|input port 'data' has no connection|port 'bad_extra_two' does not exist in 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy'|input port 'data' has no connection|port 'bad_sibling' does not exist in 'stable_sibling']
+INDEPENDENT-CATALOG resolved=1 unchanged=1 inputs=[<fixture>/project/rtl/parent.sv,<fixture>/project/rtl/left.sv,<fixture>/project/rtl/right.sv,<fixture>/project/rtl/nonmatching_filename.sv] rows=[input port 'configured_port' has no connection|port 'misspelled_left' does not exist in 'guarded_left'|input port 'configured_port' has no connection|port 'misspelled_right' does not exist in 'guarded_right'|input port 'data' has no connection|port 'bad_extra_one' does not exist in 'extra_one'|input port 'data' has no connection|port 'bad_extra_two' does not exist in 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy'|input port 'data' has no connection|port 'bad_sibling' does not exist in 'stable_sibling']
+
+[relinked Qt project-switch checks with packaged tools]
+CHECK PASS rm2.B-to-A-again.analysis-no-previous-file  previous='<fixture>/project-b/b.sv' still-under-previous='<none>'
+CHECK PASS rm2.B-to-A-again.env-target-defines  defines='A_ONLY=1'
+SUMMARY checks=143 failures=0

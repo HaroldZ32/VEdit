@@ -727,7 +727,7 @@ pub(crate) struct ToolRun {
     pub signal: Option<i32>,
     /// The child's captured stderr (capped; a truncation marker is appended).
     pub stderr: String,
-    stdout: String,
+    pub(crate) stdout: String,
     /// `None` when the child ran to completion; a typed failure otherwise.
     pub failure: Option<LintFailure>,
 }
@@ -757,7 +757,7 @@ pub(crate) fn run_tool_once(
     )
 }
 
-fn write_tool_command_file(
+pub(crate) fn write_tool_command_file(
     directory: &Path,
     argv: &[std::ffi::OsString],
 ) -> std::io::Result<tempfile::NamedTempFile> {
@@ -803,7 +803,7 @@ fn write_tool_command_file(
     Ok(file)
 }
 
-fn run_tool_at(
+pub(crate) fn run_tool_at(
     root: &Path,
     slang_binary: Option<&Path>,
     argv: &[std::ffi::OsString],

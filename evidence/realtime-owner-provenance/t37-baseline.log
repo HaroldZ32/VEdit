@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running tests/catalog.rs (target/t29-realtime-diff/rust/debug/deps/catalog-3780b98643342d35)
+
+running 1 test
+test shared_header_uses_the_compilation_unit_that_exposes_the_declaration ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.09s
+

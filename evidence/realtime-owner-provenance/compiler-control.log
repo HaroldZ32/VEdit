@@ -1,0 +1,21 @@
+
+[ordered AST and include trace]
+<fixture>/rtl/qa_top.sv:2:33: error: port 'bad_saved' does not exist in 'ordered_child'
+<fixture>/rtl/qa_top.sv:3:3: error: unknown module 'missing_child'
+Parsing design file '<fixture>/rtl/prefix.sv'.
+Parsing design file '<fixture>/rtl/decoy_includer.sv'.
+Parsing design file '<fixture>/rtl/actual_includer.sv'.
+Parsing include file '<fixture>/inc/shared.svh'.
+Parsing design file '<fixture>/rtl/qa_top.sv'.
+ordered_child	<fixture>/inc/shared.svh	2
+
+[independent AST and include trace]
+<fixture>/rtl/qa_top.sv:2:33: error: port 'bad_saved' does not exist in 'ordered_child'
+<fixture>/rtl/qa_top.sv:3:3: error: unknown module 'missing_child'
+Parsing design file '<fixture>/rtl/decoy_includer.sv'.
+Parsing include file '<fixture>/inc/shared.svh'.
+Parsing design file '<fixture>/rtl/qa_top.sv'.
+Parsing design file '<fixture>/rtl/actual_includer.sv'.
+Parsing include file '<fixture>/inc/shared.svh'.
+Parsing design file '<fixture>/rtl/prefix.sv'.
+ordered_child	<fixture>/inc/shared.svh	2
