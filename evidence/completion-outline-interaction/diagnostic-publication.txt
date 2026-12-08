@@ -1,0 +1,21 @@
+[latest-over-publish]
+   0 ms  insert a real additional unresolved instance before completion
+ 545 ms  analysis dispatch observed; typing localp
+ 800 ms  analysis keyword typing ends
+1047 ms  capture analysis-popup
+2572 ms  Slang diagnostics applied: 9567 inline annotation(s)
+2633 ms  capture analysis-popup-after-publish
+2739 ms  analysis keyword Enter
+verified buffer contains t82_extra_unknown u_live ();
+verified buffer contains localparam t82_added_constant = 1;
+
+[prior-over-publish]
+   0 ms  insert a real additional unresolved instance before completion
+ 550 ms  analysis dispatch observed; typing localp
+ 804 ms  analysis keyword typing ends
+1050 ms  capture analysis-popup
+2448 ms  Slang diagnostics applied: 9567 inline annotation(s)
+2526 ms  capture analysis-popup-after-publish
+2633 ms  analysis keyword Enter
+verified buffer contains t82_extra_unknown u_live ();
+verified buffer contains localparam t82_added_constant = 1;

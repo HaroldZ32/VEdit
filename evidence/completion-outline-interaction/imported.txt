@@ -1,0 +1,27 @@
+latest-project
+1796719170952 module-tree: catalog ready files=2 modules=3 source='live project file set'
+1796719172797 diagnostics: 9565 inline annotation(s) on <synthetic-scratch>/latest-project/project/probe.v
+local-auto popup capture scheduled 257 ms after last key
+local-manual popup capture scheduled 263 ms after last key
+keyword-auto popup capture scheduled 257 ms after last key
+keyword-manual popup capture scheduled 264 ms after last key
+first buffer change line 12710: '  ' -> '  zxqvector'
+first buffer change line 12710: '  ' -> '  zxqvertex'
+first buffer change line 12710: '  ' -> '  localparam'
+first buffer change line 12710: '  ' -> '  localparam'
+first buffer change line 12710: '  ' -> '  qwmp'
+
+prior-project
+1796719188653 module-tree: catalog ready files=2 modules=3 source='live project file set'
+1796719190880 diagnostics: 9565 inline annotation(s) on <synthetic-scratch>/prior-project/project/probe.v
+local-auto popup capture scheduled 257 ms after last key
+local-manual popup capture scheduled 264 ms after last key
+keyword-auto popup capture scheduled 257 ms after last key
+keyword-manual popup capture scheduled 261 ms after last key
+rapid popup capture scheduled 258 ms after last key
+first buffer change line 12710: '  ' -> '  zxqvector'
+first buffer change line 12710: '  ' -> '  zxqvertex'
+first buffer change line 12710: '  ' -> '  localparam'
+first buffer change line 12710: '  ' -> '  localparam'
+first buffer change line 12710: '  ' -> '  qwmp'
+first buffer change line 12710: '  ' -> '  zxqvector'

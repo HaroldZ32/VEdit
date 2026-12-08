@@ -285,6 +285,80 @@ constexpr auto kHdl = R"(module board;
 endmodule
 )";
 
+void distantIdentifiers(View *view)
+{
+    auto *document = view->document();
+    constexpr int targetLine = 12702;
+    const QString declaration = u"  wire t85_distantPayload_exact;"_s;
+    const QString other = u"  wire t85_replacement_ready;"_s;
+    const QString assignment = u"  assign result_bit = "_s;
+    const auto position = [&](int line, const QString &prefix) {
+        view->abortCompletion();
+        document->replaceText(KTextEditor::Range(line, 0, line, document->lineLength(line)),
+                              assignment + prefix + u';');
+        view->setCursorPosition(Cursor(line, assignment.size() + prefix.size()));
+    };
+    const auto manual = [&] { key(view, Qt::Key_Space, Qt::ControlModifier); };
+    view->setFocus();
+    position(targetLine, {});
+    QTest::keyClicks(view->focusProxy(), "t85_distant");
+    if (check(u"distant same-file identifier is offered automatically"_s,
+              waitFor([&] { return view->isCompletionActive(); }))) {
+        selectFirst(view);
+        expectLine(view, targetLine, assignment + u"t85_distantPayload_exact;");
+    }
+    position(targetLine, u"t85_distant"_s);
+    manual();
+    if (check(u"distant same-file identifier is offered by Ctrl+Space"_s,
+              waitFor([&] { return view->isCompletionActive(); }))) {
+        selectFirst(view);
+        expectLine(view, targetLine, assignment + u"t85_distantPayload_exact;");
+    }
+    position(targetLine, u"T85_DISTANT"_s);
+    manual();
+    QTest::qWait(180);
+    check(u"distant completion matches exact case"_s, !view->isCompletionActive());
+
+    position(targetLine, u"t85_distant"_s);
+    manual();
+    check(u"popup open before editing the distant declaration"_s,
+          waitFor([&] { return view->isCompletionActive(); }));
+    document->replaceText(KTextEditor::Range(2, 0, 2, declaration.size()), other);
+    check(u"deleting the only occurrence invalidates the open popup"_s,
+          waitFor([&] { return !view->isCompletionActive(); }));
+    position(targetLine, u"t85_repla"_s);
+    manual();
+    if (check(u"unsaved renamed declaration is offered"_s, waitFor([&] { return view->isCompletionActive(); }))) {
+        selectFirst(view);
+        expectLine(view, targetLine, assignment + u"t85_replacement_ready;");
+    }
+
+    view->setAutomaticInvocationEnabled(false);
+    // Remove the previous use before exercising an explicit-only invocation.
+    position(targetLine, {});
+    QTest::keyClicks(view->focusProxy(), "t85_repla");
+    QTest::qWait(250);
+    check(u"automatic completion honours the native view setting"_s, !view->isCompletionActive());
+    manual();
+    check(u"manual completion remains available"_s, waitFor([&] { return view->isCompletionActive(); }));
+    view->abortCompletion();
+    view->setAutomaticInvocationEnabled(true);
+
+    document->insertLine(1, u"// new unsaved line"_s);
+    position(targetLine + 1, u"t85_repla"_s);
+    manual();
+    if (check(u"distant completion after line numbers shift"_s, waitFor([&] { return view->isCompletionActive(); }))) {
+        selectFirst(view);
+        expectLine(view, targetLine + 1, assignment + u"t85_replacement_ready;");
+    }
+    position(targetLine + 1, u"t85_down"_s);
+    manual();
+    if (check(u"distant identifier below the caret is offered"_s, waitFor([&] { return view->isCompletionActive(); }))) {
+        selectFirst(view);
+        expectLine(view, targetLine + 1, assignment + u"t85_downHere_ready;");
+    }
+}
+
 constexpr auto kMarkdown = R"(# Notes
 
 Read `inline` with **emphasis** and [link](https://example.test).
@@ -320,6 +394,14 @@ int main(int argc, char **argv)
              "../rt-old/sub/deep.v # retain\n")
         && writeFile(path(u"notes.md"), kMarkdown) && writeFile(path(u"notes.markdown"), kMarkdown)
         && writeFile(path(u"board.sv"), kHdl) && writeFile(path(u"board.v"), kHdl))) {
+        return 1;
+    }
+    const QByteArray distantFixture = QByteArray("module example;\n\n  wire t85_distantPayload_exact;\n")
+        + QByteArray("  // filler\n").repeated(12698)
+        + QByteArray("  wire result_bit;\n  assign result_bit = 0;\nendmodule\n")
+        + QByteArray("  // footer\n").repeated(10012)
+        + QByteArray("module other; wire t85_downHere_ready; endmodule\n");
+    if (!check(u"distant identifier fixture"_s, writeFile(path(u"distant.sv"), distantFixture))) {
         return 1;
     }
     auto provider = vedit::editor::makeEditCoreProvider();
@@ -407,6 +489,12 @@ int main(int argc, char **argv)
     pane->setActiveTab(0);
     if (auto *view = vedit::editor::viewFor(pane->editorWidget())) {
         check(u"filelist tab retained its edits on switch"_s, view->document()->line(2) == u"-F child.f  // retain");
+    }
+    if (auto *view = open(u"distant.sv")) {
+        distantIdentifiers(view);
+        QFile disk(path(u"distant.sv"));
+        check(u"distant completion preserved saved bytes"_s,
+              disk.open(QIODevice::ReadOnly) && disk.readAll() == distantFixture);
     }
     std::printf("LANGUAGE TEST failures=%d\n", failures);
     return failures ? 1 : 0;

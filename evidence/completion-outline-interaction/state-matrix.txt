@@ -1,0 +1,74 @@
+[latest-switch-analysis]
+1796719381804 module-tree: catalog ready files=2 modules=3 source='live project file set'
+1796719383900 diagnostics: 9565 inline annotation(s) on <synthetic-scratch>/latest-switch-analysis/project/probe.v
+local-auto insertion at line 12710: zxqvector
+local-manual insertion at line 12710: zxqvertex
+keyword-auto insertion at line 12710: localparam
+keyword-manual insertion at line 12710: localparam
+rapid insertion at line 12710: zxqvector
+workspace-manual insertion at line 12710: qwmp
+companion file visited and tab left open: still no cross-file qwmperidot candidate
+saved fixture unchanged SHA-256 2d66d07d0cd8a6ae7c69937211d914c1a04ccefef0355cd56e1a26d9d134bf73
+
+[prior-project]
+1796719188653 module-tree: catalog ready files=2 modules=3 source='live project file set'
+1796719190880 diagnostics: 9565 inline annotation(s) on <synthetic-scratch>/prior-project/project/probe.v
+local-auto insertion at line 12710: zxqvector
+local-manual insertion at line 12710: zxqvertex
+keyword-auto insertion at line 12710: localparam
+keyword-manual insertion at line 12710: localparam
+rapid insertion at line 12710: zxqvector
+workspace-manual insertion at line 12710: qwmp
+saved fixture unchanged SHA-256 2d66d07d0cd8a6ae7c69937211d914c1a04ccefef0355cd56e1a26d9d134bf73
+
+[latest-failed]
+1796719409636 module-tree: catalog failed (kind=3): module catalog failed: slang failed: slang exited with code 1 and produced no AST JSON: error: '<synthetic-scratch>/latest-failed/project/generated_but_absent.v': No such file or directory
+local-auto insertion at line 12710: zxqvector
+local-manual insertion at line 12710: zxqvertex
+keyword-auto insertion at line 12710: localparam
+keyword-manual insertion at line 12710: localparam
+rapid insertion at line 12710: zxqvector
+workspace-manual insertion at line 12710: qwmp
+saved fixture unchanged SHA-256 2d66d07d0cd8a6ae7c69937211d914c1a04ccefef0355cd56e1a26d9d134bf73
+
+[prior-failed]
+1796719426744 module-tree: catalog failed (kind=3): module catalog failed: slang failed: slang exited with code 1 and produced no AST JSON: error: '<synthetic-scratch>/prior-failed/project/generated_but_absent.v': No such file or directory
+local-auto insertion at line 12710: zxqvector
+local-manual insertion at line 12710: zxqvertex
+keyword-auto insertion at line 12710: localparam
+keyword-manual insertion at line 12710: localparam
+rapid insertion at line 12710: zxqvector
+workspace-manual insertion at line 12710: qwmp
+saved fixture unchanged SHA-256 2d66d07d0cd8a6ae7c69937211d914c1a04ccefef0355cd56e1a26d9d134bf73
+
+[latest-controlled-wait]
+1796719453502 module-tree: catalog ready files=2 modules=3 source='live project file set'
+1796719455394 diagnostics: 9565 inline annotation(s) on <synthetic-scratch>/latest-controlled-wait/project/probe.v
+local-auto insertion at line 12710: zxqvector
+local-manual insertion at line 12710: zxqvertex
+keyword-auto insertion at line 12710: localparam
+keyword-manual insertion at line 12710: localparam
+rapid insertion at line 12710: zxqvector
+workspace-manual insertion at line 12710: qwmp
+native early-local automatic selection inserted zxqvector before delayed catalog settled
+saved fixture unchanged SHA-256 2d66d07d0cd8a6ae7c69937211d914c1a04ccefef0355cd56e1a26d9d134bf73
+
+[latest-loose-focus]
+1796719554602 diagnostics: 9565 inline annotation(s) on <synthetic-scratch>/latest-loose-focus/project/probe.v
+local-auto insertion at line 12710: zxqvector
+local-manual insertion at line 12710: zxqvertex
+keyword-auto insertion at line 12710: localparam
+keyword-manual insertion at line 12710: localparam
+rapid insertion at line 12710: zxqvector
+workspace-manual insertion at line 12710: qwmp
+saved fixture unchanged SHA-256 2d66d07d0cd8a6ae7c69937211d914c1a04ccefef0355cd56e1a26d9d134bf73
+
+[prior-loose]
+1796719478699 diagnostics: 9565 inline annotation(s) on <synthetic-scratch>/prior-loose/project/probe.v
+local-auto insertion at line 12710: zxqvector
+local-manual insertion at line 12710: zxqvertex
+keyword-auto insertion at line 12710: localparam
+keyword-manual insertion at line 12710: localparam
+rapid insertion at line 12710: zxqvector
+workspace-manual insertion at line 12710: qwmp
+saved fixture unchanged SHA-256 2d66d07d0cd8a6ae7c69937211d914c1a04ccefef0355cd56e1a26d9d134bf73
