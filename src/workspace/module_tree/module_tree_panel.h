@@ -54,6 +54,8 @@ public:
     QString effectiveTop() const;
     void resetTopDraft();
     void setTopActivity(const QString &text);
+    bool setAutoTopPreview(const QString &top);
+    const QString &autoPreviewTop() const { return autoPreviewTop_; }
     void setOnTopChanged(std::function<void(const QString &top)> handler);
     /// RM-17: the explicit exclusion line ("N file(s) outside the top X are not
     /// analysed"); empty removes it.
@@ -134,6 +136,7 @@ private:
     QLabel *topState_ = nullptr;
     QString requestedTop_;
     QString topActivity_;
+    QString autoPreviewTop_;
     QStringList topCandidates_;
     bool topDraft_ = false;
     std::function<void(const QString &)> topHandler_;

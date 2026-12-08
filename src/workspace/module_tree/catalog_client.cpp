@@ -218,10 +218,9 @@ CatalogClient::CatalogClient(QObject *parent)
 
 CatalogClient::~CatalogClient()
 {
+    resetJobs();
 #if defined(VEDIT_MODULE_TREE_HAVE_FFI)
     if (service_ != nullptr) {
-        // Running jobs finish into memory nobody reads (vd-ffi contract), and the
-        // service handle owns that memory until it is destroyed.
         vd_service_destroy(static_cast<VdService *>(service_));
     }
 #endif
@@ -273,17 +272,19 @@ void CatalogClient::resetJobs()
 {
     timer_->stop();
 #if defined(VEDIT_MODULE_TREE_HAVE_FFI)
-    if (job_ != 0 && catalogPhase_ && service_ != nullptr) {
-        // AC M1.4: CANCEL, then release. Release alone left the `slang` child
-        // running for its whole (now 120 s) budget into a slot nobody reads, so
-        // one superseded run and the next one overlapped: 2-3 concurrent slang
-        // processes per user gesture.
-        vd_catalog_cancel(static_cast<VdService *>(service_), job_);
-        vd_catalog_release(static_cast<VdService *>(service_), job_);
+    if (job_ != 0 && service_ != nullptr) {
+        auto *service = static_cast<VdService *>(service_);
+        if (catalogPhase_) {
+            vd_catalog_cancel(service, job_);
+            vd_catalog_release(service, job_);
+        } else {
+            vd_job_cancel(service, job_);
+            vd_job_release(service, job_);
+        }
     }
 #endif
     job_ = 0;
-    ticks_ = 0;
+    expansionElapsed_.invalidate();
     catalogPhase_ = false;
 }
 
@@ -429,7 +430,7 @@ void CatalogClient::beginProjectFallback()
                                 settings.isEmpty() ? nullptr : settings.constData(),
                                 variables.isEmpty() ? nullptr : &variableView);
     catalogPhase_ = false;
-    ticks_ = 0;
+    expansionElapsed_.start();
     if (job_ == 0) {
         fail(QCoreApplication::translate("VEdit", "project expansion was rejected: %1")
                  .arg(serviceError()),
@@ -491,7 +492,6 @@ void CatalogClient::beginCatalog(const QStringList &files, const QStringList &in
                            userRequested)) {
         job_ = 0;
         catalogPhase_ = false;
-        ticks_ = 0;
         timer_->stop();
         if (qEnvironmentVariableIsSet("VEDIT_DEBUG")) {
             std::fprintf(stderr,
@@ -528,13 +528,10 @@ void CatalogClient::beginCatalog(const QStringList &files, const QStringList &in
     options.slang_binary = slang.isEmpty() ? nullptr : slang.constData();
     options.include_dirs = includeView;
     options.defines = defineView;
-    // 0 keeps the catalog default (120 s for the slang child). The explicit
-    // setter and the `VEDIT_CATALOG_TIMEOUT_MS` probe are the test seams that make
-    // the timeout rules (AC M1.1/M1.2) assertable without a 120 s test.
-    int budgetMs = timeoutMs_;
-    if (budgetMs <= 0) {
-        budgetMs = qEnvironmentVariableIntValue("VEDIT_CATALOG_TIMEOUT_MS");
-    }
+    // Qt's integer parser returns zero for unset, invalid or out-of-range
+    // values. Only a positive duration opts in to a catalog deadline.
+    const int budgetMs = timeoutMs_ >= 0 ? timeoutMs_
+        : qEnvironmentVariableIntValue("VEDIT_CATALOG_TIMEOUT_MS");
     options.timeout_ms = static_cast<uint64_t>(std::max(0, budgetMs));
     options.max_json_bytes = 0;  // the service default (a 256 MiB warning threshold; the document is streamed)
     options.max_files = 0;       // the service default (oversize warning)
@@ -551,7 +548,7 @@ void CatalogClient::beginCatalog(const QStringList &files, const QStringList &in
                                libFiles.isEmpty() ? nullptr : &libFileView,
                                libDirs.isEmpty() ? nullptr : &libDirView);
     catalogPhase_ = true;
-    ticks_ = 0;
+    expansionElapsed_.invalidate();
     if (job_ == 0) {
         fail(QCoreApplication::translate("VEdit", "module catalog was rejected: %1")
                  .arg(serviceError()),
@@ -582,20 +579,16 @@ void CatalogClient::poll()
         timer_->stop();
         return;
     }
-    // 300 s at 50 ms; a stuck worker must not poll forever. The budget covers a
-    // whole-project elaboration PLUS the streamed parse, so the old 30 s (a
-    // single-file-lint budget) turned a large but healthy project into
-    // "did not answer" after the 256 MiB AST cap stopped being the limit.
-    if (++ticks_ > 6000) {
-        // The watchdog KILLS the child (AC M1.4): the old path only dropped the
-        // handle, so a wedged slang kept running for minutes.
-        resetJobs();
-        fail(QCoreApplication::translate(
-                 "VEdit", "the module catalog service did not answer within 300 s"),
-             CatalogFailureKind::Timeout);
-        return;
-    }
     if (!catalogPhase_) {
+        // The fallback file-set expansion is a separate job, with its own
+        // deadline. Cataloguing and streamed AST reading remain cancellable.
+        if (expansionElapsed_.hasExpired(300'000)) {
+            resetJobs();
+            fail(QCoreApplication::translate(
+                     "VEdit", "the project file set expansion did not answer within 300 s"),
+                 CatalogFailureKind::Timeout);
+            return;
+        }
         VdProjectInfo info{};
         const int status = vd_project_poll(static_cast<VdService *>(service_), job_, &info);
         if (status == VD_STATUS_PENDING) {

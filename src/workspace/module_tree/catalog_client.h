@@ -15,6 +15,7 @@
 // the whole file set (never the file that happens to be open).
 #include "module_catalog.h"
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -56,8 +57,8 @@ public:
     /// Refresh or named a top). Consumed by the next run, whether it starts or is
     /// withheld.
     void setAllowLargeCatalog(bool allow);
-    /// Wall-clock budget for the `slang` child; 0 keeps the service default
-    /// (120 s). The test seam for the timeout rules in AC M1.1/M1.2.
+    /// Override the catalog's shared Slang budget. Zero is unlimited;
+    /// a negative value uses the optional VEDIT_CATALOG_TIMEOUT_MS setting.
     void setTimeoutMs(int milliseconds);
 
     void startFromFileSet(const QString &root, const QStringList &files,
@@ -92,7 +93,7 @@ private:
     QTimer *timer_ = nullptr;
     void *service_ = nullptr; ///< VdService*, kept as void* so the header has no C ABI type
     quint64 job_ = 0;
-    int ticks_ = 0;
+    QElapsedTimer expansionElapsed_;
     bool catalogPhase_ = false;
     QString projectRoot_;
     QString top_;
@@ -101,7 +102,7 @@ private:
     QString settingsDirectory_;
     QString slangBinary_;
     int fileCount_ = 0;
-    int timeoutMs_ = 0;
+    int timeoutMs_ = -1;
     int largeProjectThreshold_ = kLargeProjectFileThreshold;
     bool allowLargeCatalog_ = false;
     QString source_;

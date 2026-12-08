@@ -5123,11 +5123,13 @@ void installDiagnostics(vedit::app::ApplicationShell &shell, const IntegrationOp
     // RM-17: install the top-scope sink once the wiring exists. The module tree
     // publishes its derived scope from the SAME catalog run that produced its
     // tree (header-only seam: no link edge between the two lanes).
-    vedit::workspace::topScopeSink() =
-        [wiring](const QString &top, const QStringList &analysed,
-                 const QStringList &excluded) {
-            wiring->applyTopScope(top, analysed, excluded);
-        };
+    vedit::workspace::setTopScopeSink(shell,
+        [receiver = QPointer<BackendWiring>(wiring)](const QString &top, const QStringList &analysed,
+                                                   const QStringList &excluded) {
+            if (receiver != nullptr) {
+                receiver->applyTopScope(top, analysed, excluded);
+            }
+        });
 
 #if defined(VEDIT_DIAGNOSTICS_HAVE_FFI)
     // RM-2: ONE expansion factory for both the install-time poll and every

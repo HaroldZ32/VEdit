@@ -883,6 +883,68 @@ fi
 
 #[cfg(unix)]
 #[test]
+fn catalog_ordered_and_serial_retries_share_an_opt_in_budget() -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    use std::time::Duration;
+
+    let _serial = spawn_serial();
+    let dir = tempfile::tempdir()?;
+    let fake = dir.path().join("fake-slang");
+    let calls = dir.path().join("calls");
+    let captured = catalog_fixture().join("ast.json");
+    fs::write(
+        &fake,
+        format!(
+            r#"#!/bin/sh
+set -eu
+ordered=0
+serial=0
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --ast-json) out=$2; shift ;;
+        --single-unit) ordered=1 ;;
+        --threads) serial=$2; shift ;;
+    esac
+    shift
+done
+printf '%s %s\n' "$ordered" "$serial" >> '{}'
+if [ "$ordered" = 0 ]; then
+    sleep .65
+    printf '%s\n' 'error: no AST in independent mode' >&2
+    exit 1
+fi
+if [ "$serial" = 0 ]; then
+    printf '%s\n' 'internal compiler error: tree cannot be null' >&2
+    exit 1
+fi
+sleep 1
+cp '{}' "$out"
+"#,
+            calls.display(),
+            captured.display(),
+        ),
+    )?;
+    fs::set_permissions(&fake, fs::Permissions::from_mode(0o755))?;
+    let files = project_files(&catalog_fixture().join("project"));
+    let defaults = CatalogOptions::default();
+    assert_eq!(defaults.timeout, Duration::MAX);
+    let limited = build_catalog(
+        &files,
+        &CatalogOptions {
+            slang_binary: Some(fake),
+            timeout: Duration::from_millis(1400),
+            ..defaults
+        },
+    );
+    assert_eq!(fs::read_to_string(calls)?, "0 0\n1 0\n1 1\n");
+    let error = limited.failure_message().unwrap_or_default();
+    assert!(error.contains("no AST in independent mode"), "{error}");
+    assert!(limited.modules.is_empty());
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
 fn catalog_preserves_null_tree_diagnostics_when_serial_ast_is_rejected() -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
 

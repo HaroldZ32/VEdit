@@ -1,0 +1,5 @@
+Delayed native catalog child ran 310.000 seconds before real Slang.
+module-tree: catalog request top='TestTop'
+module-tree: catalog ready files=1 modules=2 source='live project file set'
+start 135 1374859.759422
+compile 135 1375169.759722

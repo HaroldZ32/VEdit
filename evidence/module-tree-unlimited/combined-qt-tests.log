@@ -1,0 +1,169 @@
+[1/14] Generating translations/vedit_zh_CN.qm
+Updating '/vedit-integrated/qt/src/app/translations/vedit_zh_CN.qm'...
+    Generated 1985 translation(s) (1985 finished and 0 unfinished)
+[2/14] Linking CXX executable src/app/vedit-app-i18n-selftest
+[3/14] Automatic MOC for target vedit_workspace_module_tree
+[4/14] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/vedit_workspace_module_tree_autogen/mocs_compilation.cpp.o
+[5/14] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_tree_panel.cpp.o
+[6/14] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_tree_integration.cpp.o
+[7/14] Linking CXX static library src/app/workspace-lane-module_tree/libvedit_workspace_module_tree.a
+[8/14] Automatic MOC for target vedit-module-tree-lane-b-test
+[9/13] Linking CXX executable src/app/vedit-app
+[10/13] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-lane-b-test.dir/module_tree_lane_b_test.cpp.o
+[11/13] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-lane-b-test
+[12/13] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-context-e2e.dir/selftests/realtime_context_e2e.cpp.o
+[13/13] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+This plugin does not support propagateSizeHints()
+ok   real.holder-installed
+ok   real.catalog-ready — rows=3 status='Module tree ready — double-click to open an instantiation or a top-level definition.'
+ok   real.closure-published — files=6
+ok   real.scope-module-count-published — 6
+ok   g1f.probe.client
+ok   g1f.root-switch.closure-empty — files=0
+ok   g1f.root-switch.closure-modules-zero — 0
+ok   g1f.cancel.run-started
+ok   g1f.cancel.button
+ok   g1f.cancel.closure-republished — files=0
+ok   g1f.cancel.closure-modules-zero — 0
+ok   stale-model.temp-dir
+ok   stale-model.written — /tmp/vedit-module-tree-lane-b-test-UEiGyj
+ok   stale-model.run-started
+ok   stale-model.not-adopted — vd_project_expand_v2(/vedit-integrated/source/src/workspace/module_tree/fixtures/ux-batch-2, filelists=0, settings=/tmp/vedit-module-tree-lane-b-test-UEiGyj/settings.toml)
+ok   stale-model.expands-live — vd_project_expand_v2(/vedit-integrated/source/src/workspace/module_tree/fixtures/ux-batch-2, filelists=0, settings=/tmp/vedit-module-tree-lane-b-test-UEiGyj/settings.toml)
+ok   stale-model.expansion-answered — files=7 source='vd_project_expand_v2(/vedit-integrated/source/src/workspace/module_tree/fixtures/ux-batch-2)'
+ok   stale-model.ghost-excluded — files=7
+ok   stale-model.live-set-non-empty — files=7
+ok   timeout.fake-slang-created — /tmp/vedit-module-tree-lane-b-test-jBxwox/fake-slang.sh
+ok   timeout.project-model-written
+This plugin does not support propagateSizeHints()
+ok   timeout.holder-installed
+ok   timeout.top-combo-present
+ok   timeout.top-visible-before-the-run — top_a
+ok   timeout.fake-slang-ran — log=/tmp/vedit-module-tree-lane-b-test-jBxwox/fake-slang.log
+ok   timeout.status-names-the-timeout — Catalog failed for top top_a: module catalog failed: fake-slang.sh failed: slang timed out at 0.5 seconds (500 ms)
+ok   timeout.status-names-the-attempt
+ok   timeout.top-preserved — top_a
+ok   timeout.persisted-top-preserved — persisted='top_a'
+ok   timeout.closure-cleared — 0
+ok   timeout.closure-module-count-zero — 0
+ok   timeout.no-unconditional-retry — starts=2
+ok   timeout.runs-are-serial — delta=1024ms (budget 500ms)
+ok   timeout.cancel-disabled-when-idle
+ok   cancel.fake-slang-ran
+ok   cancel.button-enabled-while-running
+ok   cancel.reports-cancelled — Module catalog cancelled.
+ok   cancel.has-started-exactly-one-run — starts=1
+ok   large.project-model-written
+This plugin does not support propagateSizeHints()
+ok   large.holder-installed
+ok   large.hint-shown — Large project: 6000 source files. Type a top module and press Enter to elaborate just its hierarchy, or press Refresh to catalogue the whole directory (this can take over 2 minutes).
+ok   large.withheld-is-not-cancellable
+ok   large.no-automatic-slang-run — starts=0
+ok   large.tree-stays-empty — rows=0
+ok   large.refresh-runs-it — starts=1
+This plugin does not support propagateSizeHints()
+ok   top-submission.restored-result
+ok   top-submission.draft-only — Displayed top: FirstTop
+Elapsed: 00:00:00
+Draft top: OtherTop (not applied)
+ok   top-submission.refresh-sends-disconnected-top — Displayed top: FirstTop
+Building top: OtherTop
+cataloguing 2 project file(s)…
+Elapsed: 00:00:00
+ok   top-submission.apply-sends-nested-top — Displayed top: OtherTop
+Building top: NestedTop
+cataloguing 2 project file(s)…
+Elapsed: 00:00:00
+ok   top-submission.in-flight-named — Displayed top: NestedTop
+Building top: StaleUnknown
+cataloguing 2 project file(s)…
+Elapsed: 00:00:00
+ok   top-submission.queue-state — Displayed top: NestedTop
+Building top: StaleUnknown
+Queued top: OtherTop
+cataloguing 2 project file(s)…
+Elapsed: 00:00:00
+ok   top-submission.release-old-top
+ok   top-submission.stale-failure-keeps-latest — Displayed top: NestedTop
+Building top: StaleUnknown
+Queued top: OtherTop
+cataloguing 2 project file(s)…
+Elapsed: 00:00:00
+Draft top: FirstTop (not applied)FirstTop
+OtherTop
+NestedTop
+StaleUnknown
+
+ok   top-submission.unknown-names-attempt-and-falls-back — Displayed top: OtherTop
+Building top: MissingTop
+cataloguing 2 project file(s)…
+Elapsed: 00:00:00FirstTop
+OtherTop
+NestedTop
+StaleUnknown
+StaleUnknown
+OtherTop
+
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok   top-submission.enter-applies-named
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok   top-submission.blank-refresh-applies-auto
+ok   top-submission.cancel-run-started
+ok   top-submission.dropdown-auto-queued
+vd-deeplint: output reader lost its receiver
+vd-deeplint: output reader lost its receiver
+ok   top-submission.live-elapsed — Displayed top: Auto
+Building top: CancelUnknown
+Queued top: Auto
+cataloguing 2 project file(s)…
+Elapsed: 00:00:00
+ok   top-submission.cancel-does-not-publish-or-restart
+ok   catalog-cancel.project-model
+ok   catalog-cancel.expansion-pending
+ok   catalog-cancel.deferred-visible — Displayed top: Auto
+Queued top: OtherTop
+Importing the project file set…
+Elapsed: 00:00:00
+ok   catalog-cancel.discards-deferred-after-expansion
+ok   catalog-cancel.deferred-never-starts — Displayed top: Auto
+Queued top cancelled: OtherTop
+Elapsed: 00:00:00
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok   top-scope.publishes-only-to-source-window
+ok   top-scope.second-folder
+This plugin does not support propagateSizeHints()
+ok   top-scope.folder-only-clears-previous-root-immediately — top='' excluded=0 valid=0 runs=11/11
+ok   top-scope.restores-original-root
+ok   top-scope.removing-last-filelist-clears-same-root
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok   auto-preview.projects-real-subtree-immediately — Auto preview: MainRoot (awaiting Slang confirmation)
+Elapsed: 00:00:00
+ok   auto-preview.actual-named-verification-released
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok   auto-preview.confirmation-matches-view
+ok   auto-preview.no-duplicate-named-run
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok   auto-preview.restored-auto
+ok   auto-preview.rejects-nested-specialization
+This plugin does not support propagateSizeHints()
+ok   auto-preview.standalone-uses-default-parameters
+ok   auto-preview.clean-auto-before-source-rewrite
+ok   auto-preview.source-rewritten
+ok   auto-preview.changed-root-source-needs-fresh-compile
+PASS: 80 check(s), 0 failure(s)
+Test project /vedit-integrated/qt
+    Start  28: vedit-app-i18n-selftest
+1/2 Test  #28: vedit-app-i18n-selftest ..................   Passed    0.02 sec
+    Start 124: vedit-dirty-buffer-catalog-failure-e2e
+2/2 Test #124: vedit-dirty-buffer-catalog-failure-e2e ...   Passed    3.43 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   3.46 sec

@@ -620,8 +620,8 @@ typedef struct VdCatalogOptions {
    */
   struct VdStringList defines;
   /*
-   Wall-clock budget for the `slang` child in milliseconds; 0 selects the
-   catalog default (120 s). The streamed parse is not covered by it.
+   Shared wall-clock budget for catalog Slang passes in milliseconds.
+   Zero means unlimited. The budget does not cover the streamed parse.
    */
   uint64_t timeout_ms;
   /*

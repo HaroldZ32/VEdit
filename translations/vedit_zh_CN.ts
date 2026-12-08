@@ -2436,8 +2436,8 @@ Open a directory that is a Git or Subversion working tree to see its branch, cha
     </message>
     <message>
         <location filename="../src/workspace/module_tree/catalog_client.cpp" line="459"/>
-        <source>the module catalog service did not answer within 300 s</source>
-        <translation>模块目录服务在 300 秒内没有响应</translation>
+        <source>the project file set expansion did not answer within 300 s</source>
+        <translation>工程文件集展开在 300 秒内未响应</translation>
     </message>
     <message>
         <location filename="../src/workspace/module_tree/catalog_client.cpp" line="472"/>
@@ -4995,6 +4995,10 @@ This cannot be undone.</source>
         <translation>应用顶层</translation>
     </message>
     <message>
+        <source>Auto preview: %1 (awaiting Slang confirmation)</source>
+        <translation>Auto 树预览：%1（等待 Slang 确认）</translation>
+    </message>
+    <message>
         <source>Displayed top: %1</source>
         <translation>当前树顶层：%1</translation>
     </message>
@@ -5039,6 +5043,14 @@ Queued top: %2</source>
     <message>
         <source>Top cancelled: %1</source>
         <translation>已取消顶层：%1</translation>
+    </message>
+    <message>
+        <source>Queued top cancelled: %1</source>
+        <translation>已取消排队顶层：%1</translation>
+    </message>
+    <message>
+        <source>Elapsed: %1</source>
+        <translation>已用时间：%1</translation>
     </message>
     <message>
         <source>Queued top: %1</source>

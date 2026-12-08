@@ -348,9 +348,9 @@ pub struct CatalogOptions {
     pub lib_files: Vec<PathBuf>,
     /// Project library search directories (`-y`).
     pub lib_dirs: Vec<PathBuf>,
-    /// Wall-clock budget for the `slang` child (the streamed parse runs after
-    /// it exits and is not covered). A whole-project elaboration is heavier
-    /// than a single-file lint, so the default is 120 s.
+    /// Shared wall-clock budget for Slang and its catalog retries. The
+    /// default `Duration::MAX` disables the deadline. The budget does not time
+    /// the streamed AST parse, and optional provenance probes have a short cap.
     pub timeout: Duration,
     /// Document-size threshold for the catalog's warning, in bytes. A larger
     /// `--ast-json` document is still catalogued in full — it is streamed, so
@@ -381,12 +381,8 @@ pub struct CatalogOptions {
     pub cancel: Option<Arc<AtomicBool>>,
 }
 
-/// Default wall-clock budget for the catalog's `slang` child.
-///
-/// A whole-project elaboration of a thousand files is not a 10 s lint; the
-/// hierarchy's 30 s default was tuned for one design root. The parse itself is
-/// not covered (it only starts once the child has exited).
-pub const DEFAULT_CATALOG_TIMEOUT: Duration = Duration::from_secs(120);
+/// The catalog runs without a deadline by default, until it completes or is cancelled.
+pub const DEFAULT_CATALOG_TIMEOUT: Duration = Duration::MAX;
 
 impl Default for CatalogOptions {
     fn default() -> Self {

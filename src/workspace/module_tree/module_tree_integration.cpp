@@ -55,6 +55,7 @@ QString moduleTreeSlangBinary(const QObject *shell)
 #endif
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <QPlainTextEdit>
 #include <QPointer>
@@ -185,6 +186,7 @@ public:
             catalog_ = catalog;
             catalogSourceCutoffMs_ = catalogRunStartedMs_;
             catalogFilesRevision_ = catalogRunFilesRevision_;
+            catalogContentRevision_ = catalogRunContentRevision_;
             status_ = catalog.summaryLine();
             if (qEnvironmentVariableIsSet("VEDIT_DEBUG")) {
                 std::fprintf(stderr,
@@ -267,6 +269,9 @@ public:
             finishRun();
         });
         client_->setOnLargeProject([this](int fileCount) {
+            stopProgress();
+            lastElapsedMs_ = -1;
+            panelCancellable(false);
             // AC M1.5: the run was withheld on purpose. The sentence names both
             // ways forward instead of an empty tree.
             catalog_ = module_tree::ModuleCatalog{};
@@ -282,10 +287,19 @@ public:
         });
         client_->setOnProgress([this](const QString &message) {
             status_ = message;
+            progressStage_ = message;
+            updateTreeTop();
             if (treePanel_ != nullptr) {
                 treePanel_->setStatus(message);
             }
+            if (!catalog_.valid && catalog_.error.isEmpty()) {
+                pushToInterfacePanel();
+            }
         });
+        elapsedTimer_.setInterval(1000);
+        QObject::connect(&elapsedTimer_, &QTimer::timeout, this, [this]() { updateTreeProgress(); });
+        nextRunTimer_.setSingleShot(true);
+        QObject::connect(&nextRunTimer_, &QTimer::timeout, this, [this]() { refresh(); });
 
         // A closed/re-inserted dock recreates the panels; attach() pushes the
         // state the client already produced.
@@ -298,6 +312,12 @@ public:
                          [this]() { updateCaretContext(false); });
         QObject::connect(shell, &vedit::app::ApplicationShell::fileOpened, this,
                          [this](const QString &) { updateCaretContext(true); });
+        QObject::connect(shell, &vedit::app::ApplicationShell::documentSaved, this, [this] {
+            ++contentRevision_;
+            if (treePanel_ != nullptr) {
+                treePanel_->setAutoTopPreview(QString());
+            }
+        });
         QTimer::singleShot(0, this, [this]() { refresh(); });
 #if defined(VEDIT_MODULE_TREE_HAVE_PROJECT)
         projectModel();
@@ -312,7 +332,15 @@ public:
         // Both gestures are USER requests (AC M1.5): they may catalogue a very
         // large file set, and they queue behind a run in flight instead of
         // stacking a second `slang` (AC M1.3).
-        panel->setRefreshHandler([this]() { refresh(true); });
+        panel->setRefreshHandler([this]() {
+            if (treePanel_ != nullptr && hasProjectFilelist()) {
+                const QString draft = treePanel_->effectiveTop();
+                treePanel_->resetTopDraft();
+                applyTop(draft, true);
+            } else {
+                refresh(true);
+            }
+        });
         panel->setOnCancel([this]() { cancelRun(); });
         panel->setOnTopChanged([this](const QString &top) { applyTop(top); });
         panel->setOnSelectionChanged([this](const QString &moduleName) {
@@ -322,6 +350,7 @@ public:
             }
         });
         pushToTreePanel();
+        panelCancellable(client_->isRunning() || deferred_ || nextRunTimer_.isActive());
     }
 
     void attachInterface(module_tree::InterfacePanel *panel)
@@ -344,7 +373,9 @@ public:
     {
         if (userRequested) {
             userRequestQueued_ = true;
+            discardExpansionAnswer_ = false;
         }
+        nextRunTimer_.stop();
         // Resolve on every run: the diagnostics lane publishes its report after
         // this lane is installed, and a settings override can change it later.
         client_->setSlangBinary(moduleTreeSlangBinary(shell_));
@@ -354,13 +385,14 @@ public:
         // cataloguing (and linting) a folder nobody declared a project. The gate
         // is read from the project lane's published answer, so one rule decides
         // for this lane and the diagnostics lane alike.
-        const bool isProject = !projectRoot_.isEmpty()
-            && projectHasFilelist(projectRoot_, shell_);
+        const bool isProject = hasProjectFilelist();
         setProperty("projectGate", isProject);
         if (!isProject) {
             // Cancel BEFORE clearing: a run for the previous root may still be in
             // flight, and its late answer must never paint under "no project".
             client_->cancel();
+            stopProgress();
+            lastElapsedMs_ = -1;
             panelCancellable(false);
             catalog_ = module_tree::ModuleCatalog{};
             topActivity_.clear();
@@ -374,6 +406,7 @@ public:
             userRequestQueued_ = false;
             rerunRequested_ = false;
             setProperty("rerunRequested", false);
+            publishScope();
             publishClosure();
             pushToTreePanel();
             pushToInterfacePanel();
@@ -394,6 +427,8 @@ public:
             deferred_ = true;
             status_ = QCoreApplication::translate(
                 "VEdit", "Importing the project file set…");
+            startProgress(status_);
+            panelCancellable(true);
             pushToTreePanel();
             pushToInterfacePanel();
             return;
@@ -428,7 +463,9 @@ public:
         catalogRunTop_ = effectiveTop();
         catalogRunRoot_ = projectRoot_;
         catalogRunTopRevision_ = topRevision_;
+        catalogRunContentRevision_ = contentRevision_;
         client_->setTop(catalogRunTop_);
+        startProgress({});
         topActivity_ = QCoreApplication::translate("VEdit", "Building top: %1").arg(topLabel(catalogRunTop_));
         if (!topNote_.isEmpty()) {
             topActivity_.prepend(topNote_ + u'\n');
@@ -455,14 +492,24 @@ public:
     /// of merely dropping the handle, and it never starts anything.
     void cancelRun()
     {
-        if (!client_->isRunning()) {
+        if (!client_->isRunning() && !deferred_ && !nextRunTimer_.isActive()) {
             status_ = QCoreApplication::translate("VEdit", "No module catalog run to cancel.");
             if (treePanel_ != nullptr) {
                 treePanel_->setStatus(status_);
             }
             return;
         }
+        const bool inFlight = client_->isRunning();
+        const QString latest = hasPendingTop_ ? pendingTop_ : effectiveTop();
+        const bool queued = deferred_ || nextRunTimer_.isActive() || rerunRequested_;
+#if defined(VEDIT_MODULE_TREE_HAVE_PROJECT)
+        discardExpansionAnswer_ = deferred_ || (model_ != nullptr && model_->isPending());
+#endif
         client_->cancel();
+        nextRunTimer_.stop();
+        stopProgress();
+        deferred_ = false;
+        hasPendingTop_ = false;
         rerunRequested_ = false;
         userRequestQueued_ = false;
         setProperty("rerunRequested", false);
@@ -474,8 +521,22 @@ public:
         // catalog, and this is the state a cancel then has to publish: empty).
         publishClosure();
         runModelStamp_ = projectModelStamp(stateDirectory_);
+        modelStamp_ = runModelStamp_;
         modelPending_ = false;
-        topActivity_ = QCoreApplication::translate("VEdit", "Top cancelled: %1").arg(topLabel(catalogRunTop_));
+        setProperty("modelPending", false);
+        topActivity_ = inFlight
+            ? QCoreApplication::translate("VEdit", "Top cancelled: %1").arg(topLabel(catalogRunTop_))
+            : QString();
+        if (queued) {
+            if (!topActivity_.isEmpty()) {
+                topActivity_ += u'\n';
+            }
+            topActivity_ += QCoreApplication::translate("VEdit", "Queued top cancelled: %1").arg(topLabel(latest));
+        }
+        if (treePanel_ != nullptr) {
+            treePanel_->resetTopDraft();
+            treePanel_->setAutoTopPreview(QString());
+        }
         updateTreeTop();
         status_ = QCoreApplication::translate("VEdit", "Module catalog cancelled.");
         if (treePanel_ != nullptr) {
@@ -503,20 +564,39 @@ public:
                 QObject::connect(model_, &project::ProjectModel::filelistsChanged, this, [this]() {
                     if (model_->projectRoot() == projectRoot_) {
                         client_->cancel();
+                        nextRunTimer_.stop();
+                        stopProgress();
+                        lastElapsedMs_ = -1;
+                        discardExpansionAnswer_ = false;
                         panelCancellable(false);
                         shell_->setProperty("vedit.moduleTree.failedCatalogFilesRevision", QVariant{});
                         catalog_ = module_tree::ModuleCatalog{};
                         publishScope();
                         publishClosure();
-                        status_ = model_->hasFilelist()
+                        deferred_ = model_->hasFilelist();
+                        status_ = deferred_
                             ? QCoreApplication::translate("VEdit", "Importing the project file set…")
                             : noFilelistReason();
+                        topActivity_.clear();
+                        if (deferred_) {
+                            startProgress(status_);
+                            panelCancellable(true);
+                        }
                         pushToTreePanel();
                         pushToInterfacePanel();
                     }
                 });
                 QObject::connect(model_, &project::ProjectModel::refreshFinished, this,
                                  [this](bool, const QString &) {
+                                     if (model_->projectRoot() != projectRoot_) {
+                                         return;
+                                     }
+                                     if (discardExpansionAnswer_) {
+                                         discardExpansionAnswer_ = false;
+                                         runModelStamp_ = projectModelStamp(stateDirectory_);
+                                         modelStamp_ = runModelStamp_;
+                                         return;
+                                     }
                                      // AC M1.6: the top typed while the expansion
                                      // was running is applied ONCE, before the run
                                      // reads the model (the expansion's own save may
@@ -534,12 +614,8 @@ public:
                                      }
                                      deferred_ = false;
                                      modelStamp_ = stamp;
-                                     QTimer::singleShot(0, this, [this, root = projectRoot_, stamp]() {
-                                         if (root == projectRoot_ &&
-                                             (stamp.isEmpty() || stamp != runModelStamp_)) {
-                                             refresh();
-                                         }
-                                     });
+                                     panelCancellable(true);
+                                     nextRunTimer_.start(0);
                                  });
             }
         }
@@ -565,6 +641,10 @@ public:
             return;
         }
         client_->cancel();
+        nextRunTimer_.stop();
+        stopProgress();
+        lastElapsedMs_ = -1;
+        discardExpansionAnswer_ = false;
         shell_->setProperty("vedit.moduleTree.failedCatalogFilesRevision", QVariant{});
         projectRoot_ = root;
         topNote_.clear();
@@ -591,6 +671,7 @@ public:
         // empty now, so this publishes the EMPTY closure (and closureModules = 0)
         // instead of leaving the previous project's file map on the shell for the
         // diagnostics lane's realtime session to pick up.
+        publishScope();
         publishClosure();
         selectedModule_.clear();
         caretFile_.clear();
@@ -744,25 +825,103 @@ private:
     bool currentCatalogRequest() const
     {
         return catalogRunRoot_ == projectRoot_ && catalogRunTop_ == effectiveTop()
-            && catalogRunTopRevision_ == topRevision_
+            && catalogRunTopRevision_ == topRevision_ && catalogRunContentRevision_ == contentRevision_
             && catalogRunFilesRevision_ == shell_->property("vedit.project.filesRevision");
+    }
+
+    void startProgress(const QString &stage)
+    {
+        if (!elapsed_.isValid()) {
+            elapsed_.start();
+            elapsedTimer_.start();
+        }
+        progressStage_ = stage;
+    }
+
+    void stopProgress()
+    {
+        if (elapsed_.isValid()) {
+            lastElapsedMs_ = elapsed_.elapsed();
+            elapsed_.invalidate();
+        }
+        elapsedTimer_.stop();
+        progressStage_.clear();
     }
 
     void updateTreeTop()
     {
         if (treePanel_ != nullptr) {
             treePanel_->setEffectiveTop(hasPendingTop_ ? pendingTop_ : effectiveTop());
-            treePanel_->setTopActivity(topActivity_);
+            updateTreeProgress();
+        }
+    }
+
+    void updateTreeProgress()
+    {
+        if (treePanel_ == nullptr) {
+            return;
+        }
+        QStringList activity;
+        // The preview label already names the active check. Keep room for the
+        // tree rows and timer, while still showing any different or queued job.
+        const bool previewVerifying = elapsed_.isValid() && !rerunRequested_
+            && !catalogRunTop_.isEmpty() && treePanel_->autoPreviewTop() == catalogRunTop_;
+        if (!previewVerifying && !topActivity_.isEmpty()) {
+            activity.append(topActivity_);
+        }
+        if (!previewVerifying && !progressStage_.isEmpty()) {
+            activity.append(progressStage_);
+        }
+        const qint64 milliseconds = elapsed_.isValid() ? elapsed_.elapsed() : lastElapsedMs_;
+        if (milliseconds >= 0) {
+            const qint64 seconds = milliseconds / 1000;
+            const QString time = QStringLiteral("%1:%2:%3")
+                .arg(seconds / 3600, 2, 10, QLatin1Char('0'))
+                .arg((seconds / 60) % 60, 2, 10, QLatin1Char('0'))
+                .arg(seconds % 60, 2, 10, QLatin1Char('0'));
+            activity.append(QCoreApplication::translate("VEdit", "Elapsed: %1").arg(time));
+        }
+        treePanel_->setTopActivity(activity.join(u'\n'));
+    }
+
+    void previewAutoTop(const QString &top)
+    {
+        if (treePanel_ == nullptr) {
+            return;
+        }
+        // The tree is a snapshot. Even a clean Auto compilation need not agree
+        // with --top: a root can refer to a sibling through $root. Keep actual
+        // catalog/diagnostic scope intact until the named compiler run answers.
+        const bool currentInputs = catalog_.valid && catalog_.top.isEmpty()
+            && catalog_.projectRoot == projectRoot_ && catalogFilesRevision_.isValid()
+            && catalogContentRevision_ == contentRevision_
+            && catalogFilesRevision_ == shell_->property("vedit.project.filesRevision")
+            && !shell_->property("vedit.project.filesPending").toBool();
+        const auto *definition = currentInputs && !top.isEmpty() ? catalog_.find(top) : nullptr;
+        const QFileInfo source = definition ? QFileInfo(definition->file) : QFileInfo();
+        if (source.isFile() && source.lastModified().isValid()
+            && source.lastModified().toMSecsSinceEpoch() < catalogSourceCutoffMs_) {
+            treePanel_->setAutoTopPreview(top);
+        } else {
+            treePanel_->setAutoTopPreview(QString());
         }
     }
 
     /// Persist a named or Auto request. A scoped catalog can omit valid tops,
     /// so only the compiler decides whether the requested name can elaborate.
-    void applyTop(const QString &top)
+    void applyTop(const QString &top, bool forceRefresh = false)
     {
         topNote_.clear();
+        discardExpansionAnswer_ = false;
         const QString chosen = top.trimmed();
-        if (chosen != (hasPendingTop_ ? pendingTop_ : effectiveTop())) {
+        const QString latestTop = hasPendingTop_ ? pendingTop_ : effectiveTop();
+        if (!forceRefresh && chosen == latestTop
+            && (client_->isRunning() || nextRunTimer_.isActive() || hasPendingTop_)) {
+            updateTreeTop();
+            return;
+        }
+        previewAutoTop(chosen);
+        if (chosen != latestTop) {
             ++topRevision_;
         }
         pendingTop_ = chosen;
@@ -782,6 +941,8 @@ private:
             deferred_ = true;
             userRequestQueued_ = true;
             topActivity_ = QCoreApplication::translate("VEdit", "Queued top: %1").arg(topLabel(chosen));
+            startProgress(QCoreApplication::translate("VEdit", "Importing the project file set…"));
+            panelCancellable(true);
             updateTreeTop();
             if (treePanel_ != nullptr) {
                 treePanel_->setStatus(status_);
@@ -818,7 +979,10 @@ private:
     {
         const QString top = catalog_.top;
         if (top.isEmpty() || !catalog_.valid) {
-            vedit::workspace::publishTopScope(QString(), QStringList{}, QStringList{});
+            vedit::workspace::publishTopScope(*shell_, QString(), QStringList{}, QStringList{});
+            if (treePanel_ != nullptr) {
+                treePanel_->setScopeNote(QString());
+            }
             return;
         }
         const QSet<QString> reachable = [this]() {
@@ -838,7 +1002,7 @@ private:
                 excluded.append(clean);
             }
         }
-        vedit::workspace::publishTopScope(top, analysed, excluded);
+        vedit::workspace::publishTopScope(*shell_, top, analysed, excluded);
         if (treePanel_ != nullptr) {
             treePanel_->setScopeNote(
                 excluded.isEmpty()
@@ -858,14 +1022,23 @@ private:
                          "VEdit", "No module catalog yet: open a project and press Refresh.");
     }
 
+    bool hasProjectFilelist() const
+    {
+#if defined(VEDIT_MODULE_TREE_HAVE_PROJECT)
+        if (model_ != nullptr) {
+            return !projectRoot_.isEmpty() && model_->projectRoot() == projectRoot_ && model_->hasFilelist();
+        }
+#endif
+        return projectHasFilelist(projectRoot_, shell_);
+    }
+
     void pushToTreePanel()
     {
         if (treePanel_ == nullptr) {
             return;
         }
         // AC-2.1: without a filelist there is nothing to choose a top for.
-        treePanel_->setTopEnabled(!projectRoot_.isEmpty()
-                                  && projectHasFilelist(projectRoot_, shell_));
+        treePanel_->setTopEnabled(hasProjectFilelist());
         treePanel_->setTopNote(topNote_);
         treePanel_->setTopCandidates(topCandidates_);
         updateTreeTop();
@@ -928,6 +1101,10 @@ private:
         // Remember the observation FIRST, so a file the run will read is not
         // reported again by the next tick (idempotence).
         modelStamp_ = stamp;
+        if (discardExpansionAnswer_) {
+            runModelStamp_ = stamp;
+            return;
+        }
         if (client_->isRunning()) {
             if (stamp != runModelStamp_) {
                 modelPending_ = true;
@@ -947,6 +1124,8 @@ private:
     /// keeps the single 1.5 s retry (the project lane may not have saved yet).
     void finishRun()
     {
+        stopProgress();
+        updateTreeTop();
 #if defined(VEDIT_MODULE_TREE_HAVE_PROJECT)
         const QString current = projectModelStamp(stateDirectory_);
         const bool modelChanged = !current.isEmpty() && current != runModelStamp_;
@@ -979,11 +1158,7 @@ private:
             panelCancellable(false);
             return;
         }
-        QTimer::singleShot(0, this, [this, root = projectRoot_, completedRun = catalogRuns_] {
-            if (root == projectRoot_ && completedRun == catalogRuns_) {
-                refresh();
-            }
-        });
+        nextRunTimer_.start(0);
     }
 
     vedit::app::ApplicationShell *shell_ = nullptr;
@@ -1003,6 +1178,12 @@ private:
     QString status_;
     QTimer watchTimer_;
     QTimer caretTimer_;
+    QTimer elapsedTimer_;
+    QTimer nextRunTimer_;
+    QElapsedTimer elapsed_;
+    qint64 lastElapsedMs_ = -1;
+    QString progressStage_;
+    bool discardExpansionAnswer_ = false;
     /// Last observed stamp of `project-model.json` ("" until it appears).
     QString modelStamp_;
     /// The stamp the current/last catalog run read ("" when no model existed).
@@ -1033,6 +1214,9 @@ private:
     QString catalogRunRoot_;
     quint64 topRevision_ = 0;
     quint64 catalogRunTopRevision_ = 0;
+    quint64 contentRevision_ = 0;
+    quint64 catalogRunContentRevision_ = 0;
+    quint64 catalogContentRevision_ = 0;
 };
 
 } // namespace

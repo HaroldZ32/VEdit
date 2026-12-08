@@ -1,0 +1,16 @@
+   Compiling vd-ffi v0.7.0 (<worktree>/crates/vd-ffi)
+    Finished `release` profile [optimized] target(s) in 6.26s
+     Running unittests src/lib.rs (target/t99-unlimited-catalog/rust-release/release/deps/vd_ffi-9fcad3576559e973)
+
+running 8 tests
+test catalog::tests::a_catalog_warning_reaches_the_abi_verbatim ... ok
+test catalog::tests::an_empty_catalog_converts_and_frees_cleanly ... ok
+test catalog::tests::elaborated_tree_releases_owned_rows_and_resets_output ... ok
+test catalog::tests::the_shadowed_file_list_reaches_the_abi_and_is_freed ... ok
+test catalog::tests::cancelling_an_unknown_job_is_a_no_op ... ok
+test catalog::tests::the_failure_code_carries_the_class_the_ui_acts_on ... ok
+test catalog::tests::job_ids_live_in_their_own_range ... ok
+test catalog::tests::cancelling_a_running_job_kills_the_tool_and_reports_cancelled ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 82 filtered out; finished in 0.51s
+

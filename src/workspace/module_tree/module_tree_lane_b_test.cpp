@@ -20,12 +20,14 @@
 #include "module_tree_panel.h"
 #if defined(VEDIT_MODULE_TREE_HAVE_PROJECT)
 #include "project_integration.h"
+#include "project_model.h"
 #include "project_state.h"
 #endif
 
 #include "app_shell.h"
 #include "integration.h"
 #include "panel_registry.h"
+#include "top_scope.h"
 
 #include <QApplication>
 #include <QComboBox>
@@ -518,6 +520,8 @@ void phaseLargeProjectGate(const QString &stateDir, const QString &root)
     const bool hinted = waitFor(
         [shell]() { return panelStatus(shell).contains(QStringLiteral("Large project")); }, 15000);
     check("large.hint-shown", hinted, panelStatus(shell));
+    const auto *panel = treePanelOf(shell);
+    check("large.withheld-is-not-cancellable", panel != nullptr && !panel->cancelEnabled());
     check("large.no-automatic-slang-run", startTimestamps(log).isEmpty(),
           QStringLiteral("starts=%1").arg(startTimestamps(log).size()));
     check("large.tree-stays-empty", moduleTreeRows(shell) == 0,
@@ -538,6 +542,7 @@ void phaseTopSubmission(const QString &slang)
     const QString root = temp.filePath(QStringLiteral("root"));
     const QString stateDir = temp.filePath(QStringLiteral("state"));
     const QString source = root + QStringLiteral("/top.sv");
+    const QString otherSource = root + QStringLiteral("/outside.sv");
     const QString filelist = root + QStringLiteral("/top.f");
     const QString log = temp.filePath(QStringLiteral("args.log"));
     const QString fake = temp.filePath(QStringLiteral("trace-slang.sh"));
@@ -545,7 +550,7 @@ void phaseTopSubmission(const QString &slang)
     vedit::workspace::project::ProjectState state;
     state.root = root;
     state.filelists = {filelist};
-    state.files = {source};
+    state.files = {source, otherSource};
     state.top = QStringLiteral("FirstTop");
     state.topByRoot.insert(root, state.top);
     state.capturedAt = vedit::workspace::project::ProjectState::nowUtc();
@@ -566,7 +571,8 @@ exec '%2' "$@"
     if (!temp.isValid() || !QDir().mkpath(root) || !QDir().mkpath(stateDir)
         || !writeText(source, QStringLiteral("module FirstTop; NestedTop u(); endmodule\n"
                                              "module NestedTop; endmodule\nmodule OtherTop; endmodule\n"))
-        || !writeText(filelist, QStringLiteral("top.sv\n")) || !writeText(fake, script, true)
+        || !writeText(otherSource, QStringLiteral("module ExtraRoot; endmodule\n"))
+        || !writeText(filelist, QStringLiteral("top.sv\noutside.sv\n")) || !writeText(fake, script, true)
         || !vedit::workspace::project::ProjectStateStore(stateDir).save(state, nullptr)) {
         check("top-submission.fixture", false);
         return;
@@ -587,6 +593,21 @@ exec '%2' "$@"
         check("top-submission.controls", false);
         return;
     }
+    QString publishedTop;
+    QStringList publishedExcluded;
+    vedit::workspace::setTopScopeSink(*shell, [&publishedTop, &publishedExcluded](const QString &top,
+                                                  const QStringList &, const QStringList &excluded) {
+        publishedTop = top;
+        publishedExcluded = excluded;
+    });
+    // The second window must not steal publications, even when it registers
+    // last and then closes while this window remains active.
+    auto sibling = std::make_unique<QObject>();
+    int siblingPublications = 0;
+    vedit::workspace::setTopScopeSink(*sibling, [&siblingPublications](const QString &,
+                                                 const QStringList &, const QStringList &) {
+        ++siblingPublications;
+    });
     const auto runs = [&] { return holder->property("catalogRuns").toInt(); };
     const auto draft = [&](const QString &top) {
         combo->setEditText(top);
@@ -656,14 +677,175 @@ exec '%2' "$@"
     combo->setCurrentIndex(0);
     Q_EMIT combo->activated(0);
     check("top-submission.dropdown-auto-queued", label->text().contains(QStringLiteral("Queued top: Auto")));
+    check("top-submission.live-elapsed", waitFor([&] {
+              return label->text().contains(QStringLiteral("Elapsed: 00:00:01"))
+                  && label->text().contains(QStringLiteral("cataloguing")) && panel->cancelEnabled();
+          }, 2500), label->text());
     const int beforeCancel = runs();
     auto *cancel = panel->findChild<QToolButton *>(QStringLiteral("module-tree-cancel"));
     cancel->click();
     QMetaObject::invokeMethod(holder, "checkProjectModelNow");
     QCoreApplication::processEvents();
     check("top-submission.cancel-does-not-publish-or-restart", displayed(QString())
-              && label->text().contains(QStringLiteral("Top cancelled: CancelUnknown")) && runs() == beforeCancel
+              && label->text().contains(QStringLiteral("Top cancelled: CancelUnknown"))
+              && label->text().contains(QStringLiteral("Queued top cancelled: Auto"))
+              && label->text().contains(QStringLiteral("Elapsed:")) && runs() == beforeCancel
               && !panel->cancelEnabled() && persistedTop().isEmpty());
+
+    auto *model = vedit::workspace::projectModelForShell(*shell);
+    check("catalog-cancel.project-model", model != nullptr);
+    if (model != nullptr) {
+        model->refresh();
+        check("catalog-cancel.expansion-pending", model->isPending());
+        draft(QStringLiteral("OtherTop"));
+        apply->click();
+        check("catalog-cancel.deferred-visible", panel->cancelEnabled()
+                  && label->text().contains(QStringLiteral("Queued top: OtherTop")), label->text());
+        cancel->click();
+        check("catalog-cancel.discards-deferred-after-expansion", waitFor([&] {
+                  return !model->isPending();
+              }, 5000));
+        QMetaObject::invokeMethod(holder, "checkProjectModelNow");
+        QCoreApplication::processEvents();
+        check("catalog-cancel.deferred-never-starts", runs() == beforeCancel && persistedTop().isEmpty()
+                  && !panel->cancelEnabled()
+                  && label->text().contains(QStringLiteral("Queued top cancelled: OtherTop")), label->text());
+    }
+
+    draft(QStringLiteral("FirstTop"));
+    apply->click();
+    check("top-scope.publishes-only-to-source-window", waitFor([&] {
+              return publishedTop == QStringLiteral("FirstTop");
+          }, 7000) && publishedExcluded == QStringList{otherSource} && siblingPublications == 0);
+    sibling.reset();
+    const QString folder = temp.filePath(QStringLiteral("folder"));
+    check("top-scope.second-folder", QDir().mkpath(folder));
+    const int beforeRootSwitch = runs();
+    shell->setProjectRoot(folder);
+    check("top-scope.folder-only-clears-previous-root-immediately", publishedTop.isEmpty()
+              && publishedExcluded.isEmpty() && !panel->catalog().valid && runs() == beforeRootSwitch,
+          QStringLiteral("top='%1' excluded=%2 valid=%3 runs=%4/%5")
+              .arg(publishedTop).arg(publishedExcluded.size()).arg(panel->catalog().valid)
+              .arg(runs()).arg(beforeRootSwitch));
+    shell->setProjectRoot(root);
+    check("top-scope.restores-original-root", waitFor([&] {
+              return displayed(QStringLiteral("FirstTop")) && publishedTop == QStringLiteral("FirstTop");
+          }, 7000) && publishedExcluded == QStringList{otherSource});
+    check("top-scope.removing-last-filelist-clears-same-root", model != nullptr && model->removeFilelist(filelist)
+              && publishedTop.isEmpty() && publishedExcluded.isEmpty() && !panel->catalog().valid);
+}
+#endif
+
+#if defined(VEDIT_MODULE_TREE_HAVE_PROJECT)
+void phaseAutoTopPreview(const QString &slang)
+{
+    QTemporaryDir temp;
+    const QString root = temp.filePath(QStringLiteral("root"));
+    const QString stateDir = temp.filePath(QStringLiteral("state"));
+    const QString file = root + QStringLiteral("/top.sv");
+    const QString list = root + QStringLiteral("/top.f");
+    const QString tool = temp.filePath(QStringLiteral("hold-slang.sh"));
+    const QString release = temp.filePath(QStringLiteral("release"));
+    const QString source = QStringLiteral("module Fast; endmodule\nmodule Slow; endmodule\n"
+        "module Branch #(parameter bit P=0); if(P) Fast yes_path(); else Slow no_path(); endmodule\n"
+        "module MainRoot; Branch #(.P(1)) u(); endmodule\nmodule OtherRoot; endmodule\n");
+    const QString script = QStringLiteral(R"SH(#!/bin/sh
+previous=
+for arg in "$@"; do
+    if [ "$previous" = --top ] && [ "$arg" = MainRoot ]; then
+        while [ ! -e '%1' ]; do sleep .05; done
+    fi
+    previous=$arg
+done
+exec '%2' "$@"
+)SH").arg(release, slang);
+    vedit::workspace::project::ProjectState state;
+    state.root = root;
+    state.filelists = {list};
+    state.files = {file};
+    state.capturedAt = vedit::workspace::project::ProjectState::nowUtc();
+    if (!temp.isValid() || !QDir().mkpath(root) || !QDir().mkpath(stateDir)
+        || !writeText(file, source) || !writeText(list, QStringLiteral("top.sv\n"))
+        || !writeText(tool, script, true)
+        || !vedit::workspace::project::ProjectStateStore(stateDir).save(state, nullptr)) {
+        check("auto-preview.fixture", false);
+        return;
+    }
+    // The explicit source time predates the Auto compiler start even on a
+    // millisecond filesystem. The later rewrite control intentionally changes it.
+    QThread::msleep(25);
+    qputenv("VEDIT_SLANG", tool.toLocal8Bit());
+    Harness harness;
+    if (!startShell(harness, stateDir, root, true)) {
+        check("auto-preview.shell", false);
+        return;
+    }
+    auto *shell = harness.shell.get();
+    auto *panel = treePanelOf(shell);
+    auto *holder = holderOf(shell);
+    auto *combo = panel->findChild<QComboBox *>(QStringLiteral("module-tree-top"));
+    auto *apply = panel->findChild<QToolButton *>(QStringLiteral("module-tree-apply-top"));
+    auto *label = panel->findChild<QLabel *>(QStringLiteral("module-tree-top-state"));
+    if (combo == nullptr || apply == nullptr || label == nullptr) {
+        check("auto-preview.controls", false);
+        return;
+    }
+    QString scope;
+    vedit::workspace::setTopScopeSink(*shell, [&scope](const QString &top, const QStringList &, const QStringList &) { scope = top; });
+    const auto runs = [&] { return holder->property("catalogRuns").toInt(); };
+    const auto active = [&](const QString &top) {
+        return panel->catalog().valid && panel->catalog().top == top && panel->tree()->topLevelItemCount() != 0;
+    };
+    const auto findRoot = [&](const QString &top) -> QTreeWidgetItem * {
+        for (int row = 0; row < panel->tree()->topLevelItemCount(); ++row) {
+            auto *item = panel->tree()->topLevelItem(row);
+            if (item->text(1) == top && !item->isHidden()) {
+                return item;
+            }
+        }
+        return nullptr;
+    };
+    const auto checkMainTree = [&](QTreeWidgetItem *item) {
+        return item != nullptr && item->childCount() == 1
+            && item->child(0)->text(1) == QStringLiteral("Branch")
+            && item->child(0)->childCount() == 1
+            && item->child(0)->child(0)->text(1) == QStringLiteral("Fast");
+    };
+    const auto choose = [&](const QString &value) { combo->setEditText(value); apply->click(); };
+    if (!waitFor([&] { return active(QString()); }, 7000)) {
+        check("auto-preview.auto-catalog", false, panel->statusText());
+        return;
+    }
+    const int autoRuns = runs();
+    choose(QStringLiteral("MainRoot"));
+    check("auto-preview.projects-real-subtree-immediately", checkMainTree(findRoot(QStringLiteral("MainRoot")))
+              && findRoot(QStringLiteral("OtherRoot")) == nullptr && panel->catalog().top.isEmpty()
+              && label->text().contains(QStringLiteral("Auto preview: MainRoot")) && scope.isEmpty(), label->text());
+    QCoreApplication::processEvents();
+    choose(QStringLiteral("MainRoot"));
+    check("auto-preview.actual-named-verification-released", writeText(release, QStringLiteral("go")));
+    check("auto-preview.confirmation-matches-view", waitFor([&] { return active(QStringLiteral("MainRoot")); }, 7000)
+              && checkMainTree(findRoot(QStringLiteral("MainRoot"))) && scope == QStringLiteral("MainRoot")
+              && !label->text().contains(QStringLiteral("Auto preview:")));
+    QCoreApplication::processEvents();
+    check("auto-preview.no-duplicate-named-run", runs() == autoRuns + 1);
+
+    choose(QString());
+    check("auto-preview.restored-auto", waitFor([&] { return active(QString()); }, 7000)
+              && findRoot(QStringLiteral("OtherRoot")) != nullptr);
+    choose(QStringLiteral("Branch"));
+    check("auto-preview.rejects-nested-specialization", !label->text().contains(QStringLiteral("Auto preview:")));
+    check("auto-preview.standalone-uses-default-parameters", waitFor([&] { return active(QStringLiteral("Branch")); }, 7000)
+              && findRoot(QStringLiteral("Branch")) != nullptr
+              && findRoot(QStringLiteral("Branch"))->childCount() == 1
+              && findRoot(QStringLiteral("Branch"))->child(0)->text(1) == QStringLiteral("Slow"));
+    choose(QString());
+    check("auto-preview.clean-auto-before-source-rewrite", waitFor([&] { return active(QString()); }, 7000));
+    check("auto-preview.source-rewritten", writeText(file, source + QStringLiteral("// new saved source\n")));
+    combo->setEditText(QStringLiteral("MainRoot"));
+    clickRefresh(shell);
+    check("auto-preview.changed-root-source-needs-fresh-compile", !label->text().contains(QStringLiteral("Auto preview:"))
+              && waitFor([&] { return active(QStringLiteral("MainRoot")); }, 7000));
 }
 #endif
 
@@ -704,6 +886,7 @@ int main(int argc, char **argv)
     phaseLargeProjectGate(root, root);
 #if defined(VEDIT_MODULE_TREE_HAVE_PROJECT)
     phaseTopSubmission(slang);
+    phaseAutoTopPreview(slang);
 #endif
 
     std::printf("%s: %d check(s), %d failure(s)\n", g_failures == 0 ? "PASS" : "FAIL", g_checks,

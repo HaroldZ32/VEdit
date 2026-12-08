@@ -263,10 +263,10 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
     scroll->setWidget(content);
 
     QObject::connect(refresh_, &QToolButton::clicked, this, [this]() {
-        if (top_->isEnabled() && topHandler_ != nullptr) {
-            emitTopChoice();
-        } else if (refreshHandler_ != nullptr) {
+        if (refreshHandler_ != nullptr) {
             refreshHandler_();
+        } else if (top_->isEnabled() && topHandler_ != nullptr) {
+            emitTopChoice();
         } else {
             setActionStatus(QCoreApplication::translate(
                 "VEdit", "nothing to refresh: no catalog client"));
@@ -318,6 +318,7 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
 
 void ModuleTreePanel::setCatalog(const ModuleCatalog &catalog, bool deferRendering)
 {
+    autoPreviewTop_.clear();
     ++treeGeneration_;
     pendingRows_.clear();
     setPreparing(false);
@@ -373,6 +374,7 @@ void ModuleTreePanel::setCatalog(const ModuleCatalog &catalog, bool deferRenderi
 
 void ModuleTreePanel::setNoProject(const QString &reason)
 {
+    autoPreviewTop_.clear();
     ++treeGeneration_;
     pendingRows_.clear();
     setPreparing(false);
@@ -386,6 +388,7 @@ void ModuleTreePanel::setNoProject(const QString &reason)
 
 void ModuleTreePanel::setFailure(const QString &message)
 {
+    autoPreviewTop_.clear();
     ++treeGeneration_;
     pendingRows_.clear();
     setPreparing(false);
@@ -690,7 +693,12 @@ void ModuleTreePanel::applyFilter(const QString &needle)
         return visible;
     };
     for (int index = 0; index < tree_->topLevelItemCount(); ++index) {
-        show(tree_->topLevelItem(index), show);
+        auto *item = tree_->topLevelItem(index);
+        if (autoPreviewTop_.isEmpty() || item->data(0, kModuleRole).toString() == autoPreviewTop_) {
+            show(item, show);
+        } else {
+            item->setHidden(true);
+        }
     }
 }
 
@@ -885,13 +893,46 @@ void ModuleTreePanel::setTopActivity(const QString &text)
     updateTopState();
 }
 
+bool ModuleTreePanel::setAutoTopPreview(const QString &top)
+{
+    QTreeWidgetItem *root = nullptr;
+    if (!top.isEmpty() && catalog_.valid && catalog_.top.isEmpty() && catalog_.cleanIndependentUnits
+        && catalog_.elaborated && !catalog_.elaborated->truncated && !preparing_) {
+        for (int index = 0; index < tree_->topLevelItemCount(); ++index) {
+            auto *item = tree_->topLevelItem(index);
+            if (item->data(0, kTopRole).toBool() && item->data(0, kModuleRole).toString() == top) {
+                root = item;
+                break;
+            }
+        }
+    }
+    const QString preview = root != nullptr ? top : QString();
+    if (preview == autoPreviewTop_) {
+        return root != nullptr;
+    }
+    autoPreviewTop_ = preview;
+    applyFilter(filter_->text());
+    if (root != nullptr) {
+        root->setExpanded(true);
+        if (!root->isHidden()) {
+            tree_->setCurrentItem(root);
+            tree_->scrollToItem(root);
+        }
+    }
+    updateTopState();
+    return root != nullptr;
+}
+
 void ModuleTreePanel::updateTopState()
 {
     const auto display = [](const QString &top) {
         return top.isEmpty() ? QCoreApplication::translate("VEdit", "Auto") : top;
     };
     QStringList lines;
-    if (catalog_.valid && tree_->topLevelItemCount() > 0) {
+    if (!autoPreviewTop_.isEmpty()) {
+        lines.append(QCoreApplication::translate("VEdit", "Auto preview: %1 (awaiting Slang confirmation)")
+                         .arg(autoPreviewTop_));
+    } else if (catalog_.valid && tree_->topLevelItemCount() > 0) {
         lines.append(QCoreApplication::translate("VEdit", "Displayed top: %1").arg(display(catalog_.top)));
     } else {
         lines.append(QCoreApplication::translate("VEdit", "No module tree displayed"));
