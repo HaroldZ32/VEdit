@@ -53,7 +53,8 @@ struct ProjectRealtimeContext {
     static ProjectRealtimeContext prepare(const QStringList &files, const QVariantMap &moduleOwners,
                                           const QStringList &includeDirs, const QStringList &defines,
                                           const QString &compiler, const QString &root,
-                                          bool cleanIndependentUnits = false, bool independentUnits = false)
+                                          bool cleanIndependentUnits = false, bool independentUnits = false,
+                                          const ProjectRealtimeContext *macroRetry = nullptr)
     {
         ProjectRealtimeContext context;
         context.cleanIndependentUnits = cleanIndependentUnits;
@@ -107,7 +108,7 @@ struct ProjectRealtimeContext {
                     }
                 }
             }
-            if (!cleanIndependentUnits && macroInclude.match(contextText).hasMatch()) {
+            if (macroInclude.match(contextText).hasMatch()) {
                 macroIncludeSources.append(path);
             }
             auto definitions = macroDefinition.globalMatch(contextText);
@@ -126,18 +127,19 @@ struct ProjectRealtimeContext {
         for (auto owner = context.catalogOwners.cbegin(); owner != context.catalogOwners.cend(); ++owner) {
             context.catalogModulesBySource[context.fileOrder(owner.value().toString())].insert(owner.key());
         }
-        for (const QString &path : macroIncludeSources) {
-            QString error;
-            auto preceding = context.macroSources(path, context.sourceMacros.value(path));
-            preceding.append(path);
-            const auto definitions = context.compilerMacros(preceding, includeDirs, defines,
-                                                             compiler, root, error, true);
-            context.macroPreparationFailed |= !error.isEmpty();
-            for (auto definition = definitions.cbegin(); definition != definitions.cend(); ++definition) {
-                auto &providers = context.macroProviders[definition.key()];
-                if (!providers.contains(path)) {
-                    providers.append(path);
-                }
+        if (!cleanIndependentUnits) {
+            context.discoverComputedMacroProviders(macroIncludeSources, includeDirs, defines, compiler, root);
+        }
+        if (context.independentUnits && context.library) {
+            if (macroRetry) {
+                context.computedIncludes = macroRetry->computedIncludes;
+            } else {
+                context.indexComputedIncludeOwners(files, macroIncludeSources, includeDirs, defines, compiler, root);
+            }
+            for (auto owner = context.computedIncludes.owners.cbegin(); owner != context.computedIncludes.owners.cend(); ++owner) {
+                auto &candidates = context.fallbackOwners[owner.key()];
+                candidates.append(owner.value());
+                candidates.removeDuplicates();
             }
         }
         if (context.library && context.independentUnits && !cleanIndependentUnits) {
@@ -255,6 +257,14 @@ struct ProjectRealtimeContext {
     }
 
 private:
+    enum class MacroCapture { Providers, FileDefinitions, Effective };
+
+    struct ComputedIncludeIndex {
+        QHash<QString, QByteArray> preludes;
+        QHash<QString, QStringList> owners;
+    };
+    ComputedIncludeIndex computedIncludes;
+
     struct FallbackUnit {
         QString source;
         QString filelist;
@@ -336,6 +346,75 @@ private:
         return moduleBodies(withoutComments(QString::fromUtf8(text)));
     }
 
+    void discoverComputedMacroProviders(const QStringList &paths, const QStringList &includeDirs,
+                                        const QStringList &defines, const QString &compiler, const QString &root)
+    {
+        for (const QString &path : paths) {
+            QString error;
+            auto preceding = macroSources(path, sourceMacros.value(path));
+            preceding.append(path);
+            const auto definitions = compilerMacros(preceding, includeDirs, defines, compiler, root, error,
+                                                    MacroCapture::FileDefinitions);
+            macroPreparationFailed |= !error.isEmpty();
+            for (auto definition = definitions.cbegin(); definition != definitions.cend(); ++definition) {
+                auto &providers = macroProviders[definition.key()];
+                if (!providers.contains(path)) {
+                    providers.append(path);
+                }
+            }
+        }
+    }
+
+    void indexComputedIncludeOwners(const QStringList &files, const QStringList &paths,
+                                    const QStringList &includeDirs, const QStringList &defines,
+                                    const QString &compiler, const QString &root)
+    {
+        const QDeadlineTimer deadline(2000);
+        auto explicitNames = macroNames(defines).values();
+        explicitNames.sort();
+        for (const QString &path : paths) {
+            if (deadline.hasExpired()) {
+                break;
+            }
+            QByteArray prelude;
+            const qsizetype index = order.value(path);
+            if (index > 0) {
+                // A computed header can reference macros absent from its includer's text.
+                // Ask Slang for the original prefix's state instead of guessing these names.
+                QString error;
+                const auto snapshot = compilerMacros(files.first(index), includeDirs, defines, compiler, root,
+                    error, MacroCapture::Effective, static_cast<int>(deadline.remainingTime()));
+                if (!error.isEmpty() || deadline.hasExpired()) {
+                    continue;
+                }
+                for (const QString &name : explicitNames) {
+                    if (!snapshot.contains(name)) {
+                        prelude += "`undef " + name.toUtf8() + '\n';
+                    }
+                }
+                prelude += macroPrelude(snapshot);
+            }
+            QStringList operands{path};
+            if (!prelude.isEmpty()) {
+                const QString unit = writeUnit(path, prelude);
+                if (unit.isEmpty()) {
+                    continue;
+                }
+                operands = {QStringLiteral("-C"), unit};
+            }
+            const auto modules = preprocessedModules(operands, includeDirs, defines, compiler, root, deadline);
+            if (!modules) {
+                continue;
+            }
+            computedIncludes.preludes.insert(path, prelude);
+            for (auto module = modules->cbegin(); module != modules->cend(); ++module) {
+                if (!module.value().isEmpty() && !catalogOwners.contains(module.key())) {
+                    computedIncludes.owners[module.key()].append(path);
+                }
+            }
+        }
+    }
+
     bool keepsIndependentScope(const QString &path) const
     {
         return cleanIndependentUnits || independentSources.contains(fileOrder(path));
@@ -345,30 +424,25 @@ private:
                                    const QStringList &defines, const QString &compiler, const QString &root)
     {
         const QDeadlineTimer deadline(2000);
-        constexpr int maxProbes = 16;
-        int probes = 0;
         for (const QString &path : files) {
+            if (deadline.hasExpired()) {
+                break;
+            }
             const qsizetype source = fileOrder(path);
             const auto wanted = catalogModulesBySource.constFind(source);
-            const auto references = sourceMacros.value(path);
-            const auto providers = macroSources(path, references);
-            if (wanted == catalogModulesBySource.cend() || providers.isEmpty() || providers.size() > 64) {
+            if (wanted == catalogModulesBySource.cend()) {
                 continue;
             }
-            if (++probes > maxProbes || deadline.hasExpired()) {
-                break;
+            QString error;
+            const QByteArray prelude = orderedPrelude(path, includeDirs, defines, compiler, root, error, deadline);
+            if (prelude.isEmpty() || !error.isEmpty() || deadline.hasExpired()) {
+                continue;
             }
             const auto independent = preprocessedModules({path}, includeDirs, defines, compiler, root, deadline);
             if (!independent || deadline.hasExpired()) {
                 continue;
             }
-            QString error;
-            const auto snapshot = inheritedMacros(path, references, includeDirs, defines, compiler, root, error,
-                                                  static_cast<int>(deadline.remainingTime()));
-            if (snapshot.isEmpty() || !error.isEmpty() || deadline.hasExpired()) {
-                continue;
-            }
-            const QString unit = writeUnit(path, macroPrelude(snapshot));
+            const QString unit = writeUnit(path, prelude);
             if (unit.isEmpty()) {
                 continue;
             }
@@ -414,31 +488,19 @@ private:
         if (independent && compatible(*independent)) {
             return makeUnit(*independent, reset);
         }
-        const auto references = sourceMacros.value(path);
-        const auto providers = macroSources(path, references);
-        if (providers.isEmpty()) {
-            complete = independent.has_value();
-            return std::nullopt;
-        }
-        constexpr qsizetype maxProviders = 64;
-        if (!library || providers.size() > maxProviders || deadline.hasExpired()) {
+        if (!library || deadline.hasExpired()) {
             return std::nullopt;
         }
         QString error;
-        auto snapshot = compilerMacros(providers, includeDirs, defines, compiler, root, error,
-                                       false, static_cast<int>(deadline.remainingTime()));
-        snapshot.removeIf([&references](const QHash<QString, QString>::iterator entry) {
-            return !references.contains(entry.key());
-        });
+        const QByteArray prelude = orderedPrelude(path, includeDirs, defines, compiler, root, error, deadline);
         if (!error.isEmpty() || deadline.hasExpired()) {
             return std::nullopt;
         }
-        if (snapshot.isEmpty()) {
+        if (prelude.isEmpty()) {
             complete = independent.has_value();
             return std::nullopt;
         }
-        const QByteArray prelude = reset + macroPrelude(snapshot);
-        const QString unit = writeUnit(path, prelude);
+        const QString unit = writeUnit(path, reset + prelude);
         if (unit.isEmpty()) {
             return std::nullopt;
         }
@@ -508,8 +570,6 @@ private:
                          const QStringList &includeDirs, const QStringList &defines,
                          const QString &compiler, const QString &root) const
     {
-        constexpr qsizetype maxOwners = 8;
-        constexpr qsizetype maxCandidatesPerName = 4;
         const QDeadlineTimer deadline(2000);
         const auto explicitNames = macroNames(defines);
         QByteArray reset;
@@ -526,15 +586,13 @@ private:
         for (const QString &path : scope.files) {
             compiledSources.insert(fileOrder(path), path);
         }
-        qsizetype considered = 0;
         for (const QString &name : names) {
-            const QStringList paths = fallbackOwners.value(name);
-            if (paths.isEmpty() || paths.size() > maxCandidatesPerName || recoveredModules.contains(name)) {
-                continue;
-            }
-            considered += paths.size();
-            if (considered > maxOwners || deadline.hasExpired()) {
+            if (deadline.hasExpired()) {
                 break;
+            }
+            const QStringList paths = fallbackOwners.value(name);
+            if (paths.isEmpty() || recoveredModules.contains(name)) {
+                continue;
             }
             const auto candidate = findFallback(name, paths, reset, includeDirs, defines, compiler, root, deadline);
             if (!candidate || candidate->modules.intersects(recoveredModules)) {
@@ -610,11 +668,23 @@ private:
         if (providers.isEmpty()) {
             return {};
         }
-        auto snapshots = compilerMacros(providers, includeDirs, defines, compiler, root, error, false, timeoutMs);
+        auto snapshots = compilerMacros(providers, includeDirs, defines, compiler, root, error,
+                                        MacroCapture::Providers, timeoutMs);
         snapshots.removeIf([&references](const QHash<QString, QString>::iterator entry) {
             return !references.contains(entry.key());
         });
         return snapshots;
+    }
+
+    QByteArray orderedPrelude(const QString &path, const QStringList &includeDirs, const QStringList &defines,
+                               const QString &compiler, const QString &root, QString &error,
+                               QDeadlineTimer deadline) const
+    {
+        if (const auto cached = computedIncludes.preludes.constFind(path); cached != computedIncludes.preludes.cend()) {
+            return cached.value();
+        }
+        return macroPrelude(inheritedMacros(path, sourceMacros.value(path), includeDirs, defines, compiler, root,
+                                            error, static_cast<int>(deadline.remainingTime())));
     }
 
     QString librarySource(const QString &path, const QStringList &includeDirs, const QStringList &defines,
@@ -794,17 +864,19 @@ private:
 
     QHash<QString, QString> compilerMacros(const QStringList &providers, const QStringList &includeDirs,
                                            const QStringList &defines, const QString &compiler,
-                                           const QString &root, QString &error, bool discover = false,
+                                           const QString &root, QString &error, MacroCapture capture,
                                            int timeoutMs = 30000) const
     {
         QStringList args{QStringLiteral("--single-unit"), QStringLiteral("--macros-only")};
-        if (discover) {
+        const bool grouped = capture != MacroCapture::Providers;
+        if (grouped) {
             args.append(QStringLiteral("--group-macros-by-file"));
         }
         appendPreprocessorOptions(args, includeDirs, defines);
         args.append(providers);
         const QChar separator(u'\0');
-        const QString key = compiler + separator + root + separator + args.join(separator);
+        const QString key = QString::number(static_cast<int>(capture)) + separator
+            + compiler + separator + root + separator + args.join(separator);
         {
             const QMutexLocker guard(&cache->mutex);
             const auto found = cache->definitions.constFind(key);
@@ -824,12 +896,13 @@ private:
         QHash<QString, QString> result;
         bool fromFile = false;
         for (const QString &line : QString::fromUtf8(process.readAllStandardOutput()).split(QLatin1Char('\n'))) {
-            if (discover && line.startsWith(QStringLiteral("//"))) {
-                fromFile = line != QStringLiteral("//:") && line != QStringLiteral("//<command-line>:");
+            if (grouped && line.startsWith(QStringLiteral("//"))) {
+                fromFile = line != QStringLiteral("//:")
+                    && (capture == MacroCapture::Effective || line != QStringLiteral("//<command-line>:"));
                 continue;
             }
             const auto definition = value.match(line);
-            if (definition.hasMatch() && (discover ? fromFile : macroProviders.contains(definition.captured(1)))) {
+            if (definition.hasMatch() && (grouped ? fromFile : macroProviders.contains(definition.captured(1)))) {
                 result.insert(definition.captured(1), definition.captured(1) + definition.captured(2)
                               + QLatin1Char('=') + definition.captured(3));
             }

@@ -190,7 +190,10 @@ int importedReparseFallback()
     return context && dirtyClean ? 0 : 1;
 }
 
-int independentCatalogChildren(bool mixed = false, bool savedMixed = false, bool stableSibling = false)
+enum class OrderedOwnerFixture { LiteralInclude, ManyProviders, ComputedInclude };
+
+int independentCatalogChildren(bool mixed = false, bool savedMixed = false, bool stableSibling = false,
+                               OrderedOwnerFixture fixture = OrderedOwnerFixture::LiteralInclude)
 {
     QTemporaryDir temp;
     const QString root = temp.filePath(u"project"_s);
@@ -201,7 +204,22 @@ int independentCatalogChildren(bool mixed = false, bool savedMixed = false, bool
     const QString provider = root + u"/rtl/provider.sv"_s;
     const QString orderedOwner = root + u"/rtl/nonmatching_filename.sv"_s;
     const QString maskedOwner = root + u"/rtl/masked_owner.sv"_s;
-    QStringList expectedFiles{provider, parent, left, right};
+    QStringList expectedFiles{provider};
+    QByteArray outer = "../rtl/provider.sv\n";
+    if (fixture == OrderedOwnerFixture::ManyProviders) {
+        for (int index = 1; index <= 64; ++index) {
+            const QByteArray file = "provider_" + QByteArray::number(index) + ".sv";
+            const QString path = root + u"/rtl/"_s + QString::fromUtf8(file);
+            if (!writeFile(path, "`undef ENABLE_ORDERED_OWNER\n`define ENABLE_ORDERED_OWNER "
+                                    + QByteArray::number(index) + '\n')) {
+                return 1;
+            }
+            outer += "../rtl/" + file + '\n';
+            expectedFiles.append(path);
+        }
+    }
+    outer += "../rtl/parent.sv\n-f nested/guarded.f\n";
+    expectedFiles.append({parent, left, right});
     if (mixed) {
         expectedFiles.append({orderedOwner, maskedOwner});
     }
@@ -224,22 +242,27 @@ int independentCatalogChildren(bool mixed = false, bool savedMixed = false, bool
         saved += mixedUses;
     }
     saved += "endmodule\n";
+    QByteArray providerText = "`define FILE_LOCAL_GUARD\n`define ENABLE_ORDERED_OWNER\n";
     QByteArray orderedText = "`ifdef ENABLE_ORDERED_OWNER\n`include \"extra_modules.svh\"\n`endif\n";
+    QByteArray headerText = "module extra_one(input bit data); endmodule\n"
+                            "module extra_two(input bit data); endmodule\n";
+    if (fixture == OrderedOwnerFixture::ComputedInclude) {
+        providerText += "`define EXTRA_HEADER(name) `\"name.svh`\"\n`define HEADER_VISIBLE\n";
+        orderedText = "`ifdef ENABLE_ORDERED_OWNER\n`include `EXTRA_HEADER(extra_modules)\n`endif\n";
+        headerText = "`ifdef HEADER_VISIBLE\n" + headerText + "`endif\n";
+    }
     if (stableSibling) {
         orderedText += "module stable_sibling(input bit data); endmodule\n";
     }
     if (!temp.isValid() || !writeFile(filelist, "-f lists/children.f\n")
-        || !writeFile(root + u"/lists/children.f"_s,
-                      "../rtl/provider.sv\n../rtl/parent.sv\n-f nested/guarded.f\n")
+        || !writeFile(root + u"/lists/children.f"_s, outer)
         || !writeFile(root + u"/lists/nested/guarded.f"_s, nested)
         || !writeFile(root + u"/include/ports.svh"_s,
                       "`ifdef USE_CONFIGURED_PORT\n`define PORT_NAME configured_port\n"
                       "`else\n`define PORT_NAME alternate_port\n`endif\n")
-        || !writeFile(provider, "`define FILE_LOCAL_GUARD\n`define ENABLE_ORDERED_OWNER\n")
+        || !writeFile(provider, providerText)
         || (mixed && (!writeFile(orderedOwner, orderedText)
-                      || !writeFile(root + u"/include/extra_modules.svh"_s,
-                                    "module extra_one(input bit data); endmodule\n"
-                                    "module extra_two(input bit data); endmodule\n")
+                      || !writeFile(root + u"/include/extra_modules.svh"_s, headerText)
                       || !writeFile(maskedOwner, "`ifndef USE_CONFIGURED_PORT\n"
                                                  "module masked_child; endmodule\nmodule extra_one; endmodule\n"
                                                  "module extra_two; endmodule\n`endif\n")
@@ -611,6 +634,76 @@ int scaledMacroProviderScope(const QString &compiler)
     return pass ? 0 : 1;
 }
 
+int orderedFallbackCandidateFanout(const QString &compiler)
+{
+    QTemporaryDir temp;
+    const QString prefix = temp.filePath(u"prefix.sv"_s);
+    const QString active = temp.filePath(u"active.sv"_s);
+    if (!temp.isValid() || !writeFile(prefix, "`define ENABLE_FALLBACK\n")
+        || !writeFile(active, "module active; endmodule\n")) {
+        return 1;
+    }
+    QStringList files{prefix, active};
+    QStringList expected{active};
+    QStringList requested;
+    for (int index = 0; index < 5; ++index) {
+        const QString path = temp.filePath(u"decoy_"_s + QString::number(index) + u".sv"_s);
+        if (!writeFile(path, "`ifdef MASKED\nmodule recovered_0; endmodule\n`endif\n")) {
+            return 1;
+        }
+        files.append(path);
+    }
+    for (int index = 0; index < 10; ++index) {
+        const QString name = u"recovered_"_s + QString::number(index);
+        const QString path = temp.filePath(u"owner_"_s + QString::number(index) + u".sv"_s);
+        if (!writeFile(path, "`ifdef ENABLE_FALLBACK\nmodule " + name.toUtf8() + "; endmodule\n`endif\n")) {
+            return 1;
+        }
+        files.append(path);
+        expected.append(path);
+        requested.append(name);
+    }
+    const auto context = diagnostics::ProjectRealtimeContext::prepare(files, {}, {}, {}, compiler, temp.path(), true);
+    const auto result = context.scope({active}, active, {}, {}, {}, compiler, temp.path(), requested);
+    const bool correct = result.files == expected && result.unitFiles.size() == 20;
+    std::printf("FALLBACK-FANOUT pass=%d visible=%lld candidates_first_name=6 sources=%lld\n", correct,
+                static_cast<long long>(result.files.size() - 1), static_cast<long long>(files.size()));
+    return correct ? 0 : 1;
+}
+
+int independentProtectionFanout(const QString &compiler)
+{
+    QTemporaryDir temp;
+    const QString prefix = temp.filePath(u"prefix.sv"_s);
+    const QString parent = temp.filePath(u"parent.sv"_s);
+    if (!temp.isValid() || !writeFile(prefix, "`define HIDE_CHILDREN\n")
+        || !writeFile(parent, "module parent; child_16 u_last(); endmodule\n")) {
+        return 1;
+    }
+    QStringList imported{prefix, parent};
+    QStringList direct{parent};
+    QVariantMap owners;
+    for (int index = 0; index < 17; ++index) {
+        const QString name = u"child_"_s + QString::number(index);
+        const QString path = temp.filePath(name + u".sv"_s);
+        if (!writeFile(path, "`ifndef HIDE_CHILDREN\nmodule " + name.toUtf8() + "; endmodule\n`endif\n")) {
+            return 1;
+        }
+        imported.append(path);
+        direct.append(path);
+        owners.insert(name, path);
+    }
+    const auto context = diagnostics::ProjectRealtimeContext::prepare(
+        imported, owners, {}, {}, compiler, temp.path(), false, true);
+    const auto result = context.scope(direct, parent, {}, {}, {}, compiler, temp.path());
+    const bool correct = context.independentSources.size() == owners.size()
+        && result.files == direct && result.unitFiles.isEmpty();
+    std::printf("PROTECTION-FANOUT pass=%d guarded=%lld protected=%lld ordered_units=%lld\n", correct,
+                static_cast<long long>(owners.size()), static_cast<long long>(context.independentSources.size()),
+                static_cast<long long>(result.unitFiles.size() / 2));
+    return correct ? 0 : 1;
+}
+
 int hierarchicalImportedLint()
 {
     QTemporaryDir temp;
@@ -945,12 +1038,18 @@ int main(int argc, char **argv)
         }
         return importedReparseFallback();
     }
-    if (qt.arguments().contains(u"--ordered-macro-scale"_s)) {
+    if (qt.arguments().contains(u"--ordered-macro-scale"_s)
+        || qt.arguments().contains(u"--fallback-candidate-fanout"_s)
+        || qt.arguments().contains(u"--independent-protection-fanout"_s)) {
         if (!tools.slang.found()) {
             std::puts("SKIP: requires slang");
             return 77;
         }
-        return scaledMacroProviderScope(tools.slang.path);
+        if (qt.arguments().contains(u"--ordered-macro-scale"_s)) {
+            return scaledMacroProviderScope(tools.slang.path);
+        }
+        return qt.arguments().contains(u"--fallback-candidate-fanout"_s)
+            ? orderedFallbackCandidateFanout(tools.slang.path) : independentProtectionFanout(tools.slang.path);
     }
     if (!tools.slang.found() || !tools.slangServer.found()) {
         std::puts("SKIP: requires slang and slang-server");
@@ -970,6 +1069,12 @@ int main(int argc, char **argv)
     }
     if (qt.arguments().contains(u"--shared-owner-catalog-children"_s)) {
         return independentCatalogChildren(true, false, true);
+    }
+    if (qt.arguments().contains(u"--many-fallback-providers"_s)) {
+        return independentCatalogChildren(true, true, false, OrderedOwnerFixture::ManyProviders);
+    }
+    if (qt.arguments().contains(u"--computed-include-fallback"_s)) {
+        return independentCatalogChildren(true, true, false, OrderedOwnerFixture::ComputedInclude);
     }
     if (qt.arguments().contains(u"--ordered-macro-providers"_s)) {
         return orderedMacroProviderOutline(tools.slang.path);

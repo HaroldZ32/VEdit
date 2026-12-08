@@ -741,6 +741,14 @@ if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL AND VEDIT_DIAGNOSTICS_FFI
            COMMAND vedit-realtime-context-e2e --saved-mixed-catalog-children)
   add_test(NAME vedit-realtime-shared-owner-children-e2e
            COMMAND vedit-realtime-context-e2e --shared-owner-catalog-children)
+  add_test(NAME vedit-realtime-many-fallback-providers-e2e
+           COMMAND vedit-realtime-context-e2e --many-fallback-providers)
+  add_test(NAME vedit-realtime-computed-include-e2e
+           COMMAND vedit-realtime-context-e2e --computed-include-fallback)
+  add_test(NAME vedit-realtime-fallback-candidate-fanout-e2e
+           COMMAND vedit-realtime-context-e2e --fallback-candidate-fanout)
+  add_test(NAME vedit-realtime-independent-protection-fanout-e2e
+           COMMAND vedit-realtime-context-e2e --independent-protection-fanout)
   add_test(NAME vedit-realtime-ordered-macro-providers-e2e
            COMMAND vedit-realtime-context-e2e --ordered-macro-providers)
   add_test(NAME vedit-realtime-ordered-macro-failure-e2e
@@ -753,6 +761,9 @@ if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL AND VEDIT_DIAGNOSTICS_FFI
   set_tests_properties(vedit-realtime-context-e2e vedit-realtime-hierarchy-e2e
                        vedit-realtime-independent-children-e2e vedit-realtime-mixed-children-e2e
                        vedit-realtime-saved-mixed-children-e2e vedit-realtime-shared-owner-children-e2e
+                       vedit-realtime-many-fallback-providers-e2e vedit-realtime-computed-include-e2e
+                       vedit-realtime-fallback-candidate-fanout-e2e
+                       vedit-realtime-independent-protection-fanout-e2e
                        vedit-realtime-ordered-macro-providers-e2e vedit-realtime-ordered-macro-failure-e2e
                        vedit-realtime-ordered-macro-leaf-failure-e2e vedit-realtime-ordered-macro-scale-e2e
                        vedit-reparse-fallback-e2e PROPERTIES

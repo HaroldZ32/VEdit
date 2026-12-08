@@ -710,14 +710,15 @@ private:
     void retryMacroPreparation()
     {
         if (projectContext_ && projectContext_->macroPreparationFailed) {
+            auto macroRetry = std::move(projectContext_);
             projectContext_.reset();
             ++projectContextVersion_;
             ++analysisScopeVersion_;
-            prepareProjectContext();
+            prepareProjectContext(std::move(macroRetry));
         }
     }
 
-    void prepareProjectContext()
+    void prepareProjectContext(std::optional<diagnostics::ProjectRealtimeContext> macroRetry = std::nullopt)
     {
         if (!hasFilelist_ || !catalogReady_ || !controller_->usesSlangBackend()
             || projectCompilationFiles_.isEmpty() || projectContext_ || projectContextRunning_) {
@@ -736,10 +737,11 @@ private:
         projectContextWorker_.setFuture(promise.future());
         QThreadPool::globalInstance()->start([files = projectCompilationFiles_, owners, includeDirs,
                                               defines, compiler, root, cleanIndependentUnits, independentUnits,
-                                              promise = std::move(promise)]() mutable {
+                                              macroRetry = std::move(macroRetry), promise = std::move(promise)]() mutable {
             promise.start();
             promise.addResult(diagnostics::ProjectRealtimeContext::prepare(
-                files, owners, includeDirs, defines, compiler, root, cleanIndependentUnits, independentUnits));
+                files, owners, includeDirs, defines, compiler, root, cleanIndependentUnits, independentUnits,
+                macroRetry ? &*macroRetry : nullptr));
             promise.finish();
         });
     }

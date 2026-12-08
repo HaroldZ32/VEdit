@@ -1,0 +1,41 @@
+[before the resolver change]
+many-fallback-providers status=1
+SAVED-CATALOG resolved=0 rows=[unknown module 'extra_one'|unknown module 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy']
+INDEPENDENT-CATALOG resolved=0 unchanged=1 inputs=[<fixture>/project/rtl/parent.sv,<fixture>/project/rtl/left.sv,<fixture>/project/rtl/right.sv] rows=[input port 'configured_port' has no connection|port 'misspelled_left' does not exist in 'guarded_left'|input port 'configured_port' has no connection|port 'misspelled_right' does not exist in 'guarded_right'|unknown module 'extra_one'|unknown module 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy']
+computed-include-fallback status=1
+SAVED-CATALOG resolved=0 rows=[unknown module 'extra_one'|unknown module 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy']
+INDEPENDENT-CATALOG resolved=0 unchanged=1 inputs=[<fixture>/project/rtl/parent.sv,<fixture>/project/rtl/left.sv,<fixture>/project/rtl/right.sv] rows=[input port 'configured_port' has no connection|port 'misspelled_left' does not exist in 'guarded_left'|input port 'configured_port' has no connection|port 'misspelled_right' does not exist in 'guarded_right'|unknown module 'extra_one'|unknown module 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy']
+fallback-candidate-fanout status=1
+FALLBACK-FANOUT pass=0 visible=8 candidates_first_name=6 sources=17
+guarded owners=17 protected=16 injected ordered units=1
+protection probe status=1
+
+[verified final native checks]
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+ 1/16 Test  #90: vedit-realtime-depth-switch-e2e ....................   Passed    6.02 sec
+ 2/16 Test #100: vedit-module-closure-e2e ...........................   Passed    5.92 sec
+ 3/16 Test #101: vedit-realtime-context-e2e .........................   Passed   22.29 sec
+ 4/16 Test #102: vedit-realtime-hierarchy-e2e .......................   Passed    4.31 sec
+ 5/16 Test #103: vedit-realtime-independent-children-e2e ............   Passed    1.59 sec
+ 6/16 Test #104: vedit-realtime-mixed-children-e2e ..................   Passed    1.60 sec
+ 7/16 Test #105: vedit-realtime-saved-mixed-children-e2e ............   Passed    2.20 sec
+ 8/16 Test #106: vedit-realtime-shared-owner-children-e2e ...........   Passed    1.60 sec
+107: SAVED-CATALOG resolved=1 rows=[input port 'data' has no connection|port 'bad_extra_one' does not exist in 'extra_one'|input port 'data' has no connection|port 'bad_extra_two' does not exist in 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy']
+107: INDEPENDENT-CATALOG resolved=1 unchanged=1 inputs=[<fixture>/project/rtl/parent.sv,<fixture>/project/rtl/left.sv,<fixture>/project/rtl/right.sv,<fixture>/project/rtl/nonmatching_filename.sv] rows=[input port 'configured_port' has no connection|port 'misspelled_left' does not exist in 'guarded_left'|input port 'configured_port' has no connection|port 'misspelled_right' does not exist in 'guarded_right'|input port 'data' has no connection|port 'bad_extra_after' does not exist in 'extra_one'|input port 'data' has no connection|port 'bad_extra_two' does not exist in 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy']
+ 9/16 Test #107: vedit-realtime-many-fallback-providers-e2e .........   Passed    2.20 sec
+108: SAVED-CATALOG resolved=1 rows=[input port 'data' has no connection|port 'bad_extra_one' does not exist in 'extra_one'|input port 'data' has no connection|port 'bad_extra_two' does not exist in 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy']
+108: INDEPENDENT-CATALOG resolved=1 unchanged=1 inputs=[<fixture>/project/rtl/parent.sv,<fixture>/project/rtl/left.sv,<fixture>/project/rtl/right.sv,<fixture>/project/rtl/nonmatching_filename.sv] rows=[input port 'configured_port' has no connection|port 'misspelled_left' does not exist in 'guarded_left'|input port 'configured_port' has no connection|port 'misspelled_right' does not exist in 'guarded_right'|input port 'data' has no connection|port 'bad_extra_after' does not exist in 'extra_one'|input port 'data' has no connection|port 'bad_extra_two' does not exist in 'extra_two'|unknown module 'masked_child'|unknown module 'unimported_decoy']
+10/16 Test #108: vedit-realtime-computed-include-e2e ................   Passed    2.20 sec
+109: FALLBACK-FANOUT pass=1 visible=10 candidates_first_name=6 sources=17
+11/16 Test #109: vedit-realtime-fallback-candidate-fanout-e2e .......   Passed    0.14 sec
+110: PROTECTION-FANOUT pass=1 guarded=17 protected=17 ordered_units=0
+12/16 Test #110: vedit-realtime-independent-protection-fanout-e2e ...   Passed    0.23 sec
+13/16 Test #111: vedit-realtime-ordered-macro-providers-e2e .........   Passed    1.32 sec
+14/16 Test #112: vedit-realtime-ordered-macro-failure-e2e ...........   Passed    2.51 sec
+15/16 Test #113: vedit-realtime-ordered-macro-leaf-failure-e2e ......   Passed    4.90 sec
+114: MACRO-SCALE pass=1 providers=8200 path_bytes=2458893 defines=[SCALE_WIDTH=8200] reason=''
+16/16 Test #114: vedit-realtime-ordered-macro-scale-e2e .............   Passed    1.39 sec
+100% tests passed, 0 tests failed out of 16
+
+[instrumented Slang calls for one computed-include open and edit]
+project_prefix_captures=1 computed_macro_discoveries=1
