@@ -381,8 +381,9 @@ void DiagnosticsPanel::refreshFromController()
             ? QString()
             : controller_->toolchainReport().userMessage();
         const QString file = QFileInfo(controller_->outlineFile()).fileName();
+        const bool currentFileOnly = controller_->documentAnalysisCurrentFileOnly();
         const bool partialSlangAnalysis = controller_->usesSlangBackend()
-            && controller_->documentAnalysisAvailable()
+            && !currentFileOnly && controller_->documentAnalysisAvailable()
             && controller_->outlineFile() == controller_->documentAnalysisPath()
             && !controller_->documentAnalysisReason().isEmpty();
         const SessionSnapshot &session = controller_->session();
@@ -398,7 +399,7 @@ void DiagnosticsPanel::refreshFromController()
                     .arg(session.message.isEmpty()
                         ? QCoreApplication::translate("VEdit", "no reason was reported")
                         : session.message));
-        } else if (!toolchain.isEmpty() && !partialSlangAnalysis) {
+        } else if (!toolchain.isEmpty() && !partialSlangAnalysis && !currentFileOnly) {
             status_->setText(toolchain);
         } else if (!file.isEmpty()) {
             const QString reason = controller_->realtimeReason();
@@ -425,6 +426,10 @@ void DiagnosticsPanel::refreshFromController()
                 QStringLiteral(", diagnostics "), 0, 0);
             status_->setText(QCoreApplication::translate("VEdit", "%1 — %2 diagnostic(s)")
                                  .arg(message).arg(rows.size()));
+        }
+        if (currentFileOnly) {
+            status_->setText(QCoreApplication::translate("VEdit", "%1 — %2")
+                                 .arg(status_->text(), controller_->documentAnalysisReason()));
         }
     }
     if (emptyState_ != nullptr) {

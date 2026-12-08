@@ -283,8 +283,10 @@ public:
         FileList defineList(defines_);
         FileList projectIndex(projectIndex_);
         FileList defineOverrides(projectDefineOverrides_);
-        FileList libFileList(libFiles_);
-        FileList libDirList(libDirs_);
+        const QStringList libraryFiles = currentFileOnly_ ? QStringList{} : libFiles_;
+        const QStringList libraryDirs = currentFileOnly_ ? QStringList{} : libDirs_;
+        FileList libFileList(libraryFiles);
+        FileList libDirList(libraryDirs);
         const QByteArray ls = effectiveServer.toUtf8();
         const QByteArray root = workspaceRoot.toUtf8();
         const QByteArray rules = rulesPath.toUtf8();
@@ -309,8 +311,8 @@ public:
                                            projectIndex_.isEmpty() ? nullptr : &projectIndexView,
                                            projectDefineOverrides_.isEmpty() ? nullptr : &defineOverridesView,
                                            initial.isEmpty() ? nullptr : initial.constData(),
-                                           libFiles_.isEmpty() ? nullptr : &libFileView,
-                                           libDirs_.isEmpty() ? nullptr : &libDirView);
+                                           libraryFiles.isEmpty() ? nullptr : &libFileView,
+                                           libraryDirs.isEmpty() ? nullptr : &libDirView);
         if (session_ == 0) {
             if (error != nullptr) {
                 *error = service_.lastError();
@@ -326,6 +328,7 @@ public:
 
     void setProjectIndex(const QStringList &files) override { projectIndex_ = files; }
     void setRealtimeLibraryDir(const QString &directory) override { realtimeLibraryDir_ = directory; }
+    void setRealtimeCurrentFileOnly(bool enabled) override { currentFileOnly_ = enabled; }
     void setRealtimeMacroContext(const QStringList &defines, const QStringList &units,
                                  const QStringList &overriddenProjectMacros) override
     {
@@ -613,8 +616,9 @@ public:
             }
         }
         FileList defineList(effectiveDefines);
-        FileList libFileList(libFiles_);
-        QStringList libraryDirs = libDirs_;
+        const QStringList libraryFiles = currentFileOnly_ ? QStringList{} : libFiles_;
+        QStringList libraryDirs = currentFileOnly_ ? QStringList{} : libDirs_;
+        FileList libFileList(libraryFiles);
         if (!realtimeLibraryDir_.isEmpty()) {
             libraryDirs.prepend(realtimeLibraryDir_);
         }
@@ -629,7 +633,7 @@ public:
             service_.get(), session_,
             includeDirs_.isEmpty() ? nullptr : &includeView,
             effectiveDefines.isEmpty() ? nullptr : &defineView,
-            libFiles_.isEmpty() ? nullptr : &libFileView,
+            libraryFiles.isEmpty() ? nullptr : &libFileView,
             libraryDirs.isEmpty() ? nullptr : &libDirView,
             realtimeUnits_.isEmpty() ? nullptr : &unitsView);
         if (status != VD_STATUS_READY) {
@@ -696,8 +700,10 @@ private:
         }
         FileList includeList(includeDirs_);
         FileList defineList(defines_);
-        FileList libFileList(libFiles_);
-        FileList libDirList(libDirs_);
+        const QStringList libraryFiles = currentFileOnly_ ? QStringList{} : libFiles_;
+        const QStringList libraryDirs = currentFileOnly_ ? QStringList{} : libDirs_;
+        FileList libFileList(libraryFiles);
+        FileList libDirList(libraryDirs);
         const QByteArray ls = serverPath.toUtf8();
         const QByteArray root = workspaceRoot.toUtf8();
         const QByteArray rules = rulesPath.toUtf8();
@@ -712,8 +718,8 @@ private:
                                                       nullptr,
                                                       includeDirs_.isEmpty() ? nullptr : &includeView,
                                                       defines_.isEmpty() ? nullptr : &defineView,
-                                                      libFiles_.isEmpty() ? nullptr : &libFileView,
-                                                      libDirs_.isEmpty() ? nullptr : &libDirView));
+                                                      libraryFiles.isEmpty() ? nullptr : &libFileView,
+                                                      libraryDirs.isEmpty() ? nullptr : &libDirView));
     }
 
 private:
@@ -745,6 +751,7 @@ private:
     QStringList libFiles_;
     QStringList libDirs_;
     QString realtimeLibraryDir_;
+    bool currentFileOnly_ = false;
     QStringList inheritedDefines_;
     QStringList overriddenProjectMacros_;
     QStringList realtimeUnits_;

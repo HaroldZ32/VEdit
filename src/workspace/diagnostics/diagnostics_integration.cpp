@@ -659,15 +659,18 @@ private:
         const QVariant catalogInputs = shell_->property("vedit.moduleTree.catalogFilesRevision");
         const bool catalogReady = !inputRevision.isValid()
             || (catalogInputs == inputRevision && catalogCutoff > 0);
+        const bool catalogFailed = !catalogReady && inputRevision.isValid()
+            && inputRevision == shell_->property("vedit.moduleTree.failedCatalogFilesRevision");
         if (revision == goldenRevision_ && catalogRevision == catalogRevision_
             && catalogCutoff == catalogCutoff_ && shadowed == shadowedFiles_ && project == hasFilelist_
-            && catalogReady == catalogReady_) {
+            && catalogReady == catalogReady_ && catalogFailed == catalogFailed_) {
             return false;
         }
         goldenRevision_ = revision;
         catalogRevision_ = catalogRevision;
         catalogCutoff_ = catalogCutoff;
         catalogReady_ = catalogReady;
+        catalogFailed_ = catalogFailed;
         hasFilelist_ = project;
         bufferClosures_.clear();
         ++analysisScopeVersion_;
@@ -1017,7 +1020,8 @@ private:
     }
 
     /// The AC-3/AC-5 probe surface: what the realtime analysis covers right now.
-    void publishRealtimeSets(const QString &path, const diagnostics::ProjectRealtimeScope &slangScope)
+    void publishRealtimeSets(const QString &path, const diagnostics::ProjectRealtimeScope &slangScope,
+                             bool currentFileOnly = false)
     {
         // G1-a: membership is decided against the CURRENT golden set - a file set
         // that arrives (or changes) after a document was opened applies on this
@@ -1038,18 +1042,25 @@ private:
         // user who opens the losing file still gets single-file diagnostics for
         // it (`dropShadowedFiles`'s `keep`). Its SESSION is the separate,
         // stricter decision above.
-        const QStringList analysisSet =
-            diagnostics::realtime_scope::dropShadowedFiles(analysedSet, shadowed, path);
-        const QStringList sessionSet =
-            diagnostics::realtime_scope::dropShadowedFiles(sessionUnion, shadowed);
+        const QStringList analysisSet = currentFileOnly ? QStringList{path}
+            : diagnostics::realtime_scope::dropShadowedFiles(analysedSet, shadowed, path);
+        const QStringList sessionSet = currentFileOnly ? QStringList{path}
+            : diagnostics::realtime_scope::dropShadowedFiles(sessionUnion, shadowed);
         // The controller starts the language server over this answer, so it is
         // published BEFORE the properties below (analyse() calls this method
         // before analyzeFile()).
         controller_->setActiveDocumentJoinsProjectSession(activeJoins);
         const bool projectMember = hasFilelist_ && activeJoins && !projectCompilationFiles_.isEmpty();
-        controller_->setRealtimeProjectIndex(projectMember ? projectIndex_ : QStringList{},
-                                             projectMember ? projectCompilationFiles_ : QStringList{});
-        const auto *context = !slangScope.files.isEmpty() && projectContext_ ? &*projectContext_ : nullptr;
+        if (currentFileOnly) {
+            // Keep the indexed transport for real buffer changes but do not
+            // put missing or unconfirmed project inputs into the new session.
+            controller_->setRealtimeProjectIndex(slangScope.files, slangScope.files);
+        } else {
+            controller_->setRealtimeProjectIndex(projectMember ? projectIndex_ : QStringList{},
+                                                 projectMember ? projectCompilationFiles_ : QStringList{});
+        }
+        const auto *context = !currentFileOnly && !slangScope.files.isEmpty() && projectContext_
+            ? &*projectContext_ : nullptr;
         controller_->setRealtimeSlangScope(slangScope.files, slangScope.inheritedDefines,
             slangScope.unitFiles, context ? context->library : nullptr,
             context && context->lookupUnavailable, slangDocument.owner, slangDocument.file,
@@ -1071,7 +1082,7 @@ private:
         sets.insert(QStringLiteral("outsideFileCount"), outsideFileCount_);
         // G1-a/G1-c observability: the active document is analysed alone, i.e.
         // the compile input is `{active}` even though a project session exists.
-        sets.insert(QStringLiteral("activeFileAlone"), !activeJoins);
+        sets.insert(QStringLiteral("activeFileAlone"), currentFileOnly || !activeJoins);
         // G1-c observability: how many of the session's files the catalog's
         // shadowed list removed (0 when nothing is shadowed, which is the normal
         // case - the closure only names ADOPTED definition files).
@@ -1295,10 +1306,17 @@ private:
         publishWatchStats();
         // Primary source macro snapshots must be complete before starting Slang.
         const bool macroContextFailed = !snapshot.slangScope.error.isEmpty();
-        publishRealtimeSets(path, macroContextFailed ? diagnostics::ProjectRealtimeScope{} : snapshot.slangScope);
         const bool waitingForFiles = hasFilelist_ && controller_->usesSlangBackend() && goldenFiles_.isEmpty()
             && (shell_->property("vedit.project.filesPending").toBool()
                 || !shell_->property("vedit.project.files").toStringList().isEmpty());
+        auto slangScope = macroContextFailed ? diagnostics::ProjectRealtimeScope{} : snapshot.slangScope;
+        const QString fallbackOwner = catalogFailed_ && !empty && !waitingForFiles && !macroContextFailed
+                && slangScope.files.isEmpty() ? projectSlangDocument(path).owner : QString();
+        const bool currentFileOnly = !fallbackOwner.isEmpty();
+        if (currentFileOnly) {
+            slangScope.files = {fallbackOwner};
+        }
+        publishRealtimeSets(path, slangScope, currentFileOnly);
         QString reason;
         if (empty) {
             reason = QCoreApplication::translate("VEdit", "the editor buffer is empty");
@@ -1306,7 +1324,7 @@ private:
             reason = QCoreApplication::translate("VEdit", "Waiting for the imported project files");
         } else if (macroContextFailed) {
             reason = snapshot.slangScope.error;
-        } else if (controller_->usesProjectSlangBuild() && snapshot.slangScope.files.isEmpty()) {
+        } else if (controller_->usesProjectSlangBuild() && slangScope.files.isEmpty()) {
             if (!catalogReady_) {
                 reason = QCoreApplication::translate("VEdit", "Waiting for the project module catalog");
             } else if (projectContext_) {
@@ -1315,9 +1333,13 @@ private:
                 reason = QCoreApplication::translate("VEdit", "Preparing the Slang project library");
             }
         }
+        const QString fallbackNotice = currentFileOnly ? QCoreApplication::translate(
+            "VEdit", "The project module catalog failed. Slang is checking only the current file.")
+            : QString();
         shell_->setProperty("vedit.diagnostics.analysisAvailability", QVariantMap{
             {QStringLiteral("path"), path}, {QStringLiteral("available"), reason.isEmpty()},
-            {QStringLiteral("reason"), reason}});
+            {QStringLiteral("reason"), currentFileOnly ? fallbackNotice : reason},
+            {QStringLiteral("currentFileOnly"), currentFileOnly}});
         if (!empty && !reason.isEmpty()) {
             controller_->invalidateBufferAnalysis(path);
             controller_->setDocumentAnalysisAvailability(path, false, reason,
@@ -1325,12 +1347,13 @@ private:
             return;
         }
         // A skipped library alias may be unused by the current elaboration.
-        const QString libraryWarning = projectContext_ && !snapshot.slangScope.files.isEmpty()
+        const QString libraryWarning = projectContext_ && !slangScope.files.isEmpty()
             ? projectContext_->libraryMacroError : QString();
+        const QString availabilityNote = currentFileOnly ? fallbackNotice : libraryWarning;
         controller_->setDocumentAnalysisAvailability(path, reason.isEmpty(),
-                                                       reason.isEmpty() ? libraryWarning : reason);
+            reason.isEmpty() ? availabilityNote : reason, std::nullopt, currentFileOnly);
         controller_->analyzeFile(path, snapshot.text, snapshot.disk.modified);
-        publishRealtimeSets(path, snapshot.slangScope);
+        publishRealtimeSets(path, slangScope, currentFileOnly);
     }
 
     vedit::app::ApplicationShell *shell_ = nullptr;
@@ -1361,6 +1384,7 @@ private:
     qulonglong catalogRevision_ = 0;
     qint64 catalogCutoff_ = 0;
     bool catalogReady_ = false;
+    bool catalogFailed_ = false;
     bool hasFilelist_ = false;
     QStringList projectIndex_;
     QVariantMap includedOwners_;

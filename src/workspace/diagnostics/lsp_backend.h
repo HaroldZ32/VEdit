@@ -79,6 +79,7 @@ public:
     /// from primary compilation files.
     virtual void setLibraryContext(const QStringList &, const QStringList &) {}
     virtual void setRealtimeLibraryDir(const QString &) {}
+    virtual void setRealtimeCurrentFileOnly(bool) {}
     virtual void setRealtimeMacroContext(const QStringList &, const QStringList &, const QStringList &) {}
 
     /// Request a cooperative shutdown (idempotent, non-blocking).

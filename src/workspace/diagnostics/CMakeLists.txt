@@ -768,6 +768,8 @@ if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL AND VEDIT_DIAGNOSTICS_FFI
   add_test(NAME vedit-realtime-ordered-macro-scale-e2e
            COMMAND vedit-realtime-context-e2e --ordered-macro-scale)
   add_test(NAME vedit-reparse-fallback-e2e COMMAND vedit-realtime-context-e2e --reparse-fallback)
+  add_test(NAME vedit-dirty-buffer-catalog-failure-e2e
+           COMMAND vedit-realtime-context-e2e --dirty-catalog-failure)
   set_tests_properties(vedit-realtime-context-e2e vedit-realtime-hierarchy-e2e vedit-realtime-included-parent-e2e
                        vedit-realtime-conditional-io-e2e vedit-realtime-conditional-io-clean-e2e
                        vedit-realtime-coupled-macro-projection-e2e
@@ -781,7 +783,7 @@ if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL AND VEDIT_DIAGNOSTICS_FFI
                        vedit-realtime-independent-protection-timeout-e2e
                        vedit-realtime-ordered-macro-providers-e2e vedit-realtime-ordered-macro-failure-e2e
                        vedit-realtime-ordered-macro-leaf-failure-e2e vedit-realtime-ordered-macro-scale-e2e
-                       vedit-reparse-fallback-e2e PROPERTIES
+                       vedit-reparse-fallback-e2e vedit-dirty-buffer-catalog-failure-e2e PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;VEDIT_NO_ENV_AUTOCAPTURE=1"
     SKIP_RETURN_CODE 77 TIMEOUT 90)
 

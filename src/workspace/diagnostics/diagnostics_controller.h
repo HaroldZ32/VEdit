@@ -234,9 +234,11 @@ public:
     /// incomplete project lookup while the document remains analyzable.
     void invalidateBufferAnalysis(const QString &path);
     void setDocumentAnalysisAvailability(const QString &path, bool available, const QString &reason,
-                                         std::optional<QVector<OutlineSymbol>> sourceOutline = {});
+                                         std::optional<QVector<OutlineSymbol>> sourceOutline = {},
+                                         bool currentFileOnly = false);
     const QString &documentAnalysisPath() const { return documentPath_; }
     bool documentAnalysisAvailable() const { return documentAvailable_; }
+    bool documentAnalysisCurrentFileOnly() const { return documentCurrentFileOnly_; }
     const QString &documentAnalysisReason() const { return documentReason_; }
     /// L1.2: the ONE line explaining why the realtime surface has nothing for
     /// the document in front of the user (no analyzer / byte cap / top-scope
@@ -699,6 +701,8 @@ private:
     QString documentPath_;
     QString documentReason_;
     bool documentAvailable_ = true;
+    bool documentCurrentFileOnly_ = false;
+    bool runningCurrentFileOnly_ = false;
     std::optional<QVector<OutlineSymbol>> sourceOutline_;
     // RM-17: the top scope (empty top = Auto). The pass filter and the dot
     // derivation both read this, so the exclusion set cannot differ.

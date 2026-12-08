@@ -411,6 +411,7 @@ public:
         client_->setAllowLargeCatalog(allowLarge);
         catalogRunStartedMs_ = QDateTime::currentMSecsSinceEpoch();
         catalogRunFilesRevision_ = shell_->property("vedit.project.filesRevision");
+        shell_->setProperty("vedit.moduleTree.failedCatalogFilesRevision", QVariant{});
         ++catalogRuns_;
         setProperty("catalogRuns", catalogRuns_);
         panelCancellable(true);
@@ -473,6 +474,7 @@ public:
                     if (model_->projectRoot() == projectRoot_) {
                         client_->cancel();
                         panelCancellable(false);
+                        shell_->setProperty("vedit.moduleTree.failedCatalogFilesRevision", QVariant{});
                         catalog_ = module_tree::ModuleCatalog{};
                         publishScope();
                         publishClosure();
@@ -533,6 +535,7 @@ public:
             return;
         }
         client_->cancel();
+        shell_->setProperty("vedit.moduleTree.failedCatalogFilesRevision", QVariant{});
         projectRoot_ = root;
         setProperty("projectRoot", projectRoot_);
         // RM-17: the model restores the NEW root's own top; read it before the
@@ -921,6 +924,11 @@ private:
         setProperty("rerunRequested", false);
         setProperty("modelPending", false);
         if (!again) {
+            // Only a terminal failure for the evaluated project input revision
+            // can release that revision's realtime analysis from waiting.
+            shell_->setProperty("vedit.moduleTree.failedCatalogFilesRevision",
+                                !catalog_.valid && !catalog_.error.isEmpty()
+                                    ? catalogRunFilesRevision_ : QVariant{});
             panelCancellable(false);
             return;
         }

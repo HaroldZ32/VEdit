@@ -1090,6 +1090,22 @@ Diagnostics: %5</source>
         <translation>正在开始分析</translation>
     </message>
     <message>
+        <source>Waiting for the imported project files</source>
+        <translation>正在等待导入的工程文件</translation>
+    </message>
+    <message>
+        <source>Waiting for the project module catalog</source>
+        <translation>正在等待工程模块目录</translation>
+    </message>
+    <message>
+        <source>The project module catalog failed. Slang is checking only the current file.</source>
+        <translation>工程模块目录生成失败。Slang 仅检查当前文件。</translation>
+    </message>
+    <message>
+        <source>not analysed yet: the editor buffer has unsaved changes</source>
+        <translation>未保存的编辑尚未分析，正在等待实时检查结果</translation>
+    </message>
+    <message>
         <location filename="../src/workspace/diagnostics/diagnostics_panel.cpp" line="302"/>
         <source>editor buffer, not saved yet</source>
         <translation>编辑器缓冲区，尚未保存</translation>

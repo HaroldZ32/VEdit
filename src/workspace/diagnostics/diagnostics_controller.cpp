@@ -548,7 +548,8 @@ bool DiagnosticsController::analyzeFile(const QString &file, const QString &buff
             && runningSlangLibrary_ == realtimeSlangLibrary_
         : runningProjectCompilationFiles_.isEmpty() && sameSet(files_, desired);
     const bool reuse = lspStarted_ && !abandonedOverlay && sameCompilation
-        && runningProjectIndex_ == realtimeProjectIndex_;
+        && runningProjectIndex_ == realtimeProjectIndex_
+        && runningCurrentFileOnly_ == documentCurrentFileOnly_;
     if (!reuse) {
         invalidateRealtimeSession();
         files_ = desired;
@@ -670,8 +671,10 @@ void DiagnosticsController::invalidateBufferAnalysis(const QString &path)
 
 void DiagnosticsController::setDocumentAnalysisAvailability(const QString &path, bool available,
                                                             const QString &reason,
-                                                            std::optional<QVector<OutlineSymbol>> sourceOutline)
+                                                            std::optional<QVector<OutlineSymbol>> sourceOutline,
+                                                            bool currentFileOnly)
 {
+    documentCurrentFileOnly_ = available && !path.isEmpty() && currentFileOnly;
     sourceOutline_ = available || path.isEmpty() ? std::nullopt : std::move(sourceOutline);
     if (path.isEmpty()) {
         documentPath_.clear();
@@ -872,6 +875,7 @@ void DiagnosticsController::startLsp()
     const QStringList inherited = projectBuild ? realtimeSlangDefines_ : QStringList{};
     const QStringList overrides = projectBuild ? realtimeSlangOverriddenMacros_ : QStringList{};
     const QStringList units = projectBuild ? realtimeSlangUnits_ : QStringList{};
+    lsp_->setRealtimeCurrentFileOnly(documentCurrentFileOnly_);
     lsp_->setRealtimeLibraryDir(library ? library->path() : QString());
     lsp_->setRealtimeMacroContext(inherited, units, overrides);
     QString initial = files_.contains(analysisFile_) ? analysisFile_ : QString();
@@ -902,6 +906,7 @@ void DiagnosticsController::startLsp()
         runningSlangOverriddenMacros_ = overrides;
         runningSlangUnits_ = units;
         runningSlangLibrary_ = library;
+        runningCurrentFileOnly_ = documentCurrentFileOnly_;
         lspStarted_ = true;
         lastRestartsSeen_ = 0;
         buildContextPushed_ = false;

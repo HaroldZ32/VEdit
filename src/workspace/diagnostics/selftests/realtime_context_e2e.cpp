@@ -98,6 +98,128 @@ bool removeDefine(QWidget &shell, const QString &define)
     button->click();
     return true;
 }
+int dirtyBufferAfterCatalogFailure()
+{
+    QTemporaryDir temp;
+    const QString root = temp.filePath(u"project"_s);
+    const QString state = temp.filePath(u"state"_s);
+    const QString source = root + u"/top.sv"_s;
+    const QString missing = root + u"/generated_but_absent.sv"_s;
+    const QString filelist = root + u"/top.f"_s;
+    const QByteArray saved = "`include \"t75_header.svh\"\nmodule t75_top;\n"
+                             "wire [`T75_WIDTH-1:0] payload;\nassign payload = `T75_CONST;\nendmodule\n";
+    if (!temp.isValid() || !writeFile(source, saved)
+        || !writeFile(filelist, "+incdir+inc\n+define+T75_WIDTH=8\ntop.sv\ngenerated_but_absent.sv\n")
+        || !writeFile(root + u"/inc/t75_header.svh"_s, "`define T75_CONST 1\n")
+        || !writeFile(state + u"/settings.toml"_s,
+                      "\"tools.lsp_backend\" = \"slang\"\n\"tools.lint_engine\" = \"slang\"\n")) {
+        return 1;
+    }
+
+    auto editor = vedit::editor::makeEditCoreProvider();
+    vedit::app::ShellOptions options;
+    options.projectRoot = root;
+    options.stateDir = state;
+    options.restoreSession = false;
+    options.showDefaultPanels = false;
+    vedit::app::ApplicationShell shell(options);
+    shell.editorArea()->setProvider(editor.get());
+    auto *pane = shell.editorArea()->ensurePane();
+    workspace::IntegrationOptions integration;
+    integration.projectRoot = root;
+    integration.stateDir = state;
+    workspace::installProject(shell, integration);
+    workspace::installDiagnostics(shell, integration);
+    shell.panels()->showPanel(u"outline"_s, &shell);
+    auto *panel = shell.findChild<diagnostics::DiagnosticsPanel *>();
+    auto *model = workspace::projectModelForShell(shell);
+    auto *controller = workspace::diagnosticsControllerForShell(shell);
+    shell.show();
+    QString error;
+    if (panel == nullptr || model == nullptr || controller == nullptr
+        || !model->importFilelists({filelist}, &error) || !pane->openFile(source, &error)
+        || !waitFor([&] { return !model->isPending() && model->files().contains(missing); })) {
+        std::printf("CATALOG-FALLBACK setup failed: %s\n", qPrintable(error));
+        return 1;
+    }
+    const auto waiting = [&] {
+        return !controller->documentAnalysisAvailable()
+            && controller->documentAnalysisReason().contains(u"Waiting for the project module catalog");
+    };
+    const bool pending = waitFor(waiting);
+    const auto revision = shell.property("vedit.project.filesRevision");
+    shell.setProperty("vedit.moduleTree.failedCatalogFilesRevision", revision.toULongLong() + 1);
+    QElapsedTimer staleWindow;
+    staleWindow.start();
+    const bool staleIgnored = waitFor([&] { return staleWindow.elapsed() >= 700 && waiting(); })
+        && !controller->documentAnalysisCurrentFileOnly();
+
+    // The real catalog process sees a missing declared file and produces no AST.
+    workspace::installModuleTree(shell, integration);
+    const bool limited = waitFor([&] {
+        return shell.property("vedit.moduleTree.failedCatalogFilesRevision") == revision
+            && controller->documentAnalysisCurrentFileOnly() && controller->documentAnalysisAvailable()
+            && controller->inspectSlangBuildFor(source).value(u"state"_s).toString() == u"acknowledged";
+    }, 15000);
+    const auto acknowledged = controller->inspectSlangBuildFor(source).value(u"text"_s).toString();
+    const bool reliableInputs = acknowledged.contains(u"T75_WIDTH=8")
+        && acknowledged.contains(u"/inc\"") && acknowledged.contains(u"/top.sv\"")
+        && !acknowledged.contains(u"generated_but_absent");
+    auto *view = qobject_cast<KTextEditor::View *>(pane->editorWidget());
+    if (view == nullptr || view->document() == nullptr) {
+        return 1;
+    }
+    const auto errors = [&] {
+        QStringList result;
+        for (const auto &row : controller->lowerRowsForFile(source)) {
+            if (row.severity == 1) {
+                result.append(row.message);
+            }
+        }
+        return result.join(u'|');
+    };
+    const auto dirtyStatus = [&] {
+        return panel->statusText().contains(u"editor buffer, not saved yet")
+            && panel->statusText().contains(u"only the current file");
+    };
+    auto dirty = QString::fromUtf8(saved);
+    dirty.replace(u"endmodule"_s, u"t75_real_unknown u_bad ();\nendmodule"_s);
+    view->document()->setText(dirty);
+    const bool editsChecked = waitFor([&] {
+        const QString rows = errors();
+        return dirtyStatus() && panel->errorCount() == 1 && rows.contains(u"unknown module 't75_real_unknown'")
+            && !rows.contains(u"T75_WIDTH") && !rows.contains(u"T75_CONST");
+    }, 15000);
+    const auto beforeRepair = controller->analysisCount();
+    view->document()->setText(QString::fromUtf8(saved) + u"// repaired in the buffer\n"_s);
+    const bool cleared = waitFor([&] {
+        const auto status = controller->statusForFile(source);
+        return controller->analysisCount() > beforeRepair && dirtyStatus() && panel->errorCount() == 0
+            && (status == diagnostics::DiagnosticsController::FileStatus::Clean
+                || status == diagnostics::DiagnosticsController::FileStatus::Warning);
+    }, 12000);
+    QFile disk(source);
+    const bool unsaved = disk.open(QIODevice::ReadOnly) && disk.readAll() == saved
+        && view->document()->isModified();
+    const bool automatic = controller->projectPassSerial() == 0;
+
+    // Once a successful catalog is published the same editor returns to the full project route.
+    auto *holder = shell.findChild<QObject *>(u"module-tree-holder"_s);
+    const bool refreshed = holder != nullptr && writeFile(missing, "module generated_ok; endmodule\n")
+        && QMetaObject::invokeMethod(holder, "refreshNow") && waitFor([&] {
+            return shell.property("vedit.moduleTree.catalogFilesRevision") == revision
+                && !shell.property("vedit.moduleTree.failedCatalogFilesRevision").isValid()
+                && !controller->documentAnalysisCurrentFileOnly()
+                && controller->inspectSlangBuildFor(source).value(u"state"_s).toString() == u"acknowledged";
+        }, 15000);
+    std::printf("CATALOG-FALLBACK pending=%d stale_ignored=%d limited=%d flags=%d dirty_error=%d "
+                "cleared=%d unsaved=%d automatic=%d recovered=%d\n",
+                pending, staleIgnored, limited, reliableInputs, editsChecked, cleared, unsaved,
+                automatic, refreshed);
+    return pending && staleIgnored && limited && reliableInputs && editsChecked && cleared
+        && unsaved && automatic && refreshed ? 0 : 1;
+}
+
 int importedReparseFallback()
 {
     QTemporaryDir temp;
@@ -1338,6 +1460,9 @@ int main(int argc, char **argv)
     if (!tools.slang.found() || !tools.slangServer.found()) {
         std::puts("SKIP: requires slang and slang-server");
         return 77;
+    }
+    if (qt.arguments().contains(u"--dirty-catalog-failure"_s)) {
+        return dirtyBufferAfterCatalogFailure();
     }
     if (qt.arguments().contains(u"--hierarchical"_s)) {
         return hierarchicalImportedLint();
