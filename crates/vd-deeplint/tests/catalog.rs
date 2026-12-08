@@ -881,6 +881,133 @@ fi
     Ok(())
 }
 
+#[cfg(unix)]
+#[test]
+fn catalog_preserves_null_tree_diagnostics_when_serial_ast_is_rejected() -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+
+    let _serial = spawn_serial();
+    let dir = tempfile::tempdir()?;
+    let fake = dir.path().join("fake-slang");
+    let case_path = dir.path().join("case");
+    let calls_path = dir.path().join("argv.log");
+    let captured = catalog_fixture().join("ast.json");
+    fs::write(
+        &fake,
+        format!(
+            r#"#!/bin/sh
+set -eu
+mode=independent
+threads=default
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --ast-json) out=$2; shift ;;
+        --single-unit) mode=ordered ;;
+        --threads) threads=$2; shift ;;
+    esac
+    shift
+done
+printf '%s %s\n' "$mode" "$threads" >> '{}'
+scenario=$(cat '{}')
+case "$scenario:$mode" in
+    ordered-missing:independent)
+        printf '%s\n' 'error: independent input produced no tree' >&2
+        exit 1 ;;
+    ordered-partial:independent)
+        cp '{}' "$out"
+        printf '%s\n' 'error: independent partial result' >&2
+        exit 1 ;;
+    malformed:ordered|truncated:ordered|schema:ordered)
+        printf '%s\n' 'error: ordered fallback could not elaborate' >&2
+        exit 1 ;;
+esac
+if [ "$threads" != 1 ]; then
+    printf '%s\n' "parallel $mode report" 'internal compiler error: tree cannot be null' >&2
+    exit 1
+fi
+printf '%s\n' "serial $mode report" >&2
+case "$scenario" in
+    malformed) printf 'invalid' > "$out" ;;
+    truncated) printf '{{"design":' > "$out" ;;
+    schema|ordered-missing|ordered-partial) printf '{{"unrelated":true}}' > "$out" ;;
+    no-top) printf '{{"design":{{"kind":"Root","members":[]}}}}' > "$out" ;;
+esac
+exit 0
+"#,
+            calls_path.display(),
+            case_path.display(),
+            captured.display(),
+        ),
+    )?;
+    fs::set_permissions(&fake, fs::Permissions::from_mode(0o755))?;
+    let files = project_files(&catalog_fixture().join("project"));
+    let independent_first = "independent default\nindependent 1\nordered default\n";
+    let ordered_retry = "independent default\nordered default\nordered 1\n";
+    for (scenario, mode, reason, calls) in [
+        ("malformed", "independent", "line 1", independent_first),
+        ("truncated", "independent", "EOF", independent_first),
+        (
+            "schema",
+            "independent",
+            "the AST JSON root is not an object",
+            independent_first,
+        ),
+        (
+            "no-top",
+            "independent",
+            "unknown top-level module 'not_elaborated'",
+            "independent default\nindependent 1\n",
+        ),
+        (
+            "ordered-missing",
+            "ordered",
+            "the AST JSON root is not an object",
+            ordered_retry,
+        ),
+        ("ordered-partial", "ordered", "", ordered_retry),
+    ] {
+        fs::write(&case_path, scenario)?;
+        fs::write(&calls_path, "")?;
+        let catalog = build_catalog(
+            &files,
+            &CatalogOptions {
+                slang_binary: Some(fake.clone()),
+                top: (scenario == "no-top").then(|| "not_elaborated".to_owned()),
+                ..CatalogOptions::default()
+            },
+        );
+        assert_eq!(fs::read_to_string(&calls_path)?, calls, "{scenario}");
+        if scenario == "ordered-partial" {
+            assert!(catalog.failure.is_none(), "{catalog:?}");
+            assert!(catalog.independent_units && !catalog.clean_independent_units);
+            assert!(!catalog.modules.is_empty());
+            continue;
+        }
+        let message = catalog.failure_message().unwrap_or_default();
+        assert!(catalog.modules.is_empty(), "{scenario}: {catalog:?}");
+        assert!(
+            matches!(
+                catalog.failure,
+                Some(vd_deeplint::LintFailure::InvalidAstJson { .. })
+            ),
+            "{scenario}: {message}"
+        );
+        for expected in [
+            "tree cannot be null",
+            "serial Slang AST was rejected",
+            &format!("parallel {mode} report"),
+            &format!("serial {mode} report"),
+            reason,
+        ] {
+            assert!(
+                message.contains(expected),
+                "{scenario}: missing `{expected}` in {message}"
+            );
+        }
+    }
+    Ok(())
+}
+
 #[test]
 fn the_streamed_catalog_matches_the_whole_string_parse() {
     let _serial = spawn_serial();

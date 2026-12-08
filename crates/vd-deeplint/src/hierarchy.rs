@@ -539,10 +539,11 @@ fn elaborate_impl(
                 &run_tool,
             )
         } else {
-            (run, path)
+            (run, path, None)
         }
     };
-    let (mut run, json_path) = run_mode(&argv, json_path, timeout);
+    let (mut run, json_path, parallel_stderr) = run_mode(&argv, json_path, timeout);
+    let mut ordered_serial_failure = None;
     report.peak_rss_kb = run.peak_rss_kb;
     // The catalog preserves the independent-unit coverage of v0.6.1. An
     // ordered run can still recover sources that depend on shared macro state.
@@ -578,7 +579,8 @@ fn elaborate_impl(
             let ordered_json = temp.path().join("ordered.json");
             argv[ast_output_arg] = ordered_json.as_os_str().to_os_string();
             argv.insert(single_unit_arg, std::ffi::OsString::from(SLANG_SINGLE_UNIT));
-            let (retry, ordered_json) = run_mode(&argv, ordered_json, remaining);
+            let (retry, ordered_json, ordered_parallel_stderr) =
+                run_mode(&argv, ordered_json, remaining);
             report.peak_rss_kb = report.peak_rss_kb.max(retry.peak_rss_kb);
             if matches!(retry.failure, Some(LintFailure::Cancelled)) {
                 run.failure = retry.failure;
@@ -595,7 +597,15 @@ fn elaborate_impl(
                     match parse(&ordered_json, &retry, true) {
                         Ok(()) => return finish(report, retry),
                         Err(LintFailure::Cancelled) => run.failure = Some(LintFailure::Cancelled),
-                        Err(_) => {} // Retain the independent result or failure.
+                        Err(failure) => {
+                            // An independent partial catalog still wins if its
+                            // own AST is readable. Otherwise keep this retry's
+                            // validation context when there is no earlier retry.
+                            if let Some(stderr) = ordered_parallel_stderr.as_deref() {
+                                ordered_serial_failure =
+                                    Some(serial_ast_rejected(&failure, stderr, &retry.stderr));
+                            }
+                        }
                     }
                 }
             }
@@ -604,18 +614,32 @@ fn elaborate_impl(
             run.failure = Some(LintFailure::Cancelled);
         }
     }
+    // Decorate only the final rejection. The existing selection logic above
+    // still uses the parser's typed error, and accepted ASTs keep their own stderr.
+    let mut final_failure = |failure| {
+        if matches!(failure, LintFailure::Cancelled) {
+            return failure;
+        }
+        if let Some(stderr) = parallel_stderr.as_deref() {
+            return serial_ast_rejected(&failure, stderr, &run.stderr);
+        }
+        if matches!(failure, LintFailure::UnknownTop { .. }) {
+            return failure;
+        }
+        ordered_serial_failure.take().unwrap_or(failure)
+    };
     report.tool = run.tool;
     report.elapsed = started.elapsed();
     if let Some(failure) = run.failure {
-        report.failure = Some(failure);
+        report.failure = Some(final_failure(failure));
         return report;
     }
     let exit_code = run.exit_code;
-    let stderr = run.stderr;
-    let size = match ast_output_size(&json_path, exit_code, &stderr) {
+    let stderr = &run.stderr;
+    let size = match ast_output_size(&json_path, exit_code, stderr) {
         Ok(size) => size,
         Err(failure) => {
-            report.failure = Some(failure);
+            report.failure = Some(final_failure(failure));
             report.elapsed = started.elapsed();
             return report;
         }
@@ -624,8 +648,8 @@ fn elaborate_impl(
         // The catalog streams the document itself (so retained memory is bounded
         // by the catalog, not by the raw JSON); it owns the size policy and the
         // parse, and reports its own typed failure.
-        if let Err(failure) = sink(&json_path, exit_code, &stderr, &run.stdout, single_unit) {
-            report.failure = Some(failure);
+        if let Err(failure) = sink(&json_path, exit_code, stderr, &run.stdout, single_unit) {
+            report.failure = Some(final_failure(failure));
             report.elapsed = started.elapsed();
             return report;
         }
@@ -644,7 +668,7 @@ fn elaborate_impl(
     let parsed = if let (Some(_), Some(cancel)) = (&navigation, cancel) {
         navigation::read_design(&json_path, &root, cancel)
     } else {
-        read_hierarchy(&json_path, size, options, &root, exit_code, &stderr)
+        read_hierarchy(&json_path, size, options, &root, exit_code, stderr)
     };
     match parsed {
         Ok(design) => {
@@ -691,6 +715,21 @@ fn ast_output_size(path: &Path, exit_code: Option<i32>, stderr: &str) -> Result<
     }
 }
 
+const CATALOG_NULL_TREE: &str = "internal compiler error: tree cannot be null";
+
+fn serial_ast_rejected(
+    failure: &LintFailure,
+    parallel_stderr: &str,
+    serial_stderr: &str,
+) -> LintFailure {
+    LintFailure::InvalidAstJson {
+        message: format!(
+            "{CATALOG_NULL_TREE}; serial Slang AST was rejected: {failure}\n\
+             Parallel Slang stderr:\n{parallel_stderr}\nSerial Slang stderr:\n{serial_stderr}"
+        ),
+    }
+}
+
 fn recover_catalog_null_tree(
     mut first: ToolRun,
     argv: &[std::ffi::OsString],
@@ -699,22 +738,24 @@ fn recover_catalog_null_tree(
     remaining: Option<Duration>,
     cancel: Option<&AtomicBool>,
     run_tool: &impl Fn(&[std::ffi::OsString], Option<Duration>) -> ToolRun,
-) -> (ToolRun, PathBuf) {
-    const NULL_TREE: &str = "internal compiler error: tree cannot be null";
+) -> (ToolRun, PathBuf, Option<String>) {
     if first.failure.is_some()
         || !first.exit_code.is_some_and(|code| code != 0)
-        || !first.stderr.lines().any(|line| line.trim() == NULL_TREE)
+        || !first
+            .stderr
+            .lines()
+            .any(|line| line.trim() == CATALOG_NULL_TREE)
         || !matches!(
             ast_output_size(&path, first.exit_code, &first.stderr),
             Err(LintFailure::MissingOutput { .. })
         )
         || remaining.is_some_and(|budget| budget.is_zero())
     {
-        return (first, path);
+        return (first, path, None);
     }
     if cancel.is_some_and(|flag| flag.load(Ordering::SeqCst)) {
         first.failure = Some(LintFailure::Cancelled);
-        return (first, path);
+        return (first, path, None);
     }
 
     // Slang's detached parsing workers can leave a null slot after throwing.
@@ -728,28 +769,28 @@ fn recover_catalog_null_tree(
     first.peak_rss_kb = peak;
     serial.peak_rss_kb = peak;
     if matches!(serial.failure, Some(LintFailure::Cancelled)) {
-        return (serial, path);
+        return (serial, path, None);
     }
     if serial.failure.is_none()
         && serial.exit_code == Some(0)
         && std::fs::metadata(&serial_path).is_ok_and(|meta| meta.is_file() && meta.len() > 0)
     {
-        return (serial, serial_path);
+        return (serial, serial_path, Some(first.stderr));
     }
 
     let lines = || serial.stderr.lines().map(str::trim);
     let serial_message = lines()
-        .find(|line| line.contains("error:") && *line != NULL_TREE)
+        .find(|line| line.contains("error:") && *line != CATALOG_NULL_TREE)
         .or_else(|| lines().find(|line| !line.is_empty()))
         .map(str::to_owned)
         .or_else(|| serial.failure.as_ref().map(LintFailure::user_message))
         .unwrap_or_else(|| "no usable AST JSON".to_string());
     first.stderr = format!(
-        "serial Slang retry failed: {serial_message} (parallel attempt: {NULL_TREE})\n\
+        "serial Slang retry failed: {serial_message} (parallel attempt: {CATALOG_NULL_TREE})\n\
          Parallel Slang stderr:\n{}\nSerial Slang stderr:\n{}",
         first.stderr, serial.stderr
     );
-    (first, path)
+    (first, path, None)
 }
 
 fn read_hierarchy(
