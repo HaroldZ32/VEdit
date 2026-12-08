@@ -261,10 +261,10 @@ RestartCommand restartCommand(const QString &appImage, const QString &applicatio
 {
     RestartCommand command;
     command.arguments = arguments.mid(1);
-    if (!appImage.isEmpty()) {
-        // The AppImage runtime sets $APPIMAGE; relaunching that file re-runs the
-        // runtime and mounts a fresh image, which is exactly what a user expects.
-        command.program = appImage;
+    const QFileInfo image(appImage);
+    if (image.isAbsolute() && image.isFile() && image.isExecutable()) {
+        // A usable AppImage can start a fresh mount or extraction.
+        command.program = image.absoluteFilePath();
         command.packaged = true;
         return command;
     }
@@ -288,13 +288,21 @@ RestartCommand restartCommand(const QString &appImage, const QString &applicatio
 void configureRestartProcess(QProcess &process, const RestartCommand &launch,
                              const QString &applicationDirPath)
 {
+    auto environment = process.processEnvironment();
+    if (environment.isEmpty()) {
+        environment = QProcessEnvironment::systemEnvironment();
+    }
+    const QString imageKey = QStringLiteral("APPIMAGE");
+    if (environment.contains(imageKey) && environment.value(imageKey) != launch.program) {
+        environment.remove(imageKey);
+    }
     if (!launch.packaged) {
+        process.setProcessEnvironment(environment);
         process.setProgram(launch.program);
         process.setArguments(launch.arguments);
         return;
     }
 
-    auto environment = QProcessEnvironment::systemEnvironment();
     const QString libraryKey = QStringLiteral("LD_LIBRARY_PATH");
     const QString bundledLibrary = applicationDirPath + QStringLiteral("/lib");
     const QString libraryPath = environment.value(libraryKey);

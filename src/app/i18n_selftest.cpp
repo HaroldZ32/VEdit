@@ -13,6 +13,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QProcess>
+#include <QProcessEnvironment>
 #include <QStringList>
 #include <QTemporaryDir>
 
@@ -118,13 +119,35 @@ int main(int argc, char **argv)
           plain.arguments.join(QLatin1Char(' ')));
 
     // The AppImage runtime path wins over the extracted-AppDir probe.
-    const QString image = QStringLiteral("/tmp/VEdit-0.2.0-x86_64.AppImage");
+    const QString image = root.path() + QStringLiteral("/VEdit-0.2.0-x86_64.AppImage");
+    check("restart.fixture.appimage", writeExecutable(image));
     const vedit::app::i18n::RestartCommand appimage =
         vedit::app::i18n::restartCommand(image, appDir.path(), loader, arguments);
     check("restart.appimage.program", appimage.program == image, appimage.program);
     check("restart.appimage.arguments", appimage.arguments == forwarded,
           appimage.arguments.join(QLatin1Char(' ')));
     check("restart.packaged-targets", appimage.packaged && packaged.packaged && !plain.packaged);
+
+    const QString missingImage = root.path() + QStringLiteral("/removed.AppImage");
+    const auto recovered =
+        vedit::app::i18n::restartCommand(missingImage, appDir.path(), loader, arguments);
+    check("restart.stale-appimage-falls-back-to-apprun",
+          recovered.packaged && recovered.program == appRun && recovered.arguments == forwarded,
+          recovered.program);
+    const auto bare =
+        vedit::app::i18n::restartCommand(missingImage, root.path(), loader, arguments);
+    check("restart.stale-appimage-falls-back-to-direct",
+          !bare.packaged && bare.program == loader && bare.arguments == forwarded, bare.program);
+    QProcess fallbackProcess;
+    QProcessEnvironment fallbackEnvironment;
+    fallbackEnvironment.insert(QStringLiteral("APPIMAGE"), missingImage);
+    fallbackEnvironment.insert(QStringLiteral("VEDIT_WINDOW_READY_FILE"), QStringLiteral("ready"));
+    fallbackProcess.setProcessEnvironment(fallbackEnvironment);
+    vedit::app::i18n::configureRestartProcess(fallbackProcess, recovered, appDir.path());
+    check("restart.fallback-removes-stale-image-and-preserves-launch-metadata",
+          !fallbackProcess.processEnvironment().contains(QStringLiteral("APPIMAGE"))
+              && fallbackProcess.processEnvironment().value(QStringLiteral("VEDIT_WINDOW_READY_FILE"))
+                     == QStringLiteral("ready"));
 
     const QString nextMount = root.path() + QStringLiteral("/next mount");
     const QString nextLaunch = nextMount + QStringLiteral("/AppRun");

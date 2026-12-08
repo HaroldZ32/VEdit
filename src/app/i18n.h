@@ -78,8 +78,8 @@ QStringList translationCandidates(const QString &applicationDirPath);
 QString translationsDirectoryFor(const QString &applicationDirPath);
 
 // The relaunch target the restart action must use, resolved without spawning:
-// $APPIMAGE (AppImage runtime) -> <applicationDirPath>/AppRun (extracted AppDir,
-// executable) -> applicationFilePath(). `arguments` are the process arguments
+// Executable $APPIMAGE -> executable <applicationDirPath>/AppRun ->
+// applicationFilePath(). `arguments` are the process arguments
 // INCLUDING argv[0]; the result carries arguments.mid(1), so the same user
 // arguments are forwarded to every launcher.
 struct RestartCommand {

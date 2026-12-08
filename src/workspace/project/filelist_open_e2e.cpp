@@ -175,6 +175,38 @@ int main(int argc, char **argv)
                    : QString();
     };
 
+    {
+        auto archivedOptions = shellOptions;
+        archivedOptions.stateDir = temp.path() + QStringLiteral("/archived-filelist");
+        QString error;
+        {
+            vedit::app::ApplicationShell seed(archivedOptions);
+            vedit::workspace::installProject(seed, {});
+            seed.startSession();
+            check("restore.seed-text-filelist",
+                  seed.openPaths({listA}, &error, vedit::app::FileOpenMode::OpenOnly)
+                      && seed.saveSession(&error), error);
+        }
+        archivedOptions.restoreSession = true;
+        vedit::app::ApplicationShell restored(archivedOptions);
+        vedit::workspace::installProject(restored, {});
+        auto *restoredPanel = restored.findChild<project::ProjectPanel *>();
+        int promptCount = 0;
+        restoredPanel->setFilelistOpenConfirmation([&promptCount](const QString &) {
+            ++promptCount;
+            return Choice::OpenOnly;
+        });
+        restored.startSession();
+        check("restore.filelist-tab-skips-interactive-prompt", promptCount == 0);
+        check("restore.filelist-tab-remains-text",
+              restored.editorArea()->activePane()->currentFilePath() == listA
+                  && restored.projectRoot().isEmpty()
+                  && !vedit::workspace::projectModelForShell(restored)->hasFilelist());
+        const int restorePrompts = promptCount;
+        check("restore.explicit-reopen-still-prompts",
+              restored.openPaths({listA}, &error) && promptCount == restorePrompts + 1, error);
+    }
+
     // 0. No injected answer + no interactive dialogs: the lane answers "Open
     //    Only", so a headless/unattended run can never import by opening a file.
     {
