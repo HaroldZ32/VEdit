@@ -4991,6 +4991,60 @@ This cannot be undone.</source>
         <translation>顶层：</translation>
     </message>
     <message>
+        <source>Apply Top</source>
+        <translation>应用顶层</translation>
+    </message>
+    <message>
+        <source>Displayed top: %1</source>
+        <translation>当前树顶层：%1</translation>
+    </message>
+    <message>
+        <source>No module tree displayed</source>
+        <translation>当前未显示模块树</translation>
+    </message>
+    <message>
+        <source>Draft top: %1 (not applied)</source>
+        <translation>待应用顶层：%1</translation>
+    </message>
+    <message>
+        <source>Catalog failed for top %1: %2</source>
+        <translation>顶层 %1 的模块目录生成失败：%2</translation>
+    </message>
+    <message>
+        <source>Top timed out: %1</source>
+        <translation>顶层构建超时：%1</translation>
+    </message>
+    <message>
+        <source>Top failed: %1</source>
+        <translation>顶层构建失败：%1</translation>
+    </message>
+    <message>
+        <source>Unknown top: %1</source>
+        <translation>未知顶层：%1</translation>
+    </message>
+    <message>
+        <source>Top not built: %1</source>
+        <translation>尚未构建顶层：%1</translation>
+    </message>
+    <message>
+        <source>Building top: %1
+Queued top: %2</source>
+        <translation>正在构建顶层：%1
+排队中的顶层：%2</translation>
+    </message>
+    <message>
+        <source>Building top: %1</source>
+        <translation>正在构建顶层：%1</translation>
+    </message>
+    <message>
+        <source>Top cancelled: %1</source>
+        <translation>已取消顶层：%1</translation>
+    </message>
+    <message>
+        <source>Queued top: %1</source>
+        <translation>排队中的顶层：%1</translation>
+    </message>
+    <message>
         <location filename="../src/workspace/module_tree/module_tree_panel.cpp" line="107"/>
         <location filename="../src/workspace/module_tree/module_tree_panel.cpp" line="491"/>
         <location filename="../src/workspace/module_tree/module_tree_panel.cpp" line="536"/>

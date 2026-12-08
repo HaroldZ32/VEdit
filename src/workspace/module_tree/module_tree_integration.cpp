@@ -176,6 +176,12 @@ public:
         setProperty("projectRoot", projectRoot_);
         client_->setStateDirectory(stateDirectory_, settingsDirectory);
         client_->setOnReady([this](const module_tree::ModuleCatalog &catalog) {
+            if (!currentCatalogRequest()) {
+                rerunRequested_ = catalogRunRoot_ == projectRoot_;
+                finishRun();
+                return;
+            }
+            topActivity_ = topNote_;
             catalog_ = catalog;
             catalogSourceCutoffMs_ = catalogRunStartedMs_;
             catalogFilesRevision_ = catalogRunFilesRevision_;
@@ -210,18 +216,24 @@ public:
         });
         client_->setOnFailed([this](const QString &message,
                                     module_tree::CatalogFailureKind kind) {
+            if (!currentCatalogRequest()) {
+                rerunRequested_ = catalogRunRoot_ == projectRoot_;
+                finishRun();
+                return;
+            }
             catalog_ = module_tree::ModuleCatalog{};
-            catalog_.error = QCoreApplication::translate("VEdit", "module catalog: %1")
-                                 .arg(message);
+            catalog_.error = QCoreApplication::translate("VEdit", "Catalog failed for top %1: %2")
+                                 .arg(topLabel(catalogRunTop_), message);
+            topActivity_ = (kind == module_tree::CatalogFailureKind::Timeout
+                ? QCoreApplication::translate("VEdit", "Top timed out: %1")
+                : QCoreApplication::translate("VEdit", "Top failed: %1")).arg(topLabel(catalogRunTop_));
             status_ = catalog_.error;
             // AC M1.1: ONLY an unknown top falls back to Auto. A timeout, a
             // cancelled run or a broken toolchain KEEPS the user's top: the old
             // unconditional `setTop("")` persisted Auto and made the next gesture
             // elaborate the whole project again.
-            if (module_tree::mayFallBackToAuto(kind) && !effectiveTop().isEmpty()
-                && !invalidTop_) {
-                invalidTop_ = true;
-                const QString rejected = effectiveTop();
+            if (module_tree::mayFallBackToAuto(kind) && !catalogRunTop_.isEmpty()) {
+                const QString rejected = catalogRunTop_;
 #if defined(VEDIT_MODULE_TREE_HAVE_PROJECT)
                 if (shell_ != nullptr) {
                     if (auto *model = shell_->findChild<project::ProjectModel *>()) {
@@ -230,10 +242,8 @@ public:
                 }
 #endif
                 top_ = QString();
-                topNote_ = QCoreApplication::translate(
-                               "VEdit",
-                               "top '%1' could not be elaborated — fell back to Auto")
-                               .arg(rejected);
+                topNote_ = QCoreApplication::translate("VEdit", "Unknown top: %1").arg(rejected);
+                topActivity_ = topNote_;
                 // ONE follow-up run, through the same single-flight queue as
                 // every other request (never a second `slang` while this one is
                 // still finishing).
@@ -254,15 +264,13 @@ public:
             }
             pushToTreePanel();
             pushToInterfacePanel();
-            if (treePanel_ != nullptr && !topNote_.isEmpty()) {
-                treePanel_->setStatus(topNote_);
-            }
             finishRun();
         });
         client_->setOnLargeProject([this](int fileCount) {
             // AC M1.5: the run was withheld on purpose. The sentence names both
             // ways forward instead of an empty tree.
             catalog_ = module_tree::ModuleCatalog{};
+            topActivity_ = QCoreApplication::translate("VEdit", "Top not built: %1").arg(topLabel(catalogRunTop_));
             status_ = module_tree::largeProjectHint(fileCount);
             if (treePanel_ != nullptr) {
                 treePanel_->setStatus(status_);
@@ -340,7 +348,6 @@ public:
         // Resolve on every run: the diagnostics lane publishes its report after
         // this lane is installed, and a settings override can change it later.
         client_->setSlangBinary(moduleTreeSlangBinary(shell_));
-        client_->setTop(effectiveTop());
         // AC-2.1 (batch-20261115): opening a FOLDER runs no project. The module
         // tree is the project's module catalog, so it is disabled until the user
         // imports a filelist; the panel then says exactly that instead of
@@ -356,6 +363,10 @@ public:
             client_->cancel();
             panelCancellable(false);
             catalog_ = module_tree::ModuleCatalog{};
+            topActivity_.clear();
+            if (treePanel_ != nullptr) {
+                treePanel_->resetTopDraft();
+            }
             selectedModule_.clear();
             topCandidates_.clear();
             status_ = projectRoot_.isEmpty() ? noProjectReason() : noFilelistReason();
@@ -394,6 +405,9 @@ public:
         if (client_->isRunning()) {
             rerunRequested_ = true;
             setProperty("rerunRequested", true);
+            topActivity_ = QCoreApplication::translate("VEdit", "Building top: %1\nQueued top: %2")
+                .arg(topLabel(catalogRunTop_), topLabel(effectiveTop()));
+            updateTreeTop();
             return;
         }
         // The token of the project model THIS run will read: `CatalogClient::start`
@@ -411,6 +425,18 @@ public:
         client_->setAllowLargeCatalog(allowLarge);
         catalogRunStartedMs_ = QDateTime::currentMSecsSinceEpoch();
         catalogRunFilesRevision_ = shell_->property("vedit.project.filesRevision");
+        catalogRunTop_ = effectiveTop();
+        catalogRunRoot_ = projectRoot_;
+        catalogRunTopRevision_ = topRevision_;
+        client_->setTop(catalogRunTop_);
+        topActivity_ = QCoreApplication::translate("VEdit", "Building top: %1").arg(topLabel(catalogRunTop_));
+        if (!topNote_.isEmpty()) {
+            topActivity_.prepend(topNote_ + u'\n');
+        }
+        updateTreeTop();
+        if (qEnvironmentVariableIsSet("VEDIT_DEBUG")) {
+            std::fprintf(stderr, "module-tree: catalog request top='%s'\n", qPrintable(catalogRunTop_));
+        }
         shell_->setProperty("vedit.moduleTree.failedCatalogFilesRevision", QVariant{});
         ++catalogRuns_;
         setProperty("catalogRuns", catalogRuns_);
@@ -447,6 +473,10 @@ public:
         // transition wrote, so the two could disagree (the root switch clears the
         // catalog, and this is the state a cancel then has to publish: empty).
         publishClosure();
+        runModelStamp_ = projectModelStamp(stateDirectory_);
+        modelPending_ = false;
+        topActivity_ = QCoreApplication::translate("VEdit", "Top cancelled: %1").arg(topLabel(catalogRunTop_));
+        updateTreeTop();
         status_ = QCoreApplication::translate("VEdit", "Module catalog cancelled.");
         if (treePanel_ != nullptr) {
             treePanel_->setStatus(status_);
@@ -537,6 +567,11 @@ public:
         client_->cancel();
         shell_->setProperty("vedit.moduleTree.failedCatalogFilesRevision", QVariant{});
         projectRoot_ = root;
+        topNote_.clear();
+        topActivity_.clear();
+        if (treePanel_ != nullptr) {
+            treePanel_->resetTopDraft();
+        }
         setProperty("projectRoot", projectRoot_);
         // RM-17: the model restores the NEW root's own top; read it before the
         // next run so A -> B -> A never carries a top across projects.
@@ -701,26 +736,34 @@ private:
         return top_;
     }
 
-    /// Persist one top through the project model (per root) and restart.
+    static QString topLabel(const QString &top)
+    {
+        return top.isEmpty() ? QCoreApplication::translate("VEdit", "Auto") : top;
+    }
+
+    bool currentCatalogRequest() const
+    {
+        return catalogRunRoot_ == projectRoot_ && catalogRunTop_ == effectiveTop()
+            && catalogRunTopRevision_ == topRevision_
+            && catalogRunFilesRevision_ == shell_->property("vedit.project.filesRevision");
+    }
+
+    void updateTreeTop()
+    {
+        if (treePanel_ != nullptr) {
+            treePanel_->setEffectiveTop(hasPendingTop_ ? pendingTop_ : effectiveTop());
+            treePanel_->setTopActivity(topActivity_);
+        }
+    }
+
+    /// Persist a named or Auto request. A scoped catalog can omit valid tops,
+    /// so only the compiler decides whether the requested name can elaborate.
     void applyTop(const QString &top)
     {
-        invalidTop_ = false;
         topNote_.clear();
-        QString chosen = top.trimmed();
-        // AC-7.3 (batch-20261115): a name the catalog does not know cannot be
-        // elaborated. Decide it HERE - deterministically, without spending a
-        // slang run - and fall back to Auto with the reason on the summary line.
-        // AC M1.6: this rejection needs a catalog that actually ANSWERED. With no
-        // successful catalog (first run failed, large project withheld, timeout)
-        // the name is ACCEPTED and sent as `--top`; the old rule silently cleared
-        // it, which is one of the ways the tree stayed empty.
-        if (!chosen.isEmpty() && catalog_.valid && !catalog_.modules.isEmpty()
-            && catalog_.find(chosen) == nullptr) {
-            topNote_ = QCoreApplication::translate(
-                           "VEdit",
-                           "top '%1' is not in the module catalog — fell back to Auto")
-                           .arg(chosen);
-            chosen.clear();
+        const QString chosen = top.trimmed();
+        if (chosen != (hasPendingTop_ ? pendingTop_ : effectiveTop())) {
+            ++topRevision_;
         }
         pendingTop_ = chosen;
         hasPendingTop_ = true;
@@ -736,6 +779,10 @@ private:
                                 "VEdit", "Top '%1' will be applied when the project file set is "
                                          "ready.")
                                 .arg(chosen);
+            deferred_ = true;
+            userRequestQueued_ = true;
+            topActivity_ = QCoreApplication::translate("VEdit", "Queued top: %1").arg(topLabel(chosen));
+            updateTreeTop();
             if (treePanel_ != nullptr) {
                 treePanel_->setStatus(status_);
             }
@@ -821,7 +868,7 @@ private:
                                   && projectHasFilelist(projectRoot_, shell_));
         treePanel_->setTopNote(topNote_);
         treePanel_->setTopCandidates(topCandidates_);
-        treePanel_->setEffectiveTop(effectiveTop());
+        updateTreeTop();
         if (catalog_.valid) {
             treePanel_->setCatalog(catalog_, true);
         } else if (!catalog_.error.isEmpty()) {
@@ -927,12 +974,16 @@ private:
             // Only a terminal failure for the evaluated project input revision
             // can release that revision's realtime analysis from waiting.
             shell_->setProperty("vedit.moduleTree.failedCatalogFilesRevision",
-                                !catalog_.valid && !catalog_.error.isEmpty()
+                                currentCatalogRequest() && !catalog_.valid && !catalog_.error.isEmpty()
                                     ? catalogRunFilesRevision_ : QVariant{});
             panelCancellable(false);
             return;
         }
-        QTimer::singleShot(0, this, [this]() { refresh(); });
+        QTimer::singleShot(0, this, [this, root = projectRoot_, completedRun = catalogRuns_] {
+            if (root == projectRoot_ && completedRun == catalogRuns_) {
+                refresh();
+            }
+        });
     }
 
     vedit::app::ApplicationShell *shell_ = nullptr;
@@ -976,10 +1027,12 @@ private:
     qint64 catalogSourceCutoffMs_ = 0;
     QVariant catalogRunFilesRevision_;
     QVariant catalogFilesRevision_;
-    /// AC-7.3: the last invalid-top fallback, shown instead of the raw failure.
     QString topNote_;
-    /// One fallback per user choice; never a loop.
-    bool invalidTop_ = false;
+    QString topActivity_;
+    QString catalogRunTop_;
+    QString catalogRunRoot_;
+    quint64 topRevision_ = 0;
+    quint64 catalogRunTopRevision_ = 0;
 };
 
 } // namespace

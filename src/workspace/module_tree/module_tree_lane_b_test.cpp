@@ -19,6 +19,7 @@
 #include "module_tree_integration.h"
 #include "module_tree_panel.h"
 #if defined(VEDIT_MODULE_TREE_HAVE_PROJECT)
+#include "project_integration.h"
 #include "project_state.h"
 #endif
 
@@ -36,6 +37,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLabel>
 #include <QLineEdit>
 #include <QProcess>
 #include <QSaveFile>
@@ -185,7 +187,7 @@ struct Harness {
     std::unique_ptr<vedit::app::ApplicationShell> shell;
 };
 
-bool startShell(Harness &harness, const QString &stateDir, const QString &root)
+bool startShell(Harness &harness, const QString &stateDir, const QString &root, bool withProject = false)
 {
     vedit::app::ShellOptions options;
     options.stateDir = stateDir;
@@ -196,6 +198,13 @@ bool startShell(Harness &harness, const QString &stateDir, const QString &root)
     vedit::workspace::IntegrationOptions integration;
     integration.projectRoot = root;
     integration.stateDir = stateDir;
+#if defined(VEDIT_MODULE_TREE_HAVE_PROJECT)
+    if (withProject) {
+        vedit::workspace::installProject(*harness.shell, integration);
+    }
+#else
+    Q_UNUSED(withProject);
+#endif
     vedit::workspace::installModuleTree(*harness.shell, integration);
     harness.shell->resize(1280, 860);
     harness.shell->show();
@@ -427,6 +436,9 @@ void phaseTimeoutAndSingleFlight(const QString &stateDir, const QString &root,
     const QList<qint64> stamps = startTimestamps(log);
     check("timeout.status-names-the-timeout",
           panelStatus(shell).contains(QStringLiteral("timed out")), panelStatus(shell));
+    auto *topState = panel->findChild<QLabel *>(QStringLiteral("module-tree-top-state"));
+    check("timeout.status-names-the-attempt", topState != nullptr
+              && topState->text().contains(QStringLiteral("Top timed out: top_a")));
     // AC M1.1: the top is still what the user chose.
     check("timeout.top-preserved", panel->effectiveTop() == QStringLiteral("top_a"),
           panel->effectiveTop());
@@ -519,6 +531,142 @@ void phaseLargeProjectGate(const QString &stateDir, const QString &root)
     Q_UNUSED(root);
 }
 
+#if defined(VEDIT_MODULE_TREE_HAVE_PROJECT)
+void phaseTopSubmission(const QString &slang)
+{
+    QTemporaryDir temp;
+    const QString root = temp.filePath(QStringLiteral("root"));
+    const QString stateDir = temp.filePath(QStringLiteral("state"));
+    const QString source = root + QStringLiteral("/top.sv");
+    const QString filelist = root + QStringLiteral("/top.f");
+    const QString log = temp.filePath(QStringLiteral("args.log"));
+    const QString fake = temp.filePath(QStringLiteral("trace-slang.sh"));
+    const QString release = temp.filePath(QStringLiteral("release"));
+    vedit::workspace::project::ProjectState state;
+    state.root = root;
+    state.filelists = {filelist};
+    state.files = {source};
+    state.top = QStringLiteral("FirstTop");
+    state.topByRoot.insert(root, state.top);
+    state.capturedAt = vedit::workspace::project::ProjectState::nowUtc();
+    const QString script = QStringLiteral(R"SH(#!/bin/sh
+name=
+previous=
+for arg in "$@"; do
+    if [ "$previous" = --top ]; then name=$arg; fi
+    previous=$arg
+done
+printf '%s\n' "${name:-<auto>}" >> '%1'
+if [ "$name" = StaleUnknown ]; then
+    while [ ! -e '%3' ]; do sleep .05; done
+fi
+if [ "$name" = CancelUnknown ]; then sleep 20; fi
+exec '%2' "$@"
+)SH").arg(log, slang, release);
+    if (!temp.isValid() || !QDir().mkpath(root) || !QDir().mkpath(stateDir)
+        || !writeText(source, QStringLiteral("module FirstTop; NestedTop u(); endmodule\n"
+                                             "module NestedTop; endmodule\nmodule OtherTop; endmodule\n"))
+        || !writeText(filelist, QStringLiteral("top.sv\n")) || !writeText(fake, script, true)
+        || !vedit::workspace::project::ProjectStateStore(stateDir).save(state, nullptr)) {
+        check("top-submission.fixture", false);
+        return;
+    }
+    qputenv("VEDIT_SLANG", fake.toLocal8Bit());
+    Harness harness;
+    if (!startShell(harness, stateDir, root, true)) {
+        check("top-submission.shell", false);
+        return;
+    }
+    auto *shell = harness.shell.get();
+    auto *holder = holderOf(shell);
+    auto *panel = treePanelOf(shell);
+    auto *combo = panel->findChild<QComboBox *>(QStringLiteral("module-tree-top"));
+    auto *apply = panel->findChild<QToolButton *>(QStringLiteral("module-tree-apply-top"));
+    auto *label = panel->findChild<QLabel *>(QStringLiteral("module-tree-top-state"));
+    if (combo == nullptr || apply == nullptr || label == nullptr) {
+        check("top-submission.controls", false);
+        return;
+    }
+    const auto runs = [&] { return holder->property("catalogRuns").toInt(); };
+    const auto draft = [&](const QString &top) {
+        combo->setEditText(top);
+        Q_EMIT combo->lineEdit()->textEdited(top);
+    };
+    const auto displayed = [&](const QString &top) {
+        return panel->catalog().valid && panel->catalog().top == top && panel->tree()->topLevelItemCount() > 0;
+    };
+    const auto readLog = [&] {
+        QFile file(log);
+        return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()) : QString();
+    };
+    const auto persistedTop = [&] { return vedit::workspace::project::ProjectStateStore(stateDir).load(nullptr).top; };
+    check("top-submission.restored-result", waitFor([&] { return displayed(QStringLiteral("FirstTop")); }, 7000));
+    const int start = runs();
+    QCoreApplication::processEvents();
+    draft(QStringLiteral("OtherTop"));
+    QCoreApplication::processEvents();
+    check("top-submission.draft-only", runs() == start && label->text().contains(QStringLiteral("Draft top: OtherTop"))
+              && label->text().contains(QStringLiteral("Displayed top: FirstTop")), label->text());
+    clickRefresh(shell);
+    check("top-submission.refresh-sends-disconnected-top", waitFor([&] { return displayed(QStringLiteral("OtherTop")); }, 7000)
+              && runs() == start + 1 && readLog().contains(QStringLiteral("OtherTop\n"))
+              && persistedTop() == QStringLiteral("OtherTop")
+              && panel->tree()->topLevelItem(0)->text(1) == QStringLiteral("OtherTop"), label->text());
+    draft(QStringLiteral("NestedTop"));
+    apply->click();
+    check("top-submission.apply-sends-nested-top", waitFor([&] { return displayed(QStringLiteral("NestedTop")); }, 7000)
+              && runs() == start + 2 && readLog().contains(QStringLiteral("NestedTop\n")), label->text());
+
+    draft(QStringLiteral("StaleUnknown"));
+    Q_EMIT combo->lineEdit()->returnPressed();
+    check("top-submission.in-flight-named", waitFor([&] { return readLog().contains(QStringLiteral("StaleUnknown\n")); }, 7000)
+              && label->text().contains(QStringLiteral("Building top: StaleUnknown")), label->text());
+    draft(QStringLiteral("OtherTop"));
+    apply->click();
+    check("top-submission.queue-state", label->text().contains(QStringLiteral("Queued top: OtherTop"))
+              && displayed(QStringLiteral("NestedTop")), label->text());
+    // Preserve a new unsubmitted draft while the older process answers and the
+    // latest request runs. A stale unknown result must not reset the model to Auto.
+    draft(QStringLiteral("FirstTop"));
+    check("top-submission.release-old-top", writeText(release, QStringLiteral("go")));
+    check("top-submission.stale-failure-keeps-latest", waitFor([&] { return displayed(QStringLiteral("OtherTop")); }, 7000)
+              && runs() == start + 4 && persistedTop() == QStringLiteral("OtherTop")
+              && !readLog().contains(QStringLiteral("<auto>"))
+              && combo->currentText() == QStringLiteral("FirstTop")
+              && label->text().contains(QStringLiteral("Draft top: FirstTop")), label->text() + readLog());
+
+    draft(QStringLiteral("MissingTop"));
+    apply->click();
+    check("top-submission.unknown-names-attempt-and-falls-back", waitFor([&] {
+              return displayed(QString()) && label->text().contains(QStringLiteral("Unknown top: MissingTop"));
+          }, 7000) && readLog().contains(QStringLiteral("MissingTop\n<auto>\n")), label->text() + readLog());
+    draft(QStringLiteral("FirstTop"));
+    Q_EMIT combo->lineEdit()->returnPressed();
+    check("top-submission.enter-applies-named", waitFor([&] { return displayed(QStringLiteral("FirstTop")); }, 7000));
+    draft(QString());
+    clickRefresh(shell);
+    check("top-submission.blank-refresh-applies-auto", waitFor([&] { return displayed(QString()); }, 7000)
+              && persistedTop().isEmpty() && label->text().contains(QStringLiteral("Displayed top: Auto")));
+
+    draft(QStringLiteral("CancelUnknown"));
+    apply->click();
+    check("top-submission.cancel-run-started", waitFor([&] {
+              return readLog().contains(QStringLiteral("CancelUnknown\n")) && panel->cancelEnabled();
+          }, 7000));
+    combo->setCurrentIndex(0);
+    Q_EMIT combo->activated(0);
+    check("top-submission.dropdown-auto-queued", label->text().contains(QStringLiteral("Queued top: Auto")));
+    const int beforeCancel = runs();
+    auto *cancel = panel->findChild<QToolButton *>(QStringLiteral("module-tree-cancel"));
+    cancel->click();
+    QMetaObject::invokeMethod(holder, "checkProjectModelNow");
+    QCoreApplication::processEvents();
+    check("top-submission.cancel-does-not-publish-or-restart", displayed(QString())
+              && label->text().contains(QStringLiteral("Top cancelled: CancelUnknown")) && runs() == beforeCancel
+              && !panel->cancelEnabled() && persistedTop().isEmpty());
+}
+#endif
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -554,6 +702,9 @@ int main(int argc, char **argv)
     phaseStaleModelNotTrusted(fixture, slang);
     phaseTimeoutAndSingleFlight(root, root, slang);
     phaseLargeProjectGate(root, root);
+#if defined(VEDIT_MODULE_TREE_HAVE_PROJECT)
+    phaseTopSubmission(slang);
+#endif
 
     std::printf("%s: %d check(s), %d failure(s)\n", g_failures == 0 ? "PASS" : "FAIL", g_checks,
                 g_failures);
