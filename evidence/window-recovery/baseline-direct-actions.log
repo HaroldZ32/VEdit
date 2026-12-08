@@ -1,0 +1,6 @@
+Parent visible: VEdit — project
+Action menu index 1: parent viewable; child viewable, title='VEdit — no project', _NET_WM_PID(CARDINAL) = 465, requested project=''
+Action menu index 3: parent viewable; child viewable, title='VEdit — opened', _NET_WM_PID(CARDINAL) = 643, requested project='nested/opened'
+Action menu index 5: parent viewable; child viewable, title='VEdit — switched', _NET_WM_PID(CARDINAL) = 782, requested project='nested/switched'
+Action menu index 4: parent viewable; child viewable, title='VEdit — switched', _NET_WM_PID(CARDINAL) = 955, requested project='nested/switched'
+Parent close exited 0.

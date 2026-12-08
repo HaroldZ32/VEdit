@@ -1,0 +1,6 @@
+Parent visible: VEdit — project
+Traceback (most recent call last):
+  File "<stdin>", line 151, in <module>
+  File "<stdin>", line 111, in new_child
+  File "<stdin>", line 61, in wait_for
+RuntimeError: No viewable child for 
