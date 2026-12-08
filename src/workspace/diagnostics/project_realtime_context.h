@@ -42,7 +42,6 @@ struct ProjectRealtimeContext {
     QHash<QString, QSet<QString>> sourceMacros;
     QVariantMap catalogOwners;
     QHash<qsizetype, QSet<QString>> catalogModulesBySource;
-    QSet<qsizetype> independentSources;
     QHash<QString, QStringList> fallbackOwners;
     bool independentUnits = false;
     bool cleanIndependentUnits = false;
@@ -143,7 +142,7 @@ struct ProjectRealtimeContext {
             }
         }
         if (context.library && context.independentUnits && !cleanIndependentUnits) {
-            context.protectIndependentSources(files, includeDirs, defines, compiler, root);
+            context.proveOrderedScopes(files, includeDirs, defines, compiler, root);
         }
         if (!context.library) {
             return context;
@@ -188,7 +187,10 @@ struct ProjectRealtimeContext {
                                const QString &compiler, const QString &root,
                                QStringList requestedModules = {}, const QString &bufferPath = {}) const
     {
-        ProjectRealtimeScope scope{std::move(direct), {}, {}, {}};
+        ProjectRealtimeScope scope{std::move(direct), {}, {}, orderedProviderErrors.value(fileOrder(active))};
+        if (!scope.error.isEmpty()) {
+            return scope;
+        }
         const auto finish = [&] {
             if (independentUnits && !requestedModules.isEmpty()) {
                 appendFallbacks(scope, active, std::move(requestedModules), includeDirs, defines, compiler, root);
@@ -219,8 +221,13 @@ struct ProjectRealtimeContext {
         }
         const auto explicitNames = macroNames(defines);
         for (const QString &path : scope.files) {
-            if (fileOrder(path) == fileOrder(active)) {
+            const qsizetype source = fileOrder(path);
+            if (source == fileOrder(active)) {
                 continue;
+            }
+            scope.error = orderedProviderErrors.value(source);
+            if (!scope.error.isEmpty()) {
+                return scope;
             }
             const auto references = sourceMacros.value(path);
             const bool independent = keepsIndependentScope(path);
@@ -268,6 +275,8 @@ private:
         QHash<QString, QStringList> owners;
     };
     ComputedIncludeIndex computedIncludes;
+    QSet<qsizetype> orderedScopeSources;
+    QHash<qsizetype, QString> orderedProviderErrors;
 
     struct FallbackUnit {
         QString source;
@@ -421,10 +430,14 @@ private:
 
     bool keepsIndependentScope(const QString &path) const
     {
-        return cleanIndependentUnits || independentSources.contains(fileOrder(path));
+        const qsizetype source = fileOrder(path);
+        const bool cataloguedIndependent = independentUnits && catalogModulesBySource.contains(source);
+        return cleanIndependentUnits || (cataloguedIndependent && !orderedScopeSources.contains(source));
     }
 
-    void protectIndependentSources(const QStringList &files, const QStringList &includeDirs,
+    // An ordered macro snapshot can override the chosen independent unit only
+    // after Slang's preprocessor shows every catalogued declaration survives.
+    void proveOrderedScopes(const QStringList &files, const QStringList &includeDirs,
                                    const QStringList &defines, const QString &compiler, const QString &root)
     {
         const QDeadlineTimer deadline(2000);
@@ -438,24 +451,25 @@ private:
                 continue;
             }
             QString error;
-            const QByteArray prelude = orderedPrelude(path, includeDirs, defines, compiler, root, error, deadline);
-            if (prelude.isEmpty() || !error.isEmpty() || deadline.hasExpired()) {
+            const auto inherited = inheritedMacros(path, sourceMacros.value(path), includeDirs, defines,
+                compiler, root, error, static_cast<int>(deadline.remainingTime()));
+            if (!error.isEmpty() && !deadline.hasExpired()) {
+                orderedProviderErrors.insert(source, error);
+                macroPreparationFailed = true;
+            }
+            if (inherited.isEmpty() || !error.isEmpty() || deadline.hasExpired()) {
                 continue;
             }
-            const auto independent = preprocessedModules({path}, includeDirs, defines, compiler, root, deadline);
-            if (!independent || deadline.hasExpired()) {
-                continue;
-            }
-            const QString unit = writeUnit(path, prelude);
+            const QString unit = writeUnit(path, macroPrelude(inherited));
             if (unit.isEmpty()) {
                 continue;
             }
             const auto ordered = preprocessedModules({QStringLiteral("-C"), unit}, includeDirs, defines,
                                                        compiler, root, deadline);
-            if (ordered && std::any_of(wanted->cbegin(), wanted->cend(), [&](const QString &name) {
-                return !independent->value(name).isEmpty() && !ordered->contains(name);
+            if (ordered && std::all_of(wanted->cbegin(), wanted->cend(), [&](const QString &name) {
+                return !ordered->value(name).isEmpty();
             })) {
-                independentSources.insert(source);
+                orderedScopeSources.insert(source);
             }
         }
     }
@@ -694,6 +708,10 @@ private:
     QString librarySource(const QString &path, const QStringList &includeDirs, const QStringList &defines,
                           const QString &compiler, const QString &root, QString &error) const
     {
+        error = orderedProviderErrors.value(fileOrder(path));
+        if (!error.isEmpty()) {
+            return {};
+        }
         const auto references = sourceMacros.value(path);
         QByteArray text;
         if (keepsIndependentScope(path)) {

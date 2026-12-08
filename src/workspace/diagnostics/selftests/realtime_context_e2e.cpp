@@ -671,9 +671,26 @@ int orderedFallbackCandidateFanout(const QString &compiler)
     return correct ? 0 : 1;
 }
 
-int independentProtectionFanout(const QString &compiler)
+int independentProtectionFanout(const QString &compiler, bool exhaustBudget = false)
 {
     QTemporaryDir temp;
+    QString probeCompiler = compiler;
+    QString timeoutMarker;
+    if (exhaustBudget) {
+        probeCompiler = temp.filePath(u"tools/slang"_s);
+        timeoutMarker = probeCompiler + u".hit"_s;
+        const QByteArray script = "#!/bin/sh\n"
+            "if [ \"${1-}\" = -f ] && grep -Fqx -- \"'-E'\" \"$2\" && [ ! -e \"$0.hit\" ]; then\n"
+            "  : > \"$0.hit\"\n"
+            "  exec sleep 8\n"
+            "fi\n"
+            "exec \"$VEDIT_TEST_REAL_SLANG\" \"$@\"\n";
+        if (!temp.isValid() || !writeFile(probeCompiler, script)
+            || !QFile::setPermissions(probeCompiler, QFileDevice::ReadOwner | QFileDevice::ExeOwner)) {
+            return 1;
+        }
+        qputenv("VEDIT_TEST_REAL_SLANG", QFile::encodeName(compiler));
+    }
     const QString prefix = temp.filePath(u"prefix.sv"_s);
     const QString parent = temp.filePath(u"parent.sv"_s);
     if (!temp.isValid() || !writeFile(prefix, "`define HIDE_CHILDREN\n")
@@ -694,13 +711,12 @@ int independentProtectionFanout(const QString &compiler)
         owners.insert(name, path);
     }
     const auto context = diagnostics::ProjectRealtimeContext::prepare(
-        imported, owners, {}, {}, compiler, temp.path(), false, true);
-    const auto result = context.scope(direct, parent, {}, {}, {}, compiler, temp.path());
-    const bool correct = context.independentSources.size() == owners.size()
-        && result.files == direct && result.unitFiles.isEmpty();
-    std::printf("PROTECTION-FANOUT pass=%d guarded=%lld protected=%lld ordered_units=%lld\n", correct,
-                static_cast<long long>(owners.size()), static_cast<long long>(context.independentSources.size()),
-                static_cast<long long>(result.unitFiles.size() / 2));
+        imported, owners, {}, {}, probeCompiler, temp.path(), false, true);
+    const auto result = context.scope(direct, parent, {}, {}, {}, probeCompiler, temp.path());
+    const bool hit = !timeoutMarker.isEmpty() && QFileInfo::exists(timeoutMarker);
+    const bool correct = result.files == direct && result.unitFiles.isEmpty() && hit == exhaustBudget;
+    std::printf("PROTECTION-FANOUT pass=%d deadline_fixture_hit=%d guarded=%lld ordered_units=%lld\n", correct, hit,
+                static_cast<long long>(owners.size()), static_cast<long long>(result.unitFiles.size() / 2));
     return correct ? 0 : 1;
 }
 
@@ -1136,7 +1152,8 @@ int main(int argc, char **argv)
     }
     if (qt.arguments().contains(u"--ordered-macro-scale"_s)
         || qt.arguments().contains(u"--fallback-candidate-fanout"_s)
-        || qt.arguments().contains(u"--independent-protection-fanout"_s)) {
+        || qt.arguments().contains(u"--independent-protection-fanout"_s)
+        || qt.arguments().contains(u"--independent-protection-timeout"_s)) {
         if (!tools.slang.found()) {
             std::puts("SKIP: requires slang");
             return 77;
@@ -1145,7 +1162,9 @@ int main(int argc, char **argv)
             return scaledMacroProviderScope(tools.slang.path);
         }
         return qt.arguments().contains(u"--fallback-candidate-fanout"_s)
-            ? orderedFallbackCandidateFanout(tools.slang.path) : independentProtectionFanout(tools.slang.path);
+            ? orderedFallbackCandidateFanout(tools.slang.path)
+            : independentProtectionFanout(tools.slang.path,
+                                          qt.arguments().contains(u"--independent-protection-timeout"_s));
     }
     if (!tools.slang.found() || !tools.slangServer.found()) {
         std::puts("SKIP: requires slang and slang-server");
