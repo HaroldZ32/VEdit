@@ -1,0 +1,45 @@
+
+[baseline-coupled]
+saved acknowledged context verified
+edited acknowledged context verified
+Errors: 1 Warnings: 0 Information: 0
+qa_top.sv:3:40 — port 'bad_control' does not exist in ...
+-C "<scratch>/baseline-coupled/tmp/vedit-slang-library-YrHFmN/context-6ebf5ba5aa27ecd041f12308fdf0ef9c6029cda431a059c24712338bee480877.f"
+"<scratch>/coupled/RTL/qa_top.sv"
+-y "<scratch>/baseline-coupled/tmp/vedit-slang-library-YrHFmN"
+[context-6ebf5ba5aa27ecd041f12308fdf0ef9c6029cda431a059c24712338bee480877.f]
+"<scratch>/baseline-coupled/tmp/vedit-slang-library-YrHFmN/context-6ebf5ba5aa27ecd041f12308fdf0ef9c6029cda431a059c24712338bee480877.svh"
+"<scratch>/coupled/RTL/shared.sv"
+`undef B_FEATURE
+`define B_FEATURE 
+
+[final-coupled]
+saved acknowledged context verified
+edited acknowledged context verified
+Errors: 2 Warnings: 0 Information: 0
+qa_top.sv:3:26 — port 'ghost_io' does not exist in ‘lea...
+qa_top.sv:3:40 — port 'bad_control' does not exist in ...
+"<scratch>/coupled/RTL/shared.sv"
+"<scratch>/coupled/RTL/qa_top.sv"
+-y "<scratch>/final-coupled/tmp/vedit-slang-library-pspAuq"
+
+[final-mixed]
+saved acknowledged context verified
+edited acknowledged context verified
+Errors: 3 Warnings: 2 Information: 0
+ga_top.sv:9:33 — port 'bad_guard_after’ does not e...
+qa_top.sv:11:77 — port ‘bad_io_ after’ does not exist...
+ga_top.sv:12:3 — unknown module ‘ga _true_missin...
+-D"T48_HIDE_DECLARATIONS="
+-D"T58_ACTIVE="
+"<scratch>/mixed/RTL/qa_top.sv"
+-C "<scratch>/final-mixed/tmp/vedit-slang-library-rXYCwi/context-9e4e99aeebf467aab1f808a03b75d5df67dfaa1d96f86e836e1df2e147bd73b9.f"
+-y "<scratch>/final-mixed/tmp/vedit-slang-library-rXYCwi"
+[context-9e4e99aeebf467aab1f808a03b75d5df67dfaa1d96f86e836e1df2e147bd73b9.f]
+"<scratch>/final-mixed/tmp/vedit-slang-library-rXYCwi/context-9e4e99aeebf467aab1f808a03b75d5df67dfaa1d96f86e836e1df2e147bd73b9.svh"
+"<scratch>/mixed/RTL/late_payload.sv"
+`undef T48_HIDE_DECLARATIONS
+`undef T58_ACTIVE
+`define T58_ACTIVE 
+`undef T58_FEATURE
+`define T58_FEATURE 

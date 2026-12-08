@@ -734,6 +734,11 @@ if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL AND VEDIT_DIAGNOSTICS_FFI
   endif()
   add_test(NAME vedit-realtime-context-e2e COMMAND vedit-realtime-context-e2e)
   add_test(NAME vedit-realtime-hierarchy-e2e COMMAND vedit-realtime-context-e2e --hierarchical)
+  add_test(NAME vedit-realtime-conditional-io-e2e COMMAND vedit-realtime-context-e2e --conditional-io)
+  add_test(NAME vedit-realtime-conditional-io-clean-e2e COMMAND vedit-realtime-context-e2e --conditional-io-clean)
+  add_test(NAME vedit-realtime-coupled-macro-projection-e2e COMMAND vedit-realtime-context-e2e --coupled-macro-projection)
+  add_test(NAME vedit-realtime-conditional-io-timeout-e2e COMMAND vedit-realtime-context-e2e --conditional-io-timeout)
+  add_test(NAME vedit-realtime-conditional-io-oversized-e2e COMMAND vedit-realtime-context-e2e --conditional-io-oversized)
   add_test(NAME vedit-realtime-included-parent-e2e COMMAND vedit-realtime-context-e2e --included-parent)
   add_test(NAME vedit-realtime-included-parent-alias-e2e COMMAND vedit-realtime-context-e2e --included-parent-alias)
   add_test(NAME vedit-realtime-independent-children-e2e
@@ -764,6 +769,9 @@ if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL AND VEDIT_DIAGNOSTICS_FFI
            COMMAND vedit-realtime-context-e2e --ordered-macro-scale)
   add_test(NAME vedit-reparse-fallback-e2e COMMAND vedit-realtime-context-e2e --reparse-fallback)
   set_tests_properties(vedit-realtime-context-e2e vedit-realtime-hierarchy-e2e vedit-realtime-included-parent-e2e
+                       vedit-realtime-conditional-io-e2e vedit-realtime-conditional-io-clean-e2e
+                       vedit-realtime-coupled-macro-projection-e2e
+                       vedit-realtime-conditional-io-timeout-e2e vedit-realtime-conditional-io-oversized-e2e
                        vedit-realtime-included-parent-alias-e2e
                        vedit-realtime-independent-children-e2e vedit-realtime-mixed-children-e2e
                        vedit-realtime-saved-mixed-children-e2e vedit-realtime-shared-owner-children-e2e

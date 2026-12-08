@@ -326,9 +326,11 @@ public:
 
     void setProjectIndex(const QStringList &files) override { projectIndex_ = files; }
     void setRealtimeLibraryDir(const QString &directory) override { realtimeLibraryDir_ = directory; }
-    void setRealtimeMacroContext(const QStringList &defines, const QStringList &units) override
+    void setRealtimeMacroContext(const QStringList &defines, const QStringList &units,
+                                 const QStringList &overriddenProjectMacros) override
     {
         inheritedDefines_ = defines;
+        overriddenProjectMacros_ = overriddenProjectMacros;
         realtimeUnits_ = units;
     }
     void setInitialDocument(const QString &file) override { initialDocument_ = file; }
@@ -603,7 +605,13 @@ public:
             return true;
         }
         FileList includeList(includeDirs_);
-        const QStringList effectiveDefines = inheritedDefines_ + defines_;
+        QStringList effectiveDefines = inheritedDefines_;
+        for (const QString &define : defines_) {
+            const QString name = define.section(u'=', 0, 0).section(u'(', 0, 0);
+            if (!overriddenProjectMacros_.contains(name)) {
+                effectiveDefines.append(define);
+            }
+        }
         FileList defineList(effectiveDefines);
         FileList libFileList(libFiles_);
         QStringList libraryDirs = libDirs_;
@@ -738,6 +746,7 @@ private:
     QStringList libDirs_;
     QString realtimeLibraryDir_;
     QStringList inheritedDefines_;
+    QStringList overriddenProjectMacros_;
     QStringList realtimeUnits_;
     QString commandLine_;
     mutable BackendCapabilities staticCapabilitiesCache_;

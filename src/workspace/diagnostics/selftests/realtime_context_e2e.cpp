@@ -680,7 +680,7 @@ int independentProtectionFanout(const QString &compiler, bool exhaustBudget = fa
         probeCompiler = temp.filePath(u"tools/slang"_s);
         timeoutMarker = probeCompiler + u".hit"_s;
         const QByteArray script = "#!/bin/sh\n"
-            "if [ \"${1-}\" = -f ] && grep -Fqx -- \"'-E'\" \"$2\" && [ ! -e \"$0.hit\" ]; then\n"
+            "if [ \"${1-}\" = -f ] && grep -Fq -- --macros-only \"$2\" && [ ! -e \"$0.hit\" ]; then\n"
             "  : > \"$0.hit\"\n"
             "  exec sleep 8\n"
             "fi\n"
@@ -714,10 +714,179 @@ int independentProtectionFanout(const QString &compiler, bool exhaustBudget = fa
         imported, owners, {}, {}, probeCompiler, temp.path(), false, true);
     const auto result = context.scope(direct, parent, {}, {}, {}, probeCompiler, temp.path());
     const bool hit = !timeoutMarker.isEmpty() && QFileInfo::exists(timeoutMarker);
-    const bool correct = result.files == direct && result.unitFiles.isEmpty() && hit == exhaustBudget;
+    const bool correct = result.files == direct && result.unitFiles.isEmpty() && result.error.isEmpty()
+        && hit == exhaustBudget;
     std::printf("PROTECTION-FANOUT pass=%d deadline_fixture_hit=%d guarded=%lld ordered_units=%lld\n", correct, hit,
                 static_cast<long long>(owners.size()), static_cast<long long>(result.unitFiles.size() / 2));
     return correct ? 0 : 1;
+}
+
+int coupledMacroProjection(const QString &compiler)
+{
+    QTemporaryDir temp;
+    const QString provider = temp.filePath(u"provider.sv"_s);
+    const QString owner = temp.filePath(u"shared.sv"_s);
+    const QString parent = temp.filePath(u"parent.sv"_s);
+    if (!temp.isValid() || !writeFile(provider, "`define A_MASK\n`define B_FEATURE\n")
+        || !writeFile(owner, "`ifndef A_MASK\nmodule keep_me; endmodule\n`endif\n"
+                             "module leaf(input logic a\n"
+                             "`ifdef B_FEATURE\n`ifndef A_MASK\n, input logic ghost_io\n`endif\n`endif\n"
+                             "); endmodule\n")
+        || !writeFile(parent, "module top; keep_me u_keep(); leaf u_leaf(.a(1'b0)); endmodule\n")) {
+        return 1;
+    }
+    const QVariantMap owners{{u"keep_me"_s, owner}, {u"leaf"_s, owner}, {u"top"_s, parent}};
+    const auto context = diagnostics::ProjectRealtimeContext::prepare(
+        {provider, owner, parent}, owners, {}, {}, compiler, temp.path(), true);
+    const auto result = context.scope({owner, parent}, parent, {}, {}, {}, compiler, temp.path());
+    const bool correct = result.files == QStringList{owner, parent} && result.error.isEmpty()
+        && result.unitFiles.isEmpty();
+    std::printf("COUPLED-PROJECTION pass=%d units=%lld\n", correct,
+                static_cast<long long>(result.unitFiles.size() / 2));
+    return correct ? 0 : 1;
+}
+
+enum class IoPreviewFault { None, Timeout, Oversized };
+
+int conditionalIoRealtime(bool clean, const QString &compiler, IoPreviewFault fault = IoPreviewFault::None)
+{
+    QTemporaryDir temp;
+    const QString root = temp.filePath(u"project"_s);
+    const QString list = root + u"/top.f"_s;
+    const QString active = root + u"/rtl/active.sv"_s;
+    const QString owner = root + u"/rtl/io_payload.sv"_s;
+    QByteArray ownerText = "module qa_io(input logic a\n"
+        "`ifdef T57_FEATURE\n, input logic feature_in, output logic feature_out\n`endif\n"
+        "`ifdef T57_REMOVED\n, input logic removed_io\n`endif\n"
+        "`ifdef T57_AFTER\n, input logic late_io\n`endif\n"
+        "`ifdef T57_PROJECT\n, input logic explicit_io\n`endif\n"
+        ");\nendmodule\n";
+    if (!clean) {
+        ownerText += "`ifndef T57_HIDE\nmodule qa_guarded(input logic a); endmodule\n`endif\n";
+    }
+    const QByteArray base = "`default_nettype none\nmodule qa_top(input logic a);\n";
+    QByteArray featured = base + "logic out_pin;\n"
+        "`ifdef T57_FEATURE\nlogic active_net;\n`endif\nassign active_net = a;\n"
+        "qa_io u_feature(.a(a), .feature_in(a), .feature_out(out_pin), .explicit_io(a));\n"
+        "qa_io u_negative(.a(a), .bad_saved(a), .removed_io(a), .late_io(a));\n"
+        "`ifdef T57_REMOVED\nqa_unexpected u_unexpected();\n`endif\n"
+        "qa_missing u_missing();\n";
+    if (!clean) {
+        featured += "qa_guarded u_guarded(.a(a));\n";
+    }
+    featured += "endmodule\n`default_nettype wire\n";
+    const QByteArray saved = clean ? base + "qa_io u_base(.a(a));\nendmodule\n`default_nettype wire\n" : featured;
+    if (!temp.isValid() || !writeFile(list, "-f lists/one.f\n")
+        || !writeFile(root + u"/lists/one.f"_s, "-f nested/two.f\n")
+        || !writeFile(root + u"/lists/nested/two.f"_s, "-f deep/three.f\n")
+        || !writeFile(root + u"/lists/nested/deep/three.f"_s,
+            "+incdir+../../../headers\n+define+T57_PROJECT=1+T57_REMOVED=1\n"
+            "../../../rtl/prefix.sv\n../../../rtl/io_payload.sv\n../../../rtl/after.sv\n../../../rtl/active.sv\n")
+        || !writeFile(root + u"/rtl/prefix.sv"_s, "`include \"flags.svh\"\n`define T57_HIDE\n`undef T57_REMOVED\n")
+        || !writeFile(root + u"/rtl/after.sv"_s, "`define T57_AFTER\n")
+        || !writeFile(root + u"/headers/flags.svh"_s, "`define T57_FEATURE\n")
+        || !writeFile(owner, ownerText) || !writeFile(active, saved)) {
+        return 1;
+    }
+    QByteArray settings = "\"tools.lsp_backend\" = \"slang\"\n\"tools.lint_engine\" = \"slang\"\n";
+    QString previewMarker;
+    if (fault != IoPreviewFault::None) {
+        const QString wrapper = temp.filePath(u"tools/slang"_s);
+        previewMarker = wrapper + u".hit"_s;
+        QByteArray script = "#!/bin/sh\n"
+            "if [ \"${1-}\" = -f ] && grep -Fqx -- \"'-E'\" \"$2\"; then\n"
+            "  unit=$(awk '/^\\047-C\\047$/{getline; print substr($0,2,length($0)-2); exit}' \"$2\")\n"
+            "  if [ -r \"$unit\" ] && grep -Fq /io_payload.sv \"$unit\"; then\n"
+            "    : > \"$0.hit\"\n";
+        script += fault == IoPreviewFault::Timeout ? "    exec sleep 8\n" : "    exec head -c 4194305 /dev/zero\n";
+        script += "  fi\nfi\nexec \"$VEDIT_TEST_REAL_SLANG\" \"$@\"\n";
+        if (!writeFile(wrapper, script) || !QFile::setPermissions(wrapper, QFileDevice::ReadOwner | QFileDevice::ExeOwner)) {
+            return 1;
+        }
+        settings += "\"tools.slang\" = \"" + wrapper.toUtf8() + "\"\n";
+        qputenv("VEDIT_TEST_REAL_SLANG", QFile::encodeName(compiler));
+    }
+    auto editor = vedit::editor::makeEditCoreProvider();
+    vedit::app::ShellOptions options;
+    options.projectRoot = root;
+    options.stateDir = temp.filePath(u"state"_s);
+    options.restoreSession = false;
+    if (!writeFile(options.stateDir + u"/settings.toml"_s, settings)) {
+        return 1;
+    }
+    vedit::app::ApplicationShell shell(options);
+    shell.editorArea()->setProvider(editor.get());
+    auto *pane = shell.editorArea()->ensurePane();
+    workspace::IntegrationOptions integration;
+    integration.projectRoot = root;
+    integration.stateDir = options.stateDir;
+    workspace::installProject(shell, integration);
+    workspace::installModuleTree(shell, integration);
+    workspace::installDiagnostics(shell, integration);
+    auto *model = workspace::projectModelForShell(shell);
+    auto *controller = workspace::diagnosticsControllerForShell(shell);
+    shell.show();
+    QString error;
+    if (!model || !controller || !model->importFilelists({list}, &error) || !pane->openFile(active, &error)) {
+        return 1;
+    }
+    model->setTop(u"qa_top"_s);
+    QString messages;
+    const auto updateMessages = [&] {
+        QStringList rows;
+        for (const auto &row : controller->lowerRowsForFile(active)) {
+            rows.append(row.message);
+        }
+        messages = rows.join(u'|');
+    };
+    const auto verify = [&](bool edited) {
+        updateMessages();
+        const bool genuine = messages.contains(edited ? u"port 'bad_after'" : u"port 'bad_saved'")
+            && messages.contains(u"port 'late_io'") && messages.contains(u"unknown module 'qa_missing'");
+        if (fault != IoPreviewFault::None) {
+            return QFileInfo::exists(previewMarker) && controller->documentAnalysisAvailable() && genuine;
+        }
+        return shell.property("vedit.moduleTree.cleanIndependentUnits").toBool() == clean && genuine
+            && messages.contains(u"port 'removed_io'") && !messages.contains(u"unknown module 'qa_guarded'")
+            && !messages.contains(u"unknown module 'qa_unexpected'")
+            && !messages.contains(u"port 'feature_in' does not exist") && !messages.contains(u"port 'feature_out' does not exist")
+            && !messages.contains(u"port 'explicit_io' does not exist") && !messages.contains(u"undeclared identifier 'active_net'");
+    };
+    const bool opened = clean ? waitFor([&] {
+        return shell.property("vedit.moduleTree.cleanIndependentUnits").toBool() && controller->documentAnalysisAvailable();
+    }) : waitFor([&] { return verify(false); });
+    std::printf("CONDITIONAL-IO clean=%d saved=%d rows=[%s]\n", clean, opened, qPrintable(messages));
+    auto *view = qobject_cast<KTextEditor::View *>(pane->editorWidget());
+    if (!view) {
+        return 1;
+    }
+    view->document()->setText(QString::fromUtf8(featured).replace(u"bad_saved"_s, u"bad_after"_s));
+    const bool edited = waitFor([&] { return verify(true); });
+    QFile disk(active);
+    const bool unchanged = disk.open(QIODevice::ReadOnly) && disk.readAll() == saved;
+    std::printf("CONDITIONAL-IO clean=%d fault=%d edited=%d unchanged=%d rows=[%s]\n",
+        clean, static_cast<int>(fault), edited, unchanged, qPrintable(messages));
+    if (!opened || !edited || !unchanged) {
+        return 1;
+    }
+    if (clean && fault == IoPreviewFault::None) {
+        const qint64 cutoff = shell.property("vedit.moduleTree.sourceCutoffMs").toLongLong();
+        if (!writeFile(root + u"/headers/flags.svh"_s, "`undef T57_FEATURE\n")) {
+            return 1;
+        }
+        model->refreshFromPanel();
+        const bool refreshed = waitFor([&] {
+            updateMessages();
+            return shell.property("vedit.moduleTree.sourceCutoffMs").toLongLong() > cutoff
+                && model->top() == u"qa_top" && messages.contains(u"port 'feature_in' does not exist")
+                && messages.contains(u"port 'feature_out' does not exist")
+                && messages.contains(u"undeclared identifier 'active_net'")
+                && messages.contains(u"unknown module 'qa_missing'");
+        });
+        std::printf("CONDITIONAL-IO-REFRESH undef=%d rows=[%s]\n", refreshed, qPrintable(messages));
+        return refreshed ? 0 : 1;
+    }
+    return 0;
 }
 
 int includedParentRealtime(bool useAlias)
@@ -1172,6 +1341,18 @@ int main(int argc, char **argv)
     }
     if (qt.arguments().contains(u"--hierarchical"_s)) {
         return hierarchicalImportedLint();
+    }
+    if (qt.arguments().contains(u"--coupled-macro-projection"_s)) {
+        return coupledMacroProjection(tools.slang.path);
+    }
+    if (qt.arguments().contains(u"--conditional-io-timeout"_s)) {
+        return conditionalIoRealtime(true, tools.slang.path, IoPreviewFault::Timeout);
+    }
+    if (qt.arguments().contains(u"--conditional-io-oversized"_s)) {
+        return conditionalIoRealtime(true, tools.slang.path, IoPreviewFault::Oversized);
+    }
+    if (qt.arguments().contains(u"--conditional-io"_s) || qt.arguments().contains(u"--conditional-io-clean"_s)) {
+        return conditionalIoRealtime(qt.arguments().contains(u"--conditional-io-clean"_s), tools.slang.path);
     }
     if (qt.arguments().contains(u"--included-parent"_s)
         || qt.arguments().contains(u"--included-parent-alias"_s)) {

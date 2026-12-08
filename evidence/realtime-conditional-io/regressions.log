@@ -1,0 +1,35 @@
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+ 1/27 Test  #90: vedit-realtime-depth-switch-e2e .....................   Passed    6.11 sec
+ 2/27 Test  #94: vedit-rm2-project-switch-e2e ........................   Passed    5.22 sec
+ 3/27 Test #100: vedit-module-closure-e2e ............................   Passed    6.04 sec
+ 4/27 Test #101: vedit-realtime-context-e2e ..........................   Passed   21.45 sec
+ 5/27 Test #102: vedit-realtime-hierarchy-e2e ........................   Passed    4.30 sec
+103: CONDITIONAL-IO clean=0 saved=1 rows=[input port 'feature_in' has no connection|input port 'explicit_io' has no connection|output port 'feature_out' has no connection|port 'bad_saved' does not exist in 'qa_io'|port 'removed_io' does not exist in 'qa_io'|port 'late_io' does not exist in 'qa_io'|unknown module 'qa_missing'|variable 'out_pin' is assigned but its value is never used|variable 'active_net' is assigned but its value is never used]
+103: CONDITIONAL-IO clean=0 edited=1 unchanged=1 rows=[input port 'feature_in' has no connection|input port 'explicit_io' has no connection|output port 'feature_out' has no connection|port 'bad_after' does not exist in 'qa_io'|port 'removed_io' does not exist in 'qa_io'|port 'late_io' does not exist in 'qa_io'|unknown module 'qa_missing'|variable 'out_pin' is assigned but its value is never used|variable 'active_net' is assigned but its value is never used]
+ 6/27 Test #103: vedit-realtime-conditional-io-e2e ...................   Passed    2.19 sec
+104: CONDITIONAL-IO clean=1 saved=1 rows=[]
+104: CONDITIONAL-IO clean=1 edited=1 unchanged=1 rows=[input port 'feature_in' has no connection|input port 'explicit_io' has no connection|output port 'feature_out' has no connection|port 'bad_after' does not exist in 'qa_io'|port 'removed_io' does not exist in 'qa_io'|port 'late_io' does not exist in 'qa_io'|unknown module 'qa_missing'|variable 'out_pin' is assigned but its value is never used|variable 'active_net' is assigned but its value is never used]
+ 7/27 Test #104: vedit-realtime-conditional-io-clean-e2e .............   Passed    1.59 sec
+ 8/27 Test #105: vedit-realtime-included-parent-e2e ..................   Passed    3.12 sec
+ 9/27 Test #106: vedit-realtime-included-parent-alias-e2e ............   Passed    3.10 sec
+10/27 Test #107: vedit-realtime-independent-children-e2e .............   Passed    1.58 sec
+11/27 Test #108: vedit-realtime-mixed-children-e2e ...................   Passed    1.60 sec
+12/27 Test #109: vedit-realtime-saved-mixed-children-e2e .............   Passed    1.91 sec
+13/27 Test #110: vedit-realtime-shared-owner-children-e2e ............   Passed    1.60 sec
+14/27 Test #111: vedit-realtime-many-fallback-providers-e2e ..........   Passed    2.20 sec
+15/27 Test #112: vedit-realtime-computed-include-e2e .................   Passed    2.21 sec
+16/27 Test #113: vedit-realtime-fallback-candidate-fanout-e2e ........   Passed    0.16 sec
+114: PROTECTION-FANOUT pass=1 deadline_fixture_hit=0 guarded=17 ordered_units=0
+17/27 Test #114: vedit-realtime-independent-protection-fanout-e2e ....   Passed    0.27 sec
+115: PROTECTION-FANOUT pass=1 deadline_fixture_hit=1 guarded=17 ordered_units=0
+18/27 Test #115: vedit-realtime-independent-protection-timeout-e2e ...   Passed    2.29 sec
+19/27 Test #116: vedit-realtime-ordered-macro-providers-e2e ..........   Passed    1.58 sec
+20/27 Test #117: vedit-realtime-ordered-macro-failure-e2e ............   Passed    2.80 sec
+21/27 Test #118: vedit-realtime-ordered-macro-leaf-failure-e2e .......   Passed    4.91 sec
+22/27 Test #119: vedit-realtime-ordered-macro-scale-e2e ..............   Passed    1.43 sec
+23/27 Test #121: vedit-filelist-authority-e2e ........................   Passed    4.07 sec
+24/27 Test #122: vedit-filelist-authority-verible-e2e ................   Passed    1.71 sec
+25/27 Test #123: vedit-filelist-authority-config-e2e .................   Passed    4.10 sec
+26/27 Test #124: vedit-filelist-authority-include-e2e ................   Passed    2.71 sec
+27/27 Test #125: vedit-filelist-authority-wrapper-e2e ................   Passed    2.29 sec
+100% tests passed, 0 tests failed out of 27

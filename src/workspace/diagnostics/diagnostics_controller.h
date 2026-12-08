@@ -195,12 +195,14 @@ public:
     QJsonObject inspectSlangBuildFor(const QString &activeDocument) const;
     void setRealtimeSlangScope(const QStringList &files, const QStringList &inheritedDefines,
                                const QStringList &units, std::shared_ptr<QTemporaryDir> library,
-                               bool lookupUnavailable, const QString &owner, const QString &document)
+                               bool lookupUnavailable, const QString &owner, const QString &document,
+                               const QStringList &overriddenProjectMacros)
     {
         realtimeSlangFiles_ = files;
         realtimeSlangOwner_ = owner;
         realtimeSlangDocument_ = document;
         realtimeSlangDefines_ = inheritedDefines;
+        realtimeSlangOverriddenMacros_ = overriddenProjectMacros;
         realtimeSlangUnits_ = units;
         realtimeSlangLibrary_ = std::move(library);
         realtimeSlangLibraryUnavailable_ = lookupUnavailable;
@@ -652,9 +654,11 @@ private:
     QString realtimeSlangOwner_;
     QString realtimeSlangDocument_;
     QStringList realtimeSlangDefines_;
+    QStringList realtimeSlangOverriddenMacros_;
     QStringList realtimeSlangUnits_;
     QStringList runningProjectCompilationFiles_;
     QStringList runningSlangDefines_;
+    QStringList runningSlangOverriddenMacros_;
     QStringList runningSlangUnits_;
     std::shared_ptr<QTemporaryDir> realtimeSlangLibrary_;
     std::shared_ptr<QTemporaryDir> runningSlangLibrary_;

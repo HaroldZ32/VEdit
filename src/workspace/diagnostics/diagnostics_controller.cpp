@@ -543,6 +543,7 @@ bool DiagnosticsController::analyzeFile(const QString &file, const QString &buff
     const bool sameCompilation = usesProjectSlangBuild()
         ? runningProjectCompilationFiles_ == realtimeSlangFiles_
             && runningSlangDefines_ == realtimeSlangDefines_
+            && runningSlangOverriddenMacros_ == realtimeSlangOverriddenMacros_
             && runningSlangUnits_ == realtimeSlangUnits_
             && runningSlangLibrary_ == realtimeSlangLibrary_
         : runningProjectCompilationFiles_.isEmpty() && sameSet(files_, desired);
@@ -869,9 +870,10 @@ void DiagnosticsController::startLsp()
     }
     const auto library = projectBuild ? realtimeSlangLibrary_ : nullptr;
     const QStringList inherited = projectBuild ? realtimeSlangDefines_ : QStringList{};
+    const QStringList overrides = projectBuild ? realtimeSlangOverriddenMacros_ : QStringList{};
     const QStringList units = projectBuild ? realtimeSlangUnits_ : QStringList{};
     lsp_->setRealtimeLibraryDir(library ? library->path() : QString());
-    lsp_->setRealtimeMacroContext(inherited, units);
+    lsp_->setRealtimeMacroContext(inherited, units, overrides);
     QString initial = files_.contains(analysisFile_) ? analysisFile_ : QString();
     if (projectBuild && !initial.isEmpty() && !compilationFiles.contains(initial)) {
         // The watcher accepts a canonical alias as a project member. Start
@@ -897,6 +899,7 @@ void DiagnosticsController::startLsp()
         runningProjectIndex_ = realtimeProjectIndex_;
         runningProjectCompilationFiles_ = projectBuild ? compilationFiles : QStringList{};
         runningSlangDefines_ = inherited;
+        runningSlangOverriddenMacros_ = overrides;
         runningSlangUnits_ = units;
         runningSlangLibrary_ = library;
         lspStarted_ = true;

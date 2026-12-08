@@ -1052,7 +1052,8 @@ private:
         const auto *context = !slangScope.files.isEmpty() && projectContext_ ? &*projectContext_ : nullptr;
         controller_->setRealtimeSlangScope(slangScope.files, slangScope.inheritedDefines,
             slangScope.unitFiles, context ? context->library : nullptr,
-            context && context->lookupUnavailable, slangDocument.owner, slangDocument.file);
+            context && context->lookupUnavailable, slangDocument.owner, slangDocument.file,
+            slangScope.overriddenProjectMacros);
         shell_->setProperty("vedit.diagnostics.slangCompilationFiles", slangScope.files);
         shell_->setProperty("vedit.diagnostics.realtimeFileSet", analysisSet);
         shell_->setProperty("vedit.diagnostics.sessionFileSet", sessionSet);
