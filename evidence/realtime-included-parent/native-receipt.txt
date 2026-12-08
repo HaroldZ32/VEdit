@@ -1,0 +1,33 @@
+
+[native-original]
+ga_top.v:12701:1 — unknown module ‘ga_child’ [sla.
+ga_top.v:12703:1 — unknown module ‘ga_absent' [sl
+ga_top.v:12704:1 — unknown module ‘ga_child’ [sla.
+module-tree: catalog ready files=4 modules=4 source='live project file set'
+search: jump opened '<scratch>/t43-low/rtl/qa_top.v' line=12701 column=23 (cursor=12701:23)
+search: jump opened '<scratch>/t43-low/rtl/qa_child.v' line=1 column=8 (cursor=1:8)
++incdir+"<scratch>/t43-low/rtl"
+"<scratch>/t43-low/rtl/qa_top.v"
+
+[final-included]
+ga_top.v:12703:1 — unknown module ‘ga_absent' [sl...
+ga_top.v:12704:36 — port ‘bogus’ does not exist in‘...
+ga_top.v:12704:23 — input port ‘data’ has no conne...
+module-tree: catalog ready files=4 modules=4 source='live project file set'
+search: jump opened '<scratch>/t43-low/rtl/qa_top.v' line=12701 column=23 (cursor=12701:23)
+search: jump opened '<scratch>/t43-low/rtl/qa_child.v' line=1 column=8 (cursor=1:8)
+search: jump opened '<scratch>/t43-low/rtl/qa_child.v' line=1 column=8 (cursor=1:8)
++incdir+"<scratch>/t43-low/rtl"
+"<scratch>/t43-low/rtl/qa_wrapper.v"
+"<scratch>/t43-low/rtl/qa_child.v"
+-y "<scratch>/final-included/tmp/vedit-slang-library-gBSwPF"
+
+[final-alias]
+t40_alias.v:12703:1 — unknown module ‘qa_absent'
+t40_alias.v:12704:36 — port ‘bogus’ does not exist in
+t40_alias.v:12704:23 — input port ‘data’ has no conn
+module-tree: catalog ready files=4 modules=4 source='live project file set'
++incdir+"<scratch>/t43-low/rtl"
+"<scratch>/t43-low/rtl/qa_wrapper.v"
+"<scratch>/t43-low/rtl/qa_child.v"
+-y "<scratch>/final-alias/tmp/vedit-slang-library-COEwxN"

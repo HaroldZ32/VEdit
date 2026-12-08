@@ -26,16 +26,20 @@
 #include "ktexteditor_provider.h"
 #include "panel_registry.h"
 
+#include <KTextEditor/AnnotationInterface>
 #include <KTextEditor/Document>
 #include <KTextEditor/View>
 
 #include <QPixmap>
 
 #include <QApplication>
+#include <QBrush>
 #include <QCoreApplication>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QLabel>
+#include <QMouseEvent>
 #include <QTemporaryDir>
 #include <QThread>
 #include <QWidget>
@@ -81,6 +85,109 @@ bool waitUntil(const std::function<bool()> &done, int timeoutMs)
         QThread::msleep(10);
     }
     return true;
+}
+
+void checkLateSlangError(vedit::app::ApplicationShell &shell, vedit::app::EditorPane &pane,
+                         vedit::workspace::diagnostics::DiagnosticsPanel &panel,
+                         const QString &stateDir, const QString &unrelatedFile)
+{
+    constexpr int errorLine = 12702;
+    const QString file = QDir(stateDir).filePath(QStringLiteral("t41_probe_top.v"));
+    const QString unknown = QStringLiteral("t41_unresolved_device");
+    QString source = QStringLiteral("module t41_supply_unit(input wire data); endmodule\n"
+                                    "module t41_probe_top;\n");
+    for (int line = 3; line <= 9563; ++line) {
+        source += QStringLiteral("t41_supply_unit u_%1();\n").arg(line);
+    }
+    source += QStringLiteral("// padding\n").repeated(errorLine - 9563);
+    source += unknown + QStringLiteral(" #(\n    .WIDTH(1)\n) u_t41_probe ();\nendmodule\n");
+    const auto bytes = source.toUtf8();
+    QFile onDisk(file);
+    QString error;
+    const bool written = onDisk.open(QIODevice::WriteOnly) && onDisk.write(bytes) == bytes.size();
+    onDisk.close();
+    check("late.saved-fixture", written && pane.openFile(file, &error), error);
+    if (pane.currentFilePath() != file) {
+        return;
+    }
+    auto *view = qobject_cast<KTextEditor::View *>(pane.editorWidget());
+    if (view == nullptr) {
+        check("late.view", false);
+        return;
+    }
+    auto *controller = panel.controller();
+    const bool diagnosed = waitUntil([&]() {
+        const auto rows = controller->lowerRowsForFile(file);
+        return panel.warningCount() >= 9500 && panel.errorCount() == 1
+            && std::any_of(rows.cbegin(), rows.cend(), [&](const auto &row) {
+                return row.line == errorLine && row.column == 0 && row.severity == 1
+                    && row.message.contains(unknown);
+            });
+    }, 20000);
+    check("late.outline-line-12703-column-1", diagnosed, panel.countsText());
+    const vedit::editor::DiagnosticsAnnotations *annotations = nullptr;
+    const bool marked = waitUntil([&]() {
+        annotations = vedit::editor::DiagnosticsAnnotations::forView(view);
+        return annotations != nullptr && annotations->underlineTextForLine(errorLine) == unknown
+            && annotations->underlineStartsAt(errorLine, 0)
+            && annotations->tooltipForLine(errorLine).contains(unknown);
+    }, 4000);
+    check("late.full-identifier-decoration", marked,
+          annotations != nullptr ? annotations->underlineTextForLine(errorLine) : QString());
+    check("late.outline-count-matches-rows", panel.statusText().contains(
+        QStringLiteral("%1 diagnostic(s)").arg(panel.issueRowCount())), panel.statusText());
+
+    const KTextEditor::Cursor inside(errorLine, static_cast<int>(unknown.size()) - 2);
+    view->setCursorPosition(inside);
+    QCoreApplication::processEvents();
+    const QPoint point = view->cursorToCoordinate(inside) + QPoint(1, 3);
+    auto *target = view->childAt(point);
+    if (target != nullptr) {
+        const QPoint local = target->mapFrom(view, point);
+        QMouseEvent move(QEvent::MouseMove, local, target->mapToGlobal(local), Qt::NoButton,
+                          Qt::NoButton, Qt::NoModifier);
+        QCoreApplication::sendEvent(target, &move);
+    }
+    const auto popupVisible = [&]() {
+        const auto *label = view->findChild<QLabel *>(QStringLiteral("veditHoverPopupText"));
+        return label != nullptr && label->isVisible() && label->text().contains(unknown);
+    };
+    check("late.hover-on-identifier-tail", waitUntil(popupVisible, 3000));
+
+    view->document()->removeText(KTextEditor::Range(errorLine, 0, errorLine + 3, 0));
+    const bool cleared = waitUntil([&]() {
+        return controller->analyzeWasDirty() && panel.warningCount() >= 9500
+            && panel.errorCount() == 0 && !popupVisible()
+            && annotations != nullptr && annotations->underlineRangeCountForLine(errorLine) == 0
+            && annotations->tooltipForLine(errorLine).isEmpty();
+    }, 20000);
+    check("late.clean-edit-clears-gutter-underline-and-hover", cleared, panel.countsText());
+    check("late.saved-source-unchanged", onDisk.open(QIODevice::ReadOnly) && onDisk.readAll() == bytes);
+    onDisk.close();
+
+    auto *other = shell.editorArea()->splitActive(Qt::Horizontal);
+    if (other == nullptr || !other->openFile(unrelatedFile, &error)) {
+        check("late.unrelated-split", false, error);
+        return;
+    }
+    auto *otherView = qobject_cast<KTextEditor::View *>(other->editorWidget());
+    const bool isolated = otherView != nullptr && waitUntil([&]() {
+        const auto *otherAnnotations = vedit::editor::DiagnosticsAnnotations::forView(otherView);
+        return controller->analyzeFileName() == unrelatedFile && otherAnnotations != nullptr
+            && otherAnnotations->tooltipForLine(errorLine).isEmpty() && !popupVisible();
+    }, 5000);
+    check("late.unrelated-split", isolated);
+    if (isolated) {
+        auto *otherAnnotations = vedit::editor::DiagnosticsAnnotations::forView(otherView);
+        const auto previous = otherAnnotations->entries();
+        const vedit::editor::DiagnosticAnnotation warning{1, 1, 1, 1, 2, QStringLiteral("warning"), {}};
+        const vedit::editor::DiagnosticAnnotation errorRow{1, 5, 1, 5, 1, QStringLiteral("error"), {}};
+        otherAnnotations->setEntries({warning, errorRow});
+        const QBrush background = otherView->annotationModel()->data(1, Qt::BackgroundRole).value<QBrush>();
+        check("late.same-line-gutter-prefers-error", background.color() == vedit::editor::diagnosticsSeverityColor(1)
+              && otherAnnotations->tooltipForLine(1) == QStringLiteral("warning\nerror"));
+        otherAnnotations->setEntries(previous);
+    }
 }
 
 void checkBufferSeam(const QString &stateDir, const QString &backend, const QString &parserError,
@@ -221,6 +328,9 @@ void checkBufferSeam(const QString &stateDir, const QString &backend, const QStr
     }, 30000);
     check("seam.repaired-buffer-clears-error", diagnosed && inlineError && errorsCleared,
           panel->statusText());
+    if (backend == QStringLiteral("slang")) {
+        checkLateSlangError(shell, *pane, *panel, stateDir, file);
+    }
 }
 
 } // namespace

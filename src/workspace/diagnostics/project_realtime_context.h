@@ -186,7 +186,7 @@ struct ProjectRealtimeContext {
     ProjectRealtimeScope scope(QStringList direct, const QString &active, const QString &buffer,
                                const QStringList &includeDirs, const QStringList &defines,
                                const QString &compiler, const QString &root,
-                               QStringList requestedModules = {}) const
+                               QStringList requestedModules = {}, const QString &bufferPath = {}) const
     {
         ProjectRealtimeScope scope{std::move(direct), {}, {}, {}};
         const auto finish = [&] {
@@ -203,8 +203,12 @@ struct ProjectRealtimeContext {
         }
         QHash<QString, QString> activeDefinitions;
         if (!keepsIndependentScope(active)) {
-            const QString activeText = sourceWithHeaders(withoutComments(buffer), active, includeDirs);
-            const auto activeReferences = referencedMacros(activeText);
+            const bool included = !bufferPath.isEmpty() && bufferPath != active;
+            const QString activeText = sourceWithHeaders(withoutComments(buffer), included ? bufferPath : active, includeDirs);
+            auto activeReferences = referencedMacros(activeText);
+            if (included) {
+                activeReferences.unite(sourceMacros.value(active));
+            }
             activeDefinitions = inheritedMacros(active, activeReferences, includeDirs, defines,
                                                         compiler, root, scope.error);
         }

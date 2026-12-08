@@ -613,6 +613,7 @@ private:
             closure.insert(it.key(), it.value());
         }
         QStringList includedDefinitions;
+        QVariantMap includedOwners;
         QVariantMap owners;
         for (const auto &module : catalog_.modules) {
             if (!module.compilationUnit.isEmpty()) {
@@ -622,6 +623,15 @@ private:
                 module.compilationUnit.isEmpty() ? module.file : module.compilationUnit);
             if (catalog_.find(module.name) == &module && !owner.isEmpty()) {
                 owners.insert(module.name, owner);
+                if (!module.compilationUnit.isEmpty() && !module.file.isEmpty()) {
+                    const QString file = QDir::cleanPath(module.file);
+                    if (!includedOwners.contains(file)) {
+                        includedOwners.insert(file, owner);
+                    } else if (includedOwners.value(file).toString() != owner) {
+                        // A document with different compiler owners has no unique build context.
+                        includedOwners.insert(file, QString());
+                    }
+                }
             }
         }
         using diagnostics::realtime_scope::CatalogDependencySites;
@@ -648,7 +658,8 @@ private:
             || cleanIndependentUnits != shell_->property("vedit.moduleTree.cleanIndependentUnits").toBool()
             || owners != shell_->property("vedit.moduleTree.owners").toMap()
             || sites != shell_->property("vedit.moduleTree.closureSites").value<CatalogDependencySites>()
-            || includedDefinitions != shell_->property("vedit.moduleTree.includedDefinitions").toStringList();
+            || includedDefinitions != shell_->property("vedit.moduleTree.includedDefinitions").toStringList()
+            || includedOwners != shell_->property("vedit.moduleTree.includedOwners").toMap();
         shell_->setProperty("vedit.moduleTree.closure", closure);
         shell_->setProperty("vedit.moduleTree.independentUnits", independentUnits);
         shell_->setProperty("vedit.moduleTree.cleanIndependentUnits", cleanIndependentUnits);
@@ -657,6 +668,7 @@ private:
         shell_->setProperty("vedit.moduleTree.sourceCutoffMs", catalog_.valid ? catalogSourceCutoffMs_ : 0);
         shell_->setProperty("vedit.moduleTree.catalogFilesRevision", catalog_.valid ? catalogFilesRevision_ : QVariant{});
         shell_->setProperty("vedit.moduleTree.includedDefinitions", includedDefinitions);
+        shell_->setProperty("vedit.moduleTree.includedOwners", includedOwners);
         if (closureChanged) {
             const auto revision = shell_->property("vedit.moduleTree.scopeRevision").toULongLong();
             shell_->setProperty("vedit.moduleTree.scopeRevision", revision + 1);

@@ -15,6 +15,7 @@
 
 #include <QFrame>
 #include <QString>
+#include <QStringView>
 #include <QVector>
 
 class QLabel;
@@ -22,10 +23,10 @@ class QPushButton;
 
 namespace vedit::workspace::diagnostics {
 
-/// The row whose range covers (line, column). Rows without a usable end
-/// position cover their whole line: the CLI producers do not always report an
-/// end column, and a diagnostic that cannot be hovered is a dead end.
-const DiagnosticEntry *diagnosticAt(const QVector<DiagnosticEntry> &rows, int line, int column);
+/// The highest severity row at (line, column). A point on an identifier uses
+/// that identifier's span. Line-only rows remain available as a fallback.
+const DiagnosticEntry *diagnosticAt(const QVector<DiagnosticEntry> &rows, int line, int column,
+                                    QStringView lineText = {});
 
 /// "Error" / "Warning" / "Information" / "Hint" (LSP severity scale).
 QString severityLabel(int severity);

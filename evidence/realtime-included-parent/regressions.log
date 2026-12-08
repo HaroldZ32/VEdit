@@ -1,0 +1,32 @@
+INCLUDED-PARENT saved=0 catalogued=1 rows=[2:unknown macro or compiler directive '`T40_WRAPPER_WIDTH'|12703:unknown module 't40_late_child'|12710:unknown module 't40_true_missing'|2:unused net 'scope_control']
+INCLUDED-PARENT edited=0 isolated=1 unchanged=1 rows=[2:unknown macro or compiler directive '`T40_WRAPPER_WIDTH'|12703:unknown module 't40_late_child'|12710:unknown module 't40_true_missing'|2:unused net 'scope_control']
+included-parent red exit=1
+ 1/24 Test  #90: vedit-realtime-depth-switch-e2e ....................   Passed    5.32 sec
+ 2/24 Test  #94: vedit-rm2-project-switch-e2e .......................   Passed    5.22 sec
+ 3/24 Test #100: vedit-module-closure-e2e ...........................   Passed    6.15 sec
+ 4/24 Test #101: vedit-realtime-context-e2e .........................   Passed   22.04 sec
+ 5/24 Test #102: vedit-realtime-hierarchy-e2e .......................   Passed    4.30 sec
+103: INCLUDED-PARENT saved=1 catalogued=1 rows=[12708:port 'bad_saved' does not exist in 't40_late_child'|12710:unknown module 't40_true_missing'|2:unused net 'scope_control']
+103: INCLUDED-PARENT edited=1 isolated=1 unchanged=1 rows=[12708:port 'bad_edited' does not exist in 't40_late_child'|12710:unknown module 't40_true_missing'|2:unused net 'scope_control']
+ 6/24 Test #103: vedit-realtime-included-parent-e2e .................   Passed    3.09 sec
+104: INCLUDED-PARENT saved=1 catalogued=1 rows=[12708:port 'bad_saved' does not exist in 't40_late_child'|12710:unknown module 't40_true_missing'|2:unused net 'scope_control']
+104: INCLUDED-PARENT edited=1 isolated=1 unchanged=1 rows=[12708:port 'bad_edited' does not exist in 't40_late_child'|12710:unknown module 't40_true_missing'|2:unused net 'scope_control']
+ 7/24 Test #104: vedit-realtime-included-parent-alias-e2e ...........   Passed    3.11 sec
+ 8/24 Test #105: vedit-realtime-independent-children-e2e ............   Passed    1.59 sec
+ 9/24 Test #106: vedit-realtime-mixed-children-e2e ..................   Passed    1.60 sec
+10/24 Test #107: vedit-realtime-saved-mixed-children-e2e ............   Passed    2.20 sec
+11/24 Test #108: vedit-realtime-shared-owner-children-e2e ...........   Passed    1.60 sec
+12/24 Test #109: vedit-realtime-many-fallback-providers-e2e .........   Passed    2.20 sec
+13/24 Test #110: vedit-realtime-computed-include-e2e ................   Passed    2.20 sec
+14/24 Test #111: vedit-realtime-fallback-candidate-fanout-e2e .......   Passed    0.16 sec
+15/24 Test #112: vedit-realtime-independent-protection-fanout-e2e ...   Passed    0.23 sec
+16/24 Test #113: vedit-realtime-ordered-macro-providers-e2e .........   Passed    1.31 sec
+17/24 Test #114: vedit-realtime-ordered-macro-failure-e2e ...........   Passed    2.79 sec
+18/24 Test #115: vedit-realtime-ordered-macro-leaf-failure-e2e ......   Passed    4.90 sec
+19/24 Test #116: vedit-realtime-ordered-macro-scale-e2e .............   Passed    1.44 sec
+20/24 Test #118: vedit-filelist-authority-e2e .......................   Passed    4.06 sec
+21/24 Test #119: vedit-filelist-authority-verible-e2e ...............   Passed    1.41 sec
+22/24 Test #120: vedit-filelist-authority-config-e2e ................   Passed    4.08 sec
+23/24 Test #121: vedit-filelist-authority-include-e2e ...............   Passed    2.21 sec
+24/24 Test #122: vedit-filelist-authority-wrapper-e2e ...............   Passed    2.29 sec
+100% tests passed, 0 tests failed out of 24

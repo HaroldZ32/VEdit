@@ -830,6 +830,12 @@ void DiagnosticsController::startLsp()
             }
         }
     }
+    if (projectBuild && !initial.isEmpty() && !compilationFiles.contains(initial)
+        && compilationFiles.contains(realtimeSlangOwner_)) {
+        // Bootstrap the session through the includer. The active include is sent
+        // as an editor buffer after the build context is applied.
+        initial = realtimeSlangOwner_;
+    }
     lsp_->setInitialDocument(initial);
     if (lsp_->start(lsPath_, workspaceRoot_, rulesPath_, compilationFiles, &error)) {
         runningProjectIndex_ = realtimeProjectIndex_;
@@ -1084,7 +1090,7 @@ void DiagnosticsController::refresh()
             }
             const bool awaitingBuffer = !analysisFile_.isEmpty() && !bufferApplied_ && files_.contains(analysisFile_);
             if (!awaitingBuffer && !analysisFile_.isEmpty() && !symbolsRequested_ && outlineRequest_ == 0) {
-                outlineRequest_ = lsp_->requestSymbols(analysisFile_);
+                outlineRequest_ = lsp_->requestSymbols(lspDocument(analysisFile_));
                 outlineAnalysis_ = analysisCount_;
                 symbolsRequested_ = outlineRequest_ != 0;
             }
@@ -1096,7 +1102,7 @@ void DiagnosticsController::refresh()
                     if (isScopeExcluded(file)) {
                         continue; // RM-17b: an excluded file is not requested
                     }
-                    const quint64 id = lsp_->requestDiagnostics(file);
+                    const quint64 id = lsp_->requestDiagnostics(lspDocument(file));
                     if (id != 0) {
                         lspDiagnostics_.append(DiagnosticTicket{id, file, analysisCount_, editSeq_.value(file)});
                         lastDiagnosticsRequestFiles_.append(file);
@@ -1128,9 +1134,17 @@ void DiagnosticsController::refresh()
     finaliseState();
 }
 
+const QString &DiagnosticsController::lspDocument(const QString &file) const
+{
+    // The server publishes against the spelling used by the actual include.
+    // Keep the editor spelling in the diagnostic ticket and displayed rows.
+    return file == analysisFile_ && usesProjectSlangBuild() && !realtimeSlangDocument_.isEmpty()
+        ? realtimeSlangDocument_ : file;
+}
+
 bool DiagnosticsController::pushAnalysisBuffer(QString *error)
 {
-    if (!lsp_->changeBuffer(analysisFile_, analysisText_, error)) {
+    if (!lsp_->changeBuffer(lspDocument(analysisFile_), analysisText_, error)) {
         return false;
     }
     if (lsp_->backendKind() == LspBackendKind::Slang) {
@@ -1311,7 +1325,7 @@ void DiagnosticsController::pollServerSilence()
         if (isScopeExcluded(file)) {
             continue;
         }
-        const quint64 id = lsp_->requestDiagnostics(file);
+        const quint64 id = lsp_->requestDiagnostics(lspDocument(file));
         if (id != 0) {
             lspDiagnostics_.append(DiagnosticTicket{id, file, analysisCount_, editSeq_.value(file)});
         }
@@ -1458,7 +1472,7 @@ void DiagnosticsController::composeSessionMessage()
 
 quint64 DiagnosticsController::requestDefinition(const QString &file, int line, int character)
 {
-    navigation_ = lsp_ ? lsp_->requestDefinition(file, line, character) : 0;
+    navigation_ = lsp_ ? lsp_->requestDefinition(lspDocument(file), line, character) : 0;
     return navigation_;
 }
 
@@ -2077,6 +2091,42 @@ QVector<DiagnosticEntry> DiagnosticsController::mergedDiagnosticsForFile(const Q
         return left.severity < right.severity;
     });
     return rows;
+}
+
+QVector<DiagnosticEntry> DiagnosticsController::editorDiagnosticsForFile(const QString &file) const
+{
+    if (!retainedLowerEvaluated_.contains(file)) {
+        return mergedDiagnosticsForFile(file);
+    }
+    const auto project = cliByFile_.constFind(file);
+    if (!coveredFiles_.contains(file) || project == cliByFile_.constEnd() || project->isEmpty()) {
+        return lowerRowsForFile(file);
+    }
+    auto &cache = editorDiagnosticsCache_;
+    if (cache.file == file && cache.viewRevision == viewRevision_
+        && cache.fileRevision == fileViewRevision_) {
+        return cache.rows;
+    }
+
+    // Keep the realtime span/message when the project pass reports the same
+    // finding. Include the column so separate occurrences on one line survive.
+    const auto key = [](const DiagnosticEntry &row, DiagnosticOrigin origin) {
+        return diagnosticMergeKey(row, origin) + QLatin1Char('|') + QString::number(row.column);
+    };
+    auto rows = lowerRowsForFile(file);
+    QSet<QString> seen;
+    for (const auto &row : std::as_const(rows)) {
+        seen.insert(key(row, DiagnosticOrigin::Lsp));
+    }
+    for (const auto &row : *project) {
+        const QString projectKey = key(row, DiagnosticOrigin::Cli);
+        if (!seen.contains(projectKey)) {
+            seen.insert(projectKey);
+            rows.append(toDisplayEntry(row));
+        }
+    }
+    cache = {file, viewRevision_, fileViewRevision_, std::move(rows)};
+    return cache.rows;
 }
 
 void DiagnosticsController::setLaneDiagnostics(const QString &source,

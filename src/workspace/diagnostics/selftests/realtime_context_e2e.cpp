@@ -704,6 +704,102 @@ int independentProtectionFanout(const QString &compiler)
     return correct ? 0 : 1;
 }
 
+int includedParentRealtime(bool useAlias)
+{
+    QTemporaryDir temp;
+    const QString root = temp.filePath(u"project"_s);
+    const QString list = root + u"/top.f"_s;
+    const QString wrapper = root + u"/rtl/wrapper.v"_s;
+    const QString physicalParent = root + u"/headers/parent_body.v"_s;
+    const QString parent = useAlias ? root + u"/headers/renamed_parent.v"_s : physicalParent;
+    const QString child = root + u"/rtl/nonmatching_child_owner.v"_s;
+    const QString outside = root + u"/headers/loose_copy.v"_s;
+    QByteArray saved = "module t40_top(input wire a);\n"
+                       "  wire [`T40_WRAPPER_WIDTH-1:0] scope_control;\n";
+    saved += QByteArray("  // source padding for the late instantiation\n").repeated(12700);
+    saved += "t40_late_child\n#(\n  .P(2)\n) u_actual (\n  .a(a),\n  .bad_saved(a)\n);\n"
+             "t40_true_missing u_missing();\nendmodule\n";
+    if (!temp.isValid() || !writeFile(list, "-f lists/inputs.f\n")
+        || !writeFile(root + u"/lists/inputs.f"_s,
+                      "+incdir+../headers\n+define+T40_ENABLE=1\n../rtl/wrapper.v\n../rtl/nonmatching_child_owner.v\n")
+        || !writeFile(wrapper, "`define T40_WRAPPER_WIDTH 8\n`include \"parent_body.v\"\n")
+        || !writeFile(physicalParent, saved) || !writeFile(outside, saved)
+        || (useAlias && !QFile::link(physicalParent, parent))
+        || !writeFile(child, "`ifdef T40_ENABLE\nmodule t40_leaf(input wire a); endmodule\n"
+                              "module t40_late_child #(parameter P = 1)(input wire a);\n"
+                              "  t40_leaf u_leaf(.a(a));\n  t40_leaf u_leaf2(.a(a));\nendmodule\n`endif\n")) {
+        return 1;
+    }
+    auto editor = vedit::editor::makeEditCoreProvider();
+    vedit::app::ShellOptions options;
+    options.projectRoot = root;
+    options.stateDir = temp.filePath(u"state"_s);
+    options.restoreSession = false;
+    if (!writeFile(options.stateDir + u"/settings.toml"_s,
+                   "\"tools.lsp_backend\" = \"slang\"\n\"tools.lint_engine\" = \"slang\"\n")) {
+        return 1;
+    }
+    vedit::app::ApplicationShell shell(options);
+    shell.editorArea()->setProvider(editor.get());
+    auto *pane = shell.editorArea()->ensurePane();
+    workspace::IntegrationOptions integration;
+    integration.projectRoot = root;
+    integration.stateDir = options.stateDir;
+    workspace::installProject(shell, integration);
+    workspace::installModuleTree(shell, integration);
+    workspace::installDiagnostics(shell, integration);
+    auto *model = workspace::projectModelForShell(shell);
+    auto *controller = workspace::diagnosticsControllerForShell(shell);
+    shell.show();
+    QString error;
+    if (model == nullptr || controller == nullptr || !pane->openFile(parent, &error)
+        || !model->importFilelists({list}, &error)) {
+        std::printf("INCLUDED-PARENT setup failed: %s\n", qPrintable(error));
+        return 1;
+    }
+    const auto text = [&](const QString &path) {
+        QStringList messages;
+        for (const auto &row : controller->lowerRowsForFile(path)) {
+            messages.append(QString::number(row.line + 1) + u':' + row.message);
+        }
+        return messages.join(u'|');
+    };
+    const auto contextual = [&](QStringView port) {
+        const QString messages = text(parent);
+        const auto context = shell.property("vedit.diagnostics.slangCompilationFiles").toStringList();
+        return model->files() == QStringList{wrapper, child} && context == QStringList{wrapper, child}
+            && messages.contains(port) && messages.contains(u"12710:unknown module 't40_true_missing'")
+            && !messages.contains(u"unknown module 't40_late_child'") && !messages.contains(u"unknown macro");
+    };
+    const bool opened = waitFor([&] { return contextual(u"12708:port 'bad_saved'"); });
+    const bool catalogued = shell.property("vedit.moduleTree.closure").toMap().value(wrapper).toStringList()
+        == QStringList{child};
+    std::printf("INCLUDED-PARENT saved=%d catalogued=%d rows=[%s]\n", opened, catalogued, qPrintable(text(parent)));
+    if (!catalogued || !pane->openFile(outside, &error)) {
+        return 1;
+    }
+    const bool isolated = waitFor([&] {
+        const QString messages = text(outside);
+        return shell.property("vedit.diagnostics.slangCompilationFiles").toStringList().isEmpty()
+            && messages.contains(u"12703:unknown module 't40_late_child'")
+            && messages.contains(u"12710:unknown module 't40_true_missing'");
+    });
+    if (!pane->openFile(parent, &error)) {
+        return 1;
+    }
+    auto *view = qobject_cast<KTextEditor::View *>(pane->editorWidget());
+    if (view == nullptr) {
+        return 1;
+    }
+    view->document()->setText(QString::fromUtf8(saved).replace(u"bad_saved"_s, u"bad_edited"_s));
+    const bool edited = waitFor([&] { return contextual(u"12708:port 'bad_edited'"); });
+    QFile disk(parent);
+    const bool unchanged = disk.open(QIODevice::ReadOnly) && disk.readAll() == saved;
+    std::printf("INCLUDED-PARENT edited=%d isolated=%d unchanged=%d rows=[%s]\n",
+                edited, isolated, unchanged, qPrintable(text(parent)));
+    return opened && edited && isolated && unchanged ? 0 : 1;
+}
+
 int hierarchicalImportedLint()
 {
     QTemporaryDir temp;
@@ -1057,6 +1153,10 @@ int main(int argc, char **argv)
     }
     if (qt.arguments().contains(u"--hierarchical"_s)) {
         return hierarchicalImportedLint();
+    }
+    if (qt.arguments().contains(u"--included-parent"_s)
+        || qt.arguments().contains(u"--included-parent-alias"_s)) {
+        return includedParentRealtime(qt.arguments().contains(u"--included-parent-alias"_s));
     }
     if (qt.arguments().contains(u"--independent-catalog-children"_s)) {
         return independentCatalogChildren();

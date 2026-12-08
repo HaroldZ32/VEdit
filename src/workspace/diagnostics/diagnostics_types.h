@@ -48,6 +48,8 @@ struct DiagnosticEntry {
     QString optionName;
     QString source;    ///< "verible" / "slang" / backend name
     QString message;
+
+    bool operator==(const DiagnosticEntry &) const = default;
 };
 
 /// One outline entry produced from `textDocument/documentSymbol`.

@@ -194,9 +194,11 @@ public:
     bool usesProjectSlangBuild() const;
     void setRealtimeSlangScope(const QStringList &files, const QStringList &inheritedDefines,
                                const QStringList &units, std::shared_ptr<QTemporaryDir> library,
-                               bool lookupUnavailable)
+                               bool lookupUnavailable, const QString &owner, const QString &document)
     {
         realtimeSlangFiles_ = files;
+        realtimeSlangOwner_ = owner;
+        realtimeSlangDocument_ = document;
         realtimeSlangDefines_ = inheritedDefines;
         realtimeSlangUnits_ = units;
         realtimeSlangLibrary_ = std::move(library);
@@ -323,8 +325,10 @@ public:
     /// The merged view: per file the live upper layer when there is one, the
     /// lower layer otherwise; one row per distinct finding.
     QVector<DiagnosticEntry> mergedDiagnostics() const;
-    /// The merged view restricted to one file (editor/gutter/hover path).
+    /// The merged verdict for one file, with project coverage taking precedence.
     QVector<DiagnosticEntry> mergedDiagnosticsForFile(const QString &file) const;
+    /// Editor markers and hover use realtime rows plus distinct live project findings.
+    QVector<DiagnosticEntry> editorDiagnosticsForFile(const QString &file) const;
 
     // --- rows produced by a WORKSPACE LANE (AC-6.4) -----------------------
     // A lane owns its own tools (the VHDL lane runs GHDL + VSG), but this
@@ -522,6 +526,7 @@ private:
 
     void startLsp();
     QStringList lspDiagnosticScope() const;
+    const QString &lspDocument(const QString &file) const;
     bool pushAnalysisBuffer(QString *error);
     void startLints(const QStringList &dirtyFiles);
     void cancelLints();
@@ -599,6 +604,15 @@ private:
     QStringList passLintedFiles_; ///< effective files of the running pass
     quint64 viewRevision_ = 0;
     quint64 fileViewRevision_ = 0;
+    // Hover and annotation polling often read the same overlay. Keep one file's
+    // combined rows so mouse moves don't repeatedly build the deduplication set.
+    struct EditorDiagnosticsCache {
+        QString file;
+        quint64 viewRevision = 0;
+        quint64 fileRevision = 0;
+        QVector<DiagnosticEntry> rows;
+    };
+    mutable EditorDiagnosticsCache editorDiagnosticsCache_;
     /// What takeLivePublish() already handed out; a consumer that calls it twice
     /// with no change in between gets an empty answer (never a duplicate full
     /// map). See the T9 comment on the method.
@@ -634,6 +648,8 @@ private:
     QStringList runningProjectIndex_;
     QStringList realtimeProjectCompilationFiles_;
     QStringList realtimeSlangFiles_;
+    QString realtimeSlangOwner_;
+    QString realtimeSlangDocument_;
     QStringList realtimeSlangDefines_;
     QStringList realtimeSlangUnits_;
     QStringList runningProjectCompilationFiles_;

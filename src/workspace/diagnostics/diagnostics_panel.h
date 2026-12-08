@@ -16,6 +16,7 @@
 
 #include <QColor>
 #include <QString>
+#include <QVector>
 #include <QWidget>
 
 class QLabel;
@@ -28,6 +29,7 @@ class QTreeWidgetItem;
 
 namespace vedit::workspace::diagnostics {
 
+struct DiagnosticEntry;
 class DiagnosticsController;
 class OutlineModel;
 
@@ -100,7 +102,7 @@ protected:
     void showEvent(QShowEvent *event) override;
 
 private:
-    void rebuildDiagnostics();
+    void rebuildDiagnostics(const QVector<DiagnosticEntry> &rows);
     void jumpToOutline(const QModelIndex &index);
     void jumpToIssue(QTreeWidgetItem *item);
     /// 0-based line/column -> the 1-based position of the jump contract.
