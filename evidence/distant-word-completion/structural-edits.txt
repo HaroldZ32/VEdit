@@ -1,0 +1,23 @@
+Before patch (22,717-line fixture, warm native Qt view)
+FAIL distant candidates stay immediately available through repeated Enter 
+FAIL distant candidates stay immediately available through repeated undo 
+LANGUAGE TEST failures=2
+
+After patch (100,001-line fixture, warm native Qt view)
+58: PASS distant candidates stay immediately available through repeated Enter 
+58: PASS distant candidates stay immediately available through repeated undo 
+58: PASS distant identifier in multiline paste becomes available 
+58: PASS multiline-pasted candidate is visible before deleting its declaration 
+58: PASS multiline deletion invalidates the old candidate 
+58: PASS multiline deletion retained the untouched declaration 
+58: PASS distant completion preserved saved bytes 
+58: LANGUAGE TEST failures=0
+100% tests passed, 0 tests failed out of 1
+
+Frozen xcb candidate after Enter, undo and multiline paste/undo
+vd-app SHA-256 065d0f1c1f5e644a59c300749c09ca6a5af77c5d003aa4ee5e838a3658dd99e0
+clipboard line 24000:   assign result_bit = t85_distantPayload_exact;
+after_publish 23999 diagnostic(s)
+after_publish T; t85_distantPayload_exact
+after_publish — unused net ‘t85_distantPayload_exact'
+Saved HDL byte-for-byte unchanged.

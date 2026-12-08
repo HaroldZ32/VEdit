@@ -344,6 +344,51 @@ void distantIdentifiers(View *view)
     view->abortCompletion();
     view->setAutomaticInvocationEnabled(true);
 
+    position(targetLine, u"t85_repla"_s);
+    const int originalLines = document->lines();
+    const auto immediate = [&](int line) {
+        view->setCursorPosition(Cursor(line, assignment.size() + 9));
+        manual();
+        const bool active = view->isCompletionActive();
+        view->abortCompletion();
+        return active;
+    };
+    bool retainedDuringNewlines = true;
+    bool retainedDuringUndo = true;
+    for (int i = 0; i < 8; ++i) {
+        view->setCursorPosition(Cursor(1, 0));
+        key(view, Qt::Key_Return);
+        retainedDuringNewlines &= immediate(targetLine + 1);
+        view->setCursorPosition(Cursor(1, 0));
+        key(view, Qt::Key_Z, Qt::ControlModifier);
+        // Restore the prefix independently of the user's Enter undo entry.
+        if (document->lines() > originalLines) {
+            key(view, Qt::Key_Z, Qt::ControlModifier);
+        }
+        retainedDuringUndo &= document->lines() == originalLines && immediate(targetLine);
+    }
+    check(u"distant candidates stay immediately available through repeated Enter"_s, retainedDuringNewlines);
+    check(u"distant candidates stay immediately available through repeated undo"_s, retainedDuringUndo);
+
+    const QString inserted = u"  wire t88_pasted_unique;\n"_s + u"  // pasted\n"_s.repeated(63);
+    document->insertText(Cursor(1, 0), inserted);
+    position(targetLine + 64, u"t88_pasted"_s);
+    manual();
+    if (check(u"distant identifier in multiline paste becomes available"_s,
+              waitFor([&] { return view->isCompletionActive(); }))) {
+        selectFirst(view);
+        expectLine(view, targetLine + 64, assignment + u"t88_pasted_unique;");
+    }
+    position(targetLine + 64, u"t88_pasted"_s);
+    manual();
+    check(u"multiline-pasted candidate is visible before deleting its declaration"_s,
+          waitFor([&] { return view->isCompletionActive(); }));
+    document->removeText(KTextEditor::Range(1, 0, 65, 0));
+    check(u"multiline deletion invalidates the old candidate"_s,
+          waitFor([&] { return !view->isCompletionActive(); }));
+    position(targetLine, u"t85_repla"_s);
+    check(u"multiline deletion retained the untouched declaration"_s, immediate(targetLine));
+
     document->insertLine(1, u"// new unsaved line"_s);
     position(targetLine + 1, u"t85_repla"_s);
     manual();
@@ -399,7 +444,7 @@ int main(int argc, char **argv)
     const QByteArray distantFixture = QByteArray("module example;\n\n  wire t85_distantPayload_exact;\n")
         + QByteArray("  // filler\n").repeated(12698)
         + QByteArray("  wire result_bit;\n  assign result_bit = 0;\nendmodule\n")
-        + QByteArray("  // footer\n").repeated(10012)
+        + QByteArray("  // footer\n").repeated(87296)
         + QByteArray("module other; wire t85_downHere_ready; endmodule\n");
     if (!check(u"distant identifier fixture"_s, writeFile(path(u"distant.sv"), distantFixture))) {
         return 1;

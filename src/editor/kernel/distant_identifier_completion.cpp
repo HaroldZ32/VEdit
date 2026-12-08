@@ -9,10 +9,13 @@
 #include <QIcon>
 #include <QPointer>
 #include <QSet>
+#include <QThreadPool>
 #include <QTimer>
 
 #include <algorithm>
+#include <limits>
 #include <map>
+#include <memory>
 #include <set>
 #include <utility>
 #include <vector>
@@ -28,6 +31,8 @@ using KTextEditor::View;
 constexpr int kKateWordRadius = 10000; // KTextEditor 6.24 KateWordCompletionModel::allMatches
 constexpr int kLinesPerSlice = 256;
 constexpr int kMaxItems = 100;
+constexpr int kImmediateRows = 16;
+constexpr int kMaxSpliceRows = 4096;
 
 bool isIdentifierStart(QChar c)
 {
@@ -63,20 +68,45 @@ QSet<QString> identifiers(QStringView line)
 class IdentifierIndex final : public QObject {
     Q_OBJECT
 
+    struct IndexedLine {
+        int number;
+        QSet<QString> words;
+    };
+
+    struct ByLineNumber {
+        using is_transparent = void;
+        bool operator()(const IndexedLine *a, const IndexedLine *b) const { return a->number < b->number; }
+        bool operator()(const IndexedLine *a, int b) const { return a->number < b; }
+        bool operator()(int a, const IndexedLine *b) const { return a < b->number; }
+    };
+    using LineSet = std::set<IndexedLine *, ByLineNumber>;
+
 public:
-    explicit IdentifierIndex(Document *document) : QObject(document), document_(document)
+    explicit IdentifierIndex(Document *document) : QObject(document), document_(document), observedLines_(document->lines())
     {
         timer_.setSingleShot(true);
         connect(&timer_, &QTimer::timeout, this, &IdentifierIndex::indexSlice);
-        connect(document, &Document::lineWrapped, this, [this] { structureChanged_ = true; });
-        connect(document, &Document::lineUnwrapped, this, [this] { structureChanged_ = true; });
-        connect(document, &Document::textInserted, this, [this](Document *, Cursor at, const QString &text) {
-            changedLines_.insert(at.line());
-            structureChanged_ |= text.contains(u'\n');
+        connect(document, &Document::lineWrapped, this, [this](Document *, Cursor at) {
+            if (dirtyLast_ >= at.line()) {
+                ++dirtyLast_;
+            }
+            ++lineDelta_;
+            structural_ = true;
+            noteRange(at.line(), at.line() + 1);
+        });
+        connect(document, &Document::lineUnwrapped, this, [this](Document *, int removedLine) {
+            if (dirtyLast_ >= removedLine) {
+                --dirtyLast_;
+            }
+            --lineDelta_;
+            structural_ = true;
+            noteRange(removedLine - 1, removedLine - 1);
+        });
+        connect(document, &Document::textInserted, this, [this](Document *, Cursor at, const QString &) {
+            noteTextChange(at.line());
         });
         connect(document, &Document::textRemoved, this, [this](Document *, Range range, const QString &) {
-            changedLines_.insert(range.start().line());
-            structureChanged_ |= !range.onSingleLine();
+            noteTextChange(std::min(range.start().line(), document_->lines() - 1));
         });
         connect(document, &Document::textChanged, this, &IdentifierIndex::applyChanges);
         connect(document, &Document::documentUrlChanged, this, &IdentifierIndex::clear);
@@ -114,67 +144,154 @@ public:
         return results;
     }
 
+    bool ready() const
+    {
+        return dirtyLast_ < 0 && pending_.empty() && std::ssize(lines_) == document_->lines();
+    }
+
 Q_SIGNALS:
     void changed();
 
 private:
-    static bool distantOnly(const std::set<int> &positions, int cursor)
+    static bool distantOnly(const LineSet &positions, int cursor)
     {
         const auto nearby = positions.lower_bound(std::max(0, cursor - kKateWordRadius));
-        return nearby == positions.end() || *nearby - cursor >= kKateWordRadius;
+        return nearby == positions.end() || (*nearby)->number - cursor >= kKateWordRadius;
+    }
+
+    void noteRange(int first, int last)
+    {
+        dirtyFirst_ = std::min(dirtyFirst_, first);
+        dirtyLast_ = std::max(dirtyLast_, last);
+    }
+
+    void noteTextChange(int line)
+    {
+        noteRange(line, line);
+        if (!structural_) {
+            changedLines_.insert(line);
+        }
     }
 
     void schedule()
     {
-        if (!activeViews_.isEmpty() && document_->lines() > kKateWordRadius
-            && std::ssize(lines_) < document_->lines() && !timer_.isActive()) {
+        if (!activeViews_.isEmpty() && document_->lines() > kKateWordRadius && !ready() && !timer_.isActive()) {
             timer_.start(0);
         }
+    }
+
+    void resetTransaction()
+    {
+        dirtyFirst_ = std::numeric_limits<int>::max();
+        dirtyLast_ = -1;
+        lineDelta_ = 0;
+        structural_ = false;
+        changedLines_.clear();
     }
 
     void clear()
     {
         timer_.stop();
-        lines_.clear();
-        occurrences_.clear();
+        pending_.clear();
+        if (!lines_.empty()) {
+            // A full replacement/reload has no reusable line identities. Destroy
+            // the detached value-only index away from the editor event loop.
+            QThreadPool::globalInstance()->start(
+                [oldLines = std::exchange(lines_, {}), oldWords = std::exchange(occurrences_, {})] {
+                    Q_UNUSED(oldLines);
+                    Q_UNUSED(oldWords);
+                });
+        }
+        observedLines_ = document_->lines();
+        resetTransaction();
         schedule();
         emit changed();
     }
 
-    void registerLine(int line, const QSet<QString> &words)
+    void forget(IndexedLine &line)
     {
-        for (const auto &word : words) {
-            occurrences_[word].insert(line);
+        pending_.erase(&line);
+        for (const auto &word : std::as_const(line.words)) {
+            auto entry = occurrences_.find(word);
+            entry->second.erase(&line);
+            if (entry->second.empty()) {
+                occurrences_.erase(entry);
+            }
+        }
+    }
+
+    void indexLine(IndexedLine &line)
+    {
+        auto words = identifiers(document_->line(line.number));
+        if (words == line.words) {
+            pending_.erase(&line);
+            return;
+        }
+        forget(line);
+        for (const auto &word : std::as_const(words)) {
+            occurrences_[word].insert(&line);
+        }
+        line.words = std::move(words);
+    }
+
+    void spliceRows(int first, int oldEnd, int newEnd)
+    {
+        const int cached = static_cast<int>(lines_.size());
+        if (first >= cached && cached != observedLines_) {
+            return; // Initial scan has not reached this edit.
+        }
+        const int keepFrom = std::min(oldEnd, cached);
+        const int inserted = newEnd - first;
+        for (int row = first; row < keepFrom; ++row) {
+            forget(*lines_[row]);
+        }
+        const int shift = newEnd - keepFrom;
+        if (shift > 0) {
+            lines_.resize(cached + shift);
+            std::move_backward(lines_.begin() + keepFrom, lines_.begin() + cached, lines_.end());
+        } else if (shift < 0) {
+            std::move(lines_.begin() + keepFrom, lines_.end(), lines_.begin() + newEnd);
+            lines_.resize(cached + shift);
+        }
+        // Retained rows shift by the same amount and keep their relative order
+        // in every word's ordered occurrence set. Their tokens are not rescanned.
+        if (shift != 0) {
+            for (int row = newEnd; row < std::ssize(lines_); ++row) {
+                lines_[row]->number = row;
+            }
+        }
+        for (int row = first; row < newEnd; ++row) {
+            auto line = std::make_unique<IndexedLine>(IndexedLine{row, {}});
+            if (inserted <= kImmediateRows) {
+                indexLine(*line);
+            } else {
+                pending_.insert(line.get());
+            }
+            lines_[row] = std::move(line);
         }
     }
 
     void applyChanges()
     {
-        const auto changedLines = std::exchange(changedLines_, {});
-        if (std::exchange(structureChanged_, false) || changedLines.isEmpty()
-            || document_->lines() < std::ssize(lines_)) {
+        const int current = document_->lines();
+        const int oldEnd = dirtyLast_ + 1 - lineDelta_;
+        if (dirtyLast_ < 0 || dirtyFirst_ < 0 || oldEnd < dirtyFirst_ || dirtyLast_ >= current
+            || oldEnd > observedLines_ || current - observedLines_ != lineDelta_
+            || (structural_ && std::max(dirtyLast_ + 1, oldEnd) - dirtyFirst_ > kMaxSpliceRows)) {
             clear();
             return;
         }
-        for (const int line : changedLines) {
-            if (line < 0 || line >= std::ssize(lines_)) {
-                continue;
-            }
-            auto &old = lines_[line];
-            auto words = identifiers(document_->line(line));
-            if (old == words) {
-                continue;
-            }
-            for (const auto &word : old) {
-                auto entry = occurrences_.find(word);
-                entry->second.erase(line);
-                if (entry->second.empty()) {
-                    occurrences_.erase(entry);
+        if (structural_) {
+            spliceRows(dirtyFirst_, oldEnd, dirtyLast_ + 1);
+        } else {
+            for (const int line : std::as_const(changedLines_)) {
+                if (line >= 0 && line < std::ssize(lines_)) {
+                    indexLine(*lines_[line]);
                 }
             }
-            registerLine(line, words);
-            old = std::move(words);
         }
+        observedLines_ = current;
+        resetTransaction();
         schedule();
         emit changed();
     }
@@ -183,10 +300,15 @@ private:
     {
         QElapsedTimer elapsed;
         elapsed.start();
-        for (int count = 0; count < kLinesPerSlice && std::ssize(lines_) < document_->lines(); ++count) {
-            const int line = static_cast<int>(lines_.size());
-            lines_.push_back(identifiers(document_->line(line)));
-            registerLine(line, lines_.back());
+        for (int count = 0; count < kLinesPerSlice && !ready(); ++count) {
+            if (!pending_.empty()) {
+                indexLine(**pending_.begin());
+            } else if (std::ssize(lines_) < document_->lines()) {
+                const int number = static_cast<int>(lines_.size());
+                auto line = std::make_unique<IndexedLine>(IndexedLine{number, {}});
+                indexLine(*line);
+                lines_.push_back(std::move(line));
+            }
             if (elapsed.elapsed() >= 2) {
                 break;
             }
@@ -194,22 +316,23 @@ private:
         schedule();
         // Only publish a complete index so a later slice cannot reveal a nearby
         // duplicate and so partially scanned buffers never get stale suggestions.
-        if (!timer_.isActive()) {
+        if (ready()) {
             emit changed();
         }
     }
 
-public:
-    bool ready() const { return std::ssize(lines_) == document_->lines(); }
-
-private:
     Document *document_;
     QTimer timer_;
     QSet<View *> activeViews_;
     QSet<int> changedLines_;
-    std::vector<QSet<QString>> lines_;
-    std::map<QString, std::set<int>> occurrences_;
-    bool structureChanged_ = false;
+    std::vector<std::unique_ptr<IndexedLine>> lines_;
+    std::map<QString, LineSet> occurrences_;
+    LineSet pending_;
+    int observedLines_;
+    int dirtyFirst_ = std::numeric_limits<int>::max();
+    int dirtyLast_ = -1;
+    int lineDelta_ = 0;
+    bool structural_ = false;
 };
 
 class DistantIdentifierCompletion final : public KTextEditor::CodeCompletionModel,
