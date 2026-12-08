@@ -22,6 +22,7 @@
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QHash>
+#include <QJsonDocument>
 #include <QStringList>
 #include <algorithm>
 #include <cstdint>
@@ -334,6 +335,17 @@ public:
     bool buildContextReady() const override
     {
         return session_ != 0 && vd_lsp_session_build_ready(session_) == 1;
+    }
+
+    QJsonObject inspectSlangBuild() const override
+    {
+        char *raw = vd_lsp_session_inspect_slang_build(session_);
+        if (raw == nullptr) {
+            return {};
+        }
+        const QByteArray json(raw);
+        vd_string_free(raw);
+        return QJsonDocument::fromJson(json).object();
     }
 
     void setProjectDefineOverrides(const QStringList &defines) override

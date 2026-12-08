@@ -81,6 +81,7 @@ if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL)
     autofix_document.cpp
     diagnostics_panel.cpp
     diagnostics_integration.cpp
+    slang_build_inspection.cpp
     project_lint_notice.cpp
     project_lint_panel.cpp
   )

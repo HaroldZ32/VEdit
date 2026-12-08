@@ -1,4 +1,5 @@
 #include "diagnostics_integration.h"
+#include "slang_build_inspection.h"
 
 #include "../top_scope.h"
 
@@ -2676,6 +2677,17 @@ public:
 #endif
     }
 
+    void inspectSlangFilelist()
+    {
+        diagnostics::showSlangBuildInspection(shell_, [this]() {
+            const auto *pane = activePane();
+            const QString active = pane != nullptr ? pane->currentFilePath() : QString();
+            QJsonObject snapshot = controller_->inspectSlangBuildFor(active);
+            snapshot.insert(QStringLiteral("document"), active);
+            return snapshot;
+        });
+    }
+
     void dumpCapabilities()
     {
         const auto capabilities = state_.capabilities();
@@ -5196,6 +5208,12 @@ void installDiagnostics(vedit::app::ApplicationShell &shell, const IntegrationOp
         QAction *capabilities = addCommand(QStringLiteral("diagnostics.capabilities"),
                                            QCoreApplication::translate("VEdit", "Show Backend &Capabilities"),
                                            QStringLiteral("project"), QKeySequence(), 64);
+        const QString inspectId = QStringLiteral("project.inspect-slang-filelist");
+        if (addCommand(inspectId,
+                       QCoreApplication::translate("VEdit", "Show Realtime Slang Filelist…"),
+                       QStringLiteral("project"), QKeySequence(), 68) != nullptr) {
+            shell.commands()->setHandler(inspectId, [wiring]() { wiring->inspectSlangFilelist(); });
+        }
         QAction *reload = addCommand(QStringLiteral("diagnostics.reloadSettings"),
                                      QCoreApplication::translate("VEdit", "Reload Backend Settings"),
                                      QStringLiteral("project"), QKeySequence(), 65);

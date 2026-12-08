@@ -192,6 +192,7 @@ public:
     }
     bool usesSlangBackend() const;
     bool usesProjectSlangBuild() const;
+    QJsonObject inspectSlangBuildFor(const QString &activeDocument) const;
     void setRealtimeSlangScope(const QStringList &files, const QStringList &inheritedDefines,
                                const QStringList &units, std::shared_ptr<QTemporaryDir> library,
                                bool lookupUnavailable, const QString &owner, const QString &document)

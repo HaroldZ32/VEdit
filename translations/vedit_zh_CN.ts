@@ -2,6 +2,36 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN" sourcelanguage="en">
 <context>
+    <name>SlangBuildInspection</name>
+    <message><source>Realtime Slang Filelist</source><translation>实时 Slang 文件清单</translation></message>
+    <message><source>Open a source file to inspect its realtime inputs.</source><translation>请打开一个源文件以查看其实时输入。</translation></message>
+    <message><source>Realtime analysis is unavailable for the active document.</source><translation>当前文档无法进行实时分析。</translation></message>
+    <message><source>The active realtime backend is not Slang.</source><translation>当前实时诊断后端未使用 Slang。</translation></message>
+    <message><source>Waiting for Slang to acknowledge the active document's build file.</source><translation>正在等待 Slang 确认当前文档的编译清单。</translation></message>
+    <message><source>The current Slang session failed. No build file can be confirmed.</source><translation>当前 Slang 会话失败，无法确认编译清单。</translation></message>
+    <message><source>Snapshot of the build file acknowledged by Slang. Refresh to inspect the current session.</source><translation>下方为 Slang 已确认接收的编译清单。点击刷新可查看当前会话。</translation></message>
+    <message><source>No acknowledged project build file is available.</source><translation>暂无 Slang 已确认的工程编译清单。</translation></message>
+    <message><source>No generated build file is available for these standalone inputs.</source><translation>当前为独立文件分析，未生成编译清单。</translation></message>
+    <message><source>Generated input</source><translation>生成的编译输入</translation></message>
+    <message><source>Absolute path</source><translation>绝对路径</translation></message>
+    <message><source>Input contents</source><translation>输入内容</translation></message>
+    <message><source>Find in input</source><translation>在输入中查找</translation></message>
+    <message><source>Find Next</source><translation>查找下一个</translation></message>
+    <message><source>Copy Contents</source><translation>复制内容</translation></message>
+    <message><source>Refresh</source><translation>刷新</translation></message>
+    <message><source>This generated unit is unavailable or exceeds 4 MiB.</source><translation>此生成的编译单元不可读取，或超过 4 MiB。</translation></message>
+    <message><source>No private symlink aliases are available.</source><translation>未发现私有符号链接别名。</translation></message>
+    <message><source>Active document: %1</source><translation>当前文档：%1</translation></message>
+    <message><source>Project scope: %1</source><translation>工程范围：%1</translation></message>
+    <message><source>Standalone file scope</source><translation>独立文件范围</translation></message>
+    <message><source>VEdit added a private -y directory for library aliases.</source><translation>VEdit 为库别名自动添加了私有 -y 目录。</translation></message>
+    <message><source>No project -y options were forwarded.</source><translation>未向 Slang 传递工程配置中的 -y 选项。</translation></message>
+    <message><source>Project -y options forwarded: %1</source><translation>已传递的工程 -y 选项：%1 项</translation></message>
+    <message><source>Acknowledged build file</source><translation>已确认的编译清单</translation></message>
+    <message><source>Compilation unit for %1</source><translation>%1 的 -C 编译单元</translation></message>
+    <message><source>Private library aliases</source><translation>VEdit 私有库别名</translation></message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <location filename="../src/workspace/settings/settings_panel.cpp" line="268"/>
@@ -2649,6 +2679,10 @@ Open a directory that is a Git or Subversion working tree to see its branch, cha
         <location filename="../src/workspace/diagnostics/diagnostics_integration.cpp" line="2998"/>
         <source>Show Backend &amp;Capabilities</source>
         <translation>显示后端能力(&amp;C)</translation>
+    </message>
+    <message>
+        <source>Show Realtime Slang Filelist…</source>
+        <translation>查看实时 Slang 文件清单…</translation>
     </message>
     <message>
         <location filename="../src/workspace/diagnostics/diagnostics_integration.cpp" line="3001"/>

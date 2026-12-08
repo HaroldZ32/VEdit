@@ -10,7 +10,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use anyhow::{bail, Context, Result};
 use vd_lsp::{
     LspBackend, LspConfig, PollOutcome, SessionHandle, SessionPhase, SessionRequest,
-    SessionResponse, SessionStatus, MAX_RESTARTS,
+    SessionResponse, SessionStatus, SlangBuildInspection, MAX_RESTARTS,
 };
 
 const BUDGET: Duration = Duration::from_secs(5);
@@ -255,10 +255,17 @@ fn indexed_build_uses_its_own_budget_and_only_an_acknowledgment_recovers_it() ->
 
     std::fs::write(project.0.join("delay-context-reply"), "")?;
     project.push_context(&session)?;
+    assert!(matches!(session.inspect_slang_build(), SlangBuildInspection::Pending));
     wire_barrier(&project, &session)?;
     assert!(session.status().build_context_ready);
     assert_eq!(session.status().server_pid, Some(pid));
-    let compiler_inputs = std::fs::read_to_string(project.active_context()?)?;
+    let wire_path = project.active_context()?;
+    let compiler_inputs = std::fs::read_to_string(&wire_path)?;
+    let SlangBuildInspection::Acknowledged(view) = session.inspect_slang_build() else {
+        bail!("the server acknowledged a build file, but the inspection has no snapshot");
+    };
+    assert_eq!(view.path, wire_path);
+    assert_eq!(view.text, compiler_inputs);
     assert!(compiler_inputs.contains(&format!(
         "\"{}\"\n\"{}\"",
         project.0.join("z-first-compile.sv").display(),
@@ -272,6 +279,7 @@ fn indexed_build_uses_its_own_budget_and_only_an_acknowledgment_recovers_it() ->
         status.phase == SessionPhase::Failed && status.message.contains("timed out after 2s")
     })?;
     assert!(!failed.build_context_ready);
+    assert!(matches!(session.inspect_slang_build(), SlangBuildInspection::Failed));
     wait_for("queued edit reaches the still-live peer", || {
         Ok(project
             .events()?

@@ -9,6 +9,7 @@
 
 #include "diagnostics_types.h"
 
+#include <QJsonObject>
 #include <QString>
 #include <QStringList>
 #include <QVector>
@@ -69,6 +70,7 @@ public:
     virtual void setInitialDocument(const QString &) {}
     /// Whether the current indexed session accepted its build inputs.
     virtual bool buildContextReady() const { return true; }
+    virtual QJsonObject inspectSlangBuild() const { return {}; }
 
     /// Explicit Project dock macros for the next imported slang session.
     virtual void setProjectDefineOverrides(const QStringList &) {}

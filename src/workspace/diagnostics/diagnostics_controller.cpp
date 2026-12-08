@@ -7,6 +7,7 @@
 #include <QElapsedTimer>
 #include <QFileInfo>
 #include <QHash>
+#include <QJsonArray>
 #include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QVector>
@@ -776,6 +777,61 @@ bool DiagnosticsController::usesSlangBackend() const
 bool DiagnosticsController::usesProjectSlangBuild() const
 {
     return usesSlangBackend() && !realtimeProjectCompilationFiles_.isEmpty();
+}
+
+QJsonObject DiagnosticsController::inspectSlangBuildFor(const QString &activeDocument) const
+{
+    const QString stateKey = QStringLiteral("state");
+    if (activeDocument.isEmpty()) {
+        return {{stateKey, QStringLiteral("noDocument")}};
+    }
+    if (!usesSlangBackend()) {
+        return {{stateKey, QStringLiteral("notSlang")}};
+    }
+    if (documentPath_ == activeDocument && !documentAvailable_) {
+        return {{stateKey, QStringLiteral("noAnalysis")}};
+    }
+    // A newly selected tab must not see the preceding analysis' file list or failure.
+    if (analysisFile_ != activeDocument) {
+        return {{stateKey, QStringLiteral("pending")}};
+    }
+    if (!lspStarted_) {
+        return {{stateKey, state_ == BackendState::Failed ? QStringLiteral("failed")
+                                                          : QStringLiteral("pending")}};
+    }
+
+    QJsonObject result = lsp_->inspectSlangBuild();
+    if (!result.contains(stateKey)) {
+        result.insert(stateKey, QStringLiteral("unavailable"));
+    }
+    result.insert(QStringLiteral("workspace"), workspaceRoot_);
+    result.insert(QStringLiteral("projectScope"), !runningProjectCompilationFiles_.isEmpty());
+    if (result.value(stateKey).toString() != QLatin1String("acknowledged")) {
+        return result;
+    }
+
+    // Only offer generated unit files owned by this running session, not paths
+    // taken from a user filelist. The same rule limits private library aliases.
+    QHash<QString, QString> ownedUnits;
+    for (qsizetype i = 1; i < runningSlangUnits_.size(); i += 2) {
+        ownedUnits.insert(runningSlangUnits_.at(i), runningSlangUnits_.at(i - 1));
+    }
+    QJsonArray units;
+    for (const QJsonValue &unit : result.value(QStringLiteral("units")).toArray()) {
+        const QString path = unit.toString();
+        const auto source = ownedUnits.constFind(path);
+        if (source != ownedUnits.cend()) {
+            units.append(QJsonObject{{QStringLiteral("path"), path}, {QStringLiteral("source"), *source}});
+        }
+    }
+    result.insert(QStringLiteral("units"), units);
+    const QJsonArray libraries = result.take(QStringLiteral("libraryDirs")).toArray();
+    const bool hasPrivateLibrary = runningSlangLibrary_ && libraries.contains(runningSlangLibrary_->path());
+    if (hasPrivateLibrary) {
+        result.insert(QStringLiteral("privateLibrary"), runningSlangLibrary_->path());
+    }
+    result.insert(QStringLiteral("projectLibraries"), libraries.size() - (hasPrivateLibrary ? 1 : 0));
+    return result;
 }
 
 QStringList DiagnosticsController::lspDiagnosticScope() const

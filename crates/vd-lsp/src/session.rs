@@ -91,6 +91,29 @@ pub struct SkippedFile {
     pub reason: String,
 }
 
+/// File and operands carried by a successful `slang.setBuildFile` request.
+pub struct AcknowledgedSlangBuild {
+    pub path: PathBuf,
+    pub text: String,
+    pub units: Vec<PathBuf>,
+    pub lib_dirs: Vec<PathBuf>,
+    restart: u32,
+}
+
+impl std::fmt::Debug for AcknowledgedSlangBuild {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AcknowledgedSlangBuild").finish_non_exhaustive()
+    }
+}
+
+#[derive(Debug, Clone)]
+pub enum SlangBuildInspection {
+    Unavailable,
+    Pending,
+    Failed,
+    Acknowledged(Arc<AcknowledgedSlangBuild>),
+}
+
 /// Observable state of the session (A3d: what the UI shows).
 #[derive(Debug, Clone)]
 pub struct SessionStatus {
@@ -103,6 +126,8 @@ pub struct SessionStatus {
     pub capabilities: Option<BackendCapabilities>,
     /// The current server has acknowledged the bounded compilation context.
     pub build_context_ready: bool,
+    build_inspection: SlangBuildInspection,
+    build_revision: u64,
     /// How many files the caller handed in (the project model's effective set).
     pub files_expected: usize,
     /// How many of those were opened on the server at startup.
@@ -128,6 +153,8 @@ impl SessionStatus {
             backend,
             capabilities: Some(crate::backend::capabilities(backend)),
             build_context_ready: false,
+            build_inspection: SlangBuildInspection::Unavailable,
+            build_revision: 0,
             files_expected,
             files_opened: 0,
             skipped: Vec::new(),
@@ -338,6 +365,7 @@ enum Command {
     /// file set, which the worker already owns, so they are not carried here.
     /// Applied through `workspace/executeCommand`, never argv.
     BuildContext {
+        revision: u64,
         include_dirs: Vec<PathBuf>,
         defines: Vec<String>,
         lib_files: Vec<PathBuf>,
@@ -706,16 +734,44 @@ impl SessionHandle {
         lib_dirs: Vec<PathBuf>,
         units: HashMap<PathBuf, PathBuf>,
     ) -> Result<()> {
+        let mut status = self.inner.lock_status();
+        status.build_revision = status.build_revision.wrapping_add(1);
+        if status.backend == LspBackend::Slang {
+            status.build_inspection = SlangBuildInspection::Pending;
+        }
         self.inner
             .commands
             .send(Command::BuildContext {
+                revision: status.build_revision,
                 include_dirs,
                 defines,
                 lib_files,
                 lib_dirs,
                 units,
             })
-            .map_err(|_| anyhow!("the LSP session worker is not running"))
+            .map_err(|_| {
+                status.build_inspection = SlangBuildInspection::Failed;
+                anyhow!("the LSP session worker is not running")
+            })
+    }
+
+    /// Inspect only the build file acknowledged by the current Slang transport.
+    pub fn inspect_slang_build(&self) -> SlangBuildInspection {
+        let status = self.inner.lock_status();
+        if status.backend != LspBackend::Slang || self.inner.stop_sent.load(Ordering::Acquire) {
+            return SlangBuildInspection::Unavailable;
+        }
+        match status.phase {
+            SessionPhase::Starting => SlangBuildInspection::Pending,
+            SessionPhase::Failed => SlangBuildInspection::Failed,
+            SessionPhase::Stopped => SlangBuildInspection::Unavailable,
+            SessionPhase::Ready => match &status.build_inspection {
+                SlangBuildInspection::Acknowledged(build) if build.restart != status.restarts => {
+                    SlangBuildInspection::Pending
+                }
+                inspection => inspection.clone(),
+            },
+        }
     }
 
     /// Consume one finished request; `Unknown` once the id was polled.
@@ -1039,6 +1095,7 @@ async fn session_loop(
                 inner.refresh_from(&client);
             }
             Command::BuildContext {
+                revision,
                 include_dirs,
                 defines,
                 lib_files,
@@ -1077,8 +1134,30 @@ async fn session_loop(
                 match outcome {
                     Ok(note) => {
                         child_exit_noted = false;
-                        if indexed_slang {
-                            inner.lock_status().build_context_ready = true;
+                        {
+                            let mut status = inner.lock_status();
+                            if indexed_slang {
+                                status.build_context_ready = true;
+                            }
+                            if backend == LspBackend::Slang && status.build_revision == revision {
+                                status.build_inspection = match (
+                                    build_context.applied.as_ref(),
+                                    build_context.confirmed_restart,
+                                ) {
+                                    (Some(applied), Some(restart)) if !note.is_empty() => {
+                                        SlangBuildInspection::Acknowledged(Arc::new(
+                                            AcknowledgedSlangBuild {
+                                                path: applied.file.path.clone(),
+                                                text: applied.text.clone(),
+                                                units: files.iter().filter_map(|file| units.get(file).cloned()).collect(),
+                                                lib_dirs,
+                                                restart,
+                                            },
+                                        ))
+                                    }
+                                    _ => SlangBuildInspection::Unavailable,
+                                };
+                            }
                         }
                         if !note.is_empty() {
                             inner.note_success(note, &client);

@@ -4045,6 +4045,12 @@ uint64_t vd_lsp_session_start_v6(struct VdService *service,
 int32_t vd_lsp_session_build_ready(uint64_t session);
 
 /*
+ Local inspection of the acknowledged Slang build file, as owned JSON.
+ Release it with `vd_string_free`. This does not query or launch the server.
+ */
+char *vd_lsp_session_inspect_slang_build(uint64_t session);
+
+/*
  Read the observable state of one session (A3d).
 
  Returns `VD_STATUS_READY` with `out` filled, or `POLL_MISUSE` when the id is
