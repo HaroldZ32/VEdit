@@ -778,6 +778,109 @@ fn fake_slang_copying(dir: &Path, source: &Path) -> PathBuf {
     fake
 }
 
+#[cfg(unix)]
+#[test]
+fn catalog_retries_only_missing_null_tree_output_in_the_same_mode() -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+
+    let _serial = spawn_serial();
+    let dir = tempfile::tempdir()?;
+    let fake = dir.path().join("fake-slang");
+    let test_case = dir.path().join("case");
+    let receipt = dir.path().join("argv.log");
+    let captured = catalog_fixture().join("ast.json");
+    fs::write(
+        &fake,
+        format!(
+            r#"#!/bin/sh
+set -eu
+mode=independent
+threads=default
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --ast-json) out=$2; shift ;;
+        --single-unit) mode=ordered ;;
+        --threads) threads=$2; shift ;;
+    esac
+    shift
+done
+printf '%s %s\n' "$mode" "$threads" >> '{}'
+case $(cat '{}') in
+    ordinary)
+        printf '%s\n' 'error: source file not found' >&2
+        exit 1 ;;
+    ordered)
+        if [ "$mode" = independent ]; then
+            printf '%s\n' 'error: this fixture requires shared macros' >&2
+            exit 1
+        fi ;;
+    normal) cp '{}' "$out"; exit 0 ;;
+    partial)
+        cp '{}' "$out"
+        printf '%s\n' 'internal compiler error: tree cannot be null' >&2
+        exit 1 ;;
+esac
+if [ "$threads" != 1 ]; then
+    printf '%s\n' 'internal compiler error: tree cannot be null' >&2
+    exit 1
+fi
+cp '{}' "$out"
+if [ "$(cat '{}')" = failed ]; then
+    printf '%s\n' 'rtl/top.sv:4:2: error: source file could not be opened' >&2
+    exit 1
+fi
+"#,
+            receipt.display(),
+            test_case.display(),
+            captured.display(),
+            captured.display(),
+            captured.display(),
+            test_case.display(),
+        ),
+    )?;
+    fs::set_permissions(&fake, fs::Permissions::from_mode(0o755))?;
+    let files = project_files(&catalog_fixture().join("project"));
+    let options = CatalogOptions {
+        slang_binary: Some(fake),
+        ..CatalogOptions::default()
+    };
+    for (case, calls, succeeds) in [
+        ("normal", "independent default\n", true),
+        ("ice", "independent default\nindependent 1\n", true),
+        (
+            "ordered",
+            "independent default\nordered default\nordered 1\n",
+            true,
+        ),
+        (
+            "failed",
+            "independent default\nindependent 1\nordered default\nordered 1\n",
+            false,
+        ),
+        ("ordinary", "independent default\nordered default\n", false),
+        ("partial", "independent default\nordered default\n", true),
+    ] {
+        fs::write(&test_case, case)?;
+        fs::write(&receipt, "")?;
+        let catalog = build_catalog(&files, &options);
+        assert_eq!(fs::read_to_string(&receipt)?, calls, "{case}");
+        assert_eq!(catalog.failure.is_none(), succeeds, "{case}: {catalog:?}");
+        if case == "failed" {
+            let message = catalog.failure_message().unwrap_or_default();
+            assert!(message.contains("rtl/top.sv:4:2: error:"), "{message}");
+            assert!(
+                message.contains("internal compiler error: tree cannot be null"),
+                "{message}"
+            );
+            assert!(
+                catalog.modules.is_empty(),
+                "the failed serial run wrote a partial AST"
+            );
+        }
+    }
+    Ok(())
+}
+
 #[test]
 fn the_streamed_catalog_matches_the_whole_string_parse() {
     let _serial = spawn_serial();

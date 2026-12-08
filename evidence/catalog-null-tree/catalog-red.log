@@ -1,0 +1,42 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling zmij v1.0.23
+   Compiling rustix v1.1.6
+   Compiling getrandom v0.4.3
+   Compiling syn v3.0.9
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling linux-raw-sys v0.12.1
+   Compiling anyhow v1.0.104
+   Compiling bitflags v2.13.2
+   Compiling cfg-if v1.0.5
+   Compiling serde_derive v1.0.229
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.3
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling vd-deeplint v0.7.0 (<worktree>/crates/vd-deeplint)
+    Finished `release` profile [optimized] target(s) in 11.39s
+     Running tests/catalog.rs (target/t74-null-tree/rust-release/release/deps/catalog-7a067aea61a02f48)
+
+running 1 test
+
+thread 'catalog_retries_only_missing_null_tree_output_in_the_same_mode' (667) panicked at crates/vd-deeplint/tests/catalog.rs:856:9:
+assertion `left == right` failed: ice
+  left: "independent default\nordered default\n"
+ right: "independent default\nindependent 1\n"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test catalog_retries_only_missing_null_tree_output_in_the_same_mode ... FAILED
+
+failures:
+
+failures:
+    catalog_retries_only_missing_null_tree_output_in_the_same_mode
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 57 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p vd-deeplint --test catalog`

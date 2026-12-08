@@ -1,0 +1,9 @@
+Both tested AppImages passed their existing SHA256SUMS.
+Conditional ports AppImage ad810c1a0622386e3bf52211c3773926af4c5fa1f44a237efae4d6e617049472
+Slang filelist AppImage 8ee039cd1ff875f931c67d4d5dda6e3d2d89d96d4fa73892f1399bdfa788bf9a
+Both verified extracted CLI binaries 63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252, version 12.1.0+0
+Both verified extracted server binaries 731727399ba3e83c8c33d7d3f0043b5555e847822422efa866173f2a77399a35
+t52-final-slang-filelist default: top and 12 expected child instances matched
+t52-final-slang-filelist serial: top and 12 expected child instances matched
+t60-final-conditional-ports default: top and 12 expected child instances matched
+t60-final-conditional-ports serial: top and 12 expected child instances matched

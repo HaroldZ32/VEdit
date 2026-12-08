@@ -526,7 +526,23 @@ fn elaborate_impl(
             navigation.as_ref().map(|_| temp.path()),
         )
     };
-    let mut run = run_tool(&argv, timeout);
+    let run_mode = |args: &[std::ffi::OsString], path: PathBuf, mode_timeout| {
+        let run = run_tool(args, mode_timeout);
+        if matches!(units, AstCompilationUnits::IndependentWithOrderedFallback) {
+            recover_catalog_null_tree(
+                run,
+                args,
+                ast_output_arg,
+                path,
+                timeout.map(|budget| budget.saturating_sub(started.elapsed())),
+                cancel,
+                &run_tool,
+            )
+        } else {
+            (run, path)
+        }
+    };
+    let (mut run, json_path) = run_mode(&argv, json_path, timeout);
     report.peak_rss_kb = run.peak_rss_kb;
     // The catalog preserves the independent-unit coverage of v0.6.1. An
     // ordered run can still recover sources that depend on shared macro state.
@@ -562,7 +578,7 @@ fn elaborate_impl(
             let ordered_json = temp.path().join("ordered.json");
             argv[ast_output_arg] = ordered_json.as_os_str().to_os_string();
             argv.insert(single_unit_arg, std::ffi::OsString::from(SLANG_SINGLE_UNIT));
-            let retry = run_tool(&argv, remaining);
+            let (retry, ordered_json) = run_mode(&argv, ordered_json, remaining);
             report.peak_rss_kb = report.peak_rss_kb.max(retry.peak_rss_kb);
             if matches!(retry.failure, Some(LintFailure::Cancelled)) {
                 run.failure = retry.failure;
@@ -673,6 +689,67 @@ fn ast_output_size(path: &Path, exit_code: Option<i32>, stderr: &str) -> Result<
             message: format!("stat {} failed: {error}", path.display()),
         }),
     }
+}
+
+fn recover_catalog_null_tree(
+    mut first: ToolRun,
+    argv: &[std::ffi::OsString],
+    ast_output_arg: usize,
+    path: PathBuf,
+    remaining: Option<Duration>,
+    cancel: Option<&AtomicBool>,
+    run_tool: &impl Fn(&[std::ffi::OsString], Option<Duration>) -> ToolRun,
+) -> (ToolRun, PathBuf) {
+    const NULL_TREE: &str = "internal compiler error: tree cannot be null";
+    if first.failure.is_some()
+        || !first.exit_code.is_some_and(|code| code != 0)
+        || !first.stderr.lines().any(|line| line.trim() == NULL_TREE)
+        || !matches!(
+            ast_output_size(&path, first.exit_code, &first.stderr),
+            Err(LintFailure::MissingOutput { .. })
+        )
+        || remaining.is_some_and(|budget| budget.is_zero())
+    {
+        return (first, path);
+    }
+    if cancel.is_some_and(|flag| flag.load(Ordering::SeqCst)) {
+        first.failure = Some(LintFailure::Cancelled);
+        return (first, path);
+    }
+
+    // Slang's detached parsing workers can leave a null slot after throwing.
+    // A separate output keeps a failed serial retry out of partial-AST selection.
+    let serial_path = path.with_extension("serial.json");
+    let mut serial_argv = argv.to_vec();
+    serial_argv[ast_output_arg] = serial_path.as_os_str().to_os_string();
+    serial_argv.extend(["--threads".into(), "1".into()]);
+    let mut serial = run_tool(&serial_argv, remaining);
+    let peak = first.peak_rss_kb.max(serial.peak_rss_kb);
+    first.peak_rss_kb = peak;
+    serial.peak_rss_kb = peak;
+    if matches!(serial.failure, Some(LintFailure::Cancelled)) {
+        return (serial, path);
+    }
+    if serial.failure.is_none()
+        && serial.exit_code == Some(0)
+        && std::fs::metadata(&serial_path).is_ok_and(|meta| meta.is_file() && meta.len() > 0)
+    {
+        return (serial, serial_path);
+    }
+
+    let lines = || serial.stderr.lines().map(str::trim);
+    let serial_message = lines()
+        .find(|line| line.contains("error:") && *line != NULL_TREE)
+        .or_else(|| lines().find(|line| !line.is_empty()))
+        .map(str::to_owned)
+        .or_else(|| serial.failure.as_ref().map(LintFailure::user_message))
+        .unwrap_or_else(|| "no usable AST JSON".to_string());
+    first.stderr = format!(
+        "serial Slang retry failed: {serial_message} (parallel attempt: {NULL_TREE})\n\
+         Parallel Slang stderr:\n{}\nSerial Slang stderr:\n{}",
+        first.stderr, serial.stderr
+    );
+    (first, path)
 }
 
 fn read_hierarchy(
