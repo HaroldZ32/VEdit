@@ -485,12 +485,9 @@ fn timescale_only_errors_do_not_choose_an_ordered_catalog_that_hides_modules() -
     Ok(())
 }
 
-#[test]
-fn catalog_reports_real_errors_after_many_missing_timescale_diagnostics() -> std::io::Result<()> {
-    let _serial = spawn_serial();
-    let fixture = tempfile::tempdir()?;
-    let timed = fixture.path().join("timed.sv");
-    let top = fixture.path().join("top.sv");
+fn many_missing_timescales(root: &Path) -> std::io::Result<[PathBuf; 2]> {
+    let timed = root.join("timed.sv");
+    let top = root.join("top.sv");
     fs::write(&timed, "`timescale 10ns/1ps\nmodule timed; endmodule\n")?;
     let mut design = String::new();
     let mut body = String::from("module top;\ntimed u_timed();\n");
@@ -501,7 +498,14 @@ fn catalog_reports_real_errors_after_many_missing_timescale_diagnostics() -> std
     design.push_str(&body);
     design.push_str("missing_dependency u_missing();\nendmodule\n");
     fs::write(&top, design)?;
-    let files = [timed, top];
+    Ok([timed, top])
+}
+
+#[test]
+fn catalog_reports_real_errors_after_many_missing_timescale_diagnostics() -> std::io::Result<()> {
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let files = many_missing_timescales(fixture.path())?;
     let options = CatalogOptions {
         slang_binary: Some(slang_binary()),
         top: Some("top".to_owned()),
@@ -528,6 +532,120 @@ fn catalog_reports_real_errors_after_many_missing_timescale_diagnostics() -> std
         Some(vd_deeplint::LintFailure::UnknownTop { name }) if name == "absent_root"
     ));
     assert!(absent.modules.is_empty());
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn timescale_diagnostic_retry_does_not_replace_the_original_ast() -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Arc;
+    use std::time::Duration;
+
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let files = many_missing_timescales(fixture.path())?;
+    let fake = fixture.path().join("slang");
+    let receipt = fixture.path().join("retry-ast-option");
+    let retry_mode = fixture.path().join("retry-mode");
+    fs::write(
+        &fake,
+        format!(
+            r#"#!/bin/sh
+set -eu
+ast=''
+diag=''
+uncapped=0
+for arg in "$@"; do
+    case "${{previous:-}}" in
+        --ast-json) ast=$arg ;;
+        --diag-json) diag=$arg ;;
+    esac
+    case "$arg" in
+        --single-unit) exit 2 ;;
+        --error-limit) uncapped=1 ;;
+    esac
+    previous=$arg
+done
+if [ "$uncapped" = 0 ]; then
+    exec '{}' "$@"
+fi
+printf '%s' "$ast" > '{}'
+if [ -n "$ast" ]; then
+    printf '{{' > "$ast"
+fi
+case $(cat '{}') in
+    malformed) printf '[' > "$diag"; exit 1 ;;
+    delayed) exec sleep 8 ;;
+esac
+printf '%s\n' '[{{"severity":"error","code":"MissingTimeScale","message":"design element does not have a time scale defined but others in the design do"}},{{"severity":"error","code":"UnknownModule","message":"unknown module missing_dependency"}}]' > "$diag"
+exit 1
+"#,
+            slang_binary().display(),
+            receipt.display(),
+            retry_mode.display(),
+        ),
+    )?;
+    fs::set_permissions(&fake, fs::Permissions::from_mode(0o755))?;
+    for mode in ["complete", "malformed", "delayed"] {
+        fs::write(&retry_mode, mode)?;
+        let catalog = build_catalog(
+            &files,
+            &CatalogOptions {
+                slang_binary: Some(fake.clone()),
+                top: Some("top".to_owned()),
+                timeout: Duration::from_secs(2),
+                ..CatalogOptions::default()
+            },
+        );
+        assert!(catalog.failure.is_none(), "{mode}: {:?}", catalog.failure);
+        assert_eq!(catalog.modules.len(), 42);
+        assert_eq!(
+            fs::read_to_string(&receipt)?,
+            "",
+            "the retry must not request an AST: {mode}"
+        );
+        let warning = catalog.warning.as_deref().unwrap_or_default();
+        let expected = if mode == "complete" {
+            "unknown module missing_dependency"
+        } else {
+            "Additional Slang diagnostics were not available after reaching the error limit."
+        };
+        assert!(warning.contains(expected), "{mode}: {warning}");
+        assert!(warning.contains("does not have a time scale"), "{warning}");
+    }
+    fs::write(&receipt, "waiting for diagnostic retry")?;
+    let cancel = Arc::new(AtomicBool::new(false));
+    let trigger = cancel.clone();
+    let observer = std::thread::spawn(move || {
+        for _ in 0..200 {
+            if fs::read_to_string(&receipt).is_ok_and(|value| value.is_empty()) {
+                trigger.store(true, Ordering::SeqCst);
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    });
+    let cancelled = build_catalog(
+        &files,
+        &CatalogOptions {
+            slang_binary: Some(fake),
+            top: Some("top".to_owned()),
+            cancel: Some(cancel),
+            timeout: Duration::from_secs(3),
+            ..CatalogOptions::default()
+        },
+    );
+    assert!(
+        observer.join().is_ok_and(|entered| entered),
+        "retry never started"
+    );
+    assert!(matches!(
+        cancelled.failure,
+        Some(vd_deeplint::LintFailure::Cancelled)
+    ));
     Ok(())
 }
 

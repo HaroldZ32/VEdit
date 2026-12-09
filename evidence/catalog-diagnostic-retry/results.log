@@ -1,0 +1,19 @@
+Slang 12.1.0+0, selected top, same two synthetic operands
+capped [{"code":"MissingTimeScale","count":20},{"code":"TooManyErrors","count":1}]
+full-ast [{"code":"MissingTimeScale","count":41},{"code":"UnknownModule","count":1}]
+diagnostics-only [{"code":"MissingTimeScale","count":41},{"code":"UnknownModule","count":1}]
+uncapped JSON byte-identical; diagnostic-only has no AST output argument
+
+Baseline failed when the uncapped pass wrote malformed AST
+Some(InvalidAstJson { message: "EOF while parsing an object at line 1 column 1" })
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.03s
+
+Complete catalog suite
+test timescale_diagnostic_retry_does_not_replace_the_original_ast ... ok
+test result: ok. 61 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 13.96s
+
+Final focused tests and strict Clippy
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.15s
+test timescale_diagnostic_retry_does_not_replace_the_original_ast ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 2.13s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.43s

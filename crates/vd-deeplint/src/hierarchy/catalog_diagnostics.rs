@@ -18,7 +18,11 @@ pub(crate) struct CatalogDiagnostics {
 
 impl CatalogDiagnostics {
     pub(crate) fn for_ast(path: &Path) -> Option<Self> {
-        let file = File::open(path.with_extension("diagnostics.json")).ok()?;
+        Self::read(&path.with_extension("diagnostics.json"))
+    }
+
+    pub(super) fn read(path: &Path) -> Option<Self> {
+        let file = File::open(path).ok()?;
         serde_json::from_reader(BufReader::new(file)).ok()
     }
 

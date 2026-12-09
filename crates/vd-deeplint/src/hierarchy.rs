@@ -487,6 +487,7 @@ fn elaborate_impl(
     if trace_includes {
         argv.push(std::ffi::OsString::from("--show-parsed-files"));
     }
+    let ast_flags = ast_output_arg - 1..argv.len();
     if navigation.is_some() {
         argv.push(std::ffi::OsString::from("--Mall"));
         argv.push(dep_path.as_os_str().to_os_string());
@@ -566,26 +567,44 @@ fn elaborate_impl(
             && retry_budget != Some(Duration::ZERO)
             && !cancel.is_some_and(|flag| flag.load(Ordering::SeqCst))
         {
-            let diagnostic_ast = path.with_extension("complete-diagnostics.json");
+            let diagnostics = path.with_extension("complete-diagnostics.json");
             let mut retry_args = args.to_vec();
+            retry_args.drain(ast_flags.clone());
             if parallel_stderr.is_some() {
                 retry_args.extend(["--threads".into(), "1".into()]);
             }
-            retry_args[ast_output_arg] = diagnostic_ast.as_os_str().to_os_string();
-            retry_args.extend(["--error-limit".into(), "0".into()]);
-            let mut retry = run_tool(&retry_args, retry_budget);
-            let peak = run.peak_rss_kb.max(retry.peak_rss_kb);
-            run.peak_rss_kb = peak;
-            retry.peak_rss_kb = peak;
+            retry_args.extend([
+                "--error-limit".into(),
+                "0".into(),
+                "--diag-json".into(),
+                diagnostics.as_os_str().to_os_string(),
+            ]);
+            let retry = run_tool_at(
+                &root,
+                options.slang_binary.as_deref(),
+                &retry_args,
+                retry_budget,
+                cancel,
+                false,
+                navigation.as_ref().map(|_| temp.path()),
+            );
+            run.peak_rss_kb = run.peak_rss_kb.max(retry.peak_rss_kb);
             if matches!(retry.failure, Some(LintFailure::Cancelled)) {
-                return (retry, diagnostic_ast, parallel_stderr);
-            }
-            if retry.failure.is_none()
-                && matches!(retry.exit_code, Some(0 | 1))
-                && ast_output_size(&diagnostic_ast, retry.exit_code, &retry.stderr).is_ok()
-                && CatalogDiagnostics::for_ast(&diagnostic_ast).is_some()
+                run.failure = retry.failure;
+            } else if retry.failure.is_none()
+                && retry.exit_code == Some(1)
+                && CatalogDiagnostics::read(&diagnostics)
+                    .is_some_and(|items| items.timescale.is_some() && !items.limit_reached)
             {
-                return (retry, diagnostic_ast, parallel_stderr);
+                // Keep the original AST, parsed-file trace and exit status. A
+                // failed metadata update leaves the original capped diagnostics.
+                if let Err(error) =
+                    std::fs::rename(&diagnostics, path.with_extension("diagnostics.json"))
+                {
+                    eprintln!(
+                        "vd-deeplint: could not keep additional catalog diagnostics: {error}"
+                    );
+                }
             }
         }
         (run, path, parallel_stderr)
