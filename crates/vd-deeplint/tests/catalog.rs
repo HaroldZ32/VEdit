@@ -374,6 +374,164 @@ fn catalog_keeps_guarded_roots_when_both_compilation_modes_succeed() -> std::io:
 }
 
 #[test]
+fn bounded_occurrence_tree_keeps_direct_children_before_deep_descendants() -> std::io::Result<()> {
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let source = fixture.path().join("budget.sv");
+    for top in [None, Some("top".to_owned())] {
+        for extra in [0, 1] {
+            let count = 19_997 - usize::from(top.is_none()) + extra;
+            fs::write(
+                &source,
+                format!(
+                    "module leaf; endmodule\nmodule branch; leaf group [{count}:1] (); endmodule\n\
+                         module aaa_other; endmodule\n\
+                         module top; branch u_wide(); leaf u_late(); endmodule\n"
+                ),
+            )?;
+            let catalog = build_catalog(
+                std::slice::from_ref(&source),
+                &CatalogOptions {
+                    slang_binary: Some(slang_binary()),
+                    top: top.clone(),
+                    ..CatalogOptions::default()
+                },
+            );
+            assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+            let tree = catalog
+                .elaborated
+                .as_ref()
+                .ok_or_else(|| std::io::Error::other("missing exact occurrence tree"))?;
+            assert_eq!(tree.rows.len(), 20_000);
+            assert_eq!(tree.truncated, extra != 0);
+            let root = tree
+                .rows
+                .iter()
+                .position(|row| row.parent == 0 && row.name == "top")
+                .ok_or_else(|| std::io::Error::other("missing requested root"))?
+                + 1;
+            let children: Vec<_> = tree
+                .rows
+                .iter()
+                .filter(|row| row.parent == root)
+                .map(|row| row.name.as_str())
+                .collect();
+            assert_eq!(children, ["u_wide", "u_late"]);
+            assert_eq!(
+                tree.rows.last().map(|row| row.name.as_str()),
+                Some("u_late")
+            );
+            assert!(tree
+                .rows
+                .iter()
+                .enumerate()
+                .all(|(index, row)| row.parent <= index));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn timescale_only_errors_do_not_choose_an_ordered_catalog_that_hides_modules() -> std::io::Result<()>
+{
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let timed = fixture.path().join("timed.sv");
+    let top = fixture.path().join("top.sv");
+    let guarded = fixture.path().join("guarded.sv");
+    fs::write(
+        &timed,
+        "`timescale 1ns/1ps\n`define HIDE\nmodule timed; endmodule\n",
+    )?;
+    fs::write(
+        &top,
+        "module top;\n  timed u_timed();\n`ifndef HIDE\n  guarded u_guarded();\n`endif\nendmodule\n",
+    )?;
+    fs::write(
+        &guarded,
+        "`ifndef HIDE\nmodule guarded; endmodule\n`endif\n",
+    )?;
+    let files = [timed, top, guarded];
+    let options = CatalogOptions {
+        slang_binary: Some(slang_binary()),
+        ..CatalogOptions::default()
+    };
+    for top in [None, Some("top".to_owned())] {
+        let catalog = build_catalog(
+            &files,
+            &CatalogOptions {
+                top,
+                ..options.clone()
+            },
+        );
+        assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+        let tree = catalog
+            .elaborated
+            .as_ref()
+            .ok_or_else(|| std::io::Error::other("missing exact occurrence tree"))?;
+        let children: Vec<_> = tree
+            .rows
+            .iter()
+            .filter(|row| row.parent == 1)
+            .map(|row| (row.name.as_str(), row.source.module.as_str()))
+            .collect();
+        assert_eq!(children, [("u_timed", "timed"), ("u_guarded", "guarded")]);
+        assert!(catalog.independent_units);
+        assert!(!catalog.clean_independent_units);
+        let warning = catalog.warning.as_deref().unwrap_or_default();
+        assert!(warning.contains("does not have a time scale"), "{warning}");
+        assert!(!warning.contains("may be incomplete"), "{warning}");
+    }
+    Ok(())
+}
+
+#[test]
+fn catalog_reports_real_errors_after_many_missing_timescale_diagnostics() -> std::io::Result<()> {
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let timed = fixture.path().join("timed.sv");
+    let top = fixture.path().join("top.sv");
+    fs::write(&timed, "`timescale 10ns/1ps\nmodule timed; endmodule\n")?;
+    let mut design = String::new();
+    let mut body = String::from("module top;\ntimed u_timed();\n");
+    for index in 0..40 {
+        design.push_str(&format!("module child_{index}; endmodule\n"));
+        body.push_str(&format!("child_{index} u_{index}();\n"));
+    }
+    design.push_str(&body);
+    design.push_str("missing_dependency u_missing();\nendmodule\n");
+    fs::write(&top, design)?;
+    let files = [timed, top];
+    let options = CatalogOptions {
+        slang_binary: Some(slang_binary()),
+        top: Some("top".to_owned()),
+        ..CatalogOptions::default()
+    };
+    let catalog = build_catalog(&files, &options);
+    assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+    assert_eq!(catalog.modules.len(), 42);
+    let warning = catalog.warning.as_deref().unwrap_or_default();
+    assert!(
+        warning.contains("unknown module 'missing_dependency'"),
+        "{warning}"
+    );
+    assert!(warning.contains("does not have a time scale"), "{warning}");
+    let absent = build_catalog(
+        &files,
+        &CatalogOptions {
+            top: Some("absent_root".to_owned()),
+            ..options
+        },
+    );
+    assert!(matches!(
+        absent.failure,
+        Some(vd_deeplint::LintFailure::UnknownTop { name }) if name == "absent_root"
+    ));
+    assert!(absent.modules.is_empty());
+    Ok(())
+}
+
+#[test]
 fn a_usable_independent_partial_catalog_wins_when_both_modes_report_errors() -> std::io::Result<()>
 {
     let _serial = spawn_serial();

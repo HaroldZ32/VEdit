@@ -48,7 +48,10 @@ use crate::process::{
 };
 use crate::LintFailure;
 
+pub(crate) mod catalog_diagnostics;
 mod navigation;
+
+use catalog_diagnostics::CatalogDiagnostics;
 pub use navigation::TraceIndex;
 
 /// Default budget for one elaboration run.
@@ -515,11 +518,21 @@ fn elaborate_impl(
         .as_ref()
         .map_or_else(|| project_root(files), |(root, _)| root.to_path_buf());
     let timeout = (options.timeout != Duration::MAX).then_some(options.timeout);
+    let structural_catalog = matches!(units, AstCompilationUnits::IndependentWithOrderedFallback);
     let run_tool = |args: &[std::ffi::OsString], timeout| {
+        let catalog_args = structural_catalog.then(|| {
+            let ast = Path::new(&args[ast_output_arg]);
+            let mut args = args.to_vec();
+            args.extend([
+                "--diag-json".into(),
+                ast.with_extension("diagnostics.json").into_os_string(),
+            ]);
+            args
+        });
         run_tool_at(
             &root,
             options.slang_binary.as_deref(),
-            args,
+            catalog_args.as_deref().unwrap_or(args),
             timeout,
             cancel,
             trace_includes,
@@ -528,19 +541,54 @@ fn elaborate_impl(
     };
     let run_mode = |args: &[std::ffi::OsString], path: PathBuf, mode_timeout| {
         let run = run_tool(args, mode_timeout);
-        if matches!(units, AstCompilationUnits::IndependentWithOrderedFallback) {
-            recover_catalog_null_tree(
-                run,
-                args,
-                ast_output_arg,
-                path,
-                timeout.map(|budget| budget.saturating_sub(started.elapsed())),
-                cancel,
-                &run_tool,
-            )
-        } else {
-            (run, path, None)
+        if !structural_catalog {
+            return (run, path, None);
         }
+        let remaining = || timeout.map(|budget| budget.saturating_sub(started.elapsed()));
+        let (mut run, path, parallel_stderr) = recover_catalog_null_tree(
+            run,
+            args,
+            ast_output_arg,
+            path,
+            remaining(),
+            cancel,
+            &run_tool,
+        );
+        // The diagnostic limit can put every visible error on an untimed
+        // declaration. Establish whether any design error follows before
+        // preferring this AST or describing the cause of a partial result.
+        let capped_by_timescale = run.failure.is_none()
+            && run.exit_code == Some(1)
+            && CatalogDiagnostics::for_ast(&path)
+                .is_some_and(|diagnostics| diagnostics.timescale_reached_limit());
+        let retry_budget = remaining();
+        if capped_by_timescale
+            && retry_budget != Some(Duration::ZERO)
+            && !cancel.is_some_and(|flag| flag.load(Ordering::SeqCst))
+        {
+            let diagnostic_ast = path.with_extension("complete-diagnostics.json");
+            let mut retry_args = args.to_vec();
+            if parallel_stderr.is_some() {
+                retry_args.extend(["--threads".into(), "1".into()]);
+            }
+            retry_args[ast_output_arg] = diagnostic_ast.as_os_str().to_os_string();
+            retry_args.extend(["--error-limit".into(), "0".into()]);
+            let mut retry = run_tool(&retry_args, retry_budget);
+            let peak = run.peak_rss_kb.max(retry.peak_rss_kb);
+            run.peak_rss_kb = peak;
+            retry.peak_rss_kb = peak;
+            if matches!(retry.failure, Some(LintFailure::Cancelled)) {
+                return (retry, diagnostic_ast, parallel_stderr);
+            }
+            if retry.failure.is_none()
+                && matches!(retry.exit_code, Some(0 | 1))
+                && ast_output_size(&diagnostic_ast, retry.exit_code, &retry.stderr).is_ok()
+                && CatalogDiagnostics::for_ast(&diagnostic_ast).is_some()
+            {
+                return (retry, diagnostic_ast, parallel_stderr);
+            }
+        }
+        (run, path, parallel_stderr)
     };
     let (mut run, json_path, parallel_stderr) = run_mode(&argv, json_path, timeout);
     let mut ordered_serial_failure = None;
@@ -563,7 +611,10 @@ fn elaborate_impl(
             ast_output_size(path, run.exit_code, &run.stderr)?;
             sink(path, run.exit_code, &run.stderr, &run.stdout, single_unit)
         };
-        if run.exit_code == Some(0) {
+        let only_missing_timescales = run.exit_code == Some(1)
+            && CatalogDiagnostics::for_ast(&json_path)
+                .is_some_and(|diagnostics| diagnostics.only_timescale_errors());
+        if run.exit_code == Some(0) || only_missing_timescales {
             match parse(&json_path, &run, single_unit) {
                 Ok(()) => return finish(report, run),
                 Err(failure) => run.failure = Some(failure),

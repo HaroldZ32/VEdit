@@ -488,6 +488,9 @@ pub fn build_catalog_cancellable(
         &run_options,
         AstCompilationUnits::IndependentWithOrderedFallback,
         |path, exit_code, stderr, trace, single_unit| {
+            let diagnostics = (exit_code == Some(1))
+                .then(|| crate::hierarchy::catalog_diagnostics::CatalogDiagnostics::for_ast(path))
+                .flatten();
             // RM-17: slang rejects a name it cannot elaborate with a named error
             // ("'<name>' is not a valid top-level module") and still writes a tiny
             // AST document. That is NOT a design: report the NAME.
@@ -497,7 +500,10 @@ pub fn build_catalog_cancellable(
                 .map(str::trim)
                 .filter(|top| !top.is_empty())
             {
-                if exit_code != Some(0) && stderr.contains("is not a valid top-level module") {
+                if exit_code != Some(0)
+                    && (diagnostics.as_ref().is_some_and(|items| items.invalid_top)
+                        || stderr.contains("is not a valid top-level module"))
+                {
                     return Err(LintFailure::UnknownTop {
                         name: top.to_string(),
                     });
@@ -559,7 +565,12 @@ pub fn build_catalog_cancellable(
             // docs); the diagnostics that came with it are read before the walk so
             // they cannot be lost when the walk returns.
             let slang_duplicates = duplicate_definition_lines(stderr);
-            let compiler_warning = compiler_partial_warning(exit_code, stderr, &slang_duplicates);
+            let compiler_warning = compiler_partial_warning(
+                exit_code,
+                stderr,
+                &slang_duplicates,
+                diagnostics.as_ref(),
+            );
             let walk = std::thread::Builder::new()
                 .name("vd-catalog-walk".to_string())
                 .stack_size(crate::ast_prune::WALK_STACK_BYTES)
@@ -2171,8 +2182,30 @@ fn compiler_partial_warning(
     exit_code: Option<i32>,
     stderr: &str,
     duplicates: &[(String, String)],
+    diagnostics: Option<&crate::hierarchy::catalog_diagnostics::CatalogDiagnostics>,
 ) -> Option<String> {
     let code = exit_code.filter(|code| *code != 0)?;
+    if let Some((diagnostics, timescale)) = diagnostics.and_then(|diagnostics| {
+        diagnostics
+            .timescale
+            .as_deref()
+            .map(|timescale| (diagnostics, timescale))
+    }) {
+        let timescale: String = timescale.chars().take(200).collect();
+        if diagnostics.only_timescale_errors() {
+            return Some(format!("Slang reported mixed time scales. {timescale}"));
+        }
+        let design: String = diagnostics
+            .first_design_error
+            .as_deref()
+            .unwrap_or(
+                "Additional Slang diagnostics were not available after reaching the error limit.",
+            )
+            .chars()
+            .take(200)
+            .collect();
+        return Some(format!("Slang exited with code {code}. The module tree may be incomplete. {design} {timescale}"));
+    }
     let diagnostic = stderr
         .lines()
         .map(str::trim)
