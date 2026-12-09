@@ -25,9 +25,11 @@
 // the headless tests).
 
 #include <QHash>
+#include <QObject>
 #include <QString>
 
 #include <functional>
+#include <memory>
 
 namespace KTextEditor {
 class Document;
@@ -77,7 +79,7 @@ public:
     /// The non-blocking probe: returns immediately, never starts the process on
     /// the caller's stack. A cached answer is delivered on the next event-loop
     /// turn; otherwise the child process runs asynchronously and `done` fires
-    /// when it exits. The callback is always invoked exactly once.
+    /// when it exits. The callback runs exactly once while the engine lives.
     void probeAsync(const QString &rule, const QString &filePathHint, const QString &text,
                     std::function<void(const AutofixOutcome &)> done);
     /// Produce the fixed text for `rule` (never cached: the caller applies it).
@@ -104,6 +106,7 @@ private:
     quint64 fixCount_ = 0;
     quint64 nextJob_ = 1;
     QHash<quint64, ProbeJob *> jobs_;
+    std::unique_ptr<QObject> probeCallbacks_ = std::make_unique<QObject>();
 };
 
 /// item 9: install `fixedText` into an open document as ONE undoable edit.

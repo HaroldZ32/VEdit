@@ -169,6 +169,9 @@ struct AutofixEngine::ProbeJob {
 
 AutofixEngine::~AutofixEngine()
 {
+    // waitForFinished can emit finished while the job is still in this loop.
+    // Disconnect the probe callbacks before stopping or destroying any child.
+    probeCallbacks_.reset();
     for (ProbeJob *job : jobs_) {
         if (job->process != nullptr) {
             job->process->kill();
@@ -258,7 +261,7 @@ void AutofixEngine::probeAsync(const QString &rule, const QString &filePathHint,
         const AutofixOutcome cached = found.value();
         // Still asynchronous from the caller's point of view: the popup is
         // updated on the next event-loop turn, never inside the mouse event.
-        QTimer::singleShot(0, [done = std::move(done), cached]() {
+        QTimer::singleShot(0, probeCallbacks_.get(), [done = std::move(done), cached]() {
             if (done) {
                 done(cached);
             }
@@ -270,7 +273,7 @@ void AutofixEngine::probeAsync(const QString &rule, const QString &filePathHint,
     if (lintBinary_.isEmpty() || !QFileInfo::exists(lintBinary_)) {
         immediate.error = missingBinaryReason();
         storeOutcome(key, immediate);
-        QTimer::singleShot(0, [done = std::move(done), immediate]() {
+        QTimer::singleShot(0, probeCallbacks_.get(), [done = std::move(done), immediate]() {
             if (done) {
                 done(immediate);
             }
@@ -281,7 +284,7 @@ void AutofixEngine::probeAsync(const QString &rule, const QString &filePathHint,
         immediate.error = QCoreApplication::translate(
             "VEdit", "this diagnostic carries no rule id, so no autofix can be selected");
         storeOutcome(key, immediate);
-        QTimer::singleShot(0, [done = std::move(done), immediate]() {
+        QTimer::singleShot(0, probeCallbacks_.get(), [done = std::move(done), immediate]() {
             if (done) {
                 done(immediate);
             }
@@ -297,7 +300,7 @@ void AutofixEngine::probeAsync(const QString &rule, const QString &filePathHint,
         delete job->temp;
         delete job;
         storeOutcome(key, immediate);
-        QTimer::singleShot(0, [done = std::move(done), immediate]() {
+        QTimer::singleShot(0, probeCallbacks_.get(), [done = std::move(done), immediate]() {
             if (done) {
                 done(immediate);
             }
@@ -321,7 +324,7 @@ void AutofixEngine::probeAsync(const QString &rule, const QString &filePathHint,
         delete job->temp;
         delete job;
         storeOutcome(key, immediate);
-        QTimer::singleShot(0, [done = std::move(done), immediate]() {
+        QTimer::singleShot(0, probeCallbacks_.get(), [done = std::move(done), immediate]() {
             if (done) {
                 done(immediate);
             }
@@ -340,9 +343,9 @@ void AutofixEngine::probeAsync(const QString &rule, const QString &filePathHint,
 
     const quint64 id = nextJob_++;
     jobs_.insert(id, job);
-    QObject::connect(job->process, &QProcess::finished, job->process,
+    QObject::connect(job->process, &QProcess::finished, probeCallbacks_.get(),
                      [this, id](int, QProcess::ExitStatus) { finishProbe(id); });
-    QObject::connect(job->process, &QProcess::errorOccurred, job->process,
+    QObject::connect(job->process, &QProcess::errorOccurred, probeCallbacks_.get(),
                      [this, id](QProcess::ProcessError error) {
                          if (error == QProcess::FailedToStart) {
                              finishProbe(id, QCoreApplication::translate(
@@ -352,7 +355,7 @@ void AutofixEngine::probeAsync(const QString &rule, const QString &filePathHint,
     job->timeout = new QTimer;
     job->timeout->setSingleShot(true);
     job->timeout->setInterval(20000);
-    QObject::connect(job->timeout, &QTimer::timeout, job->timeout, [this, id]() {
+    QObject::connect(job->timeout, &QTimer::timeout, probeCallbacks_.get(), [this, id]() {
         finishProbe(id, QCoreApplication::translate("VEdit", "the autofix run timed out"));
     });
     job->timeout->start();
