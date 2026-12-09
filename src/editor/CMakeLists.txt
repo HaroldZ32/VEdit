@@ -33,6 +33,7 @@ set(VEDIT_EDIT_CORE_SOURCES
   kernel/atomic_save.cpp
   kernel/cross_boundary.cpp
   kernel/diagnostics_annotations.cpp
+  kernel/distant_identifier_completion.cpp
   kernel/document_io.cpp
   kernel/editor_advanced.cpp
   kernel/editor_context_menu.cpp

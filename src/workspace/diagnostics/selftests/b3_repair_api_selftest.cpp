@@ -169,6 +169,42 @@ int main(int argc, char **argv)
               QStringLiteral("probes=%1").arg(engine.probeCount()));
     }
 
+    bool queuedCalled = false;
+    {
+        AutofixEngine engine;
+        engine.probeAsync(QStringLiteral("no-trailing-spaces"), QStringLiteral("af.sv"), text,
+                          [&queuedCalled](const AutofixOutcome &) { queuedCalled = true; });
+    }
+    QCoreApplication::processEvents();
+    check("autofix.destroy-discards-queued-answer", !queuedCalled);
+
+#ifdef Q_OS_UNIX
+    QTemporaryDir slowProbe;
+    const QString helperPath = slowProbe.filePath(QStringLiteral("slow-lint"));
+    const QString startedPath = slowProbe.filePath(QStringLiteral("started"));
+    QFile helper(helperPath);
+    const QByteArray script = "#!/bin/sh\nprintf '%s' \"$$\" > \"${0%/*}/started\"\nexec sleep 30\n";
+    const bool helperWritten = slowProbe.isValid() && helper.open(QIODevice::WriteOnly)
+        && helper.write(script) == script.size();
+    helper.close();
+    const bool helperReady = helperWritten && helper.setPermissions(
+        QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+    check("autofix.destroy-helper-created", helperReady);
+    if (helperReady) {
+        bool pendingCalled = false;
+        {
+            AutofixEngine engine(helperPath);
+            engine.probeAsync(QStringLiteral("no-trailing-spaces"), QStringLiteral("af.sv"), text,
+                              [&pendingCalled](const AutofixOutcome &) { pendingCalled = true; });
+            check("autofix.destroy-child-started",
+                  waitUntil([&startedPath]() { return QFileInfo::exists(startedPath); }, 2000)
+                      && engine.probeInFlight());
+        }
+        QCoreApplication::processEvents();
+        check("autofix.destroy-discards-running-answer", !pendingCalled);
+    }
+#endif
+
     std::printf("\nSUMMARY checks=%d failures=%d skips=%d\n", g_checks, g_failures, g_skips);
     return g_failures == 0 ? 0 : 1;
 }

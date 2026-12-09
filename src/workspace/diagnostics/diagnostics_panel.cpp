@@ -371,13 +371,19 @@ void DiagnosticsPanel::refreshFromController()
     if (model_ != nullptr) {
         model_->setSymbols(controller_->outline());
     }
+    // The list and its analyzed status describe the same active file's realtime verdict.
+    const QString displayFile = controller_->documentAnalysisAvailable()
+        ? controller_->realtimeDisplayFile() : controller_->documentAnalysisPath();
+    const auto rows = controller_->hasSourceOnlyOutline() ? QVector<DiagnosticEntry>{}
+                                                         : controller_->lowerRowsForFile(displayFile);
     if (status_ != nullptr) {
         const QString toolchain = controller_->toolchainReport().missing().isEmpty()
             ? QString()
             : controller_->toolchainReport().userMessage();
         const QString file = QFileInfo(controller_->outlineFile()).fileName();
+        const bool currentFileOnly = controller_->documentAnalysisCurrentFileOnly();
         const bool partialSlangAnalysis = controller_->usesSlangBackend()
-            && controller_->documentAnalysisAvailable()
+            && !currentFileOnly && controller_->documentAnalysisAvailable()
             && controller_->outlineFile() == controller_->documentAnalysisPath()
             && !controller_->documentAnalysisReason().isEmpty();
         const SessionSnapshot &session = controller_->session();
@@ -393,7 +399,7 @@ void DiagnosticsPanel::refreshFromController()
                     .arg(session.message.isEmpty()
                         ? QCoreApplication::translate("VEdit", "no reason was reported")
                         : session.message));
-        } else if (!toolchain.isEmpty() && !partialSlangAnalysis) {
+        } else if (!toolchain.isEmpty() && !partialSlangAnalysis && !currentFileOnly) {
             status_->setText(toolchain);
         } else if (!file.isEmpty()) {
             const QString reason = controller_->realtimeReason();
@@ -413,21 +419,17 @@ void DiagnosticsPanel::refreshFromController()
                              controller_->analyzeWasDirty()
                                  ? QCoreApplication::translate("VEdit", "editor buffer, not saved yet")
                                  : QCoreApplication::translate("VEdit", "saved file"),
-                             QString::number(controller_->mergedDiagnosticCount())));
+                             QString::number(rows.size())));
             }
         } else {
-            const QString message = controller_->session().message;
-            const int merged = controller_->mergedDiagnosticCount();
-            // composeSessionMessage() already ends with "diagnostics N".
-            // Appending the same merged count again printed it twice
-            // ("diagnostics 2 — 2 diagnostic(s)"); only append when the message
-            // carries no count of its own.
-            status_->setText(
-                message.contains(QStringLiteral("diagnostics "))
-                    ? message
-                    : QCoreApplication::translate("VEdit", "%1 — %2 diagnostic(s)")
-                          .arg(message)
-                          .arg(merged));
+            const QString message = controller_->session().message.section(
+                QStringLiteral(", diagnostics "), 0, 0);
+            status_->setText(QCoreApplication::translate("VEdit", "%1 — %2 diagnostic(s)")
+                                 .arg(message).arg(rows.size()));
+        }
+        if (currentFileOnly) {
+            status_->setText(QCoreApplication::translate("VEdit", "%1 — %2")
+                                 .arg(status_->text(), controller_->documentAnalysisReason()));
         }
     }
     if (emptyState_ != nullptr) {
@@ -459,10 +461,10 @@ void DiagnosticsPanel::refreshFromController()
             emptyState_->setVisible(true);
         }
     }
-    rebuildDiagnostics();
+    rebuildDiagnostics(rows);
 }
 
-void DiagnosticsPanel::rebuildDiagnostics()
+void DiagnosticsPanel::rebuildDiagnostics(const QVector<DiagnosticEntry> &rows)
 {
     if (issues_ == nullptr) {
         return;
@@ -480,47 +482,17 @@ void DiagnosticsPanel::rebuildDiagnostics()
     // The rows this rebuild renders: the hint below reads the SAME set, so the
     // sentence and the list can never disagree (AC-3).
     const bool sourceOnly = controller_ != nullptr && controller_->hasSourceOnlyOutline();
-    QVector<DiagnosticEntry> rows;
-    if (controller_ != nullptr && !sourceOnly) {
-        // R2: the panel renders the ONE merged view (project pass = upper,
-        // per-file/LSP = lower), never both layers of the same file.
-        //
-        // batch-20261115 AC-3.2 + AC-4.3: this is the REALTIME surface. It lists
-        // the ACTIVE document's LOWER (per-file/LSP) rows only:
-        //   * the session covers the open documents' level-1 closures (AC-3.1), so
-        //     a submodule's rows exist in the store but must not appear - or be
-        //     jumped to - while another file is being edited;
-        //   * the whole-project (upper) rows live in the dedicated Project Lint
-        //     dock, so the two panels never show the same row (AC-4.3).
-        // No analysed document (headless pass, no editor) keeps the historical
-        // whole merged view.
-        // F2 (Review B, High): NO whole-view fallback. The Outline is the
-        // realtime surface and never shows an upper (whole-project) row: with no
-        // analysed document it is EMPTY (its empty state names the reason), not a
-        // window onto the project result - that result has its own dock.
-        //
-        // batch-20261116 L1.2: when the document in front of the user has NO
-        // analysis path (`.f`/`.md`, above the byte cap, an empty buffer), the
-        // panel reads the WATCHER's document - not the previous HDL file's - so
-        // a stale row of the file the user just switched away from can never be
-        // painted under the new document.
-        const QString displayFile = controller_->documentAnalysisAvailable()
-            ? controller_->realtimeDisplayFile()
-            : controller_->documentAnalysisPath();
-        rows = displayFile.isEmpty() ? QVector<DiagnosticEntry>{}
-                                     : controller_->lowerRowsForFile(displayFile);
-        for (const DiagnosticEntry &entry : rows) {
-            switch (groupForSeverity(entry.severity)) {
-            case 1:
-                errors.append(entry);
-                break;
-            case 2:
-                warnings.append(entry);
-                break;
-            default:
-                others.append(entry);
-                break;
-            }
+    for (const DiagnosticEntry &entry : rows) {
+        switch (groupForSeverity(entry.severity)) {
+        case 1:
+            errors.append(entry);
+            break;
+        case 2:
+            warnings.append(entry);
+            break;
+        default:
+            others.append(entry);
+            break;
         }
     }
     const auto byLocation = [](const DiagnosticEntry &left, const DiagnosticEntry &right) {

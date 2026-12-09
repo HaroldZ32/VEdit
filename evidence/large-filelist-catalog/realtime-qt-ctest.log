@@ -1,0 +1,31 @@
+Test project /vedit-build/target/qt6-build
+      Start 103: vedit-realtime-independent-children-e2e
+      Start 100: vedit-module-closure-e2e
+      Start  75: vedit-module-tree-catalog-test
+ 1/13 Test #103: vedit-realtime-independent-children-e2e .........   Passed    1.67 sec
+      Start  71: vedit-filelist-open-e2e
+ 2/13 Test  #71: vedit-filelist-open-e2e .........................   Passed    0.36 sec
+      Start  14: vedit-app-ffi-abi-selftest
+ 3/13 Test  #14: vedit-app-ffi-abi-selftest ......................   Passed    0.07 sec
+      Start  90: vedit-realtime-depth-switch-e2e
+ 4/13 Test  #75: vedit-module-tree-catalog-test ..................   Passed    3.98 sec
+      Start 101: vedit-realtime-context-e2e
+ 5/13 Test #100: vedit-module-closure-e2e ........................   Passed    6.03 sec
+      Start 102: vedit-realtime-hierarchy-e2e
+ 6/13 Test  #90: vedit-realtime-depth-switch-e2e .................   Passed    5.26 sec
+      Start 104: vedit-realtime-ordered-macro-providers-e2e
+ 7/13 Test #104: vedit-realtime-ordered-macro-providers-e2e ......   Passed    1.60 sec
+      Start 105: vedit-realtime-ordered-macro-failure-e2e
+ 8/13 Test #102: vedit-realtime-hierarchy-e2e ....................   Passed    4.34 sec
+      Start 106: vedit-realtime-ordered-macro-leaf-failure-e2e
+ 9/13 Test #105: vedit-realtime-ordered-macro-failure-e2e ........   Passed    2.50 sec
+      Start 107: vedit-realtime-ordered-macro-scale-e2e
+10/13 Test #107: vedit-realtime-ordered-macro-scale-e2e ..........   Passed    1.42 sec
+      Start 108: vedit-reparse-fallback-e2e
+11/13 Test #108: vedit-reparse-fallback-e2e ......................   Passed    1.98 sec
+12/13 Test #106: vedit-realtime-ordered-macro-leaf-failure-e2e ...   Passed    4.90 sec
+13/13 Test #101: vedit-realtime-context-e2e ......................   Passed   21.38 sec
+
+100% tests passed, 0 tests failed out of 13
+
+Total Test time (real) =  25.37 sec

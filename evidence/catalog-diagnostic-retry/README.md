@@ -1,0 +1,7 @@
+# Preserve the first catalog AST during a diagnostic retry
+
+A regression test exercises the normal `build_catalog` entry point with real Slang generating the first AST for a 42-module design. The first run hits the diagnostic limit. A wrapper injects a malformed second AST while still returning valid structured diagnostics for the retry. The previous runner accepted that second file based on its nonzero size, then failed parsing it and lost the usable first result. [Red and green receipts](results.log)
+
+The supplementary run now keeps the original top, compilation mode, inputs and remaining execution budget while requesting only structured diagnostics. It asks for no second AST or include trace. The first AST, include trace and compiler exit status remain available to normal catalog validation. An incomplete, malformed or timed-out supplementary result leaves the original capped diagnostics in place. Cancellation while the supplementary process runs still returns `Cancelled`.
+
+On pinned Slang 12.1.0+0, the uncapped diagnostic output was byte-identical with and without AST serialization. It reported 41 missing time scales and the real unknown module that the capped output had omitted. The regression tests also cover retaining all 42 modules after a malformed diagnostic file or time budget exhaustion, and cancellation once the retry has started. The full catalog suite passed 61 tests with three fixture-dependent tests ignored. The final focused rerun and strict Clippy passed. [Compiler and regression results](results.log)

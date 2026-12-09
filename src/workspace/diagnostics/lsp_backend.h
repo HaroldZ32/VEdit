@@ -9,6 +9,7 @@
 
 #include "diagnostics_types.h"
 
+#include <QJsonObject>
 #include <QString>
 #include <QStringList>
 #include <QVector>
@@ -69,6 +70,10 @@ public:
     virtual void setInitialDocument(const QString &) {}
     /// Whether the current indexed session accepted its build inputs.
     virtual bool buildContextReady() const { return true; }
+    /// True when a returned indexed Slang snapshot is already guarded by the
+    /// session's serialized buffer changes and document publication checks.
+    virtual bool checksIndexedSlangSnapshots() const { return false; }
+    virtual QJsonObject inspectSlangBuild() const { return {}; }
 
     /// Explicit Project dock macros for the next imported slang session.
     virtual void setProjectDefineOverrides(const QStringList &) {}
@@ -77,7 +82,8 @@ public:
     /// from primary compilation files.
     virtual void setLibraryContext(const QStringList &, const QStringList &) {}
     virtual void setRealtimeLibraryDir(const QString &) {}
-    virtual void setRealtimeMacroContext(const QStringList &, const QStringList &) {}
+    virtual void setRealtimeCurrentFileOnly(bool) {}
+    virtual void setRealtimeMacroContext(const QStringList &, const QStringList &, const QStringList &) {}
 
     /// Request a cooperative shutdown (idempotent, non-blocking).
     virtual void stop() = 0;

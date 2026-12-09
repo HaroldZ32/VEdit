@@ -22,6 +22,7 @@
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QHash>
+#include <QJsonDocument>
 #include <QStringList>
 #include <algorithm>
 #include <cstdint>
@@ -282,8 +283,10 @@ public:
         FileList defineList(defines_);
         FileList projectIndex(projectIndex_);
         FileList defineOverrides(projectDefineOverrides_);
-        FileList libFileList(libFiles_);
-        FileList libDirList(libDirs_);
+        const QStringList libraryFiles = currentFileOnly_ ? QStringList{} : libFiles_;
+        const QStringList libraryDirs = currentFileOnly_ ? QStringList{} : libDirs_;
+        FileList libFileList(libraryFiles);
+        FileList libDirList(libraryDirs);
         const QByteArray ls = effectiveServer.toUtf8();
         const QByteArray root = workspaceRoot.toUtf8();
         const QByteArray rules = rulesPath.toUtf8();
@@ -308,8 +311,8 @@ public:
                                            projectIndex_.isEmpty() ? nullptr : &projectIndexView,
                                            projectDefineOverrides_.isEmpty() ? nullptr : &defineOverridesView,
                                            initial.isEmpty() ? nullptr : initial.constData(),
-                                           libFiles_.isEmpty() ? nullptr : &libFileView,
-                                           libDirs_.isEmpty() ? nullptr : &libDirView);
+                                           libraryFiles.isEmpty() ? nullptr : &libFileView,
+                                           libraryDirs.isEmpty() ? nullptr : &libDirView);
         if (session_ == 0) {
             if (error != nullptr) {
                 *error = service_.lastError();
@@ -325,15 +328,33 @@ public:
 
     void setProjectIndex(const QStringList &files) override { projectIndex_ = files; }
     void setRealtimeLibraryDir(const QString &directory) override { realtimeLibraryDir_ = directory; }
-    void setRealtimeMacroContext(const QStringList &defines, const QStringList &units) override
+    void setRealtimeCurrentFileOnly(bool enabled) override { currentFileOnly_ = enabled; }
+    void setRealtimeMacroContext(const QStringList &defines, const QStringList &units,
+                                 const QStringList &overriddenProjectMacros) override
     {
         inheritedDefines_ = defines;
+        overriddenProjectMacros_ = overriddenProjectMacros;
         realtimeUnits_ = units;
     }
     void setInitialDocument(const QString &file) override { initialDocument_ = file; }
     bool buildContextReady() const override
     {
         return session_ != 0 && vd_lsp_session_build_ready(session_) == 1;
+    }
+    bool checksIndexedSlangSnapshots() const override
+    {
+        return backend_ == LspBackendKind::Slang && !projectIndex_.isEmpty();
+    }
+
+    QJsonObject inspectSlangBuild() const override
+    {
+        char *raw = vd_lsp_session_inspect_slang_build(session_);
+        if (raw == nullptr) {
+            return {};
+        }
+        const QByteArray json(raw);
+        vd_string_free(raw);
+        return QJsonDocument::fromJson(json).object();
     }
 
     void setProjectDefineOverrides(const QStringList &defines) override
@@ -591,10 +612,17 @@ public:
             return true;
         }
         FileList includeList(includeDirs_);
-        const QStringList effectiveDefines = inheritedDefines_ + defines_;
+        QStringList effectiveDefines = inheritedDefines_;
+        for (const QString &define : defines_) {
+            const QString name = define.section(u'=', 0, 0).section(u'(', 0, 0);
+            if (!overriddenProjectMacros_.contains(name)) {
+                effectiveDefines.append(define);
+            }
+        }
         FileList defineList(effectiveDefines);
-        FileList libFileList(libFiles_);
-        QStringList libraryDirs = libDirs_;
+        const QStringList libraryFiles = currentFileOnly_ ? QStringList{} : libFiles_;
+        QStringList libraryDirs = currentFileOnly_ ? QStringList{} : libDirs_;
+        FileList libFileList(libraryFiles);
         if (!realtimeLibraryDir_.isEmpty()) {
             libraryDirs.prepend(realtimeLibraryDir_);
         }
@@ -609,7 +637,7 @@ public:
             service_.get(), session_,
             includeDirs_.isEmpty() ? nullptr : &includeView,
             effectiveDefines.isEmpty() ? nullptr : &defineView,
-            libFiles_.isEmpty() ? nullptr : &libFileView,
+            libraryFiles.isEmpty() ? nullptr : &libFileView,
             libraryDirs.isEmpty() ? nullptr : &libDirView,
             realtimeUnits_.isEmpty() ? nullptr : &unitsView);
         if (status != VD_STATUS_READY) {
@@ -676,8 +704,10 @@ private:
         }
         FileList includeList(includeDirs_);
         FileList defineList(defines_);
-        FileList libFileList(libFiles_);
-        FileList libDirList(libDirs_);
+        const QStringList libraryFiles = currentFileOnly_ ? QStringList{} : libFiles_;
+        const QStringList libraryDirs = currentFileOnly_ ? QStringList{} : libDirs_;
+        FileList libFileList(libraryFiles);
+        FileList libDirList(libraryDirs);
         const QByteArray ls = serverPath.toUtf8();
         const QByteArray root = workspaceRoot.toUtf8();
         const QByteArray rules = rulesPath.toUtf8();
@@ -692,8 +722,8 @@ private:
                                                       nullptr,
                                                       includeDirs_.isEmpty() ? nullptr : &includeView,
                                                       defines_.isEmpty() ? nullptr : &defineView,
-                                                      libFiles_.isEmpty() ? nullptr : &libFileView,
-                                                      libDirs_.isEmpty() ? nullptr : &libDirView));
+                                                      libraryFiles.isEmpty() ? nullptr : &libFileView,
+                                                      libraryDirs.isEmpty() ? nullptr : &libDirView));
     }
 
 private:
@@ -725,7 +755,9 @@ private:
     QStringList libFiles_;
     QStringList libDirs_;
     QString realtimeLibraryDir_;
+    bool currentFileOnly_ = false;
     QStringList inheritedDefines_;
+    QStringList overriddenProjectMacros_;
     QStringList realtimeUnits_;
     QString commandLine_;
     mutable BackendCapabilities staticCapabilitiesCache_;

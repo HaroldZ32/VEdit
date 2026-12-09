@@ -1,0 +1,116 @@
+Test project <container-worktree>/target/t28-window-recovery/qt
+    Start 28: vedit-app-i18n-selftest
+1/2 Test #28: vedit-app-i18n-selftest ..........***Failed    0.02 sec
+ok   i18n.candidates.count
+ok   i18n.candidates.packaged-first
+ok   i18n.fixture.bin-translations
+ok   i18n.packaged-found
+ok   i18n.fixture.translations
+ok   i18n.buildtree-found
+ok   i18n.fixture.prefix
+ok   i18n.prefix-found
+ok   restart.fixture.apprun
+ok   restart.appdir.program
+ok   restart.appdir.arguments
+ok   restart.plain.program
+ok   restart.plain.arguments
+ok   restart.fixture.appimage
+ok   restart.appimage.program
+ok   restart.appimage.arguments
+ok   restart.packaged-targets
+FAIL restart.stale-appimage-falls-back-to-apprun — /tmp/vedit-app-i18n-selftest-lSUQji/removed.AppImage
+FAIL restart.stale-appimage-falls-back-to-direct — /tmp/vedit-app-i18n-selftest-lSUQji/removed.AppImage
+ok   restart.remount.fixture
+ok   restart.remount.restores-host-path-and-overrides
+ok   restart.remount.preserves-empty-path
+ok   restart.remount.preserves-unset-path
+ok   restart.fixture.chmod
+ok   restart.nonexec.falls-back
+2 failure(s)
+
+    Start 71: vedit-filelist-open-e2e
+2/2 Test #71: vedit-filelist-open-e2e ..........***Failed    0.45 sec
+CHECK PASS e2e.temp-dir
+CHECK PASS e2e.fixture
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+CHECK PASS e2e.model
+CHECK PASS e2e.panel
+CHECK PASS e2e.starts-empty
+CHECK PASS restore.seed-text-filelist
+[app-shell] Opened /tmp/vedit-filelist-open-e2e-ctiWNn/alpha/sources.f as text; use Project ▸ Import Filelist to import it
+CHECK FAIL restore.filelist-tab-skips-interactive-prompt
+CHECK PASS restore.filelist-tab-remains-text
+CHECK PASS restore.explicit-reopen-still-prompts
+CHECK PASS e2e.noninteractive-open-only
+CHECK PASS e2e.plugin-open-accepted
+CHECK PASS e2e.plugin-open-no-import-prompt
+[app-shell] Opened /tmp/vedit-filelist-open-e2e-ctiWNn/alpha/sources.f as text; use Project ▸ Import Filelist to import it
+CHECK PASS e2e.open-only-accepted
+CHECK PASS e2e.open-only-settled
+CHECK PASS e2e.open-only-asked-once  asked=1
+CHECK PASS e2e.open-only-document-opened  /tmp/vedit-filelist-open-e2e-ctiWNn/alpha/sources.f
+CHECK PASS e2e.open-only-no-filelist  []
+CHECK PASS e2e.open-only-no-files  []
+CHECK PASS e2e.open-only-root-unchanged  shell-root=[]
+CHECK PASS e2e.open-only-hint  Opened /tmp/vedit-filelist-open-e2e-ctiWNn/alpha/sources.f as text; use Project ▸ Import Filelist to import it
+This plugin does not support propagateSizeHints()
+CHECK PASS e2e.import-accepted
+CHECK PASS e2e.import-finishes
+CHECK PASS e2e.import-root  root=[/tmp/vedit-filelist-open-e2e-ctiWNn/beta]
+CHECK PASS e2e.import-filelist  [/tmp/vedit-filelist-open-e2e-ctiWNn/beta/more.F]
+CHECK PASS e2e.import-file-set  [/tmp/vedit-filelist-open-e2e-ctiWNn/beta/b.sv]
+[app-shell] Opened /tmp/vedit-filelist-open-e2e-ctiWNn/alpha/unseen.f as text; use Project ▸ Import Filelist to import it
+CHECK PASS e2e.existing-open-accepted
+CHECK PASS e2e.existing-settled
+CHECK PASS e2e.existing-no-question  asked=0
+CHECK PASS e2e.existing-document-opened  /tmp/vedit-filelist-open-e2e-ctiWNn/alpha/unseen.f
+CHECK PASS e2e.existing-filelists-unchanged  before=[/tmp/vedit-filelist-open-e2e-ctiWNn/beta/more.F] after=[/tmp/vedit-filelist-open-e2e-ctiWNn/beta/more.F]
+CHECK PASS e2e.existing-files-unchanged  before=[/tmp/vedit-filelist-open-e2e-ctiWNn/beta/b.sv] after=[/tmp/vedit-filelist-open-e2e-ctiWNn/beta/b.sv]
+CHECK PASS e2e.existing-root-unchanged  root=[/tmp/vedit-filelist-open-e2e-ctiWNn/beta]
+CHECK PASS e2e.existing-hint  Opened /tmp/vedit-filelist-open-e2e-ctiWNn/alpha/sources.f as text; use Project ▸ Import Filelist to import it | Opened /tmp/vedit-filelist-open-e2e-ctiWNn/alpha/unseen.f as text; use Project ▸ Import Filelist to import it
+CHECK PASS e2e.explicit-import
+CHECK PASS e2e.explicit-finishes
+CHECK PASS e2e.explicit-filelist-added  [/tmp/vedit-filelist-open-e2e-ctiWNn/beta/more.F,/tmp/vedit-filelist-open-e2e-ctiWNn/alpha/sources.f]
+CHECK PASS e2e.explicit-file-set  [/tmp/vedit-filelist-open-e2e-ctiWNn/beta/b.sv,/tmp/vedit-filelist-open-e2e-ctiWNn/alpha/a.sv]
+CHECK PASS workspace.beta-include-authored
+CHECK PASS workspace.beta-define-authored
+CHECK PASS workspace.beta-settled
+CHECK PASS workspace.dirty-editor
+CHECK PASS workspace.alpha-isolated
+CHECK PASS workspace.switch-keeps-dirty
+CHECK PASS workspace.alpha-import
+CHECK PASS workspace.alpha-define
+CHECK PASS workspace.alpha-settled
+CHECK PASS workspace.beta-return
+CHECK PASS workspace.recent-deduplicates
+CHECK PASS workspace.seed-archive
+CHECK PASS workspace.standalone-skips-archived-tabs
+CHECK PASS workspace.file-open-standalone
+[app-shell] Opened /tmp/vedit-filelist-open-e2e-ctiWNn/alpha/sources.f as text; use Project ▸ Import Filelist to import it
+[app-shell] Opened /tmp/vedit-filelist-open-e2e-ctiWNn/beta/more.F as text; use Project ▸ Import Filelist to import it
+[app-shell] Opened /tmp/vedit-filelist-open-e2e-ctiWNn/alpha/unseen.f as text; use Project ▸ Import Filelist to import it
+CHECK PASS workspace.restore-beta
+CHECK PASS workspace.recent-menu
+This plugin does not support raise()
+This plugin does not support grabbing the keyboard
+CHECK PASS workspace.recent-list
+CHECK PASS workspace.recent-select-launches-alpha
+CHECK PASS workspace.secondary-restores-alpha-inputs
+CHECK PASS workspace.secondary-model-writes-are-local
+CHECK PASS workspace.restore-toggle-on
+CHECK PASS workspace.close-folder-clears-model
+CHECK PASS workspace.restore-toggle-persisted
+CHECK PASS workspace.restore-disabled-leaves-root-empty
+CHECK PASS workspace.explicit-folder-with-file
+SUMMARY checks=62 failures=1
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.48 sec
+
+The following tests FAILED:
+	 28 - vedit-app-i18n-selftest (Failed)
+	 71 - vedit-filelist-open-e2e (Failed)
+Errors while running CTest

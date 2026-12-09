@@ -1,0 +1,110 @@
+
+[providers good]
+module-tree: catalog ready files=69 modules=5 source='live project file set'
+search: jump opened '<scratch>/gui-fixtures/providers/inc/declared.svh' line=2 column=8 (cursor=2:8)
+saved Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_saved' does not exist in '.
+qa_top.sv:3:3 — unknown module ‘missing_child' [sla
+"<scratch>/gui-fixtures/providers/rtl/qa_top.sv"
+-C "<scratch>/gui-good-providers/tmp/vedit-slang-library-egjzEo/context-28f4533ccde1c3c0ce5f7828628b59d514b3cbf51e4ca70c06de9060e693f7db.f"
+-v "<scratch>/gui-fixtures/providers/lib/explicit.v"
+-y "<scratch>/gui-good-providers/tmp/vedit-slang-library-egjzEo"
+-y "<scratch>/gui-fixtures/providers/libdir"
+"<scratch>/gui-fixtures/providers/rtl/ordered_payload.sv"
+edited Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_after' does not exist in ‘or
+ga_top.sv:3:3 — unknown module ‘missing_child' [sla
+saved source checksum unchanged; app exit 0
+
+[providers bad]
+module-tree: catalog ready files=69 modules=3 source='live project file set'
+saved Outline rows (OCR)
+ga_top.sv:2:3 — unknown module ‘ordered_child' [sla...
+qa_top.sv:3:3 — unknown module ‘missing_child’ [sla...
+"<scratch>/gui-fixtures/providers/rtl/qa_top.sv"
+-v "<scratch>/gui-fixtures/providers/lib/explicit.v"
+-y "<scratch>/gui-bad-providers/tmp/vedit-slang-library-QFRdlC"
+-y "<scratch>/gui-fixtures/providers/libdir"
+edited Outline rows (OCR)
+ga_top.sv:2:3 — unknown module ‘ordered_child' [sla
+ga_top.sv:3:3 — unknown module ‘missing_child' [sla
+saved source checksum unchanged; app exit 0
+
+[providers fixed]
+module-tree: catalog ready files=69 modules=3 source='live project file set'
+saved Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_saved' does not exist in '.
+qa_top.sv:3:3 — unknown module ‘missing_child' [sla
+"<scratch>/gui-fixtures/providers/rtl/qa_top.sv"
+-C "<scratch>/gui-fixed-providers/tmp/vedit-slang-library-KSHaZJ/context-28f4533ccde1c3c0ce5f7828628b59d514b3cbf51e4ca70c06de9060e693f7db.f"
+-v "<scratch>/gui-fixtures/providers/lib/explicit.v"
+-y "<scratch>/gui-fixed-providers/tmp/vedit-slang-library-KSHaZJ"
+-y "<scratch>/gui-fixtures/providers/libdir"
+"<scratch>/gui-fixtures/providers/rtl/ordered_payload.sv"
+edited Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_after' does not exist in ‘or
+ga_top.sv:3:3 — unknown module ‘missing_child' [sla
+saved source checksum unchanged; app exit 0
+
+[generated good]
+module-tree: catalog ready files=5 modules=5 source='live project file set'
+search: jump opened '<scratch>/gui-fixtures/generated/inc/declared.svh' line=2 column=8 (cursor=2:8)
+saved Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_saved' does not exist in '.
+qa_top.sv:3:3 — unknown module ‘missing_child' [sla
+"<scratch>/gui-fixtures/generated/rtl/qa_top.sv"
+-C "<scratch>/gui-good-generated/tmp/vedit-slang-library-hEVhWi/context-afb250920358be223a9ba38f78c734095e0e4bc2b6e6e9a14d84b4c63fc76a07.f"
+-v "<scratch>/gui-fixtures/generated/lib/explicit.v"
+-y "<scratch>/gui-good-generated/tmp/vedit-slang-library-hEVhWi"
+-y "<scratch>/gui-fixtures/generated/libdir"
+"<scratch>/gui-fixtures/generated/rtl/ordered_payload.sv"
+edited Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_after' does not exist in ‘or
+ga_top.sv:3:3 — unknown module ‘missing_child' [sla
+saved source checksum unchanged; app exit 0
+
+[generated bad]
+module-tree: catalog ready files=5 modules=3 source='live project file set'
+saved Outline rows (OCR)
+ga_top.sv:2:3 — unknown module ‘ordered_child' [sla...
+qa_top.sv:3:3 — unknown module ‘missing_child’ [sla...
+"<scratch>/gui-fixtures/generated/rtl/qa_top.sv"
+-v "<scratch>/gui-fixtures/generated/lib/explicit.v"
+-y "<scratch>/gui-bad-generated/tmp/vedit-slang-library-yfscEO"
+-y "<scratch>/gui-fixtures/generated/libdir"
+edited Outline rows (OCR)
+ga_top.sv:2:3 — unknown module ‘ordered_child' [sla
+ga_top.sv:3:3 — unknown module ‘missing_child' [sla
+saved source checksum unchanged; app exit 0
+
+[generated fixed]
+module-tree: catalog ready files=5 modules=3 source='live project file set'
+saved Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_saved' does not exist in '.
+qa_top.sv:3:3 — unknown module ‘missing_child' [sla
+"<scratch>/gui-fixtures/generated/rtl/qa_top.sv"
+-C "<scratch>/gui-fixed-generated/tmp/vedit-slang-library-pQwZFK/context-8577827bf3ef447e80313a4e765d98d60850e67c902c2e6c6a620c0419b00039.f"
+-v "<scratch>/gui-fixtures/generated/lib/explicit.v"
+-y "<scratch>/gui-fixed-generated/tmp/vedit-slang-library-pQwZFK"
+-y "<scratch>/gui-fixtures/generated/libdir"
+"<scratch>/gui-fixtures/generated/rtl/ordered_payload.sv"
+edited Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_after' does not exist in ‘or
+ga_top.sv:3:3 — unknown module ‘missing_child' [sla
+saved source checksum unchanged; app exit 0
+
+[shared-header fixed]
+module-tree: catalog ready files=4 modules=2 source='live project file set'
+search: jump opened '<scratch>/gui-fixtures/shared-header/inc/shared.svh' line=2 column=8 (cursor=2:8)
+saved Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_saved' does not exist in '.
+qa_top.sv:3:3 — unknown module ‘missing_child' [sla
+"<scratch>/gui-fixtures/shared-header/rtl/actual_includer.sv"
+"<scratch>/gui-fixtures/shared-header/rtl/qa_top.sv"
+-v "<scratch>/gui-fixtures/shared-header/lib/explicit.v"
+-y "<scratch>/gui-fixed-shared-header/tmp/vedit-slang-library-ZhhwyM"
+-y "<scratch>/gui-fixtures/shared-header/libdir"
+edited Outline rows (OCR)
+ga_top.sv:2:33 — port 'bad_after' does not exist in ‘or
+ga_top.sv:3:3 — unknown module ‘missing_child' [sla
+saved source checksum unchanged; app exit 0

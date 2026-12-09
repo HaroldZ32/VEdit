@@ -29,6 +29,7 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QDockWidget>
+#include <QElapsedTimer>
 #include <QEvent>
 #include <QFile>
 #include <QFileDialog>
@@ -57,6 +58,7 @@
 #include <QStatusBar>
 #include <QStringLiteral>
 #include <QStyle>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QUuid>
 #include <QVBoxLayout>
@@ -594,38 +596,80 @@ void ApplicationShell::setWindowLauncher(std::function<bool(const QString &, QSt
 
 void ApplicationShell::launchWindow(const QString &root)
 {
-    QString error;
+    const auto reportFailure = [this](const QString &error) {
+        const QString message = tr("Could not open a new window: %1").arg(error);
+        addDiagnostic(message);
+        statusBar()->showMessage(message, 8000);
+    };
     if (windowLauncher_) {
+        QString error;
         if (windowLauncher_(root, &error)) {
             session_->rememberRecentFolder(root);
-            return;
+        } else {
+            reportFailure(error);
         }
-    } else {
-        const auto launch = i18n::restartCommand(qEnvironmentVariable("APPIMAGE"),
-                                                  QCoreApplication::applicationDirPath(),
-                                                  QCoreApplication::applicationFilePath(), {});
-        QStringList args{QStringLiteral("--new-window"), QStringLiteral("--state-dir"),
-                         QFileInfo(options_.stateDir).absoluteFilePath()};
-        if (!root.isEmpty()) {
-            args.append({QStringLiteral("--project"), root});
-        }
-        auto environment = QProcessEnvironment::systemEnvironment();
-        environment.insert(QStringLiteral("VEDIT_WINDOW_ID"),
-                           QUuid::createUuid().toString(QUuid::WithoutBraces));
-        QProcess process;
-        process.setProgram(launch.program);
-        process.setArguments(args);
-        process.setWorkingDirectory(root.isEmpty() ? QDir::homePath() : root);
-        process.setProcessEnvironment(environment);
-        if (process.startDetached()) {
-            session_->rememberRecentFolder(root);
-            return;
-        }
-        error = process.errorString();
+        return;
     }
-    const QString message = tr("Could not open a new window: %1").arg(error);
-    addDiagnostic(message);
-    statusBar()->showMessage(message, 8000);
+
+    const QString executable = QCoreApplication::applicationFilePath();
+    const QString applicationDir = QCoreApplication::applicationDirPath();
+    QStringList arguments{executable, QStringLiteral("--new-window"),
+                          QStringLiteral("--state-dir"), QFileInfo(options_.stateDir).absoluteFilePath()};
+    if (!root.isEmpty()) {
+        arguments.append({QStringLiteral("--project"), root});
+    }
+    const auto launch = i18n::restartCommand(qEnvironmentVariable("APPIMAGE"), applicationDir,
+                                             executable, arguments);
+    const QFileInfo launcher(launch.program);
+    if (!launcher.isFile() || !launcher.isExecutable()) {
+        reportFailure(tr("Launcher is unavailable: %1").arg(launch.program));
+        return;
+    }
+
+    auto startup = std::make_shared<QTemporaryDir>(
+        QDir::temp().filePath(QStringLiteral("vedit-window-XXXXXX")));
+    if (!startup->isValid()) {
+        reportFailure(startup->errorString());
+        return;
+    }
+    auto environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(QStringLiteral("VEDIT_WINDOW_ID"),
+                       QUuid::createUuid().toString(QUuid::WithoutBraces));
+    environment.insert(QStringLiteral("VEDIT_WINDOW_READY_FILE"),
+                       startup->filePath(QStringLiteral("ready")));
+    QProcess process;
+    process.setProcessEnvironment(environment);
+    i18n::configureRestartProcess(process, launch, applicationDir);
+    process.setWorkingDirectory(root.isEmpty() ? QDir::homePath() : root);
+    qint64 pid = 0;
+    if (!process.startDetached(&pid)) {
+        reportFailure(process.errorString());
+        return;
+    }
+
+    // The package runtime can exit after detaching, before the workbench paints.
+    auto *check = new QTimer(this);
+    QElapsedTimer elapsed;
+    elapsed.start();
+    connect(check, &QTimer::timeout, this,
+            [check, startup, elapsed, pid, reportFailure]() {
+        if (QFileInfo::exists(startup->filePath(QStringLiteral("ready")))) {
+            check->deleteLater();
+            return;
+        }
+#if defined(Q_OS_LINUX)
+        if (elapsed.hasExpired(2500) && !QFileInfo::exists(QStringLiteral("/proc/%1/exe").arg(pid))) {
+            reportFailure(tr("The new instance exited during startup."));
+            check->deleteLater();
+            return;
+        }
+#endif
+        if (elapsed.hasExpired(30000)) {
+            reportFailure(tr("No window appeared within 30 seconds."));
+            check->deleteLater();
+        }
+    });
+    check->start(150);
 }
 
 QString ApplicationShell::dialogDirectory() const

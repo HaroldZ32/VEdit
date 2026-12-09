@@ -16,10 +16,13 @@
 //   * the module tree lane calls `publishTopScope()` whenever a catalog finishes
 //     (and with an empty top when the user returns to Auto, which clears the
 //     scope and clears the "not analysed" reasons this seam set).
+#include <QHash>
+#include <QObject>
 #include <QString>
 #include <QStringList>
 
 #include <functional>
+#include <utility>
 
 namespace vedit::workspace {
 
@@ -29,20 +32,34 @@ using TopScopeSink =
     std::function<void(const QString &top, const QStringList &analysed,
                        const QStringList &excluded)>;
 
-/// The sink slot. Empty until the diagnostics lane is installed.
-inline TopScopeSink &topScopeSink()
+namespace detail {
+inline QHash<const QObject *, TopScopeSink> &topScopeSinks()
 {
-    static TopScopeSink sink;
-    return sink;
+    static QHash<const QObject *, TopScopeSink> sinks;
+    return sinks;
+}
+} // namespace detail
+
+/// Both lanes belong to a window. A new window must not take over another
+/// window's diagnostic scope, and a closed window must stop receiving callbacks.
+inline void setTopScopeSink(QObject &window, TopScopeSink sink)
+{
+    auto &sinks = detail::topScopeSinks();
+    if (!sinks.contains(&window)) {
+        QObject::connect(&window, &QObject::destroyed, [](QObject *closed) {
+            detail::topScopeSinks().remove(closed);
+        });
+    }
+    sinks.insert(&window, std::move(sink));
 }
 
-/// Publish one derived scope. No-op when the diagnostics lane is absent (the
-/// module-tree selftests run without it).
-inline void publishTopScope(const QString &top, const QStringList &analysed,
-                            const QStringList &excluded)
+/// No-op if this window has no diagnostics lane.
+inline void publishTopScope(const QObject &window, const QString &top,
+                            const QStringList &analysed, const QStringList &excluded)
 {
-    if (topScopeSink()) {
-        topScopeSink()(top, analysed, excluded);
+    const auto sink = detail::topScopeSinks().value(&window);
+    if (sink) {
+        sink(top, analysed, excluded);
     }
 }
 

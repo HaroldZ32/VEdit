@@ -1,0 +1,9 @@
+   Compiling vd-deeplint v0.7.0 (<worktree>/crates/vd-deeplint)
+    Finished `release` profile [optimized] target(s) in 7.96s
+     Running tests/catalog.rs (target/t74-null-tree/rust-release/release/deps/catalog-7a067aea61a02f48)
+
+running 1 test
+test catalog_retries_only_missing_null_tree_output_in_the_same_mode ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 57 filtered out; finished in 0.07s
+

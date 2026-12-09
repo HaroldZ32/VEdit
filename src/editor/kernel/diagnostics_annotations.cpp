@@ -1,4 +1,5 @@
 #include "diagnostics_annotations.h"
+#include "diagnostic_span.h"
 
 #include <KTextEditor/AnnotationInterface>
 #include <KTextEditor/Attribute>
@@ -62,9 +63,16 @@ ResolvedSpan resolveSpan(KTextEditor::Document *document, const DiagnosticAnnota
     }
     const int lineCount = document->lines();
     const int line = std::clamp(entry.line, 0, lineCount - 1);
-    const int startColumn = std::clamp(entry.column, 0, document->lineLength(line));
+    int startColumn = std::clamp(entry.column, 0, document->lineLength(line));
     int endLine = entry.endLine < line ? line : std::clamp(entry.endLine, line, lineCount - 1);
     int endColumn = entry.endColumn;
+    if (entry.endLine == entry.line && entry.endColumn == entry.column) {
+        const auto word = diagnosticIdentifierSpan(document->line(line), startColumn);
+        if (word) {
+            startColumn = word->start;
+            endColumn = word->end;
+        }
+    }
     if (endColumn < 0) {
         endColumn = document->lineLength(endLine);
     }
@@ -172,7 +180,22 @@ void DiagnosticsAnnotations::setForView(KTextEditor::View *view,
 
 void DiagnosticsAnnotations::setEntries(const QList<DiagnosticAnnotation> &entries)
 {
+    if (entries == entries_ && !underlinesInvalidated_) {
+        return;
+    }
     entries_ = entries;
+    underlinesInvalidated_ = false;
+    strongestEntryByLine_.clear();
+    const auto rank = [](int severity) { return severity > 0 ? severity : 5; };
+    for (qsizetype index = 0; index < entries_.size(); ++index) {
+        const auto &entry = entries_.at(index);
+        auto best = strongestEntryByLine_.find(entry.line);
+        if (best == strongestEntryByLine_.end()) {
+            strongestEntryByLine_.insert(entry.line, index);
+        } else if (rank(entry.severity) < rank(entries_.at(best.value()).severity)) {
+            best.value() = index;
+        }
+    }
     if (model_ != nullptr) {
         // Simplest correct refresh: the model is small, and reset() makes
         // KatePart recompute the border width and repaint every line.
@@ -188,21 +211,13 @@ const QList<DiagnosticAnnotation> &DiagnosticsAnnotations::entries() const
 
 const DiagnosticAnnotation *DiagnosticsAnnotations::annotationAt(int line) const
 {
-    for (const DiagnosticAnnotation &entry : entries_) {
-        if (entry.line == line) {
-            return &entry;
-        }
-    }
-    return nullptr;
+    const auto best = strongestEntryByLine_.constFind(line);
+    return best != strongestEntryByLine_.constEnd() ? &entries_.at(best.value()) : nullptr;
 }
 
 int DiagnosticsAnnotations::annotatedLineCount() const
 {
-    QHash<int, int> lines;
-    for (const DiagnosticAnnotation &entry : entries_) {
-        lines.insert(entry.line, entry.severity);
-    }
-    return lines.size();
+    return static_cast<int>(strongestEntryByLine_.size());
 }
 
 QString DiagnosticsAnnotations::tooltipForLine(int line) const
@@ -241,7 +256,10 @@ void DiagnosticsAnnotations::attachDocument(KTextEditor::Document *document)
     // dereferenced through a stale MovingRange.
     invalidateConnection_ = connect(
         document_, &KTextEditor::Document::aboutToInvalidateMovingInterfaceContent, this,
-        [this](KTextEditor::Document *) { clearUnderlines(); });
+        [this](KTextEditor::Document *) {
+            clearUnderlines();
+            underlinesInvalidated_ = true;
+        });
     destroyedConnection_ = connect(document_, &QObject::destroyed, this, [this]() {
         forgetUnderlines();
         document_ = nullptr;
@@ -295,6 +313,8 @@ void DiagnosticsAnnotations::rebuildUnderlines()
         attribute->setUnderlineStyle(QTextCharFormat::SpellCheckUnderline);
         attribute->setUnderlineColor(diagnosticsSeverityColor(span.severity));
         auto *range = document->newMovingRange(span.range);
+        range->setView(view_);
+        range->setAttributeOnlyForViews(true);
         range->setRange(span.range, attribute, kUnderlineZDepth);
         ranges_.append(range);
         ++g_activeRanges;

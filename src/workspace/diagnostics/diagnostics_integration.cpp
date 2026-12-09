@@ -1,4 +1,5 @@
 #include "diagnostics_integration.h"
+#include "slang_build_inspection.h"
 
 #include "../top_scope.h"
 
@@ -157,14 +158,19 @@ private:
             return;
         }
         const QString path = pane->currentFilePath();
-        if (path.isEmpty()) {
+        auto *annotations = vedit::editor::DiagnosticsAnnotations::install(view);
+        const quint64 viewRevision = controller_->viewRevision();
+        const quint64 fileRevision = controller_->fileViewRevision();
+        if (view == lastView_ && path == lastPath_ && viewRevision == lastViewRevision_
+            && fileRevision == lastFileRevision_ && !annotations->underlinesInvalidated()) {
             return;
         }
+        lastView_ = view;
+        lastPath_ = path;
+        lastViewRevision_ = viewRevision;
+        lastFileRevision_ = fileRevision;
         QList<vedit::editor::DiagnosticAnnotation> entries;
-        // R2: the squiggles/gutter come from the ONE merged view. A file with a
-        // live project-pass verdict shows ONLY that verdict; an edited file has
-        // already fallen back to the per-file/LSP layer.
-        for (const diagnostics::DiagnosticEntry &entry : controller_->mergedDiagnosticsForFile(path)) {
+        for (const auto &entry : controller_->editorDiagnosticsForFile(path)) {
             vedit::editor::DiagnosticAnnotation annotation;
             annotation.line = entry.line;
             // T11/AC-5.1: the exact span, so the squiggle covers the token, not
@@ -177,42 +183,21 @@ private:
             annotation.rule = entry.code.isEmpty() ? entry.source : entry.code;
             entries.append(annotation);
         }
-        const QString signature = signatureOf(entries);
-        if (signature == lastSignature_ && path == lastPath_) {
-            return;
-        }
-        lastSignature_ = signature;
-        lastPath_ = path;
-        vedit::editor::DiagnosticsAnnotations::install(view);
-        // An empty list is pushed on purpose: after a backend switch (or after a
-        // fix) the old backend's markers must disappear, not linger mislabelled.
-        vedit::editor::DiagnosticsAnnotations::setForView(view, entries);
+        // An empty answer clears a previous backend or buffer revision's markers.
+        annotations->setEntries(entries);
         if (qEnvironmentVariableIsSet("VEDIT_DEBUG")) {
             qInfo("diagnostics: %lld inline annotation(s) on %s",
                   static_cast<long long>(entries.size()), qPrintable(path));
         }
     }
 
-    static QString signatureOf(const QList<vedit::editor::DiagnosticAnnotation> &entries)
-    {
-        QStringList parts;
-        for (const vedit::editor::DiagnosticAnnotation &entry : entries) {
-            // The rule and the message are part of the annotation: a project pass
-            // that replaces a row at the same span/severity with a different
-            // rule/message must re-push, or the old tooltip lingers.
-            parts.append(QStringLiteral("%1/%2/%3/%4/%5/%6/%7")
-                             .arg(entry.line).arg(entry.column)
-                             .arg(entry.endLine).arg(entry.endColumn).arg(entry.severity)
-                             .arg(entry.rule, QString::number(qHash(entry.message))));
-        }
-        return parts.join(QLatin1Char('\n'));
-    }
-
     vedit::app::ApplicationShell *shell_ = nullptr;
     diagnostics::DiagnosticsController *controller_ = nullptr;
     QTimer *timer_ = nullptr;
-    QString lastSignature_;
+    QPointer<KTextEditor::View> lastView_;
     QString lastPath_;
+    quint64 lastViewRevision_ = 0;
+    quint64 lastFileRevision_ = 0;
 };
 #endif
 
@@ -674,15 +659,18 @@ private:
         const QVariant catalogInputs = shell_->property("vedit.moduleTree.catalogFilesRevision");
         const bool catalogReady = !inputRevision.isValid()
             || (catalogInputs == inputRevision && catalogCutoff > 0);
+        const bool catalogFailed = !catalogReady && inputRevision.isValid()
+            && inputRevision == shell_->property("vedit.moduleTree.failedCatalogFilesRevision");
         if (revision == goldenRevision_ && catalogRevision == catalogRevision_
             && catalogCutoff == catalogCutoff_ && shadowed == shadowedFiles_ && project == hasFilelist_
-            && catalogReady == catalogReady_) {
+            && catalogReady == catalogReady_ && catalogFailed == catalogFailed_) {
             return false;
         }
         goldenRevision_ = revision;
         catalogRevision_ = catalogRevision;
         catalogCutoff_ = catalogCutoff;
         catalogReady_ = catalogReady;
+        catalogFailed_ = catalogFailed;
         hasFilelist_ = project;
         bufferClosures_.clear();
         ++analysisScopeVersion_;
@@ -694,6 +682,7 @@ private:
         const QStringList members = shell_->property("vedit.diagnostics.projectFiles").toStringList();
         goldenFiles_ = diagnostics::realtime_scope::goldenFileSetFrom(members);
         projectCompilationFiles_ = diagnostics::realtime_scope::dropShadowedFiles(members, shadowedFileSet_);
+        includedOwners_ = catalogReady ? shell_->property("vedit.moduleTree.includedOwners").toMap() : QVariantMap{};
         projectIndex_ = projectCompilationFiles_;
         if (!members.isEmpty()) {
             projectIndex_.append(diagnostics::realtime_scope::dropShadowedFiles(
@@ -707,17 +696,47 @@ private:
         return true;
     }
 
+    struct SlangProjectDocument {
+        QString owner;
+        QString file;
+    };
+
+    SlangProjectDocument projectSlangDocument(const QString &path) const
+    {
+        namespace scope = diagnostics::realtime_scope;
+        if (!hasFilelist_ || !controller_->usesSlangBackend() || scope::isShadowedFile(shadowedFileSet_, path)) {
+            return {};
+        }
+        if (scope::isGoldenFile(goldenFiles_, path)) {
+            return {path, path};
+        }
+        auto owner = includedOwners_.constFind(scope::normalizeFileKey(path));
+        if (owner == includedOwners_.cend()) {
+            owner = includedOwners_.constFind(scope::canonicalDirectoryVariant(path));
+        }
+        if (owner == includedOwners_.cend()) {
+            owner = includedOwners_.constFind(scope::canonicalLeafVariant(path));
+        }
+        if (owner == includedOwners_.cend()) {
+            return {};
+        }
+        const QString file = owner.value().toString();
+        return scope::isGoldenFile(goldenFiles_, file) && !scope::isShadowedFile(shadowedFileSet_, file)
+            ? SlangProjectDocument{file, owner.key()} : SlangProjectDocument{};
+    }
+
     void retryMacroPreparation()
     {
         if (projectContext_ && projectContext_->macroPreparationFailed) {
+            auto macroRetry = std::move(projectContext_);
             projectContext_.reset();
             ++projectContextVersion_;
             ++analysisScopeVersion_;
-            prepareProjectContext();
+            prepareProjectContext(std::move(macroRetry));
         }
     }
 
-    void prepareProjectContext()
+    void prepareProjectContext(std::optional<diagnostics::ProjectRealtimeContext> macroRetry = std::nullopt)
     {
         if (!hasFilelist_ || !catalogReady_ || !controller_->usesSlangBackend()
             || projectCompilationFiles_.isEmpty() || projectContext_ || projectContextRunning_) {
@@ -726,6 +745,8 @@ private:
         projectContextRunning_ = true;
         workerProjectContextVersion_ = projectContextVersion_;
         const QVariantMap owners = shell_->property("vedit.moduleTree.owners").toMap();
+        const bool cleanIndependentUnits = shell_->property("vedit.moduleTree.cleanIndependentUnits").toBool();
+        const bool independentUnits = shell_->property("vedit.moduleTree.independentUnits").toBool();
         const QStringList includeDirs = shell_->property("vedit.project.includeDirs").toStringList();
         const QStringList defines = shell_->property("vedit.project.defines").toStringList();
         const QString compiler = controller_->toolchainReport().slang.path;
@@ -733,10 +754,12 @@ private:
         QPromise<diagnostics::ProjectRealtimeContext> promise;
         projectContextWorker_.setFuture(promise.future());
         QThreadPool::globalInstance()->start([files = projectCompilationFiles_, owners, includeDirs,
-                                              defines, compiler, root, promise = std::move(promise)]() mutable {
+                                              defines, compiler, root, cleanIndependentUnits, independentUnits,
+                                              macroRetry = std::move(macroRetry), promise = std::move(promise)]() mutable {
             promise.start();
             promise.addResult(diagnostics::ProjectRealtimeContext::prepare(
-                files, owners, includeDirs, defines, compiler, root));
+                files, owners, includeDirs, defines, compiler, root, cleanIndependentUnits, independentUnits,
+                macroRetry ? &*macroRetry : nullptr));
             promise.finish();
         });
     }
@@ -886,11 +909,11 @@ private:
         return children;
     }
 
-    ClosureInputs closureInputs(const QString &path, QObject *document, qint64 revision) const
+    ClosureInputs closureInputs(const QString &path, const QString &slangOwner, QObject *document, qint64 revision) const
     {
         namespace scope = diagnostics::realtime_scope;
-        if (document == nullptr || !hasFilelist_ || !scope::isGoldenFile(goldenFiles_, path)
-            || scope::isShadowedFile(shadowedFileSet_, path)) {
+        const bool primary = scope::isGoldenFile(goldenFiles_, path) && !scope::isShadowedFile(shadowedFileSet_, path);
+        if (document == nullptr || !hasFilelist_ || (!primary && slangOwner.isEmpty())) {
             return {};
         }
         ClosureInputs input;
@@ -899,8 +922,12 @@ private:
             return input;
         }
         input.catalogCutoff = catalogCutoff_;
-        input.children = scope::closureFilesFor(moduleClosure(), path);
-        const auto allSites = shell_->property("vedit.moduleTree.closureSites").value<scope::CatalogDependencySites>();
+        input.children = scope::closureFilesFor(moduleClosure(), primary ? path : slangOwner);
+        // The wrapper may also instantiate children outside the active include.
+        // Only the primary document has coordinates eligible for removing old sites.
+        const auto allSites = primary
+            ? shell_->property("vedit.moduleTree.closureSites").value<scope::CatalogDependencySites>()
+            : scope::CatalogDependencySites{};
         auto fileSites = allSites.constFind(scope::normalizeFileKey(path));
         if (fileSites == allSites.cend()) {
             fileSites = allSites.constFind(scope::canonicalDirectoryVariant(path));
@@ -993,7 +1020,8 @@ private:
     }
 
     /// The AC-3/AC-5 probe surface: what the realtime analysis covers right now.
-    void publishRealtimeSets(const QString &path, const diagnostics::ProjectRealtimeScope &slangScope)
+    void publishRealtimeSets(const QString &path, const diagnostics::ProjectRealtimeScope &slangScope,
+                             bool currentFileOnly = false)
     {
         // G1-a: membership is decided against the CURRENT golden set - a file set
         // that arrives (or changes) after a document was opened applies on this
@@ -1002,8 +1030,9 @@ private:
         const auto &shadowed = shadowedFileSet_;
         // Project members share the ordered Slang compilation. A file outside
         // the filelist or shadowed by the catalog keeps its own session.
-        const bool activeJoins = diagnostics::realtime_scope::activeDocumentJoinsProjectSession(
-            goldenFiles_, shadowed, path);
+        const auto slangDocument = projectSlangDocument(path);
+        const bool activeJoins = !slangDocument.owner.isEmpty()
+            || diagnostics::realtime_scope::activeDocumentJoinsProjectSession(goldenFiles_, shadowed, path);
         bool closureTruncated = false;
         const QStringList analysedSet =
             activeJoins ? realtimeFileSetFor(path, &closureTruncated) : QStringList{path};
@@ -1013,21 +1042,29 @@ private:
         // user who opens the losing file still gets single-file diagnostics for
         // it (`dropShadowedFiles`'s `keep`). Its SESSION is the separate,
         // stricter decision above.
-        const QStringList analysisSet =
-            diagnostics::realtime_scope::dropShadowedFiles(analysedSet, shadowed, path);
-        const QStringList sessionSet =
-            diagnostics::realtime_scope::dropShadowedFiles(sessionUnion, shadowed);
+        const QStringList analysisSet = currentFileOnly ? QStringList{path}
+            : diagnostics::realtime_scope::dropShadowedFiles(analysedSet, shadowed, path);
+        const QStringList sessionSet = currentFileOnly ? QStringList{path}
+            : diagnostics::realtime_scope::dropShadowedFiles(sessionUnion, shadowed);
         // The controller starts the language server over this answer, so it is
         // published BEFORE the properties below (analyse() calls this method
         // before analyzeFile()).
         controller_->setActiveDocumentJoinsProjectSession(activeJoins);
         const bool projectMember = hasFilelist_ && activeJoins && !projectCompilationFiles_.isEmpty();
-        controller_->setRealtimeProjectIndex(projectMember ? projectIndex_ : QStringList{},
-                                             projectMember ? projectCompilationFiles_ : QStringList{});
-        const auto *context = !slangScope.files.isEmpty() && projectContext_ ? &*projectContext_ : nullptr;
+        if (currentFileOnly) {
+            // Keep the indexed transport for real buffer changes but do not
+            // put missing or unconfirmed project inputs into the new session.
+            controller_->setRealtimeProjectIndex(slangScope.files, slangScope.files);
+        } else {
+            controller_->setRealtimeProjectIndex(projectMember ? projectIndex_ : QStringList{},
+                                                 projectMember ? projectCompilationFiles_ : QStringList{});
+        }
+        const auto *context = !currentFileOnly && !slangScope.files.isEmpty() && projectContext_
+            ? &*projectContext_ : nullptr;
         controller_->setRealtimeSlangScope(slangScope.files, slangScope.inheritedDefines,
             slangScope.unitFiles, context ? context->library : nullptr,
-            context && context->lookupUnavailable);
+            context && context->lookupUnavailable, slangDocument.owner, slangDocument.file,
+            slangScope.overriddenProjectMacros);
         shell_->setProperty("vedit.diagnostics.slangCompilationFiles", slangScope.files);
         shell_->setProperty("vedit.diagnostics.realtimeFileSet", analysisSet);
         shell_->setProperty("vedit.diagnostics.sessionFileSet", sessionSet);
@@ -1045,7 +1082,7 @@ private:
         sets.insert(QStringLiteral("outsideFileCount"), outsideFileCount_);
         // G1-a/G1-c observability: the active document is analysed alone, i.e.
         // the compile input is `{active}` even though a project session exists.
-        sets.insert(QStringLiteral("activeFileAlone"), !activeJoins);
+        sets.insert(QStringLiteral("activeFileAlone"), currentFileOnly || !activeJoins);
         // G1-c observability: how many of the session's files the catalog's
         // shadowed list removed (0 when nothing is shadowed, which is the normal
         // case - the closure only names ADOPTED definition files).
@@ -1154,14 +1191,12 @@ private:
         workerDocument_ = document;
         workerRevision_ = documentRevision(document);
         workerScopeVersion_ = analysisScopeVersion_;
+        const auto slangDocument = projectSlangDocument(path);
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
-        const ClosureInputs inputs = closureInputs(path, document, workerRevision_);
+        const ClosureInputs inputs = closureInputs(path, slangDocument.owner, document, workerRevision_);
 #endif
-        const auto projectContext = controller_->usesSlangBackend()
-            && diagnostics::realtime_scope::isGoldenFile(goldenFiles_, path)
-            && !diagnostics::realtime_scope::isShadowedFile(shadowedFileSet_, path)
-            ? projectContext_ : std::nullopt;
-        const auto savedChildren = diagnostics::realtime_scope::closureFilesFor(moduleClosure(), path);
+        const auto projectContext = slangDocument.owner.isEmpty() ? std::nullopt : projectContext_;
+        const auto savedChildren = diagnostics::realtime_scope::closureFilesFor(moduleClosure(), slangDocument.owner);
         const auto members = goldenFiles_;
         const auto shadowed = shadowedFileSet_;
         const QStringList includeDirs = shell_->property("vedit.project.includeDirs").toStringList();
@@ -1170,7 +1205,7 @@ private:
         const QString root = shell_->projectRoot();
         QPromise<AnalysisSnapshot> promise;
         analysisWorker_.setFuture(promise.future());
-        QThreadPool::globalInstance()->start([path, text, projectContext, savedChildren,
+        QThreadPool::globalInstance()->start([path, text, projectContext, slangDocument, savedChildren,
                                              members, shadowed, includeDirs, defines, compiler, root,
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
                                              inputs,
@@ -1202,15 +1237,22 @@ private:
             }
             if (projectContext && !snapshot.text.isEmpty() && snapshot.disk.size <= kCapBytes) {
                 namespace scope = diagnostics::realtime_scope;
-                QStringList direct{path};
+                QStringList direct{slangDocument.owner};
                 for (const QString &child : snapshot.closure.value_or(savedChildren)) {
                     if (scope::isGoldenFile(members, child) && !scope::isShadowedFile(shadowed, child)
                         && !direct.contains(child)) {
                         direct.append(child);
                     }
                 }
+                QStringList references;
+#if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
+                if (!projectContext->fallbackOwners.isEmpty()) {
+                    references = diagnostics::scanModuleReferences(snapshot.text).references.keys();
+                }
+#endif
                 snapshot.slangScope = projectContext->scope(
-                    direct, path, snapshot.text, includeDirs, defines, compiler, root);
+                    direct, slangDocument.owner, snapshot.text, includeDirs, defines, compiler, root,
+                    std::move(references), slangDocument.file);
 #if defined(VEDIT_DIAGNOSTICS_HAVE_HDL_PARSER)
                 if (!snapshot.slangScope.error.isEmpty()) {
                     snapshot.sourceOutline = sourceOutlineFor(snapshot.text);
@@ -1264,10 +1306,17 @@ private:
         publishWatchStats();
         // Primary source macro snapshots must be complete before starting Slang.
         const bool macroContextFailed = !snapshot.slangScope.error.isEmpty();
-        publishRealtimeSets(path, macroContextFailed ? diagnostics::ProjectRealtimeScope{} : snapshot.slangScope);
         const bool waitingForFiles = hasFilelist_ && controller_->usesSlangBackend() && goldenFiles_.isEmpty()
             && (shell_->property("vedit.project.filesPending").toBool()
                 || !shell_->property("vedit.project.files").toStringList().isEmpty());
+        auto slangScope = macroContextFailed ? diagnostics::ProjectRealtimeScope{} : snapshot.slangScope;
+        const QString fallbackOwner = catalogFailed_ && !empty && !waitingForFiles && !macroContextFailed
+                && slangScope.files.isEmpty() ? projectSlangDocument(path).owner : QString();
+        const bool currentFileOnly = !fallbackOwner.isEmpty();
+        if (currentFileOnly) {
+            slangScope.files = {fallbackOwner};
+        }
+        publishRealtimeSets(path, slangScope, currentFileOnly);
         QString reason;
         if (empty) {
             reason = QCoreApplication::translate("VEdit", "the editor buffer is empty");
@@ -1275,7 +1324,7 @@ private:
             reason = QCoreApplication::translate("VEdit", "Waiting for the imported project files");
         } else if (macroContextFailed) {
             reason = snapshot.slangScope.error;
-        } else if (controller_->usesProjectSlangBuild() && snapshot.slangScope.files.isEmpty()) {
+        } else if (controller_->usesProjectSlangBuild() && slangScope.files.isEmpty()) {
             if (!catalogReady_) {
                 reason = QCoreApplication::translate("VEdit", "Waiting for the project module catalog");
             } else if (projectContext_) {
@@ -1284,9 +1333,13 @@ private:
                 reason = QCoreApplication::translate("VEdit", "Preparing the Slang project library");
             }
         }
+        const QString fallbackNotice = currentFileOnly ? QCoreApplication::translate(
+            "VEdit", "The project module catalog failed. Slang is checking only the current file.")
+            : QString();
         shell_->setProperty("vedit.diagnostics.analysisAvailability", QVariantMap{
             {QStringLiteral("path"), path}, {QStringLiteral("available"), reason.isEmpty()},
-            {QStringLiteral("reason"), reason}});
+            {QStringLiteral("reason"), currentFileOnly ? fallbackNotice : reason},
+            {QStringLiteral("currentFileOnly"), currentFileOnly}});
         if (!empty && !reason.isEmpty()) {
             controller_->invalidateBufferAnalysis(path);
             controller_->setDocumentAnalysisAvailability(path, false, reason,
@@ -1294,12 +1347,13 @@ private:
             return;
         }
         // A skipped library alias may be unused by the current elaboration.
-        const QString libraryWarning = projectContext_ && !snapshot.slangScope.files.isEmpty()
+        const QString libraryWarning = projectContext_ && !slangScope.files.isEmpty()
             ? projectContext_->libraryMacroError : QString();
+        const QString availabilityNote = currentFileOnly ? fallbackNotice : libraryWarning;
         controller_->setDocumentAnalysisAvailability(path, reason.isEmpty(),
-                                                       reason.isEmpty() ? libraryWarning : reason);
+            reason.isEmpty() ? availabilityNote : reason, std::nullopt, currentFileOnly);
         controller_->analyzeFile(path, snapshot.text, snapshot.disk.modified);
-        publishRealtimeSets(path, snapshot.slangScope);
+        publishRealtimeSets(path, slangScope, currentFileOnly);
     }
 
     vedit::app::ApplicationShell *shell_ = nullptr;
@@ -1330,8 +1384,10 @@ private:
     qulonglong catalogRevision_ = 0;
     qint64 catalogCutoff_ = 0;
     bool catalogReady_ = false;
+    bool catalogFailed_ = false;
     bool hasFilelist_ = false;
     QStringList projectIndex_;
+    QVariantMap includedOwners_;
     QStringList projectCompilationFiles_;
     QFutureWatcher<diagnostics::ProjectRealtimeContext> projectContextWorker_;
     std::optional<diagnostics::ProjectRealtimeContext> projectContext_;
@@ -2646,6 +2702,17 @@ public:
 #endif
     }
 
+    void inspectSlangFilelist()
+    {
+        diagnostics::showSlangBuildInspection(shell_, [this]() {
+            const auto *pane = activePane();
+            const QString active = pane != nullptr ? pane->currentFilePath() : QString();
+            QJsonObject snapshot = controller_->inspectSlangBuildFor(active);
+            snapshot.insert(QStringLiteral("document"), active);
+            return snapshot;
+        });
+    }
+
     void dumpCapabilities()
     {
         const auto capabilities = state_.capabilities();
@@ -2894,14 +2961,7 @@ public:
         if (!hoverShowsDiagnostic_ || hoverFilePath_.isEmpty()) {
             return false;
         }
-        for (const diagnostics::DiagnosticEntry &row :
-             controller_->mergedDiagnosticsForFile(hoverFilePath_)) {
-            const QString rule = row.code.isEmpty() ? row.source : row.code;
-            if (row.line == hoverLine_ && rule == hoverRule_) {
-                return false;
-            }
-        }
-        return true;
+        return !controller_->editorDiagnosticsForFile(hoverFilePath_).contains(hoverEntry_);
     }
 
     /// Observable lifetime state for the product-level regression
@@ -3026,10 +3086,11 @@ public:
         // RM-10: `viewportPoint` is already mapped into VIEW coordinates by the
         // caller (the real mouse target is KatePart's inner widget).
         const KTextEditor::Cursor cursor = view->coordinatesToCursor(viewportPoint);
-        const QVector<diagnostics::DiagnosticEntry> rows =
-            controller_->mergedDiagnosticsForFile(path);
-        const diagnostics::DiagnosticEntry *entry =
-            diagnostics::diagnosticAt(rows, cursor.line(), cursor.column());
+        const auto rows = controller_->editorDiagnosticsForFile(path);
+        const auto *entry = cursor.isValid()
+            ? diagnostics::diagnosticAt(rows, cursor.line(), cursor.column(),
+                                        view->document()->line(cursor.line()))
+            : nullptr;
         if (entry == nullptr) {
             if (hoverShowsDiagnostic_) {
                 hideHoverPopup();
@@ -3041,11 +3102,9 @@ public:
             return;
         }
         const QString rule = entry->code.isEmpty() ? entry->source : entry->code;
-        if (hoverShowsDiagnostic_ && hoverFilePath_ == path && hoverRule_ == rule
-            && hoverLine_ == entry->line) {
+        if (hoverShowsDiagnostic_ && hoverFilePath_ == path && hoverEntry_ == *entry) {
             return; // the same row: do not re-probe on every mouse pixel
         }
-        const QString text = view->document()->text();
         hoverEntry_ = *entry;
         hoverFilePath_ = path;
         hoverRule_ = rule;
@@ -3059,7 +3118,7 @@ public:
         // interactive value or an unknown spelling never shows a 「修复」 button;
         // the mode's own reason is what the tooltip carries.
         const diagnostics::AutofixModeCheck mode = diagnostics::checkAutofixMode(autofixMode_);
-        const bool modeOffersFix = mode.valid && mode.available;
+        const bool modeOffersFix = mode.valid && mode.available && !entry->code.isEmpty();
         const QString modeReason = mode.reason;
         // item 9 / MEDIUM c: do NOT run the engine on the mouse-move path. The
         // content is shown at once and the measured fixability arrives through
@@ -3089,7 +3148,7 @@ public:
         }
         const QString probePath = path;
         const int probeLine = entry->line;
-        autofix_.probeAsync(rule, path, text,
+        autofix_.probeAsync(rule, path, view->document()->text(),
                             [this, serial, probePath, probeLine](const diagnostics::AutofixOutcome &probe) {
             if (serial != hoverProbeSerial_ || probePath != hoverFilePath_
                 || probeLine != hoverLine_) {
@@ -4760,14 +4819,12 @@ private:
                 hideHoverPopup();
             } else if (!hoverRowIsStale()) {
                 const KTextEditor::Cursor at = popupView->coordinatesToCursor(hoverViewportPoint_);
-                const diagnostics::DiagnosticEntry *entry =
-                    diagnostics::diagnosticAt(
-                        controller_->mergedDiagnosticsForFile(hoverFilePath_), at.line(),
-                        at.column());
-                const QString rule = entry == nullptr
-                    ? QString()
-                    : (entry->code.isEmpty() ? entry->source : entry->code);
-                if (entry == nullptr || rule != hoverRule_ || entry->line != hoverLine_) {
+                const auto rows = controller_->editorDiagnosticsForFile(hoverFilePath_);
+                const auto *entry = at.isValid()
+                    ? diagnostics::diagnosticAt(rows, at.line(), at.column(),
+                                                popupView->document()->line(at.line()))
+                    : nullptr;
+                if (entry == nullptr || *entry != hoverEntry_) {
                     hideHoverPopup();
                 } else {
                     placePopup(hoverPopup_, hoverViewportPoint_); // scroll-safe
@@ -5066,11 +5123,13 @@ void installDiagnostics(vedit::app::ApplicationShell &shell, const IntegrationOp
     // RM-17: install the top-scope sink once the wiring exists. The module tree
     // publishes its derived scope from the SAME catalog run that produced its
     // tree (header-only seam: no link edge between the two lanes).
-    vedit::workspace::topScopeSink() =
-        [wiring](const QString &top, const QStringList &analysed,
-                 const QStringList &excluded) {
-            wiring->applyTopScope(top, analysed, excluded);
-        };
+    vedit::workspace::setTopScopeSink(shell,
+        [receiver = QPointer<BackendWiring>(wiring)](const QString &top, const QStringList &analysed,
+                                                   const QStringList &excluded) {
+            if (receiver != nullptr) {
+                receiver->applyTopScope(top, analysed, excluded);
+            }
+        });
 
 #if defined(VEDIT_DIAGNOSTICS_HAVE_FFI)
     // RM-2: ONE expansion factory for both the install-time poll and every
@@ -5176,6 +5235,12 @@ void installDiagnostics(vedit::app::ApplicationShell &shell, const IntegrationOp
         QAction *capabilities = addCommand(QStringLiteral("diagnostics.capabilities"),
                                            QCoreApplication::translate("VEdit", "Show Backend &Capabilities"),
                                            QStringLiteral("project"), QKeySequence(), 64);
+        const QString inspectId = QStringLiteral("project.inspect-slang-filelist");
+        if (addCommand(inspectId,
+                       QCoreApplication::translate("VEdit", "Show Realtime Slang Filelist…"),
+                       QStringLiteral("project"), QKeySequence(), 68) != nullptr) {
+            shell.commands()->setHandler(inspectId, [wiring]() { wiring->inspectSlangFilelist(); });
+        }
         QAction *reload = addCommand(QStringLiteral("diagnostics.reloadSettings"),
                                      QCoreApplication::translate("VEdit", "Reload Backend Settings"),
                                      QStringLiteral("project"), QKeySequence(), 65);

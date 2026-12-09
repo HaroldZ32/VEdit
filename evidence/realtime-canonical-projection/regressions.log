@@ -1,0 +1,57 @@
+[before the fix]
+coupled-macro-projection baseline_exit=1
+COUPLED-PROJECTION pass=0 units=1
+conditional-io-timeout baseline_exit=1
+CONDITIONAL-IO clean=1 saved=1 rows=[]
+CONDITIONAL-IO clean=1 fault=1 edited=0 unchanged=1 rows=[]
+conditional-io-oversized baseline_exit=1
+CONDITIONAL-IO clean=1 saved=1 rows=[]
+CONDITIONAL-IO clean=1 fault=2 edited=0 unchanged=1 rows=[]
+conditional-io-clean baseline_exit=0
+CONDITIONAL-IO clean=1 saved=1 rows=[]
+CONDITIONAL-IO clean=1 fault=0 edited=1 unchanged=1 rows=[input port 'feature_in' has no connection|input port 'explicit_io' has no connection|output port 'feature_out' has no connection|port 'bad_after' does not exist in 'qa_io'|port 'removed_io' does not exist in 'qa_io'|port 'late_io' does not exist in 'qa_io'|unknown module 'qa_missing'|variable 'out_pin' is assigned but its value is never used|variable 'active_net' is assigned but its value is never used]
+CONDITIONAL-IO-REFRESH undef=1 rows=[use of undeclared identifier 'active_net'|port 'feature_in' does not exist in 'qa_io'|port 'feature_out' does not exist in 'qa_io'|input port 'explicit_io' has no connection|port 'bad_after' does not exist in 'qa_io'|port 'removed_io' does not exist in 'qa_io'|port 'late_io' does not exist in 'qa_io'|unknown module 'qa_missing'|unused variable 'out_pin']
+
+[verified final regressions]
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+ 1/30 Test  #90: vedit-realtime-depth-switch-e2e .....................   Passed    6.01 sec
+ 2/30 Test  #94: vedit-rm2-project-switch-e2e ........................   Passed    5.22 sec
+ 3/30 Test #100: vedit-module-closure-e2e ............................   Passed    6.05 sec
+ 4/30 Test #101: vedit-realtime-context-e2e ..........................   Passed   21.44 sec
+ 5/30 Test #102: vedit-realtime-hierarchy-e2e ........................   Passed    4.30 sec
+103: CONDITIONAL-IO clean=0 saved=1 rows=[input port 'feature_in' has no connection|input port 'explicit_io' has no connection|output port 'feature_out' has no connection|port 'bad_saved' does not exist in 'qa_io'|port 'removed_io' does not exist in 'qa_io'|port 'late_io' does not exist in 'qa_io'|unknown module 'qa_missing'|variable 'out_pin' is assigned but its value is never used|variable 'active_net' is assigned but its value is never used]
+103: CONDITIONAL-IO clean=0 fault=0 edited=1 unchanged=1 rows=[input port 'feature_in' has no connection|input port 'explicit_io' has no connection|output port 'feature_out' has no connection|port 'bad_after' does not exist in 'qa_io'|port 'removed_io' does not exist in 'qa_io'|port 'late_io' does not exist in 'qa_io'|unknown module 'qa_missing'|variable 'out_pin' is assigned but its value is never used|variable 'active_net' is assigned but its value is never used]
+ 6/30 Test #103: vedit-realtime-conditional-io-e2e ...................   Passed    2.19 sec
+104: CONDITIONAL-IO clean=1 saved=1 rows=[]
+104: CONDITIONAL-IO clean=1 fault=0 edited=1 unchanged=1 rows=[input port 'feature_in' has no connection|input port 'explicit_io' has no connection|output port 'feature_out' has no connection|port 'bad_after' does not exist in 'qa_io'|port 'removed_io' does not exist in 'qa_io'|port 'late_io' does not exist in 'qa_io'|unknown module 'qa_missing'|variable 'out_pin' is assigned but its value is never used|variable 'active_net' is assigned but its value is never used]
+104: CONDITIONAL-IO-REFRESH undef=1 rows=[use of undeclared identifier 'active_net'|port 'feature_in' does not exist in 'qa_io'|port 'feature_out' does not exist in 'qa_io'|input port 'explicit_io' has no connection|port 'bad_after' does not exist in 'qa_io'|port 'removed_io' does not exist in 'qa_io'|port 'late_io' does not exist in 'qa_io'|unknown module 'qa_missing'|unused variable 'out_pin']
+ 7/30 Test #104: vedit-realtime-conditional-io-clean-e2e .............   Passed    2.50 sec
+105: COUPLED-PROJECTION pass=1 units=0
+ 8/30 Test #105: vedit-realtime-coupled-macro-projection-e2e .........   Passed    0.08 sec
+106: CONDITIONAL-IO clean=1 saved=1 rows=[]
+106: CONDITIONAL-IO clean=1 fault=1 edited=1 unchanged=1 rows=[input port 'removed_io' has no connection|port 'feature_in' does not exist in 'qa_io'|port 'feature_out' does not exist in 'qa_io'|input port 'explicit_io' has no connection|port 'bad_after' does not exist in 'qa_io'|port 'late_io' does not exist in 'qa_io'|unknown module 'qa_missing'|unused variable 'out_pin'|variable 'active_net' is assigned but its value is never used]
+ 9/30 Test #106: vedit-realtime-conditional-io-timeout-e2e ...........   Passed    3.42 sec
+107: CONDITIONAL-IO clean=1 saved=1 rows=[]
+107: CONDITIONAL-IO clean=1 fault=2 edited=1 unchanged=1 rows=[input port 'removed_io' has no connection|port 'feature_in' does not exist in 'qa_io'|port 'feature_out' does not exist in 'qa_io'|input port 'explicit_io' has no connection|port 'bad_after' does not exist in 'qa_io'|port 'late_io' does not exist in 'qa_io'|unknown module 'qa_missing'|unused variable 'out_pin'|variable 'active_net' is assigned but its value is never used]
+10/30 Test #107: vedit-realtime-conditional-io-oversized-e2e .........   Passed    1.60 sec
+11/30 Test #108: vedit-realtime-included-parent-e2e ..................   Passed    3.11 sec
+12/30 Test #109: vedit-realtime-included-parent-alias-e2e ............   Passed    3.09 sec
+13/30 Test #110: vedit-realtime-independent-children-e2e .............   Passed    1.59 sec
+14/30 Test #111: vedit-realtime-mixed-children-e2e ...................   Passed    1.60 sec
+15/30 Test #112: vedit-realtime-saved-mixed-children-e2e .............   Passed    2.21 sec
+16/30 Test #113: vedit-realtime-shared-owner-children-e2e ............   Passed    1.59 sec
+17/30 Test #114: vedit-realtime-many-fallback-providers-e2e ..........   Passed    2.20 sec
+18/30 Test #115: vedit-realtime-computed-include-e2e .................   Passed    2.20 sec
+19/30 Test #116: vedit-realtime-fallback-candidate-fanout-e2e ........   Passed    0.15 sec
+20/30 Test #117: vedit-realtime-independent-protection-fanout-e2e ....   Passed    0.29 sec
+21/30 Test #118: vedit-realtime-independent-protection-timeout-e2e ...   Passed    2.30 sec
+22/30 Test #119: vedit-realtime-ordered-macro-providers-e2e ..........   Passed    1.35 sec
+23/30 Test #120: vedit-realtime-ordered-macro-failure-e2e ............   Passed    2.51 sec
+24/30 Test #121: vedit-realtime-ordered-macro-leaf-failure-e2e .......   Passed    4.90 sec
+25/30 Test #122: vedit-realtime-ordered-macro-scale-e2e ..............   Passed    1.39 sec
+26/30 Test #124: vedit-filelist-authority-e2e ........................   Passed    4.10 sec
+27/30 Test #125: vedit-filelist-authority-verible-e2e ................   Passed    1.71 sec
+28/30 Test #126: vedit-filelist-authority-config-e2e .................   Passed    4.10 sec
+29/30 Test #127: vedit-filelist-authority-include-e2e ................   Passed    2.70 sec
+30/30 Test #128: vedit-filelist-authority-wrapper-e2e ................   Passed    2.30 sec
+100% tests passed, 0 tests failed out of 30

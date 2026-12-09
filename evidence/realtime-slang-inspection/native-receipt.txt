@@ -1,0 +1,52 @@
+T51 scratch AppImage SHA-256 ec30f140da3fa14d621f361dd119b1a3466cd35fd0600ca3c3c309c390e94438
+
+native-active-transition.log
+first RTL/active.sv: native Copy Contents matched <synthetic-scratch>/check-active-transition/runtime/vedit-slang-context-37-18ef28c7d551819a-1/context.f exactly
+2f9d4ba4038844aff99cd8fba97d349c9da23e596dd663f2d90cb918e70388d7  <synthetic-scratch>/check-active-transition/first-copy.f
+2f9d4ba4038844aff99cd8fba97d349c9da23e596dd663f2d90cb918e70388d7  <synthetic-scratch>/check-active-transition/runtime/vedit-slang-context-37-18ef28c7d551819a-1/context.f
+first RTL/active.sv: displayed absolute path matched the acknowledged file
+Selected private library entry copied 3 real symlink targets.
+second RTL/SUB/file_a.sv: native Copy Contents matched <synthetic-scratch>/check-active-transition/runtime/vedit-slang-context-37-18ef28c8f38c9aea-3/context.f exactly
+12f8bc64fa4dc631bd6633361272b11a2bc5a6af6866dbf1377433084d17a0e9  <synthetic-scratch>/check-active-transition/second-copy.f
+12f8bc64fa4dc631bd6633361272b11a2bc5a6af6866dbf1377433084d17a0e9  <synthetic-scratch>/check-active-transition/runtime/vedit-slang-context-37-18ef28c8f38c9aea-3/context.f
+second RTL/SUB/file_a.sv: displayed absolute path matched the acknowledged file
+All inspection assertions completed.
+Scratch launcher exit after capture: 143
+
+native-two-verified.log
+first RTL/active.sv: native Copy Contents matched <synthetic-scratch>/check-two-verified/runtime/vedit-slang-context-146-18ef28a91f5bc224-1/context.f exactly
+3964d43db8204a624e0b2b44c2dbc4a0f3421ddfa0c9a0acc69927e056d1a1eb  <synthetic-scratch>/check-two-verified/first-copy.f
+3964d43db8204a624e0b2b44c2dbc4a0f3421ddfa0c9a0acc69927e056d1a1eb  <synthetic-scratch>/check-two-verified/runtime/vedit-slang-context-146-18ef28a91f5bc224-1/context.f
+first RTL/active.sv: displayed absolute path matched the acknowledged file
+All inspection assertions completed.
+Scratch launcher exit after capture: 143
+
+native-ordered-verified.log
+first rtl/qa_top.sv: native Copy Contents matched <synthetic-scratch>/check-ordered-verified/runtime/vedit-slang-context-130-18ef28a91996c110-1/context.f exactly
+a68c9b766cbf5404a0dcf58019c8011215f7d700f7a54e07164034378abe90eb  <synthetic-scratch>/check-ordered-verified/first-copy.f
+a68c9b766cbf5404a0dcf58019c8011215f7d700f7a54e07164034378abe90eb  <synthetic-scratch>/check-ordered-verified/runtime/vedit-slang-context-130-18ef28a91996c110-1/context.f
+first rtl/qa_top.sv: displayed absolute path matched the acknowledged file
+Selected -C entry copied the exact generated compilation unit.
+Selected private library entry copied 3 real symlink targets.
+All inspection assertions completed.
+Scratch launcher exit after capture: 143
+
+check-active-transition/first-copy.f
+"<synthetic-scratch>/fixtures/one/RTL/SUB/file_b.sv"
+"<synthetic-scratch>/fixtures/one/RTL/active.sv"
+-y "<synthetic-scratch>/check-active-transition/tmp/vedit-slang-library-cyhqzU"
+
+check-active-transition/first-aliases.txt
+QA_INNER.sv → <synthetic-scratch>/fixtures/one/RTL/SUB/file_a.sv
+qa_target.sv → <synthetic-scratch>/fixtures/one/RTL/SUB/file_b.sv
+qa_top.sv → <synthetic-scratch>/fixtures/one/RTL/active.sv
+check-active-transition/second-copy.f
+"<synthetic-scratch>/fixtures/one/RTL/SUB/file_a.sv"
+-y "<synthetic-scratch>/check-active-transition/tmp/vedit-slang-library-cyhqzU"
+
+check-ordered-verified/first-unit.f
+"<synthetic-scratch>/check-ordered-verified/tmp/vedit-slang-library-XZYcIW/context-8e6b5d4214fe3f8e102a713e70e34b0564aa9b1528f48f042f78bcf7d524f4ee.svh"
+"<synthetic-scratch>/fixtures/ordered/rtl/ordered_payload.sv"
+
+FFI-ABI-SELFTEST ok=1 checks=20 failures=0
+Packaged Chinese menu, library scope and diagnostic availability strings verified.

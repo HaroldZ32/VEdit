@@ -1,0 +1,65 @@
+appimagetool sha256 OK (793fca0ce4bcc309dc65d3f66669f58e3755643e4dadbe03932e7b436128494f)
+AppImage runtime sha256 OK (617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46)
+SOURCE_DATE_EPOCH=1796632665
+$ appimagetool --no-appstream <worktree>/target/t28-window-recovery/AppDir <worktree>/target/t28-window-recovery/final-package/VEdit-0.7.0-x86_64.AppImage
+appimagetool, continuous build (git version b082d2e), build 333 built on 2026-10-29 19:15:25 UTC
+<worktree>/target/t28-window-recovery/AppDir/vedit.desktop: hint: value item "TextEditor" in key "Categories" in group "Desktop Entry" can be extended with another category among the following categories: Utility
+Using architecture x86_64
+<worktree>/target/t28-window-recovery/AppDir should be packaged as <worktree>/target/t28-window-recovery/final-package/VEdit-0.7.0-x86_64.AppImage
+Generating squashfs...
+Parallel mksquashfs: Using 16 processors
+Creating 4.0 filesystem on <worktree>/target/t28-window-recovery/final-package/VEdit-0.7.0-x86_64.AppImage, block size 131072.
+[=============================================================/] 9059/9059 100%
+
+Exportable Squashfs 4.0 filesystem, zstd compressed, data block size 131072
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 169205.00 Kbytes (165.24 Mbytes)
+	32.24% of uncompressed filesystem size (524865.20 Kbytes)
+Inode table size 50828 bytes (49.64 Kbytes)
+	25.38% of uncompressed inode table size (200293 bytes)
+Directory table size 50644 bytes (49.46 Kbytes)
+	28.66% of uncompressed directory table size (176730 bytes)
+Number of duplicate files found 638
+Number of inodes 5775
+Number of files 5461
+Number of fragments 426
+Number of symbolic links 2
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 312
+Number of hard-links 0
+Number of ids (unique uids + gids) 1
+Number of uids 1
+	root (0)
+Number of gids 1
+	root (0)
+Embedding ELF...
+Marking the AppImage as executable...
+Embedding MD5 digest
+Success
+
+Please consider submitting your AppImage to AppImageHub, the crowd-sourced
+central directory of available AppImages, by opening a pull request
+at https://github.com/AppImage/appimage.github.io
+EXIT=0
+APPIMAGE=<worktree>/target/t28-window-recovery/final-package/VEdit-0.7.0-x86_64.AppImage
+APPIMAGE_BYTES=174213624
+APPIMAGE_SHA256=1baf6325d74c630b7396951c91f0daaf490b09ed96cca1cc5e5115e6f1671a37
+Parallel unsquashfs: Using 3 processors
+5463 inodes (9059 blocks) to write
+
+
+created 5461 files
+created 312 directories
+created 2 symlinks
+created 0 devices
+created 0 fifos
+created 0 sockets
+created 0 hardlinks
+Payload excluding application matches prior verified extraction: 7b9fcfc6550d55e2b900c251a4aa26e498f968794a317760f1506131d4963a6a
+1eafaca9479e1b0e3d5768b059d1643edff79681c4d8691fec7ebef753848aa3  <worktree>/target/t28-window-recovery/qt/src/app/vedit-app
+1baf6325d74c630b7396951c91f0daaf490b09ed96cca1cc5e5115e6f1671a37  <worktree>/target/t28-window-recovery/final-package/VEdit-0.7.0-x86_64.AppImage
+63cb60a05f6ca57f648b8e2ef6de61ee0a3132c1c9d481f831dba52388832252  <worktree>/target/t28-window-recovery/final-repacked/bin/slang

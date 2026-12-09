@@ -1,0 +1,43 @@
+<fixture> is the same synthetic input in all three runs. <runtime> is each run's temporary directory.
+
+=== v0.7.0 AppImage ===
+[context.f]
++incdir+"<fixture>/inc"
+-D"QA_GLOBAL=1"
+--allow-lib-module-redef
+"<fixture>/rtl/qa_top.sv"
+-C "<runtime>/vedit-slang-library-GTJhwm/context-b095c57a8b86d78c4fe91acb8037a9cfd0067a20527335fcc4999a0332b0890c.f"
+-v "<fixture>/lib/explicit.v"
+-y "<runtime>/vedit-slang-library-GTJhwm"
+-y "<fixture>/libdir"
+[context-b095c57a8b86d78c4fe91acb8037a9cfd0067a20527335fcc4999a0332b0890c.f]
+"<runtime>/vedit-slang-library-GTJhwm/context-b095c57a8b86d78c4fe91acb8037a9cfd0067a20527335fcc4999a0332b0890c.svh"
+"<fixture>/rtl/ordered_payload.sv"
+`define QA_ORDERED 1
+
+=== f9744b2 AppImage ===
+[context.f]
++incdir+"<fixture>/inc"
+-D"QA_GLOBAL=1"
+--allow-lib-module-redef
+"<fixture>/rtl/qa_top.sv"
+"<fixture>/rtl/guard_payload.sv"
+-v "<fixture>/lib/explicit.v"
+-y "<runtime>/vedit-slang-library-IVeudk"
+-y "<fixture>/libdir"
+
+=== Repaired executable in AppDir ===
+[context.f]
++incdir+"<fixture>/inc"
+-D"QA_GLOBAL=1"
+--allow-lib-module-redef
+"<fixture>/rtl/qa_top.sv"
+-C "<runtime>/vedit-slang-library-RdRJEf/context-b095c57a8b86d78c4fe91acb8037a9cfd0067a20527335fcc4999a0332b0890c.f"
+"<fixture>/rtl/guard_payload.sv"
+-v "<fixture>/lib/explicit.v"
+-y "<runtime>/vedit-slang-library-RdRJEf"
+-y "<fixture>/libdir"
+[context-b095c57a8b86d78c4fe91acb8037a9cfd0067a20527335fcc4999a0332b0890c.f]
+"<runtime>/vedit-slang-library-RdRJEf/context-b095c57a8b86d78c4fe91acb8037a9cfd0067a20527335fcc4999a0332b0890c.svh"
+"<fixture>/rtl/ordered_payload.sv"
+`define QA_ORDERED 1

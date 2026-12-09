@@ -1,0 +1,159 @@
+[1/61] Automatic MOC for target vedit_workspace_settings
+[2/61] Building CXX object src/app/workspace-lane-project/CMakeFiles/vedit_workspace_project.dir/project_service.cpp.o
+[3/61] Linking CXX static library src/app/workspace-lane-project/libvedit_workspace_project.a
+[4/61] Building CXX object src/app/editor-lane/fim-lane/CMakeFiles/vedit_editor_fim.dir/fim_backend.cpp.o
+[5/61] Linking CXX static library src/app/editor-lane/fim-lane/libvedit_editor_fim.a
+[6/61] Automatic MOC for target vedit_workspace_diagnostics
+[7/60] Automatic MOC for target vedit_workspace_module_tree
+[8/60] Building CXX object src/terminal/CMakeFiles/vedit_terminal.dir/pty_session.cpp.o
+[9/60] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/waiver_actions.cpp.o
+[10/60] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_source.cpp.o
+[11/60] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/ffi_backends.cpp.o
+[12/60] Building CXX object src/app/workspace-lane-search/CMakeFiles/vedit_workspace_search.dir/global_search.cpp.o
+[13/60] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/vedit_workspace_module_tree_autogen/mocs_compilation.cpp.o
+[14/60] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_controller.cpp.o
+[15/60] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_hierarchy.cpp.o
+[16/60] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_catalog.cpp.o
+[17/60] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/catalog_client.cpp.o
+[18/60] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/interface_panel.cpp.o
+[19/60] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_tree_panel.cpp.o
+[20/60] Building CXX object src/app/workspace-lane-vcs/CMakeFiles/vedit_workspace_vcs.dir/vcs_toolchain.cpp.o
+[21/60] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/vedit_workspace_settings_autogen/mocs_compilation.cpp.o
+[22/60] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_tree_integration.cpp.o
+[23/60] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/lint_options.cpp.o
+[24/60] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_client.cpp.o
+[25/60] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o
+[26/60] Linking CXX static library src/app/workspace-lane-diagnostics/libvedit_workspace_diagnostics.a
+[27/60] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_integration.cpp.o
+[28/60] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_dialog.cpp.o
+[29/60] Linking CXX static library src/terminal/libvedit_terminal.a
+[30/60] Linking CXX static library src/app/workspace-lane-search/libvedit_workspace_search.a
+[31/60] Linking CXX static library src/app/workspace-lane-module_tree/libvedit_workspace_module_tree.a
+[32/60] Linking CXX static library src/app/workspace-lane-vcs/libvedit_workspace_vcs.a
+[33/60] Building CXX object src/syntax/grammars/syntax-product/CMakeFiles/vedit_syntax_product.dir/syntax_product.cpp.o
+[34/60] Building CXX object src/app/workspace-lane-rename/CMakeFiles/vedit_workspace_rename.dir/rename_integration.cpp.o
+[35/60] Linking CXX static library src/app/workspace-lane-rename/libvedit_workspace_rename.a
+[36/60] Linking CXX static library src/syntax/grammars/syntax-product/libvedit_syntax_product.a
+[37/60] Automatic MOC for target vedit-realtime-depth-switch-e2e
+[38/59] Automatic MOC for target vedit-module-closure-e2e
+[39/58] Building CXX object src/app/workspace-lane-settings/CMakeFiles/vedit_workspace_settings.dir/settings_panel.cpp.o
+[40/58] Linking CXX static library src/app/workspace-lane-settings/libvedit_workspace_settings.a
+[41/58] Building CXX object src/app/workspace-lane-signal_trace/CMakeFiles/vedit_workspace_signal_trace.dir/signal_trace_integration.cpp.o
+[42/58] Linking CXX static library src/app/workspace-lane-signal_trace/libvedit_workspace_signal_trace.a
+[43/58] Building CXX object src/app/CMakeFiles/vedit_plugin_host.dir/plugins/plugin_process.cpp.o
+[44/58] Linking CXX static library src/app/libvedit_plugin_host.a
+[45/58] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-lane-b-test.dir/module_tree_lane_b_test.cpp.o
+[46/58] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-selftest.dir/module_tree_selftest.cpp.o
+[47/58] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit-module-tree-catalog-test.dir/module_tree_catalog_test.cpp.o
+[48/58] Linking CXX executable src/app/workspace-lane-project/vedit-filelist-open-e2e
+[49/58] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-selftest
+[50/58] Building CXX object src/app/CMakeFiles/vedit-app.dir/main.cpp.o
+[51/58] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-catalog-test
+[52/58] Linking CXX executable src/app/vedit-app
+[53/58] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-lane-b-test
+[54/58] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-module-closure-e2e.dir/selftests/module_closure_e2e.cpp.o
+[55/58] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-depth-switch-e2e
+[56/58] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-module-closure-e2e
+[57/58] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-context-e2e.dir/selftests/realtime_context_e2e.cpp.o
+[58/58] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+62af47cf1540526dd982bf5d9e89580f7c6b7ca6cf8827eff91a8a8b8914a45e  target/qt6-build/src/app/vedit-app
+a1e2e3b1d8f4617812fc067da8a2693b667b54aef39ba89a17325b52502eb8fe  target/qt6-build/src/app/translations/vedit_zh_CN.qm
+Test project /vedit-build/target/qt6-build
+      Start 105: vedit-realtime-saved-mixed-children-e2e
+      Start 106: vedit-realtime-shared-owner-children-e2e
+      Start 101: vedit-realtime-context-e2e
+ 1/18 Test #106: vedit-realtime-shared-owner-children-e2e ........   Passed    1.60 sec
+      Start  90: vedit-realtime-depth-switch-e2e
+ 2/18 Test #105: vedit-realtime-saved-mixed-children-e2e .........   Passed    2.20 sec
+      Start  76: vedit-module-tree-lane-b-test
+ 3/18 Test  #76: vedit-module-tree-lane-b-test ...................   Passed    4.99 sec
+      Start 100: vedit-module-closure-e2e
+ 4/18 Test  #90: vedit-realtime-depth-switch-e2e .................   Passed    6.10 sec
+      Start 109: vedit-realtime-ordered-macro-leaf-failure-e2e
+ 5/18 Test #109: vedit-realtime-ordered-macro-leaf-failure-e2e ...   Passed    4.90 sec
+      Start 102: vedit-realtime-hierarchy-e2e
+ 6/18 Test #100: vedit-module-closure-e2e ........................   Passed    5.98 sec
+      Start  75: vedit-module-tree-catalog-test
+ 7/18 Test  #75: vedit-module-tree-catalog-test ..................   Passed    3.83 sec
+      Start 108: vedit-realtime-ordered-macro-failure-e2e
+ 8/18 Test #108: vedit-realtime-ordered-macro-failure-e2e ........   Passed    2.50 sec
+      Start 111: vedit-reparse-fallback-e2e
+ 9/18 Test #111: vedit-reparse-fallback-e2e ......................   Passed    2.01 sec
+      Start 104: vedit-realtime-mixed-children-e2e
+10/18 Test #101: vedit-realtime-context-e2e ......................   Passed   22.31 sec
+      Start 110: vedit-realtime-ordered-macro-scale-e2e
+11/18 Test #102: vedit-realtime-hierarchy-e2e ....................***Failed    9.71 sec
+kf.sonnet.core: Sonnet: No speller backends available!
+TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-DzISQx/project' files=0
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-DzISQx/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+SETTINGS-WARNINGS count=0
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=10
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv='backend=slang program=/tools/slang-server/slang-server'
+BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=11
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-DzISQx/project' files=171
+PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-DzISQx/project' source=project pinned=1 include-dirs=1 defines=2 env='-I/tmp/vedit-realtime-context-e2e-DzISQx/project/include -DPROJECT_CONFIG_MACRO -DNESTED_FILELIST_MACRO'
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=13
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+QIODevice::read (QProcess): WriteOnly device
+QIODevice::read (QProcess): WriteOnly device
+DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=16
+BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+DIAG-ROWS-DELTA files=1 merged=7 revision=16
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+HIERARCHY lower expanded=1 ready=0 files=142 rows=[could not resolve hierarchical path name 'payload'|unknown module 'outside_filelist'|implicit conversion of port connection expands from 4 to 8 bits|input port 'correct' has no connection|port 'deep_bad_port' does not exist in 'branch0'|variable 'uses_inherited' is never assigned a value|unused net 'deeper']
+DIAG-ROWS-DELTA files=1 merged=7 revision=16
+DIAG-ROWS count=0 option-names=0 upper=0 lower=7 slang-req=0 slang-fail=0 slang-msg='' revision=18
+HIERARCHY deep ready=1 files=1 rows=[unknown module 'genuine_deep_error']
+DIAG-ROWS-DELTA files=1 merged=8 revision=18
+LINT-PROJECT engine=slang files=171 lsp-backend=slang include-dirs=1 defines=2 skipped-open=0 non-source=0 automatic=0
+This plugin does not support propagateSizeHints()
+LINT-PASS-FINISHED automatic=0 errors=1 files=171 dialogs=0 notice=1
+This plugin does not support propagateSizeHints()
+HIERARCHY manual ready=1 files=171 rows=1
+DIAG-ROWS count=1 option-names=0 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=21
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-DzISQx/project/rtl/chain23.sv' line=1 column=41 severity=1 code='ExpectedToken' option='' source='cli:slang' origin=1
+This plugin does not support propagateSizeHints()
+DIAG-ROWS count=1 option-names=0 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=23
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-DzISQx/project/rtl/chain23.sv' line=1 column=41 severity=1 code='ExpectedToken' option='' source='cli:slang' origin=1
+DIAG-ROWS-DELTA files=1 merged=1 revision=23
+DIAG-ROWS count=1 option-names=0 upper=1 lower=1 slang-req=0 slang-fail=0 slang-msg='' revision=24
+DIAG-ROW file='/tmp/vedit-realtime-context-e2e-DzISQx/project/rtl/chain23.sv' line=1 column=41 severity=1 code='ExpectedToken' option='' source='cli:slang' origin=1
+HIERARCHY edited child=1 context-reused=1 rows=[could not resolve hierarchical path name 'payload'|unknown module 'outside_filelist'|implicit conversion of port connection expands from 4 to 8 bits|variable 'uses_inherited' is never assigned a value|unused net 'deeper']
+
+      Start 107: vedit-realtime-ordered-macro-providers-e2e
+12/18 Test #104: vedit-realtime-mixed-children-e2e ...............   Passed    1.59 sec
+      Start 103: vedit-realtime-independent-children-e2e
+13/18 Test #110: vedit-realtime-ordered-macro-scale-e2e ..........   Passed    1.42 sec
+      Start  74: vedit-module-tree-selftest
+14/18 Test #107: vedit-realtime-ordered-macro-providers-e2e ......   Passed    1.59 sec
+      Start  71: vedit-filelist-open-e2e
+15/18 Test  #71: vedit-filelist-open-e2e .........................   Passed    0.36 sec
+      Start  14: vedit-app-ffi-abi-selftest
+16/18 Test  #14: vedit-app-ffi-abi-selftest ......................   Passed    0.06 sec
+17/18 Test  #74: vedit-module-tree-selftest ......................   Passed    0.61 sec
+18/18 Test #103: vedit-realtime-independent-children-e2e .........   Passed    1.60 sec
+
+94% tests passed, 1 tests failed out of 18
+
+Total Test time (real) =  24.70 sec
+
+The following tests FAILED:
+	102 - vedit-realtime-hierarchy-e2e (Failed)
+Errors while running CTest

@@ -710,7 +710,7 @@ int EditorPane::restoreDocuments(const QList<SessionDocument> &documents, int ac
             continue;
         }
         QString error;
-        if (!openFile(state.path, &error)) {
+        if (!openFile(state.path, &error, FileOpenMode::OpenOnly)) {
             if (diagnostics != nullptr) {
                 diagnostics->append(
                     QStringLiteral("session: cannot reopen %1: %2")

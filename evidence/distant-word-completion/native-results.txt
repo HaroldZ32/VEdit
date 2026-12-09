@@ -1,0 +1,59 @@
+696a5440f9744cb9b20497ee227d97748aebae9a2ddeb916f6719febbe5dafe0 VEdit-catalog-recovery-ee57fc9ada1a-x86_64.AppImage
+ad810c1a0622386e3bf52211c3773926af4c5fa1f44a237efae4d6e617049472 VEdit-conditional-ports-89cdefdc52f8-x86_64.AppImage
+
+current-far2
+module-tree: catalog ready files=1 modules=1 source='live project file set'
+Peak annotations observed: 3
+Resulting editor buffer line 12703:   assign result_bit = t85_distant
+Saved HDL byte-for-byte unchanged.
+
+current-near2
+module-tree: catalog ready files=1 modules=1 source='live project file set'
+Peak annotations observed: 3
+Resulting editor buffer line 12703:   assign result_bit = t85_distantPayload_exact;
+Saved HDL byte-for-byte unchanged.
+
+previous-far2
+module-tree: catalog ready files=1 modules=1 source='live project file set'
+Peak annotations observed: 3
+Resulting editor buffer line 12703:   assign result_bit = t85_distant
+Saved HDL byte-for-byte unchanged.
+
+first-fix
+module-tree: catalog ready files=1 modules=1 source='live project file set'
+Peak annotations observed: 3
+Resulting editor buffer line 12703:   assign result_bit = t85_distantPayload_exact;
+Saved HDL byte-for-byte unchanged.
+
+auto-24000
+module-tree: catalog ready files=1 modules=1 source='live project file set'
+Peak annotations observed: 2
+Resulting editor buffer line 24000:   assign result_bit = t85_distantPayload_exact;
+Saved HDL byte-for-byte unchanged.
+
+Qt editor regression
+PASS distant identifier fixture 
+PASS distant same-file identifier is offered automatically 
+PASS replacement line 12702   assign result_bit = t85_distantPayload_exact;
+PASS distant same-file identifier is offered by Ctrl+Space 
+PASS replacement line 12702   assign result_bit = t85_distantPayload_exact;
+PASS distant completion matches exact case 
+PASS deleting the only occurrence invalidates the open popup 
+PASS unsaved renamed declaration is offered 
+PASS replacement line 12702   assign result_bit = t85_replacement_ready;
+PASS automatic completion honours the native view setting 
+PASS manual completion remains available 
+PASS distant completion after line numbers shift 
+PASS replacement line 12703   assign result_bit = t85_replacement_ready;
+PASS distant identifier below the caret is offered 
+PASS replacement line 12703   assign result_bit = t85_downHere_ready;
+PASS distant completion preserved saved bytes 
+LANGUAGE TEST failures=0
+
+publish-24000 with active Slang
+module-tree: catalog ready files=1 modules=1 source='live project file set'
+diagnostics: 23998 inline annotation(s)
+diagnostics: 23999 inline annotation(s)
+diagnostics: 23998 inline annotation(s)
+Resulting editor buffer line 24000:   assign result_bit = t85_distantPayload_exact;
+Saved HDL byte-for-byte unchanged.

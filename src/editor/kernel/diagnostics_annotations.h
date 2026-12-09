@@ -20,6 +20,7 @@
 // No text is modified and the document is never touched.
 #include <QColor>
 #include <QCoreApplication>
+#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QString>
@@ -81,6 +82,8 @@ struct DiagnosticAnnotation {
     int severity = 0;   ///< 1 error, 2 warning, 3 information, 4 hint, 0 unknown
     QString message;
     QString rule; ///< rule/code name, shown next to the message
+
+    bool operator==(const DiagnosticAnnotation &) const = default;
 };
 
 class DiagnosticsAnnotations final : public QObject {
@@ -98,6 +101,7 @@ public:
     ~DiagnosticsAnnotations() override;
 
     void setEntries(const QList<DiagnosticAnnotation> &entries);
+    bool underlinesInvalidated() const { return underlinesInvalidated_; }
     const QList<DiagnosticAnnotation> &entries() const;
     /// Number of distinct annotated lines (observable in tests).
     int annotatedLineCount() const;
@@ -158,7 +162,9 @@ private:
     KTextEditor::Document *document_ = nullptr;
     QList<KTextEditor::MovingRange *> ranges_;
     QList<DiagnosticAnnotation> entries_;
+    QHash<int, qsizetype> strongestEntryByLine_;
     int mergedRangeCount_ = 0;
+    bool underlinesInvalidated_ = false;
     QMetaObject::Connection invalidateConnection_;
     QMetaObject::Connection destroyedConnection_;
 };

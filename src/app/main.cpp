@@ -2283,7 +2283,11 @@ int main(int argc, char **argv)
     options.openStartupFiles = !requestedFiles.isEmpty();
     options.themeName = parser.value(QStringLiteral("theme"));
     options.restoreSession = !parser.isSet(QStringLiteral("no-session-restore"));
-    if (parser.isSet(QStringLiteral("new-window"))) {
+    const bool secondaryWindow = parser.isSet(QStringLiteral("new-window"));
+    const QString windowReadyFile = secondaryWindow ? qEnvironmentVariable("VEDIT_WINDOW_READY_FILE")
+                                                    : QString();
+    qunsetenv("VEDIT_WINDOW_READY_FILE");
+    if (secondaryWindow) {
         QUuid windowId = QUuid::fromString(qEnvironmentVariable("VEDIT_WINDOW_ID"));
         if (windowId.isNull()) {
             windowId = QUuid::createUuid();
@@ -2457,6 +2461,14 @@ int main(int argc, char **argv)
             std::fprintf(stderr, "vedit-app: %s\n", qPrintable(openError));
             app.exit(1);
             return;
+        }
+        if (!windowReadyFile.isEmpty()) {
+            QFile ready(windowReadyFile);
+            if (!ready.open(QIODevice::WriteOnly | QIODevice::NewOnly)
+                && QFileInfo(windowReadyFile).absoluteDir().exists()) {
+                std::fprintf(stderr, "vedit-app: could not confirm window startup: %s\n",
+                             qPrintable(ready.errorString()));
+            }
         }
         startupTrace(startupTimer, "launch-ready");
         if (holdMs > 0) {

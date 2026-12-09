@@ -963,7 +963,7 @@ unsafe fn start_session_impl(
                 Duration::from_secs(15),
                 Duration::from_secs(5),
             )
-            .with_build_timeout(Duration::from_secs(45));
+            .with_build_timeout(vd_lsp::INDEXED_BUILD_BUDGET);
         if !active_document.is_null() {
             // SAFETY: the caller supplies a readable NUL-terminated string.
             let Some(active) = (unsafe { c_str(active_document) }).map(Path::new) else {
@@ -1282,6 +1282,29 @@ pub unsafe extern "C" fn vd_lsp_session_start_v6(
 #[no_mangle]
 pub extern "C" fn vd_lsp_session_build_ready(session: u64) -> i32 {
     i32::from(session_for(session).is_some_and(|slot| slot.handle.status().build_context_ready))
+}
+
+/// Local inspection of the acknowledged Slang build file, as owned JSON.
+/// Release it with `vd_string_free`. This does not query or launch the server.
+#[no_mangle]
+pub extern "C" fn vd_lsp_session_inspect_slang_build(session: u64) -> *mut c_char {
+    use vd_lsp::SlangBuildInspection;
+    let Some(slot) = session_for(session) else {
+        return ptr::null_mut();
+    };
+    let value = match slot.handle.inspect_slang_build() {
+        SlangBuildInspection::Unavailable => serde_json::json!({"state": "unavailable"}),
+        SlangBuildInspection::Pending => serde_json::json!({"state": "pending"}),
+        SlangBuildInspection::Failed => serde_json::json!({"state": "failed"}),
+        SlangBuildInspection::Acknowledged(build) => serde_json::json!({
+            "state": "acknowledged",
+            "path": build.path.to_string_lossy(),
+            "text": build.text,
+            "units": build.units.iter().map(|path| path.to_string_lossy()).collect::<Vec<_>>(),
+            "libraryDirs": build.lib_dirs.iter().map(|path| path.to_string_lossy()).collect::<Vec<_>>(),
+        }),
+    };
+    c_string(&value.to_string())
 }
 
 /// Read a `VdStringList` of plain strings (defines) into owned `String`s.

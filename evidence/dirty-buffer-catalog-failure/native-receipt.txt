@@ -1,0 +1,88 @@
+Baseline AppImage SHA-256: ad810c1a0622386e3bf52211c3773926af4c5fa1f44a237efae4d6e617049472
+Comparison AppImage SHA-256: 8ee039cd1ff875f931c67d4d5dda6e3d2d89d96d4fa73892f1399bdfa788bf9a
+21d9ea75c6053be477babc125a7cff1a5dcbd82f2c65c5754e08749e5fff1dcc  target/t75-dirty-catalog/AppDir/bin/vd-app
+6b88787ed64b6e2668806d7f66969ef8d633315204979ceafe052fa9db51e0b3  target/t75-dirty-catalog/AppDir/bin/translations/vedit_zh_CN.qm
+
+latest-normal
+Saved HDL identical to original.
+module-tree: catalog ready files=1 modules=1 source='live project file set'
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 1 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 2 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 1 inline annotation(s) on top.sv
+top.sv — analyzed 15:47:26 (editor buffer, not saved yet):
+No whole-project diagnostics — press Run Project Lint
+
+latest-failed
+Saved HDL identical to original.
+module-tree: catalog failed (kind=3): module catalog failed: slang failed: slang exited with code 1 and produced no AST JSON: error: 'generated_but_absent.sv': No such file or directory
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+top.sv — Waiting for the project module catalog
+No diagnostics — Waiting for the project module catalog
+No symbols — Waiting for the project module catalog
+No whole-project diagnostics — press Run Project Lint
+
+prior-normal
+Saved HDL identical to original.
+module-tree: catalog ready files=1 modules=1 source='live project file set'
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 1 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 2 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 1 inline annotation(s) on top.sv
+top.sv — analyzed 16:00:33 (editor buffer, not saved yet):
+No whole-project diagnostics — press Run Project Lint
+
+prior-failed
+Saved HDL identical to original.
+module-tree: catalog failed (kind=3): module catalog failed: slang failed: slang exited with code 1 and produced no AST JSON: error: 'generated_but_absent.sv': No such file or directory
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+top.sv — Waiting for the project module catalog
+No diagnostics — Waiting for the project module catalog
+No symbols — Waiting for the project module catalog
+No whole-project diagnostics — press Run Project Lint
+
+final-zh
+Saved HDL identical to original.
+module-tree: catalog failed (kind=3): 模块目录失败：slang failed: slang exited with code 1 and produced no AST JSON: error: 'generated_but_absent.sv': No such file or directory
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 1 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 2 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 0 inline annotation(s) on top.sv
+diagnostics: 1 inline annotation(s) on top.sv
+No whole-project diagnostics — press Run Project Lint
+
+Focused Qt regression outcomes
+3/4 Test #123: vedit-reparse-fallback-e2e ...............   Passed    1.97 sec
+4/4 Test #124: vedit-dirty-buffer-catalog-failure-e2e ...   Passed    3.40 sec
+100% tests passed, 0 tests failed out of 4
+REPARSE unsaved disk-rows-hidden=1 rows=[]
+CATALOG-FALLBACK pending=1 stale_ignored=1 limited=1 flags=1 dirty_error=1 cleared=1 unsaved=1 automatic=1 recovered=1

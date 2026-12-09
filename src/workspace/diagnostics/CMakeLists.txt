@@ -81,6 +81,7 @@ if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL)
     autofix_document.cpp
     diagnostics_panel.cpp
     diagnostics_integration.cpp
+    slang_build_inspection.cpp
     project_lint_notice.cpp
     project_lint_panel.cpp
   )
@@ -733,6 +734,31 @@ if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL AND VEDIT_DIAGNOSTICS_FFI
   endif()
   add_test(NAME vedit-realtime-context-e2e COMMAND vedit-realtime-context-e2e)
   add_test(NAME vedit-realtime-hierarchy-e2e COMMAND vedit-realtime-context-e2e --hierarchical)
+  add_test(NAME vedit-realtime-conditional-io-e2e COMMAND vedit-realtime-context-e2e --conditional-io)
+  add_test(NAME vedit-realtime-conditional-io-clean-e2e COMMAND vedit-realtime-context-e2e --conditional-io-clean)
+  add_test(NAME vedit-realtime-coupled-macro-projection-e2e COMMAND vedit-realtime-context-e2e --coupled-macro-projection)
+  add_test(NAME vedit-realtime-conditional-io-timeout-e2e COMMAND vedit-realtime-context-e2e --conditional-io-timeout)
+  add_test(NAME vedit-realtime-conditional-io-oversized-e2e COMMAND vedit-realtime-context-e2e --conditional-io-oversized)
+  add_test(NAME vedit-realtime-included-parent-e2e COMMAND vedit-realtime-context-e2e --included-parent)
+  add_test(NAME vedit-realtime-included-parent-alias-e2e COMMAND vedit-realtime-context-e2e --included-parent-alias)
+  add_test(NAME vedit-realtime-independent-children-e2e
+           COMMAND vedit-realtime-context-e2e --independent-catalog-children)
+  add_test(NAME vedit-realtime-mixed-children-e2e
+           COMMAND vedit-realtime-context-e2e --mixed-catalog-children)
+  add_test(NAME vedit-realtime-saved-mixed-children-e2e
+           COMMAND vedit-realtime-context-e2e --saved-mixed-catalog-children)
+  add_test(NAME vedit-realtime-shared-owner-children-e2e
+           COMMAND vedit-realtime-context-e2e --shared-owner-catalog-children)
+  add_test(NAME vedit-realtime-many-fallback-providers-e2e
+           COMMAND vedit-realtime-context-e2e --many-fallback-providers)
+  add_test(NAME vedit-realtime-computed-include-e2e
+           COMMAND vedit-realtime-context-e2e --computed-include-fallback)
+  add_test(NAME vedit-realtime-fallback-candidate-fanout-e2e
+           COMMAND vedit-realtime-context-e2e --fallback-candidate-fanout)
+  add_test(NAME vedit-realtime-independent-protection-fanout-e2e
+           COMMAND vedit-realtime-context-e2e --independent-protection-fanout)
+  add_test(NAME vedit-realtime-independent-protection-timeout-e2e
+           COMMAND vedit-realtime-context-e2e --independent-protection-timeout)
   add_test(NAME vedit-realtime-ordered-macro-providers-e2e
            COMMAND vedit-realtime-context-e2e --ordered-macro-providers)
   add_test(NAME vedit-realtime-ordered-macro-failure-e2e
@@ -742,10 +768,22 @@ if(VEDIT_DIAGNOSTICS_HAVE_APP_SHELL AND VEDIT_DIAGNOSTICS_FFI
   add_test(NAME vedit-realtime-ordered-macro-scale-e2e
            COMMAND vedit-realtime-context-e2e --ordered-macro-scale)
   add_test(NAME vedit-reparse-fallback-e2e COMMAND vedit-realtime-context-e2e --reparse-fallback)
-  set_tests_properties(vedit-realtime-context-e2e vedit-realtime-hierarchy-e2e
+  add_test(NAME vedit-dirty-buffer-catalog-failure-e2e
+           COMMAND vedit-realtime-context-e2e --dirty-catalog-failure)
+  set_tests_properties(vedit-realtime-context-e2e vedit-realtime-hierarchy-e2e vedit-realtime-included-parent-e2e
+                       vedit-realtime-conditional-io-e2e vedit-realtime-conditional-io-clean-e2e
+                       vedit-realtime-coupled-macro-projection-e2e
+                       vedit-realtime-conditional-io-timeout-e2e vedit-realtime-conditional-io-oversized-e2e
+                       vedit-realtime-included-parent-alias-e2e
+                       vedit-realtime-independent-children-e2e vedit-realtime-mixed-children-e2e
+                       vedit-realtime-saved-mixed-children-e2e vedit-realtime-shared-owner-children-e2e
+                       vedit-realtime-many-fallback-providers-e2e vedit-realtime-computed-include-e2e
+                       vedit-realtime-fallback-candidate-fanout-e2e
+                       vedit-realtime-independent-protection-fanout-e2e
+                       vedit-realtime-independent-protection-timeout-e2e
                        vedit-realtime-ordered-macro-providers-e2e vedit-realtime-ordered-macro-failure-e2e
                        vedit-realtime-ordered-macro-leaf-failure-e2e vedit-realtime-ordered-macro-scale-e2e
-                       vedit-reparse-fallback-e2e PROPERTIES
+                       vedit-reparse-fallback-e2e vedit-dirty-buffer-catalog-failure-e2e PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;VEDIT_NO_ENV_AUTOCAPTURE=1"
     SKIP_RETURN_CODE 77 TIMEOUT 90)
 

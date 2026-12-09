@@ -14,6 +14,7 @@
 
 #include <functional>
 
+class QLabel;
 class QLineEdit;
 class QScrollArea;
 class QToolButton;
@@ -51,6 +52,10 @@ public:
     /// Shows the EFFECTIVE top ("" = Auto) without emitting a change.
     void setEffectiveTop(const QString &top);
     QString effectiveTop() const;
+    void resetTopDraft();
+    void setTopActivity(const QString &text);
+    bool setAutoTopPreview(const QString &top);
+    const QString &autoPreviewTop() const { return autoPreviewTop_; }
     void setOnTopChanged(std::function<void(const QString &top)> handler);
     /// RM-17: the explicit exclusion line ("N file(s) outside the top X are not
     /// analysed"); empty removes it.
@@ -127,12 +132,20 @@ private:
     QToolButton *refresh_ = nullptr;
     QToolButton *cancel_ = nullptr;
     QComboBox *top_ = nullptr;
+    QToolButton *applyTop_ = nullptr;
+    QLabel *topState_ = nullptr;
+    QString requestedTop_;
+    QString topActivity_;
+    QString autoPreviewTop_;
+    QStringList topCandidates_;
+    bool topDraft_ = false;
     std::function<void(const QString &)> topHandler_;
     bool settingTop_ = false;
     QString scopeNote_;
     /// AC-7.3: the last invalid-top fallback, shown on the summary line.
     QString topNote_;
     void emitTopChoice();
+    void updateTopState();
     /// AC M1.3: one Enter press on the editable combo emits BOTH `activated` and
     /// `returnPressed`; only the first of the two may start a run. The flag is
     /// cleared on the next event-loop turn, so it suppresses the twin signal of

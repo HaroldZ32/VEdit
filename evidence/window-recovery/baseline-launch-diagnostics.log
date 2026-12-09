@@ -1,0 +1,7 @@
+Missing inherited AppImage with a usable persistent AppRun:
+[app-shell] Could not open a new window: Child process set up failed: execve: No such file or directory
+Existing AppImage that detaches but cannot mount on this host:
+Error: No suitable fusermount binary found on the $PATH
+fuse: device not found, try 'modprobe fuse' first
+Cannot mount AppImage, please check your FUSE setup.
+No parent-shell failure diagnostic.

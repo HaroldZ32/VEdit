@@ -192,12 +192,17 @@ public:
     }
     bool usesSlangBackend() const;
     bool usesProjectSlangBuild() const;
+    QJsonObject inspectSlangBuildFor(const QString &activeDocument) const;
     void setRealtimeSlangScope(const QStringList &files, const QStringList &inheritedDefines,
                                const QStringList &units, std::shared_ptr<QTemporaryDir> library,
-                               bool lookupUnavailable)
+                               bool lookupUnavailable, const QString &owner, const QString &document,
+                               const QStringList &overriddenProjectMacros)
     {
         realtimeSlangFiles_ = files;
+        realtimeSlangOwner_ = owner;
+        realtimeSlangDocument_ = document;
         realtimeSlangDefines_ = inheritedDefines;
+        realtimeSlangOverriddenMacros_ = overriddenProjectMacros;
         realtimeSlangUnits_ = units;
         realtimeSlangLibrary_ = std::move(library);
         realtimeSlangLibraryUnavailable_ = lookupUnavailable;
@@ -229,9 +234,11 @@ public:
     /// incomplete project lookup while the document remains analyzable.
     void invalidateBufferAnalysis(const QString &path);
     void setDocumentAnalysisAvailability(const QString &path, bool available, const QString &reason,
-                                         std::optional<QVector<OutlineSymbol>> sourceOutline = {});
+                                         std::optional<QVector<OutlineSymbol>> sourceOutline = {},
+                                         bool currentFileOnly = false);
     const QString &documentAnalysisPath() const { return documentPath_; }
     bool documentAnalysisAvailable() const { return documentAvailable_; }
+    bool documentAnalysisCurrentFileOnly() const { return documentCurrentFileOnly_; }
     const QString &documentAnalysisReason() const { return documentReason_; }
     /// L1.2: the ONE line explaining why the realtime surface has nothing for
     /// the document in front of the user (no analyzer / byte cap / top-scope
@@ -323,8 +330,10 @@ public:
     /// The merged view: per file the live upper layer when there is one, the
     /// lower layer otherwise; one row per distinct finding.
     QVector<DiagnosticEntry> mergedDiagnostics() const;
-    /// The merged view restricted to one file (editor/gutter/hover path).
+    /// The merged verdict for one file, with project coverage taking precedence.
     QVector<DiagnosticEntry> mergedDiagnosticsForFile(const QString &file) const;
+    /// Editor markers and hover use realtime rows plus distinct live project findings.
+    QVector<DiagnosticEntry> editorDiagnosticsForFile(const QString &file) const;
 
     // --- rows produced by a WORKSPACE LANE (AC-6.4) -----------------------
     // A lane owns its own tools (the VHDL lane runs GHDL + VSG), but this
@@ -522,6 +531,7 @@ private:
 
     void startLsp();
     QStringList lspDiagnosticScope() const;
+    const QString &lspDocument(const QString &file) const;
     bool pushAnalysisBuffer(QString *error);
     void startLints(const QStringList &dirtyFiles);
     void cancelLints();
@@ -599,6 +609,15 @@ private:
     QStringList passLintedFiles_; ///< effective files of the running pass
     quint64 viewRevision_ = 0;
     quint64 fileViewRevision_ = 0;
+    // Hover and annotation polling often read the same overlay. Keep one file's
+    // combined rows so mouse moves don't repeatedly build the deduplication set.
+    struct EditorDiagnosticsCache {
+        QString file;
+        quint64 viewRevision = 0;
+        quint64 fileRevision = 0;
+        QVector<DiagnosticEntry> rows;
+    };
+    mutable EditorDiagnosticsCache editorDiagnosticsCache_;
     /// What takeLivePublish() already handed out; a consumer that calls it twice
     /// with no change in between gets an empty answer (never a duplicate full
     /// map). See the T9 comment on the method.
@@ -634,10 +653,14 @@ private:
     QStringList runningProjectIndex_;
     QStringList realtimeProjectCompilationFiles_;
     QStringList realtimeSlangFiles_;
+    QString realtimeSlangOwner_;
+    QString realtimeSlangDocument_;
     QStringList realtimeSlangDefines_;
+    QStringList realtimeSlangOverriddenMacros_;
     QStringList realtimeSlangUnits_;
     QStringList runningProjectCompilationFiles_;
     QStringList runningSlangDefines_;
+    QStringList runningSlangOverriddenMacros_;
     QStringList runningSlangUnits_;
     std::shared_ptr<QTemporaryDir> realtimeSlangLibrary_;
     std::shared_ptr<QTemporaryDir> runningSlangLibrary_;
@@ -678,6 +701,8 @@ private:
     QString documentPath_;
     QString documentReason_;
     bool documentAvailable_ = true;
+    bool documentCurrentFileOnly_ = false;
+    bool runningCurrentFileOnly_ = false;
     std::optional<QVector<OutlineSymbol>> sourceOutline_;
     // RM-17: the top scope (empty top = Auto). The pass filter and the dot
     // derivation both read this, so the exclusion set cannot differ.

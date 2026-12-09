@@ -312,10 +312,10 @@ bool projectPanelShows(Harness &harness, const QString &fileName)
     return false;
 }
 
-void publishScope(const QString &top, const QStringList &analysed,
+void publishScope(const Harness &harness, const QString &top, const QStringList &analysed,
                   const QStringList &excluded)
 {
-    vedit::workspace::publishTopScope(top, analysed, excluded);
+    vedit::workspace::publishTopScope(*harness.shell, top, analysed, excluded);
 }
 
 } // namespace
@@ -381,7 +381,7 @@ int main(int argc, char **argv)
                   .arg(harness.controller->hasUpperLayer(topPath) ? 1 : 0)
                   .arg(harness.controller->hasUpperLayer(cPath) ? 1 : 0));
 
-        publishScope(QStringLiteral("A"), analysed, excluded);
+        publishScope(harness, QStringLiteral("A"), analysed, excluded);
         check("rm17b.s1.shell-top", harness.shell->property("vedit.diagnostics.topScope").toString()
                                         == QStringLiteral("A"),
               harness.shell->property("vedit.diagnostics.topScope").toString());
@@ -443,7 +443,7 @@ int main(int argc, char **argv)
 
         // Return to Auto: the whole set is analysable again and the marker is
         // cleared (C gets its REAL fake verdict, not the hollow state).
-        publishScope(QString(), QStringList{}, QStringList{});
+        publishScope(harness, QString(), QStringList{}, QStringList{});
         check("rm17b.s1.auto-shell-top",
               harness.shell->property("vedit.diagnostics.topScope").toString().isEmpty(),
               harness.shell->property("vedit.diagnostics.topScope").toString());
@@ -496,7 +496,7 @@ int main(int argc, char **argv)
               QStringLiteral("covered=%1").arg(harness.controller->hasUpperLayer(cPath) ? 1 : 0));
 
         // The user now names the top (the module tree would publish this).
-        publishScope(QStringLiteral("A"), analysed, excluded);
+        publishScope(harness, QStringLiteral("A"), analysed, excluded);
         check("rm17b.s2.shell-top", harness.shell->property("vedit.diagnostics.topScope").toString()
                                        == QStringLiteral("A"),
               harness.shell->property("vedit.diagnostics.topScope").toString());
@@ -538,7 +538,7 @@ int main(int argc, char **argv)
 
         // Return to Auto: C is analysed again (its real verdict returns) - the
         // other half of the contract, asserted independently of the defect above.
-        publishScope(QString(), QStringList{}, QStringList{});
+        publishScope(harness, QString(), QStringList{}, QStringList{});
         check("rm17b.s2.auto-pass-runs", runExplicitPass(harness));
         check("rm17b.s2.auto-request-includes-c",
               harness.fake->filesSeen.contains(QDir::cleanPath(cPath)),
@@ -569,7 +569,7 @@ int main(int argc, char **argv)
         check("rm17b.s3.project-set",
               waitForProjectFiles(harness, {topPath, bPath, cPath, pkgPath}),
               QStringLiteral("files=%1").arg(harness.controller->projectFiles().size()));
-        publishScope(QStringLiteral("A"), analysed, QStringList{cPath, pkgPath});
+        publishScope(harness, QStringLiteral("A"), analysed, QStringList{cPath, pkgPath});
         check("rm17b.s3.aggregate-counts-package",
               harness.shell->property("vedit.diagnostics.topScopeExcluded").toInt() == 2,
               QString::number(harness.shell->property("vedit.diagnostics.topScopeExcluded").toInt()));

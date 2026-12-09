@@ -1,0 +1,17 @@
+[baseline package startup and final catalogued scope]
+module-tree: catalog ready files=146 modules=147 source='live project file set'
+DIAG-ROW file='<scratch>/fixtures/include/rtl/qa_top.v' line=12703 column=1 severity=1 code='' option='' source='slang' origin=0
++incdir+"<scratch>/fixtures/include/rtl"
++incdir+"<scratch>/fixtures/include/include"
+-D"T40_WIDTH=8"
+"<scratch>/fixtures/include/rtl/qa_top.v"
+
+[repaired runtime context and bundled CLI replay]
++incdir+"<scratch>/fixtures/include/rtl"
++incdir+"<scratch>/fixtures/include/include"
+-D"T40_WIDTH=8"
+"<scratch>/fixtures/include/rtl/wrapper.v"
+"<scratch>/fixtures/include/rtl/payload_owner.v"
+primary_operands=146
+<scratch>/fixtures/include/rtl/qa_top.v:12708:4: error: port 'bad_saved' does not exist in 't40_late_child'
+<scratch>/fixtures/include/rtl/qa_top.v:12710:1: error: unknown module 't40_true_missing'

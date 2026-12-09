@@ -1,3 +1,5 @@
+use std::collections::VecDeque;
+
 use serde_json::Value;
 
 use crate::catalog::{catalog_position, ModuleInstance};
@@ -47,6 +49,7 @@ pub(crate) fn build<'ast>(
         bodies,
         columns,
         presentation,
+        pending: VecDeque::new(),
     };
     let mut roots = roots.to_vec();
     roots.sort_by_key(|root| field(root, "name"));
@@ -56,7 +59,47 @@ pub(crate) fn build<'ast>(
             break;
         }
     }
+    // Give all roots and their immediate instances the budget before any
+    // descendant body, even when one branch alone exceeds the display limit.
+    while !state.tree.truncated {
+        let Some(scope) = state.pending.pop_front() else {
+            break;
+        };
+        state.scope(scope.members, scope.parent, scope.depth, "")?;
+    }
+    state.tree.rows = into_preorder(state.tree.rows)?;
     Some(state.tree)
+}
+
+fn into_preorder(rows: Vec<ElaboratedModule>) -> Option<Vec<ElaboratedModule>> {
+    // The FFI and consumers use preorder. Keep sibling order and remap each
+    // parent index without cloning a row or its paths.
+    let mut children = vec![Vec::new(); rows.len() + 1];
+    for (index, row) in rows.iter().enumerate() {
+        children.get_mut(row.parent)?.push(index);
+    }
+    let mut pending: Vec<_> = children[0].iter().rev().map(|&index| (index, 0)).collect();
+    let mut original: Vec<_> = rows.into_iter().map(Some).collect();
+    let mut result = Vec::with_capacity(original.len());
+    while let Some((index, parent)) = pending.pop() {
+        let mut row = original.get_mut(index)?.take()?;
+        row.parent = parent;
+        result.push(row);
+        let new_parent = result.len();
+        pending.extend(
+            children[index + 1]
+                .iter()
+                .rev()
+                .map(|&child| (child, new_parent)),
+        );
+    }
+    Some(result)
+}
+
+struct PendingScope<'ast> {
+    members: &'ast [Value],
+    parent: usize,
+    depth: usize,
 }
 
 struct Walk<'input, 'ast, F> {
@@ -64,6 +107,7 @@ struct Walk<'input, 'ast, F> {
     bodies: &'input Bodies<'ast>,
     columns: &'input mut Columns,
     presentation: F,
+    pending: VecDeque<PendingScope<'ast>>,
 }
 
 impl<'ast, F: Fn(&Value, &str) -> BodyPresentation> Walk<'_, 'ast, F> {
@@ -109,12 +153,15 @@ impl<'ast, F: Fn(&Value, &str) -> BodyPresentation> Walk<'_, 'ast, F> {
             },
             depth_limited: false,
         });
-        match presentation {
-            BodyPresentation::Expand => {
-                self.scope(members(body), self.tree.rows.len(), depth + 1, "")
-            }
-            BodyPresentation::Ignore | BodyPresentation::Site => Some(()),
+        let members = members(body);
+        if presentation == BodyPresentation::Expand && !members.is_empty() {
+            self.pending.push_back(PendingScope {
+                members,
+                parent: self.tree.rows.len(),
+                depth: depth + 1,
+            });
         }
+        Some(())
     }
 
     fn scope(

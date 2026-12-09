@@ -1,0 +1,234 @@
+
+[latest-partial]
+module-tree: catalog ready files=1207 modules=1206 source='live project file set'
+saved Outline rows (OCR)
+Errors: 9 Warnings: 3 Information: 0
+qa_top.sv:7:10 — use of undeclared identifier ‘activ...
+qga_top.sv:9:22 — port ‘feature _in' does not exist in‘...
+qa_top.sv:9:38 — port ‘feature_out' does not exist i...
+qa_top.sv:10:29 — port ‘feature _in' does not exist i...
+aa top.sv:10:45 — port ‘feature out' does not exist ...
++incdir+"<scratch>/partial/include"
+-D"T57_EXPLICIT=1"
+"<scratch>/partial/sources/late_payload.sv"
+"<scratch>/partial/sources/io_owner.sv"
+"<scratch>/partial/sources/qa_top.sv"
+-y "<scratch>/latest-partial/tmp/vedit-slang-library-ZNBLil"
+edited Outline rows (OCR)
+Errors: 9 Warnings: 3 Information: 0
+ga_top.sv:7:10 — use of undeclared identifier ‘activ...
+qa_top.sv:9:22 — port ‘feature _in' does not exist in‘...
+qa_top.sv:9:38 — port ‘feature_out' does not exist i...
+ga_top.sv:10:29 — port ‘feature _in' does not exist i...
+
+[previous-partial]
+module-tree: catalog ready files=1207 modules=1206 source='live project file set'
+saved Outline rows (OCR)
+Errors: 5 Warnings: 6 Information: 0
+ga_top.sv:8:3 — unknown module ‘ga _late child’ [sl
+ga_top.sv:11:23 — port 'bad_saved' does not exist i
+ga_top.sv:11:38 — port 'removed_io' does not exist
+ga_top.sv:11:54 — port ‘late_io' does not exist in ‘gq
+ga top.sv:12:3 — unknown module ‘aa true missin
++incdir+"<scratch>/partial/include"
+-D"T57_FEATURE="
+-D"T57_EXPLICIT=1"
+-C "<scratch>/previous-partial/tmp/vedit-slang-library-LAnowX/context-5e7625fbb43e8084359e3de87f8cc8a297f40b2650ec763e530712a7aca07fac.f"
+"<scratch>/partial/sources/io_owner.sv"
+"<scratch>/partial/sources/qa_top.sv"
+-y "<scratch>/previous-partial/tmp/vedit-slang-library-LAnowX"
+"<scratch>/previous-partial/tmp/vedit-slang-library-LAnowX/context-5e7625fbb43e8084359e3de87f8cc8a297f40b2650ec763e530712a7aca07fac.svh"
+"<scratch>/partial/sources/late_payload.sv"
+`undef T48_HIDE_DECLARATIONS
+`define T48_HIDE_DECLARATIONS 
+edited Outline rows (OCR)
+Errors: 5 Warnings: 6 Information: 0
+qa_top.sv:8:3 — unknown module ‘ga _late child’ [sl...
+ga_top.sv:11:23 — port 'bad_after' does not exist in...
+ga_top.sv:11:38 — port 'removed_io' does not exist ...
+qa_top.sv:11:54 — port ‘late _io' does not exist in ‘q...
+
+[official-partial]
+module-tree: catalog ready files=1207 modules=5 source='live project file set'
+saved Outline rows (OCR)
+Errors: 5 Warnings: 6 Information: 0
+ga_top.sv:8:3 — unknown module ‘ga _late child’ [sl
+ga_top.sv:11:23 — port 'bad_saved' does not exist i
+ga_top.sv:11:38 — port 'removed_io' does not exist
+ga_top.sv:11:54 — port ‘late_io' does not exist in ‘gq
+ga top.sv:12:3 — unknown module ‘aa true missin
++incdir+"<scratch>/partial/include"
+-D"T57_FEATURE="
+-D"T57_EXPLICIT=1"
+-C "<scratch>/official-partial/tmp/vedit-slang-library-ZwkeMW/context-5e7625fbb43e8084359e3de87f8cc8a297f40b2650ec763e530712a7aca07fac.f"
+"<scratch>/partial/sources/io_owner.sv"
+"<scratch>/partial/sources/qa_top.sv"
+-y "<scratch>/official-partial/tmp/vedit-slang-library-ZwkeMW"
+"<scratch>/official-partial/tmp/vedit-slang-library-ZwkeMW/context-5e7625fbb43e8084359e3de87f8cc8a297f40b2650ec763e530712a7aca07fac.svh"
+"<scratch>/partial/sources/late_payload.sv"
+`undef T48_HIDE_DECLARATIONS
+`define T48_HIDE_DECLARATIONS 
+edited Outline rows (OCR)
+Errors: 5 Warnings: 6 Information: 0
+qa_top.sv:8:3 — unknown module ‘ga _late child’ [sl...
+ga_top.sv:11:23 — port 'bad_after' does not exist in...
+ga_top.sv:11:38 — port 'removed_io' does not exist ...
+qa_top.sv:11:54 — port ‘late _io' does not exist in ‘q...
+
+[latest-clean]
+module-tree: catalog ready files=4 modules=2 source='live project file set'
+saved Outline rows (OCR)
+Errors: 0 Warnings: 0 Information: 0
++incdir+"<scratch>/clean/include"
+"<scratch>/clean/sources/io_owner.sv"
+"<scratch>/clean/sources/qa_top.sv"
+-y "<scratch>/latest-clean/tmp/vedit-slang-library-qdYHGq"
+edited Outline rows (OCR)
+Errors: 7 Warnings: 1 Information: 0
+ga_top.sv:7:8 — use of undeclared identifier ‘active...
+qa_top.sv:8:20 — port ‘feature _in' does not exist in‘...
+qa_top.sv:8:36 — port ‘feature_out' does not exist i...
+ga_top.sv:9:21 — port 'bad_after' does not exist in‘...
+
+[final-partial]
+module-tree: catalog ready files=1207 modules=1206 source='live project file set'
+saved Outline rows (OCR)
+Errors: 4 Warnings: 6 Information: 0
+ga_top.sv:11:23 — port 'bad_saved' does not exist i...
+ga_top.sv:11:38 — port 'removed_io' does not exist ...
+qa_top.sv:11:54 — port ‘late _io' does not exist in ‘q...
+ga_top.sv:12:3 — unknown module ‘ga _true_missin...
+saved acknowledged live compiler file and referenced units
++incdir+"<scratch>/partial/include"
+-D"T48_HIDE_DECLARATIONS="
+-D"T57_AFTER_ONLY="
+-D"T57_FEATURE="
+-D"T57_EXPLICIT=1"
+-C "<scratch>/final-partial/tmp/vedit-slang-library-Wfxdpw/context-89fbac05fbaf8013d87fdfd37e9dcfb39a440a4047199294c48a6c805754370e.f"
+-C "<scratch>/final-partial/tmp/vedit-slang-library-Wfxdpw/context-d267c8450c945ffd6f934748132dfc374c09b69a36c5f87eb9806b2e6618e76a.f"
+"<scratch>/partial/sources/qa_top.sv"
+-y "<scratch>/final-partial/tmp/vedit-slang-library-Wfxdpw"
+[context-89fbac05fbaf8013d87fdfd37e9dcfb39a440a4047199294c48a6c805754370e.f]
+"<scratch>/final-partial/tmp/vedit-slang-library-Wfxdpw/context-89fbac05fbaf8013d87fdfd37e9dcfb39a440a4047199294c48a6c805754370e.svh"
+"<scratch>/partial/sources/late_payload.sv"
+`undef T48_HIDE_DECLARATIONS
+`undef T57_AFTER_ONLY
+`undef T57_FEATURE
+`define T57_FEATURE 
+[context-d267c8450c945ffd6f934748132dfc374c09b69a36c5f87eb9806b2e6618e76a.f]
+"<scratch>/final-partial/tmp/vedit-slang-library-Wfxdpw/context-d267c8450c945ffd6f934748132dfc374c09b69a36c5f87eb9806b2e6618e76a.svh"
+"<scratch>/partial/sources/io_owner.sv"
+`undef T48_HIDE_DECLARATIONS
+`define T48_HIDE_DECLARATIONS 
+`undef T57_AFTER_ONLY
+`undef T57_FEATURE
+`define T57_FEATURE 
+edited Outline rows (OCR)
+Errors: 4 Warnings: 6 Information: 0
+qa_top.sv:11:23 — port 'bad_after' does not exist in...
+ga_top.sv:11:38 — port 'removed_io' does not exist ...
+ga_top.sv:11:54 — port ‘late_io' does not exist in ‘q...
+qa_top.sv:12:3 — unknown module ‘ga _true_missin...
+edited acknowledged live compiler file and referenced units
++incdir+"<scratch>/partial/include"
+-D"T48_HIDE_DECLARATIONS="
+-D"T57_AFTER_ONLY="
+-D"T57_FEATURE="
+-D"T57_EXPLICIT=1"
+-C "<scratch>/final-partial/tmp/vedit-slang-library-Wfxdpw/context-89fbac05fbaf8013d87fdfd37e9dcfb39a440a4047199294c48a6c805754370e.f"
+-C "<scratch>/final-partial/tmp/vedit-slang-library-Wfxdpw/context-d267c8450c945ffd6f934748132dfc374c09b69a36c5f87eb9806b2e6618e76a.f"
+"<scratch>/partial/sources/qa_top.sv"
+-y "<scratch>/final-partial/tmp/vedit-slang-library-Wfxdpw"
+[context-89fbac05fbaf8013d87fdfd37e9dcfb39a440a4047199294c48a6c805754370e.f]
+"<scratch>/final-partial/tmp/vedit-slang-library-Wfxdpw/context-89fbac05fbaf8013d87fdfd37e9dcfb39a440a4047199294c48a6c805754370e.svh"
+"<scratch>/partial/sources/late_payload.sv"
+`undef T48_HIDE_DECLARATIONS
+`undef T57_AFTER_ONLY
+`undef T57_FEATURE
+`define T57_FEATURE 
+[context-d267c8450c945ffd6f934748132dfc374c09b69a36c5f87eb9806b2e6618e76a.f]
+"<scratch>/final-partial/tmp/vedit-slang-library-Wfxdpw/context-d267c8450c945ffd6f934748132dfc374c09b69a36c5f87eb9806b2e6618e76a.svh"
+"<scratch>/partial/sources/io_owner.sv"
+`undef T48_HIDE_DECLARATIONS
+`define T48_HIDE_DECLARATIONS 
+`undef T57_AFTER_ONLY
+`undef T57_FEATURE
+`define T57_FEATURE 
+
+[final-clean]
+module-tree: catalog ready files=4 modules=2 source='live project file set'
+saved Outline rows (OCR)
+Errors: 0 Warnings: 2 Information: 0
+saved acknowledged live compiler file and referenced units
++incdir+"<scratch>/clean/include"
+-D"T57_AFTER_ONLY="
+-D"T57_FEATURE="
+-C "<scratch>/final-clean/tmp/vedit-slang-library-tnOuIX/context-d21bc6f1cf7504ccc32e4b4f56b49848e02c714eaee15a5348f03e94c3590985.f"
+"<scratch>/clean/sources/qa_top.sv"
+-y "<scratch>/final-clean/tmp/vedit-slang-library-tnOuIX"
+[context-d21bc6f1cf7504ccc32e4b4f56b49848e02c714eaee15a5348f03e94c3590985.f]
+"<scratch>/final-clean/tmp/vedit-slang-library-tnOuIX/context-d21bc6f1cf7504ccc32e4b4f56b49848e02c714eaee15a5348f03e94c3590985.svh"
+"<scratch>/clean/sources/io_owner.sv"
+`undef T57_AFTER_ONLY
+`undef T57_FEATURE
+`define T57_FEATURE 
+edited Outline rows (OCR)
+Errors: 4 Warnings: 4 Information: 0
+ga_top.sv:9:21 — port 'bad_after' does not exist in‘...
+ga_top.sv:9:36 — port 'removed_io' does not exist i...
+ga_top.sv:9:52 — port ‘late _io' does not exist in ‘qa_
+ga_top.sv:10:1 — unknown module ‘ga _true_missin...
+edited acknowledged live compiler file and referenced units
++incdir+"<scratch>/clean/include"
+-D"T57_AFTER_ONLY="
+-D"T57_FEATURE="
+-C "<scratch>/final-clean/tmp/vedit-slang-library-tnOuIX/context-d21bc6f1cf7504ccc32e4b4f56b49848e02c714eaee15a5348f03e94c3590985.f"
+"<scratch>/clean/sources/qa_top.sv"
+-y "<scratch>/final-clean/tmp/vedit-slang-library-tnOuIX"
+[context-d21bc6f1cf7504ccc32e4b4f56b49848e02c714eaee15a5348f03e94c3590985.f]
+"<scratch>/final-clean/tmp/vedit-slang-library-tnOuIX/context-d21bc6f1cf7504ccc32e4b4f56b49848e02c714eaee15a5348f03e94c3590985.svh"
+"<scratch>/clean/sources/io_owner.sv"
+`undef T57_AFTER_ONLY
+`undef T57_FEATURE
+`define T57_FEATURE 
+
+[final-traced]
+module-tree: catalog ready files=1205 modules=1204 source='live project file set'
+saved Outline rows (OCR)
+Errors: 3 Warnings: 2 Information: 0
+ga_top.sv:9:33 — port 'bad_guard' does not exist in
+ga_top.sv:11:77 — port 'bad_io' does not exist in ‘q.
+ga_top.sv:12:3 — unknown module ‘ga _true_missin
+saved acknowledged live compiler file and referenced units
+-D"T48_HIDE_DECLARATIONS="
+-D"T58_ACTIVE="
+"<scratch>/independent-t58/mixed-active/RTL/qa_top.sv"
+-C "<scratch>/final-traced/tmp/vedit-slang-library-rGKNnF/context-ad9e95894c5a2f9eb3fc1f0255dd82424d98639b40bee049972faad713959994.f"
+-y "<scratch>/final-traced/tmp/vedit-slang-library-rGKNnF"
+[context-ad9e95894c5a2f9eb3fc1f0255dd82424d98639b40bee049972faad713959994.f]
+"<scratch>/final-traced/tmp/vedit-slang-library-rGKNnF/context-ad9e95894c5a2f9eb3fc1f0255dd82424d98639b40bee049972faad713959994.svh"
+"<scratch>/independent-t58/mixed-active/RTL/late_payload.sv"
+`undef T48_HIDE_DECLARATIONS
+`undef T58_ACTIVE
+`define T58_ACTIVE 
+`undef T58_FEATURE
+`define T58_FEATURE 
+edited Outline rows (OCR)
+Errors: 3 Warnings: 2 Information: 0
+qa_top.sv:11:77 — port ‘bad_io_ after’ does not exist...
+ga_top.sv:12:3 — unknown module ‘ga _true_missin...
+edited acknowledged live compiler file and referenced units
+-D"T48_HIDE_DECLARATIONS="
+-D"T58_ACTIVE="
+"<scratch>/independent-t58/mixed-active/RTL/qa_top.sv"
+-C "<scratch>/final-traced/tmp/vedit-slang-library-rGKNnF/context-ad9e95894c5a2f9eb3fc1f0255dd82424d98639b40bee049972faad713959994.f"
+-y "<scratch>/final-traced/tmp/vedit-slang-library-rGKNnF"
+[context-ad9e95894c5a2f9eb3fc1f0255dd82424d98639b40bee049972faad713959994.f]
+"<scratch>/final-traced/tmp/vedit-slang-library-rGKNnF/context-ad9e95894c5a2f9eb3fc1f0255dd82424d98639b40bee049972faad713959994.svh"
+"<scratch>/independent-t58/mixed-active/RTL/late_payload.sv"
+`undef T48_HIDE_DECLARATIONS
+`undef T58_ACTIVE
+`define T58_ACTIVE 
+`undef T58_FEATURE
+`define T58_FEATURE 
+bundled_slang_server_launcher_execs=1

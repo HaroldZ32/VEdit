@@ -106,7 +106,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
@@ -117,6 +117,8 @@ use crate::hierarchy::{
 };
 use crate::tool_paths::{absolutize_ast, lexical, Columns};
 use crate::{HierarchyOptions, LintFailure};
+
+mod compilation_provenance;
 
 /// Direction of one module port, as the C ABI spells it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -224,6 +226,10 @@ pub struct ModuleCatalog {
     pub modules: Vec<CatalogModule>,
     /// Presentation data from a complete AST, when its instance shape is understood.
     pub elaborated: Option<ElaboratedModuleTree>,
+    /// The selected AST was produced with independent compilation units.
+    pub independent_units: bool,
+    /// Slang accepted that independent run without a compiler error.
+    pub clean_independent_units: bool,
     /// Wall-clock time of the elaboration run.
     pub elapsed: Duration,
     /// Peak RSS of the child in KiB.
@@ -342,9 +348,9 @@ pub struct CatalogOptions {
     pub lib_files: Vec<PathBuf>,
     /// Project library search directories (`-y`).
     pub lib_dirs: Vec<PathBuf>,
-    /// Wall-clock budget for the `slang` child (the streamed parse runs after
-    /// it exits and is not covered). A whole-project elaboration is heavier
-    /// than a single-file lint, so the default is 120 s.
+    /// Shared wall-clock budget for Slang and its catalog retries. The
+    /// default `Duration::MAX` disables the deadline. The budget does not time
+    /// the streamed AST parse, and optional provenance probes have a short cap.
     pub timeout: Duration,
     /// Document-size threshold for the catalog's warning, in bytes. A larger
     /// `--ast-json` document is still catalogued in full — it is streamed, so
@@ -375,12 +381,8 @@ pub struct CatalogOptions {
     pub cancel: Option<Arc<AtomicBool>>,
 }
 
-/// Default wall-clock budget for the catalog's `slang` child.
-///
-/// A whole-project elaboration of a thousand files is not a 10 s lint; the
-/// hierarchy's 30 s default was tuned for one design root. The parse itself is
-/// not covered (it only starts once the child has exited).
-pub const DEFAULT_CATALOG_TIMEOUT: Duration = Duration::from_secs(120);
+/// The catalog runs without a deadline by default, until it completes or is cancelled.
+pub const DEFAULT_CATALOG_TIMEOUT: Duration = Duration::MAX;
 
 impl Default for CatalogOptions {
     fn default() -> Self {
@@ -467,6 +469,10 @@ pub fn build_catalog_cancellable(
         /// B-5: the `duplicate definition` diagnostics `slang` printed, as
         /// `(name, verbatim line)`. Kept even when the child exited non-zero.
         slang_duplicates: Vec<(String, String)>,
+        compiler_warning: Option<String>,
+        independent_units: bool,
+        clean_independent_units: bool,
+        include_candidates: BTreeMap<PathBuf, BTreeSet<PathBuf>>,
         /// G1-c: the files every module declaration of which lost the duplicate
         /// pick, plus the sentence naming them.
         shadowed_files: Vec<PathBuf>,
@@ -480,8 +486,11 @@ pub fn build_catalog_cancellable(
     let (report, scanned) = run_ast_json_cancellable(
         files,
         &run_options,
-        AstCompilationUnits::ProjectWithIndependentFallback,
-        |path, exit_code, stderr, trace| {
+        AstCompilationUnits::IndependentWithOrderedFallback,
+        |path, exit_code, stderr, trace, single_unit| {
+            let diagnostics = (exit_code == Some(1))
+                .then(|| crate::hierarchy::catalog_diagnostics::CatalogDiagnostics::for_ast(path))
+                .flatten();
             // RM-17: slang rejects a name it cannot elaborate with a named error
             // ("'<name>' is not a valid top-level module") and still writes a tiny
             // AST document. That is NOT a design: report the NAME.
@@ -491,7 +500,10 @@ pub fn build_catalog_cancellable(
                 .map(str::trim)
                 .filter(|top| !top.is_empty())
             {
-                if exit_code != Some(0) && stderr.contains("is not a valid top-level module") {
+                if exit_code != Some(0)
+                    && (diagnostics.as_ref().is_some_and(|items| items.invalid_top)
+                        || stderr.contains("is not a valid top-level module"))
+                {
                     return Err(LintFailure::UnknownTop {
                         name: top.to_string(),
                     });
@@ -547,11 +559,18 @@ pub fn build_catalog_cancellable(
             ordered_files.extend(trace_units.resolved_lib_dir_files.iter().cloned());
             ordered_files.extend(trace_units.library_include_units.keys().cloned());
             let include_units = trace_units.all_include_units;
+            let include_candidates = trace_units.include_candidates;
             let library_only_files = trace_units.library_only_files;
             // B-5: a non-zero exit WITH the JSON is a normal result (see the module
             // docs); the diagnostics that came with it are read before the walk so
             // they cannot be lost when the walk returns.
             let slang_duplicates = duplicate_definition_lines(stderr);
+            let compiler_warning = compiler_partial_warning(
+                exit_code,
+                stderr,
+                &slang_duplicates,
+                diagnostics.as_ref(),
+            );
             let walk = std::thread::Builder::new()
                 .name("vd-catalog-walk".to_string())
                 .stack_size(crate::ast_prune::WALK_STACK_BYTES)
@@ -632,6 +651,10 @@ pub fn build_catalog_cancellable(
                         duplicate_warnings,
                         duplicate_modules,
                         slang_duplicates,
+                        compiler_warning,
+                        independent_units: !single_unit,
+                        clean_independent_units: !single_unit && exit_code == Some(0),
+                        include_candidates,
                         shadowed_files,
                         shadowed_warning,
                         retained_fully: pruned.retained_fully,
@@ -656,6 +679,8 @@ pub fn build_catalog_cancellable(
         tool: report.tool,
         modules: Vec::new(),
         elaborated: None,
+        independent_units: false,
+        clean_independent_units: false,
         elapsed: report.elapsed,
         peak_rss_kb: report.peak_rss_kb,
         warning: None,
@@ -676,11 +701,15 @@ pub fn build_catalog_cancellable(
         return catalog;
     };
     let CatalogScan {
-        modules,
+        mut modules,
         elaborated,
         duplicate_warnings,
         duplicate_modules,
         slang_duplicates,
+        compiler_warning,
+        independent_units,
+        clean_independent_units,
+        include_candidates,
         shadowed_files,
         shadowed_warning,
         retained_fully,
@@ -688,12 +717,32 @@ pub fn build_catalog_cancellable(
         reachable_files,
         outside_modules,
     } = scan;
-    catalog.modules = modules;
-    catalog.elaborated = elaborated;
-    catalog.reachable_files = reachable_files;
-    catalog.outside_modules = outside_modules;
-    catalog.shadowed_files = shadowed_files;
-    catalog.shadowed_warning = shadowed_warning;
+    let probe_start = Instant::now();
+    let probe_budget = options
+        .timeout
+        .saturating_sub(catalog.elapsed)
+        .min(Duration::from_secs(5));
+    if independent_units && !include_candidates.is_empty() && !probe_budget.is_zero() {
+        let result = compilation_provenance::refine(
+            &project_root(files),
+            &mut modules,
+            &include_candidates,
+            &run_options,
+            probe_start,
+            probe_budget,
+            cancel,
+        );
+        catalog.elapsed += probe_start.elapsed();
+        match result {
+            Ok(Some(peak)) => catalog.peak_rss_kb = catalog.peak_rss_kb.max(peak),
+            Ok(None) => {}
+            Err(LintFailure::Cancelled) => {
+                catalog.failure = Some(LintFailure::Cancelled);
+                return catalog;
+            }
+            Err(_) => eprintln!("vd-deeplint: could not refine shared-header compilation owners"),
+        }
+    }
     // D2 first: a duplicate module explains a tree that looks WRONG, which is
     // more urgent than a long run.
     let mut warnings: Vec<String> = duplicate_warnings;
@@ -705,11 +754,12 @@ pub fn build_catalog_cancellable(
             warnings.push(format!("slang reported: {line}"));
         }
     }
+    warnings.extend(compiler_warning);
     if !retained_fully {
         warnings.push(format!(
             "the elaborated design exceeded the catalog's {node_budget} node retention budget: \
              the module tree is partial ({} module(s) kept)",
-            catalog.modules.len()
+            modules.len()
         ));
     }
     if options.max_json_bytes > 0 && bytes_read > options.max_json_bytes as u64 {
@@ -720,10 +770,10 @@ pub fn build_catalog_cancellable(
         ));
     }
     if let Some(top) = catalog.top.as_deref() {
-        if !catalog.outside_modules.is_empty() {
+        if !outside_modules.is_empty() {
             warnings.push(format!(
                 "{} module(s) outside the top {top} are not in this tree",
-                catalog.outside_modules.len()
+                outside_modules.len()
             ));
         }
     }
@@ -734,11 +784,24 @@ pub fn build_catalog_cancellable(
             options.max_files
         ));
     }
-    catalog.warning = if warnings.is_empty() {
+    let warning = if warnings.is_empty() {
         None
     } else {
         Some(warnings.join("; "))
     };
+    if cancel.is_some_and(|flag| flag.load(Ordering::SeqCst)) {
+        catalog.failure = Some(LintFailure::Cancelled);
+        return catalog;
+    }
+    catalog.modules = modules;
+    catalog.elaborated = elaborated;
+    catalog.independent_units = independent_units;
+    catalog.clean_independent_units = clean_independent_units;
+    catalog.reachable_files = reachable_files;
+    catalog.outside_modules = outside_modules;
+    catalog.shadowed_files = shadowed_files;
+    catalog.shadowed_warning = shadowed_warning;
+    catalog.warning = warning;
     catalog
 }
 
@@ -746,6 +809,7 @@ struct TraceUnits {
     primary_include_units: BTreeMap<PathBuf, PathBuf>,
     library_include_units: BTreeMap<PathBuf, PathBuf>,
     all_include_units: BTreeMap<PathBuf, PathBuf>,
+    include_candidates: BTreeMap<PathBuf, BTreeSet<PathBuf>>,
     resolved_lib_dir_files: Vec<PathBuf>,
     library_only_files: HashSet<PathBuf>,
 }
@@ -776,6 +840,7 @@ fn compiler_trace_units(
 
     let mut primary_owners = BTreeMap::<PathBuf, (usize, PathBuf)>::new();
     let mut library_owners = BTreeMap::<PathBuf, (usize, PathBuf)>::new();
+    let mut include_candidates = BTreeMap::<PathBuf, BTreeSet<PathBuf>>::new();
     let mut resolved_lib_dir_seen: HashSet<PathBuf> = HashSet::new();
     let mut resolved_lib_dir_ranked: Vec<(usize, usize, PathBuf)> = Vec::new();
 
@@ -821,6 +886,10 @@ fn compiler_trace_units(
             if primary_ranked.contains_key(&path) || lib_file_ranked.contains_key(&path) {
                 continue;
             }
+            include_candidates
+                .entry(path.clone())
+                .or_default()
+                .insert(owner.clone());
             let target = if is_primary {
                 &mut primary_owners
             } else {
@@ -878,10 +947,12 @@ fn compiler_trace_units(
         }
     }
 
+    include_candidates.retain(|_, owners| owners.len() > 1);
     TraceUnits {
         primary_include_units,
         library_include_units,
         all_include_units,
+        include_candidates,
         resolved_lib_dir_files,
         library_only_files,
     }
@@ -2105,6 +2176,49 @@ fn duplicate_definition_lines(stderr: &str) -> Vec<(String, String)> {
         found.push((name.to_string(), line.to_string()));
     }
     found
+}
+
+fn compiler_partial_warning(
+    exit_code: Option<i32>,
+    stderr: &str,
+    duplicates: &[(String, String)],
+    diagnostics: Option<&crate::hierarchy::catalog_diagnostics::CatalogDiagnostics>,
+) -> Option<String> {
+    let code = exit_code.filter(|code| *code != 0)?;
+    if let Some((diagnostics, timescale)) = diagnostics.and_then(|diagnostics| {
+        diagnostics
+            .timescale
+            .as_deref()
+            .map(|timescale| (diagnostics, timescale))
+    }) {
+        let timescale: String = timescale.chars().take(200).collect();
+        if diagnostics.only_timescale_errors() {
+            return Some(format!("Slang reported mixed time scales. {timescale}"));
+        }
+        let design: String = diagnostics
+            .first_design_error
+            .as_deref()
+            .unwrap_or(
+                "Additional Slang diagnostics were not available after reaching the error limit.",
+            )
+            .chars()
+            .take(200)
+            .collect();
+        return Some(format!("Slang exited with code {code}. The module tree may be incomplete. {design} {timescale}"));
+    }
+    let diagnostic = stderr
+        .lines()
+        .map(str::trim)
+        .find(|line| line.contains("error:") && !line.contains("duplicate definition of '"));
+    // The catalog already explains duplicate definitions in detail.
+    if diagnostic.is_none() && !duplicates.is_empty() {
+        return None;
+    }
+    let message = format!("Slang exited with code {code}. The module tree may be incomplete.");
+    Some(match diagnostic {
+        Some(line) => format!("{message} {}", line.chars().take(200).collect::<String>()),
+        None => message,
+    })
 }
 
 /// Elaborated path of every instance in the design, keyed by AST address.

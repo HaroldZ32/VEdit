@@ -1,0 +1,3 @@
+module-tree: catalog request top='TestTop'
+module-tree: catalog failed (kind=1): module catalog failed: slang failed: slang timed out at 0.65 seconds (650 ms)
+start 137 1374801.442996

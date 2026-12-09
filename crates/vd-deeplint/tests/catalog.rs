@@ -273,6 +273,472 @@ fn project_catalog_keeps_child_with_an_independent_compilation_unit_guard() -> s
 }
 
 #[test]
+fn shared_header_uses_the_compilation_unit_that_exposes_the_declaration() -> std::io::Result<()> {
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let root = fixture.path();
+    let prefix = root.join("prefix.sv");
+    let decoy = root.join("decoy.sv");
+    let owner = root.join("actual.sv");
+    let header = root.join("shared.svh");
+    let top = root.join("top.sv");
+    fs::write(&prefix, "`define SKIP_DECOY 1\n")?;
+    fs::write(
+        &decoy,
+        "`ifndef SKIP_DECOY\n`include \"shared.svh\"\n`endif\n",
+    )?;
+    fs::write(&owner, "`define DECLARE_CHILD\n`include \"shared.svh\"\n")?;
+    fs::write(
+        &header,
+        "`ifdef DECLARE_CHILD\nmodule child(input logic a); endmodule\n`else\nmodule sibling; endmodule\n`endif\n",
+    )?;
+    fs::write(&top, "module top; child good(.a(1'b0)); endmodule\n")?;
+    let files = [prefix, decoy.clone(), owner.clone(), top.clone()];
+    let options = CatalogOptions {
+        slang_binary: Some(slang_binary()),
+        ..CatalogOptions::default()
+    };
+    for clean in [true, false] {
+        if !clean {
+            fs::write(
+                &top,
+                "module top; child good(.bad(1'b0)); missing bad(); endmodule\n",
+            )?;
+        }
+        let catalog = build_catalog(&files, &options);
+        assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+        assert!(catalog.independent_units);
+        assert_eq!(catalog.clean_independent_units, clean);
+        let child = module(&catalog.modules, "child");
+        assert_eq!(child.file, header);
+        assert_eq!(child.line, 1);
+        assert_eq!(child.compilation_unit.as_deref(), Some(owner.as_path()));
+        let sibling = module(&catalog.modules, "sibling");
+        assert_eq!(sibling.file, header);
+        assert_eq!(sibling.compilation_unit.as_deref(), Some(decoy.as_path()));
+    }
+    Ok(())
+}
+
+#[test]
+fn catalog_keeps_guarded_roots_when_both_compilation_modes_succeed() -> std::io::Result<()> {
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let top = fixture.path().join("top.sv");
+    let child = fixture.path().join("child.sv");
+    let guarded = fixture.path().join("guarded.sv");
+    fs::write(
+        &top,
+        "module top; child u_child(); endmodule\n`define LOCAL_GUARD\n",
+    )?;
+    fs::write(&child, "module child; endmodule\n")?;
+    fs::write(
+        &guarded,
+        "`ifndef LOCAL_GUARD\nmodule guarded; endmodule\n`endif\n",
+    )?;
+
+    let files = [top, child, guarded];
+    let binary = slang_binary();
+    for defines in [vec![], vec!["LOCAL_GUARD".to_owned()]] {
+        let expected = if defines.is_empty() {
+            vec!["child", "guarded", "top"]
+        } else {
+            vec!["child", "top"]
+        };
+        let options = CatalogOptions {
+            slang_binary: Some(binary.clone()),
+            defines,
+            ..CatalogOptions::default()
+        };
+        for limit in [options.max_json_bytes, 1] {
+            let catalog = build_catalog(
+                &files,
+                &CatalogOptions {
+                    max_json_bytes: limit,
+                    ..options.clone()
+                },
+            );
+            assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+            assert_eq!(names(&catalog.modules), expected);
+            let top = module(&catalog.modules, "top");
+            assert_eq!(top.children[0].module, "child");
+            assert_eq!(module(&catalog.modules, "child").file, files[1]);
+            let size_warning = catalog
+                .warning
+                .as_deref()
+                .is_some_and(|warning| warning.contains("size threshold"));
+            assert_eq!(size_warning, limit == 1);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn bounded_occurrence_tree_keeps_direct_children_before_deep_descendants() -> std::io::Result<()> {
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let source = fixture.path().join("budget.sv");
+    for top in [None, Some("top".to_owned())] {
+        for extra in [0, 1] {
+            let count = 19_997 - usize::from(top.is_none()) + extra;
+            fs::write(
+                &source,
+                format!(
+                    "module leaf; endmodule\nmodule branch; leaf group [{count}:1] (); endmodule\n\
+                         module aaa_other; endmodule\n\
+                         module top; branch u_wide(); leaf u_late(); endmodule\n"
+                ),
+            )?;
+            let catalog = build_catalog(
+                std::slice::from_ref(&source),
+                &CatalogOptions {
+                    slang_binary: Some(slang_binary()),
+                    top: top.clone(),
+                    ..CatalogOptions::default()
+                },
+            );
+            assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+            let tree = catalog
+                .elaborated
+                .as_ref()
+                .ok_or_else(|| std::io::Error::other("missing exact occurrence tree"))?;
+            assert_eq!(tree.rows.len(), 20_000);
+            assert_eq!(tree.truncated, extra != 0);
+            let root = tree
+                .rows
+                .iter()
+                .position(|row| row.parent == 0 && row.name == "top")
+                .ok_or_else(|| std::io::Error::other("missing requested root"))?
+                + 1;
+            let children: Vec<_> = tree
+                .rows
+                .iter()
+                .filter(|row| row.parent == root)
+                .map(|row| row.name.as_str())
+                .collect();
+            assert_eq!(children, ["u_wide", "u_late"]);
+            assert_eq!(
+                tree.rows.last().map(|row| row.name.as_str()),
+                Some("u_late")
+            );
+            assert!(tree
+                .rows
+                .iter()
+                .enumerate()
+                .all(|(index, row)| row.parent <= index));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn timescale_only_errors_do_not_choose_an_ordered_catalog_that_hides_modules() -> std::io::Result<()>
+{
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let timed = fixture.path().join("timed.sv");
+    let top = fixture.path().join("top.sv");
+    let guarded = fixture.path().join("guarded.sv");
+    fs::write(
+        &timed,
+        "`timescale 1ns/1ps\n`define HIDE\nmodule timed; endmodule\n",
+    )?;
+    fs::write(
+        &top,
+        "module top;\n  timed u_timed();\n`ifndef HIDE\n  guarded u_guarded();\n`endif\nendmodule\n",
+    )?;
+    fs::write(
+        &guarded,
+        "`ifndef HIDE\nmodule guarded; endmodule\n`endif\n",
+    )?;
+    let files = [timed, top, guarded];
+    let options = CatalogOptions {
+        slang_binary: Some(slang_binary()),
+        ..CatalogOptions::default()
+    };
+    for top in [None, Some("top".to_owned())] {
+        let catalog = build_catalog(
+            &files,
+            &CatalogOptions {
+                top,
+                ..options.clone()
+            },
+        );
+        assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+        let tree = catalog
+            .elaborated
+            .as_ref()
+            .ok_or_else(|| std::io::Error::other("missing exact occurrence tree"))?;
+        let children: Vec<_> = tree
+            .rows
+            .iter()
+            .filter(|row| row.parent == 1)
+            .map(|row| (row.name.as_str(), row.source.module.as_str()))
+            .collect();
+        assert_eq!(children, [("u_timed", "timed"), ("u_guarded", "guarded")]);
+        assert!(catalog.independent_units);
+        assert!(!catalog.clean_independent_units);
+        let warning = catalog.warning.as_deref().unwrap_or_default();
+        assert!(warning.contains("does not have a time scale"), "{warning}");
+        assert!(!warning.contains("may be incomplete"), "{warning}");
+    }
+    Ok(())
+}
+
+fn many_missing_timescales(root: &Path) -> std::io::Result<[PathBuf; 2]> {
+    let timed = root.join("timed.sv");
+    let top = root.join("top.sv");
+    fs::write(&timed, "`timescale 10ns/1ps\nmodule timed; endmodule\n")?;
+    let mut design = String::new();
+    let mut body = String::from("module top;\ntimed u_timed();\n");
+    for index in 0..40 {
+        design.push_str(&format!("module child_{index}; endmodule\n"));
+        body.push_str(&format!("child_{index} u_{index}();\n"));
+    }
+    design.push_str(&body);
+    design.push_str("missing_dependency u_missing();\nendmodule\n");
+    fs::write(&top, design)?;
+    Ok([timed, top])
+}
+
+#[test]
+fn catalog_reports_real_errors_after_many_missing_timescale_diagnostics() -> std::io::Result<()> {
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let files = many_missing_timescales(fixture.path())?;
+    let options = CatalogOptions {
+        slang_binary: Some(slang_binary()),
+        top: Some("top".to_owned()),
+        ..CatalogOptions::default()
+    };
+    let catalog = build_catalog(&files, &options);
+    assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+    assert_eq!(catalog.modules.len(), 42);
+    let warning = catalog.warning.as_deref().unwrap_or_default();
+    assert!(
+        warning.contains("unknown module 'missing_dependency'"),
+        "{warning}"
+    );
+    assert!(warning.contains("does not have a time scale"), "{warning}");
+    let absent = build_catalog(
+        &files,
+        &CatalogOptions {
+            top: Some("absent_root".to_owned()),
+            ..options
+        },
+    );
+    assert!(matches!(
+        absent.failure,
+        Some(vd_deeplint::LintFailure::UnknownTop { name }) if name == "absent_root"
+    ));
+    assert!(absent.modules.is_empty());
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn timescale_diagnostic_retry_does_not_replace_the_original_ast() -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Arc;
+    use std::time::Duration;
+
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let files = many_missing_timescales(fixture.path())?;
+    let fake = fixture.path().join("slang");
+    let receipt = fixture.path().join("retry-ast-option");
+    let retry_mode = fixture.path().join("retry-mode");
+    fs::write(
+        &fake,
+        format!(
+            r#"#!/bin/sh
+set -eu
+ast=''
+diag=''
+uncapped=0
+for arg in "$@"; do
+    case "${{previous:-}}" in
+        --ast-json) ast=$arg ;;
+        --diag-json) diag=$arg ;;
+    esac
+    case "$arg" in
+        --single-unit) exit 2 ;;
+        --error-limit) uncapped=1 ;;
+    esac
+    previous=$arg
+done
+if [ "$uncapped" = 0 ]; then
+    exec '{}' "$@"
+fi
+printf '%s' "$ast" > '{}'
+if [ -n "$ast" ]; then
+    printf '{{' > "$ast"
+fi
+case $(cat '{}') in
+    malformed) printf '[' > "$diag"; exit 1 ;;
+    delayed) exec sleep 8 ;;
+esac
+printf '%s\n' '[{{"severity":"error","code":"MissingTimeScale","message":"design element does not have a time scale defined but others in the design do"}},{{"severity":"error","code":"UnknownModule","message":"unknown module missing_dependency"}}]' > "$diag"
+exit 1
+"#,
+            slang_binary().display(),
+            receipt.display(),
+            retry_mode.display(),
+        ),
+    )?;
+    fs::set_permissions(&fake, fs::Permissions::from_mode(0o755))?;
+    for mode in ["complete", "malformed", "delayed"] {
+        fs::write(&retry_mode, mode)?;
+        let catalog = build_catalog(
+            &files,
+            &CatalogOptions {
+                slang_binary: Some(fake.clone()),
+                top: Some("top".to_owned()),
+                timeout: Duration::from_secs(2),
+                ..CatalogOptions::default()
+            },
+        );
+        assert!(catalog.failure.is_none(), "{mode}: {:?}", catalog.failure);
+        assert_eq!(catalog.modules.len(), 42);
+        assert_eq!(
+            fs::read_to_string(&receipt)?,
+            "",
+            "the retry must not request an AST: {mode}"
+        );
+        let warning = catalog.warning.as_deref().unwrap_or_default();
+        let expected = if mode == "complete" {
+            "unknown module missing_dependency"
+        } else {
+            "Additional Slang diagnostics were not available after reaching the error limit."
+        };
+        assert!(warning.contains(expected), "{mode}: {warning}");
+        assert!(warning.contains("does not have a time scale"), "{warning}");
+    }
+    fs::write(&receipt, "waiting for diagnostic retry")?;
+    let cancel = Arc::new(AtomicBool::new(false));
+    let trigger = cancel.clone();
+    let observer = std::thread::spawn(move || {
+        for _ in 0..200 {
+            if fs::read_to_string(&receipt).is_ok_and(|value| value.is_empty()) {
+                trigger.store(true, Ordering::SeqCst);
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    });
+    let cancelled = build_catalog(
+        &files,
+        &CatalogOptions {
+            slang_binary: Some(fake),
+            top: Some("top".to_owned()),
+            cancel: Some(cancel),
+            timeout: Duration::from_secs(3),
+            ..CatalogOptions::default()
+        },
+    );
+    assert!(
+        observer.join().is_ok_and(|entered| entered),
+        "retry never started"
+    );
+    assert!(matches!(
+        cancelled.failure,
+        Some(vd_deeplint::LintFailure::Cancelled)
+    ));
+    Ok(())
+}
+
+#[test]
+fn a_usable_independent_partial_catalog_wins_when_both_modes_report_errors() -> std::io::Result<()>
+{
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let top = fixture.path().join("top.sv");
+    let guarded = fixture.path().join("guarded.sv");
+    fs::write(
+        &top,
+        "module top; missing_dependency u_missing(); endmodule\n`define LOCAL_GUARD\n",
+    )?;
+    fs::write(
+        &guarded,
+        "`ifndef LOCAL_GUARD\nmodule guarded; endmodule\n`endif\n",
+    )?;
+
+    let catalog = build_catalog(
+        &[top, guarded],
+        &CatalogOptions {
+            slang_binary: Some(slang_binary()),
+            ..CatalogOptions::default()
+        },
+    );
+    assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+    assert_eq!(names(&catalog.modules), ["guarded", "top"]);
+    assert!(catalog.independent_units);
+    assert!(!catalog.clean_independent_units);
+    let warning = catalog.warning.as_deref().unwrap_or_default();
+    assert!(warning.contains("may be incomplete"), "{warning}");
+    assert!(
+        warning.contains("unknown module 'missing_dependency'"),
+        "{warning}"
+    );
+    Ok(())
+}
+
+#[test]
+fn catalog_uses_independent_edges_until_a_conditional_macro_is_defined_for_the_project(
+) -> std::io::Result<()> {
+    let _serial = spawn_serial();
+    let fixture = tempfile::tempdir()?;
+    let macros = fixture.path().join("macros.sv");
+    let top = fixture.path().join("top.sv");
+    let leaf = fixture.path().join("leaf.sv");
+    fs::write(&macros, "`define ENABLE_EDGE\n")?;
+    fs::write(
+        &top,
+        "module top;\n`ifdef ENABLE_EDGE\nleaf u_leaf();\n`endif\nendmodule\n",
+    )?;
+    fs::write(&leaf, "module leaf; endmodule\n")?;
+    let files = [macros, top, leaf];
+    let binary = slang_binary();
+    let ordered = elaborate(
+        &files,
+        &HierarchyOptions {
+            slang_binary: Some(binary.clone()),
+            top: Some("top".to_owned()),
+            ..HierarchyOptions::default()
+        },
+    );
+    assert!(ordered.failure.is_none(), "{:?}", ordered.failure);
+    assert!(ordered.instance("top.u_leaf").is_some());
+
+    for enabled in [false, true] {
+        let catalog = build_catalog(
+            &files,
+            &CatalogOptions {
+                slang_binary: Some(binary.clone()),
+                top: Some("top".to_owned()),
+                defines: enabled
+                    .then(|| "ENABLE_EDGE".to_owned())
+                    .into_iter()
+                    .collect(),
+                ..CatalogOptions::default()
+            },
+        );
+        assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+        assert!(catalog.clean_independent_units);
+        let top = module(&catalog.modules, "top");
+        assert_eq!(top.children.len(), usize::from(enabled));
+        if enabled {
+            assert_eq!(top.children[0].module, "leaf");
+            assert_eq!(module(&catalog.modules, "leaf").file, files[2]);
+        }
+        assert_eq!(catalog.reachable_files.contains(&files[2]), enabled);
+    }
+    Ok(())
+}
+
+#[test]
 fn project_catalog_and_hierarchy_respect_cross_file_macro_order() -> std::io::Result<()> {
     let _serial = spawn_serial();
     let fixture = tempfile::tempdir()?;
@@ -329,6 +795,10 @@ endmodule
             },
         );
         assert!(catalog.failure.is_none(), "{name}: {:?}", catalog.failure);
+        if cross_port {
+            assert!(!catalog.independent_units, "{name}: ordered fallback");
+            assert!(!catalog.clean_independent_units, "{name}: ordered fallback");
+        }
         let child = module(&catalog.modules, "child");
         let ports: Vec<_> = child
             .ports
@@ -582,6 +1052,298 @@ fn fake_slang_copying(dir: &Path, source: &Path) -> PathBuf {
             .unwrap_or_else(|error| panic!("chmod the fake tool: {error}"));
     }
     fake
+}
+
+#[cfg(unix)]
+#[test]
+fn catalog_retries_only_missing_null_tree_output_in_the_same_mode() -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+
+    let _serial = spawn_serial();
+    let dir = tempfile::tempdir()?;
+    let fake = dir.path().join("fake-slang");
+    let test_case = dir.path().join("case");
+    let receipt = dir.path().join("argv.log");
+    let captured = catalog_fixture().join("ast.json");
+    fs::write(
+        &fake,
+        format!(
+            r#"#!/bin/sh
+set -eu
+mode=independent
+threads=default
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --ast-json) out=$2; shift ;;
+        --single-unit) mode=ordered ;;
+        --threads) threads=$2; shift ;;
+    esac
+    shift
+done
+printf '%s %s\n' "$mode" "$threads" >> '{}'
+case $(cat '{}') in
+    ordinary)
+        printf '%s\n' 'error: source file not found' >&2
+        exit 1 ;;
+    ordered)
+        if [ "$mode" = independent ]; then
+            printf '%s\n' 'error: this fixture requires shared macros' >&2
+            exit 1
+        fi ;;
+    normal) cp '{}' "$out"; exit 0 ;;
+    partial)
+        cp '{}' "$out"
+        printf '%s\n' 'internal compiler error: tree cannot be null' >&2
+        exit 1 ;;
+esac
+if [ "$threads" != 1 ]; then
+    printf '%s\n' 'internal compiler error: tree cannot be null' >&2
+    exit 1
+fi
+cp '{}' "$out"
+if [ "$(cat '{}')" = failed ]; then
+    printf '%s\n' 'rtl/top.sv:4:2: error: source file could not be opened' >&2
+    exit 1
+fi
+"#,
+            receipt.display(),
+            test_case.display(),
+            captured.display(),
+            captured.display(),
+            captured.display(),
+            test_case.display(),
+        ),
+    )?;
+    fs::set_permissions(&fake, fs::Permissions::from_mode(0o755))?;
+    let files = project_files(&catalog_fixture().join("project"));
+    let options = CatalogOptions {
+        slang_binary: Some(fake),
+        ..CatalogOptions::default()
+    };
+    for (case, calls, succeeds) in [
+        ("normal", "independent default\n", true),
+        ("ice", "independent default\nindependent 1\n", true),
+        (
+            "ordered",
+            "independent default\nordered default\nordered 1\n",
+            true,
+        ),
+        (
+            "failed",
+            "independent default\nindependent 1\nordered default\nordered 1\n",
+            false,
+        ),
+        ("ordinary", "independent default\nordered default\n", false),
+        ("partial", "independent default\nordered default\n", true),
+    ] {
+        fs::write(&test_case, case)?;
+        fs::write(&receipt, "")?;
+        let catalog = build_catalog(&files, &options);
+        assert_eq!(fs::read_to_string(&receipt)?, calls, "{case}");
+        assert_eq!(catalog.failure.is_none(), succeeds, "{case}: {catalog:?}");
+        if case == "failed" {
+            let message = catalog.failure_message().unwrap_or_default();
+            assert!(message.contains("rtl/top.sv:4:2: error:"), "{message}");
+            assert!(
+                message.contains("internal compiler error: tree cannot be null"),
+                "{message}"
+            );
+            assert!(
+                catalog.modules.is_empty(),
+                "the failed serial run wrote a partial AST"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn catalog_ordered_and_serial_retries_share_an_opt_in_budget() -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    use std::time::Duration;
+
+    let _serial = spawn_serial();
+    let dir = tempfile::tempdir()?;
+    let fake = dir.path().join("fake-slang");
+    let calls = dir.path().join("calls");
+    let captured = catalog_fixture().join("ast.json");
+    fs::write(
+        &fake,
+        format!(
+            r#"#!/bin/sh
+set -eu
+ordered=0
+serial=0
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --ast-json) out=$2; shift ;;
+        --single-unit) ordered=1 ;;
+        --threads) serial=$2; shift ;;
+    esac
+    shift
+done
+printf '%s %s\n' "$ordered" "$serial" >> '{}'
+if [ "$ordered" = 0 ]; then
+    sleep .65
+    printf '%s\n' 'error: no AST in independent mode' >&2
+    exit 1
+fi
+if [ "$serial" = 0 ]; then
+    printf '%s\n' 'internal compiler error: tree cannot be null' >&2
+    exit 1
+fi
+sleep 1
+cp '{}' "$out"
+"#,
+            calls.display(),
+            captured.display(),
+        ),
+    )?;
+    fs::set_permissions(&fake, fs::Permissions::from_mode(0o755))?;
+    let files = project_files(&catalog_fixture().join("project"));
+    let defaults = CatalogOptions::default();
+    assert_eq!(defaults.timeout, Duration::MAX);
+    let limited = build_catalog(
+        &files,
+        &CatalogOptions {
+            slang_binary: Some(fake),
+            timeout: Duration::from_millis(1400),
+            ..defaults
+        },
+    );
+    assert_eq!(fs::read_to_string(calls)?, "0 0\n1 0\n1 1\n");
+    let error = limited.failure_message().unwrap_or_default();
+    assert!(error.contains("no AST in independent mode"), "{error}");
+    assert!(limited.modules.is_empty());
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn catalog_preserves_null_tree_diagnostics_when_serial_ast_is_rejected() -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+
+    let _serial = spawn_serial();
+    let dir = tempfile::tempdir()?;
+    let fake = dir.path().join("fake-slang");
+    let case_path = dir.path().join("case");
+    let calls_path = dir.path().join("argv.log");
+    let captured = catalog_fixture().join("ast.json");
+    fs::write(
+        &fake,
+        format!(
+            r#"#!/bin/sh
+set -eu
+mode=independent
+threads=default
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --ast-json) out=$2; shift ;;
+        --single-unit) mode=ordered ;;
+        --threads) threads=$2; shift ;;
+    esac
+    shift
+done
+printf '%s %s\n' "$mode" "$threads" >> '{}'
+scenario=$(cat '{}')
+case "$scenario:$mode" in
+    ordered-missing:independent)
+        printf '%s\n' 'error: independent input produced no tree' >&2
+        exit 1 ;;
+    ordered-partial:independent)
+        cp '{}' "$out"
+        printf '%s\n' 'error: independent partial result' >&2
+        exit 1 ;;
+    malformed:ordered|truncated:ordered|schema:ordered)
+        printf '%s\n' 'error: ordered fallback could not elaborate' >&2
+        exit 1 ;;
+esac
+if [ "$threads" != 1 ]; then
+    printf '%s\n' "parallel $mode report" 'internal compiler error: tree cannot be null' >&2
+    exit 1
+fi
+printf '%s\n' "serial $mode report" >&2
+case "$scenario" in
+    malformed) printf 'invalid' > "$out" ;;
+    truncated) printf '{{"design":' > "$out" ;;
+    schema|ordered-missing|ordered-partial) printf '{{"unrelated":true}}' > "$out" ;;
+    no-top) printf '{{"design":{{"kind":"Root","members":[]}}}}' > "$out" ;;
+esac
+exit 0
+"#,
+            calls_path.display(),
+            case_path.display(),
+            captured.display(),
+        ),
+    )?;
+    fs::set_permissions(&fake, fs::Permissions::from_mode(0o755))?;
+    let files = project_files(&catalog_fixture().join("project"));
+    let independent_first = "independent default\nindependent 1\nordered default\n";
+    let ordered_retry = "independent default\nordered default\nordered 1\n";
+    for (scenario, mode, reason, calls) in [
+        ("malformed", "independent", "line 1", independent_first),
+        ("truncated", "independent", "EOF", independent_first),
+        (
+            "schema",
+            "independent",
+            "the AST JSON root is not an object",
+            independent_first,
+        ),
+        (
+            "no-top",
+            "independent",
+            "unknown top-level module 'not_elaborated'",
+            "independent default\nindependent 1\n",
+        ),
+        (
+            "ordered-missing",
+            "ordered",
+            "the AST JSON root is not an object",
+            ordered_retry,
+        ),
+        ("ordered-partial", "ordered", "", ordered_retry),
+    ] {
+        fs::write(&case_path, scenario)?;
+        fs::write(&calls_path, "")?;
+        let catalog = build_catalog(
+            &files,
+            &CatalogOptions {
+                slang_binary: Some(fake.clone()),
+                top: (scenario == "no-top").then(|| "not_elaborated".to_owned()),
+                ..CatalogOptions::default()
+            },
+        );
+        assert_eq!(fs::read_to_string(&calls_path)?, calls, "{scenario}");
+        if scenario == "ordered-partial" {
+            assert!(catalog.failure.is_none(), "{catalog:?}");
+            assert!(catalog.independent_units && !catalog.clean_independent_units);
+            assert!(!catalog.modules.is_empty());
+            continue;
+        }
+        let message = catalog.failure_message().unwrap_or_default();
+        assert!(catalog.modules.is_empty(), "{scenario}: {catalog:?}");
+        assert!(
+            matches!(
+                catalog.failure,
+                Some(vd_deeplint::LintFailure::InvalidAstJson { .. })
+            ),
+            "{scenario}: {message}"
+        );
+        for expected in [
+            "tree cannot be null",
+            "serial Slang AST was rejected",
+            &format!("parallel {mode} report"),
+            &format!("serial {mode} report"),
+            reason,
+        ] {
+            assert!(
+                message.contains(expected),
+                "{scenario}: missing `{expected}` in {message}"
+            );
+        }
+    }
+    Ok(())
 }
 
 #[test]
@@ -1993,7 +2755,7 @@ fn fake_slang_reporting(dir: &Path, document: &Path, stderr: &str, exit_code: i3
 
 #[cfg(unix)]
 #[test]
-fn an_unusable_independent_retry_keeps_the_ordered_catalog_result() -> std::io::Result<()> {
+fn an_unusable_independent_ast_falls_back_to_the_ordered_catalog() -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
 
     let _serial = spawn_serial();
@@ -2017,7 +2779,7 @@ while [ "$#" -gt 0 ]; do
 done
 printf '%s\n' "$mode" >> invocations
 if [ -f "$mode.ast" ]; then cp "$mode.ast" "$out"; fi
-printf '%s compiler diagnostic\n' "$mode" >&2
+printf 'error: %s compiler diagnostic\n' "$mode" >&2
 exit "$(cat "$mode.exit")"
 "#,
     )?;
@@ -2034,30 +2796,69 @@ exit "$(cat "$mode.exit")"
     fs::write(&ordered_path, ordered)?;
     fs::write(root.join("ordered.exit"), "1")?;
 
-    for (case, alternate, exit) in [
-        ("malformed alternate exits zero", "{", "0"),
-        ("schema invalid alternate exits zero", "{}", "0"),
-        ("both invocations exit nonzero", independent.as_str(), "1"),
+    for (case, primary, exit) in [
+        ("malformed primary exits zero", "{", "0"),
+        ("schema invalid primary exits zero", "{}", "0"),
+        ("malformed primary exits nonzero", "{", "1"),
     ] {
-        fs::write(&independent_path, alternate)?;
+        fs::write(&independent_path, primary)?;
         fs::write(root.join("independent.exit"), exit)?;
         fs::write(&invocations, "")?;
         let catalog = build_catalog(&files, &options);
-        assert_eq!(fs::read_to_string(&invocations)?, "ordered\nindependent\n");
+        assert_eq!(fs::read_to_string(&invocations)?, "independent\nordered\n");
         assert!(catalog.failure.is_none(), "{case}: {:?}", catalog.failure);
         assert_eq!(names(&catalog.modules), ["top"], "{case}");
         assert_eq!(catalog.modules[0].file, files[0], "{case}");
+        let warning = catalog.warning.as_deref().unwrap_or_default();
+        assert!(warning.contains("may be incomplete"), "{case}: {warning}");
+        assert!(
+            warning.contains("error: ordered compiler diagnostic"),
+            "{case}: {warning}"
+        );
     }
 
+    fs::write(&independent_path, &independent)?;
+    fs::write(root.join("independent.exit"), "1")?;
+    fs::write(&invocations, "")?;
+    let catalog = build_catalog(&files, &options);
+    assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+    assert_eq!(names(&catalog.modules), ["child"]);
+    let warning = catalog.warning.as_deref().unwrap_or_default();
+    assert!(
+        warning.contains("error: independent compiler diagnostic"),
+        "{warning}"
+    );
+    assert!(
+        !warning.contains("error: ordered compiler diagnostic"),
+        "{warning}"
+    );
+    assert_eq!(fs::read_to_string(&invocations)?, "independent\nordered\n");
+
+    fs::write(root.join("independent.exit"), "0")?;
+    fs::write(&invocations, "")?;
+    let catalog = build_catalog(&files, &options);
+    assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+    assert_eq!(names(&catalog.modules), ["child"]);
+    assert_eq!(fs::read_to_string(&invocations)?, "independent\n");
+
+    fs::write(&ordered_path, "{")?;
+    fs::write(root.join("ordered.exit"), "0")?;
+    fs::write(root.join("independent.exit"), "1")?;
+    fs::write(&invocations, "")?;
+    let catalog = build_catalog(&files, &options);
+    assert!(catalog.failure.is_none(), "{:?}", catalog.failure);
+    assert_eq!(names(&catalog.modules), ["child"]);
+    assert_eq!(fs::read_to_string(&invocations)?, "independent\nordered\n");
+
     fs::remove_file(&ordered_path)?;
+    fs::write(root.join("ordered.exit"), "1")?;
     fs::write(&independent_path, "{")?;
     fs::write(root.join("independent.exit"), "0")?;
     let catalog = build_catalog(&files, &options);
     assert!(
         matches!(
             catalog.failure,
-            Some(vd_deeplint::LintFailure::MissingOutput { exit_code: Some(1), ref stderr, .. })
-                if stderr.contains("ordered compiler diagnostic")
+            Some(vd_deeplint::LintFailure::InvalidAstJson { .. })
         ),
         "{:?}",
         catalog.failure

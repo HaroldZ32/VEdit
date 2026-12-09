@@ -559,6 +559,10 @@ int main(int argc, char **argv)
         }
         check("r2.upper-overrides-lower", forA == 1 && upperForA == 1 && lowerForA == 0,
               QStringLiteral("rows=%1 upper=%2 lower=%3").arg(forA).arg(upperForA).arg(lowerForA));
+        const auto editor = controller.editorDiagnosticsForFile(a);
+        check("editor.overlay-keeps-realtime-and-project-only-issue", editor.size() == 2
+              && editor.first() == lspRow && editor.last().severity == 1
+              && editor.last().code == QStringLiteral("no-trailing-spaces"));
 
         // ④ the three dot colours, from the SAME merged view.
         check("r2.dot-red", controller.statusForFile(a) == DiagnosticsController::FileStatus::Error);
@@ -618,6 +622,13 @@ int main(int argc, char **argv)
         check("r2.repass-recovers", controller.hasUpperLayer(a)
                   && controller.mergedDiagnosticsForFile(a).size() == 1
                   && controller.mergedDiagnosticsForFile(a).first().line == 9);
+
+        pass->rows.clear();
+        check("editor.clean-project-pass-starts", controller.startProjectPass(request, &error), error);
+        waitForRefresh(controller, [&controller]() { return !controller.projectPassRunning(); }, 2000);
+        check("editor.clean-project-pass-keeps-realtime", controller.hasUpperLayer(a)
+              && controller.mergedDiagnosticsForFile(a).isEmpty()
+              && controller.editorDiagnosticsForFile(a) == QVector<DiagnosticEntry>{lspRow});
     }
 
     // =======================================================================
@@ -1170,6 +1181,21 @@ int main(int argc, char **argv)
         check("hover.range-miss", diagnosticAt(rows, 3, 4) == nullptr);
         check("hover.whole-line", diagnosticAt(rows, 12, 40) == &rows.at(2),
               QStringLiteral("a row without an end position owns its whole line"));
+
+        const QString utf16Line = QStringLiteral("\U0001F600 .t41_bad_port(other)");
+        DiagnosticEntry warning = ranged;
+        warning.severity = 2;
+        warning.column = 0;
+        warning.endColumn = static_cast<int>(utf16Line.size());
+        DiagnosticEntry port = warning;
+        port.severity = 1;
+        port.column = 3; // Emoji occupies two UTF-16 units, then space and dot.
+        port.endColumn = port.column;
+        const QVector<DiagnosticEntry> overlapping{warning, port};
+        check("hover.utf16-dot-and-port-prefer-point-error", diagnosticAt(overlapping, 3, 3, utf16Line)
+              == &overlapping.at(1) && diagnosticAt(overlapping, 3, 14, utf16Line) == &overlapping.at(1));
+        check("hover.warning-outside-point-identifier", diagnosticAt(overlapping, 3, 17, utf16Line)
+              == &overlapping.at(0));
 
         const HoverContent fixable = describeDiagnostic(rows.at(0), true, QString());
         check("hover.fixable-content",

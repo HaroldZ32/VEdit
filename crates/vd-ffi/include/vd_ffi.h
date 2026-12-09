@@ -620,8 +620,8 @@ typedef struct VdCatalogOptions {
    */
   struct VdStringList defines;
   /*
-   Wall-clock budget for the `slang` child in milliseconds; 0 selects the
-   catalog default (120 s). The streamed parse is not covered by it.
+   Shared wall-clock budget for catalog Slang passes in milliseconds.
+   Zero means unlimited. The budget does not cover the streamed parse.
    */
   uint64_t timeout_ms;
   /*
@@ -3016,6 +3016,40 @@ int32_t vd_catalog_poll_v3(struct VdService *service,
                            struct VdElaboratedModuleTree *tree);
 
 /*
+ Poll a catalog and optionally report a successful independent compilation.
+ On `VD_STATUS_READY`, `clean_independent_units` is one when Slang accepted
+ the selected catalog in independent compilation units, zero otherwise.
+
+ # Safety
+ Same as `vd_catalog_poll_v3`. `clean_independent_units` must be null or
+ writable for one byte and must not overlap the other outputs.
+ */
+int32_t vd_catalog_poll_v4(struct VdService *service,
+                           uint64_t job,
+                           struct VdModuleCatalog *out,
+                           struct VdStringList *units,
+                           struct VdElaboratedModuleTree *tree,
+                           uint8_t *clean_independent_units);
+
+/*
+ Poll a catalog and also report whether the selected AST used independent
+ compilation units, including a usable AST from a diagnostic exit.
+ On `VD_STATUS_READY`, `independent_units` is one for independent units and
+ zero for an ordered result.
+
+ # Safety
+ Same as `vd_catalog_poll_v4`. `independent_units` must be null or writable
+ for one byte and must not overlap any of the other outputs.
+ */
+int32_t vd_catalog_poll_v5(struct VdService *service,
+                           uint64_t job,
+                           struct VdModuleCatalog *out,
+                           struct VdStringList *units,
+                           struct VdElaboratedModuleTree *tree,
+                           uint8_t *clean_independent_units,
+                           uint8_t *independent_units);
+
+/*
  Release the presentation data returned by `vd_catalog_poll_v3`.
 
  # Safety
@@ -4009,6 +4043,12 @@ uint64_t vd_lsp_session_start_v6(struct VdService *service,
  An unknown session returns 0. This snapshot never waits for the child.
  */
 int32_t vd_lsp_session_build_ready(uint64_t session);
+
+/*
+ Local inspection of the acknowledged Slang build file, as owned JSON.
+ Release it with `vd_string_free`. This does not query or launch the server.
+ */
+char *vd_lsp_session_inspect_slang_build(uint64_t session);
 
 /*
  Read the observable state of one session (A3d).

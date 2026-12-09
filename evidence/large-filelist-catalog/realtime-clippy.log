@@ -1,0 +1,4 @@
+    Checking vd-deeplint v0.7.0 (<worktree>/crates/vd-deeplint)
+   Compiling vd-ffi v0.7.0 (<worktree>/crates/vd-ffi)
+    Checking vd-lsp v0.7.0 (<worktree>/crates/vd-lsp)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.25s

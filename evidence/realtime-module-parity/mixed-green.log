@@ -1,0 +1,91 @@
+[1/6] Automatic MOC for target vedit_workspace_diagnostics
+[2/5] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o
+[3/5] Linking CXX static library src/app/workspace-lane-diagnostics/libvedit_workspace_diagnostics.a
+[4/5] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-context-e2e.dir/selftests/realtime_context_e2e.cpp.o
+[5/5] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e
+UpdateCTestConfiguration  from :/vedit-build/target/qt6-build/DartConfiguration.tcl
+Test project /vedit-build/target/qt6-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 103
+    Start 103: vedit-realtime-independent-children-e2e
+
+103: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--independent-catalog-children"
+103: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+103: Environment variables: 
+103:  QT_QPA_PLATFORM=offscreen
+103:  VEDIT_NO_ENV_AUTOCAPTURE=1
+103: Test timeout computed to be: 90
+103: kf.sonnet.core: Sonnet: No speller backends available!
+103: TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+103: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+103: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-YAxcGE/project' files=0
+103: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-YAxcGE/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+103: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+103: This plugin does not support propagateSizeHints()
+103: This plugin does not support propagateSizeHints()
+103: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+103: SETTINGS-WARNINGS count=0
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+103: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+103: BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+103: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+103: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+103: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-YAxcGE/project' files=4
+103: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-YAxcGE/project' source=project pinned=1 include-dirs=1 defines=1 env='-I/tmp/vedit-realtime-context-e2e-YAxcGE/project/include -DUSE_CONFIGURED_PORT'
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+103: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+103: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+103: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+103: INDEPENDENT-CATALOG resolved=1 unchanged=1 inputs=[/tmp/vedit-realtime-context-e2e-YAxcGE/project/rtl/left.sv,/tmp/vedit-realtime-context-e2e-YAxcGE/project/rtl/parent.sv,/tmp/vedit-realtime-context-e2e-YAxcGE/project/rtl/right.sv] rows=[input port 'configured_port' has no connection|port 'misspelled_left' does not exist in 'guarded_left'|input port 'configured_port' has no connection|port 'misspelled_right' does not exist in 'guarded_right']
+1/2 Test #103: vedit-realtime-independent-children-e2e ...   Passed    1.62 sec
+test 104
+    Start 104: vedit-realtime-mixed-children-e2e
+
+104: Test command: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e "--mixed-catalog-children"
+104: Working Directory: /vedit-build/target/qt6-build/src/app/workspace-lane-diagnostics
+104: Environment variables: 
+104:  QT_QPA_PLATFORM=offscreen
+104:  VEDIT_NO_ENV_AUTOCAPTURE=1
+104: Test timeout computed to be: 90
+104: kf.sonnet.core: Sonnet: No speller backends available!
+104: TOOLCHAIN source=verible:env:VEDIT_VERIBLE_LS slang:local missing=[] aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint] local=[/vedit-build/target/slang-server/out,/vedit-build/build/slang/out,/vedit-build/.mpd/recon/verible/bin]
+104: BADGE requested-lsp=slang effective-lsp= lsp-ok=0 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language= language-backend=<none> warnings=0 lsp-message='' lint-message=''
+104: BADGE-TEXT 'slang→unavailable · lint=slang · basis=measured · reason=not-applied'
+104: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-jGBPKe/project' files=0
+104: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-jGBPKe/project' source=project pinned=1 include-dirs=0 defines=0 env=''
+104: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=1
+104: VIEW-PANEL id='view.panel.outline' label='Outline' dock-title='Outline' shortcut='Ctrl+Alt+O' title-equals-label=1 duplicate-command=0
+104: This plugin does not support propagateSizeHints()
+104: This plugin does not support propagateSizeHints()
+104: AUTOFIX-MODE stored='' mode='' valid=1 available=1 interactive=0 effect=0 reason=''
+104: SETTINGS-WARNINGS count=0
+104: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=5
+104: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=measured language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+104: BADGE-TEXT 'slang · lint=slang · basis=measured · reason=ok'
+104: BACKEND-SWITCHED backend=slang lint=slang lsp=/tools/slang-server/slang-server engine=/vedit-build/build/slang/out/slang basis=measured argv=''
+104: BACKEND-AUX aux source=slang-server:env:VEDIT_SLANG_SERVER verible-format:missing verible-lint:missing missing=[verible-format, verible-lint]
+104: SWITCH elapsed-ms=0 backend=slang lint=slang basis=measured
+104: PROJECT-ROOT-FILES root='/tmp/vedit-realtime-context-e2e-jGBPKe/project' files=5
+104: PROJECT-ROOT-ENV root='/tmp/vedit-realtime-context-e2e-jGBPKe/project' source=project pinned=1 include-dirs=1 defines=1 env='-I/tmp/vedit-realtime-context-e2e-jGBPKe/project/include -DUSE_CONFIGURED_PORT'
+104: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=6
+104: DIAG-ROWS count=0 option-names=0 upper=0 lower=0 slang-req=0 slang-fail=0 slang-msg='' revision=7
+104: BADGE requested-lsp=slang effective-lsp=slang lsp-ok=1 lsp-reason=ok requested-lint=slang effective-lint=slang lint-ok=1 lint-reason=ok basis=live language=systemverilog language-backend=slang warnings=0 lsp-message='' lint-message=''
+104: BADGE-TEXT 'slang · lint=slang · basis=live · reason=ok'
+104: INDEPENDENT-CATALOG resolved=1 unchanged=1 inputs=[/tmp/vedit-realtime-context-e2e-jGBPKe/project/rtl/left.sv,/tmp/vedit-realtime-context-e2e-jGBPKe/project/rtl/parent.sv,/tmp/vedit-realtime-context-e2e-jGBPKe/project/rtl/right.sv] rows=[input port 'configured_port' has no connection|port 'misspelled_left' does not exist in 'guarded_left'|input port 'configured_port' has no connection|port 'misspelled_right' does not exist in 'guarded_right'|input port 'data' has no connection|port 'bad_extra_one' does not exist in 'extra_one'|input port 'data' has no connection|port 'bad_extra_two' does not exist in 'extra_two'|unknown module 'unimported_decoy']
+2/2 Test #104: vedit-realtime-mixed-children-e2e .........   Passed    1.60 sec
+
+The following tests passed:
+	vedit-realtime-independent-children-e2e
+	vedit-realtime-mixed-children-e2e
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   3.22 sec

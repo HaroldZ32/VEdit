@@ -391,6 +391,8 @@ unsafe fn start_catalog_impl(
                 tool: "slang".to_string(),
                 modules: Vec::new(),
                 elaborated: None,
+                independent_units: false,
+                clean_independent_units: false,
                 elapsed: std::time::Duration::ZERO,
                 peak_rss_kb: 0,
                 warning: None,
@@ -470,6 +472,58 @@ pub unsafe extern "C" fn vd_catalog_poll_v3(
     units: *mut VdStringList,
     tree: *mut VdElaboratedModuleTree,
 ) -> i32 {
+    // SAFETY: forwards the caller's outputs and omits the optional mode byte.
+    unsafe { vd_catalog_poll_v4(service, job, out, units, tree, ptr::null_mut()) }
+}
+
+/// Poll a catalog and optionally report a successful independent compilation.
+/// On `VD_STATUS_READY`, `clean_independent_units` is one when Slang accepted
+/// the selected catalog in independent compilation units, zero otherwise.
+///
+/// # Safety
+/// Same as `vd_catalog_poll_v3`. `clean_independent_units` must be null or
+/// writable for one byte and must not overlap the other outputs.
+#[no_mangle]
+pub unsafe extern "C" fn vd_catalog_poll_v4(
+    service: *mut VdService,
+    job: u64,
+    out: *mut VdModuleCatalog,
+    units: *mut VdStringList,
+    tree: *mut VdElaboratedModuleTree,
+    clean_independent_units: *mut u8,
+) -> i32 {
+    // SAFETY: forwards the caller's outputs with no independent provenance byte requested.
+    unsafe {
+        vd_catalog_poll_v5(
+            service,
+            job,
+            out,
+            units,
+            tree,
+            clean_independent_units,
+            ptr::null_mut(),
+        )
+    }
+}
+
+/// Poll a catalog and also report whether the selected AST used independent
+/// compilation units, including a usable AST from a diagnostic exit.
+/// On `VD_STATUS_READY`, `independent_units` is one for independent units and
+/// zero for an ordered result.
+///
+/// # Safety
+/// Same as `vd_catalog_poll_v4`. `independent_units` must be null or writable
+/// for one byte and must not overlap any of the other outputs.
+#[no_mangle]
+pub unsafe extern "C" fn vd_catalog_poll_v5(
+    service: *mut VdService,
+    job: u64,
+    out: *mut VdModuleCatalog,
+    units: *mut VdStringList,
+    tree: *mut VdElaboratedModuleTree,
+    clean_independent_units: *mut u8,
+    independent_units: *mut u8,
+) -> i32 {
     if out.is_null() {
         return POLL_MISUSE;
     }
@@ -523,6 +577,14 @@ pub unsafe extern "C" fn vd_catalog_poll_v3(
     if !tree.is_null() {
         // SAFETY: a non-null tree is writable and assumes ownership of the allocation.
         unsafe { tree.write(elaborated_tree_to_c(catalog.elaborated.as_ref())) };
+    }
+    if !clean_independent_units.is_null() {
+        // SAFETY: the caller supplies one writable byte disjoint from the other outputs.
+        unsafe { clean_independent_units.write(u8::from(catalog.clean_independent_units)) };
+    }
+    if !independent_units.is_null() {
+        // SAFETY: the caller supplies one writable byte disjoint from the other outputs.
+        unsafe { independent_units.write(u8::from(catalog.independent_units)) };
     }
     // SAFETY: `out` is writable for one VdModuleCatalog per the caller contract.
     unsafe { *out = catalog_to_c(&catalog) };
@@ -947,6 +1009,8 @@ mod tests {
             tool: "slang".to_string(),
             modules: Vec::new(),
             elaborated: None,
+            independent_units: false,
+            clean_independent_units: false,
             elapsed: std::time::Duration::ZERO,
             peak_rss_kb: 0,
             warning: Some(warning.to_string()),
@@ -980,6 +1044,8 @@ mod tests {
             tool: "slang".to_string(),
             modules: Vec::new(),
             elaborated: None,
+            independent_units: false,
+            clean_independent_units: false,
             elapsed: std::time::Duration::ZERO,
             peak_rss_kb: 0,
             warning: None,
@@ -1017,6 +1083,8 @@ mod tests {
             tool: "slang".to_string(),
             modules: Vec::new(),
             elaborated: None,
+            independent_units: false,
+            clean_independent_units: false,
             elapsed: std::time::Duration::ZERO,
             peak_rss_kb: 0,
             warning: Some(warning.to_string()),

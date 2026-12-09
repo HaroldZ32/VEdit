@@ -18,6 +18,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QScrollArea>
+#include <QSignalBlocker>
 #include <QScrollBar>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -44,6 +45,7 @@ constexpr int kInstanceColumnRole = Qt::UserRole + 9;
 constexpr int kTopRole = Qt::UserRole + 10;
 constexpr int kDefinitionLineOnlyRole = Qt::UserRole + 11;
 constexpr int kInstanceLineOnlyRole = Qt::UserRole + 12;
+constexpr int kSiteFilterRole = Qt::UserRole + 13;
 
 QString oneLine(QString text)
 {
@@ -95,9 +97,11 @@ QString rowLabel(const ModuleTreeNode &node)
 {
     switch (node.kind) {
     case ModuleRowKind::Module:
-        return node.moduleName;
     case ModuleRowKind::Cycle:
-        return QCoreApplication::translate("VEdit", "cycle: %1").arg(node.moduleName);
+        if (node.isTop && node.instanceName.isEmpty()) {
+            return node.instancePath.isEmpty() ? node.moduleName : node.instancePath;
+        }
+        return node.instanceName;
     case ModuleRowKind::DepthLimit:
         return QCoreApplication::translate("VEdit", "depth limit (%1) reached")
             .arg(kModuleTreeMaxDepth);
@@ -184,6 +188,7 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
     top_->setObjectName(QStringLiteral("module-tree-top"));
     top_->setEditable(true);
     top_->setInsertPolicy(QComboBox::NoInsert);
+    top_->setCompleter(nullptr);
     top_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     top_->setMinimumContentsLength(6);
     top_->setMinimumWidth(70);
@@ -191,14 +196,21 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
     top_->setToolTip(QCoreApplication::translate(
         "VEdit", "Top module for the module tree and the lint scope (empty = Auto)"));
     toolbar->addWidget(top_);
-    // AC M1.3: a top is committed by an EXPLICIT gesture only - choosing an entry
-    // or pressing Enter. The old `editingFinished` also fired on focus loss, so
-    // clicking anywhere else started a whole-project catalog nobody asked for
-    // (and a second one per extra click).
+    applyTop_ = new QToolButton(content);
+    applyTop_->setObjectName(QStringLiteral("module-tree-apply-top"));
+    applyTop_->setText(QCoreApplication::translate("VEdit", "Apply Top"));
+    toolbar->addWidget(applyTop_);
+    connect(applyTop_, &QToolButton::clicked, this, &ModuleTreePanel::emitTopChoice);
+    // Typing only updates the draft. Dropdown selection, Enter, Apply, and
+    // Refresh each submit the current value through the same handler.
     QObject::connect(top_, &QComboBox::activated, this, [this](int) { emitTopChoice(); });
     if (top_->lineEdit() != nullptr) {
         QObject::connect(top_->lineEdit(), &QLineEdit::returnPressed, this,
                          [this]() { emitTopChoice(); });
+        connect(top_->lineEdit(), &QLineEdit::textEdited, this, [this] {
+            topDraft_ = true;
+            updateTopState();
+        });
     }
     filter_ = new QLineEdit(content);
     filter_->setObjectName(QStringLiteral("module-tree-filter"));
@@ -207,13 +219,18 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
     filter_->setMinimumWidth(80);
     toolbar->addWidget(filter_);
     layout->addLayout(toolbar);
+    topState_ = new QLabel(content);
+    topState_->setObjectName(QStringLiteral("module-tree-top-state"));
+    topState_->setTextFormat(Qt::PlainText);
+    topState_->setWordWrap(true);
+    topState_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    layout->addWidget(topState_);
 
     tree_ = new QTreeWidget(content);
     tree_->setObjectName(QStringLiteral("module-tree"));
-    tree_->setColumnCount(3);
+    tree_->setColumnCount(2);
     tree_->setHeaderLabels({QCoreApplication::translate("VEdit", "Module"),
-                            QCoreApplication::translate("VEdit", "Instance"),
-                            QCoreApplication::translate("VEdit", "Instantiation Site")});
+                            QCoreApplication::translate("VEdit", "Module Name")});
     tree_->setUniformRowHeights(true);
     tree_->setAlternatingRowColors(true);
     tree_->setRootIsDecorated(true);
@@ -221,7 +238,6 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
     tree_->header()->setSectionResizeMode(QHeaderView::Interactive);
     tree_->setColumnWidth(0, 180);
     tree_->setColumnWidth(1, 110);
-    tree_->setColumnWidth(2, 130);
     tree_->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
     // Keep the tree readable without imposing a tall window floor at >=1.25x UI
     // scaling; summary/status are fixed-height scrollers so normal heights keep
@@ -249,6 +265,8 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
     QObject::connect(refresh_, &QToolButton::clicked, this, [this]() {
         if (refreshHandler_ != nullptr) {
             refreshHandler_();
+        } else if (top_->isEnabled() && topHandler_ != nullptr) {
+            emitTopChoice();
         } else {
             setActionStatus(QCoreApplication::translate(
                 "VEdit", "nothing to refresh: no catalog client"));
@@ -300,6 +318,7 @@ ModuleTreePanel::ModuleTreePanel(QWidget *parent)
 
 void ModuleTreePanel::setCatalog(const ModuleCatalog &catalog, bool deferRendering)
 {
+    autoPreviewTop_.clear();
     ++treeGeneration_;
     pendingRows_.clear();
     setPreparing(false);
@@ -347,6 +366,7 @@ void ModuleTreePanel::setCatalog(const ModuleCatalog &catalog, bool deferRenderi
                                               : catalog_.modules.size();
     if (deferRendering && workSize > 300) {
         prepareTree();
+        updateTopState();
     } else {
         rebuildTree();
     }
@@ -354,6 +374,7 @@ void ModuleTreePanel::setCatalog(const ModuleCatalog &catalog, bool deferRenderi
 
 void ModuleTreePanel::setNoProject(const QString &reason)
 {
+    autoPreviewTop_.clear();
     ++treeGeneration_;
     pendingRows_.clear();
     setPreparing(false);
@@ -367,6 +388,7 @@ void ModuleTreePanel::setNoProject(const QString &reason)
 
 void ModuleTreePanel::setFailure(const QString &message)
 {
+    autoPreviewTop_.clear();
     ++treeGeneration_;
     pendingRows_.clear();
     setPreparing(false);
@@ -392,6 +414,7 @@ void ModuleTreePanel::setFailure(const QString &message)
 void ModuleTreePanel::setStatus(const QString &text)
 {
     setScrollableText(status_, text);
+    updateTopState();
 }
 
 void ModuleTreePanel::setScrollableText(QScrollArea *area, const QString &text)
@@ -494,7 +517,6 @@ QTreeWidgetItem *ModuleTreePanel::addRow(QTreeWidgetItem *parent, const ModuleTr
 {
     auto *item = parent != nullptr ? new QTreeWidgetItem(parent) : new QTreeWidgetItem();
     item->setText(0, rowLabel(node));
-    item->setText(1, node.instanceName);
     const ModuleJump definition =
         jumpFromPosition(node.definitionFile, node.definitionLine, node.definitionColumn);
     const ModuleJump instance =
@@ -514,10 +536,12 @@ QTreeWidgetItem *ModuleTreePanel::addRow(QTreeWidgetItem *parent, const ModuleTr
     item->setData(0, kNoteRole, node.note);
 
     if (node.kind == ModuleRowKind::Module || node.kind == ModuleRowKind::Cycle) {
-        const QString position = node.isTop
+        item->setText(1, node.kind == ModuleRowKind::Cycle
+                             ? QCoreApplication::translate("VEdit", "cycle: %1").arg(node.moduleName)
+                             : node.moduleName);
+        item->setData(0, kSiteFilterRole, node.isTop
             ? QCoreApplication::translate("VEdit", "Top-level definition")
-            : describePosition(node.instanceFile, node.instanceLine, node.instanceColumn);
-        item->setText(2, position);
+            : describePosition(node.instanceFile, node.instanceLine, node.instanceColumn));
         QStringList tooltip;
         tooltip.append(node.instancePath.isEmpty() ? node.moduleName : node.instancePath);
         if (!node.isTop && instance.isValid()) {
@@ -661,7 +685,7 @@ void ModuleTreePanel::applyFilter(const QString &needle)
     const auto show = [&text](QTreeWidgetItem *item, const auto &self) -> bool {
         bool visible = text.isEmpty() || item->text(0).contains(text, Qt::CaseInsensitive)
                        || item->text(1).contains(text, Qt::CaseInsensitive)
-                       || item->text(2).contains(text, Qt::CaseInsensitive);
+                       || item->data(0, kSiteFilterRole).toString().contains(text, Qt::CaseInsensitive);
         for (int index = 0; index < item->childCount(); ++index) {
             visible = self(item->child(index), self) || visible;
         }
@@ -669,7 +693,12 @@ void ModuleTreePanel::applyFilter(const QString &needle)
         return visible;
     };
     for (int index = 0; index < tree_->topLevelItemCount(); ++index) {
-        show(tree_->topLevelItem(index), show);
+        auto *item = tree_->topLevelItem(index);
+        if (autoPreviewTop_.isEmpty() || item->data(0, kModuleRole).toString() == autoPreviewTop_) {
+            show(item, show);
+        } else {
+            item->setHidden(true);
+        }
     }
 }
 
@@ -758,7 +787,7 @@ bool ModuleTreePanel::activateLocation(QTreeWidgetItem *item, bool definition)
                                                   : kInstanceLineOnlyRole).toBool();
     return deliver(jump, definition
         ? QCoreApplication::translate("VEdit", "%1 definition").arg(module)
-        : QCoreApplication::translate("VEdit", "%1 instantiation").arg(item->text(1)), lineOnly);
+        : QCoreApplication::translate("VEdit", "%1 instantiation").arg(item->text(0)), lineOnly);
 }
 
 void ModuleTreePanel::setActionStatus(const QString &text)
@@ -809,6 +838,8 @@ void ModuleTreePanel::setTopEnabled(bool enabled)
         return;
     }
     top_->setEnabled(enabled);
+    applyTop_->setEnabled(enabled);
+    topState_->setVisible(enabled);
     if (QLabel *label = findChild<QLabel *>(QStringLiteral("module-tree-top-label"))) {
         label->setEnabled(enabled);
     }
@@ -816,11 +847,12 @@ void ModuleTreePanel::setTopEnabled(bool enabled)
 
 void ModuleTreePanel::setTopCandidates(const QStringList &candidates)
 {
-    if (top_ == nullptr) {
+    if (candidates == topCandidates_) {
         return;
     }
-    const QString effective = effectiveTop();
-    settingTop_ = true;
+    const QString draft = top_->currentText();
+    topCandidates_ = candidates;
+    const QSignalBlocker blocker(top_);
     top_->clear();
     top_->addItem(QCoreApplication::translate("VEdit", "Auto"), QString());
     for (const QString &candidate : candidates) {
@@ -828,37 +860,92 @@ void ModuleTreePanel::setTopCandidates(const QStringList &candidates)
             top_->addItem(candidate, candidate);
         }
     }
-    if (!effective.isEmpty()) {
-        const int index = top_->findText(effective, Qt::MatchExactly);
-        if (index >= 0) {
-            top_->setCurrentIndex(index);
-        } else {
-            top_->setCurrentText(effective);
-        }
+    if (topDraft_) {
+        top_->setEditText(draft);
     } else {
-        top_->setCurrentIndex(0);
+        setEffectiveTop(requestedTop_);
     }
-    settingTop_ = false;
 }
 
 void ModuleTreePanel::setEffectiveTop(const QString &top)
 {
-    if (top_ == nullptr) {
-        return;
+    requestedTop_ = top;
+    if (!topDraft_) {
+        settingTop_ = true;
+        const int index = top.isEmpty() ? 0 : top_->findData(top);
+        top_->setCurrentIndex(index);
+        if (index < 0) {
+            top_->setEditText(top);
+        }
+        settingTop_ = false;
     }
-    settingTop_ = true;
-    const QString trimmed = top.trimmed();
-    if (trimmed.isEmpty()) {
-        top_->setCurrentIndex(0);
-    } else {
-        const int index = top_->findText(trimmed, Qt::MatchExactly);
-        if (index >= 0) {
-            top_->setCurrentIndex(index);
-        } else {
-            top_->setCurrentText(trimmed);
+    updateTopState();
+}
+
+void ModuleTreePanel::resetTopDraft()
+{
+    topDraft_ = false;
+}
+
+void ModuleTreePanel::setTopActivity(const QString &text)
+{
+    topActivity_ = text;
+    updateTopState();
+}
+
+bool ModuleTreePanel::setAutoTopPreview(const QString &top)
+{
+    QTreeWidgetItem *root = nullptr;
+    if (!top.isEmpty() && catalog_.valid && catalog_.top.isEmpty() && catalog_.cleanIndependentUnits
+        && catalog_.elaborated && !catalog_.elaborated->truncated && !preparing_) {
+        for (int index = 0; index < tree_->topLevelItemCount(); ++index) {
+            auto *item = tree_->topLevelItem(index);
+            if (item->data(0, kTopRole).toBool() && item->data(0, kModuleRole).toString() == top) {
+                root = item;
+                break;
+            }
         }
     }
-    settingTop_ = false;
+    const QString preview = root != nullptr ? top : QString();
+    if (preview == autoPreviewTop_) {
+        return root != nullptr;
+    }
+    autoPreviewTop_ = preview;
+    applyFilter(filter_->text());
+    if (root != nullptr) {
+        root->setExpanded(true);
+        if (!root->isHidden()) {
+            tree_->setCurrentItem(root);
+            tree_->scrollToItem(root);
+        }
+    }
+    updateTopState();
+    return root != nullptr;
+}
+
+void ModuleTreePanel::updateTopState()
+{
+    const auto display = [](const QString &top) {
+        return top.isEmpty() ? QCoreApplication::translate("VEdit", "Auto") : top;
+    };
+    QStringList lines;
+    if (!autoPreviewTop_.isEmpty()) {
+        lines.append(QCoreApplication::translate("VEdit", "Auto preview: %1 (awaiting Slang confirmation)")
+                         .arg(autoPreviewTop_));
+    } else if (catalog_.valid && tree_->topLevelItemCount() > 0) {
+        lines.append(QCoreApplication::translate("VEdit", "Displayed top: %1").arg(display(catalog_.top)));
+    } else {
+        lines.append(QCoreApplication::translate("VEdit", "No module tree displayed"));
+    }
+    if (!topActivity_.isEmpty()) {
+        lines.append(topActivity_);
+    }
+    if (topDraft_ && effectiveTop() != requestedTop_) {
+        lines.append(QCoreApplication::translate("VEdit", "Draft top: %1 (not applied)").arg(display(effectiveTop())));
+    }
+    const QString state = lines.join(u'\n');
+    topState_->setText(state);
+    topState_->setToolTip(state);
 }
 
 QString ModuleTreePanel::effectiveTop() const
@@ -898,7 +985,9 @@ void ModuleTreePanel::emitTopChoice()
     sameGestureCommit_ = true;
     QMetaObject::invokeMethod(
         this, [this]() { sameGestureCommit_ = false; }, Qt::QueuedConnection);
-    topHandler_(effectiveTop());
+    const QString choice = effectiveTop();
+    topDraft_ = false;
+    topHandler_(choice);
 }
 
 QString ModuleTreePanel::summaryText() const

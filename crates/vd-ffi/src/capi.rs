@@ -903,8 +903,8 @@ pub struct VdCatalogOptions {
     pub include_dirs: VdStringList,
     /// Project defines (`-D`).
     pub defines: VdStringList,
-    /// Wall-clock budget for the `slang` child in milliseconds; 0 selects the
-    /// catalog default (120 s). The streamed parse is not covered by it.
+    /// Shared wall-clock budget for catalog Slang passes in milliseconds.
+    /// Zero means unlimited. The budget does not cover the streamed parse.
     pub timeout_ms: u64,
     /// Size threshold for the catalog's AST-JSON warning in bytes; 0 selects
     /// the default (256 MiB). The document is STREAMED, so a larger dump is

@@ -98,6 +98,128 @@ bool removeDefine(QWidget &shell, const QString &define)
     button->click();
     return true;
 }
+int dirtyBufferAfterCatalogFailure()
+{
+    QTemporaryDir temp;
+    const QString root = temp.filePath(u"project"_s);
+    const QString state = temp.filePath(u"state"_s);
+    const QString source = root + u"/top.sv"_s;
+    const QString missing = root + u"/generated_but_absent.sv"_s;
+    const QString filelist = root + u"/top.f"_s;
+    const QByteArray saved = "`include \"t75_header.svh\"\nmodule t75_top;\n"
+                             "wire [`T75_WIDTH-1:0] payload;\nassign payload = `T75_CONST;\nendmodule\n";
+    if (!temp.isValid() || !writeFile(source, saved)
+        || !writeFile(filelist, "+incdir+inc\n+define+T75_WIDTH=8\ntop.sv\ngenerated_but_absent.sv\n")
+        || !writeFile(root + u"/inc/t75_header.svh"_s, "`define T75_CONST 1\n")
+        || !writeFile(state + u"/settings.toml"_s,
+                      "\"tools.lsp_backend\" = \"slang\"\n\"tools.lint_engine\" = \"slang\"\n")) {
+        return 1;
+    }
+
+    auto editor = vedit::editor::makeEditCoreProvider();
+    vedit::app::ShellOptions options;
+    options.projectRoot = root;
+    options.stateDir = state;
+    options.restoreSession = false;
+    options.showDefaultPanels = false;
+    vedit::app::ApplicationShell shell(options);
+    shell.editorArea()->setProvider(editor.get());
+    auto *pane = shell.editorArea()->ensurePane();
+    workspace::IntegrationOptions integration;
+    integration.projectRoot = root;
+    integration.stateDir = state;
+    workspace::installProject(shell, integration);
+    workspace::installDiagnostics(shell, integration);
+    shell.panels()->showPanel(u"outline"_s, &shell);
+    auto *panel = shell.findChild<diagnostics::DiagnosticsPanel *>();
+    auto *model = workspace::projectModelForShell(shell);
+    auto *controller = workspace::diagnosticsControllerForShell(shell);
+    shell.show();
+    QString error;
+    if (panel == nullptr || model == nullptr || controller == nullptr
+        || !model->importFilelists({filelist}, &error) || !pane->openFile(source, &error)
+        || !waitFor([&] { return !model->isPending() && model->files().contains(missing); })) {
+        std::printf("CATALOG-FALLBACK setup failed: %s\n", qPrintable(error));
+        return 1;
+    }
+    const auto waiting = [&] {
+        return !controller->documentAnalysisAvailable()
+            && controller->documentAnalysisReason().contains(u"Waiting for the project module catalog");
+    };
+    const bool pending = waitFor(waiting);
+    const auto revision = shell.property("vedit.project.filesRevision");
+    shell.setProperty("vedit.moduleTree.failedCatalogFilesRevision", revision.toULongLong() + 1);
+    QElapsedTimer staleWindow;
+    staleWindow.start();
+    const bool staleIgnored = waitFor([&] { return staleWindow.elapsed() >= 700 && waiting(); })
+        && !controller->documentAnalysisCurrentFileOnly();
+
+    // The real catalog process sees a missing declared file and produces no AST.
+    workspace::installModuleTree(shell, integration);
+    const bool limited = waitFor([&] {
+        return shell.property("vedit.moduleTree.failedCatalogFilesRevision") == revision
+            && controller->documentAnalysisCurrentFileOnly() && controller->documentAnalysisAvailable()
+            && controller->inspectSlangBuildFor(source).value(u"state"_s).toString() == u"acknowledged";
+    }, 15000);
+    const auto acknowledged = controller->inspectSlangBuildFor(source).value(u"text"_s).toString();
+    const bool reliableInputs = acknowledged.contains(u"T75_WIDTH=8")
+        && acknowledged.contains(u"/inc\"") && acknowledged.contains(u"/top.sv\"")
+        && !acknowledged.contains(u"generated_but_absent");
+    auto *view = qobject_cast<KTextEditor::View *>(pane->editorWidget());
+    if (view == nullptr || view->document() == nullptr) {
+        return 1;
+    }
+    const auto errors = [&] {
+        QStringList result;
+        for (const auto &row : controller->lowerRowsForFile(source)) {
+            if (row.severity == 1) {
+                result.append(row.message);
+            }
+        }
+        return result.join(u'|');
+    };
+    const auto dirtyStatus = [&] {
+        return panel->statusText().contains(u"editor buffer, not saved yet")
+            && panel->statusText().contains(u"only the current file");
+    };
+    auto dirty = QString::fromUtf8(saved);
+    dirty.replace(u"endmodule"_s, u"t75_real_unknown u_bad ();\nendmodule"_s);
+    view->document()->setText(dirty);
+    const bool editsChecked = waitFor([&] {
+        const QString rows = errors();
+        return dirtyStatus() && panel->errorCount() == 1 && rows.contains(u"unknown module 't75_real_unknown'")
+            && !rows.contains(u"T75_WIDTH") && !rows.contains(u"T75_CONST");
+    }, 15000);
+    const auto beforeRepair = controller->analysisCount();
+    view->document()->setText(QString::fromUtf8(saved) + u"// repaired in the buffer\n"_s);
+    const bool cleared = waitFor([&] {
+        const auto status = controller->statusForFile(source);
+        return controller->analysisCount() > beforeRepair && dirtyStatus() && panel->errorCount() == 0
+            && (status == diagnostics::DiagnosticsController::FileStatus::Clean
+                || status == diagnostics::DiagnosticsController::FileStatus::Warning);
+    }, 12000);
+    QFile disk(source);
+    const bool unsaved = disk.open(QIODevice::ReadOnly) && disk.readAll() == saved
+        && view->document()->isModified();
+    const bool automatic = controller->projectPassSerial() == 0;
+
+    // Once a successful catalog is published the same editor returns to the full project route.
+    auto *holder = shell.findChild<QObject *>(u"module-tree-holder"_s);
+    const bool refreshed = holder != nullptr && writeFile(missing, "module generated_ok; endmodule\n")
+        && QMetaObject::invokeMethod(holder, "refreshNow") && waitFor([&] {
+            return shell.property("vedit.moduleTree.catalogFilesRevision") == revision
+                && !shell.property("vedit.moduleTree.failedCatalogFilesRevision").isValid()
+                && !controller->documentAnalysisCurrentFileOnly()
+                && controller->inspectSlangBuildFor(source).value(u"state"_s).toString() == u"acknowledged";
+        }, 15000);
+    std::printf("CATALOG-FALLBACK pending=%d stale_ignored=%d limited=%d flags=%d dirty_error=%d "
+                "cleared=%d unsaved=%d automatic=%d recovered=%d\n",
+                pending, staleIgnored, limited, reliableInputs, editsChecked, cleared, unsaved,
+                automatic, refreshed);
+    return pending && staleIgnored && limited && reliableInputs && editsChecked && cleared
+        && unsaved && automatic && refreshed ? 0 : 1;
+}
+
 int importedReparseFallback()
 {
     QTemporaryDir temp;
@@ -188,6 +310,186 @@ int importedReparseFallback()
     const bool dirtyClean = dirtySettled && fallbackRows().isEmpty();
     std::printf("REPARSE unsaved disk-rows-hidden=%d rows=[%s]\n", dirtyClean, qPrintable(fallbackRows()));
     return context && dirtyClean ? 0 : 1;
+}
+
+enum class OrderedOwnerFixture { LiteralInclude, ManyProviders, ComputedInclude };
+
+int independentCatalogChildren(bool mixed = false, bool savedMixed = false, bool stableSibling = false,
+                               OrderedOwnerFixture fixture = OrderedOwnerFixture::LiteralInclude)
+{
+    QTemporaryDir temp;
+    const QString root = temp.filePath(u"project"_s);
+    const QString filelist = root + u"/top.f"_s;
+    const QString parent = root + u"/rtl/parent.sv"_s;
+    const QString left = root + u"/rtl/left.sv"_s;
+    const QString right = root + u"/rtl/right.sv"_s;
+    const QString provider = root + u"/rtl/provider.sv"_s;
+    const QString orderedOwner = root + u"/rtl/nonmatching_filename.sv"_s;
+    const QString maskedOwner = root + u"/rtl/masked_owner.sv"_s;
+    QStringList expectedFiles{provider};
+    QByteArray outer = "../rtl/provider.sv\n";
+    if (fixture == OrderedOwnerFixture::ManyProviders) {
+        for (int index = 1; index <= 64; ++index) {
+            const QByteArray file = "provider_" + QByteArray::number(index) + ".sv";
+            const QString path = root + u"/rtl/"_s + QString::fromUtf8(file);
+            if (!writeFile(path, "`undef ENABLE_ORDERED_OWNER\n`define ENABLE_ORDERED_OWNER "
+                                    + QByteArray::number(index) + '\n')) {
+                return 1;
+            }
+            outer += "../rtl/" + file + '\n';
+            expectedFiles.append(path);
+        }
+    }
+    outer += "../rtl/parent.sv\n-f nested/guarded.f\n";
+    expectedFiles.append({parent, left, right});
+    if (mixed) {
+        expectedFiles.append({orderedOwner, maskedOwner});
+    }
+    QByteArray nested = "../../rtl/left.sv\n../../rtl/right.sv\n";
+    if (mixed) {
+        nested += "../../rtl/nonmatching_filename.sv\n../../rtl/masked_owner.sv\n";
+    }
+    nested += "+incdir+../../include\n+define+USE_CONFIGURED_PORT\n";
+    QByteArray mixedUses = "  extra_one u_extra_one (.bad_extra_one(1'b0));\n"
+                           "  extra_two u_extra_two (.bad_extra_two(1'b0));\n"
+                           "  masked_child u_masked();\n"
+                           "  unimported_decoy u_absent();\n";
+    if (stableSibling) {
+        mixedUses += "  stable_sibling u_sibling (.bad_sibling(1'b0));\n";
+    }
+    QByteArray saved = "module parent;\n"
+                       "  guarded_left u_left (.configured_port(1'b0));\n"
+                       "  guarded_right u_right (.configured_port(1'b0));\n";
+    if (savedMixed) {
+        saved += mixedUses;
+    }
+    saved += "endmodule\n";
+    QByteArray providerText = "`define FILE_LOCAL_GUARD\n`define ENABLE_ORDERED_OWNER\n";
+    QByteArray orderedText = "`ifdef ENABLE_ORDERED_OWNER\n`include \"extra_modules.svh\"\n`endif\n";
+    QByteArray headerText = "module extra_one(input bit data); endmodule\n"
+                            "module extra_two(input bit data); endmodule\n";
+    if (fixture == OrderedOwnerFixture::ComputedInclude) {
+        providerText += "`define EXTRA_HEADER(name) `\"name.svh`\"\n`define HEADER_VISIBLE\n";
+        orderedText = "`ifdef ENABLE_ORDERED_OWNER\n`include `EXTRA_HEADER(extra_modules)\n`endif\n";
+        headerText = "`ifdef HEADER_VISIBLE\n" + headerText + "`endif\n";
+    }
+    if (stableSibling) {
+        orderedText += "module stable_sibling(input bit data); endmodule\n";
+    }
+    if (!temp.isValid() || !writeFile(filelist, "-f lists/children.f\n")
+        || !writeFile(root + u"/lists/children.f"_s, outer)
+        || !writeFile(root + u"/lists/nested/guarded.f"_s, nested)
+        || !writeFile(root + u"/include/ports.svh"_s,
+                      "`ifdef USE_CONFIGURED_PORT\n`define PORT_NAME configured_port\n"
+                      "`else\n`define PORT_NAME alternate_port\n`endif\n")
+        || !writeFile(provider, providerText)
+        || (mixed && (!writeFile(orderedOwner, orderedText)
+                      || !writeFile(root + u"/include/extra_modules.svh"_s, headerText)
+                      || !writeFile(maskedOwner, "`ifndef USE_CONFIGURED_PORT\n"
+                                                 "module masked_child; endmodule\nmodule extra_one; endmodule\n"
+                                                 "module extra_two; endmodule\n`endif\n")
+                      || !writeFile(root + u"/rtl/unimported.sv"_s,
+                                    "module unimported_decoy; endmodule\n")))
+        || !writeFile(parent, saved)
+        || !writeFile(left, "`ifndef FILE_LOCAL_GUARD\n`include \"ports.svh\"\n"
+                            "module guarded_left(input bit `PORT_NAME); endmodule\n`endif\n")
+        || !writeFile(right, "`ifndef FILE_LOCAL_GUARD\n`include \"ports.svh\"\n"
+                             "module guarded_right(input bit `PORT_NAME); endmodule\n`endif\n")) {
+        std::puts("INDEPENDENT-CATALOG fixture creation failed");
+        return 1;
+    }
+
+    auto editor = vedit::editor::makeEditCoreProvider();
+    vedit::app::ShellOptions options;
+    options.projectRoot = root;
+    options.stateDir = temp.filePath(u"state"_s);
+    options.restoreSession = false;
+    if (!writeFile(options.stateDir + u"/settings.toml"_s,
+                   "\"tools.lsp_backend\" = \"slang\"\n\"tools.lint_engine\" = \"slang\"\n")) {
+        return 1;
+    }
+    vedit::app::ApplicationShell shell(options);
+    shell.editorArea()->setProvider(editor.get());
+    auto *pane = shell.editorArea()->ensurePane();
+    workspace::IntegrationOptions integration;
+    integration.projectRoot = root;
+    integration.stateDir = options.stateDir;
+    workspace::installProject(shell, integration);
+    workspace::installModuleTree(shell, integration);
+    workspace::installDiagnostics(shell, integration);
+    auto *model = workspace::projectModelForShell(shell);
+    auto *controller = workspace::diagnosticsControllerForShell(shell);
+    shell.show();
+    QString error;
+    QStringList savedClosure{left, right};
+    if (savedMixed && stableSibling) {
+        savedClosure.append(orderedOwner);
+    }
+    if (model == nullptr || controller == nullptr || !model->importFilelists({filelist}, &error)
+        || !waitFor([&] {
+            const auto closure = shell.property("vedit.moduleTree.closure").toMap();
+            return model->files() == expectedFiles
+                && shell.property("vedit.moduleTree.closureModules").toInt() == (stableSibling ? 4 : 3)
+                && closure.value(parent).toStringList() == savedClosure;
+        }) || !pane->openFile(parent, &error)) {
+        std::printf("INDEPENDENT-CATALOG setup failed: %s\n", qPrintable(error));
+        return 1;
+    }
+    auto *view = qobject_cast<KTextEditor::View *>(pane->editorWidget());
+    if (view == nullptr) {
+        return 1;
+    }
+    QString edited = QString::fromUtf8(saved);
+    edited.replace(u"u_left (.configured_port"_s, u"u_left (.misspelled_left"_s);
+    edited.replace(u"u_right (.configured_port"_s, u"u_right (.misspelled_right"_s);
+    QStringList expectedCompilation{parent, left, right};
+    if (mixed) {
+        expectedCompilation.append(orderedOwner);
+        if (savedMixed) {
+            edited.replace(u"bad_extra_one"_s, u"bad_extra_after"_s);
+        } else {
+            edited.replace(u"endmodule\n"_s, QString::fromUtf8(mixedUses) + u"endmodule\n"_s);
+        }
+    }
+    QStringList messages;
+    const auto resolves = [&](bool dirty) {
+        messages.clear();
+        bool leftPort = false;
+        bool rightPort = false;
+        bool extraOne = false;
+        bool extraTwo = false;
+        for (const auto &row : controller->lowerRowsForFile(parent)) {
+            messages.append(row.message);
+            leftPort |= row.line == 1 && row.message.contains(u"misspelled_left");
+            rightPort |= row.line == 2 && row.message.contains(u"misspelled_right");
+            extraOne |= row.line == 3 && row.message.contains(
+                savedMixed && dirty ? u"bad_extra_after" : u"bad_extra_one");
+            extraTwo |= row.line == 4 && row.message.contains(u"bad_extra_two");
+        }
+        const QString displayed = messages.join(u'|');
+        const bool expectedUnknowns = mixed
+            ? extraOne && extraTwo && displayed.count(u"unknown module") == 2
+                && displayed.contains(u"unknown module 'masked_child'")
+                && displayed.contains(u"unknown module 'unimported_decoy'")
+            : !displayed.contains(u"unknown module");
+        return controller->analyzeWasDirty() == dirty
+            && shell.property("vedit.diagnostics.slangCompilationFiles").toStringList() == expectedCompilation
+            && (!dirty || (leftPort && rightPort && displayed.count(u"input port 'configured_port'") == 2))
+            && (!stableSibling || displayed.contains(u"port 'bad_sibling' does not exist in 'stable_sibling'"))
+            && expectedUnknowns;
+    };
+    const bool savedResolved = !savedMixed || waitFor([&] { return resolves(false); });
+    if (savedMixed) {
+        std::printf("SAVED-CATALOG resolved=%d rows=[%s]\n", savedResolved, qPrintable(messages.join(u'|')));
+    }
+    view->document()->setText(edited);
+    const bool resolved = waitFor([&] { return resolves(true); });
+    QFile disk(parent);
+    const bool unchanged = disk.open(QIODevice::ReadOnly) && disk.readAll() == saved;
+    const auto compilation = shell.property("vedit.diagnostics.slangCompilationFiles").toStringList();
+    std::printf("INDEPENDENT-CATALOG resolved=%d unchanged=%d inputs=[%s] rows=[%s]\n",
+                resolved, unchanged, qPrintable(compilation.join(u',')), qPrintable(messages.join(u'|')));
+    return savedResolved && resolved && unchanged ? 0 : 1;
 }
 
 enum class MacroFailure { None, Active, Leaf };
@@ -452,6 +754,357 @@ int scaledMacroProviderScope(const QString &compiler)
                 pass, static_cast<long long>(providers.size()), static_cast<long long>(bytes),
                 qPrintable(scope.inheritedDefines.join(u',')), qPrintable(scope.error));
     return pass ? 0 : 1;
+}
+
+int orderedFallbackCandidateFanout(const QString &compiler)
+{
+    QTemporaryDir temp;
+    const QString prefix = temp.filePath(u"prefix.sv"_s);
+    const QString active = temp.filePath(u"active.sv"_s);
+    if (!temp.isValid() || !writeFile(prefix, "`define ENABLE_FALLBACK\n")
+        || !writeFile(active, "module active; endmodule\n")) {
+        return 1;
+    }
+    QStringList files{prefix, active};
+    QStringList expected{active};
+    QStringList requested;
+    for (int index = 0; index < 5; ++index) {
+        const QString path = temp.filePath(u"decoy_"_s + QString::number(index) + u".sv"_s);
+        if (!writeFile(path, "`ifdef MASKED\nmodule recovered_0; endmodule\n`endif\n")) {
+            return 1;
+        }
+        files.append(path);
+    }
+    for (int index = 0; index < 10; ++index) {
+        const QString name = u"recovered_"_s + QString::number(index);
+        const QString path = temp.filePath(u"owner_"_s + QString::number(index) + u".sv"_s);
+        if (!writeFile(path, "`ifdef ENABLE_FALLBACK\nmodule " + name.toUtf8() + "; endmodule\n`endif\n")) {
+            return 1;
+        }
+        files.append(path);
+        expected.append(path);
+        requested.append(name);
+    }
+    const auto context = diagnostics::ProjectRealtimeContext::prepare(files, {}, {}, {}, compiler, temp.path(), true);
+    const auto result = context.scope({active}, active, {}, {}, {}, compiler, temp.path(), requested);
+    const bool correct = result.files == expected && result.unitFiles.size() == 20;
+    std::printf("FALLBACK-FANOUT pass=%d visible=%lld candidates_first_name=6 sources=%lld\n", correct,
+                static_cast<long long>(result.files.size() - 1), static_cast<long long>(files.size()));
+    return correct ? 0 : 1;
+}
+
+int independentProtectionFanout(const QString &compiler, bool exhaustBudget = false)
+{
+    QTemporaryDir temp;
+    QString probeCompiler = compiler;
+    QString timeoutMarker;
+    if (exhaustBudget) {
+        probeCompiler = temp.filePath(u"tools/slang"_s);
+        timeoutMarker = probeCompiler + u".hit"_s;
+        const QByteArray script = "#!/bin/sh\n"
+            "if [ \"${1-}\" = -f ] && grep -Fq -- --macros-only \"$2\" && [ ! -e \"$0.hit\" ]; then\n"
+            "  : > \"$0.hit\"\n"
+            "  exec sleep 8\n"
+            "fi\n"
+            "exec \"$VEDIT_TEST_REAL_SLANG\" \"$@\"\n";
+        if (!temp.isValid() || !writeFile(probeCompiler, script)
+            || !QFile::setPermissions(probeCompiler, QFileDevice::ReadOwner | QFileDevice::ExeOwner)) {
+            return 1;
+        }
+        qputenv("VEDIT_TEST_REAL_SLANG", QFile::encodeName(compiler));
+    }
+    const QString prefix = temp.filePath(u"prefix.sv"_s);
+    const QString parent = temp.filePath(u"parent.sv"_s);
+    if (!temp.isValid() || !writeFile(prefix, "`define HIDE_CHILDREN\n")
+        || !writeFile(parent, "module parent; child_16 u_last(); endmodule\n")) {
+        return 1;
+    }
+    QStringList imported{prefix, parent};
+    QStringList direct{parent};
+    QVariantMap owners;
+    for (int index = 0; index < 17; ++index) {
+        const QString name = u"child_"_s + QString::number(index);
+        const QString path = temp.filePath(name + u".sv"_s);
+        if (!writeFile(path, "`ifndef HIDE_CHILDREN\nmodule " + name.toUtf8() + "; endmodule\n`endif\n")) {
+            return 1;
+        }
+        imported.append(path);
+        direct.append(path);
+        owners.insert(name, path);
+    }
+    const auto context = diagnostics::ProjectRealtimeContext::prepare(
+        imported, owners, {}, {}, probeCompiler, temp.path(), false, true);
+    const auto result = context.scope(direct, parent, {}, {}, {}, probeCompiler, temp.path());
+    const bool hit = !timeoutMarker.isEmpty() && QFileInfo::exists(timeoutMarker);
+    const bool correct = result.files == direct && result.unitFiles.isEmpty() && result.error.isEmpty()
+        && hit == exhaustBudget;
+    std::printf("PROTECTION-FANOUT pass=%d deadline_fixture_hit=%d guarded=%lld ordered_units=%lld\n", correct, hit,
+                static_cast<long long>(owners.size()), static_cast<long long>(result.unitFiles.size() / 2));
+    return correct ? 0 : 1;
+}
+
+int coupledMacroProjection(const QString &compiler)
+{
+    QTemporaryDir temp;
+    const QString provider = temp.filePath(u"provider.sv"_s);
+    const QString owner = temp.filePath(u"shared.sv"_s);
+    const QString parent = temp.filePath(u"parent.sv"_s);
+    if (!temp.isValid() || !writeFile(provider, "`define A_MASK\n`define B_FEATURE\n")
+        || !writeFile(owner, "`ifndef A_MASK\nmodule keep_me; endmodule\n`endif\n"
+                             "module leaf(input logic a\n"
+                             "`ifdef B_FEATURE\n`ifndef A_MASK\n, input logic ghost_io\n`endif\n`endif\n"
+                             "); endmodule\n")
+        || !writeFile(parent, "module top; keep_me u_keep(); leaf u_leaf(.a(1'b0)); endmodule\n")) {
+        return 1;
+    }
+    const QVariantMap owners{{u"keep_me"_s, owner}, {u"leaf"_s, owner}, {u"top"_s, parent}};
+    const auto context = diagnostics::ProjectRealtimeContext::prepare(
+        {provider, owner, parent}, owners, {}, {}, compiler, temp.path(), true);
+    const auto result = context.scope({owner, parent}, parent, {}, {}, {}, compiler, temp.path());
+    const bool correct = result.files == QStringList{owner, parent} && result.error.isEmpty()
+        && result.unitFiles.isEmpty();
+    std::printf("COUPLED-PROJECTION pass=%d units=%lld\n", correct,
+                static_cast<long long>(result.unitFiles.size() / 2));
+    return correct ? 0 : 1;
+}
+
+enum class IoPreviewFault { None, Timeout, Oversized };
+
+int conditionalIoRealtime(bool clean, const QString &compiler, IoPreviewFault fault = IoPreviewFault::None)
+{
+    QTemporaryDir temp;
+    const QString root = temp.filePath(u"project"_s);
+    const QString list = root + u"/top.f"_s;
+    const QString active = root + u"/rtl/active.sv"_s;
+    const QString owner = root + u"/rtl/io_payload.sv"_s;
+    QByteArray ownerText = "module qa_io(input logic a\n"
+        "`ifdef T57_FEATURE\n, input logic feature_in, output logic feature_out\n`endif\n"
+        "`ifdef T57_REMOVED\n, input logic removed_io\n`endif\n"
+        "`ifdef T57_AFTER\n, input logic late_io\n`endif\n"
+        "`ifdef T57_PROJECT\n, input logic explicit_io\n`endif\n"
+        ");\nendmodule\n";
+    if (!clean) {
+        ownerText += "`ifndef T57_HIDE\nmodule qa_guarded(input logic a); endmodule\n`endif\n";
+    }
+    const QByteArray base = "`default_nettype none\nmodule qa_top(input logic a);\n";
+    QByteArray featured = base + "logic out_pin;\n"
+        "`ifdef T57_FEATURE\nlogic active_net;\n`endif\nassign active_net = a;\n"
+        "qa_io u_feature(.a(a), .feature_in(a), .feature_out(out_pin), .explicit_io(a));\n"
+        "qa_io u_negative(.a(a), .bad_saved(a), .removed_io(a), .late_io(a));\n"
+        "`ifdef T57_REMOVED\nqa_unexpected u_unexpected();\n`endif\n"
+        "qa_missing u_missing();\n";
+    if (!clean) {
+        featured += "qa_guarded u_guarded(.a(a));\n";
+    }
+    featured += "endmodule\n`default_nettype wire\n";
+    const QByteArray saved = clean ? base + "qa_io u_base(.a(a));\nendmodule\n`default_nettype wire\n" : featured;
+    if (!temp.isValid() || !writeFile(list, "-f lists/one.f\n")
+        || !writeFile(root + u"/lists/one.f"_s, "-f nested/two.f\n")
+        || !writeFile(root + u"/lists/nested/two.f"_s, "-f deep/three.f\n")
+        || !writeFile(root + u"/lists/nested/deep/three.f"_s,
+            "+incdir+../../../headers\n+define+T57_PROJECT=1+T57_REMOVED=1\n"
+            "../../../rtl/prefix.sv\n../../../rtl/io_payload.sv\n../../../rtl/after.sv\n../../../rtl/active.sv\n")
+        || !writeFile(root + u"/rtl/prefix.sv"_s, "`include \"flags.svh\"\n`define T57_HIDE\n`undef T57_REMOVED\n")
+        || !writeFile(root + u"/rtl/after.sv"_s, "`define T57_AFTER\n")
+        || !writeFile(root + u"/headers/flags.svh"_s, "`define T57_FEATURE\n")
+        || !writeFile(owner, ownerText) || !writeFile(active, saved)) {
+        return 1;
+    }
+    QByteArray settings = "\"tools.lsp_backend\" = \"slang\"\n\"tools.lint_engine\" = \"slang\"\n";
+    QString previewMarker;
+    if (fault != IoPreviewFault::None) {
+        const QString wrapper = temp.filePath(u"tools/slang"_s);
+        previewMarker = wrapper + u".hit"_s;
+        QByteArray script = "#!/bin/sh\n"
+            "if [ \"${1-}\" = -f ] && grep -Fqx -- \"'-E'\" \"$2\"; then\n"
+            "  unit=$(awk '/^\\047-C\\047$/{getline; print substr($0,2,length($0)-2); exit}' \"$2\")\n"
+            "  if [ -r \"$unit\" ] && grep -Fq /io_payload.sv \"$unit\"; then\n"
+            "    : > \"$0.hit\"\n";
+        script += fault == IoPreviewFault::Timeout ? "    exec sleep 8\n" : "    exec head -c 4194305 /dev/zero\n";
+        script += "  fi\nfi\nexec \"$VEDIT_TEST_REAL_SLANG\" \"$@\"\n";
+        if (!writeFile(wrapper, script) || !QFile::setPermissions(wrapper, QFileDevice::ReadOwner | QFileDevice::ExeOwner)) {
+            return 1;
+        }
+        settings += "\"tools.slang\" = \"" + wrapper.toUtf8() + "\"\n";
+        qputenv("VEDIT_TEST_REAL_SLANG", QFile::encodeName(compiler));
+    }
+    auto editor = vedit::editor::makeEditCoreProvider();
+    vedit::app::ShellOptions options;
+    options.projectRoot = root;
+    options.stateDir = temp.filePath(u"state"_s);
+    options.restoreSession = false;
+    if (!writeFile(options.stateDir + u"/settings.toml"_s, settings)) {
+        return 1;
+    }
+    vedit::app::ApplicationShell shell(options);
+    shell.editorArea()->setProvider(editor.get());
+    auto *pane = shell.editorArea()->ensurePane();
+    workspace::IntegrationOptions integration;
+    integration.projectRoot = root;
+    integration.stateDir = options.stateDir;
+    workspace::installProject(shell, integration);
+    workspace::installModuleTree(shell, integration);
+    workspace::installDiagnostics(shell, integration);
+    auto *model = workspace::projectModelForShell(shell);
+    auto *controller = workspace::diagnosticsControllerForShell(shell);
+    shell.show();
+    QString error;
+    if (!model || !controller || !model->importFilelists({list}, &error) || !pane->openFile(active, &error)) {
+        return 1;
+    }
+    model->setTop(u"qa_top"_s);
+    QString messages;
+    const auto updateMessages = [&] {
+        QStringList rows;
+        for (const auto &row : controller->lowerRowsForFile(active)) {
+            rows.append(row.message);
+        }
+        messages = rows.join(u'|');
+    };
+    const auto verify = [&](bool edited) {
+        updateMessages();
+        const bool genuine = messages.contains(edited ? u"port 'bad_after'" : u"port 'bad_saved'")
+            && messages.contains(u"port 'late_io'") && messages.contains(u"unknown module 'qa_missing'");
+        if (fault != IoPreviewFault::None) {
+            return QFileInfo::exists(previewMarker) && controller->documentAnalysisAvailable() && genuine;
+        }
+        return shell.property("vedit.moduleTree.cleanIndependentUnits").toBool() == clean && genuine
+            && messages.contains(u"port 'removed_io'") && !messages.contains(u"unknown module 'qa_guarded'")
+            && !messages.contains(u"unknown module 'qa_unexpected'")
+            && !messages.contains(u"port 'feature_in' does not exist") && !messages.contains(u"port 'feature_out' does not exist")
+            && !messages.contains(u"port 'explicit_io' does not exist") && !messages.contains(u"undeclared identifier 'active_net'");
+    };
+    const bool opened = clean ? waitFor([&] {
+        return shell.property("vedit.moduleTree.cleanIndependentUnits").toBool() && controller->documentAnalysisAvailable();
+    }) : waitFor([&] { return verify(false); });
+    std::printf("CONDITIONAL-IO clean=%d saved=%d rows=[%s]\n", clean, opened, qPrintable(messages));
+    auto *view = qobject_cast<KTextEditor::View *>(pane->editorWidget());
+    if (!view) {
+        return 1;
+    }
+    view->document()->setText(QString::fromUtf8(featured).replace(u"bad_saved"_s, u"bad_after"_s));
+    const bool edited = waitFor([&] { return verify(true); });
+    QFile disk(active);
+    const bool unchanged = disk.open(QIODevice::ReadOnly) && disk.readAll() == saved;
+    std::printf("CONDITIONAL-IO clean=%d fault=%d edited=%d unchanged=%d rows=[%s]\n",
+        clean, static_cast<int>(fault), edited, unchanged, qPrintable(messages));
+    if (!opened || !edited || !unchanged) {
+        return 1;
+    }
+    if (clean && fault == IoPreviewFault::None) {
+        const qint64 cutoff = shell.property("vedit.moduleTree.sourceCutoffMs").toLongLong();
+        if (!writeFile(root + u"/headers/flags.svh"_s, "`undef T57_FEATURE\n")) {
+            return 1;
+        }
+        model->refreshFromPanel();
+        const bool refreshed = waitFor([&] {
+            updateMessages();
+            return shell.property("vedit.moduleTree.sourceCutoffMs").toLongLong() > cutoff
+                && model->top() == u"qa_top" && messages.contains(u"port 'feature_in' does not exist")
+                && messages.contains(u"port 'feature_out' does not exist")
+                && messages.contains(u"undeclared identifier 'active_net'")
+                && messages.contains(u"unknown module 'qa_missing'");
+        });
+        std::printf("CONDITIONAL-IO-REFRESH undef=%d rows=[%s]\n", refreshed, qPrintable(messages));
+        return refreshed ? 0 : 1;
+    }
+    return 0;
+}
+
+int includedParentRealtime(bool useAlias)
+{
+    QTemporaryDir temp;
+    const QString root = temp.filePath(u"project"_s);
+    const QString list = root + u"/top.f"_s;
+    const QString wrapper = root + u"/rtl/wrapper.v"_s;
+    const QString physicalParent = root + u"/headers/parent_body.v"_s;
+    const QString parent = useAlias ? root + u"/headers/renamed_parent.v"_s : physicalParent;
+    const QString child = root + u"/rtl/nonmatching_child_owner.v"_s;
+    const QString outside = root + u"/headers/loose_copy.v"_s;
+    QByteArray saved = "module t40_top(input wire a);\n"
+                       "  wire [`T40_WRAPPER_WIDTH-1:0] scope_control;\n";
+    saved += QByteArray("  // source padding for the late instantiation\n").repeated(12700);
+    saved += "t40_late_child\n#(\n  .P(2)\n) u_actual (\n  .a(a),\n  .bad_saved(a)\n);\n"
+             "t40_true_missing u_missing();\nendmodule\n";
+    if (!temp.isValid() || !writeFile(list, "-f lists/inputs.f\n")
+        || !writeFile(root + u"/lists/inputs.f"_s,
+                      "+incdir+../headers\n+define+T40_ENABLE=1\n../rtl/wrapper.v\n../rtl/nonmatching_child_owner.v\n")
+        || !writeFile(wrapper, "`define T40_WRAPPER_WIDTH 8\n`include \"parent_body.v\"\n")
+        || !writeFile(physicalParent, saved) || !writeFile(outside, saved)
+        || (useAlias && !QFile::link(physicalParent, parent))
+        || !writeFile(child, "`ifdef T40_ENABLE\nmodule t40_leaf(input wire a); endmodule\n"
+                              "module t40_late_child #(parameter P = 1)(input wire a);\n"
+                              "  t40_leaf u_leaf(.a(a));\n  t40_leaf u_leaf2(.a(a));\nendmodule\n`endif\n")) {
+        return 1;
+    }
+    auto editor = vedit::editor::makeEditCoreProvider();
+    vedit::app::ShellOptions options;
+    options.projectRoot = root;
+    options.stateDir = temp.filePath(u"state"_s);
+    options.restoreSession = false;
+    if (!writeFile(options.stateDir + u"/settings.toml"_s,
+                   "\"tools.lsp_backend\" = \"slang\"\n\"tools.lint_engine\" = \"slang\"\n")) {
+        return 1;
+    }
+    vedit::app::ApplicationShell shell(options);
+    shell.editorArea()->setProvider(editor.get());
+    auto *pane = shell.editorArea()->ensurePane();
+    workspace::IntegrationOptions integration;
+    integration.projectRoot = root;
+    integration.stateDir = options.stateDir;
+    workspace::installProject(shell, integration);
+    workspace::installModuleTree(shell, integration);
+    workspace::installDiagnostics(shell, integration);
+    auto *model = workspace::projectModelForShell(shell);
+    auto *controller = workspace::diagnosticsControllerForShell(shell);
+    shell.show();
+    QString error;
+    if (model == nullptr || controller == nullptr || !pane->openFile(parent, &error)
+        || !model->importFilelists({list}, &error)) {
+        std::printf("INCLUDED-PARENT setup failed: %s\n", qPrintable(error));
+        return 1;
+    }
+    const auto text = [&](const QString &path) {
+        QStringList messages;
+        for (const auto &row : controller->lowerRowsForFile(path)) {
+            messages.append(QString::number(row.line + 1) + u':' + row.message);
+        }
+        return messages.join(u'|');
+    };
+    const auto contextual = [&](QStringView port) {
+        const QString messages = text(parent);
+        const auto context = shell.property("vedit.diagnostics.slangCompilationFiles").toStringList();
+        return model->files() == QStringList{wrapper, child} && context == QStringList{wrapper, child}
+            && messages.contains(port) && messages.contains(u"12710:unknown module 't40_true_missing'")
+            && !messages.contains(u"unknown module 't40_late_child'") && !messages.contains(u"unknown macro");
+    };
+    const bool opened = waitFor([&] { return contextual(u"12708:port 'bad_saved'"); });
+    const bool catalogued = shell.property("vedit.moduleTree.closure").toMap().value(wrapper).toStringList()
+        == QStringList{child};
+    std::printf("INCLUDED-PARENT saved=%d catalogued=%d rows=[%s]\n", opened, catalogued, qPrintable(text(parent)));
+    if (!catalogued || !pane->openFile(outside, &error)) {
+        return 1;
+    }
+    const bool isolated = waitFor([&] {
+        const QString messages = text(outside);
+        return shell.property("vedit.diagnostics.slangCompilationFiles").toStringList().isEmpty()
+            && messages.contains(u"12703:unknown module 't40_late_child'")
+            && messages.contains(u"12710:unknown module 't40_true_missing'");
+    });
+    if (!pane->openFile(parent, &error)) {
+        return 1;
+    }
+    auto *view = qobject_cast<KTextEditor::View *>(pane->editorWidget());
+    if (view == nullptr) {
+        return 1;
+    }
+    view->document()->setText(QString::fromUtf8(saved).replace(u"bad_saved"_s, u"bad_edited"_s));
+    const bool edited = waitFor([&] { return contextual(u"12708:port 'bad_edited'"); });
+    QFile disk(parent);
+    const bool unchanged = disk.open(QIODevice::ReadOnly) && disk.readAll() == saved;
+    std::printf("INCLUDED-PARENT edited=%d isolated=%d unchanged=%d rows=[%s]\n",
+                edited, isolated, unchanged, qPrintable(text(parent)));
+    return opened && edited && isolated && unchanged ? 0 : 1;
 }
 
 int hierarchicalImportedLint()
@@ -788,19 +1441,65 @@ int main(int argc, char **argv)
         }
         return importedReparseFallback();
     }
-    if (qt.arguments().contains(u"--ordered-macro-scale"_s)) {
+    if (qt.arguments().contains(u"--ordered-macro-scale"_s)
+        || qt.arguments().contains(u"--fallback-candidate-fanout"_s)
+        || qt.arguments().contains(u"--independent-protection-fanout"_s)
+        || qt.arguments().contains(u"--independent-protection-timeout"_s)) {
         if (!tools.slang.found()) {
             std::puts("SKIP: requires slang");
             return 77;
         }
-        return scaledMacroProviderScope(tools.slang.path);
+        if (qt.arguments().contains(u"--ordered-macro-scale"_s)) {
+            return scaledMacroProviderScope(tools.slang.path);
+        }
+        return qt.arguments().contains(u"--fallback-candidate-fanout"_s)
+            ? orderedFallbackCandidateFanout(tools.slang.path)
+            : independentProtectionFanout(tools.slang.path,
+                                          qt.arguments().contains(u"--independent-protection-timeout"_s));
     }
     if (!tools.slang.found() || !tools.slangServer.found()) {
         std::puts("SKIP: requires slang and slang-server");
         return 77;
     }
+    if (qt.arguments().contains(u"--dirty-catalog-failure"_s)) {
+        return dirtyBufferAfterCatalogFailure();
+    }
     if (qt.arguments().contains(u"--hierarchical"_s)) {
         return hierarchicalImportedLint();
+    }
+    if (qt.arguments().contains(u"--coupled-macro-projection"_s)) {
+        return coupledMacroProjection(tools.slang.path);
+    }
+    if (qt.arguments().contains(u"--conditional-io-timeout"_s)) {
+        return conditionalIoRealtime(true, tools.slang.path, IoPreviewFault::Timeout);
+    }
+    if (qt.arguments().contains(u"--conditional-io-oversized"_s)) {
+        return conditionalIoRealtime(true, tools.slang.path, IoPreviewFault::Oversized);
+    }
+    if (qt.arguments().contains(u"--conditional-io"_s) || qt.arguments().contains(u"--conditional-io-clean"_s)) {
+        return conditionalIoRealtime(qt.arguments().contains(u"--conditional-io-clean"_s), tools.slang.path);
+    }
+    if (qt.arguments().contains(u"--included-parent"_s)
+        || qt.arguments().contains(u"--included-parent-alias"_s)) {
+        return includedParentRealtime(qt.arguments().contains(u"--included-parent-alias"_s));
+    }
+    if (qt.arguments().contains(u"--independent-catalog-children"_s)) {
+        return independentCatalogChildren();
+    }
+    if (qt.arguments().contains(u"--mixed-catalog-children"_s)) {
+        return independentCatalogChildren(true);
+    }
+    if (qt.arguments().contains(u"--saved-mixed-catalog-children"_s)) {
+        return independentCatalogChildren(true, true, true);
+    }
+    if (qt.arguments().contains(u"--shared-owner-catalog-children"_s)) {
+        return independentCatalogChildren(true, false, true);
+    }
+    if (qt.arguments().contains(u"--many-fallback-providers"_s)) {
+        return independentCatalogChildren(true, true, false, OrderedOwnerFixture::ManyProviders);
+    }
+    if (qt.arguments().contains(u"--computed-include-fallback"_s)) {
+        return independentCatalogChildren(true, true, false, OrderedOwnerFixture::ComputedInclude);
     }
     if (qt.arguments().contains(u"--ordered-macro-providers"_s)) {
         return orderedMacroProviderOutline(tools.slang.path);
@@ -1067,7 +1766,7 @@ int main(int argc, char **argv)
         const auto catalog = tree->catalog();
         return catalog.valid && catalog.top == u"scoped_top" && catalog.reachableFiles.contains(scopedParent)
             && moduleTree != nullptr
-            && !moduleTree->findItems(u"alternate"_s, Qt::MatchExactly | Qt::MatchRecursive, 0).isEmpty();
+            && !moduleTree->findItems(u"alternate"_s, Qt::MatchExactly | Qt::MatchRecursive, 1).isEmpty();
     });
     const bool openedScopedParent = pane->closeTab(pane->activeTabIndex()) && pane->openFile(scopedParent, &error);
     const bool siblingResolved = openedScopedParent && waitFor([&] {

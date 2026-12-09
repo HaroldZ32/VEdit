@@ -1,0 +1,146 @@
+
+[baseline-early]
+module-tree: catalog ready files=1203 modules=1202 source='live project file set'
+saved Outline rows
+qa_top.v:2:32 — port 'bad_saved' does not exist in ‘q.
+ga_top.v:3:1 — unknown module ‘ga_true_missing' [s
+"<scratch>/fixture/sources/late_payload.v"
+"<scratch>/fixture/sources/qa_top.v"
+-y "<scratch>/baseline-early/tmp/vedit-slang-library-VlUzJS"
+edited Outline rows
+ga_top.v:2:32 — port 'bad_after’ does not exist in ‘ga...
+qa_top.v:3:1 — unknown module ‘ga_true_missing' [s...
+
+[old-late]
+module-tree: catalog ready files=1203 modules=1202 source='live project file set'
+search: jump opened '<scratch>/fixture/sources/late_payload.v' line=2 column=8 (cursor=2:8)
+saved Outline rows
+ga_top.v:2:1 — unknown module ‘ga_late_child' [slang]
+ga_top.v:3:1 — unknown module ‘ga_true_missing' [s...
+-C "<scratch>/old-late/tmp/vedit-slang-library-BjygXN/context-9b06febba18f7d3819060fb8b3c0de7b9095ae78eeb3037191905cb850cedd39.f"
+"<scratch>/fixture/sources/qa_top.v"
+-y "<scratch>/old-late/tmp/vedit-slang-library-BjygXN"
+"<scratch>/old-late/tmp/vedit-slang-library-BjygXN/context-9b06febba18f7d3819060fb8b3c0de7b9095ae78eeb3037191905cb850cedd39.svh"
+"<scratch>/fixture/sources/late_payload.v"
+`undef T48_HIDE_DECLARATIONS
+`define T48_HIDE_DECLARATIONS 
+edited Outline rows
+ga_top.v:2:1 — unknown module ‘ga_late_child' [slang]
+qa_top.v:3:1 — unknown module ‘ga_true_missing' [s...
+
+[baseline-old]
+module-tree: catalog ready files=1203 modules=1 source='live project file set'
+saved Outline rows
+ga_top.v:2:1 — unknown module ‘ga_late_child' [slang]
+ga_top.v:3:1 — unknown module ‘ga_true_missing' [s...
+"<scratch>/fixture/sources/qa_top.v"
+-y "<scratch>/baseline-old/tmp/vedit-slang-library-hrDTba"
+edited Outline rows
+ga_top.v:2:1 — unknown module ‘ga_late_child' [slang]
+qa_top.v:3:1 — unknown module ‘ga_true_missing' [s...
+
+[old-top]
+module-tree: catalog ready files=1203 modules=2 source='live project file set'
+search: jump opened '<scratch>/fixture/sources/late_payload.v' line=2 column=8 (cursor=2:8)
+saved Outline rows
+ga_top.v:2:32 — port 'bad_saved' does not exist in ‘a...
+ga_top.v:3:1 — unknown module ‘ga_true_missing' [s...
+"<scratch>/fixture/sources/late_payload.v"
+"<scratch>/fixture/sources/qa_top.v"
+-y "<scratch>/old-top/tmp/vedit-slang-library-EXUSuy"
+edited Outline rows
+ga_top.v:2:32 — port 'bad_after’ does not exist in ‘ga...
+qa_top.v:3:1 — unknown module ‘ga_true_missing' [s...
+
+[final-cold]
+module-tree: catalog ready files=1203 modules=1202 source='live project file set'
+search: jump opened '<scratch>/fixture/sources/late_payload.v' line=2 column=8 (cursor=2:8)
+saved Outline rows
+qa_top.v:2:32 — port 'bad_saved' does not exist in ‘q.
+ga_top.v:3:1 — unknown module ‘ga_true_missing' [s
+"<scratch>/fixture/sources/late_payload.v"
+"<scratch>/fixture/sources/qa_top.v"
+-y "<scratch>/final-cold/tmp/vedit-slang-library-xnUjsf"
+edited Outline rows
+ga_top.v:2:32 — port 'bad_after’ does not exist in ‘ga...
+qa_top.v:3:1 — unknown module ‘ga_true_missing' [s...
+
+[final-warm]
+module-tree: catalog ready files=1203 modules=1202 source='live project file set'
+search: jump opened '<scratch>/fixture/sources/qa_top.v' line=1 column=8 (cursor=1:8)
+saved Outline rows
+ga_top.v:2:32 — port 'bad_saved' does not exist in ‘gq...
+ga_top.v:3:1 — unknown module ‘ga_true_missing' [s...
+"<scratch>/fixture/sources/late_payload.v"
+"<scratch>/fixture/sources/qa_top.v"
+-y "<scratch>/final-warm/tmp/vedit-slang-library-qAvVDw"
+edited Outline rows
+ga_top.v:2:32 — port 'bad_after' does not exist in ‘qa...
+ga_top.v:3:1 — unknown module ‘ga_true_missing' [s...
+
+[named-sv-baseline]
+module-tree: catalog ready files=1205 modules=1204 source='live project file set'
+search: jump opened '<scratch>/fixture-named-sv/sources/qa_top.sv' line=1 column=8 (cursor=1:8)
+saved Outline rows
+ga_top.sv:2:1 — unknown module ‘ga _late child’ [sla...
+qa_top.sv:3:1 — unknown module ‘ga_true_missing' [...
+-C "<scratch>/named-sv-baseline/tmp/vedit-slang-library-qmrVes/context-43ed5f21b70178ed4a1766ec6089c0ce7eb2b62c6f9b94cf417fd7b849fb249e.f"
+"<scratch>/fixture-named-sv/sources/qa_top.sv"
+-y "<scratch>/named-sv-baseline/tmp/vedit-slang-library-qmrVes"
+"<scratch>/named-sv-baseline/tmp/vedit-slang-library-qmrVes/context-43ed5f21b70178ed4a1766ec6089c0ce7eb2b62c6f9b94cf417fd7b849fb249e.svh"
+"<scratch>/fixture-named-sv/sources/late_payload.sv"
+`undef T48_HIDE_DECLARATIONS
+`define T48_HIDE_DECLARATIONS 
+edited Outline rows
+ga_top.sv:2:1 — unknown module ‘ga _late child’ [sla...
+qa_top.sv:3:1 — unknown module ‘ga_true_missing' [...
+
+[named-sv-repaired]
+module-tree: catalog ready files=1205 modules=1204 source='live project file set'
+search: jump opened '<scratch>/fixture-named-sv/sources/qa_top.sv' line=1 column=8 (cursor=1:8)
+saved Outline rows
+qa_top.sv:2:32 — port 'bad_saved' does not exist in‘...
+qa_top.sv:3:1 — unknown module ‘ga_true_missing' [...
+"<scratch>/fixture-named-sv/sources/late_payload.sv"
+"<scratch>/fixture-named-sv/sources/qa_top.sv"
+-y "<scratch>/named-sv-repaired/tmp/vedit-slang-library-JorzHz"
+edited Outline rows
+ga_top.sv:2:32 — port 'bad_after' does not exist in ‘a...
+qa_top.sv:3:1 — unknown module ‘ga_true_missing' [...
+
+[explicit lowercase .sv and three lowercase -f hops]
+top.f: -f lists/outer.f
+lists/outer.f: -f inner/middle.f
+lists/inner/middle.f: -f deep/sources.f
+
+[named qa_root baseline]
+top=qa_root primary_files=1205 declared_library_dirs=0
+module-tree: catalog ready files=1205 modules=1204 source='live project file set'
+search: jump opened '<scratch>/fixture-named-sv/sources/late_payload.sv' line=2 column=8 (cursor=2:8)
+saved Outline rows
+ga_top.sv:2:1 — unknown module ‘ga _late child’ [sla...
+qa_top.sv:3:1 — unknown module ‘ga_true_missing' [...
+-C "<scratch>/named-nav-baseline/tmp/vedit-slang-library-OiyHSe/context-43ed5f21b70178ed4a1766ec6089c0ce7eb2b62c6f9b94cf417fd7b849fb249e.f"
+"<scratch>/fixture-named-sv/sources/qa_top.sv"
+-y "<scratch>/named-nav-baseline/tmp/vedit-slang-library-OiyHSe"
+"<scratch>/named-nav-baseline/tmp/vedit-slang-library-OiyHSe/context-43ed5f21b70178ed4a1766ec6089c0ce7eb2b62c6f9b94cf417fd7b849fb249e.svh"
+"<scratch>/fixture-named-sv/sources/late_payload.sv"
+`undef T48_HIDE_DECLARATIONS
+`define T48_HIDE_DECLARATIONS 
+edited Outline rows
+ga_top.sv:2:1 — unknown module ‘ga _late child’ [sla...
+qa_top.sv:3:1 — unknown module ‘ga_true_missing' [...
+
+[named qa_root repaired]
+top=qa_root primary_files=1205 declared_library_dirs=0
+module-tree: catalog ready files=1205 modules=1204 source='live project file set'
+search: jump opened '<scratch>/fixture-named-sv/sources/late_payload.sv' line=2 column=8 (cursor=2:8)
+saved Outline rows
+qa_top.sv:2:32 — port 'bad_saved' does not exist in‘...
+qa_top.sv:3:1 — unknown module ‘ga_true_missing' [...
+"<scratch>/fixture-named-sv/sources/late_payload.sv"
+"<scratch>/fixture-named-sv/sources/qa_top.sv"
+-y "<scratch>/named-nav-repaired/tmp/vedit-slang-library-BnHXfT"
+edited Outline rows
+ga_top.sv:2:32 — port 'bad_after' does not exist in ‘a...
+qa_top.sv:3:1 — unknown module ‘ga_true_missing' [...

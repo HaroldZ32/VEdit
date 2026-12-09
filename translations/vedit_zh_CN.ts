@@ -2,6 +2,36 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN" sourcelanguage="en">
 <context>
+    <name>SlangBuildInspection</name>
+    <message><source>Realtime Slang Filelist</source><translation>实时 Slang 文件清单</translation></message>
+    <message><source>Open a source file to inspect its realtime inputs.</source><translation>请打开一个源文件以查看其实时输入。</translation></message>
+    <message><source>Realtime analysis is unavailable for the active document.</source><translation>当前文档无法进行实时分析。</translation></message>
+    <message><source>The active realtime backend is not Slang.</source><translation>当前实时诊断后端未使用 Slang。</translation></message>
+    <message><source>Waiting for Slang to acknowledge the active document's build file.</source><translation>正在等待 Slang 确认当前文档的编译清单。</translation></message>
+    <message><source>The current Slang session failed. No build file can be confirmed.</source><translation>当前 Slang 会话失败，无法确认编译清单。</translation></message>
+    <message><source>Snapshot of the build file acknowledged by Slang. Refresh to inspect the current session.</source><translation>下方为 Slang 已确认接收的编译清单。点击刷新可查看当前会话。</translation></message>
+    <message><source>No acknowledged project build file is available.</source><translation>暂无 Slang 已确认的工程编译清单。</translation></message>
+    <message><source>No generated build file is available for these standalone inputs.</source><translation>当前为独立文件分析，未生成编译清单。</translation></message>
+    <message><source>Generated input</source><translation>生成的编译输入</translation></message>
+    <message><source>Absolute path</source><translation>绝对路径</translation></message>
+    <message><source>Input contents</source><translation>输入内容</translation></message>
+    <message><source>Find in input</source><translation>在输入中查找</translation></message>
+    <message><source>Find Next</source><translation>查找下一个</translation></message>
+    <message><source>Copy Contents</source><translation>复制内容</translation></message>
+    <message><source>Refresh</source><translation>刷新</translation></message>
+    <message><source>This generated unit is unavailable or exceeds 4 MiB.</source><translation>此生成的编译单元不可读取，或超过 4 MiB。</translation></message>
+    <message><source>No private symlink aliases are available.</source><translation>未发现私有符号链接别名。</translation></message>
+    <message><source>Active document: %1</source><translation>当前文档：%1</translation></message>
+    <message><source>Project scope: %1</source><translation>工程范围：%1</translation></message>
+    <message><source>Standalone file scope</source><translation>独立文件范围</translation></message>
+    <message><source>VEdit added a private -y directory for library aliases.</source><translation>VEdit 为库别名自动添加了私有 -y 目录。</translation></message>
+    <message><source>No project -y options were forwarded.</source><translation>未向 Slang 传递工程配置中的 -y 选项。</translation></message>
+    <message><source>Project -y options forwarded: %1</source><translation>已传递的工程 -y 选项：%1 项</translation></message>
+    <message><source>Acknowledged build file</source><translation>已确认的编译清单</translation></message>
+    <message><source>Compilation unit for %1</source><translation>%1 的 -C 编译单元</translation></message>
+    <message><source>Private library aliases</source><translation>VEdit 私有库别名</translation></message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <location filename="../src/workspace/settings/settings_panel.cpp" line="268"/>
@@ -86,8 +116,8 @@
         <translation>例化名</translation>
     </message>
     <message>
-        <source>Instantiation Site</source>
-        <translation>例化位置</translation>
+        <source>Module Name</source>
+        <translation>模块名</translation>
     </message>
     <message>
         <source>Top-level definition</source>
@@ -1058,6 +1088,22 @@ Diagnostics: %5</source>
     <message>
         <source>analysis is starting</source>
         <translation>正在开始分析</translation>
+    </message>
+    <message>
+        <source>Waiting for the imported project files</source>
+        <translation>正在等待导入的工程文件</translation>
+    </message>
+    <message>
+        <source>Waiting for the project module catalog</source>
+        <translation>正在等待工程模块目录</translation>
+    </message>
+    <message>
+        <source>The project module catalog failed. Slang is checking only the current file.</source>
+        <translation>工程模块目录生成失败。Slang 仅检查当前文件。</translation>
+    </message>
+    <message>
+        <source>not analysed yet: the editor buffer has unsaved changes</source>
+        <translation>未保存的编辑尚未分析，正在等待实时检查结果</translation>
     </message>
     <message>
         <location filename="../src/workspace/diagnostics/diagnostics_panel.cpp" line="302"/>
@@ -2390,8 +2436,8 @@ Open a directory that is a Git or Subversion working tree to see its branch, cha
     </message>
     <message>
         <location filename="../src/workspace/module_tree/catalog_client.cpp" line="459"/>
-        <source>the module catalog service did not answer within 300 s</source>
-        <translation>模块目录服务在 300 秒内没有响应</translation>
+        <source>the project file set expansion did not answer within 300 s</source>
+        <translation>工程文件集展开在 300 秒内未响应</translation>
     </message>
     <message>
         <location filename="../src/workspace/module_tree/catalog_client.cpp" line="472"/>
@@ -2649,6 +2695,10 @@ Open a directory that is a Git or Subversion working tree to see its branch, cha
         <location filename="../src/workspace/diagnostics/diagnostics_integration.cpp" line="2998"/>
         <source>Show Backend &amp;Capabilities</source>
         <translation>显示后端能力(&amp;C)</translation>
+    </message>
+    <message>
+        <source>Show Realtime Slang Filelist…</source>
+        <translation>查看实时 Slang 文件清单…</translation>
     </message>
     <message>
         <location filename="../src/workspace/diagnostics/diagnostics_integration.cpp" line="3001"/>
@@ -4939,6 +4989,72 @@ This cannot be undone.</source>
         <location filename="../src/workspace/module_tree/module_tree_panel.cpp" line="100"/>
         <source>Top:</source>
         <translation>顶层：</translation>
+    </message>
+    <message>
+        <source>Apply Top</source>
+        <translation>应用顶层</translation>
+    </message>
+    <message>
+        <source>Auto preview: %1 (awaiting Slang confirmation)</source>
+        <translation>Auto 树预览：%1（等待 Slang 确认）</translation>
+    </message>
+    <message>
+        <source>Displayed top: %1</source>
+        <translation>当前树顶层：%1</translation>
+    </message>
+    <message>
+        <source>No module tree displayed</source>
+        <translation>当前未显示模块树</translation>
+    </message>
+    <message>
+        <source>Draft top: %1 (not applied)</source>
+        <translation>待应用顶层：%1</translation>
+    </message>
+    <message>
+        <source>Catalog failed for top %1: %2</source>
+        <translation>顶层 %1 的模块目录生成失败：%2</translation>
+    </message>
+    <message>
+        <source>Top timed out: %1</source>
+        <translation>顶层构建超时：%1</translation>
+    </message>
+    <message>
+        <source>Top failed: %1</source>
+        <translation>顶层构建失败：%1</translation>
+    </message>
+    <message>
+        <source>Unknown top: %1</source>
+        <translation>未知顶层：%1</translation>
+    </message>
+    <message>
+        <source>Top not built: %1</source>
+        <translation>尚未构建顶层：%1</translation>
+    </message>
+    <message>
+        <source>Building top: %1
+Queued top: %2</source>
+        <translation>正在构建顶层：%1
+排队中的顶层：%2</translation>
+    </message>
+    <message>
+        <source>Building top: %1</source>
+        <translation>正在构建顶层：%1</translation>
+    </message>
+    <message>
+        <source>Top cancelled: %1</source>
+        <translation>已取消顶层：%1</translation>
+    </message>
+    <message>
+        <source>Queued top cancelled: %1</source>
+        <translation>已取消排队顶层：%1</translation>
+    </message>
+    <message>
+        <source>Elapsed: %1</source>
+        <translation>已用时间：%1</translation>
+    </message>
+    <message>
+        <source>Queued top: %1</source>
+        <translation>排队中的顶层：%1</translation>
     </message>
     <message>
         <location filename="../src/workspace/module_tree/module_tree_panel.cpp" line="107"/>

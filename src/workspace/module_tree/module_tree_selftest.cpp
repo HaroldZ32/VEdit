@@ -205,7 +205,7 @@ QVector<const ModuleTreeNode *> nodesWithModule(const QVector<ModuleTreeNode> &r
 
 QTreeWidgetItem *findTreeItem(QTreeWidgetItem *item, const QString &text)
 {
-    if (item->text(0) == text) {
+    if (item->text(1) == text) {
         return item;
     }
     for (int index = 0; index < item->childCount(); ++index) {
@@ -228,7 +228,7 @@ QTreeWidgetItem *findTreeItem(QTreeWidget *tree, const QString &text)
 
 int countLabel(QTreeWidgetItem *item, const QString &text)
 {
-    int count = item->text(0) == text ? 1 : 0;
+    int count = item->text(1) == text ? 1 : 0;
     for (int index = 0; index < item->childCount(); ++index) {
         count += countLabel(item->child(index), text);
     }
@@ -445,7 +445,8 @@ void checkColumnResize(QAbstractItemView *view, QHeaderView *header, const char 
     const int before = header->sectionSize(0);
     auto *viewport = header->viewport();
     const QPoint start(header->sectionViewportPosition(0) + before - 1, viewport->height() / 2);
-    const QPoint end = start + QPoint(240, 0);
+    const int drag = qMax(240, view->viewport()->width() - header->length() + 12);
+    const QPoint end = start + QPoint(drag, 0);
     QTest::mousePress(viewport, Qt::LeftButton, Qt::NoModifier, start);
     QMouseEvent move(QEvent::MouseMove, end, viewport->mapToGlobal(end), Qt::NoButton,
                      Qt::LeftButton, Qt::NoModifier);
@@ -483,13 +484,15 @@ void checkPanels()
           treePanel.statusText());
     check("panel.tree.rows", treePanel.tree()->topLevelItemCount() == 3,
           QStringLiteral("roots=%1").arg(treePanel.tree()->topLevelItemCount()));
+    auto *shared = findTreeItem(treePanel.tree(), QStringLiteral("shared"));
     check("panel.tree.shared-twice",
-          findTreeItem(treePanel.tree(), QStringLiteral("shared")) != nullptr
+          treePanel.tree()->columnCount() == 2 && shared != nullptr
+              && shared->text(0) == QLatin1String("u_shared")
               && countLabel(treePanel.tree(), QStringLiteral("shared")) == 2,
           QStringLiteral("occurrences=%1")
               .arg(countLabel(treePanel.tree(), QStringLiteral("shared"))));
 
-    if (auto *child = findTreeItem(treePanel.tree(), QStringLiteral("shared"))) {
+    if (auto *child = shared) {
         auto *viewport = treePanel.tree()->viewport();
         treePanel.tree()->scrollToItem(child);
         const QPoint point = treePanel.tree()->visualItemRect(child).center();

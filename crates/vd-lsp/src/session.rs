@@ -43,13 +43,16 @@ use lsp_types::{
     WorkspaceEdit,
 };
 use serde_json::Value;
-use tokio::sync::mpsc;
+use tokio::sync::{mpsc, Notify};
 
 use crate::backend::{capabilities_from_server, BackendCapabilities, LspBackend};
 use crate::client::{LspClient, RequestTimeout, MAX_RESTARTS};
 use crate::config::LspConfig;
 use crate::diagnostics::PublishedDiagnostics;
 
+/// Configure indexed Slang projects independently of short interactive operations.
+/// The server elaborates and serializes diagnostics before answering setBuildFile.
+pub const INDEXED_BUILD_BUDGET: Duration = Duration::from_secs(180);
 /// Default budget for the first diagnostics of one opened document.
 pub const DEFAULT_DIAGNOSTICS_BUDGET: Duration = Duration::from_secs(3);
 /// Default budget for a cooperative stop (shutdown handshake + reaping).
@@ -91,6 +94,30 @@ pub struct SkippedFile {
     pub reason: String,
 }
 
+/// File and operands carried by a successful `slang.setBuildFile` request.
+pub struct AcknowledgedSlangBuild {
+    pub path: PathBuf,
+    pub text: String,
+    pub units: Vec<PathBuf>,
+    pub lib_dirs: Vec<PathBuf>,
+    restart: u32,
+}
+
+impl std::fmt::Debug for AcknowledgedSlangBuild {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AcknowledgedSlangBuild")
+            .finish_non_exhaustive()
+    }
+}
+
+#[derive(Debug, Clone)]
+pub enum SlangBuildInspection {
+    Unavailable,
+    Pending,
+    Failed,
+    Acknowledged(Arc<AcknowledgedSlangBuild>),
+}
+
 /// Observable state of the session (A3d: what the UI shows).
 #[derive(Debug, Clone)]
 pub struct SessionStatus {
@@ -103,6 +130,8 @@ pub struct SessionStatus {
     pub capabilities: Option<BackendCapabilities>,
     /// The current server has acknowledged the bounded compilation context.
     pub build_context_ready: bool,
+    build_inspection: SlangBuildInspection,
+    build_revision: u64,
     /// How many files the caller handed in (the project model's effective set).
     pub files_expected: usize,
     /// How many of those were opened on the server at startup.
@@ -128,6 +157,8 @@ impl SessionStatus {
             backend,
             capabilities: Some(crate::backend::capabilities(backend)),
             build_context_ready: false,
+            build_inspection: SlangBuildInspection::Unavailable,
+            build_revision: 0,
             files_expected,
             files_opened: 0,
             skipped: Vec::new(),
@@ -338,6 +369,7 @@ enum Command {
     /// file set, which the worker already owns, so they are not carried here.
     /// Applied through `workspace/executeCommand`, never argv.
     BuildContext {
+        revision: u64,
         include_dirs: Vec<PathBuf>,
         defines: Vec<String>,
         lib_files: Vec<PathBuf>,
@@ -353,9 +385,16 @@ struct Inner {
     commands: mpsc::UnboundedSender<Command>,
     next_request: AtomicU64,
     stop_sent: AtomicBool,
+    stop_notify: Notify,
 }
 
 impl Inner {
+    async fn stopping(&self) {
+        if !self.stop_sent.load(Ordering::Acquire) {
+            self.stop_notify.notified().await;
+        }
+    }
+
     fn lock_status(&self) -> MutexGuard<'_, SessionStatus> {
         self.status
             .lock()
@@ -401,7 +440,19 @@ impl Inner {
     }
 
     fn fail(&self, message: String, client: Option<&LspClient>) {
+        self.fail_at_build_revision(message, client, None);
+    }
+
+    fn fail_at_build_revision(
+        &self,
+        message: String,
+        client: Option<&LspClient>,
+        revision: Option<u64>,
+    ) {
         let mut status = self.lock_status();
+        if revision.is_some_and(|expected| status.build_revision != expected) {
+            return;
+        }
         status.phase = SessionPhase::Failed;
         status.build_context_ready = false;
         status.server_pid = client.and_then(LspClient::pid);
@@ -415,20 +466,31 @@ impl Inner {
         }
     }
 
-    async fn fail_server(&self, client: &mut LspClient, mut reason: String) {
+    async fn fail_server(&self, client: &mut LspClient, reason: String) {
+        self.fail_server_at_build_revision(client, reason, None)
+            .await;
+    }
+
+    async fn fail_server_at_build_revision(
+        &self,
+        client: &mut LspClient,
+        mut reason: String,
+        revision: Option<u64>,
+    ) {
         if client.session_ended() {
             if let Err(error) = client.retire_failed_session().await {
                 reason.push_str(&format!(" — cleanup failed: {error:#}"));
             }
         }
         self.refresh_from(client);
-        self.fail(
+        self.fail_at_build_revision(
             format!(
                 "{reason} ({}/{MAX_RESTARTS} restart(s)){}",
                 client.restart_count(),
                 stderr_tail_text(client)
             ),
             Some(client),
+            revision,
         );
     }
 
@@ -467,10 +529,22 @@ impl Inner {
 
     /// Publish the process that answered the command and mark a failed session recovered.
     fn note_success(&self, message: String, client: &LspClient) {
+        self.note_success_at_build_revision(message, client, None);
+    }
+
+    fn note_success_at_build_revision(
+        &self,
+        message: String,
+        client: &LspClient,
+        revision: Option<u64>,
+    ) {
         let Some(pid) = client.pid() else {
             return;
         };
         let mut status = self.lock_status();
+        if revision.is_some_and(|expected| status.build_revision != expected) {
+            return;
+        }
         status.server_pid = Some(pid);
         status.restarts = client.restart_count();
         if status.phase == SessionPhase::Failed {
@@ -546,6 +620,7 @@ impl SessionHandle {
             commands: sender,
             next_request: AtomicU64::new(1),
             stop_sent: AtomicBool::new(false),
+            stop_notify: Notify::new(),
         });
         let worker_inner = Arc::clone(&inner);
         let worker = std::thread::Builder::new()
@@ -706,16 +781,45 @@ impl SessionHandle {
         lib_dirs: Vec<PathBuf>,
         units: HashMap<PathBuf, PathBuf>,
     ) -> Result<()> {
+        let mut status = self.inner.lock_status();
+        status.build_revision = status.build_revision.wrapping_add(1);
+        if status.backend == LspBackend::Slang {
+            status.build_inspection = SlangBuildInspection::Pending;
+            status.build_context_ready = false;
+        }
         self.inner
             .commands
             .send(Command::BuildContext {
+                revision: status.build_revision,
                 include_dirs,
                 defines,
                 lib_files,
                 lib_dirs,
                 units,
             })
-            .map_err(|_| anyhow!("the LSP session worker is not running"))
+            .map_err(|_| {
+                status.build_inspection = SlangBuildInspection::Failed;
+                anyhow!("the LSP session worker is not running")
+            })
+    }
+
+    /// Inspect only the build file acknowledged by the current Slang transport.
+    pub fn inspect_slang_build(&self) -> SlangBuildInspection {
+        let status = self.inner.lock_status();
+        if status.backend != LspBackend::Slang || self.inner.stop_sent.load(Ordering::Acquire) {
+            return SlangBuildInspection::Unavailable;
+        }
+        match status.phase {
+            SessionPhase::Starting => SlangBuildInspection::Pending,
+            SessionPhase::Failed => SlangBuildInspection::Failed,
+            SessionPhase::Stopped => SlangBuildInspection::Unavailable,
+            SessionPhase::Ready => match &status.build_inspection {
+                SlangBuildInspection::Acknowledged(build) if build.restart != status.restarts => {
+                    SlangBuildInspection::Pending
+                }
+                inspection => inspection.clone(),
+            },
+        }
     }
 
     /// Consume one finished request; `Unknown` once the id was polled.
@@ -735,6 +839,7 @@ impl SessionHandle {
     /// Ask the worker to shut the server down. Non-blocking and idempotent.
     pub fn stop(&self) {
         if !self.inner.stop_sent.swap(true, Ordering::SeqCst) {
+            self.inner.stop_notify.notify_one();
             let _ = self.inner.commands.send(Command::Stop);
         }
     }
@@ -846,10 +951,16 @@ async fn session_loop(
                 continue;
             }
         };
-        if let Err(error) = client
-            .open_document(uri.clone(), language_id(path), text)
-            .await
-        {
+        let outcome = tokio::select! {
+            biased;
+            () = inner.stopping() => {
+                stop_busy_server(&inner, &mut client).await;
+                inner.stopped();
+                return;
+            }
+            outcome = client.open_document(uri.clone(), language_id(path), text) => outcome,
+        };
+        if let Err(error) = outcome {
             let mut reason = format!("cannot open {} on the server: {error:#}", path.display());
             if let Err(error) = client.shutdown().await {
                 reason.push_str(&format!(" — cleanup failed: {error:#}"));
@@ -891,10 +1002,11 @@ async fn session_loop(
     // "reparsed within the agreed time"). A document with no diagnostics is
     // normal, so the loop stops as soon as every opened URI has an entry or the
     // budget expires; the count below is the observable value either way.
-    let deadline = std::time::Instant::now() + diagnostics_budget;
-    loop {
+    let deadline = Instant::now() + diagnostics_budget;
+    let startup_diagnostics = client.diagnostics();
+    while !indexed_slang && !inner.stop_sent.load(Ordering::Acquire) {
         let covered = {
-            let snapshot = client.diagnostics().borrow().clone();
+            let snapshot = startup_diagnostics.borrow();
             opened
                 .iter()
                 .filter(|(uri, _)| snapshot.for_uri(uri).is_some())
@@ -907,6 +1019,11 @@ async fn session_loop(
             break;
         }
         tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    if inner.stop_sent.load(Ordering::Acquire) {
+        stop_busy_server(&inner, &mut client).await;
+        inner.stopped();
+        return;
     }
     let Some(pid) = client.pid() else {
         inner
@@ -1009,14 +1126,21 @@ async fn session_loop(
                 let awaiting_context = indexed_slang
                     && client.is_running()
                     && inner.lock_status().phase == SessionPhase::Failed;
-                let outcome = apply_buffer_change(
-                    &mut client,
-                    &path,
-                    text,
-                    refresh_slang && !awaiting_context,
-                    indexed_slang,
-                )
-                .await;
+                let outcome = tokio::select! {
+                    biased;
+                    () = inner.stopping() => {
+                        stop_busy_server(&inner, &mut client).await;
+                        break;
+                    }
+                    outcome = apply_buffer_change(
+                        &mut client,
+                        &path,
+                        text,
+                        refresh_slang && !awaiting_context,
+                        indexed_slang,
+                        build_context.build_requested_at,
+                    ) => outcome,
+                };
                 match outcome {
                     Ok(_) if awaiting_context => {
                         // A queued edit can update the buffer but cannot confirm
@@ -1039,6 +1163,7 @@ async fn session_loop(
                 inner.refresh_from(&client);
             }
             Command::BuildContext {
+                revision,
                 include_dirs,
                 defines,
                 lib_files,
@@ -1046,7 +1171,11 @@ async fn session_loop(
                 units,
             } => {
                 if indexed_slang {
-                    inner.lock_status().build_context_ready = false;
+                    let mut status = inner.lock_status();
+                    status.build_context_ready = false;
+                    status.message =
+                        "Waiting for Slang to acknowledge the active document's build file."
+                            .to_owned();
                 }
                 let outcome = if backend == LspBackend::Slang
                     && !indexed_slang
@@ -1061,35 +1190,65 @@ async fn session_loop(
                     // Keep the native build or Explore mode and its adjacent index.
                     Ok(String::new())
                 } else {
-                    apply_build_context(
-                        &mut client,
-                        backend,
-                        &include_dirs,
-                        &defines,
-                        &files,
-                        &lib_files,
-                        &lib_dirs,
-                        &units,
-                        &mut build_context,
-                    )
-                    .await
+                    tokio::select! {
+                        biased;
+                        () = inner.stopping() => {
+                            stop_busy_server(&inner, &mut client).await;
+                            break;
+                        }
+                        outcome = apply_build_context(
+                            &mut client,
+                            backend,
+                            &include_dirs,
+                            &defines,
+                            &files,
+                            &lib_files,
+                            &lib_dirs,
+                            &units,
+                            &mut build_context,
+                        ) => outcome,
+                    }
                 };
                 match outcome {
                     Ok(note) => {
                         child_exit_noted = false;
-                        if indexed_slang {
-                            inner.lock_status().build_context_ready = true;
+                        {
+                            let mut status = inner.lock_status();
+                            if backend == LspBackend::Slang && status.build_revision == revision {
+                                status.build_context_ready = indexed_slang;
+                                status.build_inspection = match (
+                                    build_context.applied.as_ref(),
+                                    build_context.confirmed_restart,
+                                ) {
+                                    (Some(applied), Some(restart)) if !note.is_empty() => {
+                                        SlangBuildInspection::Acknowledged(Arc::new(
+                                            AcknowledgedSlangBuild {
+                                                path: applied.file.path.clone(),
+                                                text: applied.text.clone(),
+                                                units: files
+                                                    .iter()
+                                                    .filter_map(|file| units.get(file).cloned())
+                                                    .collect(),
+                                                lib_dirs,
+                                                restart,
+                                            },
+                                        ))
+                                    }
+                                    _ => SlangBuildInspection::Unavailable,
+                                };
+                            }
                         }
                         if !note.is_empty() {
-                            inner.note_success(note, &client);
+                            inner.note_success_at_build_revision(note, &client, Some(revision));
                         }
                     }
                     Err(error) => {
                         child_exit_noted = client.session_ended();
                         inner
-                            .fail_server(
+                            .fail_server_at_build_revision(
                                 &mut client,
                                 format!("build context was not accepted: {error:#}"),
+                                Some(revision),
                             )
                             .await;
                     }
@@ -1108,11 +1267,19 @@ async fn session_loop(
     inner.stopped();
 }
 
+async fn stop_busy_server(inner: &Inner, client: &mut LspClient) {
+    // A server in an executeCommand handler cannot process graceful shutdown.
+    if let Err(error) = client.retire_failed_session().await {
+        inner.lock_status().message = format!("could not stop the language server: {error:#}");
+    }
+}
+
 #[derive(Default)]
 struct BuildContextState {
     applied: Option<BuildContext>,
     candidate: Option<BuildContext>,
     confirmed_restart: Option<u32>,
+    build_requested_at: Option<Instant>,
 }
 
 struct BuildContext {
@@ -1598,6 +1765,8 @@ async fn apply_build_context(
         let argument = Value::String(path.display().to_string());
         // Keep both file guards, but trust neither configuration until a reply.
         state.confirmed_restart = None;
+        state.build_requested_at = None;
+        let sent_at = Instant::now();
         client
             .execute_build_command("slang.setBuildFile", vec![argument])
             .await?;
@@ -1607,6 +1776,7 @@ async fn apply_build_context(
             state.candidate = None;
         }
         state.confirmed_restart = Some(client.restart_count());
+        state.build_requested_at = Some(sent_at);
     }
     Ok(format!(
         "build context: {} include dir(s), {} define(s), {} session file(s)",
@@ -1625,6 +1795,7 @@ async fn apply_buffer_change(
     text: String,
     refresh_slang: bool,
     indexed_slang: bool,
+    acknowledged_since: Option<Instant>,
 ) -> Result<usize> {
     let uri = document_uri(path)?;
     let bytes = text.len();
@@ -1647,6 +1818,26 @@ async fn apply_buffer_change(
     {
         return Ok(bytes);
     }
+    if project_live && client.document_matches(&uri, &text)? {
+        let confirmed = client.current_diagnostics(&uri)?.filter(|published| {
+            acknowledged_since.is_some_and(|since| published.received_at >= since)
+        });
+        if let Some(published) = confirmed {
+            if published.diagnostics.is_empty() {
+                // The accepted compilation already did the full build. Preserve
+                // the existing separate check of the active definition's defaults
+                // without another didSave (which recompiles all its dependencies).
+                apply_full_document_change(client, &uri, text).await?;
+                client
+                    .execute_refresh_command(
+                        BARRIER,
+                        vec![Value::String(path.display().to_string())],
+                    )
+                    .await?;
+            }
+            return Ok(bytes);
+        }
+    }
     let was_open = client.is_open(&uri);
     if !was_open {
         client
@@ -1663,7 +1854,9 @@ async fn apply_buffer_change(
         // focused analysis can report both sides of a macro-dependent generate.
         client.save_document(&uri).await?;
         let args = vec![Value::String(path.display().to_string())];
-        client.execute_build_command(BARRIER, args.clone()).await?;
+        client
+            .execute_refresh_command(BARRIER, args.clone())
+            .await?;
         if let Some(text) = focused_text {
             if client
                 .current_diagnostics(&uri)?
@@ -1673,7 +1866,7 @@ async fn apply_buffer_change(
                 // edited definition at its defaults. The bundled server can
                 // resolve this check from the already registered project files.
                 apply_full_document_change(client, &uri, text).await?;
-                client.execute_build_command(BARRIER, args).await?;
+                client.execute_refresh_command(BARRIER, args).await?;
             }
         }
     }

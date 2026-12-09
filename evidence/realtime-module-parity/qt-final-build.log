@@ -1,0 +1,13 @@
+[1/14] Automatic MOC for target vedit_workspace_module_tree
+[2/13] Building CXX object src/app/workspace-lane-module_tree/CMakeFiles/vedit_workspace_module_tree.dir/module_tree_panel.cpp.o
+[3/13] Linking CXX static library src/app/workspace-lane-module_tree/libvedit_workspace_module_tree.a
+[4/13] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-lane-b-test
+[5/13] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-selftest
+[6/13] Linking CXX executable src/app/workspace-lane-module_tree/vedit-module-tree-catalog-test
+[7/13] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit_workspace_diagnostics.dir/diagnostics_integration.cpp.o
+[8/13] Linking CXX static library src/app/workspace-lane-diagnostics/libvedit_workspace_diagnostics.a
+[9/13] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-module-closure-e2e
+[10/13] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-depth-switch-e2e
+[11/13] Linking CXX executable src/app/vedit-app
+[12/13] Building CXX object src/app/workspace-lane-diagnostics/CMakeFiles/vedit-realtime-context-e2e.dir/selftests/realtime_context_e2e.cpp.o
+[13/13] Linking CXX executable src/app/workspace-lane-diagnostics/vedit-realtime-context-e2e

@@ -1,0 +1,95 @@
+[baseline tests]
+Slang exited with code 1. The module tree may be incomplete. top.sv:1:8: error: design element does not have a time scale defined but others in the design do
+  left: [("u_timed", "timed")]
+ right: [("u_timed", "timed"), ("u_guarded", "guarded")]
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 60 filtered out; finished in 0.07s
+  left: ["u_wide"]
+ right: ["u_wide", "u_late"]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 62 filtered out; finished in 2.15s
+
+[verified Rust tests and strict Clippy]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.06s
+test bounded_occurrence_tree_keeps_direct_children_before_deep_descendants ... ok
+test catalog_reports_real_errors_after_many_missing_timescale_diagnostics ... ok
+test timescale_only_errors_do_not_choose_an_ordered_catalog_that_hides_modules ... ok
+test result: ok. 60 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 11.66s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 99.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.18s
+
+[final native replay in bundled runtime]
+
+[ordered-loss]
+module-tree: catalog ready files=2 modules=3 source='live project file set'
+module-tree: catalog ready files=2 modules=3 source='live project file set'
+auto
+ga clocked
+ga_lost
+named
+ga clocked
+ga_lost
+compiler mode=independent named=no
+compiler mode=independent named=yes
+1796784136.292943919 app_exit=0
+
+[budget-under]
+module-tree: catalog ready files=2 modules=16 source='live project file set'
+module-tree: catalog ready files=2 modules=16 source='live project file set'
+auto
+huge
+u_direct_tail
+named
+UXhuge
+u_direct_tail
+compiler mode=independent named=no
+compiler mode=independent named=yes
+1796784130.373747523 app_exit=0
+
+[budget-over]
+module-tree: catalog ready files=2 modules=17 source='live project file set'
+module-tree: catalog ready files=2 modules=17 source='live project file set'
+auto
+huge
+u_direct_tail
+tree truncated (2000...
+named
+UXhuge
+u_direct_tail
+tree truncated (2000...
+compiler mode=independent named=no
+compiler mode=independent named=yes
+1796784134.244446021 app_exit=0
+
+[generated]
+module-tree: catalog ready files=2 modules=2 source='live project file set'
+module-tree: catalog ready files=2 modules=2 source='live project file set'
+auto
+direct
+g_active.u_if
+g_lane[0}.u_each
+g_lane[1}.u_each
+g_lane[2}.u_each
+u_arrfo]
+named
+UNdirect
+g_active.u_if
+g_lane[0}.u_each
+g_lane[1}.u_each
+g_lane[2}.u_each
+u_arrfo]
+compiler mode=independent named=no
+compiler mode=independent named=yes
+1796784130.282390687 app_exit=0
+
+[repeated]
+module-tree: catalog ready files=2 modules=2 source='live project file set'
+module-tree: catalog ready files=2 modules=2 source='live project file set'
+auto
+u_bravo
+u_charlie
+named
+u_bravo
+u_charlie
+compiler mode=independent named=no
+compiler mode=independent named=yes
+1796784132.398112391 app_exit=0

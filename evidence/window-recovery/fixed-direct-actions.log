@@ -1,0 +1,6 @@
+Parent visible: VEdit — project
+New Window: parent viewable; child viewable, title='VEdit — no project', _NET_WM_PID(CARDINAL) = 329, requested project=''
+Open Folder: parent viewable; child viewable, title='VEdit — opened', _NET_WM_PID(CARDINAL) = 663, requested project='nested/opened'
+Switch Project: parent viewable; child viewable, title='VEdit — switched', _NET_WM_PID(CARDINAL) = 1129, requested project='nested/switched'
+Recent Folders: parent viewable; child viewable, title='VEdit — switched', _NET_WM_PID(CARDINAL) = 1177, requested project='nested/switched'
+Parent close exited 0.
