@@ -77,9 +77,9 @@ pub use lsp_types::Range as SessionRange;
 pub use session::{
     build_context_text, build_context_text_with_libraries, range_parts, severity_code, HoverResult,
     PollOutcome, SessionDiagnostic, SessionHandle, SessionPhase, SessionRequest, SessionResponse,
-    SessionStatus, SignatureHelpResult, SignatureInfo, SkippedFile, SlangBuildInspection, SymbolNode,
-    WorkspaceTextEdit,
-    DEFAULT_DIAGNOSTICS_BUDGET, DEFAULT_STOP_BUDGET, DEFAULT_TAB_SIZE,
+    SessionStatus, SignatureHelpResult, SignatureInfo, SkippedFile, SlangBuildInspection,
+    SymbolNode, WorkspaceTextEdit, DEFAULT_DIAGNOSTICS_BUDGET, DEFAULT_STOP_BUDGET,
+    DEFAULT_TAB_SIZE, INDEXED_BUILD_BUDGET,
 };
 
 /// Version of this crate, from its manifest.

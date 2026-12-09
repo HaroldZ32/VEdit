@@ -3,6 +3,7 @@
 //! Rendering belongs to the application layer (T21); this crate only records
 //! what arrived, when, and for which document version.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -27,6 +28,8 @@ pub struct PublishedDiagnostics {
 pub struct DiagnosticsSnapshot {
     generation: u64,
     entries: Vec<PublishedDiagnostics>,
+    by_uri: HashMap<Url, usize>,
+    diagnostic_count: usize,
     source: Option<Arc<()>>,
 }
 
@@ -43,15 +46,14 @@ impl DiagnosticsSnapshot {
 
     /// The diagnostics for one document.
     pub fn for_uri(&self, uri: &Url) -> Option<&PublishedDiagnostics> {
-        self.entries.iter().find(|entry| &entry.uri == uri)
+        self.by_uri
+            .get(uri)
+            .and_then(|index| self.entries.get(*index))
     }
 
     /// Total number of diagnostics across every document.
     pub fn diagnostic_count(&self) -> usize {
-        self.entries
-            .iter()
-            .map(|entry| entry.diagnostics.len())
-            .sum()
+        self.diagnostic_count
     }
 }
 
@@ -112,9 +114,17 @@ impl DiagnosticsStore {
 
     pub(crate) fn forget(&self, uri: &Url) {
         self.tx.send_if_modified(|snapshot| {
-            let before = snapshot.entries.len();
-            snapshot.entries.retain(|entry| &entry.uri != uri);
-            snapshot.entries.len() != before
+            let Some(index) = snapshot.by_uri.remove(uri) else {
+                return false;
+            };
+            let removed = snapshot.entries.remove(index);
+            snapshot.diagnostic_count -= removed.diagnostics.len();
+            for (offset, entry) in snapshot.entries[index..].iter().enumerate() {
+                if let Some(slot) = snapshot.by_uri.get_mut(&entry.uri) {
+                    *slot = index + offset;
+                }
+            }
+            true
         });
     }
 }
@@ -140,13 +150,23 @@ impl DiagnosticsPublisher {
                 return false;
             }
             snapshot.generation += 1;
-            snapshot.entries.retain(|entry| entry.uri != params.uri);
-            snapshot.entries.push(PublishedDiagnostics {
+            snapshot.diagnostic_count += params.diagnostics.len();
+            let index = snapshot.by_uri.get(&params.uri).copied();
+            let publication = PublishedDiagnostics {
                 uri: params.uri,
                 version: params.version,
                 diagnostics: params.diagnostics,
                 received_at: Instant::now(),
-            });
+            };
+            if let Some(index) = index {
+                snapshot.diagnostic_count -= snapshot.entries[index].diagnostics.len();
+                snapshot.entries[index] = publication;
+            } else {
+                snapshot
+                    .by_uri
+                    .insert(publication.uri.clone(), snapshot.entries.len());
+                snapshot.entries.push(publication);
+            }
             true
         });
     }
@@ -177,6 +197,8 @@ impl DiagnosticsSnapshot {
             return false;
         }
         self.entries.clear();
+        self.by_uri.clear();
+        self.diagnostic_count = 0;
         self.generation += 1;
         true
     }

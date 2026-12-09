@@ -963,7 +963,7 @@ unsafe fn start_session_impl(
                 Duration::from_secs(15),
                 Duration::from_secs(5),
             )
-            .with_build_timeout(Duration::from_secs(45));
+            .with_build_timeout(vd_lsp::INDEXED_BUILD_BUDGET);
         if !active_document.is_null() {
             // SAFETY: the caller supplies a readable NUL-terminated string.
             let Some(active) = (unsafe { c_str(active_document) }).map(Path::new) else {

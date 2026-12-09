@@ -615,6 +615,23 @@ impl LspClient {
             .await
     }
 
+    /// A build refresh barrier keeps the original response budget even when
+    /// accepting a new project build file allows more time.
+    pub(crate) async fn execute_refresh_command(
+        &mut self,
+        command: &str,
+        arguments: Vec<Value>,
+    ) -> Result<Option<Value>> {
+        let timeout = self
+            .config
+            .build_timeout
+            .map_or(self.config.request_timeout, |budget| {
+                budget.min(Duration::from_secs(45))
+            });
+        self.execute_command_with_timeout(command, arguments, timeout)
+            .await
+    }
+
     async fn execute_command_with_timeout(
         &mut self,
         command: &str,

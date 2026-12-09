@@ -341,6 +341,10 @@ public:
     {
         return session_ != 0 && vd_lsp_session_build_ready(session_) == 1;
     }
+    bool checksIndexedSlangSnapshots() const override
+    {
+        return backend_ == LspBackendKind::Slang && !projectIndex_.isEmpty();
+    }
 
     QJsonObject inspectSlangBuild() const override
     {

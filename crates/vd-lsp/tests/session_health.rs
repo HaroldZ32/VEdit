@@ -64,13 +64,21 @@ impl Project {
             .with_extra_arg(std::env::current_exe()?)
             .with_environment([(server::MODE.to_string(), mode.to_string())].into())
             .with_timeouts(BUDGET, request_timeout, Duration::from_millis(500));
-        if matches!(mode, "indexed" | "indexed-build-budget") {
+        if matches!(
+            mode,
+            "indexed" | "indexed-build-budget" | "indexed-delayed" | "indexed-saved-verdict"
+        ) {
             config = config.with_project_index(&files)?;
         }
         if mode == "indexed-build-budget" {
             config = config
                 .with_initial_document(self.file())
                 .with_build_timeout(Duration::from_secs(2));
+        }
+        if mode == "indexed-delayed" {
+            config = config
+                .with_initial_document(self.file())
+                .with_build_timeout(vd_lsp::INDEXED_BUILD_BUDGET);
         }
         SessionHandle::with_budgets(config, files, BUDGET, BUDGET)
     }
@@ -255,7 +263,10 @@ fn indexed_build_uses_its_own_budget_and_only_an_acknowledgment_recovers_it() ->
 
     std::fs::write(project.0.join("delay-context-reply"), "")?;
     project.push_context(&session)?;
-    assert!(matches!(session.inspect_slang_build(), SlangBuildInspection::Pending));
+    assert!(matches!(
+        session.inspect_slang_build(),
+        SlangBuildInspection::Pending
+    ));
     wire_barrier(&project, &session)?;
     assert!(session.status().build_context_ready);
     assert_eq!(session.status().server_pid, Some(pid));
@@ -279,7 +290,10 @@ fn indexed_build_uses_its_own_budget_and_only_an_acknowledgment_recovers_it() ->
         status.phase == SessionPhase::Failed && status.message.contains("timed out after 2s")
     })?;
     assert!(!failed.build_context_ready);
-    assert!(matches!(session.inspect_slang_build(), SlangBuildInspection::Failed));
+    assert!(matches!(
+        session.inspect_slang_build(),
+        SlangBuildInspection::Failed
+    ));
     wait_for("queued edit reaches the still-live peer", || {
         Ok(project
             .events()?
@@ -296,6 +310,117 @@ fn indexed_build_uses_its_own_budget_and_only_an_acknowledgment_recovers_it() ->
     assert_eq!(recovered.server_pid, Some(pid));
     wire_barrier(&project, &session)?;
     println!("OBSERVED slow build accepted separately; timed-out build retried and acknowledged by pid={pid}");
+    assert!(session.wait_for_stop());
+    Ok(())
+}
+
+#[test]
+fn stopping_unacknowledged_indexed_build_reaps_the_server_without_waiting_for_its_reply(
+) -> Result<()> {
+    let project = Project::new("indexed-delayed")?;
+    let session = project.start("indexed-delayed")?;
+    assert!(!ready(&session, 0)?.build_context_ready);
+    std::fs::write(project.0.join("reply-delay-seconds"), "3")?;
+    project.push_context(&session)?;
+    wait_for("server received the build request", || {
+        Ok(project.active_context().ok())
+    })?;
+    assert!(matches!(
+        session.inspect_slang_build(),
+        SlangBuildInspection::Pending
+    ));
+    assert!(!session.status().build_context_ready);
+    let stopped = Instant::now();
+    assert!(session.wait_for_stop());
+    let elapsed = stopped.elapsed();
+    assert!(
+        elapsed < Duration::from_secs(2),
+        "build cancellation waited {elapsed:?}"
+    );
+    assert!(matches!(
+        session.inspect_slang_build(),
+        SlangBuildInspection::Unavailable
+    ));
+    Ok(())
+}
+
+#[test]
+#[ignore = "real 46-second protocol delay"]
+fn delayed_indexed_build_is_confirmed_by_matching_response_not_publications() -> Result<()> {
+    let project = Project::new("indexed-delayed")?;
+    let session = project.start("indexed-delayed")?;
+    assert!(!ready(&session, 0)?.build_context_ready);
+    std::fs::write(project.0.join("reply-delay-seconds"), "46")?;
+    project.push_context(&session)?;
+    let started = Instant::now();
+    while started.elapsed() < Duration::from_secs(52) {
+        if session.status().phase == SessionPhase::Failed {
+            bail!("{}", session.status().message);
+        }
+        if matches!(
+            session.inspect_slang_build(),
+            SlangBuildInspection::Acknowledged(_)
+        ) {
+            assert!(started.elapsed() > Duration::from_secs(45));
+            assert!(session.status().build_context_ready);
+            assert!(session.wait_for_stop());
+            return Ok(());
+        }
+        assert!(!session.status().build_context_ready);
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    bail!("matching delayed reply was never accepted")
+}
+
+#[test]
+fn acknowledged_saved_verdict_does_not_recompile_but_dirty_edit_still_does() -> Result<()> {
+    let project = Project::new("indexed-saved-verdict")?;
+    let session = project.start("indexed-saved-verdict")?;
+    let pid = project.pid(0)?;
+    ready(&session, 0)?;
+    project.push_context(&session)?;
+    wait_status(&session, "saved compilation acknowledged", |status| {
+        status.build_context_ready
+    })?;
+    session.change_document(&project.file(), std::fs::read_to_string(project.file())?)?;
+    wire_barrier(&project, &session)?;
+    assert!(!project.events()?.contains(&format!("save {pid}")));
+    project.change(&session)?;
+    wire_barrier(&project, &session)?;
+    let events = project.events()?;
+    assert!(
+        events.contains(&format!("change {pid} unsaved")),
+        "{events}"
+    );
+    assert_eq!(
+        events
+            .lines()
+            .filter(|line| *line == format!("save {pid}"))
+            .count(),
+        1,
+        "{events}"
+    );
+    assert!(session.wait_for_stop());
+    Ok(())
+}
+
+#[test]
+fn superseded_build_timeout_does_not_fail_the_current_ticket() -> Result<()> {
+    let project = Project::new("indexed-build-budget")?;
+    let session = project.start("indexed-build-budget")?;
+    ready(&session, 0)?;
+    std::fs::write(project.0.join("drop-context-reply"), "")?;
+    project.push_context(&session)?;
+    wait_for("server withheld the first build response", || {
+        Ok(project.events()?.contains("reply withheld").then_some(()))
+    })?;
+    session.set_build_context(vec![project.0.clone()], vec!["WIDTH=13".to_owned()])?;
+    wire_barrier(&project, &session)?;
+    assert!(session.status().build_context_ready);
+    let SlangBuildInspection::Acknowledged(view) = session.inspect_slang_build() else {
+        bail!("newest build was not acknowledged");
+    };
+    assert!(view.text.contains("WIDTH=13"), "{}", view.text);
     assert!(session.wait_for_stop());
     Ok(())
 }

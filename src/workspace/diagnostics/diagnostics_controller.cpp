@@ -738,6 +738,11 @@ QString DiagnosticsController::realtimeReason() const
                    "VEdit", "not analysed: %1 is outside the active top scope %2")
             .arg(QFileInfo(analysisFile_).fileName(), top);
     }
+    if (lsp_ && lspStarted_ && buildContextPushed_ && !runningProjectIndex_.isEmpty()
+        && lsp_->backendKind() == LspBackendKind::Slang && !lsp_->buildContextReady()) {
+        return QCoreApplication::translate(
+            "VEdit", "Waiting for Slang to acknowledge the active document's build file.");
+    }
     const QString stored = notAnalyzedReason_.value(analysisFile_);
     if (stored == QStringLiteral("modified")) {
         return QCoreApplication::translate(
@@ -1112,9 +1117,18 @@ void DiagnosticsController::refresh()
                     lspDiagnosticsRequested_ = false;
                     symbolsRequested_ = false;
                     serverSilentSinceMs_ = 0;
+                    invalidateView();
                 } else if (report_.lspMessage.isEmpty()) {
                     report_.lspMessage = contextError;
                 }
+            }
+            if (lsp_->backendKind() == LspBackendKind::Slang && !runningProjectIndex_.isEmpty()
+                && (!buildContextPushed_ || !lsp_->buildContextReady())) {
+                // Do not queue old overlay, outline and diagnostic requests
+                // behind an unconfirmed build. A subsequent tick uses the
+                // latest editor buffer after the matching response.
+                collectLints();
+                return;
             }
             // T118: push the EDITOR BUFFER into the session before asking for
             // diagnostics, so what gets linted is the text the user sees.
@@ -1336,7 +1350,10 @@ void DiagnosticsController::collectLspDiagnostics()
             const bool generationMoved = session_.generation > bufferGenerationAtApply_;
             const bool windowExpired =
                 QDateTime::currentMSecsSinceEpoch() - bufferAppliedMs_ >= kBufferSettleMs;
-            if (!generationMoved && !windowExpired) {
+            // Indexed Slang serves this ticket after the buffer command and
+            // already checks the document's own publication. A disk-identical
+            // buffer can legitimately retain the accepted build's generation.
+            if (!lsp_->checksIndexedSlangSnapshots() && !generationMoved && !windowExpired) {
                 continue;
             }
             bufferDiagnosticsSeen_ = true;

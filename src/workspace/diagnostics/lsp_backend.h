@@ -70,6 +70,9 @@ public:
     virtual void setInitialDocument(const QString &) {}
     /// Whether the current indexed session accepted its build inputs.
     virtual bool buildContextReady() const { return true; }
+    /// True when a returned indexed Slang snapshot is already guarded by the
+    /// session's serialized buffer changes and document publication checks.
+    virtual bool checksIndexedSlangSnapshots() const { return false; }
     virtual QJsonObject inspectSlangBuild() const { return {}; }
 
     /// Explicit Project dock macros for the next imported slang session.

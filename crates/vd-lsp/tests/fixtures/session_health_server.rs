@@ -25,6 +25,7 @@ pub fn run(mode: &str) -> Result<()> {
     writeln!(events, "spawn {pid}")?;
     let mut output = std::fs::OpenOptions::new().write(true).open("/dev/fd/3")?;
     let mut input = std::io::stdin().lock();
+    let mut open_uri = Value::Null;
     std::thread::spawn(move || {
         let marker = format!("exit-{pid}");
         while !Path::new(&marker).is_file() {
@@ -40,10 +41,17 @@ pub fn run(mode: &str) -> Result<()> {
                     eprintln!("{STARTUP_STDERR}");
                     std::process::exit(17);
                 }
-                json!({"capabilities": {"documentSymbolProvider": true}})
+                if mode == "indexed-saved-verdict" {
+                    json!({"serverInfo": {"name": "slang", "version": "0.3.1-vedit.fixture"},
+                           "capabilities": {"documentSymbolProvider": true,
+                               "executeCommandProvider": {"commands": ["slang.setBuildFile", "slang.getModulesInFile"]}}})
+                } else {
+                    json!({"capabilities": {"documentSymbolProvider": true}})
+                }
             }
             Some("textDocument/didOpen") => {
                 let doc = &message["params"]["textDocument"];
+                open_uri = doc["uri"].clone();
                 if doc["text"] == UNSAVED {
                     writeln!(events, "open {pid} unsaved")?;
                 }
@@ -70,8 +78,21 @@ pub fn run(mode: &str) -> Result<()> {
                 }
                 continue;
             }
+            Some("textDocument/didSave") if mode == "indexed-saved-verdict" => {
+                writeln!(events, "save {pid}")?;
+                continue;
+            }
             Some("workspace/executeCommand") => {
                 let params = &message["params"];
+                if mode == "indexed-saved-verdict" && params["command"] == "slang.getModulesInFile"
+                {
+                    writeln!(events, "focused {pid}")?;
+                    send(
+                        &mut output,
+                        &json!({"jsonrpc": "2.0", "id": message["id"], "result": []}),
+                    )?;
+                    continue;
+                }
                 ensure!(
                     params["command"] == "slang.setBuildFile",
                     "unexpected command: {params}"
@@ -80,13 +101,36 @@ pub fn run(mode: &str) -> Result<()> {
                     .as_str()
                     .context("missing build file")?;
                 let content = std::fs::read_to_string(path)?;
-                if matches!(mode, "context-timeout" | "indexed-build-budget") {
+                if mode == "indexed-saved-verdict" {
+                    publish(
+                        &mut output,
+                        &open_uri,
+                        json!([{"range": {"start": {"line": 0, "character": 0},
+                                          "end": {"line": 0, "character": 1}},
+                                "severity": 1, "message": "acknowledged build finding"}]),
+                    )?;
+                    writeln!(events, "configured {pid}")?;
+                } else if matches!(
+                    mode,
+                    "context-timeout" | "indexed-build-budget" | "indexed-delayed"
+                ) {
                     std::fs::write("active-context-path", path)?;
                     writeln!(events, "applied {pid} {}", serde_json::to_string(&content)?)?;
                     if Path::new("drop-context-reply").is_file() {
                         std::fs::remove_file("drop-context-reply")?;
                         writeln!(events, "reply withheld {pid}")?;
                         continue;
+                    }
+                    if mode == "indexed-delayed" {
+                        let seconds: u64 = std::fs::read_to_string("reply-delay-seconds")?
+                            .trim()
+                            .parse()?;
+                        for _ in 0..(seconds * 10_u64) {
+                            if !open_uri.is_null() {
+                                publish(&mut output, &open_uri, json!([]))?;
+                            }
+                            std::thread::sleep(Duration::from_millis(100));
+                        }
                     }
                     if Path::new("delay-context-reply").is_file() {
                         std::fs::remove_file("delay-context-reply")?;
